@@ -33,8 +33,8 @@ allcaps = {}
 for bk in B.BOOKS:
     B.use_book(bk)
     for sec, _, _, _ in bk["sections"]:
-        page = ROOT / "output" / "web" / "hs" / ("math-a-%s-%s.html"
-                                                 % (bk["code"], sec.replace(".", "-")))
+        page = (ROOT / "output" / "web" / "hs" / "math" / ("math-a-%s" % bk["code"])
+                / ("math-a-%s-%s.html" % (bk["code"], sec.replace(".", "-"))))
         if not page.exists():
             continue
         body0 = re.sub(r"<style.*?</style>", "", page.read_text(encoding="utf-8"), flags=re.S)
@@ -46,8 +46,8 @@ for bk in B.BOOKS:
 for bk in B.BOOKS:
     B.use_book(bk)
     for sec, _, _, _ in bk["sections"]:
-        page = ROOT / "output" / "web" / "hs" / ("math-a-%s-%s.html"
-                                                 % (bk["code"], sec.replace(".", "-")))
+        page = (ROOT / "output" / "web" / "hs" / "math" / ("math-a-%s" % bk["code"])
+                / ("math-a-%s-%s.html" % (bk["code"], sec.replace(".", "-"))))
         if not page.exists():
             print("缺少页面：%s" % page.name)
             bad += 1

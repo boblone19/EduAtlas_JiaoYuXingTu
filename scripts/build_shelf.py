@@ -384,9 +384,9 @@ BANDS = (
 
 
 def book_href(book: str) -> str:
-    """册 → 册页地址。高中还没做册页，先落到学科页（那一页写明哪册已拆到节）。"""
+    """册 → 册页地址。高中还没做单册页，先落到学科册目录（那一页写明哪册已拆到节）。"""
     if book.startswith("math-a-"):
-        return "hs/index.html"
+        return "hs/math/index.html"   # 数学册目录（D-628：数学收在 hs/math/，语文仍在 hs/ 根）
     if book.startswith("chn-a-"):          # 高中语文五册合一张索引页，没有单册页
         return "hs/chn-index.html"
     # 数学册：已并进节页体系的（桥文件 + 节页体系那份单元页都在）走 prim/math/<book>-unit.html，

@@ -15245,3 +15245,28 @@ D-556 留下的两类位图这一轮清了：剩下 12 张图（8 张 `fig-p*`�
 - **一册一页**：`build_addl_print.py chn-g6a` → 22 讲 · 242 题 · 122 KB（每讲 drills 7 + quiz 4）。文本层校验：22 讲标题全在页、`{{ }}` 与 `>None<` 均 0；目录页截图核对齐全、页码与星标正常。
 - **链接扫描口径变化**：本次扫描 3166 页 / 158899 链接 / 69 坏链，69 条全在他人并发的 `hs/math/math-a-g2b|g2c`（待生成的 s5xx SVG），本册 0 坏链；另 `prim/chn/chars.html` 的两条是 JS 字符串拼接假阳性（`' + s.h + '`），非真实链接。
 - **与 D-627／D-628 同状态**：题自编、无站内入口卡、`pre`/`later` 不写、derived 不入库。**未 push。**
+
+## D-630 高中数学下沉成套：hs/math/math-a-<册>/（对齐小学 prim/math/<book>/）
+
+- 背景：小学 12 册早已一册一目录（output/web/prim/math/<book>/），高中数学 131 页一直扁排在
+  output/web/hs/ 根、与语文 104 页混在一层；用户要求参照小学口径改造，并指出节页顶部「高中数学」
+  回不到主页、部分插图仍是位图截图。
+- 结构（本轮落地）：hs/math/index.html 当册目录，五册各一子目录
+  math-a-g1a / g1b / g2a / g2b / g2c（用页文件名里的册前缀，与节页同名段，不另造映射），
+  29/34/29/15/24 = 131 页；图片**不跟着下沉**，仍在 hs/img/ —— 数学页引它 909 处、语文 82 处，
+  是两科共用资产，语文 104 页留在 hs/ 根不动（未授权）。
+- 生成端：build_hs_pages.py 加 MATH = OUT/"math" 与 book_dir(code)；页写盘、册目录写盘改到新位置；
+  `"img/` 143 处改 `"../../img/`；节页面包屑 `../../../index.html#books-math`（与 prim 三层一致），
+  册目录 `../../index.html#books-math`、外链 `../../index.html`、`../chn-index.html`。
+  `_retarget()` 必须**保住原前缀**（`(pre or "../../") + "img/"`），否则写盘前把 `../../img/x.png`
+  压回 `img/x.webp`，深层页全断；新增 `_imgfile()` 把 img/x、../img/x、../../img/x 统一归到
+  OUT/img/x 供 wof/_pick 读盘，`_pick` 的 startswith 判断同步换成正则归一。
+- 引用面：home_guide.py 加 hs_page_href()（文件名 → hs/math/math-a-<前缀>/<文件名>）、两处 glob 改扫
+  两级；build_shelf.py 的 book_href(math-a-*) 与 data/subjects.json 的 hs/index.html 指 hs/math/index.html；
+  check_hs_figs.py、hs_scan_interactive.py 的页路径与图正则同步。语文索引页 chn-index.html 的面包屑
+  原指已删的 hs/index.html，改 `../index.html#books-chn`（文案仍「高中」，不动语文版式）。
+- 验收：131 页按「路径前缀归一」逐字节对照旧页 **131/131 相同**，无三层以上 img 前缀；
+  全量重建两次 md5 不变（幂等）；hs 闸门 236 页 / 991 引用 / 坏图 0 / png 83 / webp 64 / svg 844
+  （与 D-626 基线一致）；全站 3038 页 / 136939 相对链接，涉 hs 缺失 0（余 4 页缺失均为未跟踪的
+  output/web/_pilot 旧试点页与 prim/chn 的 JS 模板误报）。
+- 未做：语文 104 页仍在 hs/ 根（等授权）；_pilot/ 三个旧试点页未跟踪、仍指旧扁平名，不入库。

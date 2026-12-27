@@ -5,7 +5,9 @@
     python scripts/build_hs_pages.py          # 出 1.1 / 1.3 / 1.4 / 1.5
     python scripts/build_hs_pages.py 1.4      # 只重出一节
 
-输出 output/web/hs/math-a-g1a-<n>.html。1.2 有人工定稿的带图版本，这里跳过不覆盖。
+输出 output/web/hs/math/math-a-<册前缀>/math-a-<册前缀>-<章>-<节>.html（D-630 一册一目录，
+对齐小学 prim/math/<book>/）；图仍在 output/web/hs/img/，与高中语文共用。
+1.2 有人工定稿的带图版本，这里跳过不覆盖。
 
 排版口径沿用 1.2 定稿页：正文宋体 17px/1.95、首行缩进 2em；栏目框整宽彩底 + 左上凸出标签
 （观察蓝 / 思考黄 / 探究青）；例题题干楷体；习题按题号素排不套卡片；旁注浮右侧浅黄小卡。
@@ -27,6 +29,27 @@ ROOT = Path(__file__).resolve().parent.parent
 HS_PDF_DIR = ROOT / "raw_material/senior-high-school/mathematics"
 PDF = HS_PDF_DIR / "人教版_普通高中教科书·数学（A版）必修 第一册.pdf"
 OUT = ROOT / "output/web/hs"
+# 数学自成一套（D-628，对齐 prim/math）：册目录页与五册子目录都在 hs/math/ 下，
+# 图片仍留 hs/img/ —— 高中语文 104 页也在引用它，不能跟着数学走。
+MATH = OUT / "math"
+
+
+def book_dir(code):
+    """一册一目录：output/web/hs/math/math-a-g1a 之类。"""
+    return MATH / ("math-a-%s" % code)
+
+
+def _imgfile(src):
+    """页面里的图路径（img/x、../img/x、../../img/x）统一成磁盘上的 OUT/img/x。
+
+    图片留在 hs/img/ 由数学与语文共用，而数学页比语文页多下沉两层，
+    所以同一张图在两种页里的相对前缀不同；读盘时一律去掉前缀。
+    """
+    t = str(src)
+    t = re.sub(r"^(?:\.\./)+img/", "", t)
+    if t.startswith("img/"):
+        t = t[4:]
+    return OUT / "img" / t
 # 通用壳 + 左栏目录 + 理科补丁：三份必须一起内联，且顺序不可颠倒（通用壳在前）。
 # 左栏目录（section_toc.css）与小学/初中节页共用同一份（D-499）：两边字体、圆角、
 # 当前项白卡、details 折叠都走这一处，高中再抄一套必然漂移。
@@ -1555,7 +1578,7 @@ def h2_html(b) -> str:
         dst = OUT / "img" / name
         dst.parent.mkdir(parents=True, exist_ok=True)
         pm.save(str(dst))
-        return ('<h2 class="sub"><img class="h2img" src="img/%s" alt="%s"></h2>'
+        return ('<h2 class="sub"><img class="h2img" src="../../img/%s" alt="%s"></h2>'
                 % (name, html.escape(txt)))
     return '<h2 class="%s">%s</h2>' % (
         "sub practice" if b.get("tag") == "practice" else "sub", esc(txt))
@@ -1728,7 +1751,7 @@ def fig_html(b, w=None) -> str:
         # A 类结构图已重画成 SVG（scripts/hs_flat.py）：只换 src，显示宽度仍走调用方的
         # w，viewBox 与换下来的位图同尺寸，所以版面零改动（D-501 / D-554）。
         sty = ' style="width:%dpx"' % w if w else ""
-        return '<figure class="fig"><img src="img/%s" alt="教材插图"%s></figure>' % (sw, sty)
+        return '<figure class="fig"><img src="../../img/%s" alt="教材插图"%s></figure>' % (sw, sty)
     # 纵向边界由抽取阶段算好（图与上下正文行之间），横向才留余量。图上下的标签（顶点字母、
     # 数轴刻度）常常落在描边外几个点，用固定余量要么切标签、要么切进邻行正文。
     r = fitz.Rect(x0 - 4, b.get("top", y0 - 1), x1 + 4, b.get("bot", y1 + 1))
@@ -1757,8 +1780,8 @@ def fig_html(b, w=None) -> str:
     # 帐篷、红旗、高铁穿油菜花、红白弦图等）早就是「PNG 裁一次 → 转 WebP」的两份并存，
     # 每次重建又把 PNG 重新裁出来，等于每跑一次都留一张没人引用的中间产物。
     # 与 `_crop` 同一条约定：想重新取图就把同名 .webp 删掉。
-    _w = "img/" + name.rsplit(".", 1)[0] + ".webp"
-    if (OUT / _w).exists():
+    _w = "../../img/" + name.rsplit(".", 1)[0] + ".webp"
+    if _imgfile(_w).exists():
         _CACHED_IMG.add(_w)
         sty = ' style="width:%dpx"' % w if w else ""
         return '<figure class="fig"><img src="%s" alt="教材插图"%s></figure>' % (_w, sty)
@@ -1766,7 +1789,7 @@ def fig_html(b, w=None) -> str:
     dst.parent.mkdir(parents=True, exist_ok=True)
     im.save(dst)
     sty = ' style="width:%dpx"' % w if w else ""
-    return '<figure class="fig"><img src="img/%s" alt="教材插图"%s></figure>' % (name, sty)
+    return '<figure class="fig"><img src="../../img/%s" alt="教材插图"%s></figure>' % (name, sty)
 
 
 def imgline_html(b) -> str:
@@ -1789,7 +1812,7 @@ def imgline_html(b) -> str:
     dst = OUT / "img" / name
     dst.parent.mkdir(parents=True, exist_ok=True)
     im.save(dst)
-    return '<p class="figcap"><img src="img/%s" alt="图注"></p>' % name
+    return '<p class="figcap"><img src="../../img/%s" alt="图注"></p>' % name
 
 
 # 教材里有几处「图号」在 PDF 里连字形都没有（不是空白字形，是整串缺失），文本层抽出来
@@ -2378,7 +2401,7 @@ def build(sec, a, b, title):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>%(sec)s %(title)s · 高中数学 人教A版 %(label)s</title>
 <style>%(css)s</style></head><body>
-<div class="topbar"><div class="in"><b><a href="../index.html#books-math">数学 · 全部册</a></b><span>人教 A 版 · %(label)s</span>
+<div class="topbar"><div class="in"><b><a href="../../../index.html#books-math">数学 · 全部册</a></b><span>人教 A 版 · %(label)s</span>
 <span style="color:#c9c9d0">/</span><span>%(chname)s</span>
 <div class="right"><button class="print-btn" type="button" onclick="window.print()">打印本课时</button>%(sec)s %(title)s</div></div></div>
 <div class="wrap">
@@ -2395,7 +2418,7 @@ def build(sec, a, b, title):
                                      pb=b + _CUR.get("metaoff", 0),
                                      secnum=secnum, meta_opt=meta_opt,
                                      label=_CUR["label"])
-    dst = OUT / ("math-a-%s-%s.html" % (_CUR["code"], sec.replace(".", "-")))
+    dst = book_dir(_CUR["code"]) / ("math-a-%s-%s.html" % (_CUR["code"], sec.replace(".", "-")))
     dst.parent.mkdir(parents=True, exist_ok=True)
     page = _retarget(page)
     dst.write_text(page, encoding="utf-8")
@@ -2437,19 +2460,19 @@ def _retarget(html):
     转码后仍会指向已删的 PNG。这里统一收口，一处改动覆盖全部写死路径。
     """
     def rep(m):
-        base = m.group(1)
+        pre, base = m.group(1) or "", m.group(2)
         for ext in (".webp", ".svg", ".png"):
             if (OUT / "img" / (base + ext)).exists():
-                return "img/" + base + ext
+                # 原来的相对前缀照旧；裸 img/ 的补成页深两层
+                return (pre or "../../") + "img/" + base + ext
         return m.group(0)
-    return re.sub(r'img/([A-Za-z0-9_\-]+)\.png', rep, html)
+    return re.sub(r'(\.\./\.\./)?img/([A-Za-z0-9_\-]+)\.png', rep, html)
 
 
 def _pick(name):
     """img/ 下取实际存在的同名图：.webp 优先，其次 .svg，最后 .png（name 可带或不带 img/ 前缀）。"""
     s = str(name)
-    if s.startswith("img/"):
-        s = s[4:]
+    s = re.sub(r"^(?:\.\./)+img/", "", s)
     base = s.rsplit(".", 1)[0]
     for ext in (".webp", ".svg", ".png"):
         p = OUT / "img" / (base + ext)
@@ -2497,14 +2520,14 @@ def _crop(page, rect, name, scale=3, pad=6, clean=False):
 
     if name.endswith(".svg"):
         # 手画矢量图直接引用，不必回 PDF 裁一遍（rect 只作语义上的原图位置留档）
-        return "img/" + name
+        return "../../img/" + name
     name = SVG_SWAP.get(name, name)       # 已转矢量的那张：换成同名 s*.svg，尺寸同框
     if name.endswith(".svg"):
-        return "img/" + name
+        return "../../img/" + name
     # 同名 WebP 已存在就直接引用：图已转码，重建时不再回 PDF 重裁、也不会覆盖回 PNG。
     # 想重新取图时把同名 .webp 删掉即可回到原路径。
-    _w = "img/" + name.rsplit(".", 1)[0] + ".webp"
-    if (OUT / _w).exists():
+    _w = "../../img/" + name.rsplit(".", 1)[0] + ".webp"
+    if _imgfile(_w).exists():
         _CACHED_IMG.add(_w)
         return _w
     pm = doc()[page - 1].get_pixmap(clip=fitz.Rect(*rect), matrix=fitz.Matrix(scale, scale))
@@ -2528,7 +2551,7 @@ def _crop(page, rect, name, scale=3, pad=6, clean=False):
         im.save(dst, "WEBP", quality=84, method=6)
     else:
         im.save(dst)
-    return "img/" + name
+    return "../../img/" + name
 
 
 def _pw(rows, lead="", tail="", k=None):
@@ -2726,7 +2749,7 @@ def _sum16(blocks):
 
     # ================================================ 一、本章知识结构
     h2("一、本章知识结构")
-    figc("img/s16a.png", "", 82)
+    figc("../../img/s16a.png", "", 82)
 
     # ================================================ 二、回顾与思考
     h2("二、回顾与思考")
@@ -3518,7 +3541,7 @@ def _sum5(blocks):
         out.append({"kind": "h3", "text": t})
 
     def fig(name, cap=None, cls="fig"):
-        body = '<img src="img/%s" alt="">' % name
+        body = '<img src="../../img/%s" alt="">' % name
         if cap:
             body += '<p class="figcap">%s</p>' % cap
         raw('<figure class="%s">%s</figure>' % (cls, body))
@@ -3812,7 +3835,7 @@ def _sum4(blocks):
         out.append({"kind": "h3", "text": t})
 
     def fig(name, cap=None, cls="fig"):
-        body = '<img src="img/%s" alt="">' % name
+        body = '<img src="../../img/%s" alt="">' % name
         if cap:
             body += '<p class="figcap">%s</p>' % cap
         raw('<figure class="%s">%s</figure>' % (cls, body))
@@ -4892,7 +4915,7 @@ def _reshape_81(blocks):
     def wof(src, cap_px=810):
         # 裁图是 3 倍分辨率；教材正文 10.5pt → 17px，即 1.62 px/pt
         if str(src).endswith(".svg"):
-            _t = (OUT / src).read_text(encoding="utf-8")
+            _t = (_imgfile(src)).read_text(encoding="utf-8")
             _m = re.search(r'viewBox="0 0 ([0-9.]+) ([0-9.]+)"', _t)
             _w = float(_m.group(1)) if _m else 800.0
             return min(cap_px, int(round(_w / 3.0 * 1.62)))
@@ -5166,7 +5189,7 @@ def _reshape_82(blocks):
     def wof(src, cap_px=810):
         # 矢量图没有 PNG 像素，按 viewBox 宽度算（与位图的「像素宽 ÷3 ×1.62」同口径）
         if str(src).endswith(".svg"):
-            txt = (OUT / src).read_text(encoding="utf-8", errors="ignore")
+            txt = (_imgfile(src)).read_text(encoding="utf-8", errors="ignore")
             i = txt.find('viewBox="0 0 ')
             w = int(txt[i + 13:].split(" ")[0])
         else:
@@ -5364,7 +5387,7 @@ def _reshape_83(blocks):
     def wof(src, cap_px=810):
         # 矢量图没有 PNG 像素，按 viewBox 宽度算（与位图的「像素宽 ÷3 ×1.62」同口径）
         if str(src).endswith(".svg"):
-            txt = (OUT / src).read_text(encoding="utf-8", errors="ignore")
+            txt = (_imgfile(src)).read_text(encoding="utf-8", errors="ignore")
             i = txt.find('viewBox="0 0 ')
             w = int(txt[i + 13:].split(" ")[0])
         else:
@@ -5721,7 +5744,7 @@ def _reshape_84(blocks):
     def wof(src, cap_px=810):
         # 矢量图没有 PNG 像素，按 viewBox 宽度算（与位图的「像素宽 ÷3 ×1.62」同口径）
         if str(src).endswith(".svg"):
-            txt = (OUT / src).read_text(encoding="utf-8", errors="ignore")
+            txt = (_imgfile(src)).read_text(encoding="utf-8", errors="ignore")
             i = txt.find('viewBox="0 0 ')
             w = int(txt[i + 13:].split(" ")[0])
         else:
@@ -5734,7 +5757,7 @@ def _reshape_84(blocks):
         if str(src) in _CACHED_IMG:
             return              # 复用已入库的 WebP：不再改像素、不再重编码（D-608 同型）
         """把裁图里整片底色换成色块的底色（近底色像素逐点替换）。"""
-        p = str(OUT / src)
+        p = str(_imgfile(src))
         im = Image.open(p).convert("RGB")
         px = im.load()
         w, h = im.size
@@ -5762,7 +5785,7 @@ def _reshape_84(blocks):
             return              # 复用已入库的 WebP：不再改像素、不再重编码（D-608 同型）
         """bgfix 后再把顶边整条非底色横带裁掉（PDF 色块内阴影线），
         否则色块里会留一道比底色深的横条。"""
-        q = str(OUT / src)
+        q = str(_imgfile(src))
         im = Image.open(q).convert("RGB")
         px = im.load()
         w, h = im.size
@@ -6220,7 +6243,7 @@ def _reshape_85(blocks):
     def wof(src, cap_px=810):
         # 矢量图没有 PNG 像素，按 viewBox 宽度算（与位图的「像素宽 ÷3 ×1.62」同口径）
         if str(src).endswith(".svg"):
-            txt = (OUT / src).read_text(encoding="utf-8", errors="ignore")
+            txt = (_imgfile(src)).read_text(encoding="utf-8", errors="ignore")
             i = txt.find('viewBox="0 0 ')
             w = int(txt[i + 13:].split(" ")[0])
         else:
@@ -6233,7 +6256,7 @@ def _reshape_85(blocks):
             return src
         if str(src) in _CACHED_IMG:
             return src          # 复用已入库的 WebP：不再改像素、不再重编码（D-608 同型）
-        p = str(OUT / src)
+        p = str(_imgfile(src))
         im = Image.open(p).convert("RGB")
         px = im.load()
         w, h = im.size
@@ -6259,7 +6282,7 @@ def _reshape_85(blocks):
             return src
         if str(src) in _CACHED_IMG:
             return src          # 复用已入库的 WebP：不再改像素、不再重编码（D-608 同型）
-        q = str(OUT / src)
+        q = str(_imgfile(src))
         im = Image.open(q).convert("RGB")
         px = im.load()
         w, h = im.size
@@ -6800,7 +6823,7 @@ def _reshape_861(blocks):
     def wof(src, cap_px=810):
         # 矢量图没有 PNG 像素，按 viewBox 宽度算（与位图的「像素宽 ÷3 ×1.62」同口径）
         if str(src).endswith(".svg"):
-            txt = (OUT / src).read_text(encoding="utf-8", errors="ignore")
+            txt = (_imgfile(src)).read_text(encoding="utf-8", errors="ignore")
             i = txt.find('viewBox="0 0 ')
             w = int(txt[i + 13:].split(" ")[0])
         else:
@@ -6813,7 +6836,7 @@ def _reshape_861(blocks):
             return src
         if str(src) in _CACHED_IMG:
             return src          # 复用已入库的 WebP：不再改像素、不再重编码（D-608 同型）
-        p = str(OUT / src)
+        p = str(_imgfile(src))
         im = Image.open(p).convert("RGB")
         px = im.load()
         w, h = im.size
@@ -6839,7 +6862,7 @@ def _reshape_861(blocks):
             return src
         if str(src) in _CACHED_IMG:
             return src          # 复用已入库的 WebP：不再改像素、不再重编码（D-608 同型）
-        q = str(OUT / src)
+        q = str(_imgfile(src))
         im = Image.open(q).convert("RGB")
         px = im.load()
         w, h = im.size
@@ -7068,7 +7091,7 @@ def _reshape_862(blocks):
     def wof(src, cap_px=810):
         # 矢量图没有 PNG 像素，按 viewBox 宽度算（与位图的「像素宽 ÷3 ×1.62」同口径）
         if str(src).endswith(".svg"):
-            txt = (OUT / src).read_text(encoding="utf-8", errors="ignore")
+            txt = (_imgfile(src)).read_text(encoding="utf-8", errors="ignore")
             i = txt.find('viewBox="0 0 ')
             w = int(txt[i + 13:].split(" ")[0])
         else:
@@ -7081,7 +7104,7 @@ def _reshape_862(blocks):
             return src
         if str(src) in _CACHED_IMG:
             return src          # 复用已入库的 WebP：不再改像素、不再重编码（D-608 同型）
-        p = str(OUT / src)
+        p = str(_imgfile(src))
         im = Image.open(p).convert("RGB")
         px = im.load()
         w, h = im.size
@@ -7107,7 +7130,7 @@ def _reshape_862(blocks):
             return src
         if str(src) in _CACHED_IMG:
             return src          # 复用已入库的 WebP：不再改像素、不再重编码（D-608 同型）
-        q = str(OUT / src)
+        q = str(_imgfile(src))
         im = Image.open(q).convert("RGB")
         px = im.load()
         w, h = im.size
@@ -7138,7 +7161,7 @@ def _reshape_862(blocks):
         if str(src).endswith(".svg"):
             # 矢量图没有纸色残迹可抹（见 D-531）
             return src
-        q = str(OUT / src)
+        q = str(_imgfile(src))
         im = Image.open(q).convert("RGB")
         px = im.load()
         w, h = im.size
@@ -7516,7 +7539,7 @@ def _reshape_863(blocks):
     def wof(src, cap_px=810):
         # 矢量图没有 PNG 像素，按 viewBox 宽度算（与位图的「像素宽 ÷3 ×1.62」同口径）
         if str(src).endswith(".svg"):
-            txt = (OUT / src).read_text(encoding="utf-8", errors="ignore")
+            txt = (_imgfile(src)).read_text(encoding="utf-8", errors="ignore")
             i = txt.find('viewBox="0 0 ')
             w = int(txt[i + 13:].split(" ")[0])
         else:
@@ -7529,7 +7552,7 @@ def _reshape_863(blocks):
             return src
         if str(src) in _CACHED_IMG:
             return src          # 复用已入库的 WebP：不再改像素、不再重编码（D-608 同型）
-        p = str(OUT / src)
+        p = str(_imgfile(src))
         im = Image.open(p).convert("RGB")
         px = im.load()
         w, h = im.size
@@ -7555,7 +7578,7 @@ def _reshape_863(blocks):
             return src
         if str(src) in _CACHED_IMG:
             return src          # 复用已入库的 WebP：不再改像素、不再重编码（D-608 同型）
-        q = str(OUT / src)
+        q = str(_imgfile(src))
         im = Image.open(q).convert("RGB")
         px = im.load()
         w, h = im.size
@@ -7578,7 +7601,7 @@ def _reshape_863(blocks):
         if str(src).endswith(".svg"):
             # 矢量图没有纸色残迹可抹（见 D-531）
             return src
-        q = str(OUT / src)
+        q = str(_imgfile(src))
         im = Image.open(q).convert("RGB")
         px = im.load()
         w, h = im.size
@@ -8048,7 +8071,7 @@ def _reshape_103(blocks):
         from PIL import Image
         w = min(cap_px, int(round(_imgw(_pick(name)) / 3.0 * 1.62)))
         cap = '<p class="figcap">%s</p>' % capt if capt else ""
-        out.append('<figure class="fig"><img src="img/%s" style="width:%dpx" '
+        out.append('<figure class="fig"><img src="../../img/%s" style="width:%dpx" '
                    'alt="教材插图"></figure>%s' % (name, w, cap))
 
     def exam(no, stem):
@@ -8142,7 +8165,7 @@ def _reshape_103(blocks):
          "性质为" + kw("频率的稳定性") + "．因此，我们可以用频率 " + sub2("f", it("n")) + "("
          + it("A") + ") 估计概率 " + P(it("A")) + "．")
 
-    note('<p><img src="img/s103-bernoulli.png" style="width:82%" alt="教材插图"></p>'
+    note('<p><img src="../../img/s103-bernoulli.png" style="width:82%" alt="教材插图"></p>'
          '<p class="figcap" style="font-size:13px">雅各布第一·伯努利（Jakob Bernoulli，1654—1705）</p>'
          '<p>瑞士数学家，被公认为概率理论的先驱，他给出了著名的大数定律．大数定律阐述了随着'
          '试验次数的增加，频率稳定在概率附近．</p>')
@@ -8426,10 +8449,10 @@ def _reshape_102(blocks):
         w = min(cap_px, int(round(_imgw(_pick(name)) / 3.0 * 1.62)))
         cap = '<p class="figcap">%s</p>' % capt if capt else ""
         if side:
-            out.append('<div class="figside"><figure class="fig"><img src="img/%s" '
+            out.append('<div class="figside"><figure class="fig"><img src="../../img/%s" '
                        'style="width:%dpx" alt="教材插图"></figure>%s</div>' % (name, w, cap))
         else:
-            out.append('<figure class="fig"><img src="img/%s" style="width:%dpx" '
+            out.append('<figure class="fig"><img src="../../img/%s" style="width:%dpx" '
                        'alt="教材插图"></figure>%s' % (name, w, cap))
 
     def exam(no, stem):
@@ -8745,10 +8768,10 @@ def _reshape_1014(blocks):
         w = min(cap_px, int(round(_imgw(_pick(name)) / 3.0 * 1.62)))
         cap = '<p class="figcap">%s</p>' % capt if capt else ""
         if side:
-            out.append('<div class="figside"><figure class="fig"><img src="img/%s" '
+            out.append('<div class="figside"><figure class="fig"><img src="../../img/%s" '
                        'style="width:%dpx" alt="教材插图"></figure>%s</div>' % (name, w, cap))
         else:
-            out.append('<figure class="fig"><img src="img/%s" style="width:%dpx" '
+            out.append('<figure class="fig"><img src="../../img/%s" style="width:%dpx" '
                        'alt="教材插图"></figure>%s' % (name, w, cap))
 
     def exam(no, stem):
@@ -9431,7 +9454,7 @@ def _reshape_1012(blocks):
         return min(cap_px, int(round(_imgw(_pick(src)) / 3.0 * 1.62)))
 
     def side(name, capt, cap_px=300):
-        out.append('<div class="figside"><figure class="fig"><img src="img/%s" style="width:%dpx"'
+        out.append('<div class="figside"><figure class="fig"><img src="../../img/%s" style="width:%dpx"'
                    ' alt="教材插图"></figure><p class="figcap">%s</p></div>'
                    % (name, wof(name, cap_px), capt))
 
@@ -9711,11 +9734,11 @@ def _reshape_1011(blocks):
         return min(cap_px, int(round(_imgw(_pick(src)) / 3.0 * 1.62)))
 
     def pic(name, cap_px=620, gap="10px 0&nbsp;4px"):
-        out.append('<figure class="fig" style="margin:%s"><img src="img/%s" style="width:%dpx"'
+        out.append('<figure class="fig" style="margin:%s"><img src="../../img/%s" style="width:%dpx"'
                    ' alt="教材插图"></figure>' % (gap, name, wof(name, cap_px)))
 
     def side(name, capt, cap_px=300):
-        out.append('<div class="figside"><figure class="fig"><img src="img/%s" style="width:%dpx"'
+        out.append('<div class="figside"><figure class="fig"><img src="../../img/%s" style="width:%dpx"'
                    ' alt="教材插图"></figure><p class="figcap">%s</p></div>'
                    % (name, wof(name, cap_px), capt))
 
@@ -9917,7 +9940,7 @@ def _reshape_924(blocks):
         return min(cap_px, int(round(_imgw(_pick(src)) / 3.0 * 1.62)))
 
     def pic(name, cap_px=620, gap="10px 0&nbsp;4px"):
-        out.append('<figure class="fig" style="margin:%s"><img src="img/%s" style="width:%dpx"'
+        out.append('<figure class="fig" style="margin:%s"><img src="../../img/%s" style="width:%dpx"'
                    ' alt="教材插图"></figure>' % (gap, name, wof(name, cap_px)))
 
     def cap(txt):
@@ -10259,7 +10282,7 @@ def _reshape_923(blocks):
                    ' alt="教材插图"></figure>' % (gap, src, wof(src, cap_px)))
 
     def _crop_from(name):
-        return "img/" + name
+        return "../../img/" + name
 
     def cap(txt):
         out.append('<p class="figcap">%s</p>' % txt)
@@ -11594,7 +11617,7 @@ def _sum8(blocks):
     def wof(src, cap_px=810):
         # 矢量图没有 PNG 像素，按 viewBox 宽度算（与位图的「像素宽 ÷3 ×1.62」同口径）
         if str(src).endswith(".svg"):
-            txt = (OUT / src).read_text(encoding="utf-8", errors="ignore")
+            txt = (_imgfile(src)).read_text(encoding="utf-8", errors="ignore")
             i = txt.find('viewBox="0 0 ')
             w = int(txt[i + 13:].split(" ")[0])
         else:
@@ -12234,11 +12257,11 @@ def _reshape_42(blocks):
     def fig(name, cap, alt="教材插图"):
         # A 类插图已转矢量：按 SVG_SWAP 换名，版面（display 宽度）不动（D-573）
         name = SVG_SWAP.get(name, name)
-        return ('<div class="figcell"><figure class="fig"><img src="img/%s" alt="%s"></figure>'
+        return ('<div class="figcell"><figure class="fig"><img src="../../img/%s" alt="%s"></figure>'
                 '<p class="figcap">%s</p></div>' % (name, alt, cap))
 
     def figin(name, alt="教材插图"):
-        return '<figure class="fig"><img src="img/%s" alt="%s"></figure>' % (
+        return '<figure class="fig"><img src="../../img/%s" alt="%s"></figure>' % (
             SVG_SWAP.get(name, name), alt)
 
     R = '<i>R</i>'
@@ -12456,9 +12479,9 @@ def _reshape_42(blocks):
         '<table class="ntab tp">'
         '<tr><th class="rowh">项目</th><th>0&lt;<i>a</i>&lt;1</th><th><i>a</i>&gt;1</th></tr>'
         '<tr><th class="rowh">图象</th>'
-        '<td><img src="img/t423-exp-a0.svg" alt="0&lt;a&lt;1 时指数函数的图象" '
+        '<td><img src="../../img/t423-exp-a0.svg" alt="0&lt;a&lt;1 时指数函数的图象" '
         'width="140" height="88"></td>'
-        '<td><img src="img/t423-exp-a1.svg" alt="a&gt;1 时指数函数的图象" '
+        '<td><img src="../../img/t423-exp-a1.svg" alt="a&gt;1 时指数函数的图象" '
         'width="140" height="88"></td></tr>'
         '<tr><th class="rowh">定义域</th><td colspan="2"><b>R</b></td></tr>'
         '<tr><th class="rowh">值域</th><td colspan="2">（0，+∞）</td></tr>'
@@ -12540,7 +12563,7 @@ def _reshape_42(blocks):
     raw('<table class="ntab t33 t425"><thead><tr><th><i>x</i></th><th>0</th><th>1</th><th>2</th></tr></thead>'
         '<tbody><tr><th><i>f</i>(<i>x</i>)</th><td>3.50</td><td>4.20</td><td>5.04</td></tr></tbody></table>')
     item("（2）函数 <i>g</i>(<i>x</i>) 的图象如下：")
-    raw('<figure class="fig sm"><img src="img/p126-p5.svg" alt="第 5 题 g(x) 的图象"></figure>')
+    raw('<figure class="fig sm"><img src="../../img/p126-p5.svg" alt="第 5 题 g(x) 的图象"></figure>')
     raw('<p class="figcap">（第 5 题）</p>')
     item("6. 比较下列各题中两个值的大小：")
     two("（1）3<sup>0.8</sup>，3<sup>0.7</sup>；", "（2）0.75<sup>-0.1</sup>，0.75<sup>0.1</sup>；")
@@ -12975,7 +12998,7 @@ def _reshape_44(blocks):
         raw(html)
 
     def figin(name, alt):
-        return '<img src="img/%s" alt="%s">' % (SVG_SWAP.get(name, name), alt)
+        return '<img src="../../img/%s" alt="%s">' % (SVG_SWAP.get(name, name), alt)
 
     def figside(name, cap, alt):
         raw('<aside class="figside"><figure class="fig">%s</figure><p class="figcap">%s</p></aside>'
@@ -13188,9 +13211,9 @@ def _reshape_44(blocks):
                    '<table class="ntab tp">'
                    '<tr><th class="rowh">项目</th><th>0&lt;<i>a</i>&lt;1</th><th><i>a</i>&gt;1</th></tr>'
                    '<tr><th class="rowh">图象</th>'
-                   '<td><img src="img/t442-log-a0.svg" alt="0&lt;a&lt;1 时对数函数的图象" '
+                   '<td><img src="../../img/t442-log-a0.svg" alt="0&lt;a&lt;1 时对数函数的图象" '
                    'width="140" height="88"></td>'
-                   '<td><img src="img/t442-log-a1.svg" alt="a&gt;1 时对数函数的图象" '
+                   '<td><img src="../../img/t442-log-a1.svg" alt="a&gt;1 时对数函数的图象" '
                    'width="140" height="88"></td></tr>'
                    '<tr><th class="rowh">定义域</th><td colspan="2">（0，+∞）</td></tr>'
                    '<tr><th class="rowh">值域</th><td colspan="2"><b>R</b></td></tr>'
@@ -16992,7 +17015,7 @@ def _reshape_312(blocks):
             'line-height:1.85;margin:.3em 0 1em 1.1em">%s</aside>' % h)
 
     def fig(page, rect, name, cap=None, w=None, float_=False, clean=False):
-        src = ("img/" + name) if name.endswith(".svg") else _crop(page, rect, name, pad=0, clean=clean)
+        src = ("../../img/" + name) if name.endswith(".svg") else _crop(page, rect, name, pad=0, clean=clean)
         body = '<img src="%s" alt="教材插图">' % src
         if cap:
             body += '<p class="figcap">%s</p>' % cap
@@ -17101,7 +17124,7 @@ def _reshape_312(blocks):
           '<p>观察图 3.1-9，我们发现，不同形状的椭圆的扁平程度不同，相同形状的椭圆的'
           '扁平程度相同．扁平程度是椭圆的重要形状特征，你能用适当的量定量刻画椭圆的'
           '扁平程度吗？</p>'
-          % "img/s312c.svg")
+          % "../../img/s312c.svg")
     fig(116, (376, 634, 528, 736), "s312d.svg", "图 3.1-10", w=34, float_=True)
     para("如图 3.1-10，椭圆 %s 的长半轴长为 %s，半焦距为 %s．利用信息技术，保持长半轴长 "
          "%s 不变，改变椭圆的半焦距 %s，可以发现，%s 越接近 %s，椭圆越扁平．类似地，"
@@ -18276,7 +18299,7 @@ def _reshape_1321(blocks):
         """并排两图（各 30%，各自带图注）。a/b = (page, rect, name, cap)。"""
         cells = []
         for page, rect, name, cap in (a, b):
-            src = ("img/" + name) if name.endswith(".svg") \
+            src = ("../../img/" + name) if name.endswith(".svg") \
                 else _crop(page, rect, name, pad=0, clean=True)
             cells.append('<span style="display:inline-block;width:44%%;vertical-align:top;'
                          'margin:0 1%%;text-align:center"><img src="%s" alt="教材插图" '
@@ -18452,7 +18475,7 @@ def _reshape_1321(blocks):
             '<figure class="fig" style="float:right;width:30%%;margin:.2em 0 .4em .9em">'
             '<img src="%s" alt="教材插图"><p class="figcap">图 3.2-6</p></figure>'
             % (A_, B_, A_, M_, B_, M_, M_, _frac("4", "9"), M_, M_,
-               "img/s321f.svg"))
+               "../../img/s321f.svg"))
     raw('<div style="clear:both"></div>')
 
     # ---------------------------------------------- 练习（教材 121）
@@ -18528,7 +18551,7 @@ def _reshape_311(blocks):
 
     def fig(page, rect, name, cap=None, w=None, float_=False, clean=False):
         # name 传 .svg 时不再回 PDF 裁图（D-501 的 A 类产路），直接引用生成的矢量图
-        src = "img/" + name if name.endswith(".svg") else _crop(page, rect, name, pad=0, clean=clean)
+        src = "../../img/" + name if name.endswith(".svg") else _crop(page, rect, name, pad=0, clean=clean)
         body = '<img src="%s" alt="教材插图">' % src
         if cap:
             body += '<p class="figcap">%s</p>' % cap
@@ -18635,7 +18658,7 @@ def _reshape_311(blocks):
           '<img src="%s" alt="教材插图"><p class="figcap">图 3.1-3</p></figure>'
           '<p>观察图 3.1-3，你能从中找出表示 %s，%s，√(%s<sup>2</sup>−%s<sup>2</sup>) '
           '的线段吗？</p>'
-          % ("img/s311c.svg", a_, c_,
+          % ("../../img/s311c.svg", a_, c_,
              a_, c_))
     para("由图 3.1-3 可知，|%s%s|＝|%s%s|＝%s，|%s%s|＝|%s%s|＝%s，|%s%s|＝"
          "√(%s<sup>2</sup>−%s<sup>2</sup>)．令 %s＝|%s%s|＝√(%s<sup>2</sup>−%s<sup>2</sup>)，"
@@ -18657,7 +18680,7 @@ def _reshape_311(blocks):
           '<img src="%s" alt="教材插图"><p class="figcap">图 3.1-4</p></figure>'
           '<p>如图 3.1-4，如果焦点 %s，%s 在 %s 轴上，且 %s，%s 的坐标分别为 (0，−%s)，'
           '(0，%s)，%s，%s，%s 的意义同上，那么椭圆的方程是什么？</p>'
-          % ("img/s311d.svg",
+          % ("../../img/s311d.svg",
              F1, F2, Y, F1, F2, c_, c_, a_, b_, c_))
     para("容易知道，此时椭圆的方程是")
     eq("%s＋%s＝1（%s&gt;%s&gt;0），"
@@ -23993,7 +24016,7 @@ def _reshape_45(blocks):
         raw('<div class="lawbox">%s</div>' % "".join("<p>%s</p>" % r for r in rows))
 
     def figin(name, alt):
-        return f'<img src="img/{SVG_SWAP.get(name, name)}" alt="{alt}">'
+        return f'<img src="../../img/{SVG_SWAP.get(name, name)}" alt="{alt}">'
 
     def figside(name, cap, alt):
         raw(f'<aside class="figside"><figure class="fig">{figin(name, alt)}</figure>'
@@ -24628,7 +24651,7 @@ def _reshape_911(blocks):
     def wof(src, cap_px=810):
         # 矢量图没有 PNG 像素，按 viewBox 宽度算（与位图的「像素宽 ÷3 ×1.62」同口径）
         if str(src).endswith(".svg"):
-            txt = (OUT / src).read_text(encoding="utf-8", errors="ignore")
+            txt = (_imgfile(src)).read_text(encoding="utf-8", errors="ignore")
             i = txt.find('viewBox="0 0 ')
             w = int(txt[i + 13:].split(" ")[0])
         else:
@@ -24950,7 +24973,7 @@ def _reshape_912(blocks):
     def wof(src, cap_px=810):
         # 矢量图没有 PNG 像素，按 viewBox 宽度算（与位图的「像素宽 ÷3 ×1.62」同口径）
         if str(src).endswith(".svg"):
-            txt = (OUT / src).read_text(encoding="utf-8", errors="ignore")
+            txt = (_imgfile(src)).read_text(encoding="utf-8", errors="ignore")
             i = txt.find('viewBox="0 0 ')
             w = int(txt[i + 13:].split(" ")[0])
         else:
@@ -25322,7 +25345,7 @@ def build_sum(ch, a, b, title):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>%(chname)s %(title)s · 高中数学 人教A版 %(label)s</title>
 <style>%(css)s</style></head><body>
-<div class="topbar"><div class="in"><b><a href="../index.html#books-math">数学 · 全部册</a></b><span>人教 A 版 · %(label)s</span>
+<div class="topbar"><div class="in"><b><a href="../../../index.html#books-math">数学 · 全部册</a></b><span>人教 A 版 · %(label)s</span>
 <span style="color:#c9c9d0">/</span><span>%(chname)s</span>
 <div class="right"><button class="print-btn" type="button" onclick="window.print()">打印本课时</button>%(title)s</div></div></div>
 <div class="wrap">
@@ -25337,7 +25360,7 @@ def build_sum(ch, a, b, title):
                                      chname=chname, a=a, b=b, body="\n".join(parts),
                                      pa=pa, pb=pb,
                                      label=_CUR["label"])
-    dst = OUT / ("math-a-%s-%s-sum.html" % (_CUR["code"], ch))
+    dst = book_dir(_CUR["code"]) / ("math-a-%s-%s-sum.html" % (_CUR["code"], ch))
     dst.parent.mkdir(parents=True, exist_ok=True)
     page = _retarget(page)
     dst.write_text(page, encoding="utf-8")
@@ -25392,15 +25415,16 @@ border-radius:4px;font-size:14.5px;background:#fcfcfd;color:#2b2b33}
 
 
 def index_page():
-    """学科页 output/web/hs/index.html：一节一张卡，指向已生成的节页。
+    """数学册目录 output/web/hs/math/index.html：一节一张卡，指向已生成的节页。
 
     哪节能点、哪册已拆页都按磁盘上的文件现算，不手写「已完成」。
     还没开始的册合成一张卡，不各占一块——四五张大空卡把页面拉得很长，
     而它们能说的只有一句「PDF 还没进管线」。
     """
     built_books, pending, blocks = 0, [], []
-    n_page = len([f for f in OUT.glob("math-a-*.html")])
-    n_i3d = sum(1 for f in OUT.glob("math-a-*.html") if 'class="i3d' in f.read_text(encoding="utf-8"))
+    _pages = sorted(MATH.glob("math-a-*/math-a-*.html"))
+    n_page = len(_pages)
+    n_i3d = sum(1 for f in _pages if 'class="i3d' in f.read_text(encoding="utf-8"))
     for bid, bname, chname in HS_BOOKS:
         cells, n_built = [], 0
         # 册的章与节一律从 BOOKS 注册表取，不在这一页另写一份清单：
@@ -25408,6 +25432,7 @@ def index_page():
         code = HS_PRE.get(bid, "")
         bk = next((x for x in BOOKS if x["code"] == code), None)
         if bk:
+            bdir = "math-a-%s" % code
             for c in bk["chapters"]:
                 secs_c = [s for s in bk["sections"] if s[0].split(".")[0] == c]
                 if not secs_c:
@@ -25415,17 +25440,19 @@ def index_page():
                 grp = []
                 for sec, a, b, t in secs_c:
                     fn = "math-a-%s-%s.html" % (bk["code"], sec.replace(".", "-"))
-                    if (OUT / fn).exists():
+                    if (MATH / bdir / fn).exists():
                         n_built += 1
-                        grp.append('<a href="%s"><span class="n">%s</span>%s</a>' % (fn, sec, t))
+                        grp.append('<a href="%s/%s"><span class="n">%s</span>%s</a>'
+                                   % (bdir, fn, sec, t))
                     else:
                         grp.append('<span class="off"><span class="n">%s</span>%s</span>' % (sec, t))
                 for sc, _, _, st in bk["summaries"]:   # 章末小结挂在章内所有节之后
                     if sc != c:
                         continue
                     fn2 = "math-a-%s-%s-sum.html" % (bk["code"], c)
-                    if (OUT / fn2).exists():
-                        grp.append('<a href="%s"><span class="n">◆</span>%s</a>' % (fn2, st))
+                    if (MATH / bdir / fn2).exists():
+                        grp.append('<a href="%s/%s"><span class="n">◆</span>%s</a>'
+                                   % (bdir, fn2, st))
                 cells.append('<div class="cch">%s</div><div class="secs">%s</div>'
                              % (bk["chapters"][c], "".join(grp)))
             if not chname:
@@ -25450,9 +25477,9 @@ def index_page():
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>高中数学 人教A版 · 必修与选择性必修</title>
 <style>%(css)s</style></head><body>
-<div class="topbar"><div class="in"><b><a href="../index.html#books-math">数学 · 全部册</a></b><span>人教 A 版</span>
+<div class="topbar"><div class="in"><b><a href="../../index.html#books-math">数学 · 全部册</a></b><span>人教 A 版</span>
 <span style="color:#c9c9d0">/</span><span>%(nb)d 册 · %(npage)d 页</span>
-<div class="right"><a href="chn-index.html">高中语文 →</a> · <a href="../index.html">← 全站</a></div></div></div>
+<div class="right"><a href="../chn-index.html">高中语文 →</a> · <a href="../../index.html">← 全站</a></div></div></div>
 <div class="hero"><h1>高中数学<em>人教 A 版 · 必修 + 选择性必修</em></h1>
 <p>五册按教材册次排，一节一页，共 %(npage)d 页。点节名进那一节，正文按教材原页重排；插图按判类，
 结构图与数据图是 SVG，照片、写实渲染与软件界面截图留 WebP。%(n_i3d)d 节带可动示意图（拖滑杆看变化）。
@@ -25460,7 +25487,7 @@ def index_page():
 <div class="main">%(blocks)s</div></body></html>""" % dict(
         css=INDEX_CSS, nb=len(HS_BOOKS), nb_built=built_books, blocks="\n".join(blocks),
         npage=n_page, n_i3d=n_i3d)
-    dst = OUT / "index.html"
+    dst = MATH / "index.html"
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_text(page, encoding="utf-8")
     return dst
@@ -25541,7 +25568,7 @@ def _reshape_23(blocks):
                     b0 = bb["bbox"]
                     nm = "fig-p%d-%d-%d.png" % (bb["page"], int(b0[0]), int(b0[1]))
                     # 三张抛物线已转 SVG：表里的 src 也得跟着换，否则表内仍是位图（D-571）
-                    trio.append("img/" + SVG_SWAP.get(nm, nm))
+                    trio.append("../../img/" + SVG_SWAP.get(nm, nm))
                     quiet.append(dict(bb, silent=True))
                 j += 1
             trio.sort(key=lambda s: int(s.rsplit("-", 2)[-2]))     # Δ>0 → Δ=0 → Δ<0
@@ -25602,7 +25629,7 @@ def _reshape_23(blocks):
                         "mask": [], "silent": True})
             out.append({"kind": "raw", "html": (
                 '<div class="figside"><figure class="fig">'
-                '<img src="img/fig-p62-457-59.svg" alt="第 2 题示意图"></figure>'
+                '<img src="../../img/fig-p62-457-59.svg" alt="第 2 题示意图"></figure>'
                 '<p class="figcap">（第 2 题）</p></div>'
                 '<p class="item">3.某网店销售一批新款削笔器，每个削笔器的最低售价为 15 元．'
                 '若按最低售价销售，每天能卖出 30 个；若一个削笔器的售价每提高 1 元，'
@@ -38139,7 +38166,7 @@ def _reshape1531b2(blocks):
         + ' 变化的函数 ' + VC + '＝' + HP + '＝−9.8' + T_ + '+2.8 的图象．' + A_
         + '＝' + mid("2", "7") + '，' + B_ + ' 是函数 ' + HC + ' 的零点．</p>'
         '<figure class="fig in" style="width:56%;margin:14px auto 0">'
-        '<img src="img/s531a.png" alt="教材插图">'
+        '<img src="../../img/s531a.png" alt="教材插图">'
         '<p class="figcap in">图 5.3-1</p></figure>'
         '<p style="text-indent:2em;margin:6px 0 2px">运动员从起跳到最高点，以及从'
         '最高点入水这两段时间的运动状态有什么区别？如何从数学上刻画这种区别？</p>'
@@ -38169,11 +38196,11 @@ def _reshape1531b2(blocks):
            '<p style="text-indent:2em">观察下面一些函数的图象（图 5.3-2），'
            '探讨函数的单调性与导数的正负的关系．</p>'
            '<figure class="fig in" style="width:100%;margin:14px auto 0">'
-           '<img src="img/s531b.png" alt="教材插图">'
+           '<img src="../../img/s531b.png" alt="教材插图">'
            '<p class="figcap in">图 5.3-2</p></figure>')
 
     # 图 5.3-3 右浮，须写在所在段落之前
-    fig("img/s531c.png", "图 5.3-3", "float:right;width:27%;margin:6px 0 10px 22px")
+    fig("../../img/s531c.png", "图 5.3-3", "float:right;width:27%;margin:6px 0 10px 22px")
     para("如图 5.3-3，导数 " + FP0 + " 表示函数 " + Y_ + "＝" + FX
          + " 的图象在点 <span class=nw>(" + X0 + ", " + F_ + "(" + X0
          + "))</span> 处的切线的斜率．"
@@ -38204,7 +38231,7 @@ def _reshape1531b2(blocks):
     eq(FP + "＝3" + X2 + "+3＝3(" + X2 + "+1)" + GT + "0，")
     para("所以，函数 " + FX + "＝" + X3 + "+3" + X_ + " 在 <b>R</b> 上单调递增，"
          "如图 5.3-4(1) 所示．")
-    fig("img/s531d.png", "图 5.3-4", "width:82%;margin:16px auto")
+    fig("../../img/s531d.png", "图 5.3-4", "width:82%;margin:16px auto")
     para("（2）因为 " + FX + "＝sin " + X_ + "−" + X_ + "，" + X_
          + "∈(0, π)，所以")
     eq(FP + "＝cos " + X_ + "−1" + LT + "0，")
@@ -38225,7 +38252,7 @@ def _reshape1531b2(blocks):
     raw('<p style="text-indent:2em;margin:3px 0">当 ' + X_ + '＝1，或 ' + X_
         + '＝4 时，' + FP + '＝0；</p>')
     para("试画出函数 " + FX + " 图象的大致形状．")
-    fig("img/s531e.png", "图 5.3-5", "float:right;width:22%;margin:2px 0 10px 18px")
+    fig("../../img/s531e.png", "图 5.3-5", "float:right;width:22%;margin:2px 0 10px 18px")
     sol("解：", "当 1" + LT + X_ + LT + "4 时，" + FP + GT + "0，可知 " + FX
         + " 在区间 (1, 4) 内单调递增；")
     para("当 " + X_ + LT + "1，或 " + X_ + GT + "4 时，" + FP + LT + "0，可知 " + FX
@@ -38240,7 +38267,7 @@ def _reshape1531b2(blocks):
 
     # 练习（第一个）
     drill("练习")
-    fig("img/s531q3a.png", "（第 3 题）", "float:right;width:22%;margin:0 0 8px 18px")
+    fig("../../img/s531q3a.png", "（第 3 题）", "float:right;width:22%;margin:0 0 8px 18px")
     item("1. 判断下列函数的单调性：")
     item("（1）" + FX + "＝" + X2 + "−2" + X_ + "+4；　　（2）" + FX + "＝e<sup>"
          + X_ + "</sup>−" + X_ + "．")
@@ -38280,7 +38307,7 @@ def _reshape1531b2(blocks):
         + mid("13", "6") + '</td><td>单调递减</td><td>' + F_ + '(2)＝−'
         + mid("7", "3") + '</td><td>单调递增</td></tr></tbody></table>')
 
-    fig("img/s531f.png", "图 5.3-6", "float:right;width:40%;margin:4px 0 10px 20px")
+    fig("../../img/s531f.png", "图 5.3-6", "float:right;width:40%;margin:4px 0 10px 20px")
     para("所以，" + FX + " 的单调增区间是 (−∞, −1) 和 (2, +∞)，单调递减区间是 "
          "(−1, 2)，如图 5.3-6 所示．")
     pnote("如果不用导数的方法，直接运用单调性的定义，你如何求解本题？"
@@ -38305,7 +38332,7 @@ def _reshape1531b2(blocks):
          "(0, +∞) 上单调递增．当 " + X_ + " 越来越大时，" + Y_ + "′＝" + mid("1", X_)
          + " 越来越小，所以函数 " + Y_ + "＝ln " + X_ + " 递增得越来越慢，图象上升得"
          "越来越“平缓”（如图 5.3-7(1)）．")
-    fig("img/s531g.png", "图 5.3-7", "width:52%;margin:16px auto")
+    fig("../../img/s531g.png", "图 5.3-7", "width:52%;margin:16px auto")
     para("幂函数 " + Y_ + "＝" + X3 + " 的导数为 " + Y_ + "′＝3" + X2 + GT + "0（" + X_
          + "∈(0, +∞)），所以 " + Y_ + "＝" + X3 + " 在区间 (0, +∞) 上单调递增．当 "
          + X_ + " 越来越大时，" + Y_ + "′＝3" + X2 + " 越来越大，所以函数 " + Y_
@@ -38319,7 +38346,7 @@ def _reshape1531b2(blocks):
        + ")＝1−" + mid("1", X_) + "，两个函数的图象如图 5.3-8 所示．判断 " + FX
        + "，" + G_ + "(" + X_ + ") 的图象与 " + C1 + "，" + C2
        + " 之间的对应关系．")
-    fig("img/s531h.png", "图 5.3-8", "float:right;width:26%;margin:4px 0 10px 20px")
+    fig("../../img/s531h.png", "图 5.3-8", "float:right;width:26%;margin:4px 0 10px 20px")
     sol("解：", "因为 " + FX + "＝ln " + X_ + "，" + G_ + "(" + X_ + ")＝1−"
         + mid("1", X_) + "，所以")
     eq(FP + "＝" + mid("1", X_) + "，" + G_ + "′(" + X_ + ")＝" + mid("1", X2) + "．")
@@ -38336,7 +38363,7 @@ def _reshape1531b2(blocks):
 
     # 练习（第二个）
     drill("练习")
-    fig("img/s531q3b.png", "（第 3 题）", "float:right;width:24%;margin:0 0 8px 18px")
+    fig("../../img/s531q3b.png", "（第 3 题）", "float:right;width:24%;margin:0 0 8px 18px")
     item("1. 判断下列函数的单调性，并求出单调区间：")
     item("（1）" + FX + "＝3" + X_ + "−" + X3 + "；　　（2）" + FX + "＝" + X3 + "−"
          + X2 + "−" + X_ + "．")
@@ -38517,7 +38544,7 @@ def _reshape1532b2(blocks):
     para("观察 5.3-9，我们发现，当 " + T_ + "＝" + A_ + " 时，跳水运动员距水面的"
          "高度最大．那么，函数 " + HC + " 在此点处的导数是多少呢？此点附近的图象"
          "有什么特点？相应地，导数的正负性有什么变化规律？")
-    fig2("img/s532.svg", "图 5.3-9", "图 5.3-10", "width:92%;margin:16px auto")
+    fig2("../../img/s532.svg", "图 5.3-9", "图 5.3-10", "width:92%;margin:16px auto")
     para("放大 " + T_ + "＝" + A_ + " 附近函数 " + HC + " 的图象，如图 5.3-10，"
          "可以看出，" + H_ + "′(" + A_ + ")＝0；在 " + T_ + "＝" + A_ + " 的附近，"
          "当 " + T_ + LT + A_ + " 时，函数 " + HC + " 单调递增，" + HP + GT + "0；"
@@ -38537,7 +38564,7 @@ def _reshape1532b2(blocks):
         + ' 在这些点处的导数值是多少？在这些点附近，' + Y_ + '＝' + FX
         + ' 的导数的正负性有什么规律？</p>'
         '<figure class="fig in" style="width:100%;margin:14px auto 0">'
-        '<img src="img/s532c.png" alt="教材插图">'
+        '<img src="../../img/s532c.png" alt="教材插图">'
         '<p class="figcap in">图 5.3-11</p></figure></div>')
 
     para("以 " + X_ + "＝" + A_ + "，" + B_ + " 两点为例，可以发现，函数 " + Y_
@@ -38573,7 +38600,7 @@ def _reshape1532b2(blocks):
     eq(F_ + "(−2)＝" + FF("28", "3") + "；")
     para("当 " + X_ + "＝2 时，" + FX + " 有极小值，并且极小值为")
     eq(F_ + "(2)＝" + Q43 + "．")
-    fig("img/s532d.png", "图 5.3-12", "width:42%;margin:14px auto")
+    fig("../../img/s532d.png", "图 5.3-12", "width:42%;margin:14px auto")
     para("函数 " + FX + "＝" + TERM + " 的图象如图 5.3-12 所示．")
 
     think("导数值为 0 的点一定是函数的极值点吗？")
@@ -38593,7 +38620,7 @@ def _reshape1532b2(blocks):
 
     # 练习一
     drill("练习")
-    fig("img/s532e.png", "（第 1 题）", "float:right;width:44%;margin:0 0 8px 18px")
+    fig("../../img/s532e.png", "（第 1 题）", "float:right;width:44%;margin:0 0 8px 18px")
     item("1. 函数 " + FX + " 的导函数 " + Y_ + "＝" + FP + " 的图象如图所示，"
          "试找出函数 " + FX + " 的极值点，并指出哪些是极大值点，哪些是极小值点．")
     item("2. 求下列函数的极值：")
@@ -38615,7 +38642,7 @@ def _reshape1532b2(blocks):
          + " 在此区间上的所有函数值．")
     para("图 5.3-13 是函数 " + Y_ + "＝" + FX + "，" + X_ + "∈[" + A_ + ", " + B_
          + "] 的图象，你能找出它的极小值、极大值吗？")
-    fig("img/s532f.png", "图 5.3-13", "width:76%;margin:16px auto")
+    fig("../../img/s532f.png", "图 5.3-13", "width:76%;margin:16px auto")
     para("观察图象，我们发现，" + F_ + "(" + X1 + ")，" + F_ + "(" + X3 + ")，" + F_
          + "(" + X5 + ") 是函数 " + Y_ + "＝" + FX + " 的极小值，" + F_ + "(" + X2
          + ")，" + F_ + "(" + X4 + ")，" + F_ + "(" + X6 + ") 是函数 " + Y_ + "＝"
@@ -38632,8 +38659,8 @@ def _reshape1532b2(blocks):
          + "＝" + FX + " 和 " + Y_ + "＝" + G_ + "(" + X_ + ") 的图象，它们在 [" + A_
          + ", " + B_ + "] 上有最大值、最小值吗？如果有，最大值和最小值分别是"
          "什么？")
-    fig("img/s532g.png", "图 5.3-14", "width:44%;margin:16px auto")
-    fig("img/s532h.png", "图 5.3-15", "width:76%;margin:16px auto")
+    fig("../../img/s532g.png", "图 5.3-14", "width:44%;margin:16px auto")
+    fig("../../img/s532h.png", "图 5.3-15", "width:76%;margin:16px auto")
     para("一般地，如果在区间 [" + A_ + ", " + B_ + "] 上函数 " + Y_ + "＝" + FX
          + " 的图象是一条连续不断的曲线，那么它必有最大值和最小值．")
     para("结合图 5.3-14、图 5.3-15，以及函数极值中的例子，不难看出，只要把函数 "
@@ -38642,7 +38669,7 @@ def _reshape1532b2(blocks):
 
     # 例 6
     eg("例 6", "求函数 " + FX + "＝" + TERM + " 在区间 [0, 3] 上的最大值与最小值．")
-    fig("img/s532i.png", "图 5.3-16", "float:right;width:26%;margin:2px 0 10px 20px")
+    fig("../../img/s532i.png", "图 5.3-16", "float:right;width:26%;margin:2px 0 10px 20px")
     sol("解：", "由例 5 可知，在区间 [0, 3] 上，当 " + X_ + "＝2 时，函数 " + FX
         + "＝" + TERM + " 有极小值，并且极小值为 " + F_ + "(2)＝" + Q43 + "．")
     para("又由于")
@@ -38729,7 +38756,7 @@ def _reshape1532b2(blocks):
          + X_ + "</sup>") + ARR + "0；")
     para("当 " + X_ + ARR + "+∞ 时，" + FX + ARR + "+∞，" + FP + ARR + "+∞．")
     para("根据以上信息，我们画出 " + FX + " 的大致图象如图 5.3-17 所示．")
-    fig("img/s532j.png", "图 5.3-17", "width:44%;margin:16px auto")
+    fig("../../img/s532j.png", "图 5.3-17", "width:44%;margin:16px auto")
     para("（3）方程 " + FX + "＝" + A_ + "（" + A_ + "∈<b>R</b>）的解的个数为函数 "
          + Y_ + "＝" + FX + " 的图象与直线 " + Y_ + "＝" + A_ + " 的交点个数．")
     para("由（1）及图 5.3-17 可得，当 " + X_ + "＝−2 时，" + FX + " 有最小值 " + F_
@@ -38766,7 +38793,7 @@ def _reshape1532b2(blocks):
        "6 cm．")
     item("（1）瓶子半径多大时，能使每瓶饮料的利润最大？")
     item("（2）瓶子半径多大时，每瓶饮料的利润最小？")
-    fig("img/s532k.png", "图 5.3-18", "float:right;width:28%;margin:2px 0 10px 20px")
+    fig("../../img/s532k.png", "图 5.3-18", "float:right;width:28%;margin:2px 0 10px 20px")
     sol("解：", "由题意可知，每瓶饮料的利润是")
     eq(Y_ + "＝" + F_ + "(" + R_ + ")＝0.2×" + FF("4", "3") + "π" + R_
        + "<sup>3</sup>−0.8π" + R_ + "<sup>2</sup>＝0.8π(" + FF(R_ + "<sup>3</sup>",
@@ -38795,7 +38822,7 @@ def _reshape1532b2(blocks):
 
     # 练习三
     drill("练习")
-    fig("img/s532l.png", "（第 2 题）", "float:right;width:14%;margin:0 0 8px 16px")
+    fig("../../img/s532l.png", "（第 2 题）", "float:right;width:14%;margin:0 0 8px 16px")
     item("1. 利用函数的单调性，证明下列不等式，并通过函数图象直观验证：sin "
          + X_ + LT + X_ + "，" + X_ + "∈(0, π)．")
     item("2. 如图，用铁丝围成一个上面是半圆，下面是矩形的图形，其面积为 " + A_
@@ -38815,8 +38842,8 @@ def _reshape1532b2(blocks):
          + X2S + "−3" + X_ + "+3；")
     item("（3）" + FX + "＝3" + X_ + "+" + X3S + "；　　（4）" + FX + "＝" + X3S
          + "+" + X2S + "−" + X_ + "．")
-    fig("img/s532m.png", "（第 3 题）", "float:right;width:22%;margin:0 0 6px 14px")
-    fig("img/s532n.png", "（第 4 题）", "float:right;width:28%;margin:0 0 6px 14px")
+    fig("../../img/s532m.png", "（第 3 题）", "float:right;width:22%;margin:0 0 6px 14px")
+    fig("../../img/s532n.png", "（第 4 题）", "float:right;width:28%;margin:0 0 6px 14px")
     item("3. 如图，已知汽车在笔直的公路上行驶．")
     item("（1）如果 " + Y_ + "＝" + F_ + "(" + T_ + ") 表示时刻 " + T_
          + " 时汽车与起点的距离，请标出汽车速度等于 0 的点；")
@@ -38873,7 +38900,7 @@ def _reshape1532b2(blocks):
          + GT + "0．")
 
     raw('<p class="grp">拓广探索</p>')
-    fig("img/s532o-cubic.svg", "（第 13 题）", "float:right;width:30%;margin:0 0 8px 16px")
+    fig("../../img/s532o-cubic.svg", "（第 13 题）", "float:right;width:30%;margin:0 0 8px 16px")
     item("13. 利用信息技术工具，根据给定的 " + A_ + "，" + B_ + "，" + C_ + "，" + D_
          + " 的值，可以画出函数")
     raw('<p class="eq" style="text-indent:0">' + FX + "＝" + A_ + X3S + "+" + B_
@@ -38956,7 +38983,7 @@ def _sum15(blocks):
 
     # ================================================ 一、本章知识结构
     h2("一、本章知识结构")
-    figc("img/s15a.png", "", 86)
+    figc("../../img/s15a.png", "", 86)
 
     # ================================================ 二、回顾与思考
     h2("二、回顾与思考")
@@ -39001,7 +39028,7 @@ def _sum15(blocks):
 
     item("3．已知函数 " + Y_ + "＝" + FX + " 的图象是下列四个图象之一，且其导函数 "
          + Y_ + "＝" + FP + " 的图象如图所示，则该函数的图象是（　　）．")
-    figc("img/s15b.png", "（第 3 题）　　　（A）　（B）　（C）　（D）", 94, "12px auto 4px")
+    figc("../../img/s15b.png", "（第 3 题）　　　（A）　（B）　（C）　（D）", 94, "12px auto 4px")
 
     item("4．求下列曲线在给定点处的切线方程：")
     item("（1）" + Y_ + "＝" + X_ + "−" + fr("1", X_) + "，（1，0）；　　（2）" + Y_
@@ -39030,7 +39057,7 @@ def _sum15(blocks):
          "<i>p</i>，<i>q</i> 的值，使得当 " + X_ + "＝1 时，" + FX + " 有最小值 4．")
     item("9．已知函数 " + FX + "＝" + X_ + "(" + X_ + "−" + C_ + ")<sup>2</sup> 在 "
          + X_ + "＝2 处有极大值，求 " + C_ + " 的值．")
-    figc("img/s15c.png", "（第 10 题）", 26, "2px 0 6px 20px", fl="right")
+    figc("../../img/s15c.png", "（第 10 题）", 26, "2px 0 6px 20px", fl="right")
     item("10．如图，过点 " + P_ + "(1，1) 作直线 " + "<i>AB</i>"
          + "，分别与 " + X_ + " 轴的正半轴、" + Y_ + " 轴的正半轴交于点 "
          "<i>A</i>，" + "<i>B</i>" + "．当直线 " + "<i>AB</i>"
@@ -39042,7 +39069,7 @@ def _sum15(blocks):
          + " 开始在平面上按逆时针方向绕点 <i>O</i> 匀速转动（转动角度不超过 90°）时，"
          "它扫过的圆内阴影部分的面积 <i>S</i> 是时间 " + T_
          + " 的函数．这个函数的图象大致是（　　）．")
-    figc("img/s15d.png", "（第 11 题）　　　（A）　（B）　（C）　（D）", 94, "8px auto 4px")
+    figc("../../img/s15d.png", "（第 11 题）　　　（A）　（B）　（C）　（D）", 94, "8px auto 4px")
 
     item("12．当室内的有毒细菌开始增加时，就要使用杀菌剂．刚开始使用的时候，细菌数量"
          "还会继续增加，随着时间的增加，它增加的幅度逐渐变小，到一定时间，细菌数量"
@@ -39264,7 +39291,7 @@ def _reshape161b2(blocks):
          '阿拉伯数字组成，即得到一个号码要经过先确定一个英文字母，后确定一个阿拉伯'
          '数字这样两个步骤．用图 6.1-1 所示的方法可以列出所有可能的号码．')
     wnote('图 6.1-1 是解决计数问题常用的“树状图”．你能用树状图列出所有可能的号码吗？')
-    fig("img/s161a.png", "图 6.1-1", "width:56%;margin:1em auto 1.2em")
+    fig("../../img/s161a.png", "图 6.1-1", "width:56%;margin:1em auto 1.2em")
     para('也可以这样思考：')
     para('由于前 6 个英文字母中的任意一个都能与 9 个数字中的任意一个组成一个号码，'
          '而且它们互不相同，因此共有 ' + nw('6×9＝54') + ' 种不同的号码．')
@@ -39341,7 +39368,7 @@ def _reshape161b2(blocks):
                '第 1 步，从 3 幅画中选 1 幅挂在左边墙上，有 3 种选法；第 2 步，从剩下的'
                '2 幅画中选 1 幅挂在右边墙上，有 2 种选法．根据分步乘法计数原理，不同'
                '挂法的种数为 ' + nw(N_ + '＝3×2＝6') + '．这 6 种挂法如图 6.1-2 所示．')
-    fig("img/s161b.png", "图 6.1-2", "width:40%;margin:.8em auto 1.2em")
+    fig("../../img/s161b.png", "图 6.1-2", "width:40%;margin:.8em auto 1.2em")
 
     # ------------------------------------------------ 两个原理的对比
     para('分类加法计数原理和分步乘法计数原理，回答的都是有关做一件事的不同方法种数的'
@@ -39375,7 +39402,7 @@ def _reshape161b2(blocks):
                  '顺序代表不同的字符，因此可以用分步乘法计数原理求解；（2）只要计算'
                  '出多少个字节所能表示的不同字符不少于 6 763 个即可．')
     sol('解：', '（1）用图 6.1-3 表示 1 个字节，每一格代表一位．')
-    fig("img/s161c.png", "图 6.1-3", "width:92%;margin:.6em auto 1em")
+    fig("../../img/s161c.png", "图 6.1-3", "width:92%;margin:.6em auto 1em")
     para('1 个字节共有 8 位，每位上有 2 种选择．根据分步乘法计数原理，1 个字节最多'
          '可以表示不同字符的个数是 ' + nw('2×2×2×2×2×2×2×2＝2<sup>8</sup>＝256')
          + '．')
@@ -39403,7 +39430,7 @@ def _reshape161b2(blocks):
               '许多执行路径的程序模块，它有多少条执行路径？')
     para('另外，为了减少测试时间，程序员需要设法减少测试次数．你能帮助程序员设计'
          '一个测试方法，以减少测试次数吗？')
-    fig("img/s161d.png", "图 6.1-4", "width:44%;margin:.8em auto 1.2em")
+    fig("../../img/s161d.png", "图 6.1-4", "width:44%;margin:.8em auto 1.2em")
     sol('分析：', '整个模块的任意一条执行路径都分两步完成：第 1 步是从开始执行到 A 点；'
                  '第 2 步是从 A 点执行到结束．而第 1 步可由子模块 1、子模块 2、子模块 3 '
                  '中任何一个来完成；第 2 步可由子模块 4、子模块 5 中任何一个来完成．'
@@ -39430,7 +39457,7 @@ def _reshape161b2(blocks):
     eg('例 8', '通常，我国民用汽车号牌的编号由两部分组成：第一部分为用汉字表示的'
               '省、自治区、直辖市简称和用英文字母表示的发牌机关代号，第二部分为由'
               '阿拉伯数字和英文字母组成的序号，如图 6.1-5 所示．')
-    fig("img/s161e.png", "图 6.1-5", "width:58%;margin:.8em auto 1em")
+    fig("../../img/s161e.png", "图 6.1-5", "width:58%;margin:.8em auto 1em")
     pnote('对于省和自治区，发牌机关通常是指其地级市的公安机关交通管理部门，并用'
           '英文字母依次编码．例如，河北省石家庄市、唐山市的发牌机关代号分别为 A，B．'
           '直辖市的发牌机关代号可备案后依次自行使用．')
@@ -39505,9 +39532,9 @@ def _reshape161b2(blocks):
          '要买 1 台这种型号的电视机，有多少种不同的选法？')
     item('2．如图，从甲地到乙地有 2 条路，从乙地到丁地有 3 条路；从甲地到丙地有 4 条'
          '路，从丙地到丁地有 2 条路．从甲地到丁地共有多少条不同的路线？')
-    fig("img/s161f.png", "（第 2 题）", "width:30%;margin:.7em auto 1em")
+    fig("../../img/s161f.png", "（第 2 题）", "width:30%;margin:.7em auto 1em")
     item('3．如图，要让电路从 A 处到 B 处只有一条支路接通，可有多少条不同的路径？')
-    fig("img/s161g.png", "（第 3 题）", "width:34%;margin:.7em auto 1em")
+    fig("../../img/s161g.png", "（第 3 题）", "width:34%;margin:.7em auto 1em")
     item('4．用 1，5，9，13 中的任意一个数作分子，4，8，12，16 中任意一个数作分母，'
          '可构成多少个不同的分数？可构成多少个不同的真分数？')
     item('5．一个口袋内装有 5 个小球，另一个口袋内装有 6 个小球，所有这些小球的颜色'
@@ -39625,7 +39652,7 @@ def _reshape1621b2(blocks):
          '有 2 种选法．')
     para('根据分步乘法计数原理，不同的选法种数为 ' + nw('3×2＝6') + '．这 6 种不同的'
          '选法如图 6.2-1 所示．')
-    fig("img/s621a.png", "图 6.2-1", "float:right;width:40%;margin:.2em 0 .6em 1.4em")
+    fig("../../img/s621a.png", "图 6.2-1", "float:right;width:40%;margin:.2em 0 .6em 1.4em")
     para('如果把上面问题中被取出的对象叫做元素，那么问题可叙述为：从 3 个不同的'
          '元素 <i>a</i>，<i>b</i>，<i>c</i> 中任意取出 2 个，并按一定的顺序排成一列，'
          '共有多少种不同的排列方法？')
@@ -39648,7 +39675,7 @@ def _reshape1621b2(blocks):
     para('根据分步乘法计数原理，从 1，2，3，4 这 4 个不同的数字中，每次取出 3 个'
          '数字，按“百位、十位、个位”的顺序排成一列，不同的排法种数为 '
          + nw('4×3×2＝24') + '．因而共可得到 24 个不同的三位数，如图 6.2-2 所示．')
-    fig("img/s621b.png", "图 6.2-2", "width:82%;margin:.8em auto 1em")
+    fig("../../img/s621b.png", "图 6.2-2", "width:82%;margin:.8em auto 1em")
     para('由此可写出所有的三位数：')
     lines(['123，124，132，134，142，143，',
            '213，214，231，234，241，243，',
@@ -39829,7 +39856,7 @@ def _reshape1622b2(blocks):
          '2 个元素去填空，一个空位填上一个元素，每一种填法就得到一个排列；反之，'
          '任何一种排列总可以由这种填法得到．因此，所有不同填法的种数就是排列数 '
          + A2n + '．')
-    fig("img/s622a.png", "图 6.2-3", "float:right;width:34%;margin:.1em 0 .6em 1.4em")
+    fig("../../img/s622a.png", "图 6.2-3", "float:right;width:34%;margin:.1em 0 .6em 1.4em")
     para('现在来计算有多少种填法．完成“填空”这件事可以分为两个步骤完成：')
     para('第 1 步，填第 1 个位置的元素，可以从这 <i>n</i> 个不同元素中任选 1 个，'
          '有 <i>n</i> 种选法；')
@@ -39845,7 +39872,7 @@ def _reshape1622b2(blocks):
     para('假定有排好顺序的 <i>m</i> 个空位，如图 6.2-4 所示，从 <i>n</i> 个不同元素中'
          '取出 <i>m</i> 个元素去填空，一个空位填上一个元素，每一种填法就对应一个'
          '排列．因此，所有不同填法的种数就是排列数 ' + Amn + '．')
-    fig("img/s622b.png", "图 6.2-4", "width:66%;margin:.7em auto .9em")
+    fig("../../img/s622b.png", "图 6.2-4", "width:66%;margin:.7em auto .9em")
     para('填空可以分为 <i>m</i> 个步骤完成：')
     raw('<p style="margin:.2em 0">第 1 步，从 <i>n</i> 个不同元素中任选 1 个填在第 1 位，有 <i>n</i> 种选法；</p>')
     raw('<p style="margin:.2em 0">第 2 步，从剩下的（<i>n</i>−1）个元素中任选 1 个'
@@ -39913,7 +39940,7 @@ def _reshape1622b2(blocks):
     sol('分析：', '在 0～9 这 10 个数字中，因为 0 不能在百位上，而其他 9 个数字可以'
                  '在任意数位上，因此 0 是一个特殊的元素．一般地，我们可以从特殊元素'
                  '的位置入手来考虑问题．')
-    fig("img/s622c.png", "图 6.2-5", "float:right;width:22%;margin:.1em 0 .6em 1.4em")
+    fig("../../img/s622c.png", "图 6.2-5", "float:right;width:22%;margin:.1em 0 .6em 1.4em")
     sol('解法1：', '如图 6.2-5 所示，由于三位数的百位上的数字不能是 0，所以可以分'
                   '两步完成：第 1 步，确定百位上的数字，可以从 1～9 这 9 个数字中'
                   '取出 1 个，有 ' + P("A", "1", "9") + '种取法；第 2 步，确定十位和'
@@ -39930,7 +39957,7 @@ def _reshape1622b2(blocks):
                   + P("A", "2", "9") + '种取法；第 3 类，十位上的数字是 0 的三位数，'
                   '可以从剩下的 9 个数字中取出 2 个放在百位和个位，有 '
                   + P("A", "2", "9") + '种取法．')
-    fig("img/s622d.png", "图 6.2-6", "width:60%;margin:.7em auto .9em")
+    fig("../../img/s622d.png", "图 6.2-6", "width:60%;margin:.7em auto .9em")
     para('根据分类加法计数原理，所求三位数的个数为')
     eq(P("A", "3", "9") + '＋' + P("A", "2", "9") + '＋' + P("A", "2", "9") + '＝'
        + nw('9×8×7＋9×8＋9×8＝648') + '．')
@@ -40056,7 +40083,7 @@ def _reshape1623b2(blocks):
          '例如，在上述探究问题中，“甲乙”与“乙甲”的元素完全相同，但元素的排列'
          '顺序不同，因此它们是相同的组合，不同的排列．这样，以“元素相同”为标准'
          '分类，就可以建立起排列和组合之间的对应关系，如图 6.2-7 所示．')
-    fig("img/s623a.png", "图 6.2-7", "width:64%;margin:.8em auto 1em")
+    fig("../../img/s623a.png", "图 6.2-7", "width:64%;margin:.8em auto 1em")
     para('由此，6.2.1 节问题 1 的 6 个排列可以分成每组有 2 个不同排列的 3 个组，'
          '也就是上面探究问题的 3 个组合．')
 
@@ -40211,7 +40238,7 @@ def _reshape1624b2(blocks):
          '<i>d</i>，那么从中取出 3 个元素的排列数 ' + P("A", "3", "4") + '＝24，'
          '以“元素相同”为标准将这 24 个排列分组，一共 4 组，如图 6.2-8 所示，'
          '因此组合数 ' + P("C", "3", "4") + '＝4．')
-    fig("img/s624a.png", "图 6.2-8", "width:44%;margin:.8em auto 1em")
+    fig("../../img/s624a.png", "图 6.2-8", "width:44%;margin:.8em auto 1em")
     para('观察图 6.2-8，也可以这样理解求“从 4 个元素中取出 3 个元素的排列数 '
          + P("A", "3", "4") + '”：')
     tight('第 1 步，从 4 个元素中取出 3 个元素作为一组，共有 ' + P("C", "3", "4")
@@ -40762,7 +40789,7 @@ def _reshape1632b2(blocks):
          '为了便于发现规律，上表还可以写成如图 6.3-1 所示的形式．')
     raw('<div style="display:flex;gap:16px;align-items:flex-start;margin:.9em 0 1em">'
         '<div style="flex:0 0 58%"><figure class="fig" style="margin:0">'
-        '<img src="img/s632c.png" alt="教材插图"><p class="figcap">图 6.3-1</p>'
+        '<img src="../../img/s632c.png" alt="教材插图"><p class="figcap">图 6.3-1</p>'
         '</figure></div>'
         '<aside class="note" style="flex:1;margin:0;background:#eef6fb;'
         'border:1px solid #a9c9e2;border-radius:10px"><p>表示形式的变化常常能帮助'
@@ -40776,7 +40803,7 @@ def _reshape1632b2(blocks):
     para('对于确定的 ' + n + '，我们还可以画出它的图象．例如，当 <i>n</i>＝6 时，函数 '
          + fk() + '＝' + Cq("r", "6") + '（<i>r</i>∈｛0，1，2，3，4，5，6｝）的图象是 '
          '7 个离散点，如图 6.3-2 所示．')
-    fig("img/s632d.png", "图 6.3-2", "width:29%;float:right;margin:.2em 0 .6em 1.4em")
+    fig("../../img/s632d.png", "图 6.3-2", "width:29%;float:right;margin:.2em 0 .6em 1.4em")
     explore('<p>（1）观察图 6.3-2，你发现了什么规律？</p>'
             '<p>（2）请你分别画出 <i>n</i>＝7，8，9 时函数 ' + fk() + '＝' + Cq("r", "n")
             + ' 的图象，比较它们的异同，你发现了什么规律？</p>')
@@ -40921,7 +40948,7 @@ def _reshape1632b2(blocks):
          + Cq("2", "n") + '×2<sup><i>n</i>-2</sup>＋⋯＋（−1）<sup><i>n</i>-1</sup>'
          + Cq("n-1", "n") + '×2＋（−1）<sup><i>n</i></sup>＝1．')
     item('11．下图反映了二项式定理产生、完备和推广所走过的漫长历程：')
-    fig("img/s63qn11.png", "（第 11 题）", "width:92%;margin:.7em auto 1em")
+    fig("../../img/s63qn11.png", "（第 11 题）", "width:92%;margin:.7em auto 1em")
     item('（1）在上述发展过程中，无论是推广还是证明，都是从特殊到一般．如今，'
          '数学研究的一个发展趋势就是尽可能地一般化．请你试一试，从（' + a + '＋' + b
          + '）<sup>2</sup>推广到（' + a + '<sub>1</sub>＋' + a + '<sub>2</sub>＋⋯＋'
@@ -41090,7 +41117,7 @@ def _body1711b2(blocks):
     para("这个结论对于一般的古典概型仍然成立．事实上，如图 7.1-1 所示，若已知事件 "
          + A_ + " 发生，则 " + A_ + " 成为样本空间．此时，事件 " + B_ + " 发生的概率是 "
          + A_ + B_ + " 包含的样本点数与 " + A_ + " 包含的样本点数的比值，即")
-    figc("img/s711a.png", "图 7.1-1", "width:35%;float:right;margin:.1em 0 .6em 1.4em")
+    figc("../../img/s711a.png", "图 7.1-1", "width:35%;float:right;margin:.1em 0 .6em 1.4em")
     eq(pr(B_ + "|" + A_) + "＝" + fr("<i>n</i>(" + A_ + B_ + ")", "<i>n</i>(" + A_ + ")")
        + "．")
     para("因为")
@@ -41343,7 +41370,7 @@ def _body1712b2(blocks):
          + Ai("2", "R") + " 可按第 1 次可能的摸球结果（红球或蓝球）表示为两个互斥事件的"
          "并，即 " + Ai("2", "R") + "＝" + Ai("1", "R") + Ai("2", "R") + "∪"
          + Ai("1", "B") + Ai("2", "R") + "．利用概率的加法公式和乘法公式，得")
-    figc("img/s712a.png", "图 7.1-2", "width:47%;float:right;margin:0 0 .6em 1.2em")
+    figc("../../img/s712a.png", "图 7.1-2", "width:47%;float:right;margin:0 0 .6em 1.2em")
     eq(pr(Ai("2", "R")) + "＝" + pr(Ai("1", "R") + Ai("2", "R") + "∪" + Ai("1", "B")
                                + Ai("2", "R")) + "＝" + pr(Ai("1", "R") + Ai("2", "R")) + "＋"
        + pr(Ai("1", "B") + Ai("2", "R")))
@@ -41396,7 +41423,7 @@ def _body1712b2(blocks):
                   + "＝“零件为第 <i>i</i> 台车床加工”（<i>i</i>＝1，2，3），如图 7.1-3 "
                   "所示，可将事件 " + B_ + " 表示为 3 个两两互斥事件的并，利用全概率"
                   "公式可以计算出事件 " + B_ + " 的概率．")
-    figc("img/s712b.png", "图 7.1-3", "width:33%;float:right;margin:-.4em 0 .6em 1.2em")
+    figc("../../img/s712b.png", "图 7.1-3", "width:33%;float:right;margin:-.4em 0 .6em 1.2em")
     sol("解：", "设 " + B_ + "＝“任取一个零件为次品”，" + Ai("<i>i</i>") + "＝“零件为第 "
                 "<i>i</i> 台车床加工”（<i>i</i>＝1，2，3），则 " + Om + "＝" + Ai("1")
                 + "∪" + Ai("2") + "∪" + Ai("3") + "，且 " + Ai("1") + "，" + Ai("2")
@@ -41450,7 +41477,7 @@ def _body1712b2(blocks):
     item("＊（2）已知接收的信号为 0，求发送的信号是 1 的概率．")
     sol("分析：", "设 " + A_ + "＝“发送的信号为 0”，" + B_ + "＝“接收到的信号为 0”，"
                   "为便于求解，我们可将题目中所包含的各种信息用图 7.1-4 直观表示．")
-    figc("img/s712c.png", "图 7.1-4", "width:52%;float:right;margin:0 0 .6em 1.2em")
+    figc("../../img/s712c.png", "图 7.1-4", "width:52%;float:right;margin:0 0 .6em 1.2em")
     raw('<p style="font-size:.86em;color:#666;text-align:right;margin:.2em 0 0">'
         '标有 * 号的内容为选学内容，不作考试要求．</p>')
     sol("解：", "设 " + A_ + "＝“发送的信号为 0”，" + B_ + "＝“接收到的信号为 0”，则 "
@@ -41660,9 +41687,9 @@ def _body172b2(blocks):
     raw('<div style="display:flex;justify-content:center;align-items:flex-end;gap:34px;'
         'margin:.8em 0 1.1em">'
         '<figure class="fig" style="width:31%;margin:0">'
-        '<img src="img/s721a.png" alt="教材插图"><p class="figcap">图 7.2-1</p></figure>'
+        '<img src="../../img/s721a.png" alt="教材插图"><p class="figcap">图 7.2-1</p></figure>'
         '<figure class="fig" style="width:56%;margin:0">'
-        '<img src="img/s721b.png" alt="教材插图"><p class="figcap">图 7.2-2</p></figure></div>')
+        '<img src="../../img/s721b.png" alt="教材插图"><p class="figcap">图 7.2-2</p></figure></div>')
     para("对于试验 2，如果用 <i>h</i> 表示“正面朝上”，<i>t</i> 表示“反面朝上”，例如用 "
          "<i>tth</i> 表示第 3 次才出现“正面朝上”，则样本空间")
     eq("Ω<sub>2</sub>＝｛<i>h</i>，<i>th</i>，<i>tth</i>，<i>ttth</i>，⋯｝，")
@@ -41731,7 +41758,7 @@ def _body172b2(blocks):
                 ["<i>P</i>", "<i>p</i><sub>1</sub>", "<i>p</i><sub>2</sub>", "⋯",
                  "<i>p</i><sub><i>n</i></sub>"]], width="100%") + '</div>'
         '<figure class="fig" style="width:30%;margin:0">'
-        '<img src="img/s721c.png" alt="教材插图"><p class="figcap">图 7.2-3</p></figure></div>')
+        '<img src="../../img/s721c.png" alt="教材插图"><p class="figcap">图 7.2-3</p></figure></div>')
     para("根据概率的性质，离散型随机变量分布列具有下述两个性质：")
     item("（1）<i>p</i><sub><i>i</i></sub>≥0，<i>i</i>＝1，2，⋯，<i>n</i>；")
     item("（2）<i>p</i><sub>1</sub>＋<i>p</i><sub>2</sub>＋⋯＋<i>p</i><sub><i>n</i></sub>＝1．")
@@ -42012,7 +42039,7 @@ def _body731b2(blocks):
            '计算平均数，根据观测值的平均数（样本均值）绘制统计图，分别如图 7.3-1（1）和（2）'
            '所示．观察图形，在两组试验中，随机变量的均值与样本均值有何联系与区别？</p>'
            '<figure class="fig" style="margin:.6em 0 0">'
-           '<img src="img/s731a.png" alt="教材插图"><p class="figcap">图 7.3-1</p></figure>')
+           '<img src="../../img/s731a.png" alt="教材插图"><p class="figcap">图 7.3-1</p></figure>')
     para("观察图 7.3-1 可以发现：在这 12 组掷骰子试验中，样本均值各不相同，但它们都在掷出"
          "点数 <i>X</i> 的均值 3.5 附近波动，且重复掷 300 次的样本均值波动幅度明显小于重复 "
          "60 次的．")
@@ -42271,9 +42298,9 @@ def _body732b2(blocks):
     raw('<div style="display:flex;justify-content:center;gap:34px;align-items:flex-start;'
         'margin:.6em 0 1.1em">'
         '<figure class="fig" style="flex:0 0 42%;margin:0">'
-        '<img src="img/s731b.png" alt="教材插图"><p class="figcap">图 7.3-2</p></figure>'
+        '<img src="../../img/s731b.png" alt="教材插图"><p class="figcap">图 7.3-2</p></figure>'
         '<figure class="fig" style="flex:0 0 42%;margin:0">'
-        '<img src="img/s731c.png" alt="教材插图"><p class="figcap">图 7.3-3</p></figure></div>')
+        '<img src="../../img/s731c.png" alt="教材插图"><p class="figcap">图 7.3-3</p></figure></div>')
 
     # ================================================ 思考框
     boxraw("think", "思考",
@@ -42571,7 +42598,7 @@ def _body741b2(blocks):
            '射击，中靶次数 <i>X</i> 的概率分布列是怎样的？</p>')
     para("用 <i>A<sub>i</sub></i> 表示“第 <i>i</i> 次射击中靶”（<i>i</i>＝1，2，3），"
          "用如图 7.4-1 的树状图表示试验的可能结果．")
-    figc("img/t741.png", "图 7.4-1", "margin:.6em auto 1em;max-width:88%")
+    figc("../../img/t741.png", "图 7.4-1", "margin:.6em auto 1em;max-width:88%")
     para("由分步乘法计数原理，3 次独立重复试验共有 2<sup>3</sup>＝8 种可能结果，它们两两"
          "互斥，每个结果都是 3 个相互独立事件的积．由概率的加法公式和乘法公式得")
     eq("P(<i>X</i>＝0)＝P(<span class=\"bar\"><i>A</i><sub>1</sub></span>"
@@ -42647,7 +42674,7 @@ def _body741b2(blocks):
                "将小球从顶端放入，小球下落的过程中，每次碰到小木钉后都等可能地向左或向右"
                "落下，最后落入底部的格子中．格子从左到右分别编号为 0，1，2，…，10，用 "
                "<i>X</i> 表示小球最后落入格子的号码，求 <i>X</i> 的分布列．")
-    figc("img/t742.png", "图 7.4-2", "margin:.6em auto 1em;max-width:46%")
+    figc("../../img/t742.png", "图 7.4-2", "margin:.6em auto 1em;max-width:46%")
     sol("分析：", "小球落入哪个格子取决于在下落过程中与各小木钉碰撞的结果．设试验为观察"
                  "小球碰到小木钉后下落的方向，有“向左下落”和“向右下落”两种可能结果，"
                  "且概率都是 0.5．在下落的过程中，小球共碰撞小木钉 10 次，且每次碰撞后下落"
@@ -42661,7 +42688,7 @@ def _body741b2(blocks):
     eq("P(<i>X</i>＝<i>k</i>)＝" + C("10", "<i>k</i>")
        + "×0.5<sup>10</sup>，<i>k</i>＝0，1，2，⋯，10．")
     para("<i>X</i> 的概率分布图如图 7.4-3 所示．")
-    figc("img/t743.png", "图 7.4-3", "margin:.6em auto 1em;max-width:60%")
+    figc("../../img/t743.png", "图 7.4-3", "margin:.6em auto 1em;max-width:60%")
 
     # ================================================ 例 3
     eg("例 3", "甲、乙两选手进行象棋比赛，如果每局比赛甲获胜的概率为 0.6，乙获胜的概率"
@@ -43016,7 +43043,7 @@ def _body742b2(blocks):
     para("两种摸球方式下，随机变量 <i>X</i> 分别服从二项分布和超几何分布．虽然这两种"
          "分布有相等的均值（都是 8），但从两种分布的概率分布图（图 7.4-4）看，超几何分布"
          "更集中在均值附近．")
-    figc("img/t744.png", "图 7.4-4", "margin:.6em auto 1em;max-width:84%")
+    figc("../../img/t744.png", "图 7.4-4", "margin:.6em auto 1em;max-width:84%")
     para("二项分布和超几何分布都可以描述随机抽取的 <i>n</i> 件产品中次品数的分布规律，"
          "并且二者的均值相同．对于不放回抽样，当 <i>n</i> 远远小于 <i>N</i> 时，每抽取"
          "一次后，对 <i>N</i> 的影响很小，此时，超几何分布可以用二项分布近似．")
@@ -43038,7 +43065,7 @@ def _body742b2(blocks):
          "4 次射击中，恰好有一次未击中目标的概率是多大？")
     item("3．如图，一个质点在随机外力的作用下，从原点 0 出发，每隔 1&nbsp;s 等可能地向"
          "左或向右移动一个单位，共移动 6 次．求下列事件的概率．")
-    figc("img/t74q3.png", "（第 3 题）", "margin:.4em auto .9em;max-width:74%")
+    figc("../../img/t74q3.png", "（第 3 题）", "margin:.4em auto .9em;max-width:74%")
     item("（1）质点回到原点；")
     item("（2）质点位于 4 的位置．")
     item("4．从一副不含大小王的 52 张扑克牌中任意抽出 5 张，求至少有 2 张 A 牌的概率"
@@ -43165,7 +43192,7 @@ def _body75b2(blocks):
     para("根据已学的统计知识，可用频率分布直方图描述这组误差数据的分布，如图 7.5-1 所示．"
          "频率分布直方图中每个小矩形的面积表示误差落在相应区间内的频率，所有小矩形的面积"
          "之和为 1．")
-    figc("img/t751.png", "图 7.5-1", "margin:.5em auto 1em;max-width:54%;float:right;"
+    figc("../../img/t751.png", "图 7.5-1", "margin:.5em auto 1em;max-width:54%;float:right;"
                                            "margin-left:26px")
     para("观察图形可知：误差观测值有正有负，并大致对称地分布在 "
          '<span style="white-space:nowrap"><i>X</i>＝0</span> 的两侧，而且'
@@ -43175,7 +43202,7 @@ def _body75b2(blocks):
     # ================================================ 钟形曲线
     para("随着样本数据量越来越大，让分组越来越多，组距越来越小，由频率的稳定性可知，"
          "频率分布直方图的轮廓就越来越稳定，接近一条光滑的钟形曲线，如图 7.5-2 所示．")
-    tworow([("img/t752.png", "图 7.5-2"), ("img/t753.png", "图 7.5-3")], h=196, gap=44)
+    tworow([("../../img/t752.png", "图 7.5-2"), ("../../img/t753.png", "图 7.5-3")], h=196, gap=44)
     para("根据频率与概率的关系，可用图 7.5-3 中的钟形曲线（曲线与水平轴之间的区域的面积为 "
          "1）来描述袋装食盐质量误差的概率分布．例如，任意抽取一袋食盐，误差落在 [−2，−1] "
          "内的概率，可用图中黄色阴影部分的面积表示．")
@@ -43212,7 +43239,7 @@ def _body75b2(blocks):
         '<i>x</i>) 只能通过数值积分近似计算，可以查正态分布表或利用计算机软件计算．'
         'Excel 中对应的函数为 NORM.DIST．</p></aside></div>')
 
-    figc("img/t754.png", "图 7.5-4", "margin:.8em auto 1em;max-width:58%")
+    figc("../../img/t754.png", "图 7.5-4", "margin:.8em auto 1em;max-width:58%")
     raw('<p style="clear:both"></p>')
     para("若 <i>X</i>～<i>N</i>(<i>μ</i>，<i>σ</i><sup>2</sup>)，则如图 7.5-4 所示，<i>X</i> "
          "取值不超过 <i>x</i> 的概率 P(<i>X</i>≤<i>x</i>) 为图中区域 <i>A</i> 的面积，而 "
@@ -43239,7 +43266,7 @@ def _body75b2(blocks):
     para("我们知道，函数 <i>y</i>＝f(<i>x</i>−<i>μ</i>) 的图象可由 <i>y</i>＝f(<i>x</i>) "
          "的图象平移得到．因此，在参数 <i>σ</i> 取固定值时，正态曲线的位置由 <i>μ</i> 确定，"
          "且随着 <i>μ</i> 的变化而沿 <i>x</i> 轴平移，如图 7.5-5 所示．")
-    tworow([("img/t755.png", "图 7.5-5"), ("img/t756.png", "图 7.5-6")], h=196, gap=44)
+    tworow([("../../img/t755.png", "图 7.5-5"), ("../../img/t756.png", "图 7.5-6")], h=196, gap=44)
 
     peak = fr("1", "<i>σ</i>" + sqf("2<i>π</i>"))
     para("当 <i>μ</i> 取定值时，因为正态曲线的峰值 " + peak + " 与 <i>σ</i> 成反比，而且对"
@@ -43274,7 +43301,7 @@ def _body75b2(blocks):
                "参数 <i>σ</i>，可以得到")
     eq("<i>X</i>～<i>N</i>(30，6<sup>2</sup>)，<i>Y</i>～<i>N</i>(34，2<sup>2</sup>)．")
     para("（2）<i>X</i> 和 <i>Y</i> 的分布密度曲线如图 7.5-7 所示．")
-    figc("img/t757.png", "图 7.5-7", "margin:.5em auto 1em;max-width:46%;float:right;"
+    figc("../../img/t757.png", "图 7.5-7", "margin:.5em auto 1em;max-width:46%;float:right;"
                                            "margin-left:26px")
     para("（3）应选择在给定时间内不迟到的概率大的交通工具．由图 7.5-7 可知，")
     eq("P(<i>X</i>≤38)&lt;P(<i>Y</i>≤38)，P(<i>X</i>≤34)&gt;P(<i>Y</i>≤34)．")
@@ -43290,7 +43317,7 @@ def _body75b2(blocks):
     eq("P(<i>μ</i>−2<i>σ</i>≤<i>X</i>≤<i>μ</i>＋2<i>σ</i>)≈0.954 5，", ' style="text-align:center;margin:.3em 0"')
     eq("P(<i>μ</i>−3<i>σ</i>≤<i>X</i>≤<i>μ</i>＋3<i>σ</i>)≈0.997 3．", ' style="text-align:center;margin:.3em 0 .8em"')
     para("上述结果可用图 7.5-8 表示．")
-    figc("img/t758.png", "图 7.5-8", "margin:.6em auto 1em;max-width:72%")
+    figc("../../img/t758.png", "图 7.5-8", "margin:.6em auto 1em;max-width:72%")
     para("由此可见，尽管正态变量的取值范围是 (−∞，＋∞)，但在一次试验中，<i>X</i> 的取值几乎"
          "总是落在区间 [<i>μ</i>−3<i>σ</i>，<i>μ</i>＋3<i>σ</i>] 内，而在此区间以外取值的"
          "概率大约只有 0.002 7，通常认为这种情况几乎不可能发生．")
@@ -43396,7 +43423,7 @@ def _sum17(blocks):
 
     # ================================================ 一、本章知识结构
     h2("一、本章知识结构")
-    figc("img/s17.png", "", 88)
+    figc("../../img/s17.png", "", 88)
 
     # ================================================ 二、回顾与思考
     h2("二、回顾与思考")
@@ -43612,7 +43639,7 @@ def _body1811b2(blocks):
          "叫做<b>散点图</b>（scatter plot）．")
     raw('<div style="display:flex;gap:16px;align-items:flex-start;margin:1em 0 1.2em">'
         '<figure class="fig" style="width:60%;margin:0">'
-        '<img src="img/t811.svg" alt="教材插图">'
+        '<img src="../../img/t811.svg" alt="教材插图">'
         '<p class="figcap">图 8.1-1</p></figure>'
         '<aside class="note" style="float:none;flex:1;margin:1.4em 0 0">'
         '<p style="text-indent:0;text-align:left;margin:0">利用统计软件画散点图，有些'
@@ -43640,7 +43667,7 @@ def _body1811b2(blocks):
          "直线附近，说明这两个变量具有相关性，但不是线性相关；类似地，图（2）中的散点"
          "落在一条折线附近，这两个变量也具有相关性，但它们既不是正相关，也不是负相关；"
          "图（3）中的散点杂乱无章，无规律可言，看不出这两个变量有什么相关性．")
-    figc("img/t812.svg", "图 8.1-2", "width:100%;margin:1em auto 1.4em")
+    figc("../../img/t812.svg", "图 8.1-2", "width:100%;margin:1em auto 1.4em")
     para("一般地，如果两个变量具有相关性，但不是线性相关，那么我们就称这两个变量"
          "<b>非线性相关</b>或<b>曲线相关</b>．")
 
@@ -43648,7 +43675,7 @@ def _body1811b2(blocks):
     drill("练习")
     item("1．举例说明什么叫相关关系．相关关系与函数关系有什么区别？")
     item("2．根据下面的散点图，推断图中的两个变量是否存在相关性．")
-    figc("img/t8q2.svg", "（第 2 题）", "width:100%;margin:.8em auto 1.2em")
+    figc("../../img/t8q2.svg", "（第 2 题）", "width:100%;margin:.8em auto 1.2em")
     item("3．下表给出了一些地区的鸟的种类数与该地区的海拔高度的数据，鸟的种类数与海拔"
          "高度是否存在相关关系？如果是，那么这种相关关系有什么特点？")
     raw('<div style="margin:.6em 0 1em">'
@@ -43766,13 +43793,13 @@ def _body1812b2(blocks):
     para("利用上述方法处理表 8.1-1 中的数据，得到图 8.1-3．我们发现，这时的散点大多数"
          "分布在第一象限、第三象限，大多数散点的横、纵坐标同号．显然，这样的规律是由"
          "人体脂肪含量与年龄正相关所决定的．")
-    figc("img/t813.svg", "图 8.1-3", "width:64%;margin:1em auto 1.4em")
+    figc("../../img/t813.svg", "图 8.1-3", "width:64%;margin:1em auto 1.4em")
 
     para("一般地，如果变量 " + x + " 和 " + y + " 正相关，那么关于均值平移后的大多数散点"
          "将分布在第一象限、第三象限，对应的成对数据同号的居多，如图 8.1-4（1）所示；"
          "如果变量 " + x + " 和 " + y + " 负相关，那么关于均值平移后的大多数散点将分布在"
          "第二象限、第四象限，对应的成对数据异号的居多，如图 8.1-4（2）所示．")
-    figc("img/t814.svg", "图 8.1-4", "width:68%;margin:1em auto 1.4em")
+    figc("../../img/t814.svg", "图 8.1-4", "width:68%;margin:1em auto 1.4em")
 
     boxraw("think", "思考",
            '<p class="sub" style="text-indent:2em">根据上述分析，你能利用正相关变量和负'
@@ -43901,7 +43928,7 @@ def _body1812b2(blocks):
          "从样本相关系数来看，图（1）中成对样本数据的线性相关程度要比图（2）中强一些；"
          "图（3）和图（4）中的成对样本数据的线性相关程度很弱，其中图（4）中成对样本数据"
          "的线性相关程度极弱．")
-    figc("img/t815.svg", "图 8.1-5", "width:92%;margin:1em auto 1.4em")
+    figc("../../img/t815.svg", "图 8.1-5", "width:92%;margin:1em auto 1.4em")
 
     para("综上可知，两个随机变量的相关性可以通过成对样本数据进行分析，而样本相关系数 "
          "<i>r</i> 可以反映两个随机变量之间的线性相关程度：<i>r</i> 的符号反映了相关关系"
@@ -43961,7 +43988,7 @@ def _body1812b2(blocks):
          "与居民年收入的相关程度和变化趋势的异同．")
     sol("解：", "画出成对样本数据的散点图，如图 8.1-6 所示．从散点图看，A 商品销售额与"
               "居民年收入的样本数据呈现出线性相关关系．")
-    figc("img/t816.svg", "图 8.1-6", "width:66%;margin:1em auto 1.4em")
+    figc("../../img/t816.svg", "图 8.1-6", "width:66%;margin:1em auto 1.4em")
     para("由样本数据计算得样本相关系数 <i>r</i>≈0.95．由此可以推断，A 商品销售额与居民"
          "年收入正线性相关，即 A 商品销售额与居民年收入有相同的变化趋势，且相关程度很强．")
 
@@ -43987,7 +44014,7 @@ def _body1812b2(blocks):
     para("体重与身高、臂展与身高分别具有怎样的相关性？")
     sol("解：", "根据样本数据画出体重与身高、臂展与身高的散点图，分别如图 8.1-7（1）和"
               "（2）所示，两个散点图都呈现出线性相关的特征．")
-    figc("img/t817.svg", "图 8.1-7", "width:100%;margin:1em auto 1.4em")
+    figc("../../img/t817.svg", "图 8.1-7", "width:100%;margin:1em auto 1.4em")
     para("通过计算得到体重与身高、臂展与身高的样本相关系数分别约为 0.34 和 0.78，都为"
          "正线性相关．其中，臂展与身高的相关程度更高．")
 
@@ -44020,7 +44047,7 @@ def _body1812b2(blocks):
     item("1．在以下 4 幅散点图中，推断哪些图中的 " + y + " 和 " + x + " 之间存在相关"
          "关系？其中哪些正相关，哪些负相关？哪些图所对应的成对样本数据呈现出线性相关"
          "关系？哪些图所对应的成对样本数据呈现出非线性相关关系？")
-    figc("img/t8x1.svg", "（第 1 题）", "width:88%;margin:.8em auto 1.2em")
+    figc("../../img/t8x1.svg", "（第 1 题）", "width:88%;margin:.8em auto 1.2em")
 
     sub("综合运用")
     item("2．随机抽取 10 家航空公司，对其最近一年的航班正点率和顾客投诉次数进行调查，"
@@ -44140,7 +44167,7 @@ def _body1821b2(blocks):
           mode="all"))
 
     raw('<figure class="fig" style="float:right;width:54%;margin:.6em 0 1em 1.4em">'
-        '<img src="img/t821.svg" alt="教材插图"><p class="figcap">图 8.2-1</p></figure>')
+        '<img src="../../img/t821.svg" alt="教材插图"><p class="figcap">图 8.2-1</p></figure>')
     para("利用前面表示数据的方法，以横轴表示父亲身高、纵轴表示儿子身高建立直角坐标系，"
          "再将表 8.2-1 中的成对样本数据表示为散点图，如图 8.2-1 所示．可以发现，散点大致"
          "分布在一条从左下角到右上角的直线附近，表明儿子身高和父亲身高线性相关．利用统计"
@@ -44314,15 +44341,15 @@ def _body1822b2(blocks):
 
     raw('<div style="display:flex;gap:3%;justify-content:center;align-items:flex-start;'
         'margin:1.2em 0 .6em">'
-        '<figure class="fig" style="flex:0 0 48%;margin:0"><img src="img/t822.svg" '
+        '<figure class="fig" style="flex:0 0 48%;margin:0"><img src="../../img/t822.svg" '
         'alt="教材插图"><p class="figcap">图 8.2-2</p></figure>'
-        '<figure class="fig" style="flex:0 0 48%;margin:0"><img src="img/t823.svg" '
+        '<figure class="fig" style="flex:0 0 48%;margin:0"><img src="../../img/t823.svg" '
         'alt="教材插图"><p class="figcap">图 8.2-3</p></figure></div>')
 
     para("有的同学可能会想，可以在图中选择这样的两点画直线，使得直线两侧的点的个数基本"
          "相同，把这条直线作为所求直线，如图 8.2-3 所示．")
 
-    figc("img/t824.svg", "图 8.2-4", "width:52%;margin:1.2em auto")
+    figc("../../img/t824.svg", "图 8.2-4", "width:52%;margin:1.2em auto")
 
     para("还有的同学会想，在散点图中多取几对点，确定出几条直线的方程，再分别求出这些"
          "直线的斜率、截距的平均数，将这两个平均数作为所求直线的斜率和截距如图 8.2-4 "
@@ -44333,7 +44360,7 @@ def _body1822b2(blocks):
          "看，各散点与直线最接近”．")
 
     raw('<figure class="fig" style="float:right;width:52%;margin:.4em 0 1em 1.4em">'
-        '<img src="img/t825.svg" alt="教材插图"><p class="figcap">图 8.2-5</p></figure>')
+        '<img src="../../img/t825.svg" alt="教材插图"><p class="figcap">图 8.2-5</p></figure>')
     para("我们通常会想到利用点到直线 <i>y</i>＝<i>bx</i>＋<i>a</i> 的“距离”来刻画散点"
          "与该直线的接近程度，然后用所有“距离”之和刻画所有样本观测数据与该直线的接近"
          "程度．我们设满足一元线性回归模型的两个变量的 <i>n</i> 对样本数据为 ("
@@ -44462,7 +44489,7 @@ def _body1822b2(blocks):
     para("相应的经验回归直线如图 8.2-6 所示．")
 
     raw('<figure class="fig" style="float:left;width:50%;margin:.4em 1.6em 1em 0">'
-        '<img src="img/t826.svg" alt="教材插图"><p class="figcap">图 8.2-6</p></figure>')
+        '<img src="../../img/t826.svg" alt="教材插图"><p class="figcap">图 8.2-6</p></figure>')
     note('<p style="text-indent:0;text-align:left;font-size:.94em;margin:0">利用统计软件'
          '求经验回归模型，有些电子表格软件可以用数据分析中的“回归”分析工具或通过'
          '“添加趋势线”得到；R 软件可以用函数 lm 计算参数的最小二乘估计结果．</p>')
@@ -44523,7 +44550,7 @@ def _body1822b2(blocks):
 
     para("为了使数据更加直观，用父亲身高作为横坐标，残差作为纵坐标，可以画出残差图，如图 "
          "8.2-7 所示．")
-    figc("img/t827.svg", "图 8.2-7", "width:50%;margin:1.1em auto")
+    figc("../../img/t827.svg", "图 8.2-7", "width:50%;margin:1.1em auto")
 
     # ==================================================== 残差分析（p112）
     para("观察表 8.2-2 可以看到，残差有正有负，残差的绝对值最大是 4.413．观察残差的散点图"
@@ -44538,7 +44565,7 @@ def _body1822b2(blocks):
            '你认为哪一个残差满足一元线性回归模型中对随机误差的假定？</p>')
 
     raw('<figure class="fig" style="width:80%;margin:1.2em auto 1.4em">'
-        '<img src="img/t828.svg" alt="教材插图">'
+        '<img src="../../img/t828.svg" alt="教材插图">'
         '<p class="figcap">图 8.2-8</p></figure>')
 
     para("根据一元线性回归模型中对随机误差的假定，残差应是均值为 0、方差为 "
@@ -44596,7 +44623,7 @@ def _body1822b2(blocks):
         "公式（2）计算出 <i>b&#770;</i>，<i>a&#770;</i> 即可．")
     sol("以胸径为横坐标、树高为纵坐标作散点图，得到图 8.2-9．")
     raw('<figure class="fig" style="float:right;width:52%;margin:.2em 0 .8em 1.4em">'
-        '<img src="img/t829.svg" alt="教材插图"><p class="figcap">图 8.2-9</p></figure>')
+        '<img src="../../img/t829.svg" alt="教材插图"><p class="figcap">图 8.2-9</p></figure>')
     raw('<p class="sol">在图 8.2-9 中，散点大致分布在一条从左下角到右上角的直线附近，'
         '表明两个变量线性相关，并且是正相关，因此可以用一元线性回归模型刻画树高与胸径'
         '之间的关系．</p>')
@@ -44607,7 +44634,7 @@ def _body1822b2(blocks):
          "方程为")
     eq("<i>h</i>＝0.249&nbsp;3<i>d</i>＋14.84，")
     para("相应的经验回归直线如图 8.2-10 所示．")
-    figc("img/t8210.svg", "图 8.2-10", "width:48%;margin:1.1em auto")
+    figc("../../img/t8210.svg", "图 8.2-10", "width:48%;margin:1.1em auto")
 
     para("根据经验回归方程，由表 8.2-3 中胸径的数据可以计算出树高的预测值（精确到 0.1）"
          "以及相应的残差，如表 8.2-4 所示．")
@@ -44623,7 +44650,7 @@ def _body1822b2(blocks):
     raw(grid(rows, width="92%", fs=".94em", mode="row"))
 
     para("以胸径为横坐标，残差为纵坐标，作残差图，得到图 8.2-11．")
-    figc("img/t8211.svg", "图 8.2-11", "width:50%;margin:1.1em auto")
+    figc("../../img/t8211.svg", "图 8.2-11", "width:50%;margin:1.1em auto")
     para("观察残差表和残差图，可以看到，残差的绝对值最大是 0.8，所有残差分布在以横轴为"
          "对称轴、宽度小于 2 的带状区域内．可见经验回归方程较好地刻画了树高与胸径的关系，"
          "我们可以根据经验回归方程由胸径预测树高．")
@@ -44643,7 +44670,7 @@ def _body1822b2(blocks):
 
     para("以成对数据中的世界纪录产生年份为横坐标，世界纪录为纵坐标作散点图，得到图 "
          "8.2-12．")
-    figc("img/t8212.svg", "图 8.2-12", "width:52%;margin:1.1em auto")
+    figc("../../img/t8212.svg", "图 8.2-12", "width:52%;margin:1.1em auto")
     para("在图 8.2-12 中，散点看上去大致分布在一条直线附近，似乎可用一元线性回归模型"
          "建立经验回归方程．")
     para("用 " + y + " 表示男子短跑 100&nbsp;m 的世界纪录，<i>t</i> 表示纪录产生的年份，"
@@ -44713,7 +44740,7 @@ def _body1822b2(blocks):
          "呈现出很强的线性相关特征．")
 
     # ==================================================== p117
-    figc("img/t8214.svg", "图 8.2-14", "width:52%;margin:1.1em auto")
+    figc("../../img/t8214.svg", "图 8.2-14", "width:52%;margin:1.1em auto")
     para("因此，用一元线性回归模型")
     raw('<div class="eq" style="display:flex;justify-content:center;align-items:stretch">'
         '<svg viewBox="0 0 10 46" preserveAspectRatio="none" '
@@ -44728,7 +44755,7 @@ def _body1822b2(blocks):
     eq(yh + "<sub>2</sub>＝－0.426&nbsp;439&nbsp;8<i>x</i>＋11.801&nbsp;265&nbsp;3，"
        '<span style="float:right">（∗）</span>')
     para("再在图 8.2-14 中画出（∗）式所对应的经验回归直线，得到图 8.2-15．")
-    figc("img/t8215.svg", "图 8.2-15", "width:52%;margin:1.1em auto")
+    figc("../../img/t8215.svg", "图 8.2-15", "width:52%;margin:1.1em auto")
     para("图 8.2-15 表明，经验回归方程（∗）对于表 8.2-6 中的成对数据具有非常好的拟合"
          "精度．将图 8.2-15 与图 8.2-13 进行对比，可以发现 " + x + " 和 " + y
          + " 之间的线性相关程度比原始样本数据的线性相关程度强得多．")
@@ -44741,7 +44768,7 @@ def _body1822b2(blocks):
          "靠近②的图象，表明非线性经验回归方程②对于原始数据的拟合效果远远好于经验回归"
          "方程①．")
 
-    figc("img/t8216.svg", "图 8.2-16", "width:56%;margin:1.1em auto")
+    figc("../../img/t8216.svg", "图 8.2-16", "width:56%;margin:1.1em auto")
     para("下面通过残差来比较这两个经验回归方程对数据刻画的好坏．在表 8.2-5 中，用 "
          "<i>t</i><sub><i>i</i></sub> 表示编号为 <i>i</i> 的年份数据，用 "
          "<i>y</i><sub><i>i</i></sub> 表示编号为 <i>i</i> 的纪录数据，则经验回归方程①和"
@@ -44821,7 +44848,7 @@ def _body1822b2(blocks):
          "的经验回归直线（红色），以及经验回归方程②所对应的经验回归曲线（蓝色），得到图 "
          "8.2-17．显然绿色散点分布在蓝色经验回归曲线的附近，远离红色经验回归直线，表明"
          "经验回归方程②对于新数据的预报效果远远好于①．")
-    figc("img/t8217.svg", "图 8.2-17", "width:64%;margin:1.1em auto")
+    figc("../../img/t8217.svg", "图 8.2-17", "width:64%;margin:1.1em auto")
 
     boxraw("think", "思考",
            '<p class="sub" style="text-indent:2em">在上述问题情境中，男子短跑 100&nbsp;m '
@@ -45192,7 +45219,7 @@ def _body1831b2(blocks):
     eq(fr("38", "45") + "≈0.844&nbsp;4 和 " + fr("7", "45") + "≈0.155&nbsp;6．")
 
     raw('<figure class="fig" style="float:left;width:44%;margin:.6em 1.6em 1em 0">'
-        '<img src="img/t831.svg" alt="教材插图"><p class="figcap">图 8.3-1</p></figure>')
+        '<img src="../../img/t831.svg" alt="教材插图"><p class="figcap">图 8.3-1</p></figure>')
     para("我们可以用等高堆积条形图直观地展示上述计算结果，如图 8.3-1 所示．")
     note('<p style="text-indent:0;text-align:left;font-size:.94em;margin:0">利用统计软件'
          '画条形图，有些电子表格软件可以通过插入图表，从图表类型中选取条形图；R 软件'
@@ -45747,7 +45774,7 @@ def _sum18(blocks):
 
     # ================================================ 一、本章知识结构
     h2("一、本章知识结构")
-    figc("img/s18.svg", "", 88)
+    figc("../../img/s18.svg", "", 88)
 
     # ================================================ 二、回顾与思考
     h2("二、回顾与思考")
@@ -45792,7 +45819,7 @@ def _sum18(blocks):
 
     item("1．变量 " + x + " 与 " + y + " 的成对样本数据的散点图如下图所示，据此可以"
          "推断变量 " + x + " 与 " + y + " 之间（　　）．")
-    figc("img/r8q1.svg", "（第 1 题）", 64)
+    figc("../../img/r8q1.svg", "（第 1 题）", 64)
     item("（A）很可能存在负相关")
     item("（B）一定存在正相关")
     item("（C）很可能存在正相关")
@@ -45806,7 +45833,7 @@ def _sum18(blocks):
          D + "(" + e + ")＝<i>σ</i><sup>2</sup>"]) + "</div>")
     item("得到经验回归模型 <i>ŷ</i>＝<i>b̂</i>" + x + "＋<i>â</i>，对应的残差如图"
          "所示．模型误差（　　）．")
-    figc("img/r8q2.svg", "（第 2 题）", 64)
+    figc("../../img/r8q2.svg", "（第 2 题）", 64)
     item("（A）满足一元线性回归模型的所有假设")
     item("（B）不满足一元线性回归模型的 " + E + "(" + e + ")＝0 的假设")
     item("（C）不满足一元线性回归模型的 " + D + "(" + e + ")＝<i>σ</i><sup>2</sup> 的假设")

@@ -748,7 +748,7 @@ a.ln.grp-on em{font:400 12px/1 "Microsoft YaHei",sans-serif;color:var(--muted);f
   color:#55555e;border-bottom:1px dashed #eee}
 .it span{margin-left:auto;color:#a8a8b0;font-size:12px}
 </style></head><body>
-<div class="topbar"><div class="in"><b><a href="index.html">高中</a></b><span>人教版 · 语文 5 册</span>
+<div class="topbar"><div class="in"><b><a href="../index.html#books-chn">高中</a></b><span>人教版 · 语文 5 册</span>
 <div class="right">语文 · 必修上/下 + 选择性必修上/中/下</div></div></div>
 <div class="wrap"><nav class="toc"></nav><article>
 <h1 class="sec">高中语文 · 人教版五册</h1>

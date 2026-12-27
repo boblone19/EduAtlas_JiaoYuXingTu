@@ -603,24 +603,30 @@ def prim_books(subj: str) -> list[str]:
 
 
 # 高中数学：注册表册 id（x1/x2/x3=选择性必修）与磁盘文件名前缀（g2a/g2b/g2c）不是一套，
-# 映射只写这一处。五册都在 output/web/hs/ 下扁平排（math-a-<前缀>-<章>-<节>.html）。
+# 映射只写这一处。五册各占一个目录（D-628，对齐 prim/math）：
+# output/web/hs/math/math-a-<前缀>/math-a-<前缀>-<章>-<节>.html。
 HS_MATH = {"math-a-g1a": "g1a", "math-a-g1b": "g1b",
            "math-a-x1": "g2a", "math-a-x2": "g2b", "math-a-x3": "g2c"}
 HS_SHORT = {"math-a-g1a": "必修一", "math-a-g1b": "必修二",
             "math-a-x1": "选必一", "math-a-x2": "选必二", "math-a-x3": "选必三"}
 
 
+def hs_page_href(fn: str) -> str:
+    """数学页文件名 → 站内相对路径（页在 hs/math/math-a-<前缀>/ 下，册目录与图都在上一层）。"""
+    return "hs/math/math-a-%s/%s" % (fn.split("-")[2], fn)
+
+
 @lru_cache(maxsize=1)
 def hs_math_index() -> dict:
     """高中数学五册的章/节：没有 data/sections/<book>.json，数据只在磁盘上。
 
-    所以扫 output/web/hs/math-a-*.html：文件名给册/章/节，`<title>` 前半句给节名。
+    所以扫 output/web/hs/math/math-a-*/math-a-*.html：文件名给册/章/节，`<title>` 前半句给节名。
     返回 {前缀: {"ch": {章号…}, "secs": [(章, 节, 子, 文件名)…] 按节次排, "sum": 小结数}}。
     """
     sec_re = re.compile(r"^math-a-(g\d[a-c])-(\d+)-(\d+)(?:-([0-9a-z]+))?\.html$")
     sum_re = re.compile(r"^math-a-(g\d[a-c])-(\d+)-sum\.html$")
     idx: dict = {}
-    for f in sorted((OUT / "hs").glob("math-a-*.html")):
+    for f in sorted((OUT / "hs" / "math").glob("math-a-*/math-a-*.html")):
         m, sm = sec_re.match(f.name), sum_re.match(f.name)
         if not m and not sm:
             continue
@@ -665,11 +671,12 @@ def hs_book_table(books, href_fn) -> str:
         # 节号层级：11-1-1 → 11.1.1；9-2-1a 的尾字母是并列节（不放点），与页面标题口径一致
         f0 = "%d.%d" % (first[0], first[1]) + (
             ("." + first[2]) if first[2].isdigit() else first[2])
-        rows.append('<tr><th class="g">%s</th><td><a class="bk" href="hs/%s" title="%s">'
+        rows.append('<tr><th class="g">%s</th><td><a class="bk" href="%s" title="%s">'
                     '<span class="bk-t">%s</span><span class="bk-m">'
                     '<span class="num">%d 章 · %d 节</span><i class="tg">从 %s 进</i>'
                     '</span></a></td></tr>'
-                    % (HS_SHORT.get(b, b), first[3], nm, short, len(d["ch"]), len(d["secs"]), f0))
+                    % (HS_SHORT.get(b, b), hs_page_href(first[3]), nm, short,
+                       len(d["ch"]), len(d["secs"]), f0))
     return ('<table class="books hs"><thead><tr><th class="g">册</th><th>章 · 节</th></tr></thead>'
             '<tbody>%s</tbody></table>' % "".join(rows))
 
@@ -680,7 +687,7 @@ def hs_i3d_links() -> list:
     首页原来只列册数与节数，两处可动件埋在节页正文里、外面翻不到（D-621 补）。
     """
     out = []
-    for f in sorted((OUT / "hs").glob("math-a-*.html")):
+    for f in sorted((OUT / "hs" / "math").glob("math-a-*/math-a-*.html")):
         t = f.read_text(encoding="utf-8")
         if 'class="i3d' not in t:
             continue
@@ -998,12 +1005,12 @@ def _book_tabs(book_href, subj_block, cards) -> tuple[str, list, list]:
                         # 首页原本只有册与节数：两处可动示意图、整册章节目录页都没有入口（D-621）。
                         i3d = hs_i3d_links()
                         if i3d:
-                            lk = "、".join('<a href="hs/%s" style="color:#0b63b6">%s %s</a>'
-                                          % (fn, num, n2) for fn, num, n2 in i3d)
+                            lk = "、".join('<a href="%s" style="color:#0b63b6">%s %s</a>'
+                                          % (hs_page_href(fn), num, n2) for fn, num, n2 in i3d)
                             part.append(
                                 '<p style="margin:10px 0 0;font-size:12.5px;line-height:1.9;'
                                 'color:#6a6a72">可动示意图 %d 处（拖滑杆看变化）：%s。'
-                                '整册章节目录见 <a href="hs/index.html" style="color:#0b63b6">'
+                                '整册章节目录见 <a href="hs/math/index.html" style="color:#0b63b6">'
                                 '高中数学册目录</a>；其余插图已按判类矢量化——结构图与数据图是 '
                                 'SVG，照片、写实渲染与软件界面截图留 WebP。</p>'
                                 % (len(i3d), lk))
@@ -1127,6 +1134,8 @@ def render(grade_html: str, book_href) -> str:
     addl_set = {addl_n(b) for b in math_books}
     a_txt = ("每册 %d 讲内容拓展" % addl_set.pop()) if len(addl_set) == 1 else "每册一份内容拓展"
     n_widget = sum(widget_n(b) for b in math_books)
+    # 有互动课件的册：说明里按册名列，不再写死「三年级下册、五年级下册」（D-600 前的文案已过时）
+    w_books = [b for b in math_books if widget_n(b)]
     sheets = m_l + c_l
     mp = _map_numbers()
 
@@ -1154,9 +1163,9 @@ def render(grade_html: str, book_href) -> str:
                      '水是生命之源）单独记「专题」。</li>'
                      '<li><b>内容拓展</b>是每册一份 A4 练习纸（随堂笔记 + 练习 + 答案），'
                      '节页上的金卡直接跳到对应那一讲。</li>'
-                     '<li><b>互动课件</b>先做了 %d 个，都在小学（三年级下册、五年级下册）；其余节的蓝卡位置留着，'
+                     '<li><b>互动课件</b>做了 %d 个，在小学 %s；其余节的蓝卡位置留着，'
                      '没内容就不显示。</li>'
-                     '</ul>' % n_widget)
+                     '</ul>' % (n_widget, "、".join(short_book(b) for b in w_books)))
         elif subj == "chn":
             sub = "%d 册 · %d 单元" % (n, u)
             if x:

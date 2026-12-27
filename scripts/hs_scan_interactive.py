@@ -16,7 +16,7 @@ import os
 import re
 import sys
 
-ROOT = r"E:\GitHub\EduAtlas_JiaoYuXingTu\output\web\hs"
+ROOT = r"E:\GitHub\EduAtlas_JiaoYuXingTu\output\web\hs\math"   # D-630：数学收在 hs/math/
 
 P0 = ["拖动", "沿曲线", "绕着", "绕它", "翻折", "展开图", "还原为", "转动",
       "旋转得到", "移动点", "滑动"]
@@ -52,10 +52,10 @@ def boxes(html):
 
 def scan():
     rows = []
-    for p in sorted(glob.glob(os.path.join(ROOT, "math-a-*.html"))):
+    for p in sorted(glob.glob(os.path.join(ROOT, "math-a-*", "math-a-*.html"))):
         html = io.open(p, encoding="utf-8", errors="ignore").read()
         page = os.path.basename(p).replace("math-a-", "").replace(".html", "")
-        figs = re.findall(r'src="img/([^"]+)"', html)
+        figs = re.findall(r'src="(?:\.\./)*img/([^"]+)"', html)
         for kind, tag, inner in boxes(html):
             if tag not in ("探究", "观察", "思考"):
                 continue
