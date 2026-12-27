@@ -157,7 +157,7 @@ def items_xs():
             "pile": theme_of.get(c["unit_id"]) or u["name"],
             "li": u["li"], "no": u["no"], "book": u["book"], "unit": u["uid"],
             "uname": u["name"], "pg": (u.get("pages") or {}).get("printed_start"),
-            "href": "en/%s/index.html?u=%s" % (u["book"], u["uid"]),
+            "href": "prim/en/%s/%s.html" % (u["book"], u["uid"]),
             "prep": 0,
         })
     # 五下、六下：教材换了版式、没印目标表，条目从正文取（见 extract_en_new_edition.py）。
@@ -172,7 +172,7 @@ def items_xs():
                     "pile": u["name"], "li": LIDX[bid], "no": u["no"],
                     "book": bid, "unit": "%s-u%d" % (bid, u["no"]),
                     "uname": u["name"], "pg": u.get("printed_start"),
-                    "href": "en/%s/index.html?u=%s-u%d" % (bid, bid, u["no"]),
+                    "href": "prim/en/%s/%s-u%d.html" % (bid, bid, u["no"]),
                     "prep": 0,
                 })
     for p in PREP:
