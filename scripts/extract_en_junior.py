@@ -366,7 +366,7 @@ def read_vocab(doc) -> list[dict]:
     return words
 
 
-POS = re.compile(r"\b(n|v|vt|vi|adj|adv|pron|interj|prep|conj|num|art|modal v|aux v|phr|abbr)\.?",
+POS = re.compile(r"(?<![A-Za-z])(n|v|vt|vi|adj|adv|pron|interj|prep|conj|num|art|modal v|aux v|phr|abbr)\.?(?![A-Za-z])",
                  re.IGNORECASE)
 COPYRIGHT = re.compile(r"仅供|版权|ISBN|定价|出版社|举报|盗版|个人学习")
 # 词头允许：英文字母、撇号、连字符、点、空格、逗号分号、省略号、问号叹号
@@ -387,6 +387,10 @@ def fix_head(h: str) -> str:
     h = re.sub(r"\b(sb|sth)([’']s)?\b", " ", h)   # sb / sth / sb’s 是占位符，不是词
     h = re.sub(r"\s*…+$", "", h)
     h = re.sub(r"\s{2,}", " ", h)
+    # 同一条目里的省略号与标点：教材排的是单字符 `…`，抽取有时给三个点；
+    # `Congratulations !` 这种在叹号前多一个空格的也一并收掉，保证 2365 条口径一致。
+    h = h.replace("...", "…")
+    h = re.sub(r"\s+([?!])", r"\1", h)
     return clean(h).strip(" ,，.。：:;；/-")
 
 
@@ -410,7 +414,9 @@ def _parse_word(chunk: str) -> dict | None:
     pos = ""
     # 一个词条可能印着两个词性（`alone adj. /əˈləʊn/ adv. 独自`）：第一个留下，后面的剥掉
     for _ in range(3):
-        mp = POS.search(head)
+        # 从位置 1 起找：`\b(n|v|art|num|…)` 在词首也成立，`need` 的首字母 n、真词 `art`
+        # 都会在位置 0 被当成词性去掉（need→eed、art 整条消失）。词性是印在词头之后的。
+        mp = POS.search(head, 1)
         if not mp:
             break
         if not pos:

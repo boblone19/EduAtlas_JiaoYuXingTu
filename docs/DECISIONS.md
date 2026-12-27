@@ -15178,3 +15178,17 @@ D-556 留下的两类位图这一轮清了：剩下 12 张图（8 张 `fig-p*`�
 - **位图现状（回答「有些图还是图片」）**：131 页共 911 处图引用 = SVG 846 + WebP 64 + PNG 1；位图 65 张分布在 36 页，全是判类 C——照片、写实渲染、软件界面截图（计算器、Excel、Bernoulli 试验界面、车牌、月相、赵州桥等）。线稿、结构图、数据图已全部换矢量，框内没有「该矢量的位图」残留。
 - **结果**：131 数学节页顶栏统一回 `../index.html#books-math`；语文 103 页顶栏（`chn-index.html`）未动；`hs/index.html` 五册册卡全列（24/29/26/13/21 节，合 131 页），「还没开始的册」不再出现；首页高中段出现两个可动件直链。闸门 236 页 / 993 引用 / 坏图 0 / png 83 / webp 64 / svg 846 不变；`build_hs_pages.py` 二次重建 1226 个文件指纹全同（幂等）。
 - **提交**：`scripts/build_hs_pages.py`、`scripts/home_guide.py`、`output/web/hs/`（131 节页 + index.html）、`output/web/index.html`、本文件这一段。语文页、`data/subjects.json`、`output/web/search.html` 等他科在改的文件一律不进。
+
+## D-624 初中英语词表 113 处缺字修根因（词性正则吃字母），单元页补 #words 锚点（2026-12-27）
+
+- **症状**：42 张单元页共 2365 条词表里，有一批单词少了首字母或中间字母——`need`→`eed`、`net`→`et`、`nod`→`od`、`nut`→`ut`、`nor`→`or`、`news`→`ews`、`neck`→`eck`、`notice`→`otice`、`number`→`umber`、`village`→`illage`、`violin`→`iolin`、`nature`→`ature`、`prepare`→`are`、`artwork`→`work`、`article`→`icle`、`artist`→`ist`、`VR`→`R`、`neither … nor`→`either … or`、`Arthur Fry`→`hur Fry`、`in need`→`in eed`、`from now on`→`from ow on`、`last but not least`→`last but ot least`、`zero num.`→`zero um`。
+- **根因在 `scripts/extract_en_junior.py` 的 `POS`**：`\b(n|v|vt|vi|adj|adv|pron|interj|prep|conj|num|art|modal v|aux v|phr|abbr)\.?` 只在**左侧**有词边界，`\.?` 又是可选的——于是 `\bn` 能匹配 `need` 的首字母、`\bprep` 能匹配 `prepare` 的前四个字母、`\bart` 能匹配 `artwork` 的前三个。剥词性的那一行 `head[:mp.start()] + " " + head[mp.end():]` 就把这些字母当词性删掉了。落在词中的同样中招（`nor` 的 n 前是空格，`\bn` 成立）。历史上 `SRC_FIX` 里那两条「name 的 n 丢了」「novel 变 ovel」的补丁，其实就是这个 bug 的创可贴。
+- **修法两处**：① `POS` 改成双侧边界 `(?<![A-Za-z])(…)(?![A-Za-z])`，词中的 `nor`/`num` 不再被咬；② 改成 `POS.search(head, 1)` 从位置 1 起找——词性是印在词头之后的，落在开头的那一下永远不是词性，这样真词 `art`（美术）、`num`、`pron` 也不会整条被剥空。
+- **连锁反应清零**：`need`/`news`/`neck`/`net`/`nod`/`nut`/`nor` 等恢复后，`fix_head` 里 `\bame\b → name`、`ovel → novel` 两条补丁不再触发，`meta.json` 的 `src_fix` 从 `["first name","full name","last name"]` 变成空数组（五册逐册核过）。
+- **格式三条**：`How about ...?` 与 `cut ... in half` 的 `...` 统一成教材的单字符 `…`，`Congratulations !` 收掉叹号前空格——在 `fix_head` 末尾做，只作用于词头。
+- **修正量**：分三轮跑（先修位置 0、再修词中、再修格式），累计 **113 处词条**；词条总数 2365 一条未增减（`units.json` 的 `n_words` 零变化，可作未被误删的证据）。
+- **重建链路（关键：不跑 `gen_jr_en_pages.py`）**：词表的数据链是 `extract_en_junior.py → data/derived/en/<book>/units/*.json → knowledge_index.json 的 vocab → build_en_sections_web.py 的单元页`。`gen_jr_en_pages.py` 会顺带重压 378 张页图，而 D-611 已把档位从 2.4 倍 q82 降到 2.2 倍 q80，重跑等于把图倒回去。所以本轮只跑 `extract_en_junior.py`（5 册）→ 用一个一次性脚本把 `units/*.json` 的 words 同步进 `knowledge_index.json` 的 vocab（其余字段原样）→ `build_en_sections_web.py`（5 册）。84 张课时页与 378 张图零改动。
+- **② 词表锚点**：`build_en_sections_web.py` 的词表标题改成 `<h2 id="words">本单元词表</h2>`（42 张单元页都出），`data/subjects.json` 的 `en` 分组 `href2` 由 `jr/en/{b}/{u}.html` 改成 `jr/en/{b}/{u}.html#words`。这是 D-615 留的尾巴——当时单元页整页 0 个 `id`，搜索模板的 `wordsHref`（短词优先落单词页签）落到页顶就没下文。现在搜 `taller` 落 `jr/en/en-g8a/en-g8a-u3.html#words`，实测 `location.hash=#words`、`#words` 的 `getBoundingClientRect().top=0`、首颗词 chip 是「compare 比较；对比」，真的停在词表。
+- **验收**：2365 条词表逐条正则扫（长度 ≤4 全小写 + 非常规字符 + 无中文），剩余 35 条全部核为真词（`re`、`UK`、`US`、`as`、`oh`、`if`、`km`、`kg`、`IT`、`AI`、`CE`、`Dr`、`UN`、`mm` 等），0 条残词；五册页面体检 42 单元 / 84 课时 / 131 页 / 356 音轨（缺 0）/ 378 图 / 死引用 0；检索落点英语·初中 84 条全命中。
+- **提交**：`scripts/extract_en_junior.py`、`scripts/build_en_sections_web.py`、`data/derived/en/**`（44 个：36 个 units + 5 个 knowledge_index + 3 个 meta）、`data/subjects.json`（1 行）、`output/web/jr/en/**`（42 单元页 + 5 册桥）、`output/web/search.html`。
+

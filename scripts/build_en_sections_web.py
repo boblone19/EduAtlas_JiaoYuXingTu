@@ -208,7 +208,8 @@ def build(book_id: str) -> None:
             body += f'<h2>本单元句型</h2><ul class="uv-pat">{pats}</ul>'
         if k.get("vocab"):
             chips = "".join(f"<span>{esc(w)}<i>{esc(z)}</i></span>" for w, z in k["vocab"])
-            body += f'<h2>本单元词表</h2><div class="uv-vocab">{chips}</div>'
+            # id="words" 是搜一搜里「短词落到单词页签」的落点（subjects.json 的 href2 带 #words）
+            body += (f'<h2 id="words">本单元词表</h2><div class="uv-vocab">{chips}</div>')
         body += (f'<h2>本单元 {len(rows)} 课时</h2><ol class="uv-list">{"".join(rows)}</ol>')
         # 单元扉页与 Questions 情境页不属于任何一节：放在导览之后，图不丢、又不挡第一屏。
         # 人教（精通/PEP）每单元开头有 1–2 页扉页，取单元范围头两张；湘少没有单独扉页
