@@ -571,6 +571,26 @@ SVG_SWAP = {
     #    只在 SVG_SWAP 里换名；15.3 与 15.sum 是手写页，页面直接写 img/xxx.svg
     "s511b.png": "s511b.svg", "s512c.png": "s512c.svg", "s512d.png": "s512d.svg", "s512e.png": "s512e.svg", "s512f.png": "s512f.svg", "s512g.png": "s512g.svg", "s512q2.png": "s512q2.svg",
     "s512q5.png": "s512q5.svg", "s512q6.png": "s512q6.svg", "s512q10.png": "s512q10.svg", "s521a.png": "s521a.svg", "s521b.png": "s521b.svg", "s521c.png": "s521c.svg", "s521d.png": "s521d.svg",
+
+    # ── 第 6/7/8 章 烧字知识结构图（10 张，D-594）：框线与箭头取原 PDF 矢量、文字重排真字，
+    #    生成器 E:\Temp\flowfix.py（显式给框矩形＋文案），h711 是集合示意图、单独重画。
+    "s6s-f1.png": "s6s-f1.svg",       # 6.sum 向量知识结构（纵向 8 框）
+    "s6s-f2.png": "s6s-f2.svg",       # 6.sum 向量与复数/力/有向线段的类比图
+    "s7a.png": "s7a.svg",             # 7.sum 数系扩充→复数（6 框）
+    "s7b.png": "s7b.svg",             # 7.sum 实数／复数／多项式／向量类比（6 框＋竖排特殊化）
+    "s7c.png": "s7c.svg",             # 7.sum 平面向量—复数三角形式—三角函数（3 框）
+    "h711.png": "h711.svg",           # 图 7.1-1 复数集（实数集／虚数集／纯虚数集）
+    "s85-20.webp": "s85-20.svg",      # 8.5 线面、面面平行的判定与性质转化
+    "s863-flow.webp": "s863-flow.svg",  # 8.6.3 线线／线面／面面垂直
+    "s8sum-1.webp": "s8sum-1.svg",    # 8.sum 本章知识结构（树形 12 框）
+    "s8sum-2.webp": "s8sum-2.svg",    # 8.sum 空间平行、垂直关系之间的转化（大框 6 框）
+    # D-593 那 12 张调用处仍写 .png：补进换名表，否则再重建这些节页时 _crop 见不到同名
+    # webp，会回 PDF 重裁、把已删的位图写回来。
+    "s421b.png": "s421b.svg", "s421c.png": "s421c.svg", "s422c.png": "s422c.svg",
+    "s431a.png": "s431a.svg", "s431c.png": "s431c.svg", "s432b.png": "s432b.svg",
+    "s57-che1.png": "s57-che1.svg", "s921-f2b.png": "s921-f2b.svg",
+    "s1142m.png": "s1142m.svg",
+    "s6s-p10.png": "s6s-p10.svg", "s6s-p16.png": "s6s-p16.svg", "s6s-p19.png": "s6s-p19.svg",
 }
 
 # ── 册注册表 ────────────────────────────────────────────────────────────────
@@ -1847,6 +1867,19 @@ def _pick(name):
         if p.exists():
             return p
     raise FileNotFoundError(str(OUT / "img" / s))
+
+
+def _imgw(p):
+    """取一张图的名义宽度（px）：SVG 读 <svg width> / viewBox，位图走 PIL。"""
+    p = str(p)
+    if p.lower().endswith(".svg"):
+        head = open(p, encoding="utf-8").read(600)
+        mm = re.search(r'<svg[^>]*\swidth="([\d.]+)"', head)
+        mv = re.search(r'viewBox="0 0 ([\d.]+)', head)
+        w0 = float(mm.group(1)) if mm else (float(mv.group(1)) if mv else 0.0)
+        return int(round(w0)) or 1
+    from PIL import Image
+    return Image.open(p).width
 
 
 def _save(im, p, q=90):
@@ -4268,7 +4301,7 @@ def _reshape_81(blocks):
             _m = re.search(r'viewBox="0 0 ([0-9.]+) ([0-9.]+)"', _t)
             _w = float(_m.group(1)) if _m else 800.0
             return min(cap_px, int(round(_w / 3.0 * 1.62)))
-        return min(cap_px, int(round(Image.open(str(_pick(src))).width / 3.0 * 1.62)))
+        return min(cap_px, int(round(_imgw(_pick(src)) / 3.0 * 1.62)))
 
     def band(page, x0, y0, x1, y1, name, cap_text=None, labels=None):
         src = crop(page, x0, y0, x1, y1, name)
@@ -4542,7 +4575,7 @@ def _reshape_82(blocks):
             i = txt.find('viewBox="0 0 ')
             w = int(txt[i + 13:].split(" ")[0])
         else:
-            w = Image.open(str(_pick(src))).width
+            w = _imgw(_pick(src))
         return min(cap_px, int(round(w / 3.0 * 1.62)))
 
     def band(page, x0, y0, x1, y1, name, cap_text=None, lab=None):
@@ -4740,7 +4773,7 @@ def _reshape_83(blocks):
             i = txt.find('viewBox="0 0 ')
             w = int(txt[i + 13:].split(" ")[0])
         else:
-            w = Image.open(str(_pick(src))).width
+            w = _imgw(_pick(src))
         return min(cap_px, int(round(w / 3.0 * 1.62)))
 
     def band(page, x0, y0, x1, y1, name, cap_text=None):
@@ -5097,7 +5130,7 @@ def _reshape_84(blocks):
             i = txt.find('viewBox="0 0 ')
             w = int(txt[i + 13:].split(" ")[0])
         else:
-            w = Image.open(str(_pick(src))).width
+            w = _imgw(_pick(src))
         return min(cap_px, int(round(w / 3.0 * 1.62)))
 
     def bgfix(src, rgb):
@@ -5592,7 +5625,7 @@ def _reshape_85(blocks):
             i = txt.find('viewBox="0 0 ')
             w = int(txt[i + 13:].split(" ")[0])
         else:
-            w = Image.open(str(_pick(src))).width
+            w = _imgw(_pick(src))
         return min(cap_px, int(round(w / 3.0 * 1.62)))
 
     def bgfix(src, rgb):
@@ -6168,7 +6201,7 @@ def _reshape_861(blocks):
             i = txt.find('viewBox="0 0 ')
             w = int(txt[i + 13:].split(" ")[0])
         else:
-            w = Image.open(str(_pick(src))).width
+            w = _imgw(_pick(src))
         return min(cap_px, int(round(w / 3.0 * 1.62)))
 
     def bgfix(src, rgb):
@@ -6430,7 +6463,7 @@ def _reshape_862(blocks):
             i = txt.find('viewBox="0 0 ')
             w = int(txt[i + 13:].split(" ")[0])
         else:
-            w = Image.open(str(_pick(src))).width
+            w = _imgw(_pick(src))
         return min(cap_px, int(round(w / 3.0 * 1.62)))
 
     def bgfix(src, rgb):
@@ -6874,7 +6907,7 @@ def _reshape_863(blocks):
             i = txt.find('viewBox="0 0 ')
             w = int(txt[i + 13:].split(" ")[0])
         else:
-            w = Image.open(str(_pick(src))).width
+            w = _imgw(_pick(src))
         return min(cap_px, int(round(w / 3.0 * 1.62)))
 
     def bgfix(src, rgb):
@@ -7394,7 +7427,7 @@ def _reshape_103(blocks):
 
     def fig(name, capt, cap_px=620):
         from PIL import Image
-        w = min(cap_px, int(round(Image.open(str(_pick(name))).width / 3.0 * 1.62)))
+        w = min(cap_px, int(round(_imgw(_pick(name)) / 3.0 * 1.62)))
         cap = '<p class="figcap">%s</p>' % capt if capt else ""
         out.append('<figure class="fig"><img src="img/%s" style="width:%dpx" '
                    'alt="教材插图"></figure>%s' % (name, w, cap))
@@ -7771,7 +7804,7 @@ def _reshape_102(blocks):
 
     def fig(name, capt, cap_px=300, side=False):
         from PIL import Image
-        w = min(cap_px, int(round(Image.open(str(_pick(name))).width / 3.0 * 1.62)))
+        w = min(cap_px, int(round(_imgw(_pick(name)) / 3.0 * 1.62)))
         cap = '<p class="figcap">%s</p>' % capt if capt else ""
         if side:
             out.append('<div class="figside"><figure class="fig"><img src="img/%s" '
@@ -8090,7 +8123,7 @@ def _reshape_1014(blocks):
 
     def fig(name, capt, cap_px=620, side=False):
         from PIL import Image
-        w = min(cap_px, int(round(Image.open(str(_pick(name))).width / 3.0 * 1.62)))
+        w = min(cap_px, int(round(_imgw(_pick(name)) / 3.0 * 1.62)))
         cap = '<p class="figcap">%s</p>' % capt if capt else ""
         if side:
             out.append('<div class="figside"><figure class="fig"><img src="img/%s" '
@@ -8776,7 +8809,7 @@ def _reshape_1012(blocks):
         out.append('<p class="sub">%s</p>' % h)
 
     def wof(src, cap_px=300):
-        return min(cap_px, int(round(Image.open(str(_pick(src))).width / 3.0 * 1.62)))
+        return min(cap_px, int(round(_imgw(_pick(src)) / 3.0 * 1.62)))
 
     def side(name, capt, cap_px=300):
         out.append('<div class="figside"><figure class="fig"><img src="img/%s" style="width:%dpx"'
@@ -9056,7 +9089,7 @@ def _reshape_1011(blocks):
         out.append('<p class="eq">%s</p>' % h)
 
     def wof(src, cap_px=620):
-        return min(cap_px, int(round(Image.open(str(_pick(src))).width / 3.0 * 1.62)))
+        return min(cap_px, int(round(_imgw(_pick(src)) / 3.0 * 1.62)))
 
     def pic(name, cap_px=620, gap="10px 0&nbsp;4px"):
         out.append('<figure class="fig" style="margin:%s"><img src="img/%s" style="width:%dpx"'
@@ -9262,7 +9295,7 @@ def _reshape_924(blocks):
                 "<span>%s</span><span>%s</span></span>" % (hi, lo))
 
     def wof(src, cap_px=620):
-        return min(cap_px, int(round(Image.open(str(_pick(src))).width / 3.0 * 1.62)))
+        return min(cap_px, int(round(_imgw(_pick(src)) / 3.0 * 1.62)))
 
     def pic(name, cap_px=620, gap="10px 0&nbsp;4px"):
         out.append('<figure class="fig" style="margin:%s"><img src="img/%s" style="width:%dpx"'
@@ -9599,7 +9632,7 @@ def _reshape_923(blocks):
         return '<span class="ovl"><i>y</i></span>'
 
     def wof(src, cap_px=620):
-        return min(cap_px, int(round(Image.open(str(_pick(src))).width / 3.0 * 1.62)))
+        return min(cap_px, int(round(_imgw(_pick(src)) / 3.0 * 1.62)))
 
     def pic(name, cap_px=620, gap="10px 0&nbsp;4px", pad=2):
         src = _crop_from(name)
@@ -9888,7 +9921,7 @@ def _reshape_921b(blocks):
         out.append('<p class="sub">%s</p>' % h)
 
     def wof(src, cap_px=620):
-        return min(cap_px, int(round(Image.open(str(_pick(src))).width / 3.0 * 1.62)))
+        return min(cap_px, int(round(_imgw(_pick(src)) / 3.0 * 1.62)))
 
     def pic(page, rect, name, cap_px=620, gap="10px 0&nbsp;4px", pad=2):
         src = _crop(page, rect, name, 3, pad)
@@ -10259,7 +10292,7 @@ def _sum10(blocks):
         out.append('<div class="drill"><h2>%s</h2></div>' % name)
 
     def wof(src, cap_px=690):
-        return min(cap_px, int(round(Image.open(str(_pick(src))).width / 3.0 * 1.62)))
+        return min(cap_px, int(round(_imgw(_pick(src)) / 3.0 * 1.62)))
 
     def pic(page, rect, name, cap_text=None, cap_px=690, gap="14px 0&nbsp;6px", pad=3):
         src = _crop(page, rect, name, 3, pad)
@@ -10485,7 +10518,7 @@ def _sum6(blocks):
         out.append('<div class="drill"><h2>%s</h2></div>' % name)
 
     def wof(src, cap_px=690):
-        return min(cap_px, int(round(Image.open(str(_pick(src))).width / 3.0 * 1.62)))
+        return min(cap_px, int(round(_imgw(_pick(src)) / 3.0 * 1.62)))
 
     def pic(page, rect, name, cap_text=None, cap_px=690, gap="14px 0&nbsp;6px", pad=4, px=None):
         src = _crop(page, rect, name, 3, pad)
@@ -10782,7 +10815,7 @@ def _sum9(blocks):
         out.append('<p style="font-weight:700;margin:20px 0&nbsp;8px">%s</p>' % name)
 
     def wof(src, cap_px=700):
-        return min(cap_px, int(round(Image.open(str(_pick(src))).width / 3.0 * 1.62)))
+        return min(cap_px, int(round(_imgw(_pick(src)) / 3.0 * 1.62)))
 
     def pic(page, rect, name, cap_px=700, gap="12px 0&nbsp;14px", pad=6):
         src = _crop(page, rect, name, 3, pad)
@@ -10946,7 +10979,7 @@ def _sum8(blocks):
             i = txt.find('viewBox="0 0 ')
             w = int(txt[i + 13:].split(" ")[0])
         else:
-            w = Image.open(str(_pick(src))).width
+            w = _imgw(_pick(src))
         return min(cap_px, int(round(w / 3.0 * 1.62)))
 
     def fig(page, x0, y0, x1, y1, name, cap_text, cap_px=520, pad=8):
@@ -23875,7 +23908,7 @@ def _reshape_911(blocks):
             i = txt.find('viewBox="0 0 ')
             w = int(txt[i + 13:].split(" ")[0])
         else:
-            w = Image.open(str(_pick(src))).width
+            w = _imgw(_pick(src))
         return min(cap_px, int(round(w / 3.0 * 1.62)))
 
     def fig(page, x0, y0, x1, y1, name, cap_text=None, cap_px=640, pad=6, cls=""):
@@ -24197,7 +24230,7 @@ def _reshape_912(blocks):
             i = txt.find('viewBox="0 0 ')
             w = int(txt[i + 13:].split(" ")[0])
         else:
-            w = Image.open(str(_pick(src))).width
+            w = _imgw(_pick(src))
         return min(cap_px, int(round(w / 3.0 * 1.62)))
 
     def fig(page, x0, y0, x1, y1, name, cap_text=None, cap_px=560, pad=6):
