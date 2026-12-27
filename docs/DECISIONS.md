@@ -15728,3 +15728,24 @@ D-655 落初中六册时按 PDF 目录的课号 20→22 跳号判断「缺一课
 - `README.md`「本地构建」写上这条流程；同时把「网页产物是自包含 HTML」改准——英语等已引同目录层级的 `_base.css`，分发要连它一起带走。
 
 实测：当前工作区 17 册 857 个文件全部落盘、退出 0；把 `en-g9a/audio` 临时改名后脚本报「缺音频 1 册：en-g9a」并打印初中重建命令、退出 1，恢复后回到 0。
+
+## D-661 初中语文 6 册插图扁平化进各册 img/ 并全量转 WebP（2026-12-28）
+
+口径对齐数学 D-650/D-652：图只落在 `<book>/img/` 下一层，不再套 `<book>/img/<book>/`。
+6 册共移图 920 张（153+175+161+154+129+148），`data/sections/<book>.json` 的 fig `src`
+同步把 `"img/<book>/` 收成 `"img/`（153/173/160/154/127/146 处，两数差是同图被两节共用）。
+随后 `scripts/webp_pages.py <book> --force --drop-png --q 88 --method 4` 逐册转码并删原 PNG：
+800 张 PNG 153.6 MB → 99.3 MB（73–75%），六册 img 目录合计 113 MB（含页图等既有 webp）。
+`section_page._img()` 渲染时按「同目录有 .webp 就用它」取图，数据层 `src` 仍写 `.png`，
+所以库内不出现 png 也能渲染，闸门照样过。method 用 4：chn-g8b 之前用 6 出现过「几十分钟
+转不动一张」。
+
+顺带修 `build_chn_jr_web.py` 的一个既存 bug：它把 `sp.css_for(patch)` 的**裸 CSS** 直接
+换进 `@@CSS@@`（模板里该占位紧贴 `</head>`），单元页与册桥因此把整份通用壳当正文印出来，
+一打开是一屏样式源码。改成与节页同一套：`<link rel="stylesheet" href="../_base.css">` +
+`<style>…</style>` + 自带 `<style>` 的 `CARD_CSS`。六册 35 张单元页 + 6 张册桥重新生成。
+
+验收：`check_section_links.py` 六册全过；`check_chn_text.py --all` 18 册 0 错；节页 HTML 里
+`img/chn-g*/` 嵌套引用 0 处、`src="img/*.png"` 0 处（全改 .webp）；七上 1.1、八上 5.3、
+八下 u3 与五张图抽检目视正常。提交（本地未 push）。
+

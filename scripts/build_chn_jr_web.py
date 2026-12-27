@@ -75,7 +75,12 @@ def build(book_id: str) -> None:
         items_by_name[u["name"]] = [x for x in u.get("items") or [] if x.get("page")]
 
     patch = book.get("patch") or "prim_section.css"
-    css = sp.css_for(patch) + CARD_CSS
+    # 节页那套把通用壳落成同目录 _base.css 再 link（section_page.build 里写盘），左栏目录与
+    # 单元页共用同一个文件才不会跳；这里给单元页/册桥加自己的 CARD_CSS 一段（自带 <style>）。
+    # 别再把 css_for() 的裸 CSS 直接塞进 @@CSS@@：模板里 @@CSS@@ 紧贴 </head>，裸 CSS 会被
+    # 浏览器当正文印出来（整页单元页变成一屏样式源码）。
+    css = ('<link rel="stylesheet" href="../_base.css">'
+           f'<style>{sp.css_for(patch)}</style>' + CARD_CSS)
     out_dir = ROOT / book["out_dir"]
     out_dir.mkdir(parents=True, exist_ok=True)
 
