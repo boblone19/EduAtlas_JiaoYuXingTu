@@ -103,8 +103,17 @@ body{
   .toc-sec .st a{border-bottom:none;}
 }
 
-/* 打印：按课目录压紧行距与字号，让 20 讲以上的册尽量收在封面一页内 */
+/* 打印：封面整体压紧，让 24 讲的册（四上）也能把目录 + 说明条 + 页脚收进一页。
+   屏幕样式不动，只改打印态——封面是纸件的第一页，翻页处断在说明块之前很难看。 */
 @media print{
+  .cover h1{font-size:27px;margin:3mm 0 2mm;}
+  .cover .sub{font-size:14.5px;}
+  .cover .rule{margin:3.4mm 0 2.4mm;}
+  .cover .toc{font-size:12.5px;}
+  .cover .toc div{padding:0.5px 0;}
+  .cover .toc .u{font-size:11.5px;}
+  .cover .note{font-size:11.5px;line-height:1.5;padding:2mm 3.4mm;margin-top:2.4mm;}
+  .cover .foot{font-size:11px;padding-top:2mm;}
   .cover .toc.toc-sec .sec{padding:0.6px 0;}
   .cover .toc.toc-sec .st a{font-size:11.5px;}
 }
@@ -112,3 +121,7 @@ body{
 /* 顶部工具栏（页头 + 胶囊条）是 sticky、约 99px：从节页组卡带 ?v=sec#讲 跳进来时，
    标题要落在条下面而不是被压住 */
 .lec{scroll-margin-top:106px;}
+
+/* 讲号列：「第二十四讲」5 个字比共享基线的 64px 宽，旧宽度会让文字压到讲名上。
+   放在文件末尾，屏幕与打印（12.5px）都吃到同一条。 */
+.cover .toc .n{width:70px;}
