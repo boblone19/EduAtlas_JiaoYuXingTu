@@ -34089,7 +34089,18 @@ def _reshape1422b2(blocks):
             "特点，研究它是一个怎样的数列，并证明你的结论．</p>"
             % (AN, N_, SN, P_, N_, Q_, N_, R_, P_, Q_, R_, P_, P_, Q_, R_,
                A1, AA("2"), AA("3"), AA("4"), AA("5"), P_, Q_, R_, AN))
-    fig(27, (92, 520, 352, 626), "s422b.png", "图 4.2-3", w=52)
+    # 图 4.2-3 原是电子表格截图（webp，780×318）：A1/A2/A3 分别是 P、Q、R 的值，B、C 两列是
+    # 对应的 Sₙ 与 Aₙ，D 列空着。数据本身是本图的信息载体，改成站内真 table 保留列标与行号
+    # （D-602），像素尺寸只影响观感，不影响正文。
+    raw('<div style="width:56%;margin:10px auto 2px">'
+        + tgrid([["", "A", "B", "C", "D"],
+                 ["1", "1", "3", "3", ""],
+                 ["2", "2", "8", "5", ""],
+                 ["3", "0", "15", "7", ""],
+                 ["4", "", "24", "9", ""],
+                 ["5", "", "35", "11", ""]])
+        + '</div>')
+    raw('<p class="figcap" style="text-align:center;margin:0 0 10px">图 4.2-3</p>')
     pnote("图 4.2-3 中的电子表格 A 列中 A1，A2，A3 分别表示 %s，%s，%s 的值，B 列、C 列中"
           "分别是相应的 %s 和 %s 的值．" % (P_, Q_, R_, SN, AN), w=32)
 
@@ -38244,7 +38255,7 @@ def _reshape1532b2(blocks):
          + GT + "0．")
 
     raw('<p class="grp">拓广探索</p>')
-    fig("img/s532o.png", "（第 13 题）", "float:right;width:30%;margin:0 0 8px 16px")
+    fig("img/s532o-cubic.svg", "（第 13 题）", "float:right;width:30%;margin:0 0 8px 16px")
     item("13. 利用信息技术工具，根据给定的 " + A_ + "，" + B_ + "，" + C_ + "，" + D_
          + " 的值，可以画出函数")
     raw('<p class="eq" style="text-indent:0">' + FX + "＝" + A_ + X3S + "+" + B_
