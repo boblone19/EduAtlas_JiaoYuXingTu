@@ -15661,3 +15661,20 @@ D-653 只清了三–六年级 8 册，一二年级 4 册（一上 73 / 一下 6
 重跑 `section_page.py` 四册，HTML 零 diff；`chn_figs.py <book>` 四册都走早退、不再抠图。
 18 册页图合计清退 464 张 / 约 28.5 MB，盘上一张 `fig-p` 都不剩，`_fig_blocklist.json`
 作为 D-651 的人工判定记录保留（页图已无，blocklist 只作历史依据）。
+
+## D-659 五上数学 5.1 规律篇 B（拼桌 n=2+2m 与行程 s=320(a+b)）入库（2026-12-28）
+
+承接 D-656 同口径，补齐 math-g5a 5.1《用字母表示数和数量关系》概念篇 A（P55–59，
+已入库）之后的规律探究 B。范围只取教材 P63 例 4 拼桌、P64 例 5 火车行程及其同页
+“试一试”的正逆迁移，共 5 步：①拼桌直观数座位（两端 2 人＋上下每桌 2 人）；
+②列表枚举归纳 n=2+2m；③正逆代入（m=15→n=32、n=52→m=25）；④行程总时间法与
+分段相加法对比 s=320(a+b)=320a+320b；⑤由 s=2240、a=3 逆求 b=4。每步 1 题即时核对，
+全 SVG、零外链、`@media print` 隐控件，Chrome 多状态截图目检 + Playwright 全流程
+点击/判分/重置断言通过。
+
+P60–62 练习十一、P65–67 后续练习、P62 拓展提升（面积分配律/年龄魔术）与两张 addl
+拓展页保持纸笔，不做练习闯关（沿用习题/练习不互动口径）。源工程
+`interactive-src/math-g5a-5-1-patterns/` 经 inline.py 打包到
+`output/web/prim/math/math-g5a/interactive/`；`data/sections/math-g5a.json` 在 P64 fig
+块后纯增 interactive 块，节页 `math-g5a-5-1.html` 同位置插同款 widget-card。
+提交 `0a1b07e9`（4 文件 +938，本地未 push）。
