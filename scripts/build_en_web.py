@@ -289,6 +289,8 @@ def build_prep() -> None:
     """
     tokens = (TPL / "tokens.css").read_text(encoding="utf-8")
     html = (TPL / "prep.html").read_text(encoding="utf-8").replace("{{TOKENS}}", tokens)
+    # 面包屑里的册数随书架现算（原写死「英语 8 册」，湘少并入后是 21 册）
+    html = html.replace("{{N_BOOKS}}", str(shelf_count()))
     out = OUT / "prep.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html, encoding="utf-8")
@@ -337,6 +339,17 @@ def bridge_cards(books: list[dict]) -> str:
             f'<span><b>{x["pages"]}</b> 张原页</span></div>'
             f'<div class="tag">{x["edition"]} · 节页 · 单元页 · 册桥</div></a>')
     return chr(10).join(out)
+
+
+def shelf_count() -> int:
+    """书架页头的册数：湘少/人教走册桥的 16 册 + 初中整册页 5 册 + 其余有派生的册。
+
+    书架页与预备页面包屑共用这一处，别在两处各写一套口径。
+    """
+    xs, rm = bridge_books("en-g"), bridge_books("en-rm-")
+    xs_ids = {x["book"] for x in xs}
+    rest = [b for b in ALL_BOOKS if b[0] not in JUNIOR and b[0] not in xs_ids]
+    return len(xs) + len(rm) + len(JUNIOR) + len(rest)
 
 
 def build_shelf() -> None:
@@ -419,10 +432,14 @@ def build_shelf() -> None:
           background:var(--card);border:1.5px solid var(--brand-line);color:var(--brand);
           text-decoration:none;font-size:13.5px;box-shadow:var(--shadow)}}
   .entry:hover{{border-color:var(--brand)}}
+  .crumb{{max-width:1000px;margin:0 auto;padding:18px 16px 0;font-size:13px;color:var(--muted)}}
+  .crumb a{{color:var(--brand);text-decoration:none}}
+  .crumb a:hover{{text-decoration:underline}}
 </style></head>
 <body class="subj-en">
+<div class="crumb"><a href="../index.html">← 全部科目</a> · 英语</div>
 <header><div class="wrap">
-  <h1>英语 <em>{len(xs) + len(rm) + len(jhs) + len(pri_rest)} 册</em></h1>
+  <h1>英语 <em>{shelf_count()} 册</em></h1>
   <p>小学两套书都已并进<b>节页体系</b>：一单元一页、一课一页，左栏切换单元，点卡片进册桥。
      <b>湘少版</b> 8 册与<b>人教版</b>（精通 6 册 + PEP 五下、六下）8 册，共 16 册。<br>
      初中 5 册仍是整册页（人教 2024 新版，<b>没有九年级下册</b>）：教材的句子和词表都是抽出来的，双击就开，不联网。</p>
@@ -446,7 +463,7 @@ def build_shelf() -> None:
 </main>
 <footer>英语这套 PDF 有文本层（矢量排版），句子和词表都是从文字里抽的，不是识图。
 小学两套 16 册都已按页切成节页：湘少一页一节（三上–六下 520 节），人教按课时切（8 册 287 节）。
-湘少各册旧整册页仍在 <code>en/&lt;册&gt;/index.html</code>（课文、认词、填空、排序），等初中 5 册也进节页体系后整批退役。
+湘少 8 册的旧整册页已于 2026-12-27 退役，书架上只剩节页体系入口；初中 5 册仍是整册页，等它们也进节页体系后一起退役。
 初中 5 册另多出扉页的 BIG Question、单元目标（In this unit, you will）和 Look and share，课文分 Section A / B；
 八下、九上的书末词表是 A–Z 排序，没有单元小标题，词条靠每条结尾的页码归单元。</footer>
 </body></html>

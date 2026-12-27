@@ -593,6 +593,16 @@ U1–U4 一路递进）与**「谁的 / 正在做」**（名词性物主代词 m
      另截 g3a Unit 1 / g5b Unit 6 两张单元页目检，「单元原页」两图正常显示 WebP 无破图。
    - 仍待做：① 老册页 `output/web/en/<book>/index.html`（湘少 8 + 初中 5）等初中 5 册也进节页体系后再整批删；
      ④ push（main 已累计约 140 个未 push 提交）。
+9. **每个英语页都能回两处**（2026-12-27 补齐，起因是用户点 `en-rm-g3a-2-2.html` 左上角「小学英语」觉得回错了）：
+   - 事实核查：16 册 996 个 HTML（节页 + 单元页 + 册桥）顶栏首级 100% 是 `<a href="../../../en/index.html">小学英语</a>`
+     （`data/sections/en-*.json` 的 `home_href` 16 册一致，`section_page.py` 渲染同一处），全站 `output/web` 里
+     `books-en` 出现 **0 次**、`index.html#books-*` 引用 **0 处** —— 用户看到的 `index.html#books-en` 是旧版页面的缓存/历史，
+     不是当前产物。
+   - 真正的断头路在**书架页**：`en/index.html` 22 条链接里没有一条回整站首页。已按 `prep.html` 同款补 `.crumb`：
+     书架页「← 全部科目 · 英语」→ `../index.html`，`en/prep.html`「← 英语 N 册 · 全部科目」；
+     预备页面包屑原来写死「英语 8 册」，改由 `shelf_count()` 现算（21 册），与书架页头同源（一处口径，别两处各写一套）。
+   - 链路现在闭合：节页/单元页/册桥 →(小学英语) 书架 →(全部科目) 首页；初中册页 `.book-head` 的「英语」也回书架。
+   - 顺带把书架页页脚那句「湘少各册旧整册页仍在…」改成「已于 2026-12-27 退役，只剩初中 5 册是整册页」。
 8. **湘少 8 册接入口**（2026-12-27，照人教那套，一处不落地对齐）：
    - `scripts/build_en_web.py`：`rm_books()` → `bridge_books(prefix)`、`rm_cards()` → `bridge_cards()`（判据仍是
      「派生数据 + 册桥文件都在」，`b.startswith(prefix)`）；`build_shelf()` 改成三段 —— `id="xs"`「小学 · 湘少版 · 8 册」
