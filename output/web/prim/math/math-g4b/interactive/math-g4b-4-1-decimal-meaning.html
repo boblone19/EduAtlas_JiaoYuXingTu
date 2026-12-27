@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小数的意义和读写法互动课件（四下 4.1）</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0284c7; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0369a1; background: #e0f2fe; border: 1px solid #bae6fd; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0284c7; border-color: #0284c7; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper span { min-width: 250px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+  @media print { .controls { display: none !important; } #app { grid-template-rows: 56px 1fr; } }
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0369a1; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #0284c7; stroke-width: 2; }
+  .f-opt text { fill: #0284c7; font-size: 14.5px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.sel text { fill: #92400e; }
+  .f-opt.good rect { fill: #5eead4; stroke: #0f766e; }
+  .f-opt.good text { fill: #0f766e; }
+  .f-opt.bad rect { fill: #fee2e2; stroke: #dc2626; }
+  .f-opt.bad text { fill: #dc2626; }
+  .svg-btn { cursor: pointer; }
+  .svg-btn rect { transition: fill .15s; }
+  .svg-btn:hover rect { fill: #0369a1; }
+  .svg-btn text { pointer-events: none; }
+  .svg-seg { cursor: pointer; }
+  .svg-seg rect { fill: #fff; stroke: #0284c7; stroke-width: 1.8; }
+  .svg-seg text { fill: #0284c7; font-size: 13px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .svg-seg.on rect { fill: #0284c7; }
+  .svg-seg.on text { fill: #fff; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">数</span>
+    <h1>小数的意义和读写法 · 米尺上的小数</h1>
+    <span class="sub">四年级下册 · 第四单元 · 教材第 32–35 页例 1–例 4（练习九与“做一做”保持纸笔）</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 4.1</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap"><div id="stage"></div></main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <div class="stepper">
+        <button type="button" class="btn" id="step-prev">‹ 上一步</button>
+        <span id="step-label">步骤 1/5 · 十分之几与一位小数</span>
+        <button type="button" class="btn" id="step-next">下一步 ›</button>
+      </div>
+    </div>
+    <div class="ctrl-group"><button type="button" class="btn primary" id="check-btn">核对本题</button></div>
+    <button type="button" class="btn" id="reset">重置全部</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+<script>
+(function () {
+'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '小数的意义和读写法互动课件' });
+  stage.appendChild(scene);
+  var view = svgEl('g', {}); scene.appendChild(view);
+  var INK = '#1f2d3d', GREEN = '#0f766e', RED = '#dc2626', ORANGE = '#d97706', BLUE = '#0284c7';
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) { t.setAttribute('text-anchor', opt.anchor); t.style.textAnchor = opt.anchor; }
+    if (opt && opt.baseline) { t.setAttribute('dominant-baseline', opt.baseline); t.style.dominantBaseline = opt.baseline; }
+    t.textContent = str; return t;
+  }
+  function measureW(s, size) { var c = document.createElement('canvas').getContext('2d'); c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif'; return c.measureText(s).width; }
+  var NO_LINE_START = '，。、；：！？）】》」』.,;:!?)]}';
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) { var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line && NO_LINE_START.indexOf(ch) < 0) { out.push(line); line = ch; } else line += ch; }
+    if (line) out.push(line); return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var g = svgEl('g', {});
+    wrapText(str, maxW, size || 15).forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    var style = '';
+    if (extra) for (var k in extra) { if (k === 'fill' || k === 'stroke' || k === 'stroke-width' || k === 'opacity' || k === 'stroke-dasharray') style += k + ':' + extra[k] + ';'; else at[k] = extra[k]; }
+    if (style) at.style = style;
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) { var g = svgEl('g', {}); g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' })); return g; }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 64, title, 'bd-card-title')); if (sub) g.appendChild(text(80, 94, sub, 'bd-card-sub'));
+    view.appendChild(g); return g;
+  }
+  function rightCard() { var g = card(980, 20, 580, 840); view.appendChild(g); return g; }
+  function panelTitle(g, s) { g.appendChild(text(88, 200, s, 'bd-kicker', { size: 16.5, weight: 800, fill: '#075985' })); }
+
+  function freshState() {
+    return { step: 0, tenth: 3, hund: 4, thou: 0, pos: 1, rwMode: 0, read: 0, write: 0, picks: [null,null,null,null,null], fbs: [null,null,null,null,null] };
+  }
+  var state = freshState();
+  var LAST = 4;
+  var STEPS = [
+    { title: '活动 1 · 十分之几与一位小数', pill: '把 1 m 平均分成 10 份，每份是 1 dm', page: '教材第 32 页 例 1（上）',
+      desc: '1 dm 是 1 m 的十分之一，即 1/10 m，也可以写成 0.1 m。点选 1、3、7 dm，观察：几分米就是十分之几米，写成一位小数零点几。分母是 10 的分数可以用一位小数表示。',
+      tips: '十分之几 → 一位小数（0.几）。', expr: '1 dm = 1/10 m = 0.1 m', ruleTitle: '一位小数的意义',
+      rule: '把 1 m 平均分成 10 份，每份 1 dm=1/10 m=0.1 m。3 dm=3/10 m=0.3 m，7 dm=7/10 m=0.7 m。一位小数表示十分之几，计数单位是 0.1。' },
+    { title: '活动 2 · 百分之几与两位小数', pill: '把 1 m 平均分成 100 份，每份是 1 cm', page: '教材第 32–33 页 例 1（中）',
+      desc: '1 cm 是 1 m 的一百分之一，即 1/100 m，写成 0.01 m。点选 1、4、8 cm：几厘米就是百分之几米，写成两位小数（不足两位时前面补 0，如 4 cm=0.04 m）。分母是 100 的分数可以用两位小数表示。',
+      tips: '百分之几 → 两位小数（0.0几）。', expr: '1 cm = 1/100 m = 0.01 m', ruleTitle: '两位小数的意义',
+      rule: '1 cm=1/100 m=0.01 m；4 cm=4/100 m=0.04 m；8 cm=8/100 m=0.08 m。两位小数表示百分之几，计数单位是 0.01。' },
+    { title: '活动 3 · 千分之几与相邻计数单位的进率', pill: '把 1 m 平均分成 1000 份，每份是 1 mm', page: '教材第 33 页 例 1（下）',
+      desc: '1 mm=1/1000 m=0.001 m。小数的计数单位是十分之一、百分之一、千分之一……分别写作 0.1、0.01、0.001。点三张单位卡，看它们与长度单位的对应；相邻两个计数单位之间的进率都是 10。',
+      tips: '每相邻两个计数单位间的进率是 10。', expr: '0.1 = 10 × 0.01 = 100 × 0.001', ruleTitle: '小数计数单位与进率',
+      rule: '1 mm=1/1000 m=0.001 m；三位小数表示千分之几，计数单位 0.001。10 个 0.001 是 0.01，10 个 0.01 是 0.1，10 个 0.1 是 1，进率都是 10。' },
+    { title: '活动 4 · 小数数位顺序表', pill: '以 5.63 为例，看清每个数字所在的数位', page: '教材第 34 页 例 2',
+      desc: '小数由整数部分、小数点和小数部分组成。小数点右边第一位是十分位（计数单位 0.1），第二位是百分位（0.01），第三位是千分位（0.001）。点表格中的数位，查看 5.63 各数字表示的意义。',
+      tips: '小数点后依次是十分位、百分位、千分位……', expr: '5.63 = 5 个一 + 6 个 0.1 + 3 个 0.01', ruleTitle: '数位与计数单位',
+      rule: '个位的计数单位是一（个）；十分位表示几个十分之一（0.1），百分位表示几个百分之一（0.01），千分位表示几个千分之一（0.001）。' },
+    { title: '活动 5 · 小数的读法和写法', pill: '读小数：小数部分依次读出每个数字；写小数：依次写出每个数字', page: '教材第 35 页 例 3–例 4',
+      desc: '读 0.58、3.5、41.47，整数部分按整数读法读，小数点读作“点”，小数部分依次读出每个数字（如 0.58 读作零点五八，不是“零点五十八”）。写 4.76、0.06、13.15 时，整数部分按整数写法，小数点写在个位右下角，小数部分依次写出每个数字。',
+      tips: '小数部分像读电话号码一样，逐个数字读、逐个数字写。', expr: '0.58 读作 零点五八', ruleTitle: '读写法要点',
+      rule: '读数：整数部分→“点”→小数部分逐位读；写数：整数部分→小数点“.”→小数部分逐位写。如 41.47 读作四十一点四七，零点零六写作 0.06。' }
+  ];
+  var QUIZ = [
+    { q: '3 dm 用米作单位，写成小数是？', opts: ['0.3 m', '0.03 m', '3.0 m'], ans: 0, ok: '正确！3 dm=3/10 m=0.3 m。', bad: '3 dm 是 3/10 m，写成一位小数 0.3 m。' },
+    { q: '4 cm 用米作单位，写成小数是？', opts: ['0.04 m', '0.4 m', '0.004 m'], ans: 0, ok: '正确！4 cm=4/100 m=0.04 m。', bad: '4 cm 是 4/100 m，两位小数 0.04 m（前面补 0）。' },
+    { q: '0.1 里面有（ ）个 0.01。', opts: ['10', '100', '1'], ans: 0, ok: '正确！相邻计数单位进率是 10，0.1=10×0.01。', bad: '0.1 与 0.01 相邻，进率 10。' },
+    { q: '5.63 中的“6”在十分位上，表示 6 个（ ）。', opts: ['0.1', '0.01', '1'], ans: 0, ok: '正确！十分位的计数单位是 0.1，6 表示 6 个 0.1。', bad: '十分位计数单位是十分之一，即 0.1。' },
+    { q: '0.58 正确的读法是？', opts: ['零点五八', '零点五十八', '零点零五八'], ans: 0, ok: '正确！小数部分依次读数字：五、八。', bad: '小数部分要逐位读：0.58 读作零点五八。' }
+  ];
+
+  function optCol(g, x, y, w, opts, cur, fb, ans, attr, h, gap) {
+    opts.forEach(function (v, i) {
+      var yy = y + i * (h + gap), cls = 'f-opt' + (cur === i ? ' sel' : '');
+      if (fb === 'ok' && cur === i) cls = 'f-opt good';
+      else if (fb === 'bad') { if (i === ans) cls = 'f-opt good'; else if (cur === i) cls = 'f-opt bad'; }
+      var cg = svgEl('g', { class: cls }); cg.setAttribute('data-' + attr, i);
+      cg.appendChild(svgEl('rect', { x: x, y: yy, width: w, height: h, rx: 12 }));
+      cg.appendChild(text(x + w / 2, yy + h / 2 + 1, v, '', { size: 14.5, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+  }
+  function uiBtn(g, x, y, w, h, label, attrs, opt) {
+    opt = opt || {};
+    var cg = svgEl('g', { class: 'svg-btn', role: 'button', tabindex: '0' });
+    for (var k in attrs) cg.setAttribute(k, attrs[k]);
+    cg.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: opt.rx || 10, fill: opt.fill || BLUE, stroke: opt.stroke || 'none', 'stroke-width': opt.sw || 1.6 }));
+    cg.appendChild(text(x + w / 2, y + h / 2 + 1, label, '', { size: opt.size || 14, weight: 800, anchor: 'middle', baseline: 'central', fill: opt.fg || '#fff' }));
+    g.appendChild(cg); return cg;
+  }
+  function segBtn(g, x, y, w, h, label, ui, v, on, opt) {
+    opt = opt || {};
+    return uiBtn(g, x, y, w, h, label, { 'data-ui': ui, 'data-v': v }, { fill: on ? (opt.onFill || BLUE) : '#fff', fg: on ? '#fff' : '#334155', stroke: on ? (opt.onFill || BLUE) : '#cbd5e1', size: opt.size || 13 });
+  }
+
+  /* 米尺：10 大格 */
+  function ruler10(g, x, y, w, h, k) {
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, fill: '#f0f9ff', stroke: BLUE, 'stroke-width': 1.6 }));
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w * k / 10, height: h, fill: '#bae6fd', opacity: .85 }));
+    for (var i = 0; i <= 10; i++) {
+      var xx = x + w * i / 10;
+      g.appendChild(svgEl('line', { x1: xx, y1: y, x2: xx, y2: y + h, stroke: '#0369a1', 'stroke-width': i === 0 || i === 10 ? 2 : 1.3 }));
+      g.appendChild(text(xx, y + h + 20, String(i), '', { size: 13, weight: 700, anchor: 'middle', fill: '#475569' }));
+    }
+    g.appendChild(text(x + w + 14, y + h / 2 + 1, '1 m', '', { size: 14, weight: 800, baseline: 'central', fill: '#0369a1' }));
+  }
+  /* 厘米尺：10 大格，每格 10 小份（共 100 份） */
+  function ruler100(g, x, y, w, h, k) {
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, fill: '#f0f9ff', stroke: BLUE, 'stroke-width': 1.6 }));
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w * k / 10, height: h, fill: '#bae6fd', opacity: .85 }));
+    for (var i = 0; i <= 100; i++) {
+      var xx = x + w * i / 100, big = i % 10 === 0;
+      g.appendChild(svgEl('line', { x1: xx, y1: y, x2: xx, y2: y + (big ? h : h * 0.45), stroke: '#0369a1', 'stroke-width': big ? 1.6 : 0.7 }));
+      if (big) g.appendChild(text(xx, y + h + 20, String(i / 10), '', { size: 13, weight: 700, anchor: 'middle', fill: '#475569' }));
+    }
+    g.appendChild(text(x + w + 14, y + h / 2 + 1, '10 cm', '', { size: 14, weight: 800, baseline: 'central', fill: '#0369a1' }));
+  }
+
+  function drawS0(g) {
+    panelTitle(g, '活动 1：1 m 平均分成 10 份（教材 P32 例 1）');
+    [1, 3, 7].forEach(function (k, i) { segBtn(g, 88 + i * 150, 212, 136, 34, k + ' dm', 'tenth', String(k), state.tenth === k, { size: 14 }); });
+    g.appendChild(text(560, 234, '点选刻度，看几分米对应几分之几米、零点几米', '', { size: 13.5, weight: 700, fill: '#475569' }));
+    ruler10(g, 120, 288, 740, 62, state.tenth);
+    var k = state.tenth;
+    g.appendChild(mrect(88, 404, 824, 92, 12, 'bd-white', { fill: '#f0f9ff', stroke: '#bae6fd' }));
+    g.appendChild(text(500, 440, k + ' dm = ' + k + '/10 m = 0.' + k + ' m', '', { size: 26, weight: 800, anchor: 'middle', baseline: 'central', fill: '#075985' }));
+    g.appendChild(text(500, 476, '1 dm = 1/10 m = 0.1 m；几分米就是零点几米。', '', { size: 14.5, anchor: 'middle', fill: '#334155' }));
+    g.appendChild(mrect(88, 510, 824, 58, 12, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4' }));
+    g.appendChild(text(108, 535, '分母是 10 的分数可以用一位小数表示，计数单位是 0.1（十分之一）。', '', { size: 15, weight: 800, fill: GREEN }));
+    g.appendChild(text(108, 558, '0.1、0.3、0.7 都是一位小数。', '', { size: 13.5, fill: '#0f766e' }));
+  }
+  function drawS1(g) {
+    panelTitle(g, '活动 2：1 m 平均分成 100 份（教材 P32–33 例 1）');
+    [1, 4, 8].forEach(function (k, i) { segBtn(g, 88 + i * 150, 212, 136, 34, k + ' cm', 'hund', String(k), state.hund === k, { size: 14 }); });
+    g.appendChild(text(560, 234, '放大 1 cm：它又被平均分成 10 小格，即 1 m 的 1/100', '', { size: 13.5, weight: 700, fill: '#475569' }));
+    ruler100(g, 120, 288, 740, 62, state.hund);
+    var k = state.hund, dec = '0.0' + k;
+    g.appendChild(mrect(88, 404, 824, 92, 12, 'bd-white', { fill: '#f0f9ff', stroke: '#bae6fd' }));
+    g.appendChild(text(500, 440, k + ' cm = ' + k + '/100 m = ' + dec + ' m', '', { size: 26, weight: 800, anchor: 'middle', baseline: 'central', fill: '#075985' }));
+    g.appendChild(text(500, 476, '1 cm = 1/100 m = 0.01 m；不足两位时前面补 0（4 cm→0.04 m）。', '', { size: 14.5, anchor: 'middle', fill: '#334155' }));
+    g.appendChild(mrect(88, 510, 824, 58, 12, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4' }));
+    g.appendChild(text(108, 535, '分母是 100 的分数可以用两位小数表示，计数单位是 0.01（百分之一）。', '', { size: 15, weight: 800, fill: GREEN }));
+    g.appendChild(text(108, 558, '0.01、0.04、0.08 都是两位小数。', '', { size: 13.5, fill: '#0f766e' }));
+  }
+  var UNITS = [
+    { u: '0.1', frac: '1/10', len: '1 dm', name: '十分之一', bg: '#f0f9ff', bd: '#bae6fd', tc: '#075985' },
+    { u: '0.01', frac: '1/100', len: '1 cm', name: '百分之一', bg: '#eff6ff', bd: '#bfdbfe', tc: '#1e40af' },
+    { u: '0.001', frac: '1/1000', len: '1 mm', name: '千分之一', bg: '#f5f3ff', bd: '#ddd6fe', tc: '#5b21b6' }
+  ];
+  function drawS2(g) {
+    panelTitle(g, '活动 3：千分之几与计数单位进率（教材 P33）');
+    UNITS.forEach(function (d, i) {
+      var x = 88 + i * 282, on = state.thou === i;
+      var cg = svgEl('g', { class: 'svg-seg' }); cg.setAttribute('data-ui', 'thou'); cg.setAttribute('data-v', String(i));
+      cg.appendChild(svgEl('rect', { x: x, y: 222, width: 264, height: 132, rx: 14, fill: on ? d.bg : '#fff', stroke: on ? d.tc : '#e2e8f0', 'stroke-width': on ? 2.6 : 1.5 }));
+      cg.appendChild(text(x + 132, 262, d.u, '', { size: 34, weight: 800, anchor: 'middle', baseline: 'central', fill: d.tc }));
+      cg.appendChild(text(x + 132, 300, '= ' + d.frac + ' m', '', { size: 17, weight: 700, anchor: 'middle', baseline: 'central', fill: '#334155' }));
+      cg.appendChild(text(x + 132, 330, d.name + ' · ' + d.len, '', { size: 14, anchor: 'middle', baseline: 'central', fill: '#64748b' }));
+      g.appendChild(cg);
+    });
+    g.appendChild(mrect(88, 372, 824, 96, 12, 'bd-white', { fill: '#fffbeb', stroke: '#fde68a' }));
+    g.appendChild(text(108, 404, '相邻两个计数单位之间的进率都是 10：', '', { size: 15, weight: 800, fill: '#92400e' }));
+    g.appendChild(text(108, 436, '10 个 0.001 = 0.01　　10 个 0.01 = 0.1　　10 个 0.1 = 1', '', { size: 17, weight: 800, fill: '#b45309' }));
+    g.appendChild(mrect(88, 484, 824, 84, 12, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4' }));
+    var d = UNITS[state.thou];
+    g.appendChild(text(108, 514, '当前选中 ' + d.u + '：表示 ' + d.name + '，对应长度 ' + d.len + '。', '', { size: 15, weight: 800, fill: GREEN }));
+    g.appendChild(para(108, 540, '把 1 m 平均分成 1000 份，每份是 1 mm，即 1/1000 m = 0.001 m；三位小数表示千分之几。', 784, 'bd-text', 13.6, 20));
+  }
+  /* S3 数位表 */
+  var POS = [
+    { key: 'ge', head: '个位', unit: '一（个）', val: '5', mean: '5 在个位，表示 5 个一。' },
+    { key: 'shi', head: '十分位', unit: '十分之一（0.1）', val: '6', mean: '6 在十分位，表示 6 个十分之一，即 6 个 0.1。' },
+    { key: 'bai', head: '百分位', unit: '百分之一（0.01）', val: '3', mean: '3 在百分位，表示 3 个百分之一，即 3 个 0.01。' },
+    { key: 'qian', head: '千分位', unit: '千分之一（0.001）', val: '—', mean: '5.63 的千分位上没有数字，可看作 0（5.630）。' }
+  ];
+  function drawS3(g) {
+    panelTitle(g, '活动 4：数位顺序表（教材 P34 例 2，以 5.63 为例）');
+    var x0 = 150, cols = [150, 60, 180, 180, 180], yH = 238, h1 = 42, h2 = 46, h3 = 66;
+    var xs = [x0]; for (var i = 0; i < cols.length; i++) xs.push(xs[i] + cols[i]);
+    var heads = ['整数部分', '小数点', '小数部分', '', ''];
+    // 表头分组
+    g.appendChild(svgEl('rect', { x: xs[0], y: yH, width: cols[0], height: h1, fill: '#e0f2fe', stroke: '#7dd3fc' }));
+    g.appendChild(text(xs[0] + cols[0] / 2, yH + h1 / 2 + 1, '整数部分', '', { size: 14, weight: 800, anchor: 'middle', baseline: 'central', fill: '#075985' }));
+    g.appendChild(svgEl('rect', { x: xs[1], y: yH, width: cols[1], height: h1, fill: '#f1f5f9', stroke: '#cbd5e1' }));
+    g.appendChild(text(xs[1] + cols[1] / 2, yH + h1 / 2 + 1, '.', '', { size: 20, weight: 800, anchor: 'middle', baseline: 'central', fill: '#334155' }));
+    g.appendChild(svgEl('rect', { x: xs[2], y: yH, width: cols[2] + cols[3] + cols[4], height: h1, fill: '#e0f2fe', stroke: '#7dd3fc' }));
+    g.appendChild(text(xs[2] + (cols[2] + cols[3] + cols[4]) / 2, yH + h1 / 2 + 1, '小数部分', '', { size: 14, weight: 800, anchor: 'middle', baseline: 'central', fill: '#075985' }));
+    // 数位行 + 单位行 + 数字行（可点列）
+    var rowY = yH + h1;
+    POS.forEach(function (p, i) {
+      var cx = xs[i === 0 ? 0 : i + 1], cw = cols[i === 0 ? 0 : i + 1];
+      var on = state.pos === i;
+      var cg = svgEl('g', { class: 'svg-seg' }); cg.setAttribute('data-ui', 'pos'); cg.setAttribute('data-v', String(i));
+      cg.appendChild(svgEl('rect', { x: cx, y: rowY, width: cw, height: h2 + h2 + h3, fill: on ? '#fef9c3' : '#fff', stroke: on ? '#ca8a04' : '#cbd5e1', 'stroke-width': on ? 2.4 : 1.2 }));
+      cg.appendChild(text(cx + cw / 2, rowY + h2 / 2, p.head, '', { size: 15, weight: 800, anchor: 'middle', baseline: 'central', fill: on ? '#854d0e' : '#0f172a' }));
+      cg.appendChild(svgEl('line', { x1: cx, y1: rowY + h2, x2: cx + cw, y2: rowY + h2, stroke: '#e2e8f0' }));
+      cg.appendChild(text(cx + cw / 2, rowY + h2 + h2 / 2, p.unit, '', { size: 12.5, anchor: 'middle', baseline: 'central', fill: '#64748b' }));
+      cg.appendChild(svgEl('line', { x1: cx, y1: rowY + h2 * 2, x2: cx + cw, y2: rowY + h2 * 2, stroke: '#e2e8f0' }));
+      cg.appendChild(text(cx + cw / 2, rowY + h2 * 2 + h3 / 2 + 2, p.val, '', { size: 34, weight: 800, anchor: 'middle', baseline: 'central', fill: on ? '#b45309' : '#0c4a6e' }));
+      g.appendChild(cg);
+    });
+    // 小数点列（不可点，跨三行）
+    g.appendChild(svgEl('rect', { x: xs[1], y: rowY, width: cols[1], height: h2 * 2 + h3, fill: '#f8fafc', stroke: '#cbd5e1' }));
+    g.appendChild(text(xs[1] + cols[1] / 2, rowY + (h2 * 2 + h3) / 2, '.', '', { size: 40, weight: 800, anchor: 'middle', baseline: 'central', fill: '#334155' }));
+    var p = POS[state.pos];
+    g.appendChild(mrect(88, 470, 824, 98, 12, 'bd-white', { fill: '#fefce8', stroke: '#fde68a' }));
+    g.appendChild(text(108, 500, p.mean, '', { size: 16, weight: 800, fill: '#854d0e' }));
+    g.appendChild(para(108, 528, '小数部分的数位从左到右依次是十分位、百分位、千分位……每相邻两个数位的计数单位进率是 10。', 784, 'bd-text', 13.8, 20));
+  }
+  /* S4 读写 */
+  var READS = [
+    { n: '0.58', say: '零点五八', tip: '整数部分 0 读“零”，小数部分依次读 5、8。' },
+    { n: '3.5', say: '三点五', tip: '整数部分 3 读“三”，小数点读“点”，小数部分读 5。' },
+    { n: '41.47', say: '四十一点四七', tip: '整数部分按整数读“四十一”，小数部分逐位读 4、7。' }
+  ];
+  var WRITES = [
+    { w: '四点七六', n: '4.76', tip: '整数部分写 4，点小数点，小数部分依次写 7、6。' },
+    { w: '零点零六', n: '0.06', tip: '整数部分写 0，小数部分依次写 0、6（中间的 0 要写）。' },
+    { w: '十三点一五', n: '13.15', tip: '整数部分写 13，小数点后依次写 1、5。' }
+  ];
+  function drawS4(g) {
+    panelTitle(g, '活动 5：读法与写法（教材 P35 例 3–例 4）');
+    segBtn(g, 88, 212, 150, 34, '读数', 'rwMode', '0', state.rwMode === 0, { size: 14 });
+    segBtn(g, 248, 212, 150, 34, '写数', 'rwMode', '1', state.rwMode === 1, { size: 14 });
+    var data = state.rwMode === 0 ? READS : WRITES, idx = state.rwMode === 0 ? state.read : state.write;
+    data.forEach(function (d, i) { segBtn(g, 430 + i * 160, 212, 148, 34, state.rwMode === 0 ? d.n : d.w, 'rwidx', String(i), idx === i, { size: 13 }); });
+    var d = data[idx];
+    g.appendChild(mrect(88, 262, 824, 150, 14, 'bd-white', { fill: '#f0f9ff', stroke: '#bae6fd' }));
+    if (state.rwMode === 0) {
+      g.appendChild(text(200, 338, d.n, '', { size: 52, weight: 800, anchor: 'middle', baseline: 'central', fill: '#075985' }));
+      g.appendChild(text(430, 338, '读作', '', { size: 20, weight: 700, anchor: 'middle', baseline: 'central', fill: '#64748b' }));
+      g.appendChild(text(640, 338, d.say, '', { size: 40, weight: 800, anchor: 'middle', baseline: 'central', fill: '#0369a1' }));
+    } else {
+      g.appendChild(text(250, 338, d.w, '', { size: 34, weight: 800, anchor: 'middle', baseline: 'central', fill: '#075985' }));
+      g.appendChild(text(470, 338, '写作', '', { size: 20, weight: 700, anchor: 'middle', baseline: 'central', fill: '#64748b' }));
+      g.appendChild(text(660, 338, d.n, '', { size: 52, weight: 800, anchor: 'middle', baseline: 'central', fill: '#0369a1' }));
+    }
+    g.appendChild(mrect(88, 428, 824, 86, 12, 'bd-white', { fill: '#fffbeb', stroke: '#fde68a' }));
+    g.appendChild(text(108, 458, '要点', '', { size: 13.5, weight: 800, fill: '#92400e' }));
+    g.appendChild(para(108, 482, d.tip, 784, 'bd-text', 14.2, 21));
+    g.appendChild(mrect(88, 528, 824, 40, 10, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4' }));
+    g.appendChild(text(108, 553, '小数部分要依次读出（写出）每个数字，不能按整数读法把几个数字合成一个数。', '', { size: 13.8, weight: 800, fill: GREEN }));
+  }
+
+  function drawLeft() {
+    var data = STEPS[state.step];
+    var g = leftCard('4.1 小数的意义和读写法', '四年级下册 · 第四单元 · 教材第 32–35 页例 1–例 4（概念探究）');
+    g.appendChild(mrect(64, 108, 872, 52, 14, 'bd-white', { fill: '#f0f9ff', stroke: '#bae6fd' }));
+    g.appendChild(text(88, 140, data.pill, '', { size: 16, weight: 700, fill: INK }));
+    g.appendChild(text(912, 140, data.page, '', { size: 13, fill: '#64748b', anchor: 'end' }));
+    g.appendChild(mrect(64, 172, 872, 416, 16, 'bd-panel'));
+    if (state.step === 0) drawS0(g); else if (state.step === 1) drawS1(g); else if (state.step === 2) drawS2(g); else if (state.step === 3) drawS3(g); else drawS4(g);
+    g.appendChild(mrect(120, 600, 760, 46, 23, 'bd-white', { fill: '#f0f9ff', stroke: '#bae6fd', 'stroke-width': 1.6 }));
+    g.appendChild(text(500, 625, data.expr, '', { size: 17, weight: 800, anchor: 'middle', baseline: 'central', fill: '#0369a1' }));
+    g.appendChild(mrect(64, 660, 872, 180, 14, 'bd-white', { fill: '#fff', stroke: '#e2e8f0' }));
+    g.appendChild(text(88, 688, data.title, 'bd-kicker'));
+    g.appendChild(para(88, 716, data.desc, 824, 'bd-text', 14.3, 22.5));
+    g.appendChild(svgEl('line', { x1: 88, y1: 798, x2: 912, y2: 798, stroke: '#e2e8f0', 'stroke-width': 1.4 }));
+    g.appendChild(text(88, 824, data.tips, '', { size: 14, weight: 700, fill: '#0369a1' }));
+  }
+  function drawRight() {
+    var data = STEPS[state.step], q = QUIZ[state.step], rr = rightCard();
+    rr.appendChild(text(1004, 58, '结论、核对与范围', 'bd-kicker'));
+    rr.appendChild(mrect(1004, 68, 532, 112, 14, 'bd-white', { fill: '#fff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 92, '关键结论', 'bd-small', { size: 12.5, weight: 700 }));
+    rr.appendChild(text(1270, 142, data.expr, '', { size: 15.5, weight: 800, anchor: 'middle', baseline: 'central', fill: '#0369a1' }));
+    rr.appendChild(mrect(1004, 190, 532, 150, 14, 'bd-white', { fill: '#f0f9ff', stroke: '#bae6fd' }));
+    rr.appendChild(text(1024, 216, data.ruleTitle, '', { size: 13, weight: 800, fill: BLUE }));
+    rr.appendChild(para(1024, 242, data.rule, 492, 'bd-text', 13.8, 19.5));
+    rr.appendChild(mrect(1004, 350, 532, 336, 14, 'bd-white', { fill: '#f0f9ff', stroke: '#bae6fd' }));
+    rr.appendChild(text(1024, 378, '当堂核对（本页一题）', '', { size: 13, weight: 800, fill: BLUE }));
+    rr.appendChild(para(1024, 402, q.q, 492, 'bd-text', 14.2, 20));
+    var pick = state.picks[state.step], fb = state.fbs[state.step];
+    optCol(rr, 1024, 452, 492, q.opts, pick, fb, q.ans, 'quizopt', 38, 8);
+    if (fb) { var ok = fb === 'ok'; var fg = para(1024, 598, ok ? q.ok : q.bad, 492, '', 13.2, 19); var ts = fg.querySelectorAll('text'); for (var i = 0; i < ts.length; i++) ts[i].setAttribute('fill', ok ? GREEN : RED); rr.appendChild(fg); }
+    rr.appendChild(mrect(1004, 696, 532, 144, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 722, '范围与边界', '', { size: 13, weight: 800, fill: '#475569' }));
+    rr.appendChild(para(1024, 748, '仅探究教材第 32–35 页例 1–例 4 的正文概念与读写规则。第 33–35 页“做一做”、第 36–37 页练习九（连线、填空、读数写数、数轴标点、涂色等）保持课堂纸笔，不做练习闯关。', 492, 'bd-text', 12.6, 18.2));
+  }
+  function render() { while (view.firstChild) view.removeChild(view.firstChild); drawLeft(); drawRight(); syncControls(); }
+
+  var stepLabel = document.getElementById('step-label'), prevBtn = document.getElementById('step-prev'), nextBtn = document.getElementById('step-next'), checkBtn = document.getElementById('check-btn'), resetBtn = document.getElementById('reset'), readout = document.getElementById('readout');
+  var STEP_NAMES = ['步骤 1/5 · 十分之几与一位小数', '步骤 2/5 · 百分之几与两位小数', '步骤 3/5 · 千分之几与进率', '步骤 4/5 · 数位顺序表', '步骤 5/5 · 读法和写法'];
+  function syncControls() { stepLabel.textContent = STEP_NAMES[state.step]; prevBtn.disabled = state.step === 0; nextBtn.disabled = state.step === LAST; readout.textContent = '步骤 ' + (state.step + 1) + '/' + STEPS.length + ' · ' + STEPS[state.step].title; }
+  function gotoStep(i) { state.step = i; render(); }
+  function handleUi(ui, v) {
+    if (ui === 'tenth') state.tenth = Number(v);
+    else if (ui === 'hund') state.hund = Number(v);
+    else if (ui === 'thou') state.thou = Number(v);
+    else if (ui === 'pos') state.pos = Number(v);
+    else if (ui === 'rwMode') state.rwMode = Number(v);
+    else if (ui === 'rwidx') { if (state.rwMode === 0) state.read = Number(v); else state.write = Number(v); }
+    render();
+  }
+  scene.addEventListener('click', function (e) {
+    var q = e.target.closest('[data-quizopt]');
+    if (q) { var i = Number(q.getAttribute('data-quizopt')), si = state.step; state.picks[si] = i; state.fbs[si] = (i === QUIZ[si].ans) ? 'ok' : 'bad'; render(); return; }
+    var u = e.target.closest('[data-ui]'); if (u) handleUi(u.getAttribute('data-ui'), u.getAttribute('data-v'));
+  });
+  scene.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { var u = e.target.closest && e.target.closest('[data-ui],[data-quizopt]'); if (u) { e.preventDefault(); u.dispatchEvent(new MouseEvent('click', { bubbles: true })); } } });
+  prevBtn.addEventListener('click', function () { if (state.step > 0) gotoStep(state.step - 1); });
+  nextBtn.addEventListener('click', function () { if (state.step < LAST) gotoStep(state.step + 1); });
+  checkBtn.addEventListener('click', function () { var si = state.step; if (state.picks[si] == null) { readout.textContent = '请先在右侧选择一个答案，再点“核对本题”。'; return; } state.fbs[si] = (state.picks[si] === QUIZ[si].ans) ? 'ok' : 'bad'; render(); readout.textContent = state.fbs[si] === 'ok' ? '回答正确，请看右侧解析。' : '再想一想，可重新选择答案。'; });
+  resetBtn.addEventListener('click', function () { state = freshState(); render(); readout.textContent = '已重置全部状态。'; });
+  document.addEventListener('keydown', function (e) { if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === 'ArrowLeft' && state.step > 0) gotoStep(state.step - 1); else if (e.key === 'ArrowRight' && state.step < LAST) gotoStep(state.step + 1); });
+  var backBtn = document.getElementById('back-btn');
+  try { var params = new URLSearchParams(location.search), back = params.get('back'); if (back) { backBtn.hidden = false; backBtn.addEventListener('click', function () { location.href = back; }); } } catch (err) {}
+  try { var hm = (location.hash || '').match(/s(\d)/); if (hm) state.step = Math.max(0, Math.min(LAST, parseInt(hm[1], 10) - 1)); } catch (err) {}
+  render();
+})();
+</script>
+</body>
+</html>
