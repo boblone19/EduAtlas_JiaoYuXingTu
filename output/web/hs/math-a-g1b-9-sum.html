@@ -619,6 +619,19 @@ table.ntab.t45q{width:auto;margin:8px auto}
 table.ntab.t45q th,table.ntab.t45q td{padding:3px 10px;font-size:.95em;text-align:center;
   min-width:62px;white-space:nowrap}
 table.ntab.t45q,table.ntab.t45q th,table.ntab.t45q td{border:1px solid #b9c6d4}
+/* 表格截图搬真 table（D-597）：行首也是表头（首列浅底），多列表要压窄 */
+table.ntab.t45g th{background:#eaf2f8;font-weight:400;vertical-align:middle}
+table.ntab.t45d{font-size:12.5px}
+table.ntab.t45d th,table.ntab.t45d td{padding:3px 4px;min-width:0}
+/* 表 4.2-3 / 4.4-2 性质表（D-597）：首列项目列窄、图象格嵌 SVG、整行文字说明跨两列 */
+table.ntab.tp{width:100%;max-width:420px;table-layout:fixed;margin:6px 0 10px;
+  font-size:13.5px;line-height:1.55}
+table.ntab.tp th,table.ntab.tp td{padding:4px 6px;text-align:center;vertical-align:middle;
+  border:1px solid #b9c6d4}
+table.ntab.tp th{background:#eaf2f8;font-weight:400;white-space:nowrap;overflow:hidden}
+table.ntab.tp th.rowh{width:34px;white-space:normal;padding:4px 2px;line-height:1.15}
+table.ntab.tp td.tl{text-align:left}
+table.ntab.tp img{display:block;margin:1px auto;width:100%;max-width:150px;height:auto}
 
 /* 5.1 批：页边绕排小图、归纳蓝字、特殊角双向填空表 */
 figure.fig.lft{float:left;width:18%;margin:2px 20px 6px 0;clear:none}
@@ -724,6 +737,20 @@ span.sys .br{font-size:3.7em;line-height:0;align-self:center;display:flex;align-
 /* 事件的对立（上划线）：行内文字的上划线直接用 text-decoration 画，
    比 .ovl 的 ::after 稳（后者在带下标的组合符号上会左右偏移）。 */
 span.bar{text-decoration:overline;text-decoration-thickness:1px}
+
+/* 可动示意图（D-607）：图 8.5-6 门扇转动／硬纸板绕 DC 转动。
+   图形自身的颜色全部写在 SVG 呈现属性里，这里只管版式与滑杆；打印时藏掉滑杆，
+   留下的是默认角度那一帧，与原图版面接近。 */
+div.i3d{display:flex;gap:14px;justify-content:space-around;align-items:flex-end;
+  flex-wrap:wrap;margin:12px 0 2px}
+div.i3d figure.i3d-f{margin:0;text-align:center;flex:0 0 auto}
+div.i3d svg{display:block;width:100%;max-width:340px;height:auto}
+div.i3d p.i3d-cap{margin:2px 0 0;font-size:.9em;color:#5b6b7b}
+div.i3d p.i3d-tip{margin:4px 0 0;font-size:.82em;color:#6b7a89}
+div.i3d p.i3d-read{margin:6px 0 0;font-size:.92em;color:#33475b;font-variant-numeric:tabular-nums}
+div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px auto 0;
+  accent-color:#2f7ec4}
+@media print{div.i3d input[type=range],div.i3d p.i3d-tip{display:none}}
 </style></head><body>
 <div class="topbar"><div class="in"><b><a href="index.html">高中数学</a></b><span>人教 A 版 · 必修第二册</span>
 <span style="color:#c9c9d0">/</span><span>第九章 统计</span>
@@ -819,18 +846,18 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">（1）选择一个可以度量每一组评委打分相似性的量，并对每组评委的打分计算度量值．</p>
 <p class="sub">（2）你能据此判断小组 A 与小组 B 中哪一个更像是由专业人士组成的吗？</p>
 <p class="sub">8.一名学生通过计步仪器，记录了自己 100 天每天走的步数，数据如下：</p>
-<figure class="fig" style="margin:8px 0&nbsp;12px"><img src="img/s9sum-q8.svg" style="width:586px" alt="教材数据"></figure>
+<figure class="fig" style="margin:8px 0&nbsp;12px"><img src="img/s9sum-q8.svg" style="width:595px" alt="教材数据"></figure>
 <p class="sub">（1）画出这组数据的频率分布直方图，并分析数据的分布特点；</p>
 <p class="sub">（2）计算这组数据的平均数、中位数和标准差，并根据这些数值描述这名学生的运动情况．</p>
 <p class="sub">9.一家水果店的店长为了解本店苹果的日销售情况，记录了过去 30 天苹果的日销售量（单位：kg），结果如下：</p>
-<figure class="fig" style="margin:8px 0&nbsp;12px"><img src="img/s9sum-q9.svg" style="width:342px" alt="教材数据"></figure>
+<figure class="fig" style="margin:8px 0&nbsp;12px"><img src="img/s9sum-q9.svg" style="width:351px" alt="教材数据"></figure>
 <p class="sub">（1）请计算该水果店过去 30 天苹果日销售量的中位数、平均数、极差和标准差．</p>
 <p class="sub">（2）一次进货太多，水果会变得不新鲜；进货太少，又不能满足顾客的需求．店长希望每天的苹果尽量新鲜，又能 80% 地满足顾客的需求（在 100 天中，大约有 80 天可以满足顾客的需求）．请问，每天应该进多少千克苹果？</p>
 <p class="sub">10.一家保险公司决定对推销员实行目标管理，即给推销员确定一个具体的销售目标．确定的销售目标是否合适，直接影响到公司的经济效益．如果目标定得过高，多数推销员完不成任务，会使推销员失去信心；如果目标定得太低，将不利于挖掘推销员的工作潜力．下面一组数据是部分推销员的月销售额（单位：万元）：</p>
-<figure class="fig" style="margin:8px 0&nbsp;6px"><img src="img/s9sum-q10.svg" style="width:589px" alt="教材数据"></figure>
+<figure class="fig" style="margin:8px 0&nbsp;6px"><img src="img/s9sum-q10.svg" style="width:598px" alt="教材数据"></figure>
 <p class="sub">请根据这组样本数据提出使 65% 的职工能够完成销售指标的建议．</p>
 <p class="sub">11.为了解某市家庭用电量的情况，该市统计局调查了 200 户居民去年一年的月均用电量（单位：kW·h），数据从小到大排序如下：</p>
-<figure class="fig" style="margin:8px 0&nbsp;0"><img src="img/s9sum-q11a.svg" style="width:614px" alt="教材数据"></figure>
+<figure class="fig" style="margin:8px 0&nbsp;0"><img src="img/s9sum-q11a.svg" style="width:623px" alt="教材数据"></figure>
 <figure class="fig" style="margin:0&nbsp;0&nbsp;12px"><img src="img/s9sum-q11b.webp" style="width:623px" alt="教材数据"></figure>
 <p class="sub">为了既满足居民的基本用电需求，又提高能源的利用效率，市政府计划采用阶梯电价，使 75% 的居民缴费在第一档，20% 的居民缴费在第二档，其余 5% 的居民缴费在第三档．请确定各档的范围．</p>
 <p style="font-weight:700;margin:20px 0&nbsp;8px">拓广探索</p>

@@ -1499,6 +1499,15 @@ def fig_html(b, w=None) -> str:
               min(im.width, bb[2] + 8), min(im.height, bb[3] + 2))
         im = im.crop(bb)
     name = "fig-p%d-%d-%d.png" % (b["page"], int(x0), int(y0))
+    # 同名 WebP 已存在就直接引用，不再回 PDF 裁一遍 PNG：C 类照片（康托尔像、砖砌水池、
+    # 帐篷、红旗、高铁穿油菜花、红白弦图等）早就是「PNG 裁一次 → 转 WebP」的两份并存，
+    # 每次重建又把 PNG 重新裁出来，等于每跑一次都留一张没人引用的中间产物。
+    # 与 `_crop` 同一条约定：想重新取图就把同名 .webp 删掉。
+    _w = "img/" + name.rsplit(".", 1)[0] + ".webp"
+    if (OUT / _w).exists():
+        _CACHED_IMG.add(_w)
+        sty = ' style="width:%dpx"' % w if w else ""
+        return '<figure class="fig"><img src="%s" alt="教材插图"%s></figure>' % (_w, sty)
     dst = OUT / "img" / name
     dst.parent.mkdir(parents=True, exist_ok=True)
     im.save(dst)
@@ -5468,6 +5477,8 @@ def _reshape_84(blocks):
     def bgfix(src, rgb):
         if str(src).endswith(".svg"):
             return              # 矢量图没有底色像素可改
+        if str(src) in _CACHED_IMG:
+            return              # 复用已入库的 WebP：不再改像素、不再重编码（D-608 同型）
         """把裁图里整片底色换成色块的底色（近底色像素逐点替换）。"""
         p = str(OUT / src)
         im = Image.open(p).convert("RGB")
@@ -5493,6 +5504,8 @@ def _reshape_84(blocks):
     def trimtop(src, rgb):
         if str(src).endswith(".svg"):
             return              # 矢量图没有底色像素可改
+        if str(src) in _CACHED_IMG:
+            return              # 复用已入库的 WebP：不再改像素、不再重编码（D-608 同型）
         """bgfix 后再把顶边整条非底色横带裁掉（PDF 色块内阴影线），
         否则色块里会留一道比底色深的横条。"""
         q = str(OUT / src)
@@ -5964,6 +5977,8 @@ def _reshape_85(blocks):
         if str(src).endswith(".svg"):
             # 矢量图自带透明底，直接坐进色块容器，不需要刷底色（见 D-529）
             return src
+        if str(src) in _CACHED_IMG:
+            return src          # 复用已入库的 WebP：不再改像素、不再重编码（D-608 同型）
         p = str(OUT / src)
         im = Image.open(p).convert("RGB")
         px = im.load()
@@ -5988,6 +6003,8 @@ def _reshape_85(blocks):
     def trimtop(src, rgb):
         if str(src).endswith(".svg"):
             return src
+        if str(src) in _CACHED_IMG:
+            return src          # 复用已入库的 WebP：不再改像素、不再重编码（D-608 同型）
         q = str(OUT / src)
         im = Image.open(q).convert("RGB")
         px = im.load()
@@ -6540,6 +6557,8 @@ def _reshape_861(blocks):
         if str(src).endswith(".svg"):
             # 矢量图自带透明底，直接坐进色块容器，不需要刷底色（见 D-529）
             return src
+        if str(src) in _CACHED_IMG:
+            return src          # 复用已入库的 WebP：不再改像素、不再重编码（D-608 同型）
         p = str(OUT / src)
         im = Image.open(p).convert("RGB")
         px = im.load()
@@ -6564,6 +6583,8 @@ def _reshape_861(blocks):
     def trimtop(src, rgb):
         if str(src).endswith(".svg"):
             return src
+        if str(src) in _CACHED_IMG:
+            return src          # 复用已入库的 WebP：不再改像素、不再重编码（D-608 同型）
         q = str(OUT / src)
         im = Image.open(q).convert("RGB")
         px = im.load()
@@ -6802,6 +6823,8 @@ def _reshape_862(blocks):
         if str(src).endswith(".svg"):
             # 矢量图自带透明底，直接坐进色块容器，不需要刷底色（见 D-529）
             return src
+        if str(src) in _CACHED_IMG:
+            return src          # 复用已入库的 WebP：不再改像素、不再重编码（D-608 同型）
         p = str(OUT / src)
         im = Image.open(p).convert("RGB")
         px = im.load()
@@ -6826,6 +6849,8 @@ def _reshape_862(blocks):
     def trimtop(src, rgb):
         if str(src).endswith(".svg"):
             return src
+        if str(src) in _CACHED_IMG:
+            return src          # 复用已入库的 WebP：不再改像素、不再重编码（D-608 同型）
         q = str(OUT / src)
         im = Image.open(q).convert("RGB")
         px = im.load()
@@ -7246,6 +7271,8 @@ def _reshape_863(blocks):
         if str(src).endswith(".svg"):
             # 矢量图自带透明底，直接坐进色块容器，不需要刷底色（见 D-529）
             return src
+        if str(src) in _CACHED_IMG:
+            return src          # 复用已入库的 WebP：不再改像素、不再重编码（D-608 同型）
         p = str(OUT / src)
         im = Image.open(p).convert("RGB")
         px = im.load()
@@ -7270,6 +7297,8 @@ def _reshape_863(blocks):
     def trimtop(src, rgb):
         if str(src).endswith(".svg"):
             return src
+        if str(src) in _CACHED_IMG:
+            return src          # 复用已入库的 WebP：不再改像素、不再重编码（D-608 同型）
         q = str(OUT / src)
         im = Image.open(q).convert("RGB")
         px = im.load()
@@ -25956,6 +25985,10 @@ def _reshape_32(blocks):
         from PIL import Image
 
         f = _pick(name)
+        if str(f).lower().endswith(".svg"):
+            # 图 3.2-8 / 3.2-9 的位图已换成矢量重绘（SVG_SWAP）：矢量图自己画在
+            # 白底上，没有栏目框底色要刷；而且 PIL 打不开 SVG。直接返回引用。
+            return src
         im = Image.open(f).convert("RGB")
         w, h = im.size
         px = im.load()

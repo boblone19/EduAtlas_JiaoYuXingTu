@@ -619,6 +619,19 @@ table.ntab.t45q{width:auto;margin:8px auto}
 table.ntab.t45q th,table.ntab.t45q td{padding:3px 10px;font-size:.95em;text-align:center;
   min-width:62px;white-space:nowrap}
 table.ntab.t45q,table.ntab.t45q th,table.ntab.t45q td{border:1px solid #b9c6d4}
+/* 表格截图搬真 table（D-597）：行首也是表头（首列浅底），多列表要压窄 */
+table.ntab.t45g th{background:#eaf2f8;font-weight:400;vertical-align:middle}
+table.ntab.t45d{font-size:12.5px}
+table.ntab.t45d th,table.ntab.t45d td{padding:3px 4px;min-width:0}
+/* 表 4.2-3 / 4.4-2 性质表（D-597）：首列项目列窄、图象格嵌 SVG、整行文字说明跨两列 */
+table.ntab.tp{width:100%;max-width:420px;table-layout:fixed;margin:6px 0 10px;
+  font-size:13.5px;line-height:1.55}
+table.ntab.tp th,table.ntab.tp td{padding:4px 6px;text-align:center;vertical-align:middle;
+  border:1px solid #b9c6d4}
+table.ntab.tp th{background:#eaf2f8;font-weight:400;white-space:nowrap;overflow:hidden}
+table.ntab.tp th.rowh{width:34px;white-space:normal;padding:4px 2px;line-height:1.15}
+table.ntab.tp td.tl{text-align:left}
+table.ntab.tp img{display:block;margin:1px auto;width:100%;max-width:150px;height:auto}
 
 /* 5.1 批：页边绕排小图、归纳蓝字、特殊角双向填空表 */
 figure.fig.lft{float:left;width:18%;margin:2px 20px 6px 0;clear:none}
@@ -724,6 +737,20 @@ span.sys .br{font-size:3.7em;line-height:0;align-self:center;display:flex;align-
 /* 事件的对立（上划线）：行内文字的上划线直接用 text-decoration 画，
    比 .ovl 的 ::after 稳（后者在带下标的组合符号上会左右偏移）。 */
 span.bar{text-decoration:overline;text-decoration-thickness:1px}
+
+/* 可动示意图（D-607）：图 8.5-6 门扇转动／硬纸板绕 DC 转动。
+   图形自身的颜色全部写在 SVG 呈现属性里，这里只管版式与滑杆；打印时藏掉滑杆，
+   留下的是默认角度那一帧，与原图版面接近。 */
+div.i3d{display:flex;gap:14px;justify-content:space-around;align-items:flex-end;
+  flex-wrap:wrap;margin:12px 0 2px}
+div.i3d figure.i3d-f{margin:0;text-align:center;flex:0 0 auto}
+div.i3d svg{display:block;width:100%;max-width:340px;height:auto}
+div.i3d p.i3d-cap{margin:2px 0 0;font-size:.9em;color:#5b6b7b}
+div.i3d p.i3d-tip{margin:4px 0 0;font-size:.82em;color:#6b7a89}
+div.i3d p.i3d-read{margin:6px 0 0;font-size:.92em;color:#33475b;font-variant-numeric:tabular-nums}
+div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px auto 0;
+  accent-color:#2f7ec4}
+@media print{div.i3d input[type=range],div.i3d p.i3d-tip{display:none}}
 </style></head><body>
 <div class="topbar"><div class="in"><b><a href="index.html">高中数学</a></b><span>人教 A 版 · 必修第二册</span>
 <span style="color:#c9c9d0">/</span><span>第十章 概率</span>
@@ -831,7 +858,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>因为<i>A</i><sub style="font-size:.72em;line-height:0;vertical-align:-.28em">1</sub><i>A</i><sub style="font-size:.72em;line-height:0;vertical-align:-.28em">2</sub>,<i>A</i><sub style="font-size:.72em;line-height:0;vertical-align:-.28em">1</sub><span class="ovl" style="margin:0 .12em"><i>A</i></span><sub style="font-size:.72em;line-height:0;vertical-align:-.28em">2</sub>，<span class="ovl" style="margin:0 .12em"><i>A</i></span><sub style="font-size:.72em;line-height:0;vertical-align:-.28em">1</sub><i>A</i><sub style="font-size:.72em;line-height:0;vertical-align:-.28em">2</sub>两两互斥，所以根据互斥事件的概率加法公式，可得</p>
 <p class="eq"><i>P</i>(<i>A</i>)＝<i>P</i>(<i>A</i><sub style="font-size:.72em;line-height:0;vertical-align:-.28em">1</sub><i>A</i><sub style="font-size:.72em;line-height:0;vertical-align:-.28em">2</sub>)＋<i>P</i>(<i>A</i><sub style="font-size:.72em;line-height:0;vertical-align:-.28em">1</sub><span class="ovl" style="margin:0 .12em"><i>A</i></span><sub style="font-size:.72em;line-height:0;vertical-align:-.28em">2</sub>)＋<i>P</i>(<span class="ovl" style="margin:0 .12em"><i>A</i></span><sub style="font-size:.72em;line-height:0;vertical-align:-.28em">1</sub><i>A</i><sub style="font-size:.72em;line-height:0;vertical-align:-.28em">2</sub>)．</p>
 <p>我们借助树状图（图 10.1-11）来求相应事件的样本点数．</p>
-<figure class="fig"><img src="img/s1014-f11.svg" style="width:401px" alt="教材插图"></figure><p class="figcap">图 10.1-11</p>
+<figure class="fig"><img src="img/s1014-f11.svg" style="width:410px" alt="教材插图"></figure><p class="figcap">图 10.1-11</p>
 <p>可以得到，样本空间包含的样本点个数为<i>n</i>(Ω)＝6×5＝30，且每个样本点都是等可能的．因为<i>n</i>(<i>A</i><sub style="font-size:.72em;line-height:0;vertical-align:-.28em">1</sub><i>A</i><sub style="font-size:.72em;line-height:0;vertical-align:-.28em">2</sub>)＝2，<i>n</i>(<i>A</i><sub style="font-size:.72em;line-height:0;vertical-align:-.28em">1</sub><span class="ovl" style="margin:0 .12em"><i>A</i></span><sub style="font-size:.72em;line-height:0;vertical-align:-.28em">2</sub>)＝8，<i>n</i>(<span class="ovl" style="margin:0 .12em"><i>A</i></span><sub style="font-size:.72em;line-height:0;vertical-align:-.28em">1</sub><i>A</i><sub style="font-size:.72em;line-height:0;vertical-align:-.28em">2</sub>)＝8，所以</p>
 <p class="eq"><i>P</i>(<i>A</i>)＝<span class="frac" style="font-size:17px;vertical-align:middle"><span class="fn">2</span><span class="fd">30</span></span>＋<span class="frac" style="font-size:17px;vertical-align:middle"><span class="fn">8</span><span class="fd">30</span></span>＋<span class="frac" style="font-size:17px;vertical-align:middle"><span class="fn">8</span><span class="fd">30</span></span>＝<span class="frac" style="font-size:17px;vertical-align:middle"><span class="fn">18</span><span class="fd">30</span></span>＝<span class="frac" style="font-size:17px;vertical-align:middle"><span class="fn">3</span><span class="fd">5</span></span>．</p>
 <p>上述解法需要分若干种情况计算概率．注意到事件<i>A</i>的对立事件是“不中奖”，即“两罐都不中奖”，由于<span class="ovl" style="margin:0 .12em"><i>A</i></span><sub style="font-size:.72em;line-height:0;vertical-align:-.28em">1</sub><span class="ovl" style="margin:0 .12em"><i>A</i></span><sub style="font-size:.72em;line-height:0;vertical-align:-.28em">2</sub>＝“两罐都不中奖”，而<i>n</i>(<span class="ovl" style="margin:0 .12em"><i>A</i></span><sub style="font-size:.72em;line-height:0;vertical-align:-.28em">1</sub><span class="ovl" style="margin:0 .12em"><i>A</i></span><sub style="font-size:.72em;line-height:0;vertical-align:-.28em">2</sub>)＝4×3＝12，所以</p>
@@ -912,7 +939,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">① 至少订阅一种学习资料；</p>
 <p class="sub">② 恰好订阅一种学习资料；</p>
 <p class="sub">③ 没有订阅任何学习资料．</p>
-<figure class="fig"><img src="img/s1014-p15.svg" style="width:202px" alt="教材插图"></figure><p class="figcap">（第 15 题）</p>
+<figure class="fig"><img src="img/s1014-p15.svg" style="width:211px" alt="教材插图"></figure><p class="figcap">（第 15 题）</p>
 <p>16.从 1～20 这 20 个整数中随机选择一个数，设事件<i>A</i>表示选到的数能被 2 整除，事件<i>B</i>表示选到的数能被 3 整除．求下列事件的概率：</p>
 <p class="sub">（1）这个数既能被 2 整除也能被 3 整除；</p>
 <p class="sub">（2）这个数能被 2 整除或能被 3 整除；</p>

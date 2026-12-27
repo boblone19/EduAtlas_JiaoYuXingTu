@@ -619,6 +619,19 @@ table.ntab.t45q{width:auto;margin:8px auto}
 table.ntab.t45q th,table.ntab.t45q td{padding:3px 10px;font-size:.95em;text-align:center;
   min-width:62px;white-space:nowrap}
 table.ntab.t45q,table.ntab.t45q th,table.ntab.t45q td{border:1px solid #b9c6d4}
+/* 表格截图搬真 table（D-597）：行首也是表头（首列浅底），多列表要压窄 */
+table.ntab.t45g th{background:#eaf2f8;font-weight:400;vertical-align:middle}
+table.ntab.t45d{font-size:12.5px}
+table.ntab.t45d th,table.ntab.t45d td{padding:3px 4px;min-width:0}
+/* 表 4.2-3 / 4.4-2 性质表（D-597）：首列项目列窄、图象格嵌 SVG、整行文字说明跨两列 */
+table.ntab.tp{width:100%;max-width:420px;table-layout:fixed;margin:6px 0 10px;
+  font-size:13.5px;line-height:1.55}
+table.ntab.tp th,table.ntab.tp td{padding:4px 6px;text-align:center;vertical-align:middle;
+  border:1px solid #b9c6d4}
+table.ntab.tp th{background:#eaf2f8;font-weight:400;white-space:nowrap;overflow:hidden}
+table.ntab.tp th.rowh{width:34px;white-space:normal;padding:4px 2px;line-height:1.15}
+table.ntab.tp td.tl{text-align:left}
+table.ntab.tp img{display:block;margin:1px auto;width:100%;max-width:150px;height:auto}
 
 /* 5.1 批：页边绕排小图、归纳蓝字、特殊角双向填空表 */
 figure.fig.lft{float:left;width:18%;margin:2px 20px 6px 0;clear:none}
@@ -724,6 +737,20 @@ span.sys .br{font-size:3.7em;line-height:0;align-self:center;display:flex;align-
 /* 事件的对立（上划线）：行内文字的上划线直接用 text-decoration 画，
    比 .ovl 的 ::after 稳（后者在带下标的组合符号上会左右偏移）。 */
 span.bar{text-decoration:overline;text-decoration-thickness:1px}
+
+/* 可动示意图（D-607）：图 8.5-6 门扇转动／硬纸板绕 DC 转动。
+   图形自身的颜色全部写在 SVG 呈现属性里，这里只管版式与滑杆；打印时藏掉滑杆，
+   留下的是默认角度那一帧，与原图版面接近。 */
+div.i3d{display:flex;gap:14px;justify-content:space-around;align-items:flex-end;
+  flex-wrap:wrap;margin:12px 0 2px}
+div.i3d figure.i3d-f{margin:0;text-align:center;flex:0 0 auto}
+div.i3d svg{display:block;width:100%;max-width:340px;height:auto}
+div.i3d p.i3d-cap{margin:2px 0 0;font-size:.9em;color:#5b6b7b}
+div.i3d p.i3d-tip{margin:4px 0 0;font-size:.82em;color:#6b7a89}
+div.i3d p.i3d-read{margin:6px 0 0;font-size:.92em;color:#33475b;font-variant-numeric:tabular-nums}
+div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px auto 0;
+  accent-color:#2f7ec4}
+@media print{div.i3d input[type=range],div.i3d p.i3d-tip{display:none}}
 </style></head><body>
 <div class="topbar"><div class="in"><b><a href="index.html">高中数学</a></b><span>人教 A 版 · 必修第二册</span>
 <span style="color:#c9c9d0">/</span><span>第十章 概率</span>
@@ -790,7 +817,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>利用计算机模拟抛掷两枚硬币的试验，在重复试验次数为 20，100，500 时各做 5 组试验，得到事件<i>A</i>＝“一个正面朝上，一个反面朝上”发生的频数<i>n</i><sub style="font-size:.72em;line-height:0;vertical-align:-.28em">A</sub>和频率<i>f</i><sub><i>n</i></sub>(<i>A</i>)（表 10.3-2）．</p>
 <table class="ntab mtx t32"><caption>表 10.3-2</caption><thead><tr><th rowspan="2">序号</th><th colspan="2"><i>n</i>＝20</th><th colspan="2"><i>n</i>＝100</th><th colspan="2"><i>n</i>＝500</th></tr><tr><th>频数</th><th>频率</th><th>频数</th><th>频率</th><th>频数</th><th>频率</th></tr></thead><tbody><tr><td>1</td><td>12</td><td>0.6</td><td>56</td><td>0.56</td><td>261</td><td>0.522</td></tr><tr><td>2</td><td>9</td><td>0.45</td><td>50</td><td>0.50</td><td>241</td><td>0.482</td></tr><tr><td>3</td><td>13</td><td>0.65</td><td>48</td><td>0.48</td><td>250</td><td>0.5</td></tr><tr><td>4</td><td>7</td><td>0.35</td><td>55</td><td>0.55</td><td>258</td><td>0.516</td></tr><tr><td>5</td><td>12</td><td>0.6</td><td>52</td><td>0.52</td><td>253</td><td>0.506</td></tr></tbody></table>
 <p>用折线图表示频率的波动情况（图 10.3-1）．</p>
-<figure class="fig"><img src="img/s103-f1.svg" style="width:635px" alt="教材插图"></figure><p class="figcap">图 10.3-1</p>
+<figure class="fig"><img src="img/s103-f1.svg" style="width:643px" alt="教材插图"></figure><p class="figcap">图 10.3-1</p>
 <p>我们发现：</p>
 <p>（1）试验次数<i>n</i>相同，频率<i>f</i><sub><i>n</i></sub>(<i>A</i>) 可能不同，这说明随机事件发生的频率具有随机性．</p>
 <p>（2）从整体来看，频率在概率 0.5 附近波动．当试验次数较少时，波动幅度较大；当试验次数较多时，波动幅度较小．但试验次数多的波动幅度并不全都比次数少的小，只是波动幅度小的可能性更大．</p>

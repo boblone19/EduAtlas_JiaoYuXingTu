@@ -619,6 +619,19 @@ table.ntab.t45q{width:auto;margin:8px auto}
 table.ntab.t45q th,table.ntab.t45q td{padding:3px 10px;font-size:.95em;text-align:center;
   min-width:62px;white-space:nowrap}
 table.ntab.t45q,table.ntab.t45q th,table.ntab.t45q td{border:1px solid #b9c6d4}
+/* 表格截图搬真 table（D-597）：行首也是表头（首列浅底），多列表要压窄 */
+table.ntab.t45g th{background:#eaf2f8;font-weight:400;vertical-align:middle}
+table.ntab.t45d{font-size:12.5px}
+table.ntab.t45d th,table.ntab.t45d td{padding:3px 4px;min-width:0}
+/* 表 4.2-3 / 4.4-2 性质表（D-597）：首列项目列窄、图象格嵌 SVG、整行文字说明跨两列 */
+table.ntab.tp{width:100%;max-width:420px;table-layout:fixed;margin:6px 0 10px;
+  font-size:13.5px;line-height:1.55}
+table.ntab.tp th,table.ntab.tp td{padding:4px 6px;text-align:center;vertical-align:middle;
+  border:1px solid #b9c6d4}
+table.ntab.tp th{background:#eaf2f8;font-weight:400;white-space:nowrap;overflow:hidden}
+table.ntab.tp th.rowh{width:34px;white-space:normal;padding:4px 2px;line-height:1.15}
+table.ntab.tp td.tl{text-align:left}
+table.ntab.tp img{display:block;margin:1px auto;width:100%;max-width:150px;height:auto}
 
 /* 5.1 批：页边绕排小图、归纳蓝字、特殊角双向填空表 */
 figure.fig.lft{float:left;width:18%;margin:2px 20px 6px 0;clear:none}
@@ -724,6 +737,20 @@ span.sys .br{font-size:3.7em;line-height:0;align-self:center;display:flex;align-
 /* 事件的对立（上划线）：行内文字的上划线直接用 text-decoration 画，
    比 .ovl 的 ::after 稳（后者在带下标的组合符号上会左右偏移）。 */
 span.bar{text-decoration:overline;text-decoration-thickness:1px}
+
+/* 可动示意图（D-607）：图 8.5-6 门扇转动／硬纸板绕 DC 转动。
+   图形自身的颜色全部写在 SVG 呈现属性里，这里只管版式与滑杆；打印时藏掉滑杆，
+   留下的是默认角度那一帧，与原图版面接近。 */
+div.i3d{display:flex;gap:14px;justify-content:space-around;align-items:flex-end;
+  flex-wrap:wrap;margin:12px 0 2px}
+div.i3d figure.i3d-f{margin:0;text-align:center;flex:0 0 auto}
+div.i3d svg{display:block;width:100%;max-width:340px;height:auto}
+div.i3d p.i3d-cap{margin:2px 0 0;font-size:.9em;color:#5b6b7b}
+div.i3d p.i3d-tip{margin:4px 0 0;font-size:.82em;color:#6b7a89}
+div.i3d p.i3d-read{margin:6px 0 0;font-size:.92em;color:#33475b;font-variant-numeric:tabular-nums}
+div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px auto 0;
+  accent-color:#2f7ec4}
+@media print{div.i3d input[type=range],div.i3d p.i3d-tip{display:none}}
 </style></head><body>
 <div class="topbar"><div class="in"><b><a href="index.html">高中数学</a></b><span>人教 A 版 · 必修第二册</span>
 <span style="color:#c9c9d0">/</span><span>第十章 概率</span>
@@ -794,13 +821,13 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sol"><span class="lead">解：</span>掷两枚硬币，第一枚硬币可能的基本结果用<i>x</i>表示，第二枚硬币可能的基本结果用<i>y</i>表示，那么试验的样本点可用（<i>x</i>,<i>y</i>）表示．于是，试验的样本空间</p>
 <p class="eq">Ω＝｛（正面,正面）,（正面,反面）,（反面,正面）,（反面,反面）｝．</p>
 <p>如果我们用 1 表示硬币“正面朝上”，用 0 表示硬币“反面朝上”，那么样本空间还可以简单表示为Ω＝｛（1,1）,（1,0）,（0,1）,（0,0）｝．</p>
-<div class="figside"><figure class="fig"><img src="img/s1011-f1.svg" style="width:184px" alt="教材插图"></figure><p class="figcap">图 10.1-1</p></div>
+<div class="figside"><figure class="fig"><img src="img/s1011-f1.svg" style="width:192px" alt="教材插图"></figure><p class="figcap">图 10.1-1</p></div>
 <p>如图 10.1-1 所示，画树状图可以帮助我们理解例 3 的解答过程．</p>
 <div class="box think"><div class="tag">思考</div><p>在体育彩票摇号试验中，摇出“球的号码为奇数”是随机事件吗？摇出“球的号码为 3 的倍数”是否也是随机事件？如果用集合的形式来表示它们，那么这些集合与样本空间有什么关系？</p></div>
 <p>显然，“球的号码为奇数”和“球的号码为 3 的倍数”都是随机事件．我们用<i>A</i>表示随机事件“球的号码为奇数”，则<i>A</i>发生，当且仅当摇出的号码为 1，3，5，7，9 之一，即事件<i>A</i>发生等价于摇出的号码属于集合｛1,3,5,7,9｝．因此可以用样本空间Ω＝｛0,1,2,3,4,5,6,7,8,9｝的子集｛1,3,5,7,9｝表示随机事件<i>A</i>．类似地，可以用样本空间的子集｛0,3,6,9｝表示随机事件“球的号码为 3 的倍数”．</p>
 <p>一般地，随机试验中的每个随机事件都可以用这个试验的样本空间的子集来表示．为了叙述方便，我们将样本空间Ω的子集称为<b class="kw" style="white-space:nowrap">随机事件</b>（random event），简称事件，并把只包含一个样本点的事件称为<b class="kw" style="white-space:nowrap">基本事件</b>（elementary event）．随机事件一般用大写字母<i>A</i>,<i>B</i>,<i>C</i>，…表示．在每次试验中，当且仅当<i>A</i>中某个样本点出现时，称为事件<i>A</i>发生．</p>
 <p>Ω作为自身的子集，包含了所有的样本点，在每次试验中总有一个样本点发生，所以Ω总会发生，我们称Ω为<b class="kw" style="white-space:nowrap">必然事件</b>．而空集∅不包含任何样本点，在每次试验中都不会发生，我们称∅为<b class="kw" style="white-space:nowrap">不可能事件</b>．必然事件与不可能事件不具有随机性．为了方便统一处理，将必然事件和不可能事件作为随机事件的两个极端情形．这样，每个事件都是样本空间Ω的一个子集．</p>
-<div class="figside"><figure class="fig"><img src="img/s1011-f2.svg" style="width:200px" alt="教材插图"></figure><p class="figcap">图 10.1-2</p></div>
+<div class="figside"><figure class="fig"><img src="img/s1011-f2.svg" style="width:209px" alt="教材插图"></figure><p class="figcap">图 10.1-2</p></div>
 <div class="example"><p><span class="no">例 4</span><span class="stem">如图 10.1-2，一个电路中有<i>A</i>,<i>B</i>,<i>C</i>三个电器元件，每个元件可能正常，也可能失效．把这个电路是否为通路看作一个随机现象，观察这个电路中各元件是否正常．</span></p></div>
 <p class="sub">（1）写出试验的样本空间；</p>
 <p class="sub">（2）用集合表示下列事件：</p>
@@ -809,7 +836,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="eq">Ω＝｛（0,0,0）,（1,0,0）,（0,1,0）,（0,0,1）,</p>
 <p class="eq">&emsp;&emsp;（1,1,0）,（1,0,1）,（0,1,1）,（1,1,1）｝．</p>
 <p>如图 10.1-3，还可以借助树状图帮助我们列出试验的所有可能结果．</p>
-<figure class="fig" style="margin:8px 0&nbsp;4px"><img src="img/s1011-f3.svg" style="width:366px" alt="教材插图"></figure>
+<figure class="fig" style="margin:8px 0&nbsp;4px"><img src="img/s1011-f3.svg" style="width:375px" alt="教材插图"></figure>
 <p class="figcap">图 10.1-3</p>
 <p class="sub">（2）“恰好两个元件正常”等价于（<i>x</i><sub style="font-size:.72em;vertical-align:-.28em;line-height:0">1</sub>,<i>x</i><sub style="font-size:.72em;vertical-align:-.28em;line-height:0">2</sub>,<i>x</i><sub style="font-size:.72em;vertical-align:-.28em;line-height:0">3</sub>）∈Ω，且<i>x</i><sub style="font-size:.72em;vertical-align:-.28em;line-height:0">1</sub>,<i>x</i><sub style="font-size:.72em;vertical-align:-.28em;line-height:0">2</sub>,<i>x</i><sub style="font-size:.72em;vertical-align:-.28em;line-height:0">3</sub>中恰有两个为 1，所以</p>
 <p class="eq"><i>M</i>＝｛（1,1,0）,（1,0,1）,（0,1,1）｝．</p>
@@ -828,7 +855,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">（1）写出试验的样本空间；</p>
 <p class="sub">（2）对串联电路，写出事件<i>M</i>＝“电路是通路”包含的样本点；</p>
 <p class="sub">（3）对并联电路，写出事件<i>N</i>＝“电路是断路”包含的样本点．</p>
-<figure class="fig" style="margin:12px 0&nbsp;4px"><img src="img/s1011-p2.svg" style="width:429px" alt="教材插图"></figure>
+<figure class="fig" style="margin:12px 0&nbsp;4px"><img src="img/s1011-p2.svg" style="width:438px" alt="教材插图"></figure>
 <p class="figcap">（第 2 题）</p>
 <p class="sub">3.袋子中有 9 个大小和质地相同的球，标号为 1，2，3，4，5，6，7，8，9，从中随机摸出一个球．</p>
 <p class="sub">（1）写出试验的样本空间；</p>
