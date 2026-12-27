@@ -891,27 +891,108 @@ function rowsOf(f){
   var hanN=han.reduce(function(n,i){ var m=(i.textContent||"").match(/[一-鿿]/g); return n+(m?m.length:0); },0);
   var items=hanN>=4?han:han.concat(py);
   if(!items.length) return [];
+  function T(e){ return (e.textContent||"").trim(); }
+  function F(e,n){ return parseFloat(e.style[n])||0; }
+  function HAN(e){ return /[一-鿿]/.test(T(e)); }
   var rows=[];
   items.forEach(function(i){
     var t=parseFloat(i.style.top)||0, l=parseFloat(i.style.left)||0, r=null;
     for(var j=0;j<rows.length;j++){ if(Math.abs(rows[j].t-t)<1.2){ r=rows[j]; break } }
     if(r) r.items.push([l,i]); else rows.push({t:t,items:[[l,i]]}); });
   rows.sort(function(a,b){ return a.t-b.t });
+  function hanOf(r){ return r.items.filter(function(p){ var k=p[1].getAttribute("data-k"); return k==="text"||k==="title" }).map(function(p){ return p[1] }); }
+  /* 全页汉字块字号的中位数与最大值：标题是页里字最大的那一行，生字条的字小于它，靠这个分开 */
+  var fss=han.map(function(e){ return F(e,"fontSize") }).filter(function(x){ return x>0 }).sort(function(a,b){ return a-b });
+  var med=fss.length?fss[Math.floor(fss.length/2)]:0;
+  var maxf=fss.length?fss[fss.length-1]:0;
+  var PUNC=/[，。！？：；、,.!?:;“”‘’「」《》（）()—…·]/;
+  /* 练习区不念：
+     ① 田字格写字练习——同一个字都排了两遍以上（两两 / 条条 / 了了了），判据最硬；
+     ② 生字条——贴着写字格区上方那一两行字卡（「霜吹落降飘游池入」）：
+        一行六字以上、每块一个字、块宽几乎相等、没有标点、整条从左边距往里缩、字号小于页内标题。
+     离开写字格区的字卡多半是课文里的词卡（「青草红花游鱼飞鸟」），照念，别把课文内容吃掉。 */
+  function isPair(r){
+    var h=hanOf(r); if(h.length<4) return false;
+    /* 写字练习的块常把几个格子并成一串（「了了」「大大」），按首字记数再判 */
+    var cnt={}, pair=0;
+    h.forEach(function(e){ var t=T(e);
+      if(t.length===1||/^(.)\1+$/.test(t)){ var c=t.charAt(0); cnt[c]=(cnt[c]||0)+1 } });
+    h.forEach(function(e){ var t=T(e);
+      if((t.length===1||/^(.)\1+$/.test(t))&&cnt[t.charAt(0)]>=2) pair++ });
+    return pair/h.length>=0.8;
+  }
+  function isCard(r){
+    var h=hanOf(r); if(h.length<6) return false;
+    var one=h.every(function(e){ var t=T(e); return t.length===1&&!PUNC.test(t) });
+    if(!one) return false;
+    var w0=1e9, w1=-1, l=1e9, rr=-1, fs=0;
+    h.forEach(function(e){ var w=F(e,"width"); w0=Math.min(w0,w); w1=Math.max(w1,w);
+      l=Math.min(l,F(e,"left")); rr=Math.max(rr,F(e,"left")+w); fs+=F(e,"fontSize") });
+    fs/=h.length;
+    return (w1-w0)<2.0 && (rr-l)<75 && l>12 && maxf>0 && fs<maxf*0.9;
+  }
+  var wgTop=1e9;
+  rows.forEach(function(r){ if(isPair(r)&&r.t<wgTop) wgTop=r.t });
+  function drop(r){
+    if(isPair(r)) return true;
+    return wgTop<1e9 && r.t<wgTop && (wgTop-r.t)<=16 && isCard(r);
+  }
+  var dropT=[];
+  rows.forEach(function(r){ if(drop(r)) dropT.push(r.t) });
+  /* 汉字行被判要跳过时，正上方那一行纯拼音（拼音比汉字高一行）一起跳过 */
+  function isDropped(r){
+    for(var i=0;i<dropT.length;i++){ if(Math.abs(dropT[i]-r.t)<1.2) return true }
+    if(hanOf(r).length) return false;
+    for(var j=0;j<dropT.length;j++){ var d=dropT[j]-r.t; if(d>0&&d<3.0) return true }
+    return false;
+  }
+  /* 兜底：真要跳过七成以上的字，说明这页本来就全是标题/字表，宁可多念也不漏念 */
+  var sk=0, tot=0;
+  rows.forEach(function(r){
+    var n=hanOf(r).reduce(function(a,e){ var m=T(e).match(/[一-鿿]/g); return a+(m?m.length:0) },0);
+    tot+=n; if(isDropped(r)) sk+=n; });
+  var guard = !(tot>0&&sk/tot>0.7);
   var out=[];
   rows.forEach(function(r){
+    if(guard&&isDropped(r)) return;
     r.items.sort(function(a,b){ return a[0]-b[0] });
     /* 栏间切句：相邻两块横向空隙超过页宽 30% 就另起一句（双栏/三栏/表格靠这条断开；
        诗句里字符之间的大空格通常在 10% 上下，不会被切开） */
     var segs=[], seg=null, prevR=-1;
     r.items.forEach(function(p){
-      var el=p[1], l=p[0], w=parseFloat(el.style.width)||0;
+      var el=p[1], l=p[0], w=F(el,"width");
       if(!seg||l-prevR>30){ seg=[]; segs.push(seg); prevR=-1; }
       seg.push(el); prevR=Math.max(prevR,l+w); });
+    var multi=segs.length>1;
     segs.forEach(function(s){
-      var txt=s.map(function(e){ return e.textContent }).join("").trim();
-      if(txt) out.push({t:txt,els:s}); });
+      /* 课序号剥掉：「1」这种纯数字块不念（同行还有两个以上汉字才剥，免得吃掉真正的数字） */
+      var hN=s.filter(HAN).length;
+      var keep=s.filter(function(e){ return !(hN>=2&&/^[0-9]{1,2}$/.test(T(e))) });
+      var txt=keep.map(function(e){ return e.textContent }).join("").trim();
+      if(!txt) return;
+      var l0=1e9, r1=-1, hi=0;
+      keep.forEach(function(e){ l0=Math.min(l0,F(e,"left")); r1=Math.max(r1,F(e,"left")+F(e,"width")); hi=Math.max(hi,F(e,"height")) });
+      out.push({t:txt, els:keep, l0:l0, r1:r1, h:hi, top:r.t, multi:multi});
+    });
   });
-  return out; }
+  /* 同一栏的连续行接成一句：行距正常、行宽相当，且下一行不比上一行更靠右（首行缩进就是把上一行
+     往右缩两个字，所以「上一行更右、下一行顶到左边」是同一段的折行；反过来就是新段起头，要断开）。
+     不接的话，长课文绕图排成窄行时会念成「过了几天，长出了 / 两条前腿」这样一行一顿。
+     单个多栏行（表格、双栏）不参与合并；一段最多 60 字，免得一句太长。 */
+  var seq=[];
+  out.forEach(function(s){
+    var p=seq[seq.length-1];
+    var dl=p?(p.l0-s.l0):0;
+    if(p&&!p.multi&&!s.multi&&dl>-0.5&&dl<12
+       &&((s.r1-s.l0)-(p.r1-p.l0))<12
+       &&(s.top-p.top)<=2.3*Math.max(p.h,1)&&p.t.length+s.t.length<=60){
+      p.t+=s.t; p.els=p.els.concat(s.els); p.r1=s.r1; p.top=s.top;
+      if(s.l0<p.l0) p.l0=s.l0;
+    } else {
+      seq.push({t:s.t, els:s.els, l0:s.l0, r1:s.r1, h:s.h, top:s.top, multi:s.multi});
+    }
+  });
+  return seq; }
 /* 原页优先的节里没有文字正文块，读的就是叠在整页图上的那层字 */
 function pageFigs(){
   return [].slice.call(document.querySelectorAll(".orig-main figure.has-tl")); }
