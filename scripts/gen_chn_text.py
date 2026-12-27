@@ -2232,6 +2232,20 @@ def tidy_notes(blocks):
     return out
 
 
+def _serial_space(b):
+    """字表条目「3爸妈」补成「3 爸妈」：教材里有的行带制表符、有的直接贴字，排在一起一高一矮。"""
+    m = re.match(r"^(\d{1,2})(?=[\u4e00-\u9fff])", b.get("t") or "")
+    if not m or not b.get("segs"):
+        return b
+    k = m.end()
+    b = dict(b)
+    b["t"] = b["t"][:k] + " " + b["t"][k:]
+    sg0 = b["segs"][0]
+    if sg0[0][:k] == b["t"][:k].rstrip() and sg0[0][:k + 1] != b["t"][:k + 1]:
+        b["segs"] = [[sg0[0][:k] + " " + sg0[0][k:]] + list(sg0[1:])] + list(b["segs"][1:])
+    return b
+
+
 def split_serial(b, min_marks=2):
     """识字表、写字表：一页排成两三列，按 y 合行就把几列串成一条了。
 
@@ -2244,8 +2258,13 @@ def split_serial(b, min_marks=2):
     if b.get("kind") not in ("body", "glyph", "terms"):
         return [b]
     text = "".join(s for s, _ in segs)
-    # 制表符不一定在（有的页数字后面直接跟字），所以锚点认「数字 + 制表符/汉字」
-    marks = [m.start() for m in re.finditer(r"(?<![0-9])\d{1,2}(?=[\t\u4e00-\u9fff])", text)]
+    # 制表符不一定在（有的页数字后面直接跟字），所以锚点认「数字 + 制表符/汉字」。
+    # 字表页还要认「数字 + 空格」：一上 p106 顶部两栏「10 白菜西瓜果13 蓝云草原」的
+    # 制表符早被连成空格了，只认制表符就一个锚点都找不到，13/14 两课永远并在前一课后面。
+    # 别的页维持原判据——正文里「2026 年」「3 个人」这种散数字不能拿来切段。
+    pat = (r"(?<![0-9])\d{1,2}(?=[\t ]*[\u4e00-\u9fff])" if _COLS["on"]
+           else r"(?<![0-9])\d{1,2}(?=[\t\u4e00-\u9fff])")
+    marks = [m.start() for m in re.finditer(pat, text)]
     # 紧跟在「年/月/日」后面的数字是日期不是课号（五上 6.3 落款「2022 年 6 月 1 日于问天阁」）。
     # 只有锚点本身如此才剔掉：一上写字表第 4 课「日火田禾」以「日」起头是字，不是日期。
     marks = [i for i in marks if text[i - 1:i] not in ("年", "月", "日")]
@@ -2279,7 +2298,7 @@ def split_serial(b, min_marks=2):
         if nb.get("kind") == "glyph":
             nb["kind"] = "terms"
             nb.pop("spread", None)
-        out.append(nb)
+        out.append(_serial_space(nb))
     # 识字表是两列并排，按 y 合行后同一行里是「左列课号…右列课号…」，读起来跳号
     # （5、8、6、9、7）。同一行内课号不会重复，按课号排一下就是教材顺序。
     if len(out) > 1 and all(re.match(r"^\d{1,2}", x["t"]) for x in out):
@@ -2289,10 +2308,55 @@ def split_serial(b, min_marks=2):
     return out or [b]
 
 
+def order_serial_nums(blocks):
+    """识字表、写字表：一页两栏交错摆，跨块的课号还是跳着读（3、4、5、8、6、9、7）。
+
+    split_serial 只在一条块内部排课号；一上 9.1 的 p105 下半是左栏 3/5/6/7、右栏
+    4/8/9，拆完仍按 y 交错。这里按页扫：连续的「课号块」算一段，以非课号块
+    （「语文园地X」「识字」「阅读」这些小标签）分段，段内课号不重复就按课号排一遍。
+    课号有重复说明这一段混了两个栏目（识字表 1–4 与拼音单元 3–9 都在一页上），
+    分不清就一律不动。
+    """
+    def num(b):
+        m = re.match(r"^(\d{1,2})[ \u3000]?(?=[\u4e00-\u9fff])", b.get("t") or "")
+        return int(m.group(1)) if m else None
+
+    out = list(blocks)
+
+    def flush(idxs):
+        if len(idxs) < 2:
+            return
+        nums = [num(out[k]) for k in idxs]
+        if len(set(nums)) != len(nums) or nums == sorted(nums):
+            return
+        picked = sorted((out[k] for k in idxs), key=num)
+        for k, b in zip(idxs, picked):
+            out[k] = b
+
+    i = 0
+    while i < len(out):
+        page, seg = out[i].get("page"), []
+        j = i
+        while j < len(out) and out[j].get("page") == page:
+            if num(out[j]) is None:
+                flush(seg)
+                seg = []
+            else:
+                seg.append(j)
+            j += 1
+        flush(seg)
+        i = j
+    return out
+
+
 def tidy_section(blocks, marks=frozenset()):
     blocks = tidy_sec(join_pages(blocks), marks)
     # 附录字表页（识字表、写字表）串列的块在这里拆开，后面几步都按拆好的逐课条目走
     blocks = [x for b in blocks for x in split_serial(b)]
+    if _COLS["on"]:
+        # 两栏交错的那几页：先把「3爸妈」补成「3 爸妈」，跨块课号再排一遍
+        blocks = [_serial_space(b) for b in blocks]
+        blocks = order_serial_nums(blocks)
     for b in blocks:
         if b["kind"] != "glyph":
             if b["kind"] == "poem":
