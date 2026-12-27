@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>约分 · 互动课件</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0f766e; background: #ccfbf1; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .ctrl-label { font-size: 13px; color: #475569; font-weight: 700; }
+  .seg { display: inline-flex; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; color: #516173; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #0f766e; color: #fff; box-shadow: 0 1px 3px rgba(15,118,110,.35); }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper #q2-label, .stepper #q3-label { min-width: 92px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  .readout b { color: #0f766e; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0f766e; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .bd-small { font-size: 13px; fill: #64748b; }
+  .f-blank { fill: #fff; stroke: #94a3b8; stroke-width: 2; cursor: pointer; }
+  .f-blank.active { stroke: #0f766e; stroke-width: 3; fill: #f0fdfa; }
+  .f-blank.bad { stroke: #d97706; stroke-width: 3; fill: #fffbeb; }
+  .f-blank.good { stroke: #0f766e; stroke-width: 3; fill: #ccfbf1; }
+  .f-cand { cursor: pointer; }
+  .f-cand rect { fill: #fff; stroke: #0f766e; stroke-width: 1.8; }
+  .f-cand:hover rect { fill: #ccfbf1; }
+  .f-cand text { fill: #0f766e; font-size: 23px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-cand.best rect { stroke: #d97706; stroke-width: 3.2; fill: #fffbeb; }
+  .f-cand.best text { fill: #b45309; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #0f766e; stroke-width: 2; }
+  .f-opt text { fill: #0f766e; font-size: 20px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.sel text { fill: #92400e; }
+  .f-opt.good rect { fill: #5eead4; stroke: #0f766e; }
+  .f-opt.good text { fill: #0f766e; }
+  .f-opt.bad rect { fill: #fee2e2; stroke: #dc2626; }
+  .f-opt.bad text { fill: #dc2626; }
+  .f-fb-ok { fill: #0f766e; font-weight: 800; }
+  .f-fb-bad { fill: #b45309; font-weight: 800; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">约</span>
+    <h1>约分</h1>
+    <span class="sub">五年级下册 · 第四单元 · 分数的意义和性质</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 4.6</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap">
+    <div id="stage"></div>
+  </main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label">场景</span>
+      <div class="seg" id="scene-seg">
+        <button type="button" data-scene="0" aria-pressed="true">① 约分方法</button>
+        <button type="button" data-scene="1" aria-pressed="false">② 最简分数</button>
+        <button type="button" data-scene="2" aria-pressed="false">③ 练习十六</button>
+      </div>
+    </div>
+    <div class="ctrl-group" id="ctrl-s1">
+      <span class="ctrl-label">例 4</span>
+      <div class="seg" id="s1-seg">
+        <button type="button" data-s1mode="step" aria-pressed="true">逐次约分</button>
+        <button type="button" data-s1mode="once" aria-pressed="false">一次约成</button>
+      </div>
+      <button type="button" class="btn" data-s1act="undo">退一步</button>
+      <button type="button" class="btn primary" data-s1act="reset">重置例题</button>
+    </div>
+    <div class="ctrl-group" id="ctrl-s2" hidden>
+      <div class="stepper">
+        <button type="button" class="btn" id="q2-prev">‹ 上一题</button>
+        <span id="q2-label">第 1/6 题</span>
+        <button type="button" class="btn" id="q2-next">下一题 ›</button>
+      </div>
+      <button type="button" class="btn primary" id="q2-action">核对答案</button>
+    </div>
+    <div class="ctrl-group" id="ctrl-s3" hidden>
+      <div class="stepper">
+        <button type="button" class="btn" id="q3-prev">‹ 上一题</button>
+        <span id="q3-label">第 1/3 题</span>
+        <button type="button" class="btn" id="q3-next">下一题 ›</button>
+      </div>
+      <button type="button" class="btn primary" id="q3-action">核对答案</button>
+    </div>
+    <button type="button" class="btn" id="reset">重置全部</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '约分互动课件' });
+  stage.appendChild(scene);
+  var view = svgEl('g', {});
+  scene.appendChild(view);
+  var INK = '#1f2d3d';
+  var GREEN = '#0f766e', RED = '#dc2626', BLUE = '#2563eb', ORANGE = '#d97706';
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    t.textContent = str;
+    return t;
+  }
+  function measureW(s, size) {
+    var c = document.createElement('canvas').getContext('2d');
+    c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif';
+    return c.measureText(s).width;
+  }
+  var NO_LINE_START = '，。、；：！？）】》」』.,;:!?)]}';
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line && NO_LINE_START.indexOf(ch) < 0) { out.push(line); line = ch; } else line += ch;
+    }
+    if (line) out.push(line);
+    return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var lines = wrapText(str, maxW, size || 15);
+    var g = svgEl('g', {});
+    lines.forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    if (extra) for (var k in extra) at[k] = extra[k];
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) {
+    var g = svgEl('g', {});
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' }));
+    return g;
+  }
+  function frac(cx, cy, num, den, fs, color) {
+    var g = svgEl('g', {});
+    var w = Math.max(String(num).length, String(den).length) * fs * 0.62 + fs * 0.5;
+    var col = color || GREEN;
+    g.appendChild(svgEl('line', { x1: cx - w / 2, y1: cy, x2: cx + w / 2, y2: cy, stroke: col, 'stroke-width': Math.max(3, fs * 0.08), 'stroke-linecap': 'round' }));
+    g.appendChild(text(cx, cy - fs * 0.52, String(num), '', { size: fs, weight: 800, anchor: 'middle', baseline: 'central', fill: col }));
+    g.appendChild(text(cx, cy + fs * 0.58, String(den), '', { size: fs, weight: 800, anchor: 'middle', baseline: 'central', fill: col }));
+    return g;
+  }
+  function drawBlank(g, x, y, w, h, value, active, st, fb, idx) {
+    var cls = 'f-blank';
+    if (st && st.bad && st.bad.indexOf(idx) >= 0) cls += ' bad';
+    if (fb === 'ok') cls += ' good';
+    else if (active) cls += ' active';
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 10, class: cls, 'data-blank': idx }));
+    if (value != null && value !== '') g.appendChild(text(x + w / 2, y + h / 2 + 2, String(value), '', { size: 27, weight: 800, anchor: 'middle', baseline: 'central', fill: GREEN }));
+    else g.appendChild(text(x + w / 2, y + h / 2 + 2, '?', '', { size: 23, weight: 800, anchor: 'middle', baseline: 'central', fill: '#cbd5e1' }));
+  }
+  function drawCands(g, x, y, options, activeIdx, st, attrName) {
+    var cw = 70, gap = 12;
+    options.forEach(function (v, i) {
+      var cg = svgEl('g', { class: 'f-cand', 'data-cand': '1', 'data-v': v });
+      cg.appendChild(svgEl('rect', { x: x + i * (cw + gap), y: y, width: cw, height: 44, rx: 10 }));
+      cg.appendChild(text(x + i * (cw + gap) + cw / 2, y + 23, String(v), '', { size: 22, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+  }
+  function gcd(a, b) { while (b) { var t = a % b; a = b; b = t; } return a; }
+  function commonDivs(n, d) {
+    var g = gcd(n, d), out = [];
+    for (var k = 2; k <= g; k++) if (g % k === 0) out.push(k);
+    return out;
+  }
+
+  /* ================= 数据 ================= */
+  // 场景② 做一做1（精选 6 题，覆盖最简判断与化简；其余 3 题在右卡列出）
+  var Q2 = [
+    { f: [15, 16], simple: true, ans: null, why: '15 和 16 只有公因数 1，15/16 已经是最简分数。' },
+    { f: [10, 21], simple: true, ans: null, why: '10 和 21 只有公因数 1，10/21 已经是最简分数。' },
+    { f: [20, 45], simple: false, ans: ['4', '9'], opts: [['2', '4', '5'], ['5', '9', '15']], why: '20 和 45 同除以最大公因数 5：20/45 = 4/9。' },
+    { f: [4, 18], simple: false, ans: ['2', '9'], opts: [['2', '4', '1'], ['2', '9', '6']], why: '4 和 18 同除以 2：4/18 = 2/9。' },
+    { f: [12, 48], simple: false, ans: ['1', '4'], opts: [['1', '2', '3'], ['4', '6', '8']], why: '12 和 48 同除以 12：12/48 = 1/4。' },
+    { f: [9, 15], simple: false, ans: ['3', '5'], opts: [['3', '9', '1'], ['5', '15', '3']], why: '9 和 15 同除以 3：9/15 = 3/5。' }
+  ];
+  var Q2_ALL = ['15/16 最简', '10/21 最简', '17/30 最简', '20/45 = 4/9', '31/91 最简', '4/18 = 2/9', '6/11 最简', '12/48 = 1/4', '9/15 = 3/5'];
+
+  // 场景③ 题1 练习十六第5题：分到 1/4、1/3 两圈
+  var CLS1 = {
+    targets: ['1/4', '1/3'],
+    items: [
+      { f: [14, 56], g: 0 }, { f: [25, 75], g: 1 }, { f: [10, 30], g: 1 }, { f: [7, 28], g: 0 },
+      { f: [5, 20], g: 0 }, { f: [15, 45], g: 1 }, { f: [11, 44], g: 0 }, { f: [33, 99], g: 1 }
+    ],
+    ans: [0, 1, 1, 0, 0, 1, 0, 1]
+  };
+  // 场景③ 题2 练习十六第6题：数轴同点 1/4、1/2
+  var CLS2 = {
+    targets: ['1/4', '1/2'],
+    items: [
+      { f: [3, 12], g: 0 }, { f: [6, 24], g: 0 }, { f: [7, 14], g: 1 }, { f: [4, 16], g: 0 }, { f: [3, 6], g: 1 }
+    ],
+    ans: [0, 0, 1, 0, 1]
+  };
+  // 场景③ 题3 练习十六第4题 照片
+  var PHOTO = {
+    ans: ['7', '16', '9', '16'],
+    opts: ['7', '9', '16', '5', '35', '45'],
+    why: '喜欢：35/80 = 7/16（÷5）；其他 80−35 = 45 张，45/80 = 9/16（÷5）。'
+  };
+
+  function blankState(n) { return { blanks: new Array(n).fill(null), active: 0, bad: [] }; }
+  function initQ2() {
+    return Q2.map(function () { return { judge: null, blanks: [null, null], active: 0, bad: [], checked: false }; });
+  }
+  function initS3() {
+    return { idx: 0, c1: new Array(CLS1.items.length).fill(null), c2: new Array(CLS2.items.length).fill(null),
+      c1bad: [], c2bad: [], fb: null, fill: blankState(4) };
+  }
+  var INIT = {
+    scene: 0,
+    s1: { mode: 'step', chain: [{ n: 24, d: 30 }], hint: null, hintCls: 'bd-text' },
+    s2: { idx: 0, recs: initQ2(), fb: null },
+    s3: initS3()
+  };
+  var state = JSON.parse(JSON.stringify(INIT));
+
+  /* ================= 骨架 ================= */
+  function render() {
+    view.textContent = '';
+    if (state.scene === 0) drawS1();
+    else if (state.scene === 1) drawS2();
+    else drawS3();
+    syncControls();
+  }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 66, title, 'bd-card-title'));
+    if (sub) g.appendChild(text(80, 100, sub, 'bd-card-sub'));
+    view.appendChild(g);
+    return g;
+  }
+  function rightCard() {
+    var g = card(980, 20, 580, 840);
+    view.appendChild(g);
+    return g;
+  }
+  function feedback(g, txt, cls) {
+    g.appendChild(mrect(104, 500, 792, 58, 12, 'bd-panel'));
+    g.appendChild(text(128, 536, txt, cls || 'bd-text', { size: 16 }));
+  }
+
+  /* ================= 场景① 约分方法 ================= */
+  function drawS1() {
+    leftCard('① 约分：用公因数把分数化小，大小不变', '例 4：把 24/30 化成分子、分母都比较小而大小不变的分数。');
+    var g = view;
+    g.appendChild(mrect(80, 128, 840, 330, 16));
+    g.appendChild(text(108, 162, '约分过程：点下方的公因数，分子、分母同时除以它（可逐次约，也可一次约成）', 'bd-kicker'));
+
+    var chain = state.s1.chain;
+    var cy = 252, gap = 232;
+    chain.forEach(function (step, i) {
+      var cx = 500 + (i - (chain.length - 1) / 2) * gap;
+      g.appendChild(frac(cx, cy, step.n, step.d, 52));
+      if (i > 0) {
+        var px = 500 + (i - 1 - (chain.length - 1) / 2) * gap + gap / 2;
+        g.appendChild(text(px, cy - 34, '÷' + step.div, '', { size: 22, weight: 800, anchor: 'middle', fill: BLUE }));
+        g.appendChild(text(px, cy + 8, '→', '', { size: 34, weight: 800, anchor: 'middle', fill: '#94a3b8' }));
+      }
+    });
+
+    var cur = chain[chain.length - 1];
+    var gcur = gcd(cur.n, cur.d);
+    if (gcur === 1) {
+      g.appendChild(mrect(250, 312, 500, 44, 10, 'bd-white', { fill: '#ccfbf1', stroke: '#5eead4' }));
+      g.appendChild(text(500, 341, cur.n + '/' + cur.d + ' 的分子、分母只有公因数 1，是最简分数。', 'f-fb-ok', { size: 17, anchor: 'middle' }));
+    } else {
+      g.appendChild(text(500, 338, '当前 ' + cur.n + '/' + cur.d + ' 还能约分，分子分母的公因数有：' + commonDivs(cur.n, cur.d).join('、'), 'bd-small', { size: 14.5, anchor: 'middle' }));
+    }
+
+    // 候选公因数
+    var divs = gcur > 1 ? commonDivs(cur.n, cur.d) : [];
+    g.appendChild(text(108, 402, '选一个公因数同时除：', 'bd-text', { size: 15, weight: 800 }));
+    if (!divs.length) {
+      g.appendChild(text(300, 402, '已经约到最简，可点「退一步」回看，或「重置例题」再来一次。', 'bd-small', { size: 14.5 }));
+    } else {
+      var cx0 = 300;
+      var atStart = chain.length === 1;
+      divs.forEach(function (dv) {
+        var best = state.s1.mode === 'once' && atStart && dv === gcur;
+        var cg = svgEl('g', { class: 'f-cand' + (best ? ' best' : ''), 'data-div': dv });
+        cg.appendChild(svgEl('rect', { x: cx0, y: 372, width: 76, height: 44, rx: 10 }));
+        cg.appendChild(text(cx0 + 38, 395, '÷' + dv, '', { size: 22, weight: 800, anchor: 'middle', baseline: 'central' }));
+        g.appendChild(cg);
+        cx0 += 90;
+      });
+      if (state.s1.mode === 'once' && atStart) {
+        g.appendChild(text(cx0 + 6, 402, '（橙色 ' + gcur + ' 是最大公因数，一次除完最简便）', 'bd-small', { size: 13.5, fill: ORANGE }));
+      }
+    }
+
+    var h = state.s1.hint;
+    feedback(g, h || '先选一个公因数，看分子、分母怎样同时变小；约到分子分母只有公因数 1 就停止。', state.s1.hintCls || 'bd-text');
+
+    g.appendChild(mrect(80, 600, 840, 120, 14));
+    g.appendChild(text(108, 638, '什么是约分', 'bd-kicker'));
+    g.appendChild(para(108, 670, '把一个分数化成和它相等、但分子和分母都比较小的分数，叫作约分。约分的依据是分数的基本性质：分子、分母同时除以同一个非零数，大小不变。', 792, 'bd-text', 16, 27));
+
+    g.appendChild(mrect(80, 736, 840, 84, 14, 'bd-panel'));
+    g.appendChild(text(108, 772, '约分通常要约成最简分数；书写时可以逐次划掉分子分母，也可以直接除以最大公因数。', 'bd-text', { size: 16 }));
+    g.appendChild(text(108, 802, '例如 24/30 先除以 2 得 12/15，再除以 3 得 4/5；也可以直接除以 6。', 'bd-small'));
+
+    var rr = rightCard();
+    rr.appendChild(text(1016, 66, '两个概念', 'bd-kicker'));
+    rr.appendChild(mrect(1016, 84, 508, 214, 16, 'bd-white', { fill: '#eff6ff', stroke: '#93c5fd' }));
+    rr.appendChild(text(1040, 122, '约分', '', { size: 18, weight: 800, fill: BLUE }));
+    rr.appendChild(para(1040, 154, '化成与原分数相等、分子分母都较小的分数。', 460, 'bd-text', 15.5, 27));
+    rr.appendChild(text(1040, 226, '最简分数', '', { size: 18, weight: 800, fill: BLUE }));
+    rr.appendChild(para(1040, 258, '分子和分母只有公因数 1 的分数，如 4/5。', 460, 'bd-text', 15.5, 27));
+
+    rr.appendChild(mrect(1016, 314, 508, 232, 16));
+    rr.appendChild(text(1040, 352, '两种约法', 'bd-kicker'));
+    rr.appendChild(text(1040, 388, '逐次约分：', '', { size: 15.5, weight: 800, fill: INK }));
+    rr.appendChild(para(1040, 416, '用分子分母的公因数（2、3……）依次去除，直到最简。', 460, 'bd-text', 15, 25));
+    rr.appendChild(text(1040, 486, '一次约分：', '', { size: 15.5, weight: 800, fill: INK }));
+    rr.appendChild(para(1040, 514, '直接用最大公因数去除，一步约成最简分数。', 460, 'bd-text', 15, 25));
+
+    rr.appendChild(mrect(1016, 562, 508, 258, 16, 'bd-panel'));
+    rr.appendChild(text(1040, 600, '例 4 答案', 'bd-kicker'));
+    rr.appendChild(frac(1086, 660, 24, 30, 34));
+    rr.appendChild(text(1140, 670, '=', '', { size: 26, weight: 800, fill: INK }));
+    rr.appendChild(frac(1192, 660, 12, 15, 34));
+    rr.appendChild(text(1246, 670, '=', '', { size: 26, weight: 800, fill: INK }));
+    rr.appendChild(frac(1298, 660, 4, 5, 34));
+    rr.appendChild(text(1040, 724, '逐次：÷2 得 12/15，再 ÷3 得 4/5。', 'bd-text', { size: 15 }));
+    rr.appendChild(text(1040, 756, '一次：24 和 30 的最大公因数是 6，', 'bd-text', { size: 15 }));
+    rr.appendChild(text(1040, 784, '24/30 = (24÷6)/(30÷6) = 4/5。', 'bd-text', { size: 15, weight: 800, fill: GREEN }));
+  }
+
+  /* ================= 场景② 最简分数 ================= */
+  function drawS2() {
+    leftCard('② 做一做 1：判断最简分数，再化简', '先判断每个分数是不是最简分数；不是的，把它约成最简分数。');
+    var g = view;
+    var qi = state.s2.idx, q = Q2[qi], rec = state.s2.recs[qi];
+    g.appendChild(mrect(80, 128, 840, 360, 16));
+    g.appendChild(text(108, 162, '第 ' + (qi + 1) + ' / ' + Q2.length + ' 题：先判断，再（需要时）填空', 'bd-kicker'));
+
+    g.appendChild(frac(196, 276, q.f[0], q.f[1], 62));
+
+    // 判断按钮
+    [['1', '✓ 最简分数', 330], ['0', '✗ 需要约分', 560]].forEach(function (b) {
+      var v = +b[0], label = b[1], bx = b[2];
+      var picked = rec.judge === v;
+      var cls = 'f-opt' + (picked ? ' sel' : '');
+      if (state.s2.fb === 'ok' && picked) cls = 'f-opt good';
+      else if (state.s2.fb === 'bad' && picked) {
+        var rightJudge = q.simple ? 1 : 0;
+        cls = (v === rightJudge) ? 'f-opt good' : 'f-opt bad';
+      }
+      var cg = svgEl('g', { class: cls, 'data-q2judge': v });
+      cg.appendChild(svgEl('rect', { x: bx, y: 196, width: 210, height: 54, rx: 11 }));
+      cg.appendChild(text(bx + 105, 224, label, '', { size: 19, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+
+    // 结果区（即时引导；最终判定以「核对答案」为准）
+    if (rec.judge === 1 && q.simple) {
+      g.appendChild(mrect(330, 286, 500, 60, 12, 'bd-white', { fill: '#ecfdf5', stroke: '#5eead4' }));
+      g.appendChild(text(580, 323, '分子、分母只有公因数 1，已经是最简分数。', 'f-fb-ok', { size: 17, anchor: 'middle' }));
+    } else if (rec.judge === 1 && !q.simple) {
+      g.appendChild(mrect(330, 286, 500, 60, 12, 'bd-white', { fill: '#fffbeb', stroke: '#fcd34d' }));
+      g.appendChild(text(580, 323, '先别急：找一找分子、分母除 1 外的公因数，它可能还能约分。', '', { size: 16, weight: 700, fill: ORANGE, anchor: 'middle' }));
+    } else if (rec.judge === 0 && q.simple) {
+      g.appendChild(mrect(330, 286, 500, 60, 12, 'bd-white', { fill: '#fffbeb', stroke: '#fcd34d' }));
+      g.appendChild(text(580, 323, '这个分数只有公因数 1，已经是最简分数，不需要约分。', '', { size: 16, weight: 700, fill: ORANGE, anchor: 'middle' }));
+    } else if (rec.judge === 0 && !q.simple) {
+      g.appendChild(text(330, 312, '=', '', { size: 36, weight: 800, fill: INK }));
+      drawBlank(g, 384, 262, 66, 50, rec.blanks[0], rec.active === 0, rec, state.s2.fb, 0);
+      g.appendChild(svgEl('line', { x1: 378, y1: 318, x2: 456, y2: 318, stroke: GREEN, 'stroke-width': 3.5, 'stroke-linecap': 'round' }));
+      drawBlank(g, 384, 324, 66, 50, rec.blanks[1], rec.active === 1, rec, state.s2.fb, 1);
+      g.appendChild(text(478, 300, '约成最简分数', 'bd-small', { size: 14 }));
+      g.appendChild(text(478, 326, '（分子分母同除以', 'bd-small', { size: 14 }));
+      g.appendChild(text(478, 348, '同一个公因数）', 'bd-small', { size: 14 }));
+      var opts = q.opts[rec.active];
+      g.appendChild(text(108, 430, '候选：', 'bd-text', { size: 15, weight: 800 }));
+      drawCands(g, 176, 406, opts, rec.active, rec);
+    } else {
+      g.appendChild(text(330, 320, '先点上面的判断按钮；若需要约分，再点空框填数。', 'bd-small', { size: 15 }));
+    }
+
+    var fbText, fbCls = 'bd-text';
+    if (state.s2.fb === 'ok') { fbText = '正确！' + q.why; fbCls = 'f-fb-ok'; }
+    else if (state.s2.fb === 'bad') { fbText = '再想一想：' + q.why; fbCls = 'f-fb-bad'; }
+    else fbText = '判断后点右下角「核对答案」；需要约分的，分子分母要同时除以同一个数。';
+    feedback(g, fbText, fbCls);
+
+    g.appendChild(mrect(80, 600, 840, 120, 14));
+    g.appendChild(text(108, 638, '判断小窍门', 'bd-kicker'));
+    g.appendChild(para(108, 670, '先看分子、分母有没有除 1 以外的公因数：没有就是最简分数；有就用公因数（最好是最大公因数）同时去除，直到只有公因数 1。', 792, 'bd-text', 16, 27));
+
+    g.appendChild(mrect(80, 736, 840, 84, 14, 'bd-panel'));
+    g.appendChild(text(108, 772, '本组 6 题：15/16、10/21 是最简；20/45→4/9，4/18→2/9，12/48→1/4，9/15→3/5。', 'bd-text', { size: 15.5 }));
+    g.appendChild(text(108, 802, '教材做一做还有 17/30、31/91、6/11 三个最简分数，见右侧完整答案。', 'bd-small'));
+
+    var rr = rightCard();
+    rr.appendChild(text(1016, 66, '最简分数判断', 'bd-kicker'));
+    rr.appendChild(mrect(1016, 84, 508, 196, 16, 'bd-white', { fill: '#eff6ff', stroke: '#93c5fd' }));
+    rr.appendChild(para(1040, 122, '分子和分母只有公因数 1，这样的分数叫最简分数。', 460, 'bd-text', 16, 28));
+    rr.appendChild(text(1040, 214, '约分的结果通常要写成最简分数。', '', { size: 15.5, weight: 800, fill: BLUE }));
+    rr.appendChild(text(1040, 250, '快速判断：可先求分子分母的最大公因数。', 'bd-small', { size: 14 }));
+
+    rr.appendChild(mrect(1016, 296, 508, 330, 16));
+    rr.appendChild(text(1040, 334, '做一做 1 完整答案（9 个）', 'bd-kicker'));
+    Q2_ALL.forEach(function (s, i) {
+      var col = i % 2 === 0 ? 1040 : 1288;
+      var row = Math.floor(i / 2);
+      rr.appendChild(text(col, 372 + row * 48, s, 'bd-text', { size: 15.5 }));
+    });
+
+    rr.appendChild(mrect(1016, 642, 508, 178, 16, 'bd-panel'));
+    rr.appendChild(text(1040, 680, '易错提醒', '', { size: 15, weight: 800, fill: ORANGE }));
+    rr.appendChild(para(1040, 712, '12/48 不要只除以 2 就停下：12/48 = 6/24 还能继续约，直接除以最大公因数 12 得 1/4。', 460, 'bd-text', 15, 26));
+  }
+
+  /* ================= 场景③ 练习十六 ================= */
+  function drawS3() {
+    leftCard('③ 练习十六：分类、数轴同点与约分应用', '用约分解决分类、找相等分数和实际问题。');
+    var g = view;
+    var pi = state.s3.idx;
+    g.appendChild(mrect(80, 128, 840, 360, 16));
+    if (pi === 0) drawClassify(g, CLS1, { cols: 4, cardW: 186, gapX: 16, x0: 104, y0: 168, cardH: 132, gapY: 14, fracCx: 52, fracCy: 50, fs: 26, btnW: 72, btnGap: 18, btnX0: 12, btnH: 34 }, state.s3.c1, state.s3.c1bad);
+    else if (pi === 1) drawClassify(g, CLS2, { cols: 5, cardW: 150, gapX: 8, x0: 104, y0: 196, cardH: 164, gapY: 0, fracCx: 75, fracCy: 60, fs: 30, btnW: 60, btnGap: 10, btnX0: 15, btnH: 34 }, state.s3.c2, state.s3.c2bad);
+    else drawPhoto(g);
+
+    var fbText, fbCls = 'bd-text';
+    if (pi === 0) {
+      if (state.s3.fb === 'ok') { fbText = '全部分对！约分后等于 1/4 的有 4 个，等于 1/3 的有 4 个。'; fbCls = 'f-fb-ok'; }
+      else if (state.s3.fb === 'bad') { fbText = '有分数分错或还没分（橙色卡片）：先约分，再看它等于哪个目标分数。'; fbCls = 'f-fb-bad'; }
+      else fbText = '点每个分数下方的 1/4 或 1/3，把 8 个分数分别放进两个圈，再核对。';
+    } else if (pi === 1) {
+      if (state.s3.fb === 'ok') { fbText = '正确！3/12、6/24、4/16 都等于 1/4；7/14、3/6 都等于 1/2，在数轴上是同一个点。'; fbCls = 'f-fb-ok'; }
+      else if (state.s3.fb === 'bad') { fbText = '有分数归错（橙色卡片）：约成最简分数后，再判断它在数轴上的位置。'; fbCls = 'f-fb-bad'; }
+      else fbText = '把 5 个分数分别归到数轴上的 1/4 或 1/2 两个点，再核对。';
+    } else {
+      if (state.s3.fb === 'ok') { fbText = '正确！喜欢的占 7/16，其他照片占 9/16，都是最简分数。'; fbCls = 'f-fb-ok'; }
+      else if (state.s3.fb === 'bad') { fbText = '有空填得不对（橙色）：先约成最简分数，注意「其他」是 80−35=45 张。'; fbCls = 'f-fb-bad'; }
+      else fbText = '点空框再点候选数字，把两个最简分数填好后核对。';
+    }
+    feedback(g, fbText, fbCls);
+
+    g.appendChild(mrect(80, 600, 840, 120, 14));
+    if (pi === 0) {
+      g.appendChild(text(108, 638, '分类依据', 'bd-kicker'));
+      g.appendChild(para(108, 670, '先把每个分数约成最简分数：等于 1/4 的分到第一圈，等于 1/3 的分到第二圈；也可以看分子分母的倍数关系。', 792, 'bd-text', 16, 27));
+    } else if (pi === 1) {
+      g.appendChild(text(108, 638, '数轴同点', 'bd-kicker'));
+      g.appendChild(para(108, 670, '大小相等的分数在数轴上表示同一个点。3/12 = 6/24 = 4/16 = 1/4；7/14 = 3/6 = 1/2。', 792, 'bd-text', 16, 27));
+    } else {
+      g.appendChild(text(108, 638, '应用步骤', 'bd-kicker'));
+      g.appendChild(para(108, 670, '求一个数占总数的几分之几，用这个数除以总数；再约成最简分数。求「其他」要先用总数减去喜欢的数量。', 792, 'bd-text', 16, 27));
+    }
+
+    g.appendChild(mrect(80, 736, 840, 84, 14, 'bd-panel'));
+    if (pi === 0) {
+      g.appendChild(text(108, 772, '=1/4：14/56、7/28、5/20、11/44；=1/3：25/75、10/30、15/45、33/99。', 'bd-text', { size: 15.5 }));
+      g.appendChild(text(108, 802, '每个分数约分后都与圈中的分数相同。', 'bd-small'));
+    } else if (pi === 1) {
+      g.appendChild(text(108, 772, '1/4 点：3/12、6/24、4/16；1/2 点：7/14、3/6。', 'bd-text', { size: 15.5 }));
+      g.appendChild(text(108, 802, '数轴上 0 到 1 之间，1/4 与 1/2 是两个不同的点。', 'bd-small'));
+    } else {
+      g.appendChild(text(108, 772, '35/80 = 7/16；45/80 = 9/16（分子分母同时除以 5）。', 'bd-text', { size: 16 }));
+      g.appendChild(text(108, 802, '7/16 与 9/16 的分子分母都只有公因数 1。', 'bd-small'));
+    }
+
+    var rr = rightCard();
+    if (pi === 0) {
+      rr.appendChild(text(1016, 66, '填圈答案', 'bd-kicker'));
+      rr.appendChild(mrect(1016, 84, 508, 240, 16, 'bd-white', { fill: '#eff6ff', stroke: '#93c5fd' }));
+      rr.appendChild(text(1040, 124, '等于 1/4', '', { size: 17, weight: 800, fill: BLUE }));
+      rr.appendChild(para(1040, 158, '14/56、7/28、5/20、11/44', 460, 'bd-text', 16, 28));
+      rr.appendChild(text(1040, 240, '等于 1/3', '', { size: 17, weight: 800, fill: BLUE }));
+      rr.appendChild(para(1040, 274, '25/75、10/30、15/45、33/99', 460, 'bd-text', 16, 28));
+      rr.appendChild(mrect(1016, 340, 508, 250, 16));
+      rr.appendChild(text(1040, 378, '怎么快速判断', 'bd-kicker'));
+      rr.appendChild(para(1040, 412, '若分子乘 4 等于分母，就等于 1/4；若分子乘 3 等于分母，就等于 1/3。', 460, 'bd-text', 15.5, 28));
+      rr.appendChild(text(1040, 520, '例如 14×4 = 56，所以 14/56 = 1/4。', 'bd-small', { size: 14 }));
+      rr.appendChild(mrect(1016, 606, 508, 214, 16, 'bd-panel'));
+      rr.appendChild(text(1040, 644, '约分验证', 'bd-kicker'));
+      rr.appendChild(para(1040, 678, '14/56 同除以 14 得 1/4；25/75 同除以 25 得 1/3。', 460, 'bd-text', 15.5, 27));
+    } else if (pi === 1) {
+      rr.appendChild(text(1016, 66, '数轴上的同一点', 'bd-kicker'));
+      rr.appendChild(mrect(1016, 84, 508, 250, 16, 'bd-white', { fill: '#eff6ff', stroke: '#93c5fd' }));
+      rr.appendChild(text(1040, 124, '1/4 这一点', '', { size: 17, weight: 800, fill: BLUE }));
+      rr.appendChild(para(1040, 158, '3/12 = 6/24 = 4/16 = 1/4', 460, 'bd-text', 16, 28));
+      rr.appendChild(text(1040, 240, '1/2 这一点', '', { size: 17, weight: 800, fill: BLUE }));
+      rr.appendChild(para(1040, 274, '7/14 = 3/6 = 1/2', 460, 'bd-text', 16, 28));
+      rr.appendChild(mrect(1016, 350, 508, 240, 16));
+      rr.appendChild(text(1040, 388, '数轴小知识', 'bd-kicker'));
+      rr.appendChild(para(1040, 422, '把 0 到 1 平均分成若干份，取其中几份就是相应分数；大小相等的分数，位置重合。', 460, 'bd-text', 15.5, 28));
+      rr.appendChild(mrect(1016, 606, 508, 214, 16, 'bd-panel'));
+      rr.appendChild(text(1040, 644, '提示', 'bd-kicker'));
+      rr.appendChild(para(1040, 678, '先约分再找点，比直接数小格更快、更准。', 460, 'bd-text', 15.5, 27));
+    } else {
+      rr.appendChild(text(1016, 66, '照片问题', 'bd-kicker'));
+      rr.appendChild(mrect(1016, 84, 508, 250, 16, 'bd-white', { fill: '#eff6ff', stroke: '#93c5fd' }));
+      rr.appendChild(text(1040, 124, '喜欢的照片', '', { size: 17, weight: 800, fill: BLUE }));
+      rr.appendChild(frac(1090, 182, 35, 80, 32));
+      rr.appendChild(text(1140, 192, '=', '', { size: 24, weight: 800, fill: INK }));
+      rr.appendChild(frac(1192, 182, 7, 16, 32));
+      rr.appendChild(text(1040, 250, '35 ÷ 5 = 7，80 ÷ 5 = 16。', 'bd-text', { size: 15 }));
+      rr.appendChild(text(1040, 296, '其他照片：80 − 35 = 45（张）', 'bd-text', { size: 15.5, weight: 800 }));
+      rr.appendChild(mrect(1016, 350, 508, 240, 16));
+      rr.appendChild(text(1040, 388, '其他照片', '', { size: 17, weight: 800, fill: BLUE }));
+      rr.appendChild(frac(1090, 446, 45, 80, 32));
+      rr.appendChild(text(1140, 456, '=', '', { size: 24, weight: 800, fill: INK }));
+      rr.appendChild(frac(1192, 446, 9, 16, 32));
+      rr.appendChild(text(1040, 514, '45 ÷ 5 = 9，80 ÷ 5 = 16。', 'bd-text', { size: 15 }));
+      rr.appendChild(mrect(1016, 606, 508, 214, 16, 'bd-panel'));
+      rr.appendChild(text(1040, 644, '检验', 'bd-kicker'));
+      rr.appendChild(para(1040, 678, '7/16 + 9/16 = 16/16 = 1，正好是全部 80 张照片。', 460, 'bd-text', 15.5, 27));
+    }
+  }
+
+  // 分类题通用绘制（题1 八卡 / 题2 五卡）
+  function drawClassify(g, data, cfg, picks, badItems) {
+    data.items.forEach(function (it, i) {
+      var r = Math.floor(i / cfg.cols), c = i % cfg.cols;
+      var gx = cfg.x0 + c * (cfg.cardW + cfg.gapX);
+      var gy = cfg.y0 + r * (cfg.cardH + cfg.gapY);
+      var itemBad = state.s3.fb === 'bad' && badItems.indexOf(i) >= 0;
+      g.appendChild(mrect(gx, gy, cfg.cardW, cfg.cardH, 12, 'bd-white', itemBad ? { stroke: '#f59e0b', 'stroke-width': 2.5 } : {}));
+      g.appendChild(frac(gx + cfg.fracCx, gy + cfg.fracCy, it.f[0], it.f[1], cfg.fs));
+      data.targets.forEach(function (t, k) {
+        var bx = gx + cfg.btnX0 + k * (cfg.btnW + cfg.btnGap);
+        var by = gy + cfg.cardH - cfg.btnH - 12;
+        var picked = picks[i] === k;
+        var cls = 'f-opt' + (picked ? ' sel' : '');
+        if (state.s3.fb === 'ok' && picked) cls = 'f-opt good';
+        else if (state.s3.fb === 'bad') {
+          if (picked && it.g === k) cls = 'f-opt good';
+          else if (picked && it.g !== k) cls = 'f-opt bad';
+        }
+        var cg = svgEl('g', { class: cls, 'data-cls': i, 'data-g': k });
+        cg.appendChild(svgEl('rect', { x: bx, y: by, width: cfg.btnW, height: cfg.btnH, rx: 9 }));
+        cg.appendChild(text(bx + cfg.btnW / 2, by + cfg.btnH / 2 + 1, t, '', { size: 16, weight: 800, anchor: 'middle', baseline: 'central' }));
+        g.appendChild(cg);
+      });
+    });
+  }
+
+  // 题3 照片填空
+  function drawPhoto(g) {
+    var st = state.s3.fill;
+    g.appendChild(para(108, 172, '兰兰拍了 80 张艺术照，其中 35 张是她喜欢的。用最简分数表示喜欢的照片和其他照片各占总数的几分之几。', 780, 'bd-text', 15.5, 25));
+    // 行1 喜欢（cy=258）
+    g.appendChild(text(108, 258, '喜欢的照片：', '', { size: 16, weight: 800, baseline: 'central', fill: INK }));
+    g.appendChild(frac(288, 258, 35, 80, 36));
+    g.appendChild(text(348, 258, '=', '', { size: 30, weight: 800, baseline: 'central', fill: INK }));
+    drawBlank(g, 392, 214, 60, 40, st.blanks[0], st.active === 0, st, state.s3.fb, 0);
+    g.appendChild(svgEl('line', { x1: 386, y1: 258, x2: 458, y2: 258, stroke: GREEN, 'stroke-width': 3.2, 'stroke-linecap': 'round' }));
+    drawBlank(g, 392, 262, 60, 40, st.blanks[1], st.active === 1, st, state.s3.fb, 1);
+    // 行2 其他（cy=356）
+    g.appendChild(text(108, 356, '其他照片：', '', { size: 16, weight: 800, baseline: 'central', fill: INK }));
+    g.appendChild(frac(288, 356, 45, 80, 36));
+    g.appendChild(text(348, 356, '=', '', { size: 30, weight: 800, baseline: 'central', fill: INK }));
+    drawBlank(g, 392, 312, 60, 40, st.blanks[2], st.active === 2, st, state.s3.fb, 2);
+    g.appendChild(svgEl('line', { x1: 386, y1: 356, x2: 458, y2: 356, stroke: GREEN, 'stroke-width': 3.2, 'stroke-linecap': 'round' }));
+    drawBlank(g, 392, 360, 60, 40, st.blanks[3], st.active === 3, st, state.s3.fb, 3);
+    // 候选
+    g.appendChild(text(108, 440, '候选：', 'bd-text', { size: 15, weight: 800, baseline: 'central' }));
+    drawCands(g, 176, 418, PHOTO.opts, st.active, st);
+  }
+
+  /* ================= 控件同步 ================= */
+  function syncControls() {
+    document.querySelectorAll('#scene-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(+b.dataset.scene === state.scene));
+    });
+    document.getElementById('ctrl-s1').hidden = state.scene !== 0;
+    document.getElementById('ctrl-s2').hidden = state.scene !== 1;
+    document.getElementById('ctrl-s3').hidden = state.scene !== 2;
+
+    document.querySelectorAll('#s1-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.s1mode === state.s1.mode));
+    });
+
+    var qi = state.s2.idx;
+    document.getElementById('q2-label').textContent = '第 ' + (qi + 1) + '/' + Q2.length + ' 题';
+    document.getElementById('q2-prev').disabled = qi === 0;
+    document.getElementById('q2-next').disabled = qi === Q2.length - 1;
+
+    var pi = state.s3.idx;
+    document.getElementById('q3-label').textContent = '第 ' + (pi + 1) + '/3 题';
+    document.getElementById('q3-prev').disabled = pi === 0;
+    document.getElementById('q3-next').disabled = pi === 2;
+
+    var rd = document.getElementById('readout');
+    if (state.scene === 0) rd.innerHTML = '约分：<b>分子分母同除以公因数，大小不变</b>';
+    else if (state.scene === 1) rd.innerHTML = '最简分数 · 第 <b>' + (qi + 1) + '</b>/' + Q2.length + ' 题';
+    else rd.innerHTML = '练习十六 · 第 <b>' + (pi + 1) + '</b>/3 题';
+  }
+
+  /* ================= 事件 ================= */
+  document.getElementById('scene-seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-scene]'); if (!b) return;
+    state.scene = +b.dataset.scene; render();
+  });
+  document.getElementById('s1-seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-s1mode]'); if (!b) return;
+    state.s1.mode = b.dataset.s1mode;
+    state.s1.chain = [{ n: 24, d: 30 }];
+    state.s1.hint = null; state.s1.hintCls = 'bd-text';
+    render();
+  });
+  document.querySelector('[data-s1act="reset"]').addEventListener('click', function () {
+    state.s1.chain = [{ n: 24, d: 30 }]; state.s1.hint = null; state.s1.hintCls = 'bd-text'; render();
+  });
+  document.querySelector('[data-s1act="undo"]').addEventListener('click', function () {
+    if (state.s1.chain.length > 1) { state.s1.chain.pop(); state.s1.hint = null; state.s1.hintCls = 'bd-text'; render(); }
+  });
+
+  document.getElementById('q2-prev').addEventListener('click', function () { if (state.s2.idx > 0) { state.s2.idx--; state.s2.fb = null; render(); } });
+  document.getElementById('q2-next').addEventListener('click', function () { if (state.s2.idx < Q2.length - 1) { state.s2.idx++; state.s2.fb = null; render(); } });
+  document.getElementById('q3-prev').addEventListener('click', function () { if (state.s3.idx > 0) { state.s3.idx--; state.s3.fb = null; render(); } });
+  document.getElementById('q3-next').addEventListener('click', function () { if (state.s3.idx < 2) { state.s3.idx++; state.s3.fb = null; render(); } });
+
+  function doQ2Check() {
+    var qi = state.s2.idx, q = Q2[qi], rec = state.s2.recs[qi], bad = [];
+    if (rec.judge === null) { state.s2.fb = 'bad'; rec.checked = true; render(); return; }
+    var rightJudge = q.simple ? 1 : 0;
+    if (rec.judge !== rightJudge) {
+      state.s2.fb = 'bad'; rec.checked = true; render(); return;
+    }
+    if (!q.simple) {
+      q.ans.forEach(function (v, i) { if (String(rec.blanks[i]) !== String(v)) bad.push(i); });
+      rec.bad = bad;
+    }
+    state.s2.fb = (q.simple || bad.length === 0) ? 'ok' : 'bad';
+    rec.checked = true;
+    render();
+  }
+  function doQ3Check() {
+    var pi = state.s3.idx;
+    if (pi === 0) {
+      var bad1 = [];
+      CLS1.items.forEach(function (it, i) { if (state.s3.c1[i] !== it.g) bad1.push(i); });
+      state.s3.c1bad = bad1; state.s3.fb = bad1.length ? 'bad' : 'ok';
+    } else if (pi === 1) {
+      var bad2 = [];
+      CLS2.items.forEach(function (it, i) { if (state.s3.c2[i] !== it.g) bad2.push(i); });
+      state.s3.c2bad = bad2; state.s3.fb = bad2.length ? 'bad' : 'ok';
+    } else {
+      var bad3 = [];
+      PHOTO.ans.forEach(function (v, i) { if (String(state.s3.fill.blanks[i]) !== String(v)) bad3.push(i); });
+      state.s3.fill.bad = bad3; state.s3.fb = bad3.length ? 'bad' : 'ok';
+    }
+    render();
+  }
+  document.getElementById('q2-action').addEventListener('click', doQ2Check);
+  document.getElementById('q3-action').addEventListener('click', doQ3Check);
+  document.getElementById('reset').addEventListener('click', function () {
+    state = JSON.parse(JSON.stringify(INIT));
+    render();
+  });
+
+  scene.addEventListener('click', function (e) {
+    var el;
+    // 场景① 公因数约分
+    if ((el = e.target.closest('[data-div]')) && state.scene === 0) {
+      var dv = +el.dataset.div;
+      var chain = state.s1.chain, cur = chain[chain.length - 1];
+      if (cur.n % dv === 0 && cur.d % dv === 0) {
+        chain.push({ n: cur.n / dv, d: cur.d / dv, div: dv });
+        var nx = chain[chain.length - 1];
+        if (gcd(nx.n, nx.d) === 1) {
+          state.s1.hint = '约成了最简分数 ' + nx.n + '/' + nx.d + '：分子分母只有公因数 1。';
+          state.s1.hintCls = 'f-fb-ok';
+        } else if (state.s1.mode === 'once' && dv !== gcd(cur.n, cur.d)) {
+          state.s1.hint = '还没有约到最简：' + nx.n + '/' + nx.d + ' 还能继续除以公因数；一次约成应直接除以最大公因数 ' + gcd(cur.n, cur.d) + '。';
+          state.s1.hintCls = 'f-fb-bad';
+        } else {
+          state.s1.hint = '同时除以 ' + dv + '，得到 ' + nx.n + '/' + nx.d + '，大小不变；继续找公因数。';
+          state.s1.hintCls = 'bd-text';
+        }
+      }
+      render(); return;
+    }
+    // 场景② 判断
+    if ((el = e.target.closest('[data-q2judge]')) && state.scene === 1) {
+      var rec = state.s2.recs[state.s2.idx];
+      rec.judge = +el.dataset.q2judge;
+      rec.checked = false; rec.bad = []; state.s2.fb = null;
+      render(); return;
+    }
+    // 场景② 空框
+    if ((el = e.target.closest('[data-blank]')) && state.scene === 1) {
+      var r2 = state.s2.recs[state.s2.idx];
+      r2.active = +el.dataset.blank; state.s2.fb = null; r2.bad = []; render(); return;
+    }
+    // 场景③ 照片填空空框
+    if ((el = e.target.closest('[data-blank]')) && state.scene === 2 && state.s3.idx === 2) {
+      state.s3.fill.active = +el.dataset.blank; state.s3.fb = null; state.s3.fill.bad = []; render(); return;
+    }
+    // 候选
+    if ((el = e.target.closest('[data-cand]')) && (state.scene === 1 || (state.scene === 2 && state.s3.idx === 2))) {
+      var v = el.dataset.v;
+      if (state.scene === 1) {
+        var rr2 = state.s2.recs[state.s2.idx];
+        rr2.blanks[rr2.active] = v;
+        if (rr2.active < rr2.blanks.length - 1) rr2.active++;
+        state.s2.fb = null; rr2.bad = [];
+      } else {
+        var f3 = state.s3.fill;
+        f3.blanks[f3.active] = v;
+        if (f3.active < f3.blanks.length - 1) f3.active++;
+        state.s3.fb = null; f3.bad = [];
+      }
+      render(); return;
+    }
+    // 场景③ 分类按钮
+    if ((el = e.target.closest('[data-cls]')) && state.scene === 2 && state.s3.idx <= 1) {
+      var ci = +el.dataset.cls, cg = +el.dataset.g;
+      if (state.s3.idx === 0) state.s3.c1[ci] = cg; else state.s3.c2[ci] = cg;
+      state.s3.fb = null; state.s3.c1bad = []; state.s3.c2bad = [];
+      render(); return;
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' && state.scene < 2) { state.scene++; render(); }
+    if (e.key === 'ArrowLeft' && state.scene > 0) { state.scene--; render(); }
+  });
+
+  render();
+
+  try {
+    var back = new URLSearchParams(location.search).get('back');
+    if (back) {
+      var bb = document.getElementById('back-btn');
+      bb.hidden = false;
+      bb.addEventListener('click', function () { location.href = back; });
+    }
+  } catch (err) { /* 忽略 */ }
+})();
+</script>
+</body>
+</html>
