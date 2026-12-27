@@ -450,6 +450,26 @@ def line_obj(ln):
     seps = [(k, 1.0) for k in spaced_seps(ln, re.sub(r"\s", "", plain))]
     if len(seps) > len(gaps):
         gaps = seps
+    cols = ln.get("_cols") or []
+    if cols:
+        # 按列摆开的词表（`col_seps`）：词距在几何上根本没有净空当，只能按列心换算成
+        # 字符位置。run 顺序即 chars 顺序，累加 run 文本长度就得到列心落在第几个字。
+        idxs, n = [], 0
+        for r in sorted(ln["runs"], key=lambda x: x.get("x", 0.0)):
+            if r.get("k") == "pinyin":
+                continue
+            if n and any(abs(r.get("x", 0.0) - c) < 0.012 for c in cols[1:]):
+                idxs.append(n)
+            # 累加的是 chars 的长度：`\u2002\u2003` 这类填充会被 FILL 剥掉、不进 chars，
+            # 按 run 原文长度累加会让列心位置整体后移（第一版就是这么错开的）
+            n += len(FILL.sub("", r.get("t") or ""))
+        if len(idxs) >= len(cols) - 1:
+            # 行里本来就印着全角空格的（二上这页第 2、3 行），列心上会再撞一次：
+            # 前一个字符已经是空白就跳过，别排出两个连着的全角空格
+            idxs = [k for k in idxs if 0 < k <= len(chars) and not chars[k - 1][0].isspace()]
+            # 和已有的间隔取并集，不覆盖——旧的那些是 `spaced_seps` 认出来的，可能比列心全
+            gaps = sorted(set([k for k, _ in gaps]) | set(idxs))
+            gaps = [(k, 1.0) for k in gaps]
     items = []
     if gaps:
         # 按间隔把这一行切成几段，量每段几个字：段段单字是「生字条」（逐字等距排），
@@ -666,6 +686,132 @@ def spaced_seps(ln, plain):
     if sum(1 for s in items if len(s) >= 2) < max(2, int(0.8 * len(items))):
         return []
     return idxs
+
+
+def col_seps(lines):
+    """「按列摆开的词表」：文本层没给词间隔，靠列心对齐补上全角空格。
+
+    二上园地三「识字加油站」那九宫格就是这种：三行三列
+    「弹钢琴 练舞蹈 唱京戏／画图画 捏泥人 下围棋／荡秋千 滚铁环 滑滑梯」，
+    可词与词之间在文本层里**没有空白 run、也没有净空当**（前一个 run 的 w 直接把
+    那格空白吃进去了，`琴` 的 w 是 `钢` 的两倍），于是读成「弹钢琴练舞蹈唱京戏」，
+    第三行还因为只有一处 　 而被当成生字条接了下一行。这里不看空白，看**列心**：
+    同一个词表里，每行的第 1/2/3 个词都起在同一条竖线上。
+
+    门槛（宁可漏，不能把正文按列劈开）：
+      · 连续 ≥3 行、字号一致（同一词表字号固定）、行首 x 相同；
+      · 每行至少 2 个 run，且**每行都在同样 ≥3 个列心上各有一个 run**；
+      · 列心聚类（<0.02 并作一条）里出现 ≥3 次的才算列，列间距 ≥1.2 字宽；
+      · 组内任一行已经拆出 ≥3 格（那是 `table_marks` 的活）就整组放过；
+      · 行内像句子（有标点）也放过。
+    """
+    rows = [ln for ln in lines if ln.get("runs")]
+    # 只有「一行好几个 run」的行才可能是一列一个词；单 run 的小字（旁批、图注）不算，
+    # 也不许它们把上面三行词表的连续性打断（二上 p35 右栏那两行气泡字就夹在中间）。
+    cand = [ln for ln in rows if len(ln["runs"]) >= 2
+            and not TABLE_PUNCT.search("".join(r.get("t") or "" for r in ln["runs"]))]
+    if len(cand) < 3:
+        return lines
+
+    def size_of(ln):
+        ss = [r.get("s") or 0.0 for r in ln["runs"] if r.get("s")]
+        return round(sum(ss) / len(ss), 4) if ss else 0.0
+
+    def txt(ln):
+        return "".join(r.get("t") or "" for r in ln["runs"])
+
+    groups, cur = [], []
+    for ln in sorted(cand, key=lambda x: x.get("y", 0.0)):
+        if cur:
+            p = cur[-1]
+            h = p.get("h") or (p["runs"][0].get("h") or 0.03)
+            if (abs(size_of(ln) - size_of(p)) <= 1e-4
+                    and abs((ln["runs"][0].get("x", 0.0)) - (p["runs"][0].get("x", 0.0))) <= 0.012
+                    and ln.get("y", 0.0) - p.get("y", 0.0) <= 2.2 * max(h, 0.02)):
+                cur.append(ln)
+                continue
+        if len(cur) >= 3:
+            groups.append(cur)
+        cur = [ln]
+    if len(cur) >= 3:
+        groups.append(cur)
+
+    out = []
+    patched = {}
+    for g in groups:
+        if any(len(_table_cells(ln)) >= 3 for ln in g):
+            continue
+        if any(TABLE_PUNCT.search(txt(ln)) for ln in g):
+            continue
+        if any(len(ln["runs"]) < 2 for ln in g):
+            continue
+        # 同一张词表每格等宽，行字数一样；行字数不齐的多半是「偏旁＋例字」那种多栏表，
+        # 该走 `table_marks` 或人工补，这里一律放过
+        if len({len(re.sub(r"\s", "", txt(ln))) for ln in g}) > 1:
+            continue
+        xs, ss, steps = [], [], []
+        for ln in g:
+            prev = None
+            for r in ln["runs"]:
+                x = r.get("x", 0.0)
+                if not any(abs(x - c) < 0.02 for c in xs):
+                    xs.append(x)
+                if r.get("s"):
+                    ss.append(r["s"])
+                if prev is not None and 0.01 < x - prev < 0.08:
+                    steps.append(x - prev)
+                prev = x
+        # 一个字的步进不能拿字号 `s` 折算（同一个 s 在不同册是 1.6/2.1 倍的关系），
+        # 用组内相邻 run 起点的中位步进最稳
+        steps.sort()
+        charw = steps[len(steps) // 2] if steps else ((sum(ss) / len(ss) * 1.25) if ss else 0.024)
+        cw = charw * 1.25
+        # 列心不能靠「几行都在这个 x 上有 run」来认：词内逐字也各占一条竖线
+        # （二下「华夏儿女」四个字四个 run 在四行里全对得上，按 x 认会切成
+        # 「华夏儿／女／炎黄子孙」）。认列的凭证只有一个——**这里真有一个词距**：
+        # 每一行在这个 x 上，紧挨着的左边那个 run 要么本身是空白 run，
+        # 要么 w 比它自己的字数宽了半个字以上（词距被前一个 run 的包围盒吃进去了，
+        # 二上 p35 的 `琴` w 是 `钢` 的两倍就是这么来的）。
+        def ends_at(ln, c):
+            for r in ln["runs"]:
+                if abs(r.get("x", 0.0) + (r.get("w") or 0.0) - c) > 0.012:
+                    continue
+                t = FILL.sub("", r.get("t") or "")
+                if not t.strip():
+                    return True       # 印刷的空白 run
+                if (r.get("w") or 0.0) >= (len(t) + 0.45) * charw:
+                    return True       # 尾随空白被吃进包围盒
+            return False
+
+        first = min(r.get("x", 0.0) for ln in g for r in ln["runs"])
+        cols = [first]
+        for c in sorted(xs):
+            if c - cols[-1] < 3.0 * cw:
+                continue
+            if not all(any(abs(r.get("x", 0.0) - c) < 0.012 for r in ln["runs"]) for ln in g):
+                continue
+            if not all(ends_at(ln, c) for ln in g):
+                continue
+            cols.append(c)
+        if len(cols) < 3:
+            continue
+        if any(not all(any(abs(r.get("x", 0.0) - c) < 0.012 for r in ln["runs"]) for c in cols)
+               for ln in g):
+            continue
+        for ln in g:
+            # 不能在这里塞一个假 run：`_split_cells` 按「run 间净空当」拆格，而这里
+            # 前一个词的最后一个 run 的 w 已经把词距吃进去了（`琴` 的 w 是 `钢` 的两倍），
+            # 插进去的空格落回同一个格子，`run_seps` 照样看不见。所以只把列心记在行上，
+            # 由 `line_obj` 翻译成字符位置上的词间隔（和 `word_gaps` 同一套走法）。
+            patched[id(ln)] = cols
+    for ln in lines:
+        if id(ln) in patched:
+            one = dict(ln)
+            one["_cols"] = patched[id(ln)]
+            out.append(one)
+        else:
+            out.append(ln)
+    return out
 
 
 def is_glyph_row(rows, i):
@@ -1800,7 +1946,7 @@ def build_section(sec, pages, ren_order=(), marks=(), mode=""):
                                "keep_fw": True, "page": n,
                                "y": round(0.1 + i * 0.01, 3)})
             continue
-        rows = [line_obj(ln) for ln in table_marks(page_lines(pg))]
+        rows = [line_obj(ln) for ln in table_marks(col_seps(page_lines(pg)))]
         rows = [r for r in rows if r["t"].strip()]
         body = [r for r in rows if r["kind"] == "body"]
         if len(body) >= 3 and all(len(r["t"].strip()) == 1 for r in body):
