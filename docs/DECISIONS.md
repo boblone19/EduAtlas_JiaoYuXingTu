@@ -14665,7 +14665,7 @@ D-556 留下的两类位图这一轮清了：剩下 12 张图（8 张 `fig-p*`�
 - **入口纪律**：`.gitignore` 加 `/output/web/prim/en/*/audio/`；重建 = `en_audio_map.py` + `en_audio_build.py` 两条命令。
 - **渲染**：`section_page.py` 出 `audio_card()`（h1 下 meta 之后）+ `section_audio.css`，**只在有 `audio_map.json` 的册拼 CSS/JS**，无音频的 4 册产物逐字节不变；`build_en_sections_web.py` 出单元页「本单元音频」。全页只一个 `<audio>`，板块切换显式 `au.load()` 归零；不做句级点读（无时间戳），上限即板块级播放 + 倍速/循环/断点续播。
 - **踩坑**：`build_en_sections_web.py` 里 `css_for()` 返回的只是纯 CSS（**没有** `<style>` 包裹），单元页这条拼法又不像节页那样走 `f"<style>{...}</style>"`，而 `CARD_CSS` 自带的是一对独立 `<style>…</style>`。先前按「`css_for + audio_css + CARD_CSS`」顺序拼，基础样式整段落在 head 里当正文显示（505 KB 截图可见满屏 CSS 注释）。正确拼法：`css = "<style>" + css_for(...) + audio_css() + "</style>" + CARD_CSS`，即基础样式与音频样式同包一层、`CARD_CSS` 作为第二份独立样式表跟在后面。
-- **验收**：12 册 501 条 / 325.9 MB（素材 1.37 GB → 24%）；16 册 996 页中 487 页有音频卡、727 处引用、缺文件 0、每页 `<audio>` ≤ 1；12 册闸门全过；无音频 4 册 `git status` 零改动；Chrome headless 注入点击验播放/时长 16.7s/拖到 8.35s/倍速 0.75/循环/切板块归零全通过。**未提交**，等用户拍板。
+- **验收**：12 册 501 条 / 325.9 MB（素材 1.37 GB → 24%）；16 册 996 页中 487 页有音频卡、727 处引用、缺文件 0、每页 `<audio>` ≤ 1；12 册闸门全过；无音频 4 册 `git status` 零改动；Chrome headless 注入点击验播放/时长 16.7s/拖到 8.35s/倍速 0.75/循环/切板块归零全通过。**提交**：`f433af25`（脚本与规格 7 条）、`752c8454`（湘少 6 册 `audio_map.json`）、`c1e2ba8f`（518 页产物）；DECISIONS 本体随并发提交 `42181b9d` 一并入库。
 
 ## D-587 五下 7.1《单式折线统计图》读折线·画折线互动课件（2026-12-27）
 
@@ -14685,9 +14685,10 @@ D-556 留下的两类位图这一轮清了：剩下 12 张图（8 张 `fig-p*`�
 - **改法（编码按目标后缀自动选，换格式只改一处）**：`en_audio_map.py` 加 `EXT = ".m4a"`（`slug_file()` 六处后缀由它决定，换回 `.mp3` 只改这一行）；`en_audio_build.py` 的 `transcode()` 按 `dst.suffix` 分支 —— `.m4a` 用 `-c:a aac -b:a 32k -ac 1 -ar 44100 -movflags +faststart`，`.opus` 用 libopus 32k 单声道 48 kHz VBR，`.mp3` 保留旧 64k 路径（语音 22.05k 单声道 / 歌曲 44.1k 立体声）作回滚；`run()` 的体积统计由 `glob("*.mp3")` 改为按 `.mp3/.m4a/.opus` 过滤。
 - **时长继承的坑**：map 重跑时原先按 `file` 全名继承 `dur`，换容器后后缀变了就全部丢、逼着 build 把 501 条重新 probe。改为按 **`Path(file).stem`** 匹配，mp3→m4a 也照样继承（`en-rm-g3a` 58/58 条 dur 完整保留）。
 - **落盘**：501 条全部重转到 `output/web/prim/en/<book>/audio/*.m4a`（换扩展名后幂等判断必然全量重转，属预期）；分册：人教 6 册 + 湘少 6 册，末两册（`en-rm-g5a` 补 11 条、`en-rm-g6a` 62 条）因首轮命令超时中断后补齐。
-- **验收**：`audio/*.m4a` 501 条 **141.9 MB**（原始素材 1.37 GB 的 10%，比 64k MP3 省 56.5%）；页内 `.mp3` 残留 **0**、487 页引用 m4a、727 处 `data-src`、缺文件 0、每页 `<audio>` ≤ 1；12 册 `check_section_links.py` 全过；Chrome headless 注入点击 `src0=audio/u1-l1-a.m4a`、切板块 `src1=...u1-l1-b.m4a`、拖到 8.35s、0.75 倍速、循环 `aria-pressed=true`、切板块进度归零；无音频 4 册（`en-rm-g5b`/`en-rm-g6b`/`en-g5b`/`en-g6b`）`git diff` 仍为零。
+- **验收**：`audio/*.m4a` 501 条 **141.9 MB**（原始素材 1.37 GB 的 10%，比 64k MP3 省 56.5%）；页内 `.mp3` 残留 **0**、487 页引用 m4a、727 处 `data-src`、缺文件 0、每页 `<audio>` ≤ 1；12 册 `check_section_links.py` 全过；Chrome headless 注入点击 `src0=audio/u1-l1-a.m4a`、切板块 `src1=...u1-l1-b.m4a`、拖到 8.35s、0.75 倍速、循环 `aria-pressed=true`、切板块进度归零；无音频 4 册（`en-rm-g5b`/`en-rm-g6b`/`en-g5b`/`en-g6b`）节页逐字节不变，只有册桥页多了一句「本册暂无配套音频」。
 - **旧 MP3 已删（2026-12-27 用户拍板）**：501 个 64k MP3（325.9 MB）已从 `audio/` 移除，目录只剩 501 个 `.m4a` 合计 141.9 MB；`raw_material` 原始素材 701 个 mp3 完好（重建源，不动）。删后页体检仍 996 页 / 487 卡 / 727 引用 / 缺文件 0，`audio/` 本来就在 `.gitignore` 里，git 侧无改动。
-- **未做 / 待拍板**：本轮所有改动（两个音频脚本、`section_audio.css`、`.gitignore`、12 册 `audio_map.json`、12 册页面、两份 docs）**尚未提交**，与 D-584 的提交清单合并处理。
+- **已提交（2026-12-27）**：`f433af25` 脚本与规格 7 条（`en_audio_map.py`、`en_audio_build.py`、`section_audio.css`、`section_page.py`、`build_en_sections_web.py`、`.gitignore`、onboarding）、`752c8454` 湘少 6 册 `audio_map.json`（6 条；人教 6 册 `data/derived/en/en-rm-*` 目录整体仍未入库，随该册产物一并处理）、`c1e2ba8f` 518 页产物（12 册节页/单元页音频卡 + 湘少 `en-g5b`/`en-g6b` 册桥与单元页重出）。
+- **无音频 4 册的可见处理**：节页与单元页不出卡、不留空位（无 map 时不拼 CSS/JS、`audio_js` 默认 False 保证字节不变）；只在册桥页 `<book>-unit.html` 的 intro 里加一句灰字「本册暂无配套音频：出版社未随书提供音轨，节页与单元页不设音频卡。」（样式 `.uv-none` 入 `CARD_CSS`），免得老师打开以为页面坏了。
 - **后续口径**：英语音频容器以 `.m4a` 为准；若要更省体积且明确只跑 Chrome/Edge，把 `EXT` 改 `.opus` 重跑两条命令即可，页面代码不用动。
 
 ## D-589 五下 7.2《复式折线统计图》比差距·算自然增长数互动课件（2026-12-27）

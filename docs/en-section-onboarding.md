@@ -499,7 +499,7 @@ U1–U4 一路递进）与**「谁的 / 正在做」**（名词性物主代词 m
 
 素材是 `raw_material/elementary-school/english/` 下两个扁平目录：`audio_人教版`（550 mp3 / 790 MB）、
 `audio_湘少版`（151 mp3 / 578 MB）。**16 册里只有 12 册有音频**：缺人教 PEP 五下/六下
-（`en-rm-g5b` / `en-rm-g6b`）与湘少五下/六下（`en-g5b` / `en-g6b`）——这 4 册不出音频卡，也不留空占位。
+（`en-rm-g5b` / `en-rm-g6b`）与湘少五下/六下（`en-g5b` / `en-g6b`）——这 4 册节页与单元页不出音频卡、也不留空占位，只在册桥页 `<book>-unit.html` 给一句「本册暂无配套音频」。
 
 **两套粒度完全不同**（决定了 UI 只能一套组件、两种填法）：
 
@@ -563,7 +563,7 @@ libopus 与 aac 编码器）。落 `output/web/prim/en/<book>/audio/`，与 `img
 验收（2026-12-27，AAC 32k 口径）：`audio_map` 12 册 501 条、`audio/*.m4a` 合计 **141.9 MB**
 （原始素材 1.37 GB，压到 10%；同一批内容先按 64k MP3 落过 325.9 MB，换 m4a 后设备占用再降 56.5%）；
 16 册 996 页里 487 页有音频卡、727 处 `data-src` 引用、缺文件 0、页内 `.mp3` 残留 0、每页 `<audio>` ≤ 1；
-12 册 `check_section_links.py` 全过；无音频的 4 册 `git status` 零改动。
+12 册 `check_section_links.py` 全过；无音频的 4 册只有册桥页一处提示（产物 diff 限于 `<book>-unit.html`）。
 实操验收（Chrome headless 注入点击）：`data-src` 全是 `.m4a`、播放启动、拖到 8.35s、倍速 0.75、
 循环 `aria-pressed=true`、切板块 `src` 变更且进度归零。
 
