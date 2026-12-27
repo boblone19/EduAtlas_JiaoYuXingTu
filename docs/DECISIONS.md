@@ -15357,3 +15357,15 @@ g5a–g6b 四册，四上、四下两册缺说明文档。用户确认补文档�
 - **anchor 口径重申**：`anchor[].lesson` 是逻辑回查名（如 `chn-g4a-u1-l1`），页面上没有该 id，`build_addl_print` 只取首个 anchor 的 title/page 渲染成「《课文》pN」；所以讲与节页的落点不能靠 lesson 名直接拼文件名，需按教材页码对 `data/sections` 的 `meta` 页范围定位（12 册 225 讲中 224 讲可按页唯一落节，仅 g4a 第 5 讲无页面锚点）。
 - **未改**：两册 `addl_lessons.json` 与 `addl-print.html` 一字未动，页面字节不变，无需重建。
 - **未做**：12 册 addl 入口卡仍未接（节页体系无一处 href 到 addl-print.html），另案处理。
+
+## D-637 语文节页「内容拓展」入口卡：机制复用 + chn-g6b 样板（2026-12-28）
+
+接 D-636。用户要求给 12 册 `addl-print.html` 设计合理入口。先查清了「为什么一直没有入口」，再定方案。
+
+- **入口机制早就存在，缺的是两处**：一、`scripts/section_page.py` 有 `addl()` 渲染器（`.widget-card.addl-card` 金色卡，`src` 走站内相对路径校验），数学 12 册已用它接了 121 处（节页 → `addl-print.html#addl-math-<短册>-NN`）；二、语文一节都没接，原因有两层：`data/sections/chn-*.json` 里没写 `kind=addl` 块；而且语文 12 册有文本层，`build()` 走「正文重建」分支（`tx + orig_figs + char_cards`），**`sec["blocks"]` 根本不参与渲染**——照数学那样只加块仍然出不来。
+- **方案（三级，按性价比）**：① 节页入口卡（主）：讲的首个 anchor 教材页落在哪一节就挂那一节，直达 `addl-print.html#<讲 id>`，用户读到那一课顺手就能取练习纸；② 册级/单元级总入口（整册打印出口，暂缓）；③ addl 页封面目录行可点（现只有顶部工具栏可点，暂缓）。
+- **落点判据**：`anchor[0].page` 对 `data/sections` 的 `meta`「第 A–B 页」区间定位；12 册 225 讲里 224 讲唯一落节，只有 chn-g4a 第 5 讲（设问句，教材无对应单元）没有 page，另按册级入口兜底。`anchor[].lesson` 是逻辑回查名（不含节号），不能拿来拼文件名——这一点 D-636 已记。
+- **实现**：`section_page.py` 增 `extra_cards(sec)`，只渲染 `blocks` 里非 `fig/figrow` 的块（图仍由 chn_figs 插回正文），没有这类块就返回空串；`web/templates/addl_print.html` 的 hash 处理改为按当前视图选可见的纸定位（`mode-n` → `.note-sheet`，否则 `.q-sheet`），否则默认「练习纸」视图下方法页 `display:none`，`scrollIntoView` 会落到隐藏元素位置、停在页间空白。
+- **chn-g6b 样板**：18 讲全部唯一落节，**15 节 18 张卡**（1.1 挂第 2／第 4 讲、3.1 挂第 9／第 13 讲、4.2 挂第 11／第 14 讲，同节多讲按讲序并排）；`data/sections/chn-g6b.json` 纯增 144 行、零删除；15 个节页各增一块，其余 37 个节页零字节差异。卡片位置在「对照教材原页」折叠区之后、本课生字之前，打印时整条隐藏。
+- **验收**：Playwright 走本地 http 打开 `addl-print.html#addl-g6b-02`，`scrollY=3253`、`.q-sheet` 顶部落在视口 0 处（console 只有 favicon 404）；节页截图核对金色卡与标题/描述/CTA 正常、未与字卡或折叠区互相压盖；`section_page.py` 改后重跑 chn-g6b、en-g3a、math-g1a 三册均零 diff（改动对现网产物无副作用）；全站扫描 3071 页 / 155374 链接 / 0 失效。
+- **未做**：其余 11 册待同法铺开（一册一提交）；册级总入口、addl 页封面目录可点、数学 12 册 addl 页的模板 hash 修正（产物未重建，仍是旧逻辑）都留待后续。

@@ -35,12 +35,18 @@ PATCHES = {
     "chn.jhs": "prim_section.css",       # 初中语文（同上）
     "chn.hs": "chn_hs_section.css",      # 高中语文（待拆成补丁层，见文档"未完成"）
     "en.prim": "prim_section.css",      # 小学英语（人教·精通，整页还原 + 台词稿；课本规格同小学档）
+    "en.hs": "prim_section.css",        # 高中英语（人教版 2019，整页还原；与小学/初中英语同一档）
 }
 
 
 def subj_seg(book: dict) -> str:
-    """subject_stage（math.prim / chn.jhs）→ 落盘分段 prim|jr。"""
-    return "jr" if book.get("subject_stage", "").endswith(".jhs") else "prim"
+    """subject_stage（math.prim / chn.jhs / en.hs）→ 落盘分段 prim|jr|hs。"""
+    st = book.get("subject_stage", "")
+    if st.endswith(".jhs"):
+        return "jr"
+    if st.endswith(".hs"):
+        return "hs"
+    return "prim"
 
 
 def subj_name(book: dict) -> str:
@@ -1613,6 +1619,18 @@ def render_blocks(blocks) -> str:
     return "\n".join(out)
 
 
+def extra_cards(sec: dict) -> str:
+    """正文重建分支（语文）里 sec["blocks"] 的位置由 chn_figs 单独插回插图，不走整块渲染；
+    但「内容拓展」入口卡、互动卡这类非图块得落在正文末尾、字卡之前，否则永远出不来。
+
+    只取非图块，没配这类块的册返回空串——产物逐字节不变（数学/英语没有文本层，
+    走 render_blocks(sec["blocks"]) 的原路，这里对它们无效）。
+    """
+    blks = [b for b in (sec.get("blocks") or [])
+            if b.get("kind") not in ("fig", "figrow")]
+    return render_blocks(blks) if blks else ""
+
+
 # ── 本单元导航（与册页互链）────────────────────────────────────────────────
 def _unit_of(link: dict, no: str) -> str:
     """节号 → 单元 id。优先读桥里的 `section_to_unit`，没有就按 units 里的节号反查。
@@ -1890,7 +1908,7 @@ def build(book: dict, only: str | None = None) -> list[Path]:
             # 有正文重建数据：文字在前、原页扫图收进「对照教材原页」，字卡照旧在最后
             # 原页优先的节（整页就是一幅画）：原页就是正文，文字正文块不再输出，只留图上字层供点字/通读
             body = ((orig_figs(sec) if pf else tx + orig_figs(sec))
-                    + char_cards(sec, plain=nr))
+                    + extra_cards(sec) + char_cards(sec, plain=nr))
         else:
             body = _img_html(render_blocks(sec["blocks"])) + char_cards(sec)
         page = shell(

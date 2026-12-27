@@ -363,7 +363,13 @@
   tg2.addEventListener('change', function(){ document.body.classList.toggle('no-ans', !tg2.checked); });
   if (location.hash) {
     var target = document.getElementById(location.hash.slice(1));
-    if (target) target.scrollIntoView();
+    /* 讲的外层 .lec 里第一张是「随堂笔记」，默认「练习纸」视图下它是 display:none，
+       直接 scrollIntoView 会落到隐藏元素的位置、停在页间空白。按当前视图挑一张可见的纸定位。 */
+    if (target) {
+      var pick = document.body.classList.contains('mode-n') ? '.note-sheet' : '.q-sheet';
+      var vis = target.querySelector(pick) || target;
+      vis.scrollIntoView();
+    }
   }
 })();
 </script>
