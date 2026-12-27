@@ -1426,18 +1426,18 @@ def audio_label(r: dict) -> str:
     return lb
 
 
-def audio_card(sec) -> str:
-    """标题下方那条「本课音频」卡；这一节没有配套音频时返回空串（不留空占位）。"""
-    rows = audio_rows(sec)
+def audio_html(rows, hint=None, lead="本课音频") -> str:
+    """一条音频卡：上排分段按钮、下排共享播放条。rows 为空返回空串（不留空占位）。"""
     if not rows:
         return ""
     unit = rows[0].get("scope") == "unit"
+    if hint is None:
+        hint = ("整单元一条录音，含本单元各课时内容" if unit
+                else "点板块播放，与教材音轨一一对应")
     parts = "".join(
         f'<button type="button" class="sa-p{" on" if i == 0 else ""}"'
         f' data-src="{e(r["file"])}" data-dur="{r.get("dur") or ""}">'
         f'{e(audio_label(r))}</button>' for i, r in enumerate(rows))
-    hint = ("整单元一条录音，含本单元各课时内容" if unit
-            else "点板块播放，与教材音轨一一对应")
     tot = _fmt_t(rows[0].get("dur")) if rows[0].get("dur") else "0:00"
     head = ((f'<span class="sa-t">{e(lead)}</span>' if lead else "")
             + f'<span class="sa-hint">{e(hint)}</span>')
@@ -1454,6 +1454,15 @@ def audio_card(sec) -> str:
             f'</div>'
             f'<audio preload="none" src="{e(rows[0]["file"])}"></audio>'
             f'</div>')
+
+
+def audio_card(sec) -> str:
+    """节页标题下那条卡；这一节没有配套音频时返回空串。"""
+    return audio_html(audio_rows(sec))
+
+
+def audio_css() -> str:
+    return (TPL / "section_audio.css").read_text(encoding="utf-8")
 
 
 AU_JS = """<script>
@@ -1624,7 +1633,8 @@ def unit_nav(book: dict, sec: dict, out_dir: Path) -> str:
 # ── 骨架 ────────────────────────────────────────────────────────────────────
 def shell(*, home_href, home_label, book_label, chapter_label, sec_label, sec_no,
           sec_title, meta, toc, body, footer="", nav="", chapter_href="",
-          view_toggle=False, no_read=False, pf=False, sec_audio="") -> str:
+          view_toggle=False, no_read=False, pf=False, sec_audio="",
+          audio_js=False) -> str:
     toc_html = []
     for g in toc:
         em = f'<em>　{e(g["em"])}</em>' if g.get("em") else ""
@@ -1734,7 +1744,7 @@ set(on);b.onclick=function(){set(!document.body.classList.contains("md-read"));}
 {read_js}
 {tx_js}
 {vw_js}
-{md_js}{sec_audio and AU_JS or ""}
+{md_js}{(sec_audio or audio_js) and AU_JS or ""}
 </body></html>
 """
 

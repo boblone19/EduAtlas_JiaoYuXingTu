@@ -145,7 +145,10 @@ PEP 2014 旧版没有 Lesson，单元内是 Part A / B / C，每单元 10 页（
 | `data/derived/en/<book>/knowledge_index.json` | 单元语义层：`name / goal / pages / questions / vocab / patterns / points`（桥生成器只认它） |
 | `data/sections/<book>.json` | 内容层：toc + sections（块见上） |
 | `scripts/build_en_sections_web.py` | 生成「一单元一页」的 `uN.html` + 册桥 `<book>-unit.html`，壳/左栏/CSS 全复用 `section_page.py`；`unit_opener` 可配（默认 2 = 扉页两页进「单元原页」，湘少写 0 则整块不出，见 §二之三）；页图引用走 `page_src()` = 有同名 `.webp` 就用 `.webp`、否则 `.png`（与节页同口径，2026-12-27 修，见 §六 收尾 ③′） |
-| `scripts/section_page.py` | `PATCHES["en.prim"] = "prim_section.css"`（课本规格同小学档，暂不另立补丁） |
+| `scripts/section_page.py` | `PATCHES["en.prim"] = "prim_section.css"`（课本规格同小学档，暂不另立补丁）；另出 `audio_card()` / `audio_html()` / `audio_css()`，见 §五之二 |
+| `scripts/en_audio_map.py` | 配套音频认领：归一化两套命名体例 → 按体例择「覆盖最全 + 体积最大」的一套 → `data/derived/en/<book>/audio_map.json`（含 `unmapped` 清单，现为 0） |
+| `scripts/en_audio_build.py` | 按 map 把音频转成 AAC 32k 单声道（`.m4a`）落 `output/web/prim/en/<book>/audio/`，并把时长回填进 map（幂等；编码按后缀自动选） |
+| `web/templates/section_audio.css` | 音频卡样式，只在有 `audio_map.json` 的册拼进页面 |
 | `scripts/gen_section_links.py` | 新增 `EN_PREFIX = ^Unit\s*\d+\s*`：章名「Unit 1 Greetings」剥前缀后与 KI 的 `Greetings` 精确匹配（否则退化成子串匹配会撞车） |
 | `scripts/build_section_registry.py` | `("en","primary") → en.prim`，账本才能记英语的补丁归口 |
 | `scripts/build_en_web.py` | 英语书架页（`output/web/en/index.html`）：`bridge_books(prefix)` / `bridge_cards()` 出「小学 · 湘少版 8 册」「小学 · 人教版 8 册」两段，卡直连册桥，数字现算；`--prep` 只重出书架与预备页 |
@@ -491,6 +494,78 @@ U1–U4 一路递进）与**「谁的 / 正在做」**（名词性物主代词 m
 - **toc 里的 href 必须保留节号原样大小写**：节页文件名由 `no.replace('.','-')` 生成，
   复习节是 `en-rm-g3b-R1-1.html`（大写 R）。手写 toc 时若顺手 `.lower()`，Windows 上照样点得开，
   部署到区分大小写的静态托管就会 404。三上已回头修正 4 处。
+
+## 五之二、配套音频（2026-12-27 落地）
+
+素材是 `raw_material/elementary-school/english/` 下两个扁平目录：`audio_人教版`（550 mp3 / 790 MB）、
+`audio_湘少版`（151 mp3 / 578 MB）。**16 册里只有 12 册有音频**：缺人教 PEP 五下/六下
+（`en-rm-g5b` / `en-rm-g6b`）与湘少五下/六下（`en-g5b` / `en-g6b`）——这 4 册不出音频卡，也不留空占位。
+
+**两套粒度完全不同**（决定了 UI 只能一套组件、两种填法）：
+
+| 教材 | 粒度 | 落到哪 |
+|---|---|---|
+| 人教（精通/ PEP） | 课时 × 板块 `Unit 1 Lesson 1 A Let's talk`，附 `Unit N Vocabulary`、`Revision N B/D` | 节页（`1.1` 挂 A/B/C 三条，`R1.1/R1.2` 挂 Revision 板块）；单词表进单元页 |
+| 湘少 | 整单元一条 `Unit 1`，另有 `Let's Know More` / `Assessment I–III` / `Songs 1–2` / `Vocabulary` / `Word List` / `Structures` / `Alphabet` / `Classroom Language` | 节页只出「整单元录音」（本单元任何一节都能听整段），附录按印刷页归到单元页 |
+
+**命名体例混杂且大量重复**，所以认领不能靠人名硬编码：
+
+- 人教同一册常有 2–3 套并存（`…英语（精通） 三年级 上册 - Unit 1 …` / `…英语三年级下册 - Unit 1 …` /
+  `…义务教育教科书•英语 三年级上册 - Unit 1_Lesson 1_A …` / `…- 01 Unit 1 …` 带盘号），
+  550 个文件归一化后只有 403 组内容；
+- 湘少是「`P16 Let's Know More_Greetings`」与「`Greetings`」两套同录音，另有 `…C.mp3.mp3` 双点号脏名。
+
+认领口径（`scripts/en_audio_map.py`）：归一化抽（册, 单元, 课, 板块）→ 按命名体例分「套」→
+**每册选覆盖 key 最多的那套作主套，主套内同一 key 取体积最大的那份，主套缺的 key 再从副套补**
+（= 用户 2026-12-27 定的「文件最大且整套齐全」）；主套里若只剩「A」「B 2」这种被删了板块名的文件名，
+到副套借一个更完整的标签，但音频本体仍取主套。
+
+**转码与落盘**（`scripts/en_audio_build.py`）：**编码按目标文件后缀自动选**，换格式只改
+`en_audio_map.py` 的 `EXT` 一处，build 脚本不用动。
+
+- `.m4a`（现役，2026-12-27 起）：AAC 32 kbps / 单声道 / 44.1 kHz + `-movflags +faststart`。
+  选它而不是 Opus 的唯一理由是兼容性：Ogg 容器 Safari（macOS、iPad、iPhone）不支持，m4a 全平台原生可播。
+  实测 12 册 501 条合计 **141.9 MB**（原 64k MP3 325.9 MB，省 56.5%，与 Opus 32k 的 144 MB 基本持平）——
+  教材录音都是语音，AAC 32k 单声道的平均码率落在 20 多 kbps。
+- `.opus`：libopus 32 kbps / 单声道 / 48 kHz VBR，体积与 m4a 相当；只有明确「只面向 Chrome/Edge」时才用。
+- `.mp3`：旧口径 64 kbps（语音 22.05 kHz 单声道、歌曲 44.1 kHz 立体声），保留作回滚。
+
+ffmpeg 走 `imageio-ffmpeg` 自带的二进制（`pip install imageio-ffmpeg`，不必装系统 ffmpeg；自带
+libopus 与 aac 编码器）。落 `output/web/prim/en/<book>/audio/`，与 `img/` 平级、扁平，文件名规整为
+`u1-l1-a.m4a` / `r1-1-b.m4a` / `u1-vocab.m4a`（人教）、`u1.m4a` / `lkm-greetings.m4a` / `as-assessment-i.m4a`（湘少）。
+
+**音频不进 git**：`.gitignore` 里有 `/output/web/prim/en/*/audio/`，重建只需
+`python scripts/en_audio_map.py && python scripts/en_audio_build.py`（幂等，已有文件跳过，`--force` 重转）。
+
+**数据层** `data/derived/en/<book>/audio_map.json`（indent=1 + LF）：
+
+```json
+"sections": {"1.1": [{"label":"A Let's talk","file":"audio/u1-l1-a.mp3",
+                      "src":"（原始文件名）","kb":392,"dur":16.7,"scope":"sec"}]},
+"units":    {"u1": [{"label":"Unit 1 单词","file":"audio/u1-vocab.mp3","scope":"vocab"}],
+             "lkm-greetings": [{"label":"Let's Know More · Greetings","page":16,"scope":"apx"}]}
+```
+
+`scope` 决定能不能漂到节页：只有 `sec`（本节板块）与 `unit`（湘少整单元录音）进节页，
+`vocab` / `apx` 只在单元页摆——否则没有配套音频的 Fun time / Story time 会挂上一条 Unit Vocabulary。
+
+**渲染**：`section_page.py` 的 `audio_card(sec)` 插在 `h1` 下 meta 之后（`.sec-audio` 卡，CSS 走
+`web/templates/section_audio.css`，只在有 `audio_map.json` 的册拼进去，无音频的册产物与以前逐字节一致）；
+`build_en_sections_web.py` 的 `unit_audio_rows()` 在单元页「单元原页」之后出「本单元音频」（卡头不写
+「单元音频」小标：上面已有同名 `h2`；湘少整单元只有一条录音，提示语换成「整单元一条录音，含本单元各课时内容」）。
+注意单元页的 CSS 拼法不能照抄节页：`css_for()` 只给纯 CSS、`CARD_CSS` 自带一对独立 `<style>…</style>`，
+必须写成 `"<style>" + css_for(...) + audio_css() + "</style>" + CARD_CSS`，否则基础样式整段落进 head 当正文显示。
+全页**只有一个 `<audio preload="none">`**，板块按钮只换 `src`（换板块时 `au.load()` 显式归零），
+另有播放/暂停、进度点选（键盘 ←/→ ±5s）、0.75/1/1.25/1.5 倍速、单段循环，以及按文件记在
+`localStorage` 的断点续播。**不做句级点读**：录音是整段录的，没有时间戳，切不到句；
+现实的交互上限就是板块级播放（等于教材点读笔按板块按一下）。
+
+验收（2026-12-27，AAC 32k 口径）：`audio_map` 12 册 501 条、`audio/*.m4a` 合计 **141.9 MB**
+（原始素材 1.37 GB，压到 10%；同一批内容先按 64k MP3 落过 325.9 MB，换 m4a 后设备占用再降 56.5%）；
+16 册 996 页里 487 页有音频卡、727 处 `data-src` 引用、缺文件 0、页内 `.mp3` 残留 0、每页 `<audio>` ≤ 1；
+12 册 `check_section_links.py` 全过；无音频的 4 册 `git status` 零改动。
+实操验收（Chrome headless 注入点击）：`data-src` 全是 `.m4a`、播放启动、拖到 8.35s、倍速 0.75、
+循环 `aria-pressed=true`、切板块 `src` 变更且进度归零。
 
 ## 六、还没做（按顺序）
 

@@ -2,6 +2,10 @@
 raw_material/**/*.pdf
 raw_material/**/*.*
 
+# 小学英语配套音频（约 600 MB，随时可由 raw_material 重跑重建）：
+#   python scripts/en_audio_map.py && python scripts/en_audio_build.py
+/output/web/prim/en/*/audio/
+
 # 可重建的中间件与缓存
 data/cache/
 *.tmp

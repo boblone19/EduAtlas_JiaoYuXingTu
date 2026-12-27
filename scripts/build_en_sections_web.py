@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -32,6 +33,8 @@ CARD_CSS = """
 .uv-intro{background:var(--card);border:1px solid var(--line);border-radius:12px;
   padding:16px 18px;margin:0 0 18px;color:var(--ink);font-size:15px;line-height:1.85}
 .uv-intro p{margin:0 0 6px}
+/* 无音频册在册桥页给一句说明：没材料就不出卡，但老师打开时要能看出「不是坏了」 */
+.uv-none{margin:6px 0 0;color:#7b7f87;font-size:14px}
 .uv-goal{font-size:16.5px;color:var(--blue);font-weight:600}
 .uv-list{list-style:none;margin:0;padding:0}
 .uv-list li{margin:0 0 8px}
@@ -102,13 +105,48 @@ def unit_chapter(book: dict, u: dict) -> str:
     return u["name"]
 
 
+def unit_audio_rows(amap, uid_key: str, a: int, b: int) -> list:
+    """本单元该摆的音频：整单元录音 + 单词表 + 落在本单元页范围内的附录
+    （Let's Know More / Assessment / Songs / Vocabulary …）。
+
+    节页只认「整单元录音」与本节板块；单词表与附录在这里一次性列全，
+    否则这些录音转了却没有入口。
+    """
+    if not amap:
+        return []
+    rows = []
+
+    def add(r):
+        if r and r.get("file") and all(x["file"] != r["file"] for x in rows):
+            rows.append(dict(r))
+
+    for r in (amap.get("units") or {}).get(uid_key) or []:
+        add(r)
+    for key, v in (amap.get("units") or {}).items():
+        if re.match(r"^u\d+$", key):
+            continue
+        for r in v:
+            pg = r.get("page")
+            if isinstance(pg, int) and a - 1 <= pg <= b + 1:
+                add(r)
+    rows.sort(key=lambda r: (r.get("page") is None, r.get("page") or 0))
+    return rows
+
+
 def build(book_id: str) -> None:
     book = json.loads((SEC / f"{book_id}.json").read_text(encoding="utf-8"))
     link = json.loads((DER / book_id / "section_links.json").read_text(encoding="utf-8"))
     ki = json.loads((DER / book_id / "knowledge_index.json").read_text(encoding="utf-8"))
     ki_units = {u["unit_id"]: u for u in ki.get("units", [])}
 
-    css = sp.css_for(book.get("patch") or "prim_section.css") + CARD_CSS
+    # 单元页这条拼法不能照搬节页：css_for 只是纯 CSS（没有 <style> 包裹），
+    # CARD_CSS 自带独立的一对 <style>…</style>。所以基础样式要自己包一层，
+    # 音频样式塞进这一层里；不包的话整段 CSS 会落在 head 里当正文显示。
+    css = "<style>" + sp.css_for(book.get("patch") or "prim_section.css")
+    amap = sp.load_audio_map(book_id)
+    if amap:
+        css += "\n" + sp.audio_css()
+    css += "</style>" + CARD_CSS
     out_dir = ROOT / book["out_dir"]
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -170,6 +208,16 @@ def build(book_id: str) -> None:
             figs = "".join(sp.fig({"src": page_src(out_dir, book_id, p), "w": 100,
                                    "alt": f"教材第 {p} 页", "cap": f"教材第 {p} 页"}) for p in opener)
             body += f'<h2>单元原页</h2><div class="uv-openers">{figs}</div>'
+        # 本单元音频：整单元录音 + 单词表 + 本单元页范围内的附录（节页不重复摆单词表/附录）
+        au_rows = unit_audio_rows(amap, f"u{no}" if no.isdigit() else "",
+                                  u["pages"]["printed_start"], u["pages"]["printed_end"])
+        if au_rows:
+            only_unit = all(r.get("scope") == "unit" for r in au_rows)
+            body += ('<h2>本单元音频</h2>'
+                     + sp.audio_html(
+                         au_rows, lead="",
+                         hint=("整单元一条录音，含本单元各课时内容" if only_unit
+                               else "整单元录音与附录（单词表 / Let's Know More / Assessment / Songs），点一条播放")))
         body += (f'<p class="sec-meta">全册 {len(ki.get("units", []))} 单元 · '
                  f'{len(book["sections"])} 节已落页 · {n_pages} 张页图 · '
                  f'<a href="{book_id}-unit.html">回全册总览</a></p>')
@@ -181,7 +229,7 @@ def build(book_id: str) -> None:
             meta=f'{book["book_label"]} · {pages_txt(u["pages"]["printed_start"], u["pages"]["printed_end"])}',
             toc=sp.toc_for(book, fname), body=body,
             footer=book.get("footer", ""), nav="",
-            chapter_href="",
+            chapter_href="", audio_js=bool(au_rows),
         ).replace("@@CSS@@", css)
         # 单元页不在左栏的「当前节」里，shell 不会展开这一组；这里把本单元的组头展开，
         # 免得进单元页时左栏只剩一个折叠的组（与语文单元页同样的展开口径）。
@@ -207,9 +255,13 @@ def build(book_id: str) -> None:
         cards.append(f'<a class="uv-card" href="{uid}.html">{inner}</a>' if u
                      else f'<div class="uv-card dim">{inner}</div>')
 
+    # 本册没有 audio_map（人教 PEP 五下/六下、湘少五下/六下：出版社未随书提供音轨）：
+    # 节页与单元页一律不出音频卡、不留空位，只在这一页说一句，免得住打开时以为坏了。
+    au_note = ("" if amap else
+               '<p class="uv-none">本册暂无配套音频：出版社未随书提供音轨，节页与单元页不设音频卡。</p>')
     body = (f'<div class="uv-intro"><p>{esc(book["book_label"])}：{len(ki.get("units", []))} 个单元，'
             f'本册已落 {len(book["sections"])} 节、{book_pages or n_pages} 张教材原页。'
-            f'点单元进单元页看目标、词表与句型，再点节名看教材原页。</p></div>'
+            f'点单元进单元页看目标、词表与句型，再点节名看教材原页。</p>{au_note}</div>'
             f'<div class="uv-grid">{"".join(cards)}</div>')
     fname = f"{book_id}-unit.html"
     page = sp.shell(
