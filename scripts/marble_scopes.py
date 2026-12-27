@@ -462,6 +462,27 @@ _EN_GRAM = ("tense", "voice", "clause", "pronoun", "preposition", "conjunction",
             "identify ownership", "express dates", "express duration")
 
 
+# 英语逐条迁移判定（D-663）：415 条 = base 327 + HS 88，三类 verdict 见
+# scripts/build_marble_en_index.py 文件头。这块不出「缺/更细」，只出条数比与三类计数。
+ENG_IDX = os.path.join(ROOT, "data", "derived", "marble_en_index.json")
+
+
+def _en_scale():
+    """全站英语规模：data/derived/en/<book>/section_links.json 的 units（28 册 251 单元）。"""
+    books = units = 0
+    d = os.path.join(ROOT, "data", "derived", "en")
+    for name in sorted(os.listdir(d)):
+        p = os.path.join(d, name)
+        if not os.path.isdir(p) or name.startswith("_"):
+            continue
+        f = os.path.join(p, "section_links.json")
+        if not os.path.exists(f):
+            continue
+        books += 1
+        units += len(json.load(open(f, encoding="utf-8"))["units"])
+    return books, units
+
+
 def cls_en(c):
     """一条英语单元目标 → Marble English 的一个域。顺序即优先级。"""
     t = (c.get("name") or "").strip().lower()
@@ -503,25 +524,41 @@ def build_eng():
             n_pri += 1
         else:
             n_jun += 1
-    mt = json.load(open(M.MARBLE, encoding="utf-8"))["topics"]
-    eng_t = [x for x in mt if x["subject"] == "English"]
-    mar = collections.Counter(x["domain"] for x in eng_t)
+    # Marble 侧：base 327（3–14 岁，英国国家课程识字路线）+ HS 88（14–18 岁，CCSS ELA）。
+    # 语文那块只用 base 327（母语课对 K–8），英语这块要用全 415 条——高中册正好落在 14–18 岁。
+    idx = json.load(open(ENG_IDX, encoding="utf-8"))
+    ts = idx["topics"]
+    mar = collections.Counter(t["domain"] for t in ts)
+    verd = collections.Counter(t["verdict"] for t in ts)
+    dom_cn = idx["meta"]["domains"]
+    vdom = collections.Counter()
+    for t in ts:
+        vdom[(t["domain"], t["verdict"])] += 1
     n_our = n_pri + n_jun
-    rate = len(eng_t) / float(n_our)
+    n_all_books, n_all_units = _en_scale()
     rows = []
     for d in sorted(set(list(mar) + list(per)), key=lambda k: (-mar.get(k, 0), k)):
         m, o = mar.get(d, 0), per.get(d, 0)
-        row = {"domain": d, "cn": EN_DOM_CN.get(d, ""), "mar": m, "our": o, "orig": o, "sup": 0}
-        row.update(judge(m, o, rate))
-        rows.append(row)
-    ages = [(x["ageRangeStart"], x["ageRangeEnd"]) for x in eng_t]
-    return {"id": "eng", "kind": "eng", "title": "英语（人教 11 册）",
-            "band": "%d–%d 岁" % (min(a for a, _ in ages), max(b for _, b in ages)),
-            "rows": _finish(rows), "n_mar": len(eng_t), "n_our": n_our,
-            "n_orig": n_our, "n_sup": 0, "rate": rate,
+        # 这一块不出「缺 / 更细」：条数差是登记粒度差（它一条 = 一个能力点，我一条 = 一个单元目标），
+        # 出成「缺 +85」会被读成教学缺口。徽章只给两侧条数比，判定交给逐条迁移三类。
+        rows.append({"domain": d, "cn": dom_cn.get(d) or EN_DOM_CN.get(d, ""), "mar": m, "our": o,
+                     "orig": o, "sup": 0,
+                     "gran": (m / float(o)) if o else None,
+                     "t": vdom.get((d, "transferable"), 0),
+                     "a": vdom.get((d, "adapt"), 0),
+                     "na": vdom.get((d, "not_applicable"), 0)})
+    return {"id": "eng", "kind": "eng",
+            "title": "英语（28 册 · 概念层已建 %d 册）" % len(books),
+            "band": "%d–%d 岁" % (min(t["age_start"] for t in ts), max(t["age_end"] for t in ts)),
+            "rows": _finish(rows), "n_mar": len(ts), "n_our": n_our,
+            "n_base": idx["meta"]["n_base"], "n_hs": idx["meta"]["n_hs"],
+            "n_t": verd.get("transferable", 0), "n_a": verd.get("adapt", 0),
+            "n_na": verd.get("not_applicable", 0),
             "n_units": len(units), "n_books": len(books),
+            "n_all_units": n_all_units, "n_all_books": n_all_books,
             "n_pri": n_pri, "n_jun": n_jun,
-            "n_dom_mar": len(mar), "n_dom_our": len(per)}
+            "n_dom_mar": len(mar), "n_dom_our": len(per),
+            "rate": len(ts) / float(n_our)}
 
 
 eng = build_eng()
@@ -535,4 +572,5 @@ if __name__ == "__main__":
               % (s["title"], s["n_mar"], s["n_our"],
                  ("%.2f" % s["rate"]) if s["rate"] else "—"))
         for r in s["rows"]:
-            print("   %-42s %3d / %3d  %s" % (r["domain"], r["mar"], r["our"], r["verdict"]))
+            tag = r.get("verdict") or ("×%.1f" % r["gran"] if r.get("gran") else "仅它有")
+            print("   %-42s %3d / %3d  %s" % (r["domain"], r["mar"], r["our"], tag))

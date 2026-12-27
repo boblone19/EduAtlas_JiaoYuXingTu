@@ -105,8 +105,13 @@ def chart(rows):
         if r["our"]:
             A('<text x="%.0f" y="%d" font-size="11.5" fill="%s">%d</text>'
               % (BAR_X + ol + 6, y + 32, "#6f89ab", r["our"]))
-        v = r["verdict"]
-        if v in ("它细得多", "它略细"):
+        v = r["verdict"] if "verdict" in r else None
+        if "gran" in r:
+            # 英语块专用：只给两侧条数比，不出「缺」。它一条 = 一个能力点，我一条 = 一个单元目标，
+            # 125 : 2 读成「缺 123 条」会变成假缺口——真判定在逐条迁移三类里。
+            bg, bd, fg = "#f4ebdc", "#ecdfca", "#7a7168"
+            txt = ("%d : %d" % (r["mar"], r["our"])) if r["our"] else "仅它有"
+        elif v in ("它细得多", "它略细"):
             bg, bd, fg = "#fdf3e4", "#f0dcc0", "#8a4d12"
             txt = "缺 %+d" % round(r["gap"])
         elif v in ("我细得多", "我略细"):
@@ -391,66 +396,83 @@ def panel_chn(s):
         notes=notes)
 
 
-# ---------------- 英语 × Marble English（D-239） ----------------
+# ---------------- 英语 × Marble English（D-239 / D-663 重定口径） ----------------
 def panel_eng(s):
+    import json
     rows = {r["domain"]: r for r in s["rows"]}
     read, gram, wr, pron = (rows["Reading Comprehension"], rows["Grammar & Punctuation"],
                             rows["Writing Composition"], rows["Phonics & Word Reading"])
     voc, spell, speak, th = (rows["Vocabulary"], rows["Spelling & Word Study"],
                              rows["Speaking & Listening"], rows["English Thinking"])
     hand = rows["Handwriting & Transcription"]
+    st = {}
+    for t in json.load(open(S.ENG_IDX, encoding="utf-8"))["topics"]:
+        k = (t["stage"], t["verdict"])
+        st[k] = st.get(k, 0) + 1
     lede = (
-        "英语这块对的是同一个 <b>Marble English</b>——和语文那块<b>同一批 %d 条、同一组 %d 个域</b>，"
-        "尺子是一把。但两边不是同一门课：语文是母语课，英语是外语课，"
-        "所以两块各用自己的分母与换算率，<b>不能横向相加，也不能互相比较</b>。"
-        "它 %d 条，我们人教 %d 册 %d 个单元 <b>%d 条</b>单元目标（每单元 2–4 条「能做什么」），"
-        "换算率 <b>%.2f</b>——它一条 ≈ 我们 %.1f 条。"
-        % (s["n_mar"], s["n_dom_mar"], s["n_mar"], s["n_books"], s["n_units"], s["n_our"],
-           s["rate"], 1 / s["rate"]))
+        "这一块对的是 <b>Marble English 全部 %d 条</b>：base %d 条（3–14 岁，英国国家课程识字路线）"
+        "+ 高中扩展 %d 条（14–18 岁，CCSS ELA）。（语文那块只取 base %d 条——母语课对 K–8，"
+        "两块从 D-663 起<b>不是同一批条目</b>了。）"
+        "它 %d 条对我们的 %d 条单元目标，<b>但这不是同一把尺子量两遍</b>：它一条 = 一个能力点，"
+        "我们一条 = 一个单元目标（每单元 2–4 条「能做什么」）。所以这条块的徽章改成两侧<b>条数比</b>，"
+        "不再出「缺」——真判定是逐条落的三类迁移：<b>可迁移 %d / 需改造 %d / 不适用 %d</b>。"
+        % (s["n_mar"], s["n_base"], s["n_hs"], s["n_base"], s["n_mar"], s["n_our"],
+           s["n_t"], s["n_a"], s["n_na"]))
     notes = "\n".join([
-        note("口语交际 %d 对 %d" % (speak["our"], speak["mar"]),
-             "外语课的主线就是「用英语做事」：Greet people、Ask the way、Order food…"
-             "我们 %d 条目标里有 %d 条落在这一格，是它的 <b>%.1f 倍</b>。"
-             "它把听与说合成一格、总共只有 %d 条，条目本来就不密。"
-             % (s["n_our"], speak["our"], speak["our"] / float(speak["mar"]), speak["mar"])),
-        note("阅读理解 %d 对 %d、写作 %d 对 %d" % (read["our"], read["mar"], wr["our"], wr["mar"]),
-             "人教英语<b>不把阅读单列成目标</b>——读是课文本身，不是一条独立的能力目标；"
-             "写作要到八年级下才出现（写日记、写读书报告、写新年决心），所以只有 %d 条。"
-             "它把阅读拆成推断 / 主旨 / 结构各一条，写作拆成构思 / 起草 / 修改各一条。"
-             % wr["our"]),
-        note("语法与标点 %d 对 %d" % (gram["our"], gram["mar"]),
-             "教材把每单元的语法写在<b>一条</b>目标里（simple present tense、object clauses、"
-             "the passive voice…），所以我们只有 %d 条；它把语法拆到标点、大小写、词形这一层，"
-             "%d 条。这不是我们讲得少，是我们<b>登记得粗</b>——条目粒度不同。"
-             % (gram["our"], gram["mar"])),
-        note("拼写 %d 条、书写 %d 条，我们 0" % (spell["mar"], hand["mar"]),
-             "它这两格是母语课的东西：自然拼读规则、拼写测验、抄写与书写规范。"
-             "人教英语作为外语课没有这两项训练，我们的目标里一条都抽不出来。"
-             "<b>空着是结论，不是漏数。</b>"),
-        note("分水岭在七年级上",
-             "小学段（3上–6上）只有口语、词汇、字母三样；语法要到 7 上才作为独立目标出现，"
-             "写作到 8 下，阅读只有 9 上 1 条。这是教材编排（小学重听说、初中才系统讲语法），"
-             "不是分类偏好。"),
+        note("语法格全可迁移",
+             "它的语法与标点 %d 条里 %d 条判可迁移——EFL 语法课本来就要讲时态、从句、冠词、"
+             "标点这些，可以直接拿来当单元能力点。这一格不需要改造。"
+             % (gram["mar"], gram["t"])),
+        note("阅读条数是粒度",
+             "它的阅读 %d 条拆成推断 / 主旨 / 结构 / 证据 / 略读扫描各一条；"
+             "我们整册只有 %d 条单元目标落在这一格——因为我们把阅读算进课文，没单列成目标。"
+             "条数比 %d : %d 是<b>登记粒度</b>差，不是阅读教学缺口；其中 %d 条判需改造（文学分析要向短文本降维）。"
+             % (read["mar"], read["our"], read["mar"], read["our"], read["a"])),
+        note("不适用 %d 条" % s["n_na"],
+             "拆开是：拼写 %d + 书写 %d + 学科读写 17（rh_ / rst_ / whst_ 三组）+ "
+             "美国建国文献与澳原住民文学 6。外语课不设拼写规则与听写、不设握笔与连笔；"
+             "学科读写属内容学科，英语课不承担；文献与文学史是课程语境，换一门课就不成立。"
+             "<b>这一格空着是结论。</b>"
+             % (spell["na"], hand["na"])),
+        note("高中只借 %d 条" % st.get(("hs", "transferable"), 0),
+             "年龄带落在 14–18 岁那 %d 条里，%d 条是文学分析、修辞三诉求、研究论文与引用规范——"
+             "方向可用，但载体是母语课，要降到「短文本 + 观点加理由」才挂得上（判需改造 %d 条）。"
+             "所以高中能直接借的只有 %d 条。"
+             % (st.get(("hs", "transferable"), 0) + st.get(("hs", "adapt"), 0)
+                + st.get(("hs", "not_applicable"), 0),
+                st.get(("hs", "adapt"), 0), st.get(("hs", "adapt"), 0),
+                st.get(("hs", "transferable"), 0))),
+        note("分母还缺 17 册",
+             "概念层（<code>concepts.json</code>）只建了 %d 册 %d 个单元 %d 条；全站是 %d 册 %d 个单元。"
+             "差的 %d 册（人教小学 13 册 + 高中 7 册 + 湘少 g5b/g6b 两个无单元目标页）还没抽单元目标，"
+             "所以这条分母偏小——<b>分母要等那 17 册补完才齐</b>。"
+             % (s["n_books"], s["n_units"], s["n_our"], s["n_all_books"], s["n_all_units"],
+                s["n_all_books"] - s["n_books"])),
     ])
     return dict(
-        kicker="对照 ⑤ · 人教版英语（11 册）× Marble English（母语课程，按 domain）",
-        h1="它的 English 切成 %d 条，我们的英语切成 %d 条" % (s["n_mar"], s["n_our"]),
+        kicker="对照 ⑤ · 英语（28 册里概念层已建 %d 册）× Marble English（%d 条，母语课程）"
+               % (s["n_books"], s["n_mar"]),
+        h1="它的 English 切成 %d 条，我们的英语切成 %d 条单元目标" % (s["n_mar"], s["n_our"]),
         lede=lede,
-        scope=("口径四条：<b>①</b> Marble 侧与「语文」那块<b>完全同一批</b> %d 条 / %d 个域（%s）——"
-               "一把尺子量两门课，是因为这两门课考的是同一组能力名；"
-               "<b>②</b> 我方 = 人教英语 %d 册 %d 个单元的 <b>%d 条单元目标</b>"
-               "（<code>concepts.json</code> 里 subject=en 的全部 function 条目，小学 %d 条 + 初中 %d 条）；"
-               "<b>③</b> 每条只挂一个域，规则写在 <code>marble_scopes.py</code> 的 <code>cls_en</code>："
-               "按教材动词判，语法只认术语（tense / clause / adjective…），不认 <code>use</code>；"
-               "<b>④</b> 「话题 + 语法」二合一的条目（talk about X in the simple present tense）"
-               "<b>归语法</b>，因为教材写在语法栏——所以口语那 %d 条是纯交际的下限。"
-               % (s["n_mar"], s["n_dom_mar"], s["band"], s["n_books"], s["n_units"], s["n_our"],
-                  s["n_pri"], s["n_jun"], speak["our"])),
+        scope=("口径五条：<b>①</b> Marble 侧 = base %d + 高中扩展 %d = <b>%d 条</b> / %d 个域（%s）；"
+               "语文那块只用 base %d 条，两块分母不同、<b>不可比</b>；"
+               "<b>②</b> 我方 = <code>concepts.json</code> 里 subject=en 的 <b>%d 条</b>单元目标"
+               "（小学 %d + 初中 %d），只覆盖 %d 册 %d 单元；全站 %d 册 %d 单元；"
+               "<b>③</b> 徽章给两侧<b>条数比</b>，不出「缺 / 更细」——粒度不同（它一条 = 能力点，"
+               "我一条 = 单元目标），判缺会造出假缺口；"
+               "<b>④</b> 真判定是逐条迁移三类（<code>data/derived/marble_en_index.json</code>，"
+               "规则见 <code>build_marble_en_index.py</code>）：可迁移 %d / 需改造 %d / 不适用 %d；"
+               "<b>⑤</b> 每条我方目标只挂一个域，规则仍是 <code>cls_en</code>：按教材动词判，"
+               "语法只认术语、不认 <code>use</code>。"
+               % (s["n_base"], s["n_hs"], s["n_mar"], s["n_dom_mar"], s["band"], s["n_base"],
+                  s["n_our"], s["n_pri"], s["n_jun"], s["n_books"], s["n_units"],
+                  s["n_all_books"], s["n_all_units"], s["n_t"], s["n_a"], s["n_na"])),
         stats=[("Marble English", "%d 条 / %d 域" % (s["n_mar"], s["n_dom_mar"])),
-               ("人教英语", "%d 册 %d 单元 %d 条" % (s["n_books"], s["n_units"], s["n_our"])),
-               ("小学 / 初中", "%d / %d 条" % (s["n_pri"], s["n_jun"])),
-               ("粒度换算率", "%.2f" % s["rate"])],
-        legend=[("light", "Marble English"), ("dark", "人教英语（单元目标）")],
+               ("我方单元目标", "%d 册 %d 单元 %d 条" % (s["n_books"], s["n_units"], s["n_our"])),
+               ("全站规模", "%d 册 %d 单元" % (s["n_all_books"], s["n_all_units"])),
+               ("迁移三类", "%d / %d / %d" % (s["n_t"], s["n_a"], s["n_na"]))],
+        legend=[("light", "Marble English（%d 条）" % s["n_mar"]),
+                ("dark", "我方单元目标（%d 条）" % s["n_our"])],
         notes=notes)
 
 
@@ -498,7 +520,7 @@ HTML = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Marble × 人教版：按领域对照（数学 · 科学 · 历史 · 语文 · 英语）</title>
+<title>Marble × 本项目各科教材：按领域对照（数学 · 科学 · 历史 · 语文 · 英语）</title>
 <style>
 %(tokens)s
   *{box-sizing:border-box}
@@ -542,7 +564,7 @@ HTML = """<!DOCTYPE html>
 </head>
 <body class="subj-math">
 <div class="wrap">
-  <p class="topline">对照 · Marble os-taxonomy v1 × 本项目（人教版）——按 Marble 的 domain 维度，五块各用各的尺子（数学 / 科学 / 历史 / 语文 / 英语）</p>
+  <p class="topline">对照 · Marble os-taxonomy v1 × 本项目各科教材——按 Marble 的 domain 维度，五块各用各的尺子（数学 / 科学 / 历史 / 语文 / 英语）</p>
   <nav class="tabs">%(tabs)s</nav>
 %(panels)s
   <footer>
