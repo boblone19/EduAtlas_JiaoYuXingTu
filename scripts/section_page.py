@@ -1439,9 +1439,10 @@ def audio_card(sec) -> str:
     hint = ("整单元一条录音，含本单元各课时内容" if unit
             else "点板块播放，与教材音轨一一对应")
     tot = _fmt_t(rows[0].get("dur")) if rows[0].get("dur") else "0:00"
+    head = ((f'<span class="sa-t">{e(lead)}</span>' if lead else "")
+            + f'<span class="sa-hint">{e(hint)}</span>')
     return (f'<div class="sec-audio" data-audio>'
-            f'<div class="sa-head"><span class="sa-t">本课音频</span>'
-            f'<span class="sa-hint">{e(hint)}</span></div>'
+            f'<div class="sa-head">{head}</div>'
             f'<div class="sa-parts">{parts}</div>'
             f'<div class="sa-bar">'
             f'<button type="button" class="sa-play" aria-label="播放" title="播放 / 暂停">▶</button>'
@@ -1713,7 +1714,7 @@ set(on);b.onclick=function(){set(!document.body.classList.contains("md-read"));}
     return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(sec_no)} {e(sec_title)} · {e(book_label)} · EduAtlas</title>
-<style>@@CSS@@</style></head><body{' class="' + cls_body + '"' if cls_body else ''}>
+@@CSS@@</head><body{' class="' + cls_body + '"' if cls_body else ''}>
 <div class="topbar"><div class="in"><b><a href="{home_href}">{e(home_label)}</a></b><span>{e(book_label)}</span>
 <span style="color:#c9c9d0">/</span><span>{ch_html}</span>
 <div class="right">{vw_btn}{md_btn}{tl_btn}{rd_btn}<button class="print-btn" type="button" onclick="window.print()">打印本课时</button>{e(sec_label)}</div></div></div>
@@ -1753,7 +1754,8 @@ def toc_for(book: dict, fname: str) -> list:
 
 def build(book: dict, only: str | None = None) -> list[Path]:
     patch = book.get("patch") or PATCHES[book["subject_stage"]]
-    css = css_for(patch)
+    css_base = css_for(patch)
+    css_extra = ""
     pages = load_textlayer(book["book_id"])
     _TL["pages"] = pages
     # 第三层的开关就是「这一册有没有文本层」：语文有、数学没有，
@@ -1765,15 +1767,25 @@ def build(book: dict, only: str | None = None) -> list[Path]:
     if pages:
         # 整册都不点读（三–六年级）：点读/看放大/正文重建样式的字节全省掉
         _all_nr = bool(book["sections"]) and all(x.get("no_read") for x in book["sections"])
-        css = (css + TL_CSS + (READ_CSS_STATIC if _all_nr else READ_CSS) + MK_CSS
-               + ("" if _all_nr else TX_CSS))
+        css_extra = (TL_CSS + (READ_CSS_STATIC if _all_nr else READ_CSS) + MK_CSS
+                     + ("" if _all_nr else TX_CSS))
     out_dir = ROOT / book.get("out_dir", f"output/web/prim/math/{book['book_id']}")
     out_dir.mkdir(parents=True, exist_ok=True)
     # 配套音频：只有 data/derived/en/<book>/audio_map.json 存在才生效（小学英语 12 册），
     # 没有就整块不拼，别的学科页面一个字节都不变
     _AU["map"] = load_audio_map(book["book_id"])
     if _AU["map"]:
-        css = css + "\n" + (TPL / "section_audio.css").read_text(encoding="utf-8")
+        css_extra = css_extra + "\n" + (TPL / "section_audio.css").read_text(encoding="utf-8")
+    # 基础样式（导航、版心、卡片那 33KB）抽成外链：它按学段是同一份补丁，
+    # 12 册每册每页各内联一遍太浪费，浏览器还能对它做一次缓存。
+    # 只有内容层里标了 ext_css 的册才走外链，其余学科产物一个字节不变。
+    if book.get("ext_css"):
+        (out_dir.parent / "_base.css").write_text(css_base, encoding="utf-8")
+        css = '<link rel="stylesheet" href="../_base.css">'
+        if css_extra:
+            css += f"<style>{css_extra}</style>"
+    else:
+        css = f"<style>{css_base + css_extra}</style>"
     # 图在页面里写成相对本册目录的路径，`_img()` 要按同一处去找同名 .webp
     _IMG["dir"] = out_dir
     written = []
