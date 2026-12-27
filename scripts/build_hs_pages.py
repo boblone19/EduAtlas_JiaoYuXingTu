@@ -162,6 +162,21 @@ SVG_SWAP = {
     "h73q10.png": "h73q10.svg",
     "f72x1.png": "s72x1.svg",
     "f72x2.png": "s72x2.svg",
+    # 第 1 章（必修一）：13 张 A 类结构图/数据图转矢量，C 类照片（康托尔像 fig-p13-428-292）
+    # 仍留 WebP。判类与逐张核对见 D-570。
+    "fig-p14-423-501.png": "fig-p14-423-501.svg",     # 图 1.1-1 B 包含 A 的嵌套 Venn
+    "fig-p17-393-419.png": "fig-p17-393-419.svg",     # A、B 两椭圆，标 A∪B
+    "fig-p18-241-81.png": "fig-p18-241-81.svg",       # 数轴上的区间与 x
+    "fig-p18-416-466.png": "fig-p18-416-466.svg",     # A∩B 交集
+    "fig-p20-426-60.png": "fig-p20-426-60.svg",       # 全集 U 中的补集 ∁_U A
+    "fig-p20-182-567.png": "fig-p20-182-567.svg",     # 习题 3 两小 Venn 带 U 与 (1)(2)
+    "fig-p23-221-203.png": "fig-p23-221-203.svg",     # 两圆 Venn：A(5)、A∩B(3)、B(9)
+    "fig-p26-404-339.png": "fig-p26-404-339.svg",     # 三棱锥 A-BCD
+    "fig-p27-414-319.png": "fig-p27-414-319.svg",     # a∥b 被 l 所截、∠1–∠4
+    "fig-p29-406-203.png": "fig-p29-406-203.svg",     # 圆与切线 OP⊥l
+    "fig-p29-413-445.png": "fig-p29-413-445.svg",     # 梯形 ABCD 与对角线
+    "fig-p40-107-144.png": "fig-p40-107-144.svg",     # 本章知识结构流程图（18 框）
+    "fig-p42-423-584.png": "fig-p42-423-584.svg",     # 三角形中线垂足 A/F/E/O/D/B/C
 }
 
 # ── 册注册表 ────────────────────────────────────────────────────────────────
@@ -482,6 +497,12 @@ SUB_TITLES = {
     "7.2.2": "复数的乘、除运算",
     "7.3.1": "复数的三角表示式",
     "7.3.2": "复数乘、除运算的三角表示及其几何意义",
+    # 第 1 章（必修一）：1.4/1.5 的四条小节标题条，原来裁成 h2-p*.png 贴图；
+    # 文字已在 5× 原位渲染上逐条核对（D-570）
+    "1.4.1": "充分条件与必要条件",
+    "1.4.2": "充要条件",
+    "1.5.1": "全称量词与存在量词",
+    "1.5.2": "全称量词命题和存在量词命题的否定",
 }
 
 # 第 8 章的小节标题走的是「整条裁图」的老办法（h2crop / 手写 img），图里的标题字同样是
@@ -655,6 +676,22 @@ def table_html(b) -> str:
     return "".join(out)
 
 
+# ── 该丢的空心 figure ──────────────────────────────────────────────────────
+# 键 = fig_html 本来会裁出来的图名。第 1 章「阅读与思考」栏目卡的淡蓝底纹整块是 CMYK
+# 位图分块铺满整页，抽取器把这些底纹当成图块，裁出来就是一片渐变蓝；p31/p32 那张卡
+# （几何命题与充分条件、必要条件）整页没有任何插画。21 张全在 DROP_FIG 里丢掉，
+# 页面不再出现空 figure（D-570）。
+DROP_FIG = set("""
+fig-p22-67-60.png fig-p22-69-82.png fig-p22-68-82.png fig-p22-68-253.png
+fig-p23-57-59.png fig-p23-57-483.png fig-p23-368-483.png
+fig-p31-57-60.png fig-p31-231-82.png fig-p31-438-82.png fig-p31-59-82.png
+fig-p31-58-82.png fig-p31-67-91.png fig-p31-58-257.png fig-p31-265-501.png
+fig-p31-58-501.png
+fig-p32-67-59.png fig-p32-275-59.png fig-p32-482-59.png fig-p32-76-68.png
+fig-p32-67-488.png
+""".split())
+
+
 def fig_html(b, w=None) -> str:
     """插图：按矢量簇的 bbox 渲染，再按像素裁掉白边，让图紧贴版面。
 
@@ -668,7 +705,10 @@ def fig_html(b, w=None) -> str:
     from PIL import Image
 
     x0, y0, x1, y1 = b["bbox"]
-    sw = SVG_SWAP.get("fig-p%d-%d-%d.png" % (b["page"], int(x0), int(y0)))
+    name0 = "fig-p%d-%d-%d.png" % (b["page"], int(x0), int(y0))
+    if name0 in DROP_FIG:
+        return ""       # 栏目卡底纹残片：整块不落图（D-570）
+    sw = SVG_SWAP.get(name0)
     if sw:
         # A 类结构图已重画成 SVG（scripts/hs_flat.py）：只换 src，显示宽度仍走调用方的
         # w，viewBox 与换下来的位图同尺寸，所以版面零改动（D-501 / D-554）。

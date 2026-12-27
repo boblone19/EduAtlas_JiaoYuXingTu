@@ -73,6 +73,13 @@ PUNCT = {
                  (242.84, 77.30, "("), (252.10, 77.38, ","), (265.20, 77.30, ")")],
 }
 
+# 整张图都改成「逐字按 trace 的 origin 落字」的：这些图的文本层里 span 切得稀碎——
+# 一个方框的字被拆成 2–5 个 span，有的 span 报的字数还比字形多（必修一 p40「集合间的
+# 基本关系」= [合间][的][基本关系] 三段），照 span 排会既漏字又重影，逐字落才和原页一致。
+CHARS_ONLY = {
+    "fig-p40-107-144.webp",      # 必修一第一章小结的知识结构图
+}
+
 # 第 9 章统计图整套用的 FZSSJW/FZSYK 系列字体没有可用 ToUnicode：`get_text` 出来的中文
 # 全成了私用区/埃塞俄比亚文一类的乱码，连空格都占着「月/水」这类字的位置。字形本身没坏，
 # 所以改走 `get_texttrace()` 的 gid → 汉字对照表（逐字在 5× 渲染图上核对过原字形）。
@@ -113,7 +120,16 @@ GLYPH = {
         1779: "基", 6159: "质", 1329: "古", 1063: "典", 1740: "型", 4779: "算",
         771: "事", 840: "件", 1058: "关", 4871: "系", 6402: "运", 3344: "概",
         2308: "应", 4217: "用", 5965: "解",
+        # 必修一第一章小结的知识结构图（p40）：12 个方框逐框按框内文字对齐登记的
+        6948: "随", 6967: "集", 1356: "合", 2274: "常", 6463: "逻", 6372: "辑",
+        6054: "语", 1381: "含", 743: "义", 1037: "充", 5942: "要", 3150: "条",
+        2425: "必", 4646: "称", 6024: "词", 2011: "存", 1690: "在", 1425: "命",
+        1431: "和", 1377: "否", 1226: "包", 4401: "相", 788: "交", 2291: "并",
+        5866: "补", 1148: "判", 4145: "理", 2022: "学", 1051: "全", 6618: "量",
+        4750: "等",
     },
+    # 必修一 Venn 图里的「U」（全集）与「∩」不走这张表：它们按字体前缀在 _gchar 里判
+
     "FZSYK--GBK1-0-GBK-EUC-H2": {6: "%"},
     # 第 10 章习题图的分图编号（（1）（2））：数字是这套 SimSun 子集里的私用区字形
     "SimSun-GBK-EUC-H20000066": {708: "（", 709: "）", 20: "1", 21: "2"},
@@ -146,6 +162,15 @@ def _gchar(font, gid, u):
         return g
     if font.startswith("FZSSJW") and 1 <= gid <= 95:
         return chr(gid + 31)
+    # 必修一 Venn 图的并/交符号：同一枚「∪」字形被分在好几个华文子集里（ec6/ed7/f01…），
+    # gid 恒为 292。ed7/f01 那两处的 span 是 dir=(-1,0)，rip 照原样加 rotate(180)，
+    # 转过来正好是 ∩——所以这里一律登记 ∪，不能登记 ∩，否则两处 Venn 会倒过来。
+    # 另有 gid 56 是「全集 U」的字形（这套子集把它的 ToUnicode 误报成 8）。
+    if font.startswith("HYa6gj-GBK-EUC-H2"):
+        if gid == 292:
+            return "∪"
+        if gid == 56:
+            return "U"
     c = chr(u)
     return "" if _badch(c) else c
 
@@ -159,7 +184,7 @@ def _hit_chars(page, bbox, n, font=None):
     「t」「min」把字数顶多一个。
     """
     x0, y0, x1, y1 = bbox
-    for tol in (0.5, 1.5, 3.0):
+    for tol in (0.5, 1.5, 3.0, 6.0):
         hit = [q for q in _trace_chars(page)
                if q[0] >= x0 - tol and q[0] <= x1 + tol
                and q[1] >= y0 - tol and q[3] <= y1 + tol]
@@ -219,7 +244,10 @@ def _span_text(page, span):
     """
     t = span["text"]
     tbl = GLYPH.get(span["font"])
-    if tbl is None and not any(_badch(c) for c in t):
+    # 华文那套（必修一 Venn 的 ∪/∩/U）也不在 GLYPH 表里，但它的码位看着「正常」（Ĥ、8），
+    # 不先拦住就会原样返回，所以按前缀一并走 trace 还原
+    if tbl is None and not span["font"].startswith("HYa6gj-GBK-EUC-H2") \
+            and not any(_badch(c) for c in t):
         return t, ""
     x0, y0, x1, y1 = span["bbox"]
     hit = _hit_chars(page, span["bbox"], len(t), span["font"])
@@ -638,6 +666,10 @@ def rip(page, rect, pad=6, clean=False, label="", old="", nfill_max=12):
         if ib.x1 > win.x0 and ib.x0 < win.x1 and ib.y1 > win.y0 and ib.y0 < win.y1:
             if ib.get_area() < 0.02 * win.get_area():
                 continue        # 版心边上那几枚 12pt 的隐形小图（印刷标记），不是插图内容
+            if ib.get_area() > 3 * win.get_area():
+                continue        # 整块栏目卡底纹（必修一 p22/p23「阅读与思考」的 CMYK 背景板，
+            #                     291×298 分块铺满整页）：框只压到它一角，图本身仍是纯矢量，
+            #                     照它判 C 会把漂亮的 Venn 图留在位图里（D-570）
             imgs += 1
     if imgs:
         return ("C", "框内含位图 %d 张" % imgs)
@@ -664,10 +696,11 @@ def rip(page, rect, pad=6, clean=False, label="", old="", nfill_max=12):
             body.append('<path d="%s" fill="none" stroke="%s" stroke-width="%.2f"%s stroke-linecap="round"/>'
                         % (dd, _hexc(dr.get("color")), dr.get("width") or 1, dash))
     txt, dropped = [], []
+    chars_only = old in CHARS_ONLY
     # 窗口内所有 span 的框：用来判某个字形是不是已经有正常 span 在管，别再补一遍
     boxes = [fitz.Rect(s["bbox"]) for bl in pg.get_text("dict", clip=win)["blocks"]
              if bl.get("type") != 1 for ln in bl.get("lines", []) for s in ln["spans"]]
-    for bl in pg.get_text("dict", clip=win)["blocks"]:
+    for bl in (() if chars_only else pg.get_text("dict", clip=win)["blocks"]):
         if bl.get("type") == 1:
             continue
         for ln2 in bl.get("lines", []):
@@ -683,6 +716,17 @@ def rip(page, rect, pad=6, clean=False, label="", old="", nfill_max=12):
             #                         但那是数据不是子图编号；没括号一律不走这条分支
             if pure and len(re.sub(r"[\s\ue000-\uf8ff]", "", line_all)) > 6:
                 pure = False        # 子图编号最多「（1）（2）」六字，再长是数据行
+            if pure and re.search(r"[0-9０-９]", line_all):
+                # 「(5)」「（1）」并不都是 PK748 造字：必修一 Venn 图旁的元素个数 (5)(3)(9)
+                # 就是货真价实的 10pt 数字，框高与字形等高。只有框被撑大一倍多才走换算，
+                # 否则按普通 span 原样落字（D-570）
+                _lb = [s["bbox"] for s in seen]
+                _bx = fitz.Rect(min(b[0] for b in _lb), min(b[1] for b in _lb),
+                                max(b[2] for b in _lb), max(b[3] for b in _lb))
+                _qq = _chars_in(page, _bx)
+                _bbh = max([q[3] - q[1] for q in _qq], default=0.0)
+                if _qq and _bbh >= 0.7 * max(1e-6, _bx.y1 - _bx.y0):
+                    pure = False
             if (big or pure) and pure and re.search(r"[0-9０-９]", line_all):
                 # 子图编号「（１）」：PK748 造字报出来的 bbox 是实际的 2.7 倍左右，
                 # 拿 f6221a / f6320 两张旧图逐像素量反推（都落在 13.0×7.33pt），
@@ -781,6 +825,10 @@ def rip(page, rect, pad=6, clean=False, label="", old="", nfill_max=12):
                 if fixed:
                     print("   修字 %s: %s %r" % (old, fixed, t))
                 cn = any("\u4e00" <= ch <= "\u9fff" for ch in t)
+                # 分图编号的全角括号（Type3 造字，报成 7.4pt 一枚）：宋体的全角括号带两侧字边，
+                # 原书是窄括号，换 Times 半角更贴近原件（位置本来就逐字给好）（D-570）
+                if t in ("\uff08", "\uff09") and fs < 9:
+                    t = "(" if t == "\uff08" else ")"
                 # 全角数字/句点折成 ASCII：Type3 表格里「９．０」的齿宽和 Times 的窄数字差一截，
                 # 位置本来就逐字给好了，换成窄字形反而与原书一致
                 if not cn and any("\uff10" <= ch <= "\uff19" or ch == "\uff0e" for ch in t):
@@ -808,12 +856,25 @@ def rip(page, rect, pad=6, clean=False, label="", old="", nfill_max=12):
                     bw = min(sp["bbox"][2] - sp["bbox"][0], win.x1 - sp["origin"][0] - 0.5)
                     if bw > 2:
                         tlen = ' textLength="%.2f" lengthAdjust="spacing"' % bw
+                # 分图编号「（1）」：全角括号在 Times 里缺字，退回中文字库后比原书宽一截，
+                # 按原框宽收回来（只压间距，括号本身不拉伸）（D-570）
+                if not tlen and not type3 and re.fullmatch(r"[\s()（）0-9]{1,8}", t):
+                    bw = sp["bbox"][2] - sp["bbox"][0]
+                    if bw > 2:
+                        tlen = ' textLength="%.2f" lengthAdjust="spacing"' % bw
+                # 华文那套并/交符号（∪，凡逆序排的转 180° 成 ∩）：字形比原框窄一截，
+                # 按框中线居中，否则 A、B 两边一边贴字一边留空（D-570）
+                txs = sp["origin"][0]
+                anchor = ""
+                if len(t) == 1 and sp["font"].startswith("HYa6gj-GBK-EUC-H2"):
+                    txs = (sx0 + sx1) / 2.0
+                    anchor = ' text-anchor="middle"'
                 if rot:
                     txt.append('<text transform="translate(%.2f,%.2f) rotate(%.2f)" font-size="%.2f"'
-                               ' font-family="%s"%s%s%s fill="%s">%s</text>'
-                               % (sp["origin"][0], sp["origin"][1], ang, fs, fam,
+                               ' font-family="%s"%s%s%s%s fill="%s">%s</text>'
+                               % (txs, sp["origin"][1], ang, fs, fam,
                                   ' font-style="italic"' if ital else "",
-                                  ' font-weight="bold"' if bold else "", tlen,
+                                  ' font-weight="bold"' if bold else "", tlen, anchor,
                                   "#%06x" % (sp.get("color") or 0),
                                   t.replace("&", "&amp;").replace("<", "&lt;")))
                 elif (type3 or vert) and len(t) > 1:
@@ -821,15 +882,18 @@ def rip(page, rect, pad=6, clean=False, label="", old="", nfill_max=12):
                     # 前者整串画会挤成一团；后者（「优/良/轻度污染…」）本来就是一个字一行，
                     # 整串横排会把标签压到相邻类目上。
                     for ch, gx, gy in (_span_glyphs(page, sp) or []):
+                        # 分图编号的全角括号：宋体的全角括号带着两侧字边，逐字落位会撑成
+                        # 「（ 1 ）」，原书是窄括号；换 Times 的半角（位置本来就逐字给好）
+                        ch = {"\uff08": "(", "\uff09": ")"}.get(ch, ch)
                         txt.append('<text x="%.2f" y="%.2f" font-size="%.2f" font-family="%s"'
                                    ' fill="#%06x">%s</text>'
                                    % (gx, gy, fs, fam, sp.get("color") or 0,
                                       ch.replace("&", "&amp;").replace("<", "&lt;")))
                 else:
-                    txt.append('<text x="%.2f" y="%.2f" font-size="%.2f" font-family="%s"%s%s%s fill="%s">%s</text>'
-                               % (sp["origin"][0], sp["origin"][1], fs, fam,
+                    txt.append('<text x="%.2f" y="%.2f" font-size="%.2f" font-family="%s"%s%s%s%s fill="%s">%s</text>'
+                               % (txs, sp["origin"][1], fs, fam,
                                   ' font-style="italic"' if ital else "",
-                                  ' font-weight="bold"' if bold else "", tlen,
+                                  ' font-weight="bold"' if bold else "", tlen, anchor,
                                   "#%06x" % (sp.get("color") or 0),
                                   t.replace("&", "&amp;").replace("<", "&lt;")))
     if dropped and old:
@@ -837,9 +901,9 @@ def rip(page, rect, pad=6, clean=False, label="", old="", nfill_max=12):
     # 有些字 pymupdf 连 span 都不给（第 9 章「优」），只在 texttrace 里留下字形。
     # 只补「整个字落在窗口内、字体已登记、能还原成汉字、又没被任何 span 覆盖」的，
     # 否则会把页面边缘的正文碎片也补回来。
-    covered = [fitz.Rect(s["bbox"]) for bl in pg.get_text("dict", clip=win)["blocks"]
-               if bl.get("type") != 1
-               for ln in bl.get("lines", []) for s in ln["spans"]]
+    covered = [] if chars_only else [fitz.Rect(s["bbox"]) for bl in pg.get_text("dict", clip=win)["blocks"]
+                                    if bl.get("type") != 1
+                                    for ln in bl.get("lines", []) for s in ln["spans"]]
     for tr in pg.get_texttrace():
         n3 = ("PK748" in tr["font"] or bool(re.match(r"^[A-Z]-[A-Z0-9]{2,}", tr["font"])))
         for ch in tr["chars"]:
@@ -849,21 +913,29 @@ def rip(page, rect, pad=6, clean=False, label="", old="", nfill_max=12):
             if any(r.contains(fitz.Point(org)) for r in covered):
                 continue
             g = _gchar(tr["font"], gid, u)
-            if not g or not ("\u4e00" <= g <= "\u9fff"):
+            if chars_only:
+                if not g or not g.strip():
+                    continue        # 逐字模式下空格/空白字形不落
+            elif not g or not ("\u4e00" <= g <= "\u9fff"):
                 continue
             fs = tr["size"] / 2.7 if n3 else tr["size"]
+            fam = CJK if "\u4e00" <= g <= "\u9fff" else LAT
             txt.append('<text x="%.2f" y="%.2f" font-size="%.2f" font-family="%s" fill="%s">%s</text>'
-                       % (org[0], org[1], fs, CJK, _hexc(tr.get("color") or (0, 0, 0)), g))
+                       % (org[0], org[1], fs, fam, _hexc(tr.get("color") or (0, 0, 0)),
+                          g.replace("&", "&amp;").replace("<", "&lt;")))
             print("   补字 %s: %r" % (old, g))
     for px, py, ch in PUNCT.get(old, ()):
         txt.append('<text x="%.2f" y="%.2f" font-size="9" font-family="%s" fill="#231f20">%s</text>'
                    % (px, py, LAT, ch))
     # 旧位图的取样框是紧贴墨迹的，换字库后首/末字偶尔会探出框外半个字（数据表第一列的
     #「2.1」就被切掉过）。四周各留 8px 余量兜住，图宽只涨 1% 左右。
-    svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" role="img" aria-label="%s">'
+    # 带上 width/height：旧位图是 3 倍 PNG，浏览器按像素 1:1 显示；SVG 不给固有尺寸就会被
+    # 撑成容器宽（必修一 1.3 的 Venn 会溢出正文栏），给了才与原位图同宽同高
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d"'
+           ' role="img" aria-label="%s">'
            '<rect width="%d" height="%d" fill="#fff"/>%s'
            '<g transform="translate(%.1f,%.1f) scale(3)">%s%s</g></svg>'
-           % (W + 16, H + 16, label or old, W + 16, H + 16,
+           % (W + 16, H + 16, W + 16, H + 16, label or old, W + 16, H + 16,
               "<defs>%s</defs>" % "".join(defs) if defs else "",
               tx + 8, ty + 8, "".join(body), "".join(txt)))
     return svg, (W, H), sc
