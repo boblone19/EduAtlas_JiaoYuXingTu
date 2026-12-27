@@ -15519,3 +15519,14 @@ g5a–g6b 四册，四上、四下两册缺说明文档。用户确认补文档�
 - **入口**：`data/subjects.json`——`book_names` 加三册、`terms.books` 记 `en-s2{grade:2,tag:选2}`、`en-s3{grade:3,tag:选3}`、`en-s4{grade:3,tag:选4}`（年级口径同数学选1/选2＝2、选3＝3；`module` 字段沿用 en-s1 既有写法，脚本无读取方）、三处 `books` 变 7 册、search note 改「必修一～三、选择性必修一～四已落页」；`home_guide.py` 英语两处 notes 改「高中 7 册全部落页」。`build_en_web.py` 的 `HS` 表与 `ALL_BOOKS` 补齐三册（`HS` 表只用于 `main()` 跳过已进节页族的册，漏掉会把旧整册壳写回 `output/web/en/`），注释与文件头改「七册全部落页」。
 - **复验**：`build_shelf.py` → `build_search.py` → `check_subjects.py` 报「7 科目 · 86 册 · 11 个搜索分组 · 注册表与产物一致」；首页标题 74 册、英语页签 28 册、高中段「7 册 · 36 单元 · 177 课时 · 430 张教材原页」（必1 带 Welcome Unit，其余不带）；搜一搜「73 册 → 76 册」、索引说明「英语·高中 7 册」。Edge 截图核对 s2 U5（`technique` 干净）、s3 U1（Art）、s4 U3（`Sea Exploration` 大小写修好、`in a league of one's own` 正常）、b2 U2（`koala 树袋熊；考拉`）、首页英语页签 7 行。
 - **收尾口径**：高中英语 7 册（人教 2019 版）全部落页，36 单元 177 课时 430 张原页，无音频素材（这几册原材料里没有音轨）。后续若要配听读音频需另行拍板；`hs`／`phy`／`chem`／`bio`／`hist` 五个学科书架页仍待按 D-644 同法退役（用户尚未授权）。
+
+## D-649 物理／化学／生物／历史四科书架页一次性退役（2026-12-28）
+
+接 D-547（数学）、D-644（英语）。用户答「要一次性退役」，把仍留着学科册架页的四科一起收掉：`output/web/phy|chem|bio|hist/index.html`（各 13–15 KB，2026-12-25 生成，共 24 台册卡）。chn 与 hs 此前已无学科级 index.html（en 于 D-644 退役），故本轮实为四科。
+
+- **脚本侧（四科同法，`build_{phy,chem,bio,hist}_web.py`）**：删 `SHELF` 模板常量、`CARD` 卡模板与 `build_shelf()`，原位留注释「学科书架页已退役，不要写回来——它会重新写到 output/web/<subj>/index.html」；`main()` 去掉 `rows = []`、`rows.append(...)`、`build_shelf(rows)` 与末行「册架 → …」print，册页循环原样保留。行数 phy 163→101、chem 166→103、bio 149→88、hist 226→156，`py_compile` 通过；实跑四脚本后四个学科 index.html 均未重生。
+- **面包屑改走首页页签**：四科脚本 `{{HOME_HREF}}` 由 `../index.html`（学科册架）改 `../../index.html#books-<subj>`，`{{HOME_LABEL}}` 由「物理／化学／生物／历史」改「<学科> · 全部册」——与数学 D-547（`../../../index.html#books-math`）同一口径，只因这四科册页是两层深而少一个 `../`。12 个册页重出，包屑实测「物理 · 全部册 / 八年级上册 / 物理 八年级上册」。
+- **注册表**：`data/subjects.json` 8 处 href（四科各 cards[0] 与 browse[0]）由 `<subj>/index.html` 改 `index.html#books-<subj>`，indent=1 + 尾换行写回，diff 纯 8+/8-。
+- **首页零改动**：`build_shelf.py` 重跑后 `output/web/index.html` 无 diff——这四科页签本来就只挂册级链接（`phy/phy-g8a/index.html`，标「↗」），没有学科册架入口，所以退役不掉任何首页链接。搜一搜 `output/web/search.html` 只有 4 处变化（ui JSON 里四科 browse href），逐字段核对确认无其他差异。
+- **复验**：`check_subjects.py` 报「7 科目 · 86 册 · 11 个搜索分组 · 注册表与产物一致」；全站 HTML 扫 `phy|chem|bio|hist/index.html` 引用 **0**；83 处首页链接检查 missing 0 / anchors 缺失 0；自写全站 href-src 存在性核验，四科页面零缺失（仅剩 `_pilot/` 87 与 `prim/` 2 两处既有遗留，与本轮无关）。Edge 截图：首页 `#books-phy` 落到物理页签（三册表 + 「点册名进整册」说明），册页面包屑已回首页。
+- **现状**：全站学科级册架页只剩两处二级目录页 `hs/math/index.html` 与 `hs/chn-index.html`（高中学科内分册目录，非本类），未授权不动；`output/web/{phy,chem,bio,hist}/` 下只余册目录。

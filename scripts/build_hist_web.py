@@ -120,11 +120,11 @@ def build_book(book: str, name: str, brief: str) -> dict | None:
             .replace("{{BOOK_TITLE_TEXT}}", f"历史 {name}")
             .replace("{{BOOK_TITLE}}", f"历史 <em>{name}</em>")
             .replace("{{PAGE_SUB}}", esc(brief) + "　·　人教 2024 统编版")
-            .replace("{{HOME_LABEL}}", "历史")
+            .replace("{{HOME_LABEL}}", "历史 · 全部册")
             .replace("{{BOOK_LABEL}}", name)
             .replace("{{CURRENT_LABEL}}", name)
             .replace("{{RIGHT_LABEL}}", esc(brief) + "　·　人教 2024 统编版")
-            .replace("{{HOME_HREF}}", "../index.html")
+            .replace("{{HOME_HREF}}", "../../index.html#books-hist")
             .replace("{{FOOT}}", foot))
     html = html.replace("{{DATA_JSON}}",
                         json.dumps(payload, ensure_ascii=False).replace("</", "<\\/"))
@@ -136,90 +136,20 @@ def build_book(book: str, name: str, brief: str) -> dict | None:
     return st
 
 
-SHELF = """<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>历史 · 初中六册单元导航</title>
-<style>
-{tokens}
-  *{{box-sizing:border-box}}
-  body{{font-size:16px;line-height:1.75}}
-  header{{padding:36px 20px 6px;max-width:960px;margin:0 auto}}
-  header h1{{margin:0 0 6px;font-size:30px}}
-  header h1 em{{font-style:normal;color:var(--brand)}}
-  header p{{margin:0;color:var(--muted);font-size:14px}}
-  main{{max-width:960px;margin:0 auto;padding:22px 16px 60px}}
-  .grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}}
-  a.card{{display:block;background:var(--card);border:1.5px solid var(--line);border-radius:16px;
-          padding:20px 22px;text-decoration:none;color:var(--ink);box-shadow:var(--shadow)}}
-  a.card:hover{{border-color:var(--brand-line);background:var(--brand-soft)}}
-  a.card h2{{margin:0 0 4px;font-size:19px;color:var(--brand)}}
-  a.card p{{margin:0 0 12px;font-size:13.5px;color:var(--muted)}}
-  .nums{{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}}
-  .nums b{{font-size:16px;color:var(--ink);margin-right:2px}}
-  .tag{{font-size:11.5px;color:#0f766e;background:#ecfdf5;border:1px solid #b6ead9;
-        border-radius:6px;padding:0 6px}}
-  footer{{max-width:960px;margin:0 auto;padding:0 16px 60px;color:var(--muted);font-size:13px}}
-  .note{{margin-top:22px;background:var(--brand-soft);border:1px solid var(--brand-line);
-         border-radius:12px;padding:14px 18px;font-size:13.5px;color:var(--brand-deep)}}
-  .note b{{color:var(--brand-deep)}}
-</style>
-</head>
-<body class="subj-hist">
-<header>
-  <h1>历史 <em>初中六册</em></h1>
-  <p>人教 2024 统编版 · 中国历史七上 / 七下 / 八上 / 八下 · 世界历史九上 / 九下</p>
-</header>
-<main>
-  <div class="grid">
-{cards}
-  </div>
-  <div class="note">六册都从教材 PDF 抽：单元、课、印刷页码；上册三册带文本层，还抽到课内 13pt 楷体小标题（教材自己列的子目）
-  与书末大事年表。历史不写「知识点」也不写「目标」—— 教材的颗粒就是<b>课 → 子目</b>，
-  再往上拆（谁先谁后、哪条最重要）是教研判断，不是课本里有的东西。
-  <br><b>下册三册（七下 / 八下 / 九下）源是扫描件</b>，没有文本层，改用目录页 OCR 定结构，
-  只做到<b>课</b>，子目不抽：扫描件里子目与正文框高只差 3–5px，硬抽会把地图标注当小标题。
-  页上已注明，不拿猜的东西充数。</div>
-</main>
-<footer><a href="../index.html">← 全站首页</a></footer>
-</body>
-</html>
-"""
-
-CARD = """    <a class="card" href="./{book}/index.html">
-      <h2>{name}</h2>
-      <p>{brief}</p>
-      <div class="nums"><span><b>{units}</b>单元</span><span><b>{lessons}</b>课</span>
-      {extra}</div>
-    </a>"""
 
 
-def build_shelf(rows: list[tuple[str, str, str, dict]]) -> None:
-    cards = []
-    for b, n, br, s in rows:
-        extra = ('<span class="tag">扫描版 · 只到课</span>' if s.get("scan")
-                 else f"<span><b>{s.get('subs', 0)}</b>子目</span>")
-        cards.append(CARD.format(book=b, name=n, brief=esc(br), units=s.get("units", 0),
-                                 lessons=s.get("lessons", 0), extra=extra))
-    html = SHELF.format(tokens=(TPL / "tokens.css").read_text(encoding="utf-8"),
-                        cards="\n".join(cards))
-    OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "index.html").write_text(html, encoding="utf-8")
 
 
+# 学科书架页 output/web/hist/index.html 已于 2026-12-28 退役（D-649，与数学 D-547、语文 D-610、英语 D-644 同法）：
+# 册入口统一走首页 index.html#books-hist 页签，中间那层学科册架页不再生成。
+# 原先的 SHELF / CARD 模板与 build_shelf() 已删除，不要写回来——它会把旧书架页重新写到 output/web/hist/index.html。
 def main() -> None:
-    rows = []
     for book, name, brief in BOOKS:
         st = build_book(book, name, brief)
         if st:
-            rows.append((book, name, brief, st))
             tail = "扫描版（子目未抽）" if st.get("scan") else f"子目 {st.get('subs', 0)}"
             print(f"{book}: 单元 {st['units']} · 课 {st['lessons']} · {tail}"
                   f" → output/web/hist/{book}/index.html")
-    build_shelf(rows)
-    print(f"册架 → output/web/hist/index.html（{len(rows)} 册）")
 
 
 if __name__ == "__main__":
