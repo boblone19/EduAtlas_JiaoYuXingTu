@@ -25,7 +25,19 @@ from pathlib import Path
 import pymupdf
 
 ROOT = Path(__file__).resolve().parents[1]
-RAW = ROOT / "raw_material" / "elementary-school"
+# 讲义素材统一在 raw_material/elementary-school/chinese/<book>-addl/（早期 g1a–g4b 曾直接放在
+# elementary-school/ 下，这一层搬迁后旧路径失效但脚本没跟着改，导致预检一路报"缺目录"）。
+RAW = ROOT / "raw_material" / "elementary-school" / "chinese"
+RAW_OLD = ROOT / "raw_material" / "elementary-school"
+
+
+def raw_dir(book: str) -> Path:
+    """<book>-addl 目录：先找 chinese/ 下，再退回旧扁平位置。"""
+    for base in (RAW, RAW_OLD):
+        p = base / f"{book}-addl"
+        if p.is_dir():
+            return p
+    return RAW / f"{book}-addl"
 
 # 文件名 → 讲号 / 板块 / 文档类型。文件名本身不太规整（有点号、有空格、有半个括号、
 # 有的册没有【板块】），所以只认三个硬锚点：开头的讲号、`【基/阅/作/口】`（可缺）、
@@ -58,6 +70,9 @@ def parse_name(p: Path) -> dict:
     title = BAND_RE.sub("", title)
     title = GRADE_RE.sub("", title)
     title = DOC_SUFFIX_RE.sub("", title)
+    # 有的册把 `随堂笔记/通关手册` 写在文件名中间（「1.随堂笔记 缩句的方法和技巧」），
+    # 尾部正则去不掉，统一再扫一遍，否则 g5b/g6b 的讲名会带上文档类型。
+    title = re.sub(r"(随堂笔记|通关手册)", "", title)
     title = re.sub(r"[\s　、.．]+", "", title)
     return {"no": no, "band": band, "doc": doc, "title": title}
 
@@ -86,7 +101,7 @@ def preflight(books: list[str]) -> None:
     """
     bad = 0
     for book in books:
-        src = RAW / f"{book}-addl"
+        src = raw_dir(book)
         if not src.is_dir():
             print(f"{book}: 缺目录 raw_material/elementary-school/{book}-addl/（还没有讲义就跳过）")
             continue
@@ -132,7 +147,7 @@ def main() -> None:
         preflight(args)
         return
     book = args[0] if args else "chn-g1a"
-    src = RAW / f"{book}-addl"
+    src = raw_dir(book)
     if not src.is_dir():
         print(f"{book}: 没有 {src.name}/ 目录，跳过（课外专项不是每册都有）")
         return

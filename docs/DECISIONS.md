@@ -15215,3 +15215,13 @@ D-556 留下的两类位图这一轮清了：剩下 12 张图（8 张 `fig-p*`�
 
 **闸门**：236 页 / 991 处图引用 / 坏图 0 / png 83 / webp 64 / svg 844。全量重建 236 页，除 8.6.1、8.6.3 两节页与册索引外，其余 234 页零 diff。
 
+## D-627 五上内容拓展练习纸落地：22 讲挂到 8 个单元，题为自编、讲义只借骨架（2026-12-27）
+
+**触发**：小学语文十二册收尾盘点时发现 g1a–g4b 八册有 `addl-print.html`，g5a/g5b/g6a/g6b 四册没有——素材在 `raw_material/elementary-school/chinese/<book>-addl/`，只是没做。用户确认「补」，并选定顺序 g5a → g5b → g6a → g6b、一册一提交。
+
+- **抽取脚本两处修根因**：`scripts/extract_chn_addl.py` 的 `RAW` 原是 `raw_material/elementary-school`，素材实际在 `.../chinese/` 下，预检一路报缺目录；改为 `raw_dir(book)`（先找 `chinese/` 再退回旧扁平位置）。另 g5b/g6b 的文件名把「随堂笔记」写在中间，`parse_name` 只去尾，讲名会变成「通关手册缩句的方法和技巧」；加 `re.sub(r"(随堂笔记|通关手册)", "", title)`。修完四册一次抽齐：g5a 22 讲/258 页/95549 字、g5b 20/199/77633、g6a 22/265/103958、g6b 18（首轮 MuPDF error 未落盘，重跑即好）。
+- **讲为单位、讲挂单元**：`data/knowledge/chn-g5a/addl_lessons.json` 22 讲，anchor 按 `data/sections/chn-g5a.json` 的章节目录与 `meta` 起始页挂到 8 个单元（讲 1–3→u1、4–6→u2、7–9→u3、10–12→u4、13–14→u5、15–16→u6、17–19→u7、20–22→u8）。挂法是「教材里有没有非它不可的锚点」，不是「标题像不像」——所以「用具体情景表现成语」挂 u2 园地、「顿号」挂 u4《圆明园的毁灭》（D-256 的老判据沿用）。
+- **题为自编**：`points`/`steps`/`examples` 是方法整理，`drills`（写一写，7 条）与 `quiz`（选一选，4/题）全由本项目自出，不搬讲义原卷与原解析；封面说明条与页脚都写明这一点。
+- **一册一页三视图**：`python scripts/build_addl_print.py chn-g5a` → 22 讲 · 242 题 · 141 KB，`output/web/prim/chn/chn-g5a/addl-print.html`。练习纸／随堂笔记／两样都印三态共用一份数据；答案默认不印，勾「连答案一起印」才拼进去。
+- **不做的**：没有给 addl-print 做站内入口卡（g1a–g4b 同样没有，节页体系的「内容拓展」页签是旧 `build_web.py` 册页形态遗存），四册先做到与旧八册同等状态；`pre`/`later` 两行导线不写（旧八册全空，模板按空处理）。
+- **验收**：22 讲标题全在页、无模板残留、题数与 JSON 一致（242）；全站 3032 页 / 154081 链接 / 0 失效。文档见 `docs/addl-chn-g5a.md`。**未 push。**
