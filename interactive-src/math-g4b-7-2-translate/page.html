@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>平移 · 互动课件（四年级下册 7.2）</title>
+<style>
+:root{--blue:#2563eb;--teal:#0f766e;--amber:#b45309;--red:#dc2626;--green:#15803d;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}
+body{margin:0;background:#eef2f7;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0e7490,#1d4ed8);color:#fff;border-radius:16px;padding:18px 24px;box-shadow:0 8px 24px rgba(14,116,144,.18);}
+.head h1{margin:0 0 6px;font-size:23px;letter-spacing:.5px;}
+.head .sub{font-size:13.5px;opacity:.92;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #a5f3fc;background:#fff;color:#155e75;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s;}
+.tab:hover{background:#ecfeff;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 4px 12px rgba(15,118,110,.3);}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;box-shadow:0 4px 18px rgba(15,23,42,.05);}
+.panel.active{display:block;}
+.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:stretch;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px 8px 4px;min-width:0;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--blue);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0f9ff;border-color:#bae6fd;}
+.rule .bt{color:#0369a1;}
+.scope{background:#fffbeb;border-color:#fde68a;}
+.scope .bt{color:#92400e;}
+.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#cffafe;color:#155e75;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;transition:.12s;line-height:1.5;}
+.opt:hover{border-color:var(--teal);background:#f0fdfa;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}
+.score{font-size:13px;color:var(--muted);margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;line-height:1.7;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;break-inside:avoid;border:none;box-shadow:none;}.head{box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>7.2 平移 · 图形的运动（二）</h1>
+    <div class="sub">人教版四年级下册 · 教材第 83–84 页正文探究 ｜ 确定平移的方向与距离 · 数对应点 · 用平移割补求面积</div>
+  </div>
+  <div class="crumb">配套节页：《7.2 平移》教材页（四年级下册） ｜ 本课件只做正文探究，做一做与练习二十一在纸质教材完成</div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="panels"></div>
+  <div class="foot-note">EduAtlas 小学数学 · 四年级下册 · 7.2 平移互动课件（自包含，无外部资源）<br>建议配合教材第 83–84 页使用；方格纸作图请在课本上完成。</div>
+</div>
+
+<script>
+"use strict";
+const SVGNS="http://www.w3.org/2000/svg";
+const VB="32 160 936 440";
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},attrs||{}),parent);t.textContent=s;return t;}
+function mrect(parent,x,y,w,h,rx,fill,stroke,sw){return el("rect",{x,y,width:w,height:h,rx:rx||14,fill:fill||"#fbfcfe",stroke:stroke||"#e5e7eb","stroke-width":sw||1.5},parent);}
+function line(parent,x1,y1,x2,y2,stroke,sw,dash){return el("line",{x1,y1,x2,y2,stroke:stroke||"#94a3b8","stroke-width":sw||2,"stroke-dasharray":dash||""},parent);}
+function circle(parent,cx,cy,r,fill,stroke,sw){return el("circle",{cx,cy,r,fill:fill||"#fff",stroke:stroke||"#334155","stroke-width":sw||2},parent);}
+function poly(parent,pts,fill,stroke,sw,dash){return el("polygon",{points:pts.map(p=>p[0]+","+p[1]).join(" "),fill:fill||"none",stroke:stroke||"#1f2937","stroke-width":sw||3,"stroke-linejoin":"round","stroke-dasharray":dash||""},parent);}
+function path(parent,d,fill,stroke,sw,dash){return el("path",{d,fill:fill||"none",stroke:stroke||"#1f2937","stroke-width":sw||3,"stroke-linejoin":"round","stroke-linecap":"round","stroke-dasharray":dash||""},parent);}
+function arrowHead(parent,x,y,ang,color,size){
+  const a=ang*Math.PI/180,s=size||11;
+  const p1=[x,y],p2=[x-s*Math.cos(a-0.42),y-s*Math.sin(a-0.42)],p3=[x-s*Math.cos(a+0.42),y-s*Math.sin(a+0.42)];
+  poly(parent,[p1,p2,p3],color,"none",0);
+}
+function grid(g,x0,y0,c,cols,rows){
+  for(let i=0;i<=cols;i++) line(g,x0+i*c,y0,x0+i*c,y0+rows*c,"#cfe6f5",1);
+  for(let j=0;j<=rows;j++) line(g,x0,y0+j*c,x0+cols*c,y0+j*c,"#cfe6f5",1);
+  el("rect",{x:x0,y:y0,width:cols*c,height:rows*c,fill:"none",stroke:"#38a3d1","stroke-width":2.5},g);
+}
+/* 房子（向上箭头形），尖顶 (cx,topY)，单位格 s */
+function housePath(cx,topY,s){
+  return `M${cx} ${topY} L${cx-2*s} ${topY+2*s} L${cx-s} ${topY+2*s} L${cx-s} ${topY+4*s} L${cx+s} ${topY+4*s} L${cx+s} ${topY+2*s} L${cx+2*s} ${topY+2*s} Z`;
+}
+
+const STEPS=[
+ {tab:"1 平移的方向和距离", title:"活动 1 · 例 3：画出平移后的图形，数一数填一填", pill:"方向 + 距离（对应点之间的格数）",
+  desc:"方格纸中央的小房子要向四个方向平移。点选右侧方向，观察虚线目标位置，数一数对应点移动了几格：向上 5 格、向右 7 格、向左 6 格、向下 5 格。",
+  tips:"平移距离是平移前后一组对应点之间的方格数，不是两个图形之间空了几格。",
+  expr:"平移两要素：方向、距离",
+  ruleTitle:"平移的方向与距离", rule:"根据箭头指向确定平移方向；在平移前后的图形上找一组对应点，对应点之间的方格数就是平移距离。例 3：上 5、右 7、左 6、下 5。",
+  scope:"仅对应教材第 83 页例 3。同页“做一做”（三角形先向右再向下平移）是作图题，保持纸笔，不做互动闯关。"},
+ {tab:"2 数格的方法", title:"活动 2 · 平移后，每个点移动得一样远", pill:"对应点连线平行且相等",
+  desc:"把小房子向右平移 6 格。打开“显示全部对应点”，观察屋顶尖、屋檐、房身角等各组对应点：它们都向右移动 6 格，对应点的连线互相平行且一样长。",
+  tips:"图形平移时，形状、大小、方向都不变，只有位置改变。",
+  expr:"所有对应点同方向、同距离",
+  ruleTitle:"平移的特点", rule:"平移不改变图形的形状、大小和方向，只改变位置；图形上每个点都沿同一方向移动相同的距离，对应点连线平行（或在同一直线上）且相等。",
+  scope:"对应第 83 页例 3 的数格方法与“选点—移点—连点成形”。练习二十一第 1、2 题（涂色、画平移图形）为动手作图，保持纸笔。"},
+ {tab:"3 平移割补求面积", title:"活动 3 · 例 4：用平移把曲线图形变成长方形", pill:"剪下左边半圆，向右平移 6 格补凹口",
+  desc:"这个图形有两条曲线边，怎样算面积？把左边凸出的半圆剪下来，向右平移 6 格，正好补到右边的凹口，变成一个长 6 cm、宽 4 cm 的长方形。点“下一步”分步演示。",
+  tips:"平移只改变位置，不改变图形的面积（等积变形）。",
+  expr:"不规则图形 → 平移割补 → 长方形",
+  ruleTitle:"平移转化求面积", rule:"左、右两个半圆形状大小完全相同；把左半圆剪下向右平移 6 格填入右凹口，原图转化为 6×4 的长方形，面积 6×4=24（cm²）。",
+  scope:"仅对应教材第 84 页例 4。同页“做一做”量算“火箭”面积、练习二十一第 3 题涂色分数、第 4 题周长、第 5 题动物路线、第 6 题轴对称加平移综合，均保持纸笔。"},
+ {tab:"4 小结与核对", title:"活动 4 · 知识网络与核对", pill:"方向距离 · 对应点 · 割补转化",
+  desc:"回顾平移的要素、特点和割补求面积的方法，完成右侧 4 题核对。",
+  tips:"平移前后图形完全重合，只是位置不同。",
+  expr:"平移：变位置，不变形状大小方向",
+  ruleTitle:"本节知识网络", rule:"平移有方向和距离两个要素；数距离看对应点；平移不改变形状、大小、方向和面积；用平移割补可把不规则图形转化成长方形等规则图形。",
+  scope:"小结只覆盖第 83–84 页正文探究；练习二十一全部题目与单元成长档案不做互动。"}
+];
+
+const state={step:0,picks:{},score:0,dir:"up",showPts:true,cutPhase:0};
+const DIRS={up:{label:"向上",n:5,dx:0,dy:-5,ang:-90},down:{label:"向下",n:5,dx:0,dy:5,ang:90},left:{label:"向左",n:6,dx:-6,dy:0,ang:180},right:{label:"向右",n:7,dx:7,dy:0,ang:0}};
+
+const QUIZ=[
+ {q:"图形平移后，发生变化的是（ ）。",opts:["位置","形状","大小"],ans:0,why:"平移只改变位置，形状、大小和方向都不变。"},
+ {q:"数一个图形平移了几格，应该数（ ）。",opts:["一组对应点之间的方格数","两个图形之间的空格数","图形一条边的长度"],ans:0,why:"平移距离是对应点之间的方格数，不是图形间隔的空格数。"},
+ {q:"例 4 中，把左边凸出的半圆向右平移（ ）格，正好补进右边的凹口。",opts:["6","4","2"],ans:0,why:"教材中向右平移 6 格，左半圆与右凹口完全重合。"},
+ {q:"例 4 的曲线图形经过平移割补后，面积是（ ）。",opts:["24 cm²","20 cm²","48 cm²"],ans:0,why:"转化成长 6 cm、宽 4 cm 的长方形，6×4=24 cm²，面积不变。"}
+];
+
+const tabsEl=document.getElementById("tabs"),panelsEl=document.getElementById("panels");
+STEPS.forEach((s,i)=>{
+ const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.dataset.step=i;
+ b.addEventListener("click",()=>{state.step=i;render();});tabsEl.appendChild(b);
+ const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panelsEl.appendChild(p);
+});
+
+function render(){
+ [...tabsEl.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panelsEl.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);
+ panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const goal=document.createElement("p");goal.className="goal";goal.textContent=s.desc;panel.appendChild(goal);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":s.title});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ drawCanvas(svg,state.step);
+ drawRight(side,state.step);
+ if(state.step===3) drawQuiz(panel);
+}
+
+function drawCanvas(g,i){
+ mrect(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);
+ txt(g,64,202,STEPS[i].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700,fill:"#0f172a"});
+ if(i===0) drawS1(g);
+ if(i===1) drawS2(g);
+ if(i===2) drawS3(g);
+ if(i===3) drawS4(g);
+}
+
+/* ---- S1 四方向平移 ---- */
+function drawS1(g){
+ const x0=96,y0=224,c=22,cols=20,rows=16;
+ grid(g,x0,y0,c,cols,rows);
+ const GX=col=>x0+col*c, GY=row=>y0+row*c;
+ const base={col:10,row:6};
+ const bx=GX(base.col), by=GY(base.row);
+ const d=DIRS[state.dir];
+ const tx=GX(base.col+d.dx), ty=GY(base.row+d.dy);
+ // 目标虚线房子
+ path(g,housePath(tx,ty,c),"rgba(245,158,11,.10)","#d97706",2.6,"7 5");
+ // 原房子
+ path(g,housePath(bx,by,c),"#f59e0b","#b45309",3);
+ // 对应点 A / A'
+ circle(g,bx,by,6.5,"#2563eb","#fff",2.5);
+ circle(g,tx,ty,6.5,"#dc2626","#fff",2.5);
+ txt(g,bx-16,by-10,"A",{"font-size":19,"font-weight":800,fill:"#1d4ed8"});
+ txt(g,tx+9,ty-10,"A′",{"font-size":19,"font-weight":800,fill:"#b91c1c"});
+ // 平移箭头（沿方向，连接两尖顶，缩短两端）
+ const ang=d.ang*Math.PI/180;
+ const ux=Math.cos(ang),uy=Math.sin(ang);
+ const sx=bx+ux*14, sy=by+uy*14, ex=tx-ux*16, ey=ty-uy*16;
+ line(g,sx,sy,ex,ey,"#dc2626",3);
+ arrowHead(g,ex,ey,d.ang,"#dc2626",12);
+ // 距离标注（中点）
+ const mx=(bx+tx)/2,my=(by+ty)/2;
+ const lx=mx+(d.dx===0?16:0), ly=my+(d.dy===0?-12:0);
+ txt(g,lx,ly,d.n+" 格",{"font-size":18,"font-weight":800,fill:"#b45309","text-anchor":d.dx===0?"start":"middle"});
+ // 右卡
+ const cx=628,cy=222,cw=288,ch=330;
+ mrect(g,cx,cy,cw,ch,14,"#fffbeb","#fde68a",1.5);
+ txt(g,cx+18,cy+34,"选择平移方向",{"font-size":19,"font-weight":800,fill:"#92400e"});
+ const dirs=[["up","向上 5 格"],["down","向下 5 格"],["left","向左 6 格"],["right","向右 7 格"]];
+ dirs.forEach(([k,lab],idx)=>{
+   const col=idx%2,row=Math.floor(idx/2);
+   const bx2=cx+18+col*132, by2=cy+52+row*50;
+   const on=state.dir===k;
+   const gg=el("g",{"data-dir":k,style:"cursor:pointer"},g);
+   mrect(gg,bx2,by2,122,40,10,on?"#b45309":"#fff",on?"#b45309":"#fcd34d",1.6);
+   txt(gg,bx2+61,by2+26,lab,{"font-size":15.5,"font-weight":700,fill:on?"#fff":"#92400e","text-anchor":"middle"});
+ });
+ const conclusion=`向（${d.label.replace("向","")}）平移 ${d.n} 格`;
+ txt(g,cx+18,cy+178,conclusion,{"font-size":24,"font-weight":800,fill:"#b45309"});
+ const info=["箭头指向就是平移方向；","数一组对应点 A 到 A′ 的","方格数，就是平移距离。","","上 5、右 7 是教材已填，","左 6、下 5 由数格得到。"];
+ info.forEach((t,k)=>txt(g,cx+18,cy+212+k*24,t,{"font-size":15.5,fill:"#374151"}));
+}
+
+/* ---- S2 对应点等距 ---- */
+function drawS2(g){
+ const x0=110,y0=222,c=34,cols=13,rows=9;
+ grid(g,x0,y0,c,cols,rows);
+ const GX=col=>x0+col*c, GY=row=>y0+row*c;
+ const base={col:3,row:3}, N=6;
+ const bx=GX(base.col),by=GY(base.row);
+ const tx=GX(base.col+N),ty=by;
+ // 原房与平移后（虚线）
+ path(g,housePath(bx,by,c),"#e0f2fe","#0369a1",3);
+ path(g,housePath(tx,ty,c),"rgba(22,163,74,.10)","#15803d",2.8,"7 5");
+ // 4 组对应点：尖顶、左檐、右檐、房身左下
+ const pts=[[0,0],[-2,2],[2,2],[-1,4]];
+ const labels=["A","B","C","D"];
+ pts.forEach((p,k)=>{
+   const x1=bx+p[0]*c,y1=by+p[1]*c,x2=x1+N*c,y2=y1;
+   if(state.showPts){
+     line(g,x1,y1,x2,y2,"#f59e0b",2.2,"7 5");
+     circle(g,x1,y1,6,"#2563eb","#fff",2);
+     circle(g,x2,y2,6,"#16a34a","#fff",2);
+     if(k===0){
+       // 屋顶尖：标签在点上方，仅这一组标格数
+       txt(g,x1-13,y1-11,labels[k],{"font-size":16,"font-weight":800,fill:"#1d4ed8","text-anchor":"end"});
+       txt(g,x2+13,y2-11,labels[k]+"′",{"font-size":16,"font-weight":800,fill:"#15803d","text-anchor":"start"});
+       txt(g,(x1+x2)/2,y1-12,N+" 格",{"font-size":15,"font-weight":800,fill:"#b45309","text-anchor":"middle"});
+     }else{
+       // 其余点：标签统一放圆点正下方，避免与连线和相邻标签重叠
+       txt(g,x1,y1+24,labels[k],{"font-size":16,"font-weight":800,fill:"#1d4ed8","text-anchor":"middle"});
+       txt(g,x2,y2+24,labels[k]+"′",{"font-size":16,"font-weight":800,fill:"#15803d","text-anchor":"middle"});
+     }
+   }
+ });
+ // 右卡
+ const cx=628,cy=222,cw=288,ch=330;
+ mrect(g,cx,cy,cw,ch,14,"#f0fdf4","#bbf7d0",1.5);
+ txt(g,cx+18,cy+34,"对应点连线",{"font-size":19,"font-weight":800,fill:"#166534"});
+ const lines=["打开后可看到 A/A′、B/B′、","C/C′、D/D′ 四组对应点：","","每组都向右移动 6 格；","连线互相平行、长度相等。","","平移时每个点移动的方向","相同、距离也相同。"];
+ lines.forEach((t,k)=>txt(g,cx+18,cy+68+k*25,t,{"font-size":15.5,fill:"#374151"}));
+ const btn=el("g",{"data-ui":"points",style:"cursor:pointer"},g);
+ mrect(btn,cx+18,cy+ch-58,cw-36,42,11,state.showPts?"#15803d":"#fff",state.showPts?"#15803d":"#15803d",1.6);
+ txt(btn,cx+cw/2,cy+ch-30,state.showPts?"隐藏对应点连线":"显示全部对应点",{"font-size":16.5,"font-weight":700,fill:state.showPts?"#fff":"#15803d","text-anchor":"middle"});
+}
+
+/* ---- S3 例4 割补 ---- */
+function drawS3(g){
+ const x0=120,y0=250,c=44,cols=10,rows=6;
+ grid(g,x0,y0,c,cols,rows);
+ const xL=x0+2*c, xR=xL+6*c, yT=y0+c, yB=yT+4*c, r=2*c, mid=(yT+yB)/2;
+ const phase=state.cutPhase;
+ // 1cm 标注
+ line(g,xL,y0-12,xL+c,y0-12,"#334155",1.6);
+ line(g,xL,y0-16,xL,y0-8,"#334155",1.6);line(g,xL+c,y0-16,xL+c,y0-8,"#334155",1.6);
+ txt(g,xL+c/2,y0-18,"1 cm",{"font-size":15,fill:"#334155","text-anchor":"middle"});
+ // 主体（左直边、右凹半圆）
+ const bodyD=`M${xL} ${yT} L${xR} ${yT} A${r} ${r} 0 0 0 ${xR} ${yB} L${xL} ${yB} Z`;
+ // 左凸半圆
+ const halfD=`M${xL} ${yT} A${r} ${r} 0 0 0 ${xL} ${yB} Z`;
+ if(phase===3){
+   // 拼成长方形（外轮廓为直边），右侧淡绿半圆表示由左边移来补口的部分
+   mrect(g,xL,yT,xR-xL,yB-yT,0,"#f6c6b6","#9a5a4a",3);
+   const mg3=el("g",{transform:`translate(${6*c},0)`},g);
+   path(mg3,halfD,"rgba(22,163,74,.30)","#15803d",2.6);
+   txt(g,(xL+xR)/2-30,mid-6,"6 cm",{"font-size":20,"font-weight":800,fill:"#7c2d12","text-anchor":"middle"});
+   txt(g,xL-14,mid+6,"4 cm",{"font-size":20,"font-weight":800,fill:"#7c2d12","text-anchor":"end"});
+   txt(g,(xL+xR)/2,yB+40,"6 × 4 = 24（cm²）",{"font-size":26,"font-weight":800,fill:"#15803d","text-anchor":"middle"});
+   txt(g,(xL+xR)/2,yB+70,"平移不改变面积",{"font-size":17,fill:"#166534","text-anchor":"middle"});
+ }else{
+   path(g,bodyD,"#f6c6b6","#9a5a4a",3);
+   if(phase>=2){
+     // 原左位置虚线轮廓
+     path(g,halfD,"none","#b45309",2.2,"6 5");
+     // 移动后的左半圆（平移 6 格 = 6c），落在右凹口
+     const mg=el("g",{transform:`translate(${6*c},0)`},g);
+     path(mg,halfD,"rgba(22,163,74,.35)","#15803d",3);
+     // 平移箭头
+     line(g,xL+10,mid,xR-10,mid,"#dc2626",3);
+     arrowHead(g,xR-10,mid,0,"#dc2626",12);
+     txt(g,(xL+xR)/2,mid-12,"向右平移 6 格",{"font-size":18,"font-weight":800,fill:"#b91c1c","text-anchor":"middle"});
+   }else{
+     path(g,halfD,"#f6c6b6","#9a5a4a",3);
+   }
+   if(phase>=1){
+     line(g,xL,yT-6,xL,yB+6,"#1d4ed8",2.6,"9 6");
+     txt(g,xL-10,yT-12,"沿虚线剪下",{"font-size":16,"font-weight":700,fill:"#1d4ed8","text-anchor":"end"});
+   }
+ }
+ // 右卡
+ const cx=628,cy=222,cw=288,ch=330;
+ mrect(g,cx,cy,cw,ch,14,"#f0f9ff","#bae6fd",1.5);
+ txt(g,cx+18,cy+34,"平移割补四步",{"font-size":19,"font-weight":800,fill:"#0369a1"});
+ const steps=["① 观察：两条边是曲线，","   不能直接用长方形公式。","② 沿直径剪下左边半圆。","③ 把半圆向右平移 6 格，","   补到右边的凹口。","④ 拼成 6×4 长方形，","   面积 = 24 cm²。"];
+ const activeLine=[0,2,4,6][phase];
+ steps.forEach((t,k)=>{
+   const on=Math.floor(k/2)===phase;
+   txt(g,cx+18,cy+66+k*25,t,{"font-size":15.5,fill:on?"#0369a1":"#94a3b8","font-weight":on?700:400});
+ });
+ const btn=el("g",{"data-ui":"cut-next",style:"cursor:pointer"},g);
+ const label=phase<3?("下一步："+["观察图形","剪下半圆","平移补凹","拼成长方形"][phase]):"重新演示";
+ mrect(btn,cx+18,cy+ch-58,cw-36,42,11,phase>=3?"#b45309":"#0369a1",phase>=3?"#b45309":"#0369a1",1.5);
+ txt(btn,cx+cw/2,cy+ch-30,label,{"font-size":16.5,"font-weight":700,fill:"#fff","text-anchor":"middle"});
+}
+
+/* ---- S4 知识网络 ---- */
+function drawS4(g){
+ // 左：平移示意小图（房子右移）
+ const x0=110,y0=250,c=26;
+ const GX=col=>x0+col*c,GY=row=>y0+row*c;
+ path(g,housePath(GX(2),GY(2),c),"#e0f2fe","#0369a1",2.6);
+ path(g,housePath(GX(8),GY(2),c),"rgba(22,163,74,.10)","#15803d",2.6,"7 5");
+ line(g,GX(4.2),GY(4),GX(6.8),GY(4),"#dc2626",2.6);
+ arrowHead(g,GX(6.8),GY(4),0,"#dc2626",11);
+ txt(g,GX(5.5),GY(4)-10,"向右平移",{"font-size":16,"font-weight":700,fill:"#b91c1c","text-anchor":"middle"});
+ txt(g,GX(5.5),GY(7.4),"形状、大小、方向不变",{"font-size":16,fill:"#334155","text-anchor":"middle"});
+ const cards=[
+  {t:"① 两要素",d:"方向（上/下/左/右）和距离（对应点之间的格数）。",c:"#0369a1",bg:"#f0f9ff",bd:"#bae6fd"},
+  {t:"② 对应点",d:"每个点沿同一方向移动相同格数，连线平行且相等。",c:"#b45309",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"③ 割补转化",d:"半圆右移 6 格补凹口，6×4=24 cm²，面积不变。",c:"#15803d",bg:"#f0fdf4",bd:"#bbf7d0"}
+ ];
+ cards.forEach((cc2,k)=>{
+   const y=236+k*118;
+   mrect(g,430,y,506,102,14,cc2.bg,cc2.bd,1.6);
+   txt(g,452,y+34,cc2.t,{"font-size":19,"font-weight":800,fill:cc2.c});
+   wrapText(g,cc2.d,452,y+64,462,24,16.5,"#374151");
+ });
+}
+function wrapText(parent,s,x,y,maxW,lh,size,fill){
+ let line="",yy=y;
+ for(const ch of s){
+   line+=ch;
+   if(estimateW(line,size)>maxW){txt(parent,x,yy,line.slice(0,-1),{"font-size":size,fill});line=ch;yy+=lh;}
+ }
+ if(line)txt(parent,x,yy,line,{"font-size":size,fill});
+}
+function estimateW(s,size){let w=0;for(const ch of s)w+=/[\u4e00-\u9fa5，。、；：（）→①②③×²]/u.test(ch)?size:size*0.56;return w;}
+
+/* ================= 右栏 ================= */
+function drawRight(side,i){
+ const s=STEPS[i];
+ const rule=document.createElement("div");rule.className="box rule";
+ rule.innerHTML='<div class="bt"><span class="dot" style="background:#0284c7"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";
+ side.appendChild(rule);
+ const scope=document.createElement("div");scope.className="box scope";
+ scope.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";
+ side.appendChild(scope);
+ const tip=document.createElement("div");tip.className="box";
+ tip.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";
+ side.appendChild(tip);
+}
+
+/* ================= 测验 ================= */
+function drawQuiz(panel){
+ const qb=document.createElement("div");qb.className="quiz";
+ const qtitle=document.createElement("div");qtitle.className="q";
+ qtitle.textContent="随堂核对（4 题，答完显示得分；可反复修改）";qb.appendChild(qtitle);
+ QUIZ.forEach((item,qi)=>{
+   const qd=document.createElement("div");qd.style.marginBottom="14px";
+   const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+item.q;qd.appendChild(qq);
+   const opts=document.createElement("div");opts.className="opts";
+   item.opts.forEach((op,oi)=>{
+     const b=document.createElement("button");b.className="opt";b.textContent=op;b.dataset.q=qi;b.dataset.o=oi;
+     b.addEventListener("click",()=>answer(qi,oi,opts,qd));
+     opts.appendChild(b);
+   });
+   qd.appendChild(opts);
+   const fb=document.createElement("div");fb.className="feedback";fb.dataset.fb=qi;qd.appendChild(fb);
+   qb.appendChild(qd);
+ });
+ const score=document.createElement("div");score.className="score";score.id="score";
+ score.textContent="当前得分："+state.score+" / 4（选择答案后即时反馈）";
+ qb.appendChild(score);
+ panel.appendChild(qb);
+}
+function answer(qi,oi,opts,qd){
+ const item=QUIZ[qi];const fb=qd.querySelector("[data-fb]");
+ [...opts.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;
+   if(k===item.ans)b.classList.add("correct");
+   if(k===oi&&oi!==item.ans)b.classList.add("wrong");
+   if(k!==item.ans)b.disabled=true;
+ });
+ if(oi===item.ans){
+   if(state.picks[qi]===undefined)state.score++;
+   state.picks[qi]=oi;fb.className="feedback good";fb.style.color="#15803d";fb.textContent="✓ 答对了。"+item.why;
+ }else{
+   state.picks[qi]=oi;fb.className="feedback bad";fb.style.color="#dc2626";fb.textContent="再想一想。提示："+item.why;
+ }
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4（答错可点正确项继续）";
+}
+
+/* ================= 事件委托 ================= */
+document.addEventListener("click",e=>{
+ const dir=e.target.closest("[data-dir]");
+ if(dir){state.dir=dir.dataset.dir;render();return;}
+ const pts=e.target.closest("[data-ui='points']");
+ if(pts){state.showPts=!state.showPts;render();return;}
+ const nx=e.target.closest("[data-ui='cut-next']");
+ if(nx){state.cutPhase=state.cutPhase>=3?0:state.cutPhase+1;render();return;}
+});
+
+render();
+</script>
+</body>
+</html>
