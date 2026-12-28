@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>圆的周长 · 互动课件（六年级上册 4.2）</title>
+<style>
+:root{--blue:#4f46e5;--teal:#0f766e;--amber:#b45309;--red:#dc2626;--green:#15803d;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}
+body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;box-shadow:0 8px 24px rgba(13,148,136,.18);}
+.head h1{margin:0 0 6px;font-size:23px;letter-spacing:.5px;}
+.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s;}
+.tab:hover{background:#f0fdfa;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 4px 12px rgba(15,118,110,.3);}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;box-shadow:0 4px 18px rgba(15,23,42,.05);}
+.panel.active{display:block;}
+.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:stretch;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px 8px 4px;min-width:0;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}
+.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}
+.scope .bt{color:#92400e;}
+.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;transition:.12s;line-height:1.5;}
+.opt:hover{border-color:var(--teal);background:#f0fdfa;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}
+.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:var(--muted);margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;line-height:1.7;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;break-inside:avoid;border:none;box-shadow:none;}.head{box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>4.2 圆的周长 · 化曲为直测量与圆周率 π</h1>
+    <div class="sub">人教版六年级上册 · 教材第 55–57 页正文探究 ｜ 滚动 / 绕绳测量 · 周长与直径的比值 · C=πd=2πr · 例 1 车轮里程</div>
+  </div>
+  <div class="crumb">配套节页：《4.2 圆的周长》教材页（六年级上册） ｜ 本课件只做 P55–57 的测量、探究与例 1；“做一做”、P58–59 练习十一在纸质教材完成</div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="panels"></div>
+  <div class="foot-note">EduAtlas 小学数学 · 六年级上册 · 4.2 圆的周长互动课件（自包含，无外部资源）<br>建议配合教材第 55–59 页使用；做一做与练习请在课本上完成。</div>
+</div>
+
+<script>
+"use strict";
+const SVGNS="http://www.w3.org/2000/svg";
+const VB="32 160 936 440";
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},attrs||{}),parent);t.textContent=s;return t;}
+function mrect(parent,x,y,w,h,rx,fill,stroke,sw){return el("rect",{x,y,width:w,height:h,rx:rx||14,fill:fill||"#fbfcfe",stroke:stroke||"#e5e7eb","stroke-width":sw||1.5},parent);}
+function line(parent,x1,y1,x2,y2,stroke,sw,dash){return el("line",{x1,y1,x2,y2,stroke:stroke||"#94a3b8","stroke-width":sw||2,"stroke-dasharray":dash||""},parent);}
+function circle(parent,cx,cy,r,fill,stroke,sw){return el("circle",{cx,cy,r,fill:fill||"#fff",stroke:stroke||"#334155","stroke-width":sw||2},parent);}
+function poly(parent,pts,fill,stroke,sw,dash){return el("polygon",{points:pts.map(p=>p[0]+","+p[1]).join(" "),fill:fill||"none",stroke:stroke||"#1f2937","stroke-width":sw||3,"stroke-linejoin":"round","stroke-dasharray":dash||""},parent);}
+function arrowHead(parent,x,y,ang,color,size){
+  const a=ang*Math.PI/180,s=size||11;
+  const p1=[x,y],p2=[x-s*Math.cos(a-0.42),y-s*Math.sin(a-0.42)],p3=[x-s*Math.cos(a+0.42),y-s*Math.sin(a+0.42)];
+  poly(parent,[p1,p2,p3],color,"none",0);
+}
+function arrow(parent,x1,y1,x2,y2,color,label){
+  const c=color||"#0d9488";
+  line(parent,x1,y1,x2,y2,c,2.8);
+  arrowHead(parent,x2,y2,Math.atan2(y2-y1,x2-x1)*180/Math.PI,c,11);
+  if(label)txt(parent,(x1+x2)/2,(y1+y2)/2-11,label,{"font-size":15,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+}
+function estimateW(s,size){let w=0;for(const ch of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′]/.test(ch)?size:size*0.56;return w;}
+function wrapLines(s,maxW,size){
+  const tokens=s.match(/[0-9A-Za-z]+(?:[.．\-+×÷=^][0-9A-Za-z]+)*|[^\s0-9A-Za-z]|\s+/g)||[];
+  const noHead="，。、；：）】」’”";
+  const out=[];let l="";
+  for(const tk of tokens){
+    if(/^\s+$/.test(tk)){if(l&&!l.endsWith(" "))l+=" ";continue;}
+    if(estimateW(l+tk,size)>maxW&&l.trim()!==""){
+      if(noHead.includes(tk)){l+=tk;continue;}
+      out.push(l.replace(/\s+$/,""));l=tk;
+    }else l+=tk;
+  }
+  if(l.trim())out.push(l.replace(/\s+$/,""));
+  return out;
+}
+function wrapText(parent,s,x,y,maxW,lh,size,fill){
+  let yy=y;wrapLines(s,maxW,size).forEach(ln=>{txt(parent,x,yy,ln,{"font-size":size,fill});yy+=lh;});return yy;
+}
+function svgBtn(g,x,y,w,h,label,act,val,on,opts){
+  opts=opts||{};
+  const gg=el("g",{"data-act":act,style:"cursor:pointer"},g);
+  if(val!==undefined&&val!==null)gg.setAttribute("data-val",val);
+  const main=opts.main||"#0d9488",bd=opts.bd||"#5eead4",fg=opts.fg||"#0f766e";
+  mrect(gg,x,y,w,h,10,on?main:"#fff",on?main:bd,1.6);
+  txt(gg,x+w/2,y+h/2+(opts.fs||15.5)/2-1,label,{"font-size":opts.fs||15.5,"font-weight":700,fill:on?"#fff":fg,"text-anchor":"middle"});
+  return gg;
+}
+function vtxt(g,x,y,s,size,fill,weight,anchor){
+  return txt(g,x,y,s,{"font-size":size||19,fill:fill||"#1f2937","font-weight":weight||700,"text-anchor":anchor||"middle"});
+}
+
+const STEPS=[
+ {tab:"1 测量周长",title:"活动 1 · 测量圆的周长（教材 P55）",pill:"化曲为直",
+  desc:"圆桌和菜板边缘开裂，需要箍一圈铁皮。怎样知道圆一周有多长？用滚动法或绕绳法，把弯曲的周长变成直尺上的线段。",
+  tips:"滚动时标记点 A 要对准 0 刻度，圆沿直尺滚动一周后再读数；绕绳时绳子要紧贴圆，在接头处做记号。",expr:"围成圆的曲线的长，就是圆的周长",
+  ruleTitle:"周长与测量（P55）",rule:"围成圆的曲线的长叫做圆的周长。测量方法：①滚动法——把圆形物体在直尺上滚一圈，量出长度；②绕绳法——用卷尺或皮尺直接绕一圈量，也可以先用绳绕一圈，再量绳的长度。两种方法都把曲线转化成线段，即“化曲为直”。",
+  scope:"对应教材第 55 页情境与两种测量方法。第 57 页“做一做”（r=3、d=8、r=5 求周长，周长 6.28 m 求直径）与第 58–59 页练习十一全部在纸质教材完成。"},
+ {tab:"2 圆周率",title:"活动 2 · 圆周率与周长公式（教材 P56）",pill:"圆周率 π",
+  desc:"量出大小不同的圆的周长和直径，用周长除以直径，看看比值有什么规律。",
+  tips:"实际测量会有误差，多个圆的比值都在 3.1 左右；这个固定的数叫圆周率，用字母 π 表示。",expr:"C÷d = π ≈ 3.14；C = πd = 2πr",
+  ruleTitle:"圆周率（P56）",rule:"任意一个圆的周长除以它的直径，所得的商是一个固定的数，叫做圆周率，用字母 π（pài）表示。π 是无限不循环小数，π=3.1415926535……，实际应用中常常只取近似值 π≈3.14。如果用 C 表示圆的周长，就有 C=πd 或 C=2πr。",
+  scope:"对应教材第 56 页“动手试一试”表格、圆周率定义、周长公式与“你知道吗·祖冲之”。课件用 d=2/4/6 cm 的理想数据演示；真实测量误差在课堂讨论。"},
+ {tab:"3 例题应用",title:"活动 3 · 例题：车轮周长与转动圈数（教材 P57）",pill:"公式应用 · 单位换算",
+  desc:"汽车总里程由车轮周长乘转动圈数得到。已知车轮直径 75 cm、总里程 4710 km，求转一圈走多远、一共转多少圈。",
+  tips:"转 1 圈的路程就是车轮周长；求圈数用总路程除以每圈路程；列式前先把 cm、km 统一成 m。",expr:"235.5 cm = 2.355 m；4710 km = 4 710 000 m；约 2 000 000 圈",
+  ruleTitle:"例 1 解答（P57）",rule:"① C=πd=3.14×75=235.5（cm）=2.355（m），轮子转 1 圈走 2.355 m；② 4710 km=4710000 m；③ 4710000÷2.355=2000000（圈）。答：轮子转 1 圈，汽车可以走 2.355 m；从出厂起一共转了 2000000 圈。",
+  scope:"对应教材第 57 页例 1。同页“做一做”两题保持纸笔，不在课件作答。"},
+ {tab:"4 小结核对",title:"活动 4 · 知识网络与核对",pill:"公式 · 转化 · 核对",
+  desc:"回顾周长的测量、圆周率、公式与实际应用，完成 4 题核对。",
+  tips:"求周长先找直径或半径；已知周长求直径用 d=C÷π；解决实际问题先统一单位。",expr:"C=πd=2πr；d=C÷π；圈数=总路程÷C",
+  ruleTitle:"本节知识网络",rule:"①概念与测量：围成圆的曲线长叫周长，滚动、绕绳都能化曲为直；②圆周率：C÷d=π（无限不循环，π≈3.14），祖冲之把它精确到小数点后 7 位；③公式：C=πd=2πr，已知 C 可求 d、r；④应用：车轮、围栏等问题先求周长，再用总长度除以周长求圈数或根数，注意单位统一。",
+  scope:"小结覆盖第 55–57 页正文。第 57 页“做一做”与第 58–59 页练习十一（含第 11 题倍数关系、第 12 题捆圆柱）均在课本完成。"}
+];
+
+const state={step:0,score:0,picks:{},m1:0,p1:0,meas:0,show3:false};
+
+const QUIZ=[
+ {q:"圆的周长计算公式是（ ）。",opts:["C = πr²","C = 2πd","C = πd 或 2πr","C = πr"],ans:2,why:"C=πd=2πr 是周长公式；πr² 是圆的面积，注意区分。"},
+ {q:"一个圆的直径是 6 cm，它的周长是（ ）cm（π 取 3.14）。",opts:["18.84","9.42","37.68","28.26"],ans:0,why:"C=πd=3.14×6=18.84 cm；9.42 是误把直径当半径或除以 2。"},
+ {q:"探究表中一个圆的周长是 12.56 cm，它的直径是（ ）cm。",opts:["2","4","6","12.56"],ans:1,why:"由 C=πd 得 d=C÷π=12.56÷3.14=4 cm。"},
+ {q:"例 1 中车轮直径 75 cm，轮子转 1 圈，汽车前进（ ）。",opts:["235.5 m","2.355 m","0.2355 m","75 m"],ans:1,why:"3.14×75=235.5 cm，换算成米是 2.355 m，注意厘米与米的进率是 100。"}
+];
+
+const tabsEl=document.getElementById("tabs"),panelsEl=document.getElementById("panels");
+STEPS.forEach((s,i)=>{
+ const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.dataset.step=i;
+ b.addEventListener("click",()=>{state.step=i;render();});tabsEl.appendChild(b);
+ const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panelsEl.appendChild(p);
+});
+
+function render(){
+ [...tabsEl.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panelsEl.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);
+ panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const goal=document.createElement("p");goal.className="goal";goal.textContent=s.desc;panel.appendChild(goal);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":s.title});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ drawCanvas(svg,state.step);
+ drawRight(side,state.step);
+ if(state.step===3)drawQuiz(panel);
+}
+
+function drawCanvas(g,i){
+ mrect(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);
+ txt(g,64,202,STEPS[i].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700,fill:"#0f172a"});
+ if(i===0)drawS1(g);
+ if(i===1)drawS2(g);
+ if(i===2)drawS3(g);
+ if(i===3)drawS4(g);
+}
+
+/* 通用卡片 */
+function stemCard(g,text){mrect(g,60,224,544,42,10,"#ffffff","#99f6e4",1.5);txt(g,78,252,text,{"font-size":18,"font-weight":800,fill:"#0f766e"});}
+function bottomBar(g,text,ok){
+ mrect(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);
+ const lines=wrapLines(text,512,14.5);
+ const ys=lines.length>1?[557,575]:[567];
+ lines.slice(0,2).forEach((ln,i)=>txt(g,76,ys[i],ln,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));
+}
+function ctrlCard(g,title,sub){
+ const kx=628,ky=222,kw=288,kh=358;
+ mrect(g,kx,ky,kw,kh,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,kx+18,ky+32,title,{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ if(sub)wrapText(g,sub,kx+18,ky+54,kw-36,19,13,"#0f766e");
+ return {kx,ky,kw,kh};
+}
+function stepList(g,x,y,steps,ph,gap){
+ steps.forEach((s,k)=>{
+  const done=k<=ph;
+  circle(g,x+9,y-5,9,done?"#0d9488":"#fff",done?"#0d9488":"#99f6e4",1.6);
+  txt(g,x+9,y-1,done?"✓":"",{"font-size":12,"font-weight":800,fill:"#fff","text-anchor":"middle"});
+  txt(g,x+27,y,s,{"font-size":13.5,fill:done?"#115e59":"#94a3b8","font-weight":done?700:500});
+  y+=gap;
+ });
+}
+/* 直尺：0 刻度在 x0，单位 cm，每 cm scale px，尺上沿 yTop */
+function ruler(g,x0,yTop,cmMax,scale){
+ mrect(g,x0-14,yTop,cmMax*scale+30,38,4,"#fff7ed","#fdba74",1.4);
+ for(let k=0;k<=cmMax;k++){
+  const xx=x0+k*scale;
+  line(g,xx,yTop,xx,yTop+(k%5===0?14:8),"#9a3412",1.2);
+  txt(g,xx,yTop+30,String(k),{"font-size":12,fill:"#7c2d12","text-anchor":"middle"});
+ }
+ txt(g,x0+cmMax*scale+16,yTop+25,"cm",{"font-size":11.5,fill:"#7c2d12","text-anchor":"start"});
+}
+function wheel(g,cx,cy,R){
+ circle(g,cx,cy,R,"#334155","#1f2937",1.5);
+ circle(g,cx,cy,R-9,"#f1f5f9","#94a3b8",1.4);
+ for(let k=0;k<6;k++){const a=k*Math.PI/3;line(g,cx,cy,cx+(R-11)*Math.cos(a),cy+(R-11)*Math.sin(a),"#94a3b8",2);}
+ circle(g,cx,cy,7,"#0d9488","#0f766e",1.4);
+}
+
+/* ============ S1 测量周长 ============ */
+function drawS1(g){
+ stemCard(g,"怎样把圆的一周变成直尺上的长度？");
+ svgBtn(g,60,276,262,40,"① 滚动法（直尺）","m1",0,state.m1===0,{fs:15});
+ svgBtn(g,338,276,262,40,"② 绕绳法（绳 + 尺）","m1",1,state.m1===1,{fs:15});
+ mrect(g,60,328,544,196,12,"#ffffff","#cbd5e1",1.4);
+ line(g,392,340,392,512,"#e5e7eb",1.2);
+ const x0=104,yTop=458,scale=30,Ccm=6.28,dx=Ccm*scale;
+ ruler(g,x0,yTop,8,scale);
+ if(state.m1===0){
+  txt(g,76,350,"滚动法：圆沿直尺滚一周",{"font-size":13.5,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+  const R=30,cx=state.p1?x0+dx:x0,cy=yTop-R;
+  circle(g,cx,cy,R,"#e0f2fe","#0284c7",1.8);
+  circle(g,cx,cy,2.6,"#0369a1","none",0);
+  /* 标记点 A（圆底切点） */
+  circle(g,cx,yTop,4.2,"#dc2626","#fff",1);
+  txt(g,cx+9,yTop-8,"A",{"font-size":14,"font-weight":800,fill:"#dc2626","text-anchor":"start"});
+  if(state.p1){
+   line(g,x0,yTop,x0+dx,yTop,"#dc2626",4);
+   txt(g,x0+dx/2,yTop+52,"一周长 6.28 cm",{"font-size":12.5,"font-weight":800,fill:"#dc2626","text-anchor":"middle"});
+  }
+ }else{
+  txt(g,76,350,"绕绳法：绳贴圆绕一圈再拉直",{"font-size":13.5,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+  if(!state.p1){
+   const cx=170,cy=yTop-42,R=42;
+   circle(g,cx,cy,R,"#e0f2fe","#0284c7",1.6);
+   circle(g,cx,cy,R,"none","#dc2626",4);
+   circle(g,cx,cy-R,4.2,"#dc2626","#fff",1);
+   txt(g,cx+8,cy-R-6,"A（接头）",{"font-size":12.5,"font-weight":800,fill:"#dc2626","text-anchor":"start"});
+  }else{
+   const cx=132,cy=392,R=26;
+   circle(g,cx,cy,R,"#e0f2fe","#0284c7",1.5);
+   circle(g,cx,cy,R,"none","#dc2626",3.4);
+   line(g,x0,yTop,x0+dx,yTop,"#dc2626",4);
+   circle(g,x0,yTop,4,"#dc2626","#fff",1);circle(g,x0+dx,yTop,4,"#dc2626","#fff",1);
+   txt(g,x0-6,yTop-8,"A",{"font-size":13,"font-weight":800,fill:"#dc2626","text-anchor":"end"});
+   txt(g,x0+dx+6,yTop-8,"A′",{"font-size":13,"font-weight":800,fill:"#dc2626","text-anchor":"start"});
+   txt(g,x0+dx/2,yTop+52,"绳长 6.28 cm",{"font-size":12.5,"font-weight":800,fill:"#dc2626","text-anchor":"middle"});
+  }
+ }
+ /* 右侧说明与读数 */
+ txt(g,404,352,"观察与读数",{"font-size":13.5,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+ const say=state.m1===0
+   ?(state.p1?"圆滚动一周，标记点 A 从 0 刻度走到 6.28 cm，圆的周长就是 6.28 cm。":"点右侧「滚动一圈」，观察标记点 A 怎样从 0 刻度滚到终点。")
+   :(state.p1?"把绳拉直，两端 A 到 A′ 的长度就是圆的周长：6.28 cm。":"用绳紧贴圆绕一圈，在接头处做记号，再把绳拉直量长度。");
+ wrapText(g,say,404,376,176,20,13.5,"#334155");
+ mrect(g,400,462,184,44,10,state.p1?"#f0fdf4":"#f8fafc",state.p1?"#86efac":"#cbd5e1",1.4);
+ txt(g,492,491,state.p1?"C ≈ 6.28 cm":"待测量",{"font-size":state.p1?18:15,"font-weight":800,fill:state.p1?"#15803d":"#94a3b8","text-anchor":"middle"});
+ bottomBar(g,state.p1?"滚动、绕绳都把“曲”变成“直”，这就是化曲为直；换更大的圆，方法相同。":"先选一种测量方法，再点右侧按钮演示；注意标记点与刻度对齐。",state.p1);
+ const {kx,ky,kw}=ctrlCard(g,"测量方法","选一种方法，再点下方按钮演示。");
+ mrect(g,kx+18,ky+82,kw-36,120,10,"#ffffff","#99f6e4",1.3);
+ txt(g,kx+32,ky+103,"操作步骤",{"font-size":13.5,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+ const steps=state.m1===0
+  ?"① 在圆上标记 A，对准尺的 0 刻度；② 让圆沿直尺滚动一周；③ 读出 A 点对应的刻度。"
+  :"① 用绳紧贴圆绕一圈；② 在绳的接头处做记号；③ 把绳拉直，量两记号间的长度。";
+ wrapText(g,steps,kx+32,ky+124,kw-64,18,12.5,"#334155");
+ svgBtn(g,kx+18,ky+214,kw-36,40,state.p1?"重置演示":(state.m1===0?"滚动一圈":"拉直绳子"),"p1toggle",null,state.p1,{fs:15});
+ mrect(g,kx+18,ky+262,kw-36,88,10,"#fffbeb","#fde68a",1.3);
+ txt(g,kx+32,ky+284,"化曲为直",{"font-size":13.5,"font-weight":800,fill:"#92400e","text-anchor":"start"});
+ wrapText(g,"把弯曲的周长转化成直尺上的线段，是测量曲线长度的常用方法。",kx+32,ky+304,kw-64,18,12.5,"#78350f");
+}
+
+/* ============ S2 圆周率探究 ============ */
+function drawS2(g){
+ stemCard(g,"量一量、算一算：周长 ÷ 直径");
+ mrect(g,60,328,544,196,12,"#ffffff","#cbd5e1",1.4);
+ const colD=236,colC=360,colR=498;
+ txt(g,92,350,"圆（示意）",{"font-size":13,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+ txt(g,colD,350,"直径 d/cm",{"font-size":13,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ txt(g,colC,350,"周长 C/cm",{"font-size":13,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ txt(g,colR,350,"C ÷ d",{"font-size":13,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ line(g,76,360,588,360,"#e5e7eb",1.2);
+ const rows=[{d:2,c:"6.28"},{d:4,c:"12.56"},{d:6,c:"18.84"}];
+ const ys=[382,416,450];
+ rows.forEach((r,k)=>{
+  const y=ys[k],R=7+r.d*1.6,done=state.meas>k;
+  if(k>0)line(g,76,y-17,588,y-17,"#f1f5f9",1.2);
+  circle(g,112,y,R,"#f0fdfa","#0d9488",1.6);
+  txt(g,colD,y+5,String(r.d),{"font-size":16,"font-weight":700,"text-anchor":"middle"});
+  txt(g,colC,y+5,done?r.c:"？",{"font-size":16,"font-weight":done?800:500,fill:done?"#0f766e":"#cbd5e1","text-anchor":"middle"});
+  txt(g,colR,y+5,done?"3.14":"？",{"font-size":16,"font-weight":done?800:500,fill:done?"#15803d":"#cbd5e1","text-anchor":"middle"});
+ });
+ line(g,76,472,588,472,"#e5e7eb",1.2);
+ if(state.meas>=3){
+  txt(g,76,492,"发现：周长总是直径的 3 倍多一些，比值是固定的 π。",{"font-size":13.5,"font-weight":800,fill:"#15803d","text-anchor":"start"});
+  txt(g,76,512,"真实测量有误差时比值会略有出入；课件取 π≈3.14。",{"font-size":12,fill:"#64748b","text-anchor":"start"});
+ }else{
+  txt(g,76,492,"已测量 "+state.meas+" / 3 个圆，点右侧按钮逐行测量。",{"font-size":13.5,"font-weight":700,fill:"#0f766e","text-anchor":"start"});
+  txt(g,76,512,"量出周长与直径后，用周长除以直径（保留两位小数）。",{"font-size":12,fill:"#64748b","text-anchor":"start"});
+ }
+ bottomBar(g,state.meas>=3?"圆周率 π 是无限不循环小数，π≈3.14；C=πd=2πr。":"先测量，再用周长除以直径，看看三个比值有什么共同点。",state.meas>=3);
+ const {kx,ky,kw}=ctrlCard(g,"探究步骤","依次测量 3 个不同大小的圆。");
+ stepList(g,kx+18,ky+88,["量出圆的周长 C","量出直径 d","计算 C ÷ d"],state.meas-1,28);
+ svgBtn(g,kx+18,ky+190,kw-36,40,state.meas>=3?"重新测量":"测量第 "+(state.meas+1)+" 个圆",state.meas>=3?"measReset":"measNext",null,false,{fs:15});
+ mrect(g,kx+18,ky+246,kw-36,104,10,"#eff6ff","#bfdbfe",1.3);
+ txt(g,kx+32,ky+269,"你知道吗 · 祖冲之",{"font-size":13.5,"font-weight":800,fill:"#1d4ed8","text-anchor":"start"});
+ wrapText(g,"约 1500 年前，祖冲之把 π 精确到 3.1415926～3.1415927，比国外大约早 1000 年。",kx+32,ky+290,kw-64,17,12.5,"#1e3a8a");
+}
+
+/* ============ S3 例 1 ============ */
+function drawS3(g){
+ stemCard(g,"例 1 · 车轮转一圈走多远？一共转多少圈？");
+ mrect(g,60,328,544,196,12,"#ffffff","#cbd5e1",1.4);
+ wheel(g,140,424,52);
+ line(g,88,424,192,424,"#dc2626",1.4,"5 4");
+ txt(g,140,362,"d = 75 cm",{"font-size":13.5,"font-weight":800,fill:"#dc2626","text-anchor":"middle"});
+ if(state.show3){
+  line(g,84,492,196,492,"#15803d",2.6);
+  arrowHead(g,196,492,0,"#15803d",9);
+  txt(g,140,512,"转 1 圈 = 2.355 m",{"font-size":12.5,"font-weight":800,fill:"#15803d","text-anchor":"middle"});
+ }else{
+  txt(g,140,500,"车轮示意（非等比例）",{"font-size":11.5,fill:"#94a3b8","text-anchor":"middle"});
+ }
+ line(g,216,340,216,512,"#e5e7eb",1.2);
+ const x=232;
+ if(!state.show3){
+  txt(g,x,352,"题目",{"font-size":14,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+  wrapText(g,"汽车车轮的直径是 75 cm。轮子转 1 圈，这辆汽车可以走多远？总里程是 4710 km，轮子一共转了多少圈？",x,378,356,22,14,"#334155");
+ }else{
+  txt(g,x,350,"解答",{"font-size":14,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+  txt(g,x,376,"① C = πd = 3.14×75 = 235.5（cm）",{"font-size":14.5,"font-weight":700,"text-anchor":"start"});
+  txt(g,x,402,"235.5 cm = 2.355 m",{"font-size":14.5,"font-weight":700,fill:"#0f766e","text-anchor":"start"});
+  txt(g,x,428,"② 4710 km = 4 710 000 m",{"font-size":14.5,"font-weight":700,"text-anchor":"start"});
+  txt(g,x,454,"③ 4 710 000 ÷ 2.355 = 2 000 000（圈）",{"font-size":14.5,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+  wrapText(g,"答：转 1 圈走 2.355 m；一共转了 2 000 000 圈。",x,482,356,20,13.5,"#15803d");
+ }
+ bottomBar(g,state.show3?"关键：转一圈的路程=车轮周长；总圈数=总路程÷每圈路程，先统一单位。":"先想两个问题：转 1 圈走多远（周长）？总里程里包含多少个这样的周长？",state.show3);
+ const {kx,ky,kw}=ctrlCard(g,"例题演示","");
+ svgBtn(g,kx+18,ky+56,kw-36,44,state.show3?"隐藏解答":"显示解答","show3",null,state.show3,{fs:15});
+ txt(g,kx+18,ky+128,"本题思路",{"font-size":13.5,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+ stepList(g,kx+18,ky+152,["求一圈周长 C=πd","统一长度单位","总里程 ÷ 每圈路程"],state.show3?2:-1,32);
+ mrect(g,kx+18,ky+248,kw-36,102,10,"#fffbeb","#fde68a",1.3);
+ txt(g,kx+32,ky+271,"单位提醒",{"font-size":13.5,"font-weight":800,fill:"#92400e","text-anchor":"start"});
+ wrapText(g,"cm 换 m 除以 100；km 换 m 乘 1000。4710 km = 4 710 000 m。",kx+32,ky+293,kw-64,19,13,"#78350f");
+}
+
+/* ============ S4 知识网络 ============ */
+function drawS4(g){
+ mrect(g,48,222,372,358,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,64,250,"本节三条主线",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ const nets=[
+  {t:"① 周长与测量",d:"围成圆的曲线长叫周长；滚动法、绕绳法把曲线拉直，化曲为直。",c:"#0f766e",bg:"#ffffff",bd:"#99f6e4"},
+  {t:"② 圆周率 π",d:"周长÷直径是固定数 π，无限不循环，π≈3.14；祖冲之精确到小数点后 7 位。",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"③ 公式与应用",d:"C=πd=2πr；已知 C 求 d=C÷π；车轮问题先统一单位再求圈数。",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"}
+ ];
+ nets.forEach((n,k)=>{
+  const y=266+k*100;
+  mrect(g,64,y,340,88,12,n.bg,n.bd,1.5);
+  txt(g,80,y+30,n.t,{"font-size":15.5,"font-weight":800,fill:n.c,"text-anchor":"start"});
+  wrapText(g,n.d,80,y+54,312,20,13.5,"#374151");
+ });
+ const cards=[
+  {t:"周长公式",d:"C=πd=2πr；d=C÷π，r=C÷(2π)。计算时 π 通常取 3.14。",c:"#0f766e",bg:"#f0fdfa",bd:"#99f6e4"},
+  {t:"测量与单位换算",d:"滚动、绕绳都要把曲线拉直再量；cm→m 除以 100，km→m 乘 1000。",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"易错提醒",d:"周长是一周的长度，别和面积 S=πr² 混淆；求圈数用总路程÷每圈周长，单位必须一致。",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"}
+ ];
+ cards.forEach((cc2,k)=>{
+  const y=222+k*124;
+  mrect(g,436,y,480,112,14,cc2.bg,cc2.bd,1.6);
+  txt(g,458,y+32,cc2.t,{"font-size":17,"font-weight":800,fill:cc2.c,"text-anchor":"start"});
+  wrapText(g,cc2.d,458,y+58,440,21,14.5,"#374151");
+ });
+}
+
+/* ================= 右栏 HTML ================= */
+function drawRight(side,i){
+ const s=STEPS[i];
+ const rule=document.createElement("div");rule.className="box rule";
+ rule.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";
+ side.appendChild(rule);
+ const scope=document.createElement("div");scope.className="box scope";
+ scope.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";
+ side.appendChild(scope);
+ const tip=document.createElement("div");tip.className="box";
+ tip.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";
+ side.appendChild(tip);
+}
+
+/* ================= 测验 ================= */
+function drawQuiz(panel){
+ const qb=document.createElement("div");qb.className="quiz";
+ const qtitle=document.createElement("div");qtitle.className="q";
+ qtitle.textContent="随堂核对（4 题，答完显示得分；可反复修改）";qb.appendChild(qtitle);
+ QUIZ.forEach((item,qi)=>{
+   const qd=document.createElement("div");qd.style.marginBottom="14px";
+   const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+item.q;qd.appendChild(qq);
+   const opts=document.createElement("div");opts.className="opts";
+   item.opts.forEach((op,oi)=>{
+     const b=document.createElement("button");b.className="opt";b.textContent=op;b.dataset.q=qi;b.dataset.o=oi;
+     b.addEventListener("click",()=>answer(qi,oi,opts,qd));
+     opts.appendChild(b);
+   });
+   qd.appendChild(opts);
+   const fb=document.createElement("div");fb.className="feedback";fb.dataset.fb=qi;qd.appendChild(fb);
+   qb.appendChild(qd);
+ });
+ const score=document.createElement("div");score.className="score";score.id="score";
+ score.textContent="当前得分："+state.score+" / 4（选择答案后即时反馈）";
+ qb.appendChild(score);
+ panel.appendChild(qb);
+}
+function answer(qi,oi,opts,qd){
+ const item=QUIZ[qi];const fb=qd.querySelector("[data-fb]");
+ [...opts.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;
+   if(k===item.ans)b.classList.add("correct");
+   if(k===oi&&oi!==item.ans)b.classList.add("wrong");
+   if(k!==item.ans)b.disabled=true;
+ });
+ if(oi===item.ans){
+   if(state.picks[qi]===undefined)state.score++;
+   state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+item.why;
+ }else{
+   state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+item.why;
+ }
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4（答错可点正确项继续）";
+}
+
+/* ================= 事件委托 ================= */
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");
+ if(!b)return;
+ const a=b.dataset.act,v=b.dataset.val;
+ if(a==="m1"){state.m1=+v;state.p1=0;render();}
+ else if(a==="p1toggle"){state.p1=state.p1?0:1;render();}
+ else if(a==="measNext"){state.meas=Math.min(3,state.meas+1);render();}
+ else if(a==="measReset"){state.meas=0;render();}
+ else if(a==="show3"){state.show3=!state.show3;render();}
+});
+
+render();
+</script>
+</body>
+</html>
