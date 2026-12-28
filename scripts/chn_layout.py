@@ -49,6 +49,10 @@ def is_mark(span) -> bool:
     t = span["text"].strip()
     if span["size"] >= 8 or not 0 < len(t) <= MARK_MAX:
         return False
+    if span["size"] < 4.5:
+        # 教材里还有 3pt 的 KentenGeneric 圈点强调记号（必修下 p83「正是他」后面那枚 '3'），
+        # 它也是「小字号 + 不含汉字」，不设下限就在一篇里凭空多出 1 条标记，对账永远差 1。
+        return False
     if any("\u4e00" <= ch <= "\u9fff" for ch in t):
         return False
     if any(ch in "，。、；：？！“”‘’（）()《》〔〕\u3000 " for ch in t):
