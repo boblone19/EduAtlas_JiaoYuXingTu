@@ -16134,3 +16134,52 @@ Marble 是**能力条目**（cite evidence / evaluate arguments）。两者词�
 自测：Node22 + Chrome CDP（端口 9224 / profile `chrome-prof51`，脚本 `E:\Temp\g4b-survey\cdp_check51.mjs`）34 项断言全过、7 个状态无头截图目检（`E:\Temp\g4b-survey\shots51`）。两个踩坑：①`appendChild(NodeList.forEach(...))` 会把 `forEach` 返回的 `undefined` 传入而中断 render，须先存 `g=para(...)`、设色、再 `appendChild(g)`；②断言取正文不能用 `document.body.textContent`（含 `<script>` 源码字面量，负向 `!includes` 会假失败、正向会假通过），要克隆 body 后剔除 `script/style` 再取 `textContent`。
 
 g4b 累计 9 节：3.1 / 3.2 / 4.1 / 4.2 / 5.1 / 8.1 / 8.2 / 10.1 / 2.1；剩余 B 类候选 5.2 分类、5.3 内角和、7.1 轴对称、7.2 平移；1.4 / 3.3 / 4.3–4.5 / 6.x / 9.1 / 11.x 偏应用、技能、复习、综合实践，按 D-505 / D-501 不做闯关。
+
+## D-675 补齐英语 97 个单元的「目标层」，域判定改以目标层为准
+
+`D-673` 的域判定有个隐患：人教小学 8 册 61 单元的目标只有一句 BIG question（
+`The world is yours to explore.` / `Greet people politely and you will make more friends.`），
+不含能力动词，只能靠 `points[].title` 里的课时标题猜；高中 7 册反过来，单元页原文
+（`In this unit, you will read about … / hear and talk about … / write …`）其实早就被解析器
+抽进了 `knowledge_index.units[].objectives`，但判定脚本把它和散文式的 goal 同等看待，
+`en-b1-u1 Teenage Life` 于是被"write about teenage problems"一条压成纯写作单元。
+
+这一条把目标层单独建起来，两类来源分开标，不混：
+
+**printed（教材原文，7 册 36 单元）**：高中人教 2019 版每单元单元页都有四句
+`read about … / hear and talk about … / write … / learn about …`，原样搬进
+`data/derived/en/<book>/unit_objectives.json`。36 个单元 100% 覆盖，无缺。
+
+**derived（结构性派生，8 册 61 单元）**：人教小学教材没有目标框，按单元已有字段拼四条：
+句型取 `patterns`（`Q — A` 取问句侧，最多 3 条）、词汇取 `vocab`（计数 + 前 6 个例词）、
+拼读从 `points[].title` 的「字母 ou/ow」正则抓、故事与活动从 `Story time · …` 与 `Fun time · …` 抓。
+派生样例（`en-rm-g5a-u1 Around the world`）：
+
+    能用这些句型问答与表达：Where are you from? / What is Australia famous for? / This is the Summer Palace…
+    认读 18 个词：China / the Great Wall / France / the Eiffel Tower / the UK / Big Ben…
+    掌握字母 ou/ow 的拼读与书写
+    读懂故事：A VR tour around the world
+    参与活动：Be a spokesperson in the mini-UN
+
+生成的 15 个文件（7 高中 + 8 人教小学，共 97 单元）各自 `meta.source` 写明 printed / derived，
+derived 明确注释「是结构性描述，不是教材原话」，避免下游当原文引用。
+其余 13 册不生成：湘少 6 + 人教初中 5 已有概念层（`concepts.json` 按单元目标计票），
+湘少 g5b/g6b 的 goal 本身就是明确的中文目标（"用 be going to 说打算…"），都不需要这一层。
+
+**判定脚本改三处**（`scripts/build_en_skill_refs.py`）：
+
+1. `rule_domains(text, objs)` —— 目标层一条一句、句首就是能力动词，权重给 4，
+   散文式 goal/lead/patterns 仍给 2。这是「以目标层为准」的落点。
+2. 太稀的域不再入选：改前门槛 2 分（等于一条关键词就够），改后 4 分（至少一条目标句命中，
+   或两处叙述命中），挡掉「因为 goal 里出现一个 write 就算写作单元」。
+3. `skill_refs.json` 每个单元新增 `objectives` + `objectives_source` 两字段——
+   第 4 步呈现要显示单元目标，先落进数据层，省一次重跑。
+
+效果：域个数分布由 1 域 50 / 2 域 90 / 3 域 69 变成 1 域 57 / 2 域 74 / 3 域 78，
+`en-b1-u1` 从纯写作回到「写作 + 阅读 + 口语」三域，`en-rm-g5a-u1` 从阅读单域补上拼读（字母 ou/ow）
+与语法；`en-rm-g3a-u1 Greetings` 变「口语 + 阅读 + 语法」。251 单元仍是
+concepts 99 / rule 110 / none 42，42 个 none 照旧全是 Review / Assessment 复习测评单元，未被动摇。
+
+未做：人教小学的 derived 目标里词汇计数偏宽（`hello / hi / I / am / I'm / Miss` 这类功能词也计入，
+`en-rm-g3a-u1` 报 22 个词），只影响那一条的措辞，不影响域判定；第 4 步呈现仍未动页面。
+复跑 `build_en_unit_objectives.py` → `build_en_skill_refs.py` 即得同一结果。本地提交，不 push。

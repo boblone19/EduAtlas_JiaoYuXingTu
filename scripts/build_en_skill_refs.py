@@ -50,7 +50,7 @@ CN_RULES = [
     ("Vocabulary", ["单词", "词汇", "词语", "认读", "词组", "反义词"]),
     ("Speaking & Listening", ["打招呼", "问好", "问候", "介绍", "对话", "交流", "询问",
                               "邀请", "谈论", "说一说", "听说", "表达", "问路", "点餐",
-                              "商量", "请求", "告诉", "描述"]),
+                              "商量", "请求", "告诉", "描述", "问答"]),
 ]
 EN_RULES = [
     ("Phonics & Word Reading", ["letter", "sound", "phonic", "phoneme", "spell"]),
@@ -84,7 +84,6 @@ def unit_text(u):
     parts = [u.get("name") or "", u.get("goal") or "", u.get("lead") or ""]
     parts += list(u.get("questions") or [])
     parts += [p for p in (u.get("patterns") or []) if isinstance(p, str)]
-    parts += [str(x) for x in (u.get("objectives") or []) if isinstance(x, str)]
     # 人教小学的 points 是课时结构，title 里夹着「字母 ou/ow」「Story time」这类信号
     for p in (u.get("points") or []):
         if isinstance(p, dict) and p.get("title"):
@@ -92,26 +91,36 @@ def unit_text(u):
     return " ".join(parts)
 
 
-def rule_domains(text):
-    """返回按票数降序的域列表（最多 3 个）。复习/测评单元返回空——留空是结论。"""
-    if REVIEW.search(text):
-        return []
+def _add(c, text, w):
     low = text.lower()
     words = set(WORD.findall(low))
-    c = collections.Counter()
     for dom, keys in CN_RULES:
         for k in keys:
             if k in text:
-                c[dom] += 2
+                c[dom] += w
     for dom, keys in EN_RULES:
         for k in keys:
             if k in words:
-                c[dom] += 2
+                c[dom] += w
             elif k in low:
-                c[dom] += 1
+                c[dom] += w // 2
+
+
+def rule_domains(text, objs=()):
+    """返回按票数降序的域列表（最多 3 个）。复习/测评单元返回空——留空是结论。
+
+    objs 是单元目标层（教材原文或派生），一条一句、句首就是能力动词，
+    比我方 goal 的散文可靠得多，权重给到 4（普通叙述 2）。
+    """
+    if REVIEW.search(text):
+        return []
+    c = collections.Counter()
+    _add(c, text, 2)
+    for o in objs:
+        _add(c, str(o), 4)
     if not c and ("?" in text or "？" in text):
         c["Speaking & Listening"] = 1
-    return [d for d, n in c.most_common(3) if n >= 2] or ([c.most_common(1)[0][0]] if c else [])
+    return [d for d, n in c.most_common(3) if n >= 4] or ([c.most_common(1)[0][0]] if c else [])
 
 
 def main():
@@ -141,6 +150,9 @@ def main():
     for book in books:
         st = stage_of_book(book)
         ki = json.loads((EN_DIR / book / "knowledge_index.json").read_text(encoding="utf-8"))
+        uo_p = EN_DIR / book / "unit_objectives.json"
+        uo = json.loads(uo_p.read_text(encoding="utf-8"))["units"] if uo_p.exists() else {}
+        uo_src = json.loads(uo_p.read_text(encoding="utf-8"))["meta"]["source"] if uo_p.exists() else None
         out = {"book_id": book, "stage": st,
                "meta": {"generated_by": "scripts/build_en_skill_refs.py",
                         "index": "data/derived/marble_en_index.json",
@@ -150,10 +162,13 @@ def main():
         for u in ki.get("units") or []:
             uid = u["unit_id"]
             tot_u += 1
+            objs = list((uo.get(uid) or {}).get("objectives") or [])
+            if not objs:
+                objs = [str(x) for x in (u.get("objectives") or []) if isinstance(x, str)]
             doms = mdom.get(uid) or []
             src = "concepts" if doms else "rule"
             if not doms:
-                doms = rule_domains(unit_text(u))
+                doms = rule_domains(unit_text(u), objs)
                 src = "rule" if doms else "none"
             refs, seen = [], set()
             if doms:
@@ -178,7 +193,11 @@ def main():
             out["units"][uid] = {"name": u.get("name"), "no": u.get("no"),
                                  "domains": doms,
                                  "domains_cn": [MS.EN_DOM_CN.get(d, d) for d in doms],
-                                 "domain_source": src, "refs": refs}
+                                 "domain_source": src,
+                                 "objectives": objs,
+                                 "objectives_source": (uo_src if uid in uo
+                                                       else ("printed" if u.get("objectives") else None)),
+                                 "refs": refs}
             stat[src] += 1
         (EN_DIR / book / "skill_refs.json").write_text(
             json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
