@@ -154,6 +154,24 @@ def note(title, body):
     return ('    <div class="note"><b>%s</b><span>%s</span></div>' % (title, body))
 
 
+def chn_author_tail(domain_cn, word):
+    """语文块里补一句「已有作者条目待接入」。D-705 的 60 条来自课外专项讲义，单独计 n_author，
+    不并入本页的 our；这里只做提示，条目数与判定表都从 chn_skill_framework.json 现读，不硬编码。"""
+    import json
+    p = os.path.join(ROOT, "data", "derived", "chn", "chn_skill_framework.json")
+    if not os.path.exists(p):
+        return ""
+    try:
+        n = (json.load(open(p, encoding="utf-8")).get("meta") or {}).get("by_domain_author", {}).get(domain_cn, 0)
+    except Exception:
+        return ""
+    if not n:
+        return ""
+    return ("<br><br>另：课外专项讲义里已备 <b>%d 条</b>可接入的%s条目（标 <code>src=author</code>，"
+            "带讲义文件与页，见 <code>data/derived/chn/chn_skill_framework.json</code> 的 <code>authored</code>），"
+            "<b>本轮不计入本格</b>——它是我们补的，不是教材本来有的。" % (n, word))
+
+
 # ---------------- 各块自己的文案 ----------------
 def panel_math(s):
     import json
@@ -360,11 +378,13 @@ def panel_chn(s):
         note("语法与标点 %d 对 %d" % (gram["our"], gram["mar"]),
              "它把语法与标点单列成 %d 条（大写、句末标点、逗号、引号、从句），"
              "我们的语法点散在「语文园地」「词句段运用」里，抽成目标句以后只剩 %d 条。"
-             "这一格差得最多，原因在抽取口径：中文教材不把语法编成独立目标行。" % (gram["mar"], gram["our"])),
+             "这一格差得最多，原因在抽取口径：中文教材不把语法编成独立目标行。%s"
+             % (gram["mar"], gram["our"], chn_author_tail("语法与标点", "语法"))),
         note("它 Spelling & Word Study %d 条，我们 0" % spell["mar"],
              "英语的拼写是独立的线（自然拼读、拼写规则、词形变化）；中文没有拼写测验，"
-             "字形辨误并进识字与书写两项，所以这一格我们空着。"
-             "空着是结论，不是漏数——如果硬把「形近字」塞进来，等于把中文削成英文的形状。"),
+             "字形辨误并进识字与书写两项，所以这一格空着。"
+             "空着是结论，不是漏数——如果硬把「形近字」塞进来，等于把中文削成英文的形状。%s"
+             % chn_author_tail("字形与词语", "字形与词语")),
         note("字词认读 %d 对 %d、词语积累 %d 对 %d" % (pron["our"], pron["mar"], voc["our"], voc["mar"]),
              "它 Phonics &amp; Word Reading %d 条，我们的拼音与识字 %d 条；"
              "它 Vocabulary %d 条，我们的词语积累 %d 条。中文的识字量压力在低年级集中释放"
