@@ -356,32 +356,70 @@ def bio_rows(book: str) -> list[dict]:
 
 
 def chn_j_rows(book: str) -> list[dict]:
-    """初中语文：一行一单元。可搜内容是课文名 + 作者 + 课文里的小篇目 + 活动名（写作 / 整本书阅读…）。
+    """初中语文：一行一节（六册 250 节），落点直接指节页 `jr/chn/<book>/<book>-<n>-<m>.html`。
 
-    初中语文没有生字表、没有拼音，`g` 放单元扉页引导语的前两句，够定位、不注水。
+    原先是一行一单元（35 行），搜「秋天的怀念」只落到单元页，点进去还得自己找那一课；
+    小学语文（按课 517 行）、高中语文（按课 70 行）都是按课，这里改成同一形状。
+    节表取自 `section_links.json`（节页文件名与编号的桥，250 节与页面一一对应），
+    标题之外的内容从 `outline.json` 按页区间补：
+    - 同一节里 kind=ke 的课文：作者进 `s`（含小篇目作者），小篇目名进 `k`；
+    - 没有课文的活动节（写作 / 整本书阅读 / 阅读综合实践 / 课外古诗词诵读）：
+      落在该节页区间内的栏目名、诗题进 `k`（「新闻采访」「秋词」这类也能搜到）。
+    页区间对不上时退回按标题配一次；还配不上就让 `s`/`k` 空着——不注水。
+    初中语文没有生字表、没有拼音，`g` 放单元扉页引导语首句，够定位。
     """
-    data = read_json(CHN_J / book / "outline.json")
+    link = read_json(CHN_J / book / "section_links.json").get("units") or {}
+    outline = read_json(CHN_J / book / "outline.json")
+    intro_by, items_by, by_title = {}, {}, {}
+    for u in outline["units"]:
+        intro_by[u["name"]] = (u.get("intro") or "").strip()
+        items_by[u["name"]] = [x for x in u.get("items") or [] if x.get("page")]
+        for it in u.get("items") or []:
+            key = _norm(it.get("title") or it.get("name") or "")
+            if key:
+                by_title.setdefault(key, it)
+
     rows = []
-    for i, u in enumerate(data["units"]):
-        items = u.get("items") or []
-        lessons = [x for x in items if x["kind"] == "ke"]
-        acts = [x for x in items if x["kind"] != "ke"]
-        subs = [s["title"] for x in lessons for s in (x.get("subs") or [])]
-        rows.append({
-            "b": book,
-            "n": u["name"],
-            "u": i,
-            # h：落点页面文件名。节页体系是 jr/chn/<book>/u1.html…；九上第六单元源缺、
-            # 没有 u6.html，这一行退回册单元页（D-610）
-            "h": f"u{i + 1}" if (OUT / "jr" / "chn" / book / f"u{i + 1}.html").exists() else f"{book}-unit",
-            "p": [u["page"], u.get("printed_end") or u["page"]],
-            "s": " ".join(clip(x["title"], 18) for x in lessons[:9]),
-            "k": " ".join(clip(s, 14) for s in subs[:10]),
-            "g": " ".join([clip(x["name"] or x["kind"], 20) for x in acts[:4]]
-                          + ([clip(u["intro"], 40)] if u.get("intro") else [])),
-            "e": "",
-        })
-    return rows
+    for uid in sorted(link):
+        u = link[uid]
+        uname = u.get("name") or uid
+        items = items_by.get(uname) or []
+        for s in u.get("sections") or []:
+            pages = (s.get("pages") or [0, 0])[:2]
+            a, b = pages[0], (pages[1] or pages[0])
+            inside = [x for x in items if a <= x["page"] <= b]
+            kes = [x for x in inside if x.get("kind") == "ke"]
+            if not kes:
+                it = by_title.get(_norm(s.get("title") or ""))
+                if it and it.get("kind") == "ke":
+                    kes = [it]
+            if kes:
+                authors = [x.get("author") or ""
+                           for k in kes for x in ([k] + list(k.get("subs") or []))]
+                subs = [x["title"] for k in kes for x in (k.get("subs") or []) if x.get("title")]
+                s_txt = "、".join(dict.fromkeys(x for x in authors if x))
+                k_txt = " ".join(clip(x, 14) for x in dict.fromkeys(subs))
+            else:
+                s_txt = ""
+                k_txt = " ".join(clip(x.get("name") or x.get("title") or x.get("kind") or "", 16)
+                                 for x in inside)
+            href = s.get("href") or ""
+            if k_txt and k_txt.strip() == (s.get("title") or "").strip():
+                k_txt = ""  # 活动栏目名与节标题同名时不再重复一遍
+            rows.append({
+                "b": book,
+                "t": s.get("title") or "",
+                "u": uname,
+                # h：落点页面文件名（`chn-g8a-5-4`）。href 直接来自 section_links，
+                # 没有节页文件的节不出这一行（不落成册级/单元级死链）
+                "h": href[:-len(".html")] if href.endswith(".html") else "",
+                "p": [a, b],
+                "s": s_txt,
+                "k": k_txt,
+                "g": clip(intro_by.get(uname, ""), 40),
+                "e": "",
+            })
+    return [r for r in rows if r["h"]]
 
 
 def chn_hs_rows(book: str) -> list[dict]:
@@ -547,7 +585,7 @@ def main() -> None:
                          + ";</script></body>")
                 .replace("{{INDEX_JSON}}", index_json))
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "search.html").write_text(html, encoding="utf-8")
+    (OUT / "search.html").write_text(html, encoding="utf-8", newline="\n")
 
     size = (OUT / "search.html").stat().st_size / 1024
     print(f"-> output/web/search.html  {size:.0f} KB")
