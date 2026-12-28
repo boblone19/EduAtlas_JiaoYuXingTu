@@ -113,30 +113,7 @@ a.crumb:hover{color:#0b63b6;border-bottom-color:#0b63b6}
 .uu.off{background:#f7f8fa;border-style:dashed}
 .uu.off .go{color:#a8a8b0}
 
-/* —— chn-index.html（五册总目录）—— */
-.bk{margin:26px 0 0}
-.bk h2{font:600 20px/1.4 "Songti SC",serif;margin:0 0 10px;color:#1f2328;display:flex;
- align-items:baseline;gap:12px;flex-wrap:wrap}
-.bk h2 em{font:400 13px/1.4 "Microsoft YaHei",sans-serif;color:var(--muted);font-style:normal}
-.bk h2 a.bklink{margin-left:auto;font:400 12.5px/1.4 "Microsoft YaHei",sans-serif;
- color:#0b63b6;text-decoration:none;border-bottom:1px dashed #b9c9dd}
-.bk h2 a.bklink:hover{border-bottom-style:solid}
-a.ln{display:flex;gap:12px;align-items:baseline;padding:7px 10px;border-bottom:1px solid var(--line);
-  text-decoration:none;color:#1f2328;font:400 15px/1.5 "Microsoft YaHei",sans-serif}
-a.ln:hover{background:#f5f7fb}
-a.ln .u{font:600 13px/1 "Microsoft YaHei",sans-serif;color:var(--blue);min-width:38px}
-a.ln .p{margin-left:auto;font:400 12px/1 "Microsoft YaHei",sans-serif;color:var(--muted)}
-a.ln.task{border-bottom:1px solid var(--line);background:#fbfaf7}
-a.ln.task .u{color:#8a4d12;font-weight:400}
-.grp{margin:16px 0 2px;font:600 13.5px/1.6 "Microsoft YaHei",sans-serif;color:#3a3a42}
-.grp em,.bk h2 em{font-style:normal}
-a.ln.grp-on{border-bottom:1px solid var(--line);background:#fbfaf7;font-weight:600}
-a.ln.grp-on em{font:400 12px/1 "Microsoft YaHei",sans-serif;color:var(--muted);font-style:normal;
- margin-left:auto}
-.grp em{font-weight:400;color:var(--muted)}
-.it{display:flex;gap:10px;padding:4px 10px;font:400 13.5px/1.5 "Microsoft YaHei",sans-serif;
-  color:#55555e;border-bottom:1px dashed #eee}
-.it span{margin-left:auto;color:#a8a8b0;font-size:12px}
+/* chn-index 的五册目录样式（.bk / a.ln / .grp / .it）随那页一起删掉了（D-689），不要写回来 */
 
 /* —— extras 页（诵读 / 整本书 / 活动单元）—— */
 .extras-head{margin:0 0 6px}
