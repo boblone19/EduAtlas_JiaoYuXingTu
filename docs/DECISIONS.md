@@ -17149,3 +17149,10 @@ p128 是《梦回繁华》末页（节 5.4，p125–128 四张整页图），那
 - **实现要点**：复用 2.2 靛蓝外壳、helper 与 `wrapLines`，VB `32 160 936 440`，左主框 + 右控制卡 + HTML 说明卡；事件委托统一 `data-act`。踩坑：`svgBtn` 只写 `data-val`，lawcalc 选择器与事件首版误用 `data-q`，点击目标为 null 致 CDP 首跑失败，经 diag 分步点击定位后统一改 `data-val` 修复；quiz 选项数以源码为准（每题 4 个、共 16），断言勿凭记忆写 12。
 - **接入与验收**：`data/sections/math-g5a.json` 2.3 段在第 6 个 fig（P20）后纯增 1 个 interactive block（blocks 为 fig×6 → interactive，本节无 addl）；节页 `math-g5a-2-3.html` 卡片插在 P20 图注后、`unit-nav` 前（交换双向箭头图标，区别于 2.1 计算器、2.2 数位格），未跑整页重建。CDP 端口 9237 / prof81（排查期 9233/9235 残留 Chrome 已清），25/25 断言通过，8 个状态截图目检（`E:\Temp\g5a-survey\shots23`，含 s4-quiz 全题）。
 - **待拍板**：2.3 为运算律 + 估算 + 分段计费综合样板；是否推广 2.4 整理复习（按口径仅做静态性能改造、不互动）与 3.1/3.2 小数除法（新算理大类，转化桥 / 商不变同源）待用户确认；练习三、P16/P20 做一做、水费与 40 元购物应用不互动；7.1 密铺、4.1/4.2（同构 g4b 7.1/7.2）、4.4 实践、9.1/9.2/9.4 维持不做。
+
+## D-698 小学数学 g5a（五上）2.4 整理和复习：复习页静态性能改造样板（宽高 + 懒加载，不互动）（2026-12-28）
+
+- **决定**：按 D-697 待拍板顺序，用户“继续下一步”后先收 2.4 整理和复习；复习/练习页严格只做静态性能改造（D-505 / D-501），不做互动课件、不插 widget-card、不改 JSON blocks（2.4 仅 fig×3，无 addl/interactive）。
+- **改造口径**：3 张整页 webp（均 1160×1636，此前已转码、img 目录无 PNG 残留）补 `width="1160" height="1636"` 提供固有比例防 CLS；首张保持 eager，第 2 张起 `loading="lazy"`，属性顺序对齐英语 D-654（src/alt 后 width/height、lazy 收尾，不加 decoding）；`output/web/prim/math/_base.css` 已有 `figure.fig img{max-width:100%;height:auto}`，宽高属性只作 aspect-ratio 提示，不改版面与打印规则。
+- **验收**：CDP 分步滚动触发懒加载，3 图均 complete、naturalWidth/Height=1160/1636、渲染 782×1103（比例 0.7091 与原图一致，无拉伸），全页截图目检无裂图/空白（`E:\Temp\g5a-survey\shots24\2-4-full.png`，端口 9240 / prof83）。
+- **范围与后续**：本次仅手改产物 `output/web/prim/math/math-g5a/math-g5a-2-4.html`；数学其余节页（2.1–2.3 等新授课，以及 3.3/4.5/5.3/6.6/8.2/9.1/9.4 等复习节与练习页）img 均尚未补宽高/lazy，是否按本样板批量推广、以及是否在 `scripts/build_math_web.py` 模板统一生成（该脚本属并发禁区，本次未动）待用户拍板；注意重建会覆盖手改属性，若批量推广需同步构建模板或在重建后重放。
