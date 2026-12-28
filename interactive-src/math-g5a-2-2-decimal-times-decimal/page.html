@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小数乘小数 · 互动课件（五年级上册 2.2）</title>
+<style>
+:root{--blue:#4f46e5;--teal:#0f766e;--amber:#b45309;--red:#dc2626;--green:#15803d;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}
+body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#312e81,#4f46e5 55%,#6366f1);color:#fff;border-radius:16px;padding:18px 24px;box-shadow:0 8px 24px rgba(79,70,229,.18);}
+.head h1{margin:0 0 6px;font-size:23px;letter-spacing:.5px;}
+.head .sub{font-size:13.5px;opacity:.94;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #c7d2fe;background:#fff;color:#4338ca;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s;}
+.tab:hover{background:#eef2ff;}
+.tab.active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 4px 12px rgba(79,70,229,.3);}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;box-shadow:0 4px 18px rgba(15,23,42,.05);}
+.panel.active{display:block;}
+.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:stretch;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px 8px 4px;min-width:0;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--blue);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#eef2ff;border-color:#c7d2fe;}
+.rule .bt{color:#4338ca;}
+.scope{background:#fffbeb;border-color:#fde68a;}
+.scope .bt{color:#92400e;}
+.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#e0e7ff;color:#4338ca;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;transition:.12s;line-height:1.5;}
+.opt:hover{border-color:var(--blue);background:#eef2ff;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}
+.score{font-size:13px;color:var(--muted);margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;line-height:1.7;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;break-inside:avoid;border:none;box-shadow:none;}.head{box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>2.2 小数乘小数 · 算理、补 0 与积的大小</h1>
+    <div class="sub">人教版五年级上册 · 教材第 9–14 页正文探究 ｜ 例 3 4.2×0.8 转化与小数点定位 · 例 4 0.56×0.04 位数不够补 0 · 例 5 小数倍与积和因数的大小关系</div>
+  </div>
+  <div class="crumb">配套节页：《2.2 小数乘小数》教材页（五年级上册） ｜ 本课件只做例 3–5 正文探究；P10“做一做”、P11–13 练习二（含近似数、面积、应用题）在纸质教材完成</div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="panels"></div>
+  <div class="foot-note">EduAtlas 小学数学 · 五年级上册 · 2.2 小数乘小数互动课件（自包含，无外部资源）<br>建议配合教材第 9–14 页使用；竖式书写、做一做与练习二请在课本上完成。</div>
+</div>
+
+<script>
+"use strict";
+const SVGNS="http://www.w3.org/2000/svg";
+const VB="32 160 936 440";
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},attrs||{}),parent);t.textContent=s;return t;}
+function mrect(parent,x,y,w,h,rx,fill,stroke,sw){return el("rect",{x,y,width:w,height:h,rx:rx||14,fill:fill||"#fbfcfe",stroke:stroke||"#e5e7eb","stroke-width":sw||1.5},parent);}
+function line(parent,x1,y1,x2,y2,stroke,sw,dash){return el("line",{x1,y1,x2,y2,stroke:stroke||"#94a3b8","stroke-width":sw||2,"stroke-dasharray":dash||""},parent);}
+function circle(parent,cx,cy,r,fill,stroke,sw){return el("circle",{cx,cy,r,fill:fill||"#fff",stroke:stroke||"#334155","stroke-width":sw||2},parent);}
+function poly(parent,pts,fill,stroke,sw,dash){return el("polygon",{points:pts.map(p=>p[0]+","+p[1]).join(" "),fill:fill||"none",stroke:stroke||"#1f2937","stroke-width":sw||3,"stroke-linejoin":"round","stroke-dasharray":dash||""},parent);}
+function arrowHead(parent,x,y,ang,color,size){
+  const a=ang*Math.PI/180,s=size||11;
+  const p1=[x,y],p2=[x-s*Math.cos(a-0.42),y-s*Math.sin(a-0.42)],p3=[x-s*Math.cos(a+0.42),y-s*Math.sin(a+0.42)];
+  poly(parent,[p1,p2,p3],color,"none",0);
+}
+function arrow(parent,x1,y1,x2,y2,color,label){
+  const c=color||"#d97706";
+  line(parent,x1,y1,x2,y2,c,2.8);
+  arrowHead(parent,x2,y2,Math.atan2(y2-y1,x2-x1)*180/Math.PI,c,11);
+  if(label)txt(parent,(x1+x2)/2,(y1+y2)/2-11,label,{"font-size":15,"font-weight":800,fill:"#b45309","text-anchor":"middle"});
+}
+function estimateW(s,size){let w=0;for(const ch of s)w+=/[\u4e00-\u9fa5，。、；：（）→①②③×²°“”《》]/.test(ch)?size:size*0.56;return w;}
+function wrapLines(s,maxW,size){
+  const tokens=s.match(/[0-9A-Za-z]+(?:[.．\-+×÷=][0-9A-Za-z]+)*|[^\s0-9A-Za-z]|\s+/g)||[];
+  const noHead="，。、；：）】」’”";
+  const out=[];let l="";
+  for(const tk of tokens){
+    if(/^\s+$/.test(tk)){if(l&&!l.endsWith(" "))l+=" ";continue;}
+    if(estimateW(l+tk,size)>maxW&&l.trim()!==""){
+      if(noHead.includes(tk)){l+=tk;continue;}
+      out.push(l.replace(/\s+$/,""));l=tk;
+    }else l+=tk;
+  }
+  if(l.trim())out.push(l.replace(/\s+$/,""));
+  return out;
+}
+function wrapText(parent,s,x,y,maxW,lh,size,fill){
+  let yy=y;wrapLines(s,maxW,size).forEach(ln=>{txt(parent,x,yy,ln,{"font-size":size,fill});yy+=lh;});return yy;
+}
+function svgBtn(g,x,y,w,h,label,act,val,on,opts){
+  opts=opts||{};
+  const gg=el("g",{"data-act":act,style:"cursor:pointer"},g);
+  if(val!==undefined&&val!==null)gg.setAttribute("data-val",val);
+  const main=opts.main||"#4f46e5",bd=opts.bd||"#a5b4fc",fg=opts.fg||"#4338ca";
+  mrect(gg,x,y,w,h,10,on?main:"#fff",on?main:bd,1.6);
+  txt(gg,x+w/2,y+h/2+(opts.fs||15.5)/2-1,label,{"font-size":opts.fs||15.5,"font-weight":700,fill:on?"#fff":fg,"text-anchor":"middle"});
+  return gg;
+}
+function numBox(g,x,y,w,h,text,opts){
+  opts=opts||{};
+  mrect(g,x,y,w,h,10,opts.fill||"#fff",opts.stroke||"#a5b4fc",opts.sw||1.8);
+  txt(g,x+w/2,y+h/2+(opts.fs||25)/2-3,text,{"font-size":opts.fs||25,"font-weight":800,fill:opts.fg||"#312e81","text-anchor":"middle"});
+}
+
+const STEPS=[
+ {tab:"1 例3 转化与位数",title:"活动 1 · 例 3：4.2×0.8 与“试一试”",pill:"双因数转化 · 数小数位",
+  desc:"把两个小数分别扩大成整数，先算整数乘法，再看两个因数一共有几位小数，从积的右边数出几位点小数点。可切换三道算式观察位数变化。",
+  tips:"因数中一共有几位小数，积就有几位小数（位数够时）。",expr:"先整数乘，再数位点小数点",
+  ruleTitle:"计算法则（教材 P9 讨论）",rule:"①先按照整数乘法算出积，再点小数点；②点小数点时，看乘数中一共有几位小数，就从积的右边起数出几位，点上小数点。",
+  scope:"仅对应教材第 9 页例 3 与“试一试”。同页“做一做”（6.7×0.3 等 4 题）是计算练习，保持纸笔。"},
+ {tab:"2 例4 补 0",title:"活动 2 · 例 4：0.56×0.04",pill:"位数不够 · 前面补 0",
+  desc:"两个因数各有两位小数，共四位；整数积 224 只有三位，位数不够，要在前面用 0 补足四位，再点小数点，得到 0.0224。",
+  tips:"积的小数位数不够时，先在前面补 0，再点小数点。",expr:"224 → 0224 → 0.0224",
+  ruleTitle:"为什么要补 0",rule:"0.56 是两位小数、0.04 也是两位小数，共四位；整数积 56×4=224 只有三位，必须在 224 前面补一个 0 成 0224，再从右边数四位点小数点，得 0.0224。",
+  scope:"对应教材第 10 页例 4 正文。同页两处“做一做”（含嗅觉细胞保留一位小数的近似数应用）保持纸笔。"},
+ {tab:"3 例5 小数倍",title:"活动 3 · 例 5：小数倍与积的大小",pill:"线段图 · 乘大于1/小于1",
+  desc:"五(1)班产花生 3.9 kg，五(2)班是它的 0.8 倍、五(3)班是它的 1.2 倍。借助线段图比较长短，再判断积比第一个乘数大还是小。",
+  tips:"一个数（0 除外）乘大于 1 的数，积比原来大；乘小于 1 的数，积比原来小。",expr:"0.8 倍更短，1.2 倍更长",
+  ruleTitle:"积与第一个乘数的大小",rule:"一个数（0 除外）乘大于 1 的数，积比原来的数大；乘小于 1 的数，积比原来的数小。倍数关系用小数表示时，仍用乘法解决。",
+  scope:"对应教材第 14 页例 5 正文与“这个规律成立吗”的举例探究。P11–13 练习二（面积、近似数、应用题、思考题）全部保持纸笔。"},
+ {tab:"4 小结与核对",title:"活动 4 · 知识网络与核对",pill:"法则 · 补0 · 大小规律",
+  desc:"回顾小数乘小数的计算法则、补 0 要点和积的大小规律，完成 4 题核对。",
+  tips:"一算二数三点点，位数不够先补 0。",expr:"一算 · 二数 · 三点",
+  ruleTitle:"本节知识网络",rule:"小数乘小数：①转化成整数乘法算出积；②数两个因数共几位小数，从积右边数出几位点小数点；③位数不够前面补 0；④乘大于 1 的数积变大、乘小于 1 的数积变小（0 除外）。",
+  scope:"小结只覆盖第 9–14 页例 3–5 与讨论；做一做、练习二与 2.3 运算律推广不做互动。"}
+];
+
+const CASES=[
+ {a:"4.2",b:"0.8",ia:"42",ib:"8",sa:10,sb:10,int:"336",div:100,dec:2,res:"3.36",na:1,nb:1},
+ {a:"1.92",b:"0.9",ia:"192",ib:"9",sa:100,sb:10,int:"1728",div:1000,dec:3,res:"1.728",na:2,nb:1},
+ {a:"2.79",b:"0.32",ia:"279",ib:"32",sa:100,sb:100,int:"8928",div:10000,dec:4,res:"0.8928",na:2,nb:2}
+];
+
+const state={step:0,picks:{},score:0,case:0,p4:0,mult:0,judge:{}};
+
+const QUIZ=[
+ {q:"计算 4.2×0.8 时，转化成 42×8=336，要得到原式的积应（ ）。",opts:["÷100，得 3.36","÷10，得 33.6","×100，得 33600"],ans:0,why:"两个因数各扩大 10 倍，积扩大 100 倍，要 ÷100 还原：336÷100=3.36。"},
+ {q:"计算 0.56×0.04，整数积是 224，两个因数共四位小数，正确结果是（ ）。",opts:["0.224","2.24","0.0224"],ans:2,why:"224 只有三位，位数不够，前面补 0 成 0224，再点小数点得 0.0224。"},
+ {q:"一个数（0 除外）乘 1.2，积与原来的数相比（ ）。",opts:["更小","更大","相等"],ans:1,why:"1.2 大于 1，一个数（0 除外）乘大于 1 的数，积比原来的数大。"},
+ {q:"点小数点时，要看（ ）中一共有几位小数。",opts:["两个乘数","积","整数积"],ans:0,why:"看两个乘数（因数）中一共有几位小数，就从整数积的右边起数出几位点上小数点。"}
+];
+
+const tabsEl=document.getElementById("tabs"),panelsEl=document.getElementById("panels");
+STEPS.forEach((s,i)=>{
+ const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.dataset.step=i;
+ b.addEventListener("click",()=>{state.step=i;render();});tabsEl.appendChild(b);
+ const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panelsEl.appendChild(p);
+});
+
+function render(){
+ [...tabsEl.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panelsEl.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);
+ panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const goal=document.createElement("p");goal.className="goal";goal.textContent=s.desc;panel.appendChild(goal);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":s.title});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ drawCanvas(svg,state.step);
+ drawRight(side,state.step);
+ if(state.step===3)drawQuiz(panel);
+}
+
+function drawCanvas(g,i){
+ mrect(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);
+ txt(g,64,202,STEPS[i].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700,fill:"#0f172a"});
+ if(i===0)drawS1(g);
+ if(i===1)drawS2(g);
+ if(i===2)drawS3(g);
+ if(i===3)drawS4(g);
+}
+
+/* ============ S1 例3 转化桥 ============ */
+function drawS1(g){
+ mrect(g,48,222,568,52,12,"#eef2ff","#c7d2fe",1.5);
+ txt(g,68,255,"试验田长 4.2 m、宽 0.8 m，面积是多少？",{"font-size":16.5,"font-weight":700,fill:"#312e81"});
+ txt(g,596,256,"4.2 × 0.8",{"font-size":20,"font-weight":800,fill:"#4f46e5","text-anchor":"end"});
+ mrect(g,48,286,568,294,14,"#ffffff","#e5e7eb",1.5);
+ const c=CASES[state.case];
+ // 原式卡
+ numBox(g,120,300,424,46,`${c.a} × ${c.b} = ?`,{fs:23,fill:"#eef2ff",stroke:"#818cf8",fg:"#312e81"});
+ txt(g,332,366,`${c.a} 有 ${c.na} 位小数，${c.b} 有 ${c.nb} 位，一共 ${c.dec} 位`,{"font-size":15,"font-weight":700,fill:"#4338ca","text-anchor":"middle"});
+ // 两个转化条
+ numBox(g,70,378,240,44,`${c.a} × ${c.sa} = ${c.ia}`,{fs:20,fill:"#fffbeb",stroke:"#fcd34d",fg:"#92400e"});
+ numBox(g,354,378,240,44,`${c.b} × ${c.sb} = ${c.ib}`,{fs:20,fill:"#fffbeb",stroke:"#fcd34d",fg:"#92400e"});
+ // 整数积
+ numBox(g,120,432,424,40,`${c.ia} × ${c.ib} = ${c.int}`,{fs:22,fill:"#f8faff",stroke:"#c7d2fe",fg:"#1f2937"});
+ arrow(g,332,474,332,492,"#d97706",null);
+ txt(g,344,488,`÷${c.div}`,{"font-size":14.5,"font-weight":800,fill:"#b45309","text-anchor":"start"});
+ // 结果
+ numBox(g,150,498,364,50,`${c.int} ÷ ${c.div} = ${c.res}`,{fs:23,fill:"#eef2ff",stroke:"#4f46e5",fg:"#312e81"});
+ txt(g,332,568,`从 ${c.int} 右边数出 ${c.dec} 位点小数点，得 ${c.res}`,{"font-size":14.5,"font-weight":700,fill:"#15803d","text-anchor":"middle"});
+ // 右控制卡
+ const kx=628,ky=222,kw=288,kh=358;
+ mrect(g,kx,ky,kw,kh,14,"#eef2ff","#c7d2fe",1.5);
+ txt(g,kx+18,ky+32,"选择算式",{"font-size":19,"font-weight":800,fill:"#4338ca"});
+ CASES.forEach((cc,k)=>{
+   svgBtn(g,kx+18,ky+46+k*52,kw-36,42,`${cc.a} × ${cc.b}`,"case",String(k),state.case===k,{main:"#4f46e5",bd:"#a5b4fc",fg:"#4338ca",fs:16});
+ });
+ mrect(g,kx+18,ky+212,kw-36,128,10,"#ffffff","#c7d2fe",1.3);
+ wrapText(g,`两个因数共有 ${c.dec} 位小数，就从整数积 ${c.int} 的右边起数出 ${c.dec} 位，点上小数点，得 ${c.res}。`,kx+32,ky+238,kw-64,22,15,"#3730a3");
+}
+
+/* ============ S2 例4 补0 ============ */
+const P4=[
+ {t:"先按整数乘法算：56 × 4 = 224",d:"0.56 和 0.04 都先看成整数 56 和 4。"},
+ {t:"两个因数共 4 位小数",d:"0.56 两位、0.04 两位，积要从右边数出 4 位；可 224 只有 3 位。"},
+ {t:"位数不够，前面补 0",d:"在 224 前面用 0 补足 4 位，写成 0224。"},
+ {t:"点小数点：0.0224",d:"从 0224 右边数 4 位，点上小数点，得 0.0224。"}
+];
+function drawS2(g){
+ mrect(g,48,222,568,358,14,"#ffffff","#e5e7eb",1.5);
+ txt(g,332,256,"0.56 × 0.04",{"font-size":27,"font-weight":800,fill:"#312e81","text-anchor":"middle"});
+ // 两个位数徽标
+ [["0.56 是两位小数",150],["0.04 是两位小数",352]].forEach(([s,x])=>{
+   mrect(g,x,270,176,30,15,"#eef2ff","#c7d2fe",1.3);
+   txt(g,x+88,290,s,{"font-size":14,"font-weight":700,fill:"#4338ca","text-anchor":"middle"});
+ });
+ const ph=state.p4;
+ // 数位格 4 格
+ const cell=66,gap=12,total=4*cell+3*gap,x0=332-total/2,y0=322;
+ const digits=["0","2","2","4"];
+ for(let i=0;i<4;i++){
+   const x=x0+i*(cell+gap);
+   const isPad=i===0;
+   let fill="#ffffff",stroke="#94a3b8",fg="#1f2937",dash=null;
+   if(isPad&&ph<2){fill="#f8fafc";stroke="#cbd5e1";dash="6 5";}
+   else if(isPad&&ph>=2){fill="#fef3c7";stroke="#d97706";fg="#b45309";}
+   else {fill="#eef2ff";stroke="#818cf8";}
+   mrect(g,x,y0,cell,cell,10,fill,stroke,2);
+   if(isPad&&ph<2){txt(g,x+cell/2,y0+44,"?",{"font-size":30,"font-weight":800,fill:"#cbd5e1","text-anchor":"middle"});}
+   else txt(g,x+cell/2,y0+45,digits[i],{"font-size":34,"font-weight":800,fill:fg,"text-anchor":"middle"});
+ }
+ // 小数点（phase3，第1格左侧）
+ if(ph>=3){
+   circle(g,x0-16,y0+cell-12,5.5,"#dc2626","none",0);
+   txt(g,x0-16,y0+cell-24,"小数点",{"font-size":12.5,"font-weight":700,fill:"#dc2626","text-anchor":"middle"});
+ }
+ if(ph>=2){
+   txt(g,x0+cell/2,y0-10,"补的 0",{"font-size":13,"font-weight":800,fill:"#b45309","text-anchor":"middle"});
+ }
+ // 说明卡
+ mrect(g,70,408,524,66,11,ph>=3?"#f0fdf4":"#f8faff",ph>=3?"#86efac":"#dbe3ff",1.5);
+ txt(g,88,434,P4[ph].t,{"font-size":16.5,"font-weight":800,fill:ph>=3?"#166534":"#312e81"});
+ wrapText(g,P4[ph].d,88,456,490,20,14,"#374151");
+ // 结果条
+ const done=ph>=3;
+ mrect(g,150,492,364,52,12,done?"#eef2ff":"#f8fafc",done?"#4f46e5":"#cbd5e1",1.8);
+ txt(g,332,526,done?"0.56 × 0.04 = 0.0224":"先分步，再点小数点",{"font-size":done?23:18,"font-weight":800,fill:done?"#312e81":"#94a3b8","text-anchor":"middle"});
+ // 右控制卡
+ const kx=628,ky=222,kw=288,kh=358;
+ mrect(g,kx,ky,kw,kh,14,"#eef2ff","#c7d2fe",1.5);
+ txt(g,kx+18,ky+32,"分步探究",{"font-size":19,"font-weight":800,fill:"#4338ca"});
+ wrapText(g,P4[ph].t+"。"+P4[ph].d,kx+18,ky+62,kw-36,22,14.5,"#3730a3");
+ for(let i=0;i<4;i++){
+   circle(g,kx+28+i*24,ky+150,6,i<=ph?"#4f46e5":"#c7d2fe","#4f46e5",1.1);
+   if(i<3)line(g,kx+34+i*24,ky+150,kx+44+i*24,ky+150,"#c7d2fe",2);
+ }
+ const label=ph<3?("下一步："+["整数乘","数位数","补 0","点小数点"][ph]):"重新演示";
+ svgBtn(g,kx+18,ky+174,kw-36,44,label,"p4next",null,ph>=3,{main:ph>=3?"#b45309":"#4f46e5",bd:"#a5b4fc",fg:"#4338ca"});
+ mrect(g,kx+18,ky+240,kw-36,116,10,"#ffffff","#c7d2fe",1.3);
+ wrapText(g,"位数不够时，要在积的前面用 0 补足位数，再点小数点；小数末尾的 0 之后再按需要化简。",kx+32,ky+266,kw-64,22,14.5,"#374151");
+}
+
+/* ============ S3 例5 线段图 + 判断 ============ */
+function drawS3(g){
+ mrect(g,48,222,568,358,14,"#ffffff","#e5e7eb",1.5);
+ txt(g,66,244,"三个班花生产量（五(1)班 3.9 kg 为 1 倍）",{"font-size":15,"font-weight":800,fill:"#312e81"});
+ const x0=176,scale=78;
+ const rows=[
+  {name:"五(1)班",mult:"1 倍",kg:"3.9 kg",len:3.9*scale,y:282,key:"base"},
+  {name:"五(2)班",mult:"0.8 倍",kg:"3.12 kg",len:3.12*scale,y:334,key:"m08",val:0},
+  {name:"五(3)班",mult:"1.2 倍",kg:"4.68 kg",len:4.68*scale,y:386,key:"m12",val:1}
+ ];
+ const refX=x0+3.9*scale;
+ line(g,refX,272,refX,414,"#94a3b8",1.6,"5 5");
+ txt(g,refX,268,"3.9 kg 标准长度",{"font-size":11.5,fill:"#64748b","text-anchor":"middle"});
+ rows.forEach(r=>{
+   const active=r.val!==undefined&&((r.val===0&&state.mult===0)||(r.val===1&&state.mult===1));
+   const isMult=r.val!==undefined;
+   txt(g,166,r.y+18,r.name,{"font-size":14.5,"font-weight":700,fill:"#374151","text-anchor":"end"});
+   txt(g,x0,r.y-6,r.mult,{"font-size":12.5,"font-weight":700,fill:isMult?"#4338ca":"#6b7280"});
+   const gg=el("g",isMult?{"data-act":"mult","data-val":String(r.val),style:"cursor:pointer"}:{},g);
+   const barFill=r.key==="base"?"#f1f5f9":active?(r.val===1?"#fde68a":"#c7d2fe"):"#f8fafc";
+   const barStroke=r.key==="base"?"#cbd5e1":active?(r.val===1?"#d97706":"#4f46e5"):"#dbe3ff";
+   mrect(gg,x0,r.y,r.len,26,7,barFill,barStroke,active?2:1.3);
+   txt(gg,x0+r.len+8,r.y+18,r.kg,{"font-size":15,"font-weight":800,fill:active?"#312e81":(r.key==="base"?"#475569":"#94a3b8")});
+ });
+ line(g,64,424,600,424,"#e5e7eb",1.4);
+ txt(g,66,442,"比一比：积比第一个乘数大还是小？（点“更大 / 更小”）",{"font-size":14.5,"font-weight":800,fill:"#312e81"});
+ const judges=[
+  {expr:"4.2 × 0.8",ans:1,why:"0.8<1，积更小"},
+  {expr:"0.56 × 0.04",ans:1,why:"0.04<1，积更小"},
+  {expr:"3.9 × 1.2",ans:0,why:"1.2>1，积更大"}
+ ];
+ judges.forEach((j,k)=>{
+   const x=64+k*182,y=450,w=172,h=118;
+   mrect(g,x,y,w,h,11,"#f8faff","#dbe3ff",1.4);
+   txt(g,x+w/2,y+26,j.expr,{"font-size":16.5,"font-weight":800,fill:"#312e81","text-anchor":"middle"});
+   [["更大",0],["更小",1]].forEach(([lab,o])=>{
+     const bx=x+12+o*80,by=y+38,bw=72,bh=30;
+     const picked=state.judge[k]===o;
+     let fill="#fff",bd="#c7d2fe",fg="#4338ca";
+     if(state.judge[k]!==undefined){
+       if(o===j.ans){fill="#f0fdf4";bd="#16a34a";fg="#166534";}
+       else if(picked){fill="#fef2f2";bd="#dc2626";fg="#991b1b";}
+     }
+     const gg=el("g",{"data-act":"judge","data-q":String(k),"data-o":String(o),style:"cursor:pointer"},g);
+     mrect(gg,bx,by,bw,bh,8,fill,bd,1.5);
+     txt(gg,bx+bw/2,by+20,lab,{"font-size":14,"font-weight":700,fill:fg,"text-anchor":"middle"});
+   });
+   const jp=state.judge[k];
+   if(jp!==undefined){
+     const ok=jp===j.ans;
+     txt(g,x+w/2,y+94,(ok?"✓ ":"✗ ")+j.why,{"font-size":12.5,"font-weight":700,fill:ok?"#15803d":"#dc2626","text-anchor":"middle"});
+   }else{
+     txt(g,x+w/2,y+94,"先判断乘数与 1 的大小",{"font-size":11.5,fill:"#94a3b8","text-anchor":"middle"});
+   }
+ });
+ // 右控制卡
+ const kx=628,ky=222,kw=288,kh=358;
+ mrect(g,kx,ky,kw,kh,14,"#fffbeb","#fde68a",1.5);
+ txt(g,kx+18,ky+32,"小数倍",{"font-size":19,"font-weight":800,fill:"#92400e"});
+ svgBtn(g,kx+18,ky+46,kw-36,42,"0.8 倍（小于 1）","mult","0",state.mult===0,{main:"#4f46e5",bd:"#a5b4fc",fg:"#4338ca",fs:15});
+ svgBtn(g,kx+18,ky+98,kw-36,42,"1.2 倍（大于 1）","mult","1",state.mult===1,{main:"#b45309",bd:"#fcd34d",fg:"#92400e",fs:15});
+ mrect(g,kx+18,ky+156,kw-36,128,10,"#ffffff","#fde68a",1.3);
+ wrapText(g,"一个数（0 除外）乘大于 1 的数，积比原来的数大；乘小于 1 的数，积比原来的数小。",kx+32,ky+182,kw-64,22,15,"#78350f");
+ mrect(g,kx+18,ky+298,kw-36,44,10,"#fff7ed","#fed7aa",1.3);
+ txt(g,kx+32,ky+326,"线段图上：0.8 倍更短，1.2 倍更长。",{"font-size":13.5,"font-weight":700,fill:"#9a3412"});
+}
+
+/* ============ S4 知识网络 ============ */
+function drawS4(g){
+ mrect(g,48,222,372,358,14,"#f5f6ff","#d4d8fb",1.5);
+ txt(g,64,248,"一条转化链（4.2×0.8）",{"font-size":15,"font-weight":800,fill:"#4338ca"});
+ numBox(g,126,262,180,44,"4.2 × 0.8",{fs:21});
+ line(g,216,308,216,320,"#d97706",2.8);arrowHead(g,216,320,90,"#d97706",11);
+ txt(g,230,318,"×10、×10",{"font-size":13.5,"font-weight":800,fill:"#b45309"});
+ numBox(g,126,324,180,44,"42 × 8 = 336",{fs:20,fill:"#fffbeb",stroke:"#fcd34d",fg:"#92400e"});
+ line(g,216,370,216,382,"#d97706",2.8);arrowHead(g,216,382,90,"#d97706",11);
+ txt(g,230,380,"÷100",{"font-size":14.5,"font-weight":800,fill:"#b45309"});
+ numBox(g,126,386,180,44,"3.36（两位小数）",{fs:19,fill:"#eef2ff",stroke:"#818cf8",fg:"#312e81"});
+ txt(g,234,462,"两个因数共两位小数，",{"font-size":15,fill:"#374151","text-anchor":"middle"});
+ txt(g,234,486,"从 336 右边数两位点小数点。",{"font-size":15,fill:"#374151","text-anchor":"middle"});
+ txt(g,234,528,"0.56×0.04 = 0.0224（补 0）",{"font-size":15.5,"font-weight":800,fill:"#4f46e5","text-anchor":"middle"});
+ const cards=[
+  {t:"① 计算法则",d:"先按整数乘法算出积；再看两个因数一共有几位小数，从积的右边数出几位点小数点。",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"},
+  {t:"② 位数不够先补 0",d:"如 0.56×0.04，整数积 224 只有三位而需四位，前面补 0 成 0224，得 0.0224。",c:"#b45309",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"③ 积的大小规律",d:"一个数（0 除外）乘大于 1 的数积变大，乘小于 1 的数积变小；小数倍也用乘法。",c:"#15803d",bg:"#f0fdf4",bd:"#bbf7d0"}
+ ];
+ cards.forEach((cc2,k)=>{
+   const y=222+k*123;
+   mrect(g,436,y,480,112,14,cc2.bg,cc2.bd,1.6);
+   txt(g,458,y+32,cc2.t,{"font-size":19,"font-weight":800,fill:cc2.c});
+   wrapText(g,cc2.d,458,y+58,440,22,15.5,"#374151");
+ });
+}
+
+/* ================= 右栏 HTML ================= */
+function drawRight(side,i){
+ const s=STEPS[i];
+ const rule=document.createElement("div");rule.className="box rule";
+ rule.innerHTML='<div class="bt"><span class="dot" style="background:#4f46e5"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";
+ side.appendChild(rule);
+ const scope=document.createElement("div");scope.className="box scope";
+ scope.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";
+ side.appendChild(scope);
+ const tip=document.createElement("div");tip.className="box";
+ tip.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#4338ca;font-weight:700'>"+s.expr+"</p>";
+ side.appendChild(tip);
+}
+
+/* ================= 测验 ================= */
+function drawQuiz(panel){
+ const qb=document.createElement("div");qb.className="quiz";
+ const qtitle=document.createElement("div");qtitle.className="q";
+ qtitle.textContent="随堂核对（4 题，答完显示得分；可反复修改）";qb.appendChild(qtitle);
+ QUIZ.forEach((item,qi)=>{
+   const qd=document.createElement("div");qd.style.marginBottom="14px";
+   const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+item.q;qd.appendChild(qq);
+   const opts=document.createElement("div");opts.className="opts";
+   item.opts.forEach((op,oi)=>{
+     const b=document.createElement("button");b.className="opt";b.textContent=op;b.dataset.q=qi;b.dataset.o=oi;
+     b.addEventListener("click",()=>answer(qi,oi,opts,qd));
+     opts.appendChild(b);
+   });
+   qd.appendChild(opts);
+   const fb=document.createElement("div");fb.className="feedback";fb.dataset.fb=qi;qd.appendChild(fb);
+   qb.appendChild(qd);
+ });
+ const score=document.createElement("div");score.className="score";score.id="score";
+ score.textContent="当前得分："+state.score+" / 4（选择答案后即时反馈）";
+ qb.appendChild(score);
+ panel.appendChild(qb);
+}
+function answer(qi,oi,opts,qd){
+ const item=QUIZ[qi];const fb=qd.querySelector("[data-fb]");
+ [...opts.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;
+   if(k===item.ans)b.classList.add("correct");
+   if(k===oi&&oi!==item.ans)b.classList.add("wrong");
+   if(k!==item.ans)b.disabled=true;
+ });
+ if(oi===item.ans){
+   if(state.picks[qi]===undefined)state.score++;
+   state.picks[qi]=oi;fb.className="feedback good";fb.style.color="#15803d";fb.textContent="✓ 答对了。"+item.why;
+ }else{
+   state.picks[qi]=oi;fb.className="feedback bad";fb.style.color="#dc2626";fb.textContent="再想一想。提示："+item.why;
+ }
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4（答错可点正确项继续）";
+}
+
+/* ================= 事件委托 ================= */
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");
+ if(!b)return;
+ const a=b.dataset.act,v=b.dataset.val;
+ if(a==="case"){state.case=parseInt(v,10);render();}
+ else if(a==="p4next"){state.p4=state.p4>=3?0:state.p4+1;render();}
+ else if(a==="mult"){state.mult=parseInt(v,10);render();}
+ else if(a==="judge"){state.judge[parseInt(b.dataset.q,10)]=parseInt(b.dataset.o,10);render();}
+});
+
+render();
+</script>
+</body>
+</html>
