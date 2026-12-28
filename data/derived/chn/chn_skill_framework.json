@@ -1,16 +1,20 @@
 {
   "meta": {
     "generated_by": "scripts/build_chn_framework.py",
-    "version": 1,
-    "note": "语文能力点骨架（P0）。域复用 marble_scopes 的 9 域与判域规则；条目照搬小学单元目标（goal，可判）与初中单元条目（item，栏目锚点）。item 的 type 尚未定，标 pending，等 P1 拆条时补；小学 type 为 auto 初判，待人工复核。此处不含 assessmentPrompt 实例、不含先修边——P1/P2 的事。",
-    "source": "data/derived/chn/<book>/knowledge_index.json（小学 12 册 goals） + outline.json（初中 6 册 items）；域表与判域规则来自 scripts/marble_scopes.py",
+    "version": 2,
+    "note": "语文能力点骨架（P0）+ 作者条目（P1-A）。域复用 marble_scopes 的 9 域与判域规则；教材条目照搬小学单元目标（goal，可判）与初中单元条目（item，栏目锚点）。item 的 type 尚未定，标 pending，等拆条时补；小学 type 为 auto 初判，待人工复核。作者条目（author）只补语法与标点、字形与词语两个空域，来源是课外专项讲义（非教材），每条带讲义 PDF 页，可复核；它们单独计数（n_author），不并入 n_entries，以免把「我们补的条目」读成「教材本来就有的条目」。",
+    "source": "data/derived/chn/<book>/knowledge_index.json（小学 12 册 goals） + outline.json（初中 6 册 items）+ addl/source_text.json（作者条目，判定表 chn_addl_map.json）；域表与判域规则来自 scripts/marble_scopes.py",
     "n_books": 18,
     "n_units": 132,
     "n_entries": 686,
+    "n_authored": 60,
+    "n_author_no_desc": 3,
+    "n_authored_pending": 13,
     "n_units_skipped": 12,
     "by_src": {
       "goal": 436,
-      "item": 250
+      "item": 250,
+      "author": 60
     },
     "by_domain": {
       "语文思维": 35,
@@ -22,11 +26,24 @@
       "词语积累": 162,
       "写作": 94
     },
+    "by_domain_author": {
+      "语法与标点": 47,
+      "字形与词语": 13
+    },
+    "by_domain_author_pending": {
+      "字形与词语": 5,
+      "语法与标点": 8
+    },
+    "author_pending_why": "chn-g5a / g5b / g6a / g6b 的 addl/source_text.json 还没入库（工作区未跟踪，属他人改动），本轮不依赖未提交内容：这 13 条先挂在 pending_addl，等那四册文本层提交后整段挪进 items 即可，脚本与产物会自动补上。",
     "by_type": {
       "CONCEPTUAL": 90,
       "PROCEDURAL": 264,
       "LANGUAGE": 78,
       "META": 4
+    },
+    "by_type_author": {
+      "CONCEPTUAL": 23,
+      "PROCEDURAL": 37
     },
     "type_pending": 250,
     "domain_src": "Marble English 9 domains（同 marble.html 语文块、chnmap、map3d-pair）"
@@ -147,6 +164,1448 @@
       "book_id": "chn-g9a",
       "name": "第六单元",
       "reason": "章节数据层无条目（源缺，九上第六单元见 D-692）"
+    }
+  ],
+  "authored": [
+    {
+      "id": "au.chn-g1a.GRAM.1",
+      "book_id": "chn-g1a",
+      "grade": 1,
+      "age": "6–7",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "CONCEPTUAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "认识逗号句号",
+      "desc": "认识逗号、句号，并能够在田字格里正确书写。；能够正确使用逗号和句号。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "1一上【基】认识逗号、句号（随堂笔记.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 1
+      }
+    },
+    {
+      "id": "au.chn-g1a.GRAM.2",
+      "book_id": "chn-g1a",
+      "grade": 1,
+      "age": "6–7",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "CONCEPTUAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "认识问号感叹号",
+      "desc": "认识感叹号、问号，并能够在田字格里正确书写。；能够正确使用感叹号和问号。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "2【基】认识问号、感叹号 （随堂笔记）.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 2
+      }
+    },
+    {
+      "id": "au.chn-g1a.GRAM.3",
+      "book_id": "chn-g1a",
+      "grade": 1,
+      "age": "6–7",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "CONCEPTUAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "认识句子和数句子",
+      "desc": "知道什么是句子，并清楚句子的标志符号有哪些。；能够用“圈数法”数句子。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "3一上【阅】认识句子和数句子（随堂笔记）.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 3
+      }
+    },
+    {
+      "id": "au.chn-g1a.GRAM.5",
+      "book_id": "chn-g1a",
+      "grade": 1,
+      "age": "6–7",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "CONCEPTUAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "学习基本句式",
+      "desc": "认识“谁＋做什么”和“谁/什么＋怎么样”这2 个基本句式。；能够运用这两个基本句式进行仿写和表达。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "5一上【基】学习基本句式（随堂笔记）.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 5
+      }
+    },
+    {
+      "id": "au.chn-g1a.GRAM.6",
+      "book_id": "chn-g1a",
+      "grade": 1,
+      "age": "6–7",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "连词成句",
+      "desc": "",
+      "desc_src": "none",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "6一上【基】连词成句（随堂笔记）.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 6
+      }
+    },
+    {
+      "id": "au.chn-g1a.GRAM.7",
+      "book_id": "chn-g1a",
+      "grade": 1,
+      "age": "6–7",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "常用句式造句1",
+      "desc": "知道“一会儿……一会儿……”表示短时间内发生的两件事情，并会用“一会儿……；知道“有时候……有时候……”表示长时间内发生的两件事情或存在的两种不同的",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "7. 一上【基】常用句式造句1（随堂笔记）.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 7
+      }
+    },
+    {
+      "id": "au.chn-g1a.GRAM.8",
+      "book_id": "chn-g1a",
+      "grade": 1,
+      "age": "6–7",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "常用句式造句2",
+      "desc": "人/物可以指哪些？；身份、类别、特点、关系分别指哪些？",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "8. 一上【基】常用句式造句2（随堂笔记）.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 8
+      }
+    },
+    {
+      "id": "au.chn-g1a.GRAM.9",
+      "book_id": "chn-g1a",
+      "grade": 1,
+      "age": "6–7",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "常用句式造句3",
+      "desc": "用一个字说出这个苹果的特点。；选出苹果其中两个特点来用“又……又……”造句。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "9. 一上【基】常用句式造句3（随堂笔记）.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 9
+      }
+    },
+    {
+      "id": "au.chn-g1a.WORD.10",
+      "book_id": "chn-g1a",
+      "grade": 1,
+      "age": "6–7",
+      "domain": "Spelling & Word Study",
+      "domain_cn": "字形与词语",
+      "type": "CONCEPTUAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "学习常见量词",
+      "desc": "简单认识什么是量词。；能够给人/物加上正确的量词。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "10 一上【基】学习常见量词（随堂笔记）.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 10
+      }
+    },
+    {
+      "id": "au.chn-g1a.WORD.11",
+      "book_id": "chn-g1a",
+      "grade": 1,
+      "age": "6–7",
+      "domain": "Spelling & Word Study",
+      "domain_cn": "字形与词语",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "类型词语的积累与应用",
+      "desc": "",
+      "desc_src": "none",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "11. 一上【基】类型词语的积累与应用（随堂笔记）.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 11
+      }
+    },
+    {
+      "id": "au.chn-g1b.WORD.1",
+      "book_id": "chn-g1b",
+      "grade": 1,
+      "age": "6–7",
+      "domain": "Spelling & Word Study",
+      "domain_cn": "字形与词语",
+      "type": "CONCEPTUAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "“青”形近字",
+      "desc": "认识由“青”组成的形近字，认准读音，辨识字形，理解字义。；了解形近字“清、情、请、晴、睛”的构字规律，并会正确区分。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "1.“青”形近字 随堂笔记.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 1
+      }
+    },
+    {
+      "id": "au.chn-g1b.GRAM.2",
+      "book_id": "chn-g1b",
+      "grade": 1,
+      "age": "6–7",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "CONCEPTUAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "“的、地、得”的搭配",
+      "desc": "能够掌握“的、地、得”的搭配。；能够从不同的方面找到形容的词语。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "2.“的、地、得”的搭配  随堂笔记.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 2
+      }
+    },
+    {
+      "id": "au.chn-g1b.GRAM.3",
+      "book_id": "chn-g1b",
+      "grade": 1,
+      "age": "6–7",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "用“的、地、得”扩写句子",
+      "desc": "学习用“的、地、得”扩写句子的方法，能够进行实际运用；；能合理添加词语，让句子更生动具体。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "3.用“的、地、得”扩写句子  随堂笔记pdf.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 3
+      }
+    },
+    {
+      "id": "au.chn-g1b.WORD.4",
+      "book_id": "chn-g1b",
+      "grade": 1,
+      "age": "6–7",
+      "domain": "Spelling & Word Study",
+      "domain_cn": "字形与词语",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "音序查字法",
+      "desc": "正确区分音序和音节。；能够独立用“音序查字法”查字典。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "4.音序查字法  随堂笔记.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 4
+      }
+    },
+    {
+      "id": "au.chn-g1b.GRAM.5",
+      "book_id": "chn-g1b",
+      "grade": 1,
+      "age": "6–7",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "CONCEPTUAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "关联词句式",
+      "desc": "会用“一……就……”写句子。；会用“要是……就……”写句子。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "5.关联词句式 随堂笔记.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 5
+      }
+    },
+    {
+      "id": "au.chn-g1b.WORD.7",
+      "book_id": "chn-g1b",
+      "grade": 1,
+      "age": "6–7",
+      "domain": "Spelling & Word Study",
+      "domain_cn": "字形与词语",
+      "type": "CONCEPTUAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "区分同音字“在”“再”",
+      "desc": "能够正确区分并运用同音字“在”与“再”。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "7.区分同音字“在”“再”  随堂笔记.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 7
+      }
+    },
+    {
+      "id": "au.chn-g1b.GRAM.8",
+      "book_id": "chn-g1b",
+      "grade": 1,
+      "age": "6–7",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "仿写句子",
+      "desc": "认识什么是“AA 式叠词”。；能够从多角度找事物的特点：从“颜色、形状、味道、大小”等方面描写。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "8.仿写句子 随堂笔记pdf.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 8
+      }
+    },
+    {
+      "id": "au.chn-g1b.GRAM.9",
+      "book_id": "chn-g1b",
+      "grade": 1,
+      "age": "6–7",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "加标点符号",
+      "desc": "会正确使用“，。？！”。；会根据句子的语气判断语气词和标点符号的使用。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "9.加标点符号 随堂笔记.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 9
+      }
+    },
+    {
+      "id": "au.chn-g1b.WORD.11",
+      "book_id": "chn-g1b",
+      "grade": 1,
+      "age": "6–7",
+      "domain": "Spelling & Word Study",
+      "domain_cn": "字形与词语",
+      "type": "CONCEPTUAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "学习数量词",
+      "desc": "能够知道什么是数量词。；能够正确使用数量词描述生活中的物品。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "11.学习数量词  随堂笔记.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 11
+      }
+    },
+    {
+      "id": "au.chn-g1b.GRAM.12",
+      "book_id": "chn-g1b",
+      "grade": 1,
+      "age": "6–7",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "CONCEPTUAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "学写比喻句",
+      "desc": "认识并会判断“什么是比喻句”。；学会从事物“颜色“和“形状”方面想象，并用“……像……”写简单的“比喻句”。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "12.学写比喻句 随堂笔记pdf.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 12
+      }
+    },
+    {
+      "id": "au.chn-g2a.GRAM.1",
+      "book_id": "chn-g2a",
+      "grade": 2,
+      "age": "7–8",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "常用句式造句1",
+      "desc": "",
+      "desc_src": "none",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "1.  二上【基】常用句式造句1（随堂笔记）.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 1
+      }
+    },
+    {
+      "id": "au.chn-g2a.WORD.2",
+      "book_id": "chn-g2a",
+      "grade": 2,
+      "age": "7–8",
+      "domain": "Spelling & Word Study",
+      "domain_cn": "字形与词语",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "部首查字法",
+      "desc": "知道如何确定“部首”。；能用“部首查字法”查不认识的字。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "2. 二上【基】部首查字法（随堂笔记）.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 2
+      }
+    },
+    {
+      "id": "au.chn-g2a.GRAM.3",
+      "book_id": "chn-g2a",
+      "grade": 2,
+      "age": "7–8",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "常用句式造句2",
+      "desc": "知道“一边……一边……”表示同个人/物同一时间做的两个动作，并会造句。；知道“一手……一手……”表示两只手同时做不同的事，并会造句。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "3 二上【基】常用句式造句2 （随堂笔记）.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 3
+      }
+    },
+    {
+      "id": "au.chn-g2a.WORD.7",
+      "book_id": "chn-g2a",
+      "grade": 2,
+      "age": "7–8",
+      "domain": "Spelling & Word Study",
+      "domain_cn": "字形与词语",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "理解词语的意思",
+      "desc": "给句子中的加点词语选择正确的意思。（填序号）；给加点的词语选择恰当的近义词。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "7. 二上【阅】理解词语的意思（随堂笔记）.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 7
+      }
+    },
+    {
+      "id": "au.chn-g2a.WORD.8",
+      "book_id": "chn-g2a",
+      "grade": 2,
+      "age": "7–8",
+      "domain": "Spelling & Word Study",
+      "domain_cn": "字形与词语",
+      "type": "CONCEPTUAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "“得”字词语",
+      "desc": "能用带“得”字的词语将情况描述得更具体、更形象。；积累带“……得＋直＋怎样”和“……得＋像＋什么”的词语。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "8. 二上【基】“得”字词语（随堂笔记）.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 8
+      }
+    },
+    {
+      "id": "au.chn-g2a.GRAM.9",
+      "book_id": "chn-g2a",
+      "grade": 2,
+      "age": "7–8",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "给句子换个说法",
+      "desc": "认识陈述句、感叹句和反问句。；能够根据句子的语气和标点判断是什么句子类型，并给句子换个说法。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "9. 二上【基】给句子换个说法（随堂笔记）.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 9
+      }
+    },
+    {
+      "id": "au.chn-g2a.GRAM.13",
+      "book_id": "chn-g2a",
+      "grade": 2,
+      "age": "7–8",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "CONCEPTUAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "关联词句式",
+      "desc": "知道“如果……就……”是表示假设关系的关联词。；能够用“如果……就……”造句。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "13. 二上【基】关联词句式（随堂笔记）.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 13
+      }
+    },
+    {
+      "id": "au.chn-g2b.GRAM.1",
+      "book_id": "chn-g2b",
+      "grade": 2,
+      "age": "7–8",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "扩写句子",
+      "desc": "掌握“二加法”扩写句子。；可以完整地根据要求扩写句子。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "1.扩写句子 随堂笔记.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 1
+      }
+    },
+    {
+      "id": "au.chn-g2b.GRAM.3",
+      "book_id": "chn-g2b",
+      "grade": 2,
+      "age": "7–8",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "把字句与被字句的转换",
+      "desc": "清晰理解区分“把字句”和“被字句”的基本结构；掌握“把字句”“被字句”互换的方法，牢记口诀“一圈二变三换四抄”并会运用",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "3.把字句与被字句的转换 随堂笔记pdf.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 3
+      }
+    },
+    {
+      "id": "au.chn-g2b.GRAM.4",
+      "book_id": "chn-g2b",
+      "grade": 2,
+      "age": "7–8",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "陈述句改成“把”字句和“被”字句",
+      "desc": "理解并掌握陈述句改“把”字句、“被”字句的方法和规律。；能够正确、熟练地进行陈述句与“把”字句“被”句之间的转换。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "4.陈述句改成“把”字句和“被”字句  随堂笔记.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 4
+      }
+    },
+    {
+      "id": "au.chn-g2b.GRAM.5",
+      "book_id": "chn-g2b",
+      "grade": 2,
+      "age": "7–8",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "CONCEPTUAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "关联词句式（一）",
+      "desc": "知道“既……也……”连接同一个人或物两个不同方面的特点。；会用“既……也……”造句。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "5.关联词句式（一） 随堂笔记.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 5
+      }
+    },
+    {
+      "id": "au.chn-g2b.GRAM.6",
+      "book_id": "chn-g2b",
+      "grade": 2,
+      "age": "7–8",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "CONCEPTUAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "关联词句式（二）",
+      "desc": "明白“只要+条件，就+对应的结果”。；会用“只要……就……”造句。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "6.关联词句式（二）随堂笔记.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 6
+      }
+    },
+    {
+      "id": "au.chn-g2b.GRAM.7",
+      "book_id": "chn-g2b",
+      "grade": 2,
+      "age": "7–8",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "CONCEPTUAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "认识拟人句",
+      "desc": "认识“什么是拟人”。；能够区分“比喻”和“拟人”。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "7.认识拟人句  随堂笔记.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 7
+      }
+    },
+    {
+      "id": "au.chn-g2b.GRAM.9",
+      "book_id": "chn-g2b",
+      "grade": 2,
+      "age": "7–8",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "句子排序（一）",
+      "desc": "积累常见的“时间词”和“空间词”。；掌握“按时间发展顺序”和“按空间发展顺序”排序的方法。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "9.句子排序（一） 随堂笔记pdf.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 9
+      }
+    },
+    {
+      "id": "au.chn-g2b.GRAM.10",
+      "book_id": "chn-g2b",
+      "grade": 2,
+      "age": "7–8",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "句子排序（二）",
+      "desc": "积累“顺序词”。；会“按照事情发展顺序”进行排序。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "10.句子排序（二） 随堂笔记.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 10
+      }
+    },
+    {
+      "id": "au.chn-g2b.GRAM.11",
+      "book_id": "chn-g2b",
+      "grade": 2,
+      "age": "7–8",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "仿写句子",
+      "desc": "积累不同心情下修饰动作的四字词语。；会仿写“最后一个太阳害怕极了",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "11.仿写句子 随堂笔记.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 11
+      }
+    },
+    {
+      "id": "au.chn-g3a.GRAM.1",
+      "book_id": "chn-g3a",
+      "grade": 3,
+      "age": "8–9",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "CONCEPTUAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "认识排比句",
+      "desc": "了解排比这个修辞手法的定义和常见句式。；能够仿写简单的排比句。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "1.三上【基】认识排比句（随堂笔记）.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 1
+      }
+    },
+    {
+      "id": "au.chn-g3a.WORD.2",
+      "book_id": "chn-g3a",
+      "grade": 3,
+      "age": "8–9",
+      "domain": "Spelling & Word Study",
+      "domain_cn": "字形与词语",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "找有新鲜感的词句并分析",
+      "desc": "了解“有新鲜感的词句”具备的特点和常见的形式。；学会从文章中找出“有新鲜感的词句”并对其进行恰当、准确的分析。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "2.三上【阅】找有新鲜感的词句并分析（随堂笔记）.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 2
+      }
+    },
+    {
+      "id": "au.chn-g3a.WORD.4",
+      "book_id": "chn-g3a",
+      "grade": 3,
+      "age": "8–9",
+      "domain": "Spelling & Word Study",
+      "domain_cn": "字形与词语",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "理解词语的方法",
+      "desc": "了解有关“解释词语”类考题的常见问法和常考题型。；掌握多种理解词语的方法，并能选择合适的方法解释词语。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "4.三上【阅】理解词语的方法（随堂笔记）.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 4
+      }
+    },
+    {
+      "id": "au.chn-g3a.GRAM.6",
+      "book_id": "chn-g3a",
+      "grade": 3,
+      "age": "8–9",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "CONCEPTUAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "提示语在不同位置时标点的用法",
+      "desc": "认识一句话中的提示语和引语。；掌握提示语在不同位置时标点符号的用法。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "6.三上【基】提示语在不同位置时标点的用法（随堂笔记）.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 6
+      }
+    },
+    {
+      "id": "au.chn-g3a.GRAM.7",
+      "book_id": "chn-g3a",
+      "grade": 3,
+      "age": "8–9",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "认识修改符号并运用",
+      "desc": "认识常见的修改符号。；针对不同病句选择正确的修改符号进行修改。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "7.三上【基】认识修改符号并运用（随堂笔记）.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 7
+      }
+    },
+    {
+      "id": "au.chn-g3a.WORD.13",
+      "book_id": "chn-g3a",
+      "grade": 3,
+      "age": "8–9",
+      "domain": "Spelling & Word Study",
+      "domain_cn": "字形与词语",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "字词理解赏析",
+      "desc": "理解什么是动词。；掌握“动词的理解与赏析”这一类题目的答题思路，并能在练习中熟练运用。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "13三上【阅】字词理解赏析（随堂笔记）.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 13
+      }
+    },
+    {
+      "id": "au.chn-g3a.WORD.15",
+      "book_id": "chn-g3a",
+      "grade": 3,
+      "age": "8–9",
+      "domain": "Spelling & Word Study",
+      "domain_cn": "字形与词语",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "用abb式词语描述画面",
+      "desc": "状态/动作类；气味/味道类",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "15.三上【基】用abb式词语描述画面（随堂笔记）.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 15
+      }
+    },
+    {
+      "id": "au.chn-g3a.GRAM.18",
+      "book_id": "chn-g3a",
+      "grade": 3,
+      "age": "8–9",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "CONCEPTUAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "认识顶真句",
+      "desc": "了解顶真这种修辞手法的定义、类型和作用。；掌握顶真修辞手法的运用。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "18.三上【基】认识顶真句（随堂笔记）.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 18
+      }
+    },
+    {
+      "id": "au.chn-g3a.GRAM.19",
+      "book_id": "chn-g3a",
+      "grade": 3,
+      "age": "8–9",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "CONCEPTUAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "体会多个修饰语连用的作用",
+      "desc": "了解什么是修饰语。；体会多个修饰语连用的作用。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "19.三上【阅】体会多个修饰语连用的作用（随堂笔记）.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 19
+      }
+    },
+    {
+      "id": "au.chn-g3a.GRAM.21",
+      "book_id": "chn-g3a",
+      "grade": 3,
+      "age": "8–9",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "转述句改为直述句",
+      "desc": "理解转述句和直述句的概念。；掌握转述句改为直述句的方法，并能正确进行句式转换。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "21. 三上【基】转述句改为直述句（随堂笔记）.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 21
+      }
+    },
+    {
+      "id": "au.chn-g3b.GRAM.4",
+      "book_id": "chn-g3b",
+      "grade": 3,
+      "age": "8–9",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "陈述句改反问句",
+      "desc": "理解陈述句和反问句的基本概念，识别陈述句和反问句的句子特征。；熟练掌握将陈述句改为反问句的方法，牢记“二加、二改、一原则”并会运用。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "4.陈述句改反问句  随堂笔记.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 4
+      }
+    },
+    {
+      "id": "au.chn-g3b.GRAM.7",
+      "book_id": "chn-g3b",
+      "grade": 3,
+      "age": "8–9",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "反问句改陈述句",
+      "desc": "熟练掌握将反问句改为陈述句的方法，牢记“一原则、二删二改”并会运用。；熟悉常考题型，通过实战训练提升反问句改陈述句类题目的答题能力。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "7.反问句改陈述句  随堂笔记.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 7
+      }
+    },
+    {
+      "id": "au.chn-g3b.GRAM.8",
+      "book_id": "chn-g3b",
+      "grade": 3,
+      "age": "8–9",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "运用总分方式写排比句",
+      "desc": "学习并运用总分的方式写排比句。；总说：先想想事物有什么特点，并概括出事物的总体特征。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "8.运用总分方式写排比句  随堂笔记pdf.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 8
+      }
+    },
+    {
+      "id": "au.chn-g3b.GRAM.10",
+      "book_id": "chn-g3b",
+      "grade": 3,
+      "age": "8–9",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "修改病句之语序不当",
+      "desc": "认识4 种修改病句的符号。；学会用“对调号”修改语序不当的病句。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "10.修改病句之语序不当  随堂笔记.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 10
+      }
+    },
+    {
+      "id": "au.chn-g3b.GRAM.13",
+      "book_id": "chn-g3b",
+      "grade": 3,
+      "age": "8–9",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "修改病句之前后矛盾",
+      "desc": "学会用“删除号”修改前后矛盾的病句。；学会用“改正号”修改前后矛盾的病句。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "13.修改病句之前后矛盾  随堂笔记.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 13
+      }
+    },
+    {
+      "id": "au.chn-g3b.GRAM.14",
+      "book_id": "chn-g3b",
+      "grade": 3,
+      "age": "8–9",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "修改病句之语义重复",
+      "desc": "病因：病患表现为句子中重复使用了意思相同的词语，导致句子意思啰嗦、不清晰。；复查：对修改后的句子进行复查，看句子是否通顺，有无新语病产生，是否改变了",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "14.修改病句之语义重复  随堂笔记.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 14
+      }
+    },
+    {
+      "id": "au.chn-g3b.GRAM.16",
+      "book_id": "chn-g3b",
+      "grade": 3,
+      "age": "8–9",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "围绕一个意思把句子写具体",
+      "desc": "解开头句的中心意思。；运用所学的方法，能够围绕中心意思把句子写具体。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "16.围绕一个意思把句子写具体  随堂笔记.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 16
+      }
+    },
+    {
+      "id": "au.chn-g3b.GRAM.20",
+      "book_id": "chn-g3b",
+      "grade": 3,
+      "age": "8–9",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "直述句改为转换句",
+      "desc": "将第一人称“我”或“我们（咱们）”改为第三人称“他（她）或他（她）们”。；若句中有第二人称“你”或“你们”，或第三人称“他（她）”或“他（她）们”，",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "20.直述句改为转换句  随堂笔记.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 20
+      }
+    },
+    {
+      "id": "au.chn-g4a.GRAM.5",
+      "book_id": "chn-g4a",
+      "grade": 4,
+      "age": "9–10",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "CONCEPTUAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "认识设问句并仿写",
+      "desc": "认识设问的修辞手法以及作用。；能正确区分设问句和反问句。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "5.四上【基】认识设问句并仿写（随堂笔记）.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 5
+      }
+    },
+    {
+      "id": "au.chn-g4a.GRAM.8",
+      "book_id": "chn-g4a",
+      "grade": 4,
+      "age": "9–10",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "CONCEPTUAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "认识并列关系关联词",
+      "desc": "认识并列关系关联词的常见词组。；能在不同题型中正确使用并列关系关联词。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "8.四上【基】认识并列关系关联词（随堂笔记）.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 8
+      }
+    },
+    {
+      "id": "au.chn-g4b.GRAM.1",
+      "book_id": "chn-g4b",
+      "grade": 4,
+      "age": "9–10",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "仿写先分项列举再总说的句子",
+      "desc": "理解“仿写先分项列举再总说的句子”的概念和特点，熟知“……的……，……；能够运用所学方法，完成先分项列举再总说的句子仿写，句子表达流畅、逻辑清晰。",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "1.仿写先分项列举再总说的句子  随堂笔记.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 1
+      }
+    },
+    {
+      "id": "au.chn-g4b.GRAM.13",
+      "book_id": "chn-g4b",
+      "grade": 4,
+      "age": "9–10",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "修改病句之搭配不当",
+      "desc": "能够准确识别“搭配不当”这一病句类型，清晰阐述其在句中词语搭配错误、不符合；熟练掌握运用改正法、删除法、增补法、换位法等修改符号，对搭配不当的病句进行",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "13.修改病句之搭配不当  随堂笔记.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 13
+      }
+    },
+    {
+      "id": "au.chn-g4b.GRAM.19",
+      "book_id": "chn-g4b",
+      "grade": 4,
+      "age": "9–10",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "PROCEDURAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "修改病句之成分残缺",
+      "desc": "能够精准判断“成分残缺”这一病句类型，清晰说明句子缺少某部分致使句意不明或；熟练运用增补法，搭配恰当的修改符号，针对成分残缺的病句补充缺失词语，使句子",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "19.修改病句之成分残缺 随堂笔记.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 19
+      }
+    },
+    {
+      "id": "au.chn-g4b.GRAM.22",
+      "book_id": "chn-g4b",
+      "grade": 4,
+      "age": "9–10",
+      "domain": "Grammar & Punctuation",
+      "domain_cn": "语法与标点",
+      "type": "CONCEPTUAL",
+      "type_src": "manual",
+      "src": "author",
+      "origin": "addl",
+      "text": "冒号的用法",
+      "desc": "认识冒号的三种用法。；学习正确使用冒号",
+      "desc_src": "auto",
+      "evidence": {
+        "doc": "随堂笔记",
+        "file": "22.冒号的用法  随堂笔记.pdf",
+        "pdf_page": 1
+      },
+      "anchor": {
+        "kind": "addl",
+        "no": 22
+      }
     }
   ],
   "units": {
@@ -10603,6 +12062,7 @@
     "阅读理解": {
       "domain": "Reading Comprehension",
       "n": 256,
+      "n_author": 0,
       "n_units": 87,
       "units": [
         "chn-g1a-u1",
@@ -10697,6 +12157,7 @@
     "语法与标点": {
       "domain": "Grammar & Punctuation",
       "n": 2,
+      "n_author": 47,
       "n_units": 2,
       "units": [
         "chn-g1a-u9",
@@ -10706,6 +12167,7 @@
     "写作": {
       "domain": "Writing Composition",
       "n": 94,
+      "n_author": 0,
       "n_units": 94,
       "units": [
         "chn-g2a-u4",
@@ -10807,6 +12269,7 @@
     "字词认读": {
       "domain": "Phonics & Word Reading",
       "n": 84,
+      "n_author": 0,
       "n_units": 80,
       "units": [
         "chn-g1a-u2",
@@ -10894,6 +12357,7 @@
     "口语交际": {
       "domain": "Speaking & Listening",
       "n": 48,
+      "n_author": 0,
       "n_units": 48,
       "units": [
         "chn-g1a-u1",
@@ -10949,6 +12413,7 @@
     "词语积累": {
       "domain": "Vocabulary",
       "n": 162,
+      "n_author": 0,
       "n_units": 87,
       "units": [
         "chn-g1b-u1",
@@ -11043,12 +12508,14 @@
     "字形与词语": {
       "domain": "Spelling & Word Study",
       "n": 0,
+      "n_author": 13,
       "n_units": 0,
       "units": []
     },
     "语文思维": {
       "domain": "English Thinking",
       "n": 35,
+      "n_author": 0,
       "n_units": 21,
       "units": [
         "chn-g1a-u1",
@@ -11077,6 +12544,7 @@
     "书写": {
       "domain": "Handwriting & Transcription",
       "n": 5,
+      "n_author": 0,
       "n_units": 4,
       "units": [
         "chn-g1a-u2",

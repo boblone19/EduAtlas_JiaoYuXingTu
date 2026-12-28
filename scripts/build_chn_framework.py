@@ -21,6 +21,7 @@
 import io
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -30,6 +31,9 @@ sys.path.insert(0, HERE)
 import marble_scopes as MS  # noqa: E402  域表与判域规则只从这里取
 
 OUT = os.path.join(ROOT, "data", "derived", "chn", "chn_skill_framework.json")
+# 作者条目判定表（D-705）：只判两个空域，一条讲义 = 一个能力点
+MAP_PATH = os.path.join(ROOT, "data", "derived", "chn", "chn_addl_map.json")
+AUTHOR_DOMAINS = ("Grammar & Punctuation", "Spelling & Word Study")
 
 # ---- Marble 的 5 个 type（中文名与定义照它的 type 语义，不新造第 6 个） -------------
 TYPES = {
@@ -114,6 +118,39 @@ def junior_text(it):
     return k
 
 
+def clean_title(t):
+    """讲义标题去序号与「通关手册 / 随堂笔记 / pdf」这类文件尾巴，只留能力点本名。"""
+    s = (t or "").strip()
+    s = re.sub(r"^\s*\d+\s*[.．、]\s*", "", s)
+    for w in ("通关手册", "随堂笔记"):
+        s = s.replace("（%s）" % w, "").replace("(%s)" % w, "").replace(w, "")
+    s = re.sub(r"(?i)\.?\s*(pdf|docx|df)\s*$", "", s)
+    s = re.sub(r"[\s:：、]+$", "", s)
+    return s.strip()
+
+
+def addl_desc(tp):
+    """讲义第 1 页的「1. … 2. …」就是这一讲的目标句，取前两条当 description。"""
+    txt = ""
+    for f in tp.get("files") or []:
+        for pg in f.get("pages") or []:
+            if pg.get("pdf_page") == 1 and pg.get("text"):
+                txt = pg["text"]
+                break
+        if txt:
+            break
+    got = []
+    for line in txt.splitlines():
+        m = re.match(r"^\s*[0-9１-９]{1,2}\s*[.．、]\s*(.+)$", line)
+        if m:
+            v = m.group(1).strip()
+            if 4 <= len(v) <= 70:
+                got.append(v)
+        if len(got) >= 2:
+            break
+    return "；".join(got)
+
+
 def main():
     ax = book_axis()
     units = {}
@@ -182,11 +219,62 @@ def main():
                           "name": u.get("name") or "", "no": no,
                           "src": "item", "entries": entries}
 
+    # ---- 作者条目（D-705）：语法与标点 / 字形与词语两个空域，判定表在 chn_addl_map.json ----
+    amap = json.load(open(MAP_PATH, encoding="utf-8"))
+    authored = []
+    by_type_a = {}
+    n_no_desc = 0
+    for it in amap["items"]:
+        b, no = it["book"], it["no"]
+        sp_p = os.path.join(ROOT, "data", "derived", "chn", b, "addl", "source_text.json")
+        if not os.path.exists(sp_p):
+            raise SystemExit("作者条目找不到讲义文本层：%s" % b)
+        sp = json.load(open(sp_p, encoding="utf-8"))
+        tp = next((t for t in (sp.get("topics") or []) if t.get("no") == no), None)
+        if tp is None:
+            raise SystemExit("作者条目找不到讲次：%s #%s" % (b, no))
+        d = it["domain"]
+        if d not in MS.CHN_CN:
+            raise SystemExit("作者条目域不在 9 域内：%s（%s #%s）" % (d, b, no))
+        ev = {}
+        for f in tp.get("files") or []:
+            ev = {"doc": f.get("doc") or "", "file": f.get("file") or "", "pdf_page": 1}
+            break
+        desc = addl_desc(tp)
+        if not desc:
+            n_no_desc += 1
+        authored.append({
+            "id": "au.%s.%s.%d" % (b, "GRAM" if d == "Grammar & Punctuation" else "WORD", no),
+            "book_id": b, "grade": ax[b]["grade"], "age": ax[b]["age"],
+            "domain": d, "domain_cn": MS.CHN_CN[d],
+            "type": it["type"], "type_src": "manual",
+            "src": "author", "origin": "addl",
+            "text": clean_title(tp.get("title")),
+            "desc": desc,
+            "desc_src": "auto" if desc else "none",
+            "evidence": ev,
+            "anchor": {"kind": "addl", "no": no},
+        })
+        by_src["author"] = by_src.get("author", 0) + 1
+        by_type_a[it["type"]] = by_type_a.get(it["type"], 0) + 1
+    n_authored = len(authored)
+    per_a = {}
+    for a in authored:
+        per_a[a["domain"]] = per_a.get(a["domain"], 0) + 1
+
+    # 挂在 pending_addl 的：讲义文本层还没入库，本轮不依赖未提交内容。等 chn-g5a/g5b/g6a/g6b 的
+    # addl/source_text.json 提交后，把这 13 条从 pending_addl 整段挪进 items，脚本与产物会自动补上。
+    pend = amap.get("pending_addl") or []
+    per_p = {}
+    for it in pend:
+        per_p[it["domain"]] = per_p.get(it["domain"], 0) + 1
+
     # ---- 域的 grid：一域一列，列里排它出现过的单元（与 marble.html 同域名字） ----
     grid = {}
     for d, cn in MS.CHN_CN.items():
         us = [uid for uid, u in units.items() if any(e["domain"] == d for e in u["entries"])]
-        grid[cn] = {"domain": d, "n": per.get(d, 0), "n_units": len(us),
+        grid[cn] = {"domain": d, "n": per.get(d, 0), "n_author": per_a.get(d, 0),
+                    "n_units": len(us),
                     "units": sorted(us, key=lambda x: (BOOKS.index(x.split("-u")[0]),
                                                        unit_no(x.split("-u")[1])))}
 
@@ -194,23 +282,31 @@ def main():
     doc = {
         "meta": {
             "generated_by": "scripts/build_chn_framework.py",
-            "version": 1,
-            "note": "语文能力点骨架（P0）。域复用 marble_scopes 的 9 域与判域规则；条目照搬小学单元目标"
+            "version": 2,
+            "note": "语文能力点骨架（P0）+ 作者条目（P1-A）。域复用 marble_scopes 的 9 域与判域规则；教材条目照搬小学单元目标"
                     "（goal，可判）与初中单元条目（item，栏目锚点）。item 的 type 尚未定，标 pending，"
-                    "等 P1 拆条时补；小学 type 为 auto 初判，待人工复核。此处不含 assessmentPrompt 实例、"
-                    "不含先修边——P1/P2 的事。",
+                    "等拆条时补；小学 type 为 auto 初判，待人工复核。作者条目（author）只补语法与标点、字形与词语两个空域，"
+                    "来源是课外专项讲义（非教材），每条带讲义 PDF 页，可复核；它们单独计数（n_author），不并入 n_entries，"
+                    "以免把「我们补的条目」读成「教材本来就有的条目」。",
             "source": "data/derived/chn/<book>/knowledge_index.json（小学 12 册 goals）"
-                      " + outline.json（初中 6 册 items）；域表与判域规则来自 scripts/marble_scopes.py",
+                      " + outline.json（初中 6 册 items）+ addl/source_text.json（作者条目，判定表 chn_addl_map.json）；"
+                      "域表与判域规则来自 scripts/marble_scopes.py",
             "n_books": len(BOOKS), "n_units": len(units), "n_entries": n_entries,
+            "n_authored": n_authored, "n_author_no_desc": n_no_desc,
+            "n_authored_pending": len(pend),
             "n_units_skipped": len(skipped),
             "by_src": by_src, "by_domain": {MS.CHN_CN[k]: v for k, v in per.items()},
-            "by_type": by_type, "type_pending": n_pending,
+            "by_domain_author": {MS.CHN_CN[k]: v for k, v in per_a.items()},
+            "by_domain_author_pending": {MS.CHN_CN[k]: v for k, v in per_p.items()},
+            "author_pending_why": amap.get("pending_why") or "",
+            "by_type": by_type, "by_type_author": by_type_a, "type_pending": n_pending,
             "domain_src": "Marble English 9 domains（同 marble.html 语文块、chnmap、map3d-pair）",
         },
         "domains": dict(MS.CHN_CN),
         "types": TYPES,
         "prompt_tpl": PROMPT_TPL,
         "skipped": skipped,
+        "authored": authored,
         "units": units,
         "grid": grid,
     }
@@ -238,6 +334,27 @@ def main():
     for s in skipped:
         if not s["reason"]:
             errs.append("跳过单元 %s 没写 reason" % s["uid"])
+    if n_authored != len(amap["items"]):
+        errs.append("作者条目 %d != 判定表 %d" % (n_authored, len(amap["items"])))
+    if sum(g["n_author"] for g in grid.values()) != n_authored:
+        errs.append("grid 的 n_author 合计与作者条目数不等")
+    seen_a = {(a["book_id"], a["anchor"]["no"]) for a in authored}
+    for it in pend:
+        if (it.get("book"), it.get("no")) in seen_a:
+            errs.append("pending_addl 与 items 重复：%s #%s" % (it.get("book"), it.get("no")))
+        if it.get("domain") not in AUTHOR_DOMAINS or it.get("type") not in TYPES:
+            errs.append("pending_addl 域或 type 非法：%s #%s" % (it.get("book"), it.get("no")))
+    if pend and not (amap.get("pending_why") or "").strip():
+        errs.append("有 pending_addl 却没写 pending_why")
+    for a in authored:
+        if not a["text"]:
+            errs.append("作者条目标题清洗后为空：%s" % a["id"])
+        if not a["evidence"].get("file"):
+            errs.append("作者条目缺讲义文件名：%s" % a["id"])
+        if a["domain"] not in AUTHOR_DOMAINS:
+            errs.append("作者条目越界到非本轮域：%s %s" % (a["id"], a["domain"]))
+        if a["type"] not in TYPES:
+            errs.append("作者条目 type 非法：%s" % a["id"])
     if errs:
         for e in errs[:20]:
             print("  ✗", e)
@@ -251,9 +368,12 @@ def main():
     print("写出 %s（%.1f KB）" % (OUT.replace(ROOT + os.sep, ""), os.path.getsize(OUT) / 1024.0))
     print("册 %d / 单元 %d / 条目 %d（goal %d · item %d）" %
           (len(BOOKS), len(units), n_entries, by_src["goal"], by_src["item"]))
-    print("type：%s；pending %d" % (dict(sorted(by_type.items())), n_pending))
+    print("作者条目 %d（%s）；无目标句 %d 条" %
+          (n_authored, json.dumps({MS.CHN_CN[k]: v for k, v in per_a.items()}, ensure_ascii=False), n_no_desc))
+    print("type：%s；作者 %s；pending %d" % (dict(sorted(by_type.items())),
+                                            dict(sorted(by_type_a.items())), n_pending))
     for cn, g in grid.items():
-        print("  %-6s %3d 条 / %2d 个单元" % (cn, g["n"], g["n_units"]))
+        print("  %-6s %3d 条 / %2d 个单元 / 作者 %d" % (cn, g["n"], g["n_units"], g["n_author"]))
     print("跳过 %d 个无目标单元：%s" %
           (len(skipped), "、".join("%s(%s)" % (s["uid"], s["reason"][:6]) for s in skipped)))
 
