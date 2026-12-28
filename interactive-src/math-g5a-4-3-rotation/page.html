@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>旋转 · 互动课件（五年级上册 4.3）</title>
+<style>
+:root{--blue:#2563eb;--teal:#0f766e;--amber:#b45309;--red:#dc2626;--green:#15803d;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}
+body{margin:0;background:#eef2f7;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#7c2d12,#b45309 55%,#0e7490);color:#fff;border-radius:16px;padding:18px 24px;box-shadow:0 8px 24px rgba(180,83,9,.18);}
+.head h1{margin:0 0 6px;font-size:23px;letter-spacing:.5px;}
+.head .sub{font-size:13.5px;opacity:.94;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #fed7aa;background:#fff;color:#9a3412;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s;}
+.tab:hover{background:#fff7ed;}
+.tab.active{background:var(--amber);border-color:var(--amber);color:#fff;box-shadow:0 4px 12px rgba(180,83,9,.3);}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;box-shadow:0 4px 18px rgba(15,23,42,.05);}
+.panel.active{display:block;}
+.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:stretch;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px 8px 4px;min-width:0;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--blue);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0f9ff;border-color:#bae6fd;}
+.rule .bt{color:#0369a1;}
+.scope{background:#fffbeb;border-color:#fde68a;}
+.scope .bt{color:#92400e;}
+.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ffedd5;color:#9a3412;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;transition:.12s;line-height:1.5;}
+.opt:hover{border-color:var(--amber);background:#fff7ed;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}
+.score{font-size:13px;color:var(--muted);margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;line-height:1.7;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;break-inside:avoid;border:none;box-shadow:none;}.head{box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>4.3 旋转 · 图形的运动（四）</h1>
+    <div class="sub">人教版五年级上册 · 教材第 46–48 页正文探究 ｜ 旋转三要素 · 旋转特征 · 方格纸上画旋转 90° 图形</div>
+  </div>
+  <div class="crumb">配套节页：《4.3 旋转》教材页（五年级上册） ｜ 本课件只做正文探究，车杆“做一做”、例 8 卡片综合与练习九在纸质教材完成</div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="panels"></div>
+  <div class="foot-note">EduAtlas 小学数学 · 五年级上册 · 4.3 旋转互动课件（自包含，无外部资源）<br>建议配合教材第 46–48 页使用；方格纸作图请在课本上完成。</div>
+</div>
+
+<script>
+"use strict";
+const SVGNS="http://www.w3.org/2000/svg";
+const VB="32 160 936 440";
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},attrs||{}),parent);t.textContent=s;return t;}
+function mrect(parent,x,y,w,h,rx,fill,stroke,sw){return el("rect",{x,y,width:w,height:h,rx:rx||14,fill:fill||"#fbfcfe",stroke:stroke||"#e5e7eb","stroke-width":sw||1.5},parent);}
+function line(parent,x1,y1,x2,y2,stroke,sw,dash){return el("line",{x1,y1,x2,y2,stroke:stroke||"#94a3b8","stroke-width":sw||2,"stroke-dasharray":dash||""},parent);}
+function circle(parent,cx,cy,r,fill,stroke,sw){return el("circle",{cx,cy,r,fill:fill||"#fff",stroke:stroke||"#334155","stroke-width":sw||2},parent);}
+function poly(parent,pts,fill,stroke,sw,dash){return el("polygon",{points:pts.map(p=>p[0]+","+p[1]).join(" "),fill:fill||"none",stroke:stroke||"#1f2937","stroke-width":sw||3,"stroke-linejoin":"round","stroke-dasharray":dash||""},parent);}
+function path(parent,d,fill,stroke,sw,dash){return el("path",{d,fill:fill||"none",stroke:stroke||"#1f2937","stroke-width":sw||3,"stroke-linejoin":"round","stroke-linecap":"round","stroke-dasharray":dash||""},parent);}
+function arrowHead(parent,x,y,ang,color,size){
+  const a=ang*Math.PI/180,s=size||11;
+  const p1=[x,y],p2=[x-s*Math.cos(a-0.42),y-s*Math.sin(a-0.42)],p3=[x-s*Math.cos(a+0.42),y-s*Math.sin(a+0.42)];
+  poly(parent,[p1,p2,p3],color,"none",0);
+}
+function grid(g,x0,y0,c,cols,rows){
+  for(let i=0;i<=cols;i++) line(g,x0+i*c,y0,x0+i*c,y0+rows*c,"#cfe6f5",1);
+  for(let j=0;j<=rows;j++) line(g,x0,y0+j*c,x0+cols*c,y0+j*c,"#cfe6f5",1);
+  el("rect",{x:x0,y:y0,width:cols*c,height:rows*c,fill:"none",stroke:"#38a3d1","stroke-width":2.5},g);
+}
+/* 屏幕坐标（y 向下）：角度 0=右，正角顺时针 */
+function polar(cx,cy,r,deg){const a=deg*Math.PI/180;return [cx+r*Math.cos(a),cy+r*Math.sin(a)];}
+function arcD(cx,cy,r,a0,a1){
+  const p0=polar(cx,cy,r,a0),p1=polar(cx,cy,r,a1);
+  const large=Math.abs(a1-a0)>180?1:0;
+  const sweep=a1>a0?1:0;
+  return `M${p0[0].toFixed(1)} ${p0[1].toFixed(1)} A${r} ${r} 0 ${large} ${sweep} ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}`;
+}
+/* 绕 o 旋转点，deg 正=顺时针 */
+function rotPt(p,o,deg){
+  const a=deg*Math.PI/180,dx=p[0]-o[0],dy=p[1]-o[1];
+  return [o[0]+dx*Math.cos(a)-dy*Math.sin(a), o[1]+dx*Math.sin(a)+dy*Math.cos(a)];
+}
+/* 作图步骤圈号徽章（白底，压在线上也清晰） */
+function badge(g,x,y,n){
+  const gg=el("g",{"data-badge":String(n)},g);
+  circle(gg,x,y,12.5,"#ffffff","#15803d",2.4);
+  txt(gg,x,y+5.5,String(n),{"font-size":15,"font-weight":800,fill:"#15803d","text-anchor":"middle"});
+}
+
+const STEPS=[
+ {tab:"1 钟面与三要素", title:"活动 1 · 例 6：指针是怎样旋转的", pill:"中心 O · 方向 · 角度",
+  desc:"点选右侧四种走动，观察指针绕点 O、按顺时针方向转过的角度。钟面每一大格是 30°：12→1 转 30°，1→3 转 60°，3→6 转 90°，6→12 转 180°。",
+  tips:"说旋转时要讲清三要素：绕哪一点、什么方向、转多少度。",
+  expr:"旋转三要素：中心、方向、角度",
+  ruleTitle:"旋转的三要素", rule:"物体绕一个点（或一条轴）转动叫旋转。描述旋转要说清：①旋转中心（绕哪个点 O）；②旋转方向（顺时针或逆时针）；③旋转角度（如 90°）。钟面每大格 30°。",
+  scope:"仅对应教材第 46 页例 6(1)。同页车杆“做一做”是填空，保持纸笔，不做互动闯关。"},
+ {tab:"2 旋转的特征", title:"活动 2 · 例 6(2)：三角尺绕 O 转 90°", pill:"O 不动 · 对应边等长",
+  desc:"选择方向与角度档，观察三角尺绕点 O 旋转：点 O 的位置不变，每条直角边都绕 O 转过相同的角度，长度也不变。",
+  tips:"旋转前后，对应点到旋转中心的距离相等。",
+  expr:"旋转：位置方向变，形状大小不变",
+  ruleTitle:"旋转的特征", rule:"旋转时旋转中心 O 保持不动；图形上每个点都绕 O 沿同一方向转过相同角度；对应点到 O 的距离相等，对应角相等；图形的形状、大小不变，只是位置和方向改变。",
+  scope:"对应第 46 页例 6(2) 三角尺旋转观察；第 47 页例 7 的方格作图放在活动 3。"},
+ {tab:"3 方格画旋转图形", title:"活动 3 · 例 7：三角形 AOB 绕 O 顺时针转 90°", pill:"找关键点—数格—连线",
+  desc:"按三步画出旋转后的三角形：①把 OB 绕 O 顺时针转 90° 画 OB′；②把 OA 绕 O 顺时针转 90° 画 OA′；③连接 A′、B′。可切换逆时针，对应同页“做一做”。",
+  tips:"先转与 O 相连的两条边，再连第三边，又对又快。",
+  expr:"画旋转图：定中心 → 转边数格 → 连线",
+  ruleTitle:"方格纸上画旋转图形", rule:"①找关键点（如 A、B）；②把关键点与旋转中心 O 相连；③按方向和角度数出对应点（如 OA=3 格、OB=4 格，旋转后格数不变）；④按原图形顺序连接对应点。",
+  scope:"仅例 7 正文三步与方向切换演示。例 8 四张卡片的运动过程、练习九第 1–7 题均为综合表达与练习，保持纸笔。"},
+ {tab:"4 小结与核对", title:"活动 4 · 知识网络与核对", pill:"三要素 · 特征 · 画法",
+  desc:"回顾旋转的三要素、特征和方格作图步骤，完成 4 题核对。",
+  tips:"平移不改变方向，旋转会改变方向。",
+  expr:"旋转：绕点、定向、定角",
+  ruleTitle:"本节知识网络", rule:"旋转三要素是中心、方向、角度；旋转中心不动、对应点到中心距离相等、形状大小不变；方格作图按“找关键点—连 O—数格描点—连线”进行。",
+  scope:"小结只覆盖第 46–48 页正文探究；4.4《设计图案》为动手实践，练习九与单元整理复习不做互动。"}
+];
+
+const state={step:0,picks:{},score:0,clock:"c1",rotAngle:0,rotDir:"cw",drawPhase:0,dir2:"cw"};
+const CLOCKS={
+ c1:{f:12,t:1,d:30,label:"12 → 1",ans:"30°"},
+ c2:{f:1,t:3,d:60,label:"1 → 3",ans:"60°"},
+ c3:{f:3,t:6,d:90,label:"3 → 6",ans:"90°"},
+ c4:{f:6,t:12,d:180,label:"6 → 12",ans:"180°"}
+};
+
+const QUIZ=[
+ {q:"描述一个旋转现象，不需要说清的是（ ）。",opts:["旋转中心","旋转方向","图形的颜色"],ans:2,why:"旋转三要素是中心、方向、角度，与颜色无关。"},
+ {q:"钟面指针从“3”走到“6”，绕点 O 按顺时针方向旋转了（ ）。",opts:["30°","90°","180°"],ans:1,why:"3 到 6 是 3 大格，每大格 30°，3×30°=90°。"},
+ {q:"三角形 AOB 绕 O 顺时针旋转 90°，竖直向上的线段 OB 转到（ ）。",opts:["O 的正右方","O 的正左方","O 的正下方"],ans:0,why:"顺时针 90°，向上的边转向右；OB=4 格，OB′ 在 O 正右方 4 格。"},
+ {q:"一个图形旋转后，发生变化的是（ ）。",opts:["形状和大小","位置和方向","对应点到 O 的距离"],ans:1,why:"旋转不改变形状、大小和对应点到中心的距离，只改变位置与方向。"}
+];
+
+const tabsEl=document.getElementById("tabs"),panelsEl=document.getElementById("panels");
+STEPS.forEach((s,i)=>{
+ const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.dataset.step=i;
+ b.addEventListener("click",()=>{state.step=i;render();});tabsEl.appendChild(b);
+ const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panelsEl.appendChild(p);
+});
+
+function render(){
+ [...tabsEl.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panelsEl.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);
+ panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const goal=document.createElement("p");goal.className="goal";goal.textContent=s.desc;panel.appendChild(goal);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":s.title});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ drawCanvas(svg,state.step);
+ drawRight(side,state.step);
+ if(state.step===3) drawQuiz(panel);
+}
+
+function drawCanvas(g,i){
+ mrect(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);
+ txt(g,64,202,STEPS[i].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700,fill:"#0f172a"});
+ if(i===0) drawS1(g);
+ if(i===1) drawS2(g);
+ if(i===2) drawS3(g);
+ if(i===3) drawS4(g);
+}
+
+/* ---- S1 钟面三要素 ---- */
+function drawClockFace(g,cx,cy,R){
+ circle(g,cx,cy,R,"#ffffff","#94a3b8",2);
+ for(let k=0;k<12;k++){
+   const deg=-90+k*30;
+   const p1=polar(cx,cy,R-10,deg),p2=polar(cx,cy,R-2,deg);
+   line(g,p1[0],p1[1],p2[0],p2[1],"#64748b",k%3===0?2.6:1.4);
+   const pn=polar(cx,cy,R-25,deg);
+   txt(g,pn[0],pn[1]+5,String(k===0?12:k),{"font-size":15,"font-weight":k%3===0?800:400,fill:"#334155","text-anchor":"middle"});
+ }
+}
+function drawS1(g){
+ const cx=232,cy=402,R=106;
+ drawClockFace(g,cx,cy,R);
+ const c= CLOCKS[state.clock];
+ const startDeg=-90+c.f*30, endDeg=startDeg+c.d;
+ const pFrom=polar(cx,cy,R-46,startDeg), pTo=polar(cx,cy,R-36,endDeg);
+ // 起始指针（灰虚线）
+ line(g,cx,cy,pFrom[0],pFrom[1],"#9ca3af",5,"7 5");
+ circle(g,pFrom[0],pFrom[1],3.5,"#9ca3af","none",0);
+ // 旋转弧
+ path(g,arcD(cx,cy,58,startDeg,endDeg),"none","#dc2626",3);
+ const arcEnd=polar(cx,cy,58,endDeg);
+ arrowHead(g,arcEnd[0],arcEnd[1],endDeg+90,"#dc2626",11);
+ const midDeg=(startDeg+endDeg)/2, pLab=polar(cx,cy,78,midDeg);
+ txt(g,pLab[0],pLab[1]+6,c.d+"°",{"font-size":20,"font-weight":800,fill:"#b91c1c","text-anchor":"middle"});
+ // 终态指针（黑实线+箭头）
+ line(g,cx,cy,pTo[0],pTo[1],"#111827",6);
+ arrowHead(g,pTo[0],pTo[1],endDeg,"#111827",13);
+ circle(g,cx,cy,7,"#dc2626","#fff",2.5);
+ txt(g,cx-12,cy+20,"O",{"font-size":18,"font-weight":800,fill:"#b91c1c","text-anchor":"end"});
+ // 下方结论
+ txt(g,cx,548,"指针绕点 O 按顺时针方向旋转了 "+c.d+"°",{"font-size":19,"font-weight":800,fill:"#7c2d12","text-anchor":"middle"});
+ // 内嵌操作卡
+ const kx=628,ky=222,kw=288,kh=330;
+ mrect(g,kx,ky,kw,kh,14,"#fff7ed","#fed7aa",1.5);
+ txt(g,kx+18,ky+34,"选择指针走动",{"font-size":19,"font-weight":800,fill:"#9a3412"});
+ Object.keys(CLOCKS).forEach((key,idx)=>{
+   const col=idx%2,row=Math.floor(idx/2);
+   const bx=kx+18+col*132, by=ky+52+row*52;
+   const on=state.clock===key;
+   const gg=el("g",{"data-clock":key,style:"cursor:pointer"},g);
+   mrect(gg,bx,by,122,42,10,on?"#b45309":"#fff",on?"#b45309":"#fdba74",1.6);
+   txt(gg,bx+61,by+27,CLOCKS[key].label,{"font-size":16,"font-weight":700,fill:on?"#fff":"#9a3412","text-anchor":"middle"});
+ });
+ txt(g,kx+18,ky+178,"当前："+c.label+" 转 "+c.ans,{"font-size":21,"font-weight":800,fill:"#b45309"});
+ ["每一大格对应 30°；","旋转方向都是顺时针。","","三要素：绕点 O、","顺时针、转过的角度。"].forEach((t,k)=>
+   txt(g,kx+18,ky+214+k*24,t,{"font-size":15.5,fill:"#374151"}));
+}
+
+/* ---- S2 三角尺旋转特征 ---- */
+function drawS2(g){
+ const x0=110,y0=224,c=32,cols=12,rows=11;
+ grid(g,x0,y0,c,cols,rows);
+ const O=[238,384],P=[238,288],Q=[366,384]; // 直角在 O，OP 上 3 格，OQ 右 4 格
+ const a=state.rotAngle, dir=state.rotDir;
+ const deg=dir==="cw"?a:-a;
+ // 原位淡轮廓
+ poly(g,[O,P,Q],"none","#94a3b8",2.2,"7 5");
+ // 当前旋转三角尺
+ const rg=el("g",{transform:"rotate("+deg+" "+O[0]+" "+O[1]+")"},g);
+ poly(rg,[O,P,Q],"rgba(37,99,235,.16)","#1d4ed8",3);
+ // 旋转弧（从向上边到当前边）
+ if(a>0){
+   const start=-90,end=dir==="cw"?-90+a:-90-a;
+   path(g,arcD(O[0],O[1],46,start,end),"none","#dc2626",2.8);
+   const ae=polar(O[0],O[1],46,end);
+   arrowHead(g,ae[0],ae[1],end+(dir==="cw"?90:-90),"#dc2626",10);
+   const ml=(start+end)/2,pl=polar(O[0],O[1],64,ml);
+   txt(g,pl[0],pl[1]+5,a+"°",{"font-size":17,"font-weight":800,fill:"#b91c1c","text-anchor":"middle"});
+ }
+ const halo={stroke:"#fbfcfe","stroke-width":4,"paint-order":"stroke"};
+ // 90° 时显示对应点与等长标注（标签放图形外侧，避免与原位顶点重叠）
+ if(a===90){
+   const Pp=rotPt(P,O,deg),Qp=rotPt(Q,O,deg);
+   line(g,O[0],O[1],Pp[0],Pp[1],"#15803d",2.4,"6 5");
+   line(g,O[0],O[1],Qp[0],Qp[1],"#15803d",2.4,"6 5");
+   circle(g,Pp[0],Pp[1],6,"#16a34a","#fff",2);
+   circle(g,Qp[0],Qp[1],6,"#16a34a","#fff",2);
+   if(dir==="cw"){
+     txt(g,Pp[0]+12,Pp[1]+5,"P′ 3格",Object.assign({"font-size":15.5,"font-weight":800,fill:"#15803d","text-anchor":"start"},halo));
+     txt(g,Qp[0],Qp[1]+26,"Q′ 4格",Object.assign({"font-size":15.5,"font-weight":800,fill:"#15803d","text-anchor":"middle"},halo));
+   }else{
+     txt(g,Pp[0]-12,Pp[1]+5,"P′ 3格",Object.assign({"font-size":15.5,"font-weight":800,fill:"#15803d","text-anchor":"end"},halo));
+     txt(g,Qp[0],Qp[1]-12,"Q′ 4格",Object.assign({"font-size":15.5,"font-weight":800,fill:"#15803d","text-anchor":"middle"},halo));
+   }
+ }
+ circle(g,O[0],O[1],6.5,"#dc2626","#fff",2.5);
+ txt(g,O[0]-12,O[1]+20,"O",{"font-size":18,"font-weight":800,fill:"#b91c1c","text-anchor":"end"});
+ if(a===0){
+   txt(g,P[0]-10,P[1]-8,"P",{"font-size":17,"font-weight":800,fill:"#1d4ed8","text-anchor":"end"});
+   txt(g,Q[0]+10,Q[1]-8,"Q",{"font-size":17,"font-weight":800,fill:"#1d4ed8"});
+ }else if(a<90){
+   const Pc=rotPt(P,O,deg),Qc=rotPt(Q,O,deg);
+   txt(g,Pc[0]+9,Pc[1]-8,"P",Object.assign({"font-size":17,"font-weight":800,fill:"#1d4ed8"},halo));
+   txt(g,Qc[0]+9,Qc[1]-8,"Q",Object.assign({"font-size":17,"font-weight":800,fill:"#1d4ed8"},halo));
+ }
+ // 内嵌控制卡
+ const kx=628,ky=222,kw=288,kh=330;
+ mrect(g,kx,ky,kw,kh,14,"#f0f9ff","#bae6fd",1.5);
+ txt(g,kx+18,ky+34,"旋转方向与角度",{"font-size":19,"font-weight":800,fill:"#0369a1"});
+ [["cw","顺时针"],["ccw","逆时针"]].forEach(([k,lab],idx)=>{
+   const bx=kx+18+idx*132,by=ky+50;
+   const on=dir===k;
+   const gg=el("g",{"data-rotdir":k,style:"cursor:pointer"},g);
+   mrect(gg,bx,by,122,40,10,on?"#0369a1":"#fff",on?"#0369a1":"#7dd3fc",1.6);
+   txt(gg,bx+61,by+26,lab,{"font-size":16,"font-weight":700,fill:on?"#fff":"#0369a1","text-anchor":"middle"});
+ });
+ txt(g,kx+18,ky+118,"旋转角度档",{"font-size":15.5,"font-weight":700,fill:"#075985"});
+ [0,30,60,90].forEach((v,idx)=>{
+   const col=idx%2,row=Math.floor(idx/2);
+   const bx=kx+18+col*132, by=ky+130+row*48;
+   const on=a===v;
+   const gg=el("g",{"data-angle":String(v),style:"cursor:pointer"},g);
+   mrect(gg,bx,by,122,38,10,on?"#0369a1":"#fff",on?"#0369a1":"#7dd3fc",1.6);
+   txt(gg,bx+61,by+25,v+"°",{"font-size":16,"font-weight":700,fill:on?"#fff":"#0369a1","text-anchor":"middle"});
+ });
+ const note=a===90
+   ? (dir==="cw"?"转到 90°：OP′=3 格、OQ′=4 格，":"转到 90°（逆）：OP′=3 格、OQ′=4 格，")+"长度不变，O 不动。"
+   : "拖动角度档，观察两条直角边一起绕 O 转动；点 O 始终不动。";
+ wrapText(g,note,kx+18,ky+240,kw-36,24,15.5,"#374151");
+}
+
+/* ---- S3 例7 三步作图 ---- */
+function drawS3(g){
+ const x0=110,y0=232,c=34,cols=13,rows=9;
+ grid(g,x0,y0,c,cols,rows);
+ const O=[280,402],A=[178,402],B=[280,266]; // OA=3 向左，OB=4 向上
+ const phase=state.drawPhase, deg=state.dir2==="cw"?90:-90;
+ const Ap=rotPt(A,O,deg),Bp=rotPt(B,O,deg);
+ // 方向弧（O 附近）
+ const arcStart=-90,arcEnd=state.dir2==="cw"?0:-180;
+ path(g,arcD(O[0],O[1],34,arcStart,arcEnd),"none","#dc2626",2.6);
+ const ae=polar(O[0],O[1],34,arcEnd);
+ arrowHead(g,ae[0],ae[1],arcEnd+(state.dir2==="cw"?90:-90),"#dc2626",10);
+ // 原三角形
+ poly(g,[A,O,B],"rgba(37,99,235,.12)","#1d4ed8",3);
+ circle(g,O[0],O[1],6,"#dc2626","#fff",2);
+ txt(g,O[0]+10,O[1]+20,"O",{"font-size":18,"font-weight":800,fill:"#b91c1c"});
+ txt(g,A[0]-12,A[1]+6,"A",{"font-size":18,"font-weight":800,fill:"#1d4ed8","text-anchor":"end"});
+ txt(g,B[0]+10,B[1]-8,"B",{"font-size":18,"font-weight":800,fill:"#1d4ed8"});
+ if(phase>=1){
+   line(g,O[0],O[1],Bp[0],Bp[1],"#15803d",3,"7 5");
+   circle(g,Bp[0],Bp[1],6.5,"#16a34a","#fff",2);
+   txt(g,Bp[0]+(state.dir2==="cw"?10:-10),Bp[1]+6,"B′",{"font-size":18,"font-weight":800,fill:"#15803d","text-anchor":state.dir2==="cw"?"start":"end"});
+ }
+ if(phase>=2){
+   line(g,O[0],O[1],Ap[0],Ap[1],"#15803d",3,"7 5");
+   circle(g,Ap[0],Ap[1],6.5,"#16a34a","#fff",2);
+   txt(g,Ap[0]+(state.dir2==="cw"?10:-10),Ap[1]-8,"A′",{"font-size":18,"font-weight":800,fill:"#15803d","text-anchor":state.dir2==="cw"?"start":"end"});
+ }
+ if(phase>=3){
+   poly(g,[Ap,O,Bp],"rgba(22,163,74,.16)","#15803d",3);
+   line(g,Ap[0],Ap[1],Bp[0],Bp[1],"#15803d",3.2);
+ }
+ // 步骤圈号徽章统一在图形最上层绘制，位置随顺/逆时针几何计算
+ if(phase>=1){const m1=[(O[0]+Bp[0])/2,(O[1]+Bp[1])/2];badge(g,m1[0],m1[1]+25,1);}
+ if(phase>=2){const m2=[(O[0]+Ap[0])/2,(O[1]+Ap[1])/2];badge(g,m2[0]+(state.dir2==="cw"?-21:21),m2[1],2);}
+ if(phase>=3){
+   const m3=[(Ap[0]+Bp[0])/2,(Ap[1]+Bp[1])/2];
+   const dx=m3[0]-O[0],dy=m3[1]-O[1],L=Math.hypot(dx,dy)||1;
+   badge(g,m3[0]+dx/L*28,m3[1]+dy/L*28,3);
+ }
+ // 内嵌控制卡
+ const kx=628,ky=222,kw=288,kh=330;
+ mrect(g,kx,ky,kw,kh,14,"#f0fdf4","#bbf7d0",1.5);
+ txt(g,kx+18,ky+34,"作图方向",{"font-size":19,"font-weight":800,fill:"#166534"});
+ [["cw","顺时针 90°"],["ccw","逆时针 90°"]].forEach(([k,lab],idx)=>{
+   const bx=kx+18+idx*132,by=ky+50;
+   const on=state.dir2===k;
+   const gg=el("g",{"data-dir2":k,style:"cursor:pointer"},g);
+   mrect(gg,bx,by,122,40,10,on?"#15803d":"#fff",on?"#15803d":"#86efac",1.6);
+   txt(gg,bx+61,by+26,lab,{"font-size":15,"font-weight":700,fill:on?"#fff":"#166534","text-anchor":"middle"});
+ });
+ const steps=["① 转 OB，画 OB′（4 格）。","② 转 OA，画 OA′（3 格）。","③ 连接 A′、B′ 成图。","","关键：对应点到 O 的格数","不变，方向由顺/逆决定。"];
+ steps.forEach((t,k)=>{
+   const on=(phase>=1&&k===0)||(phase>=2&&k===1)||(phase>=3&&k===2)||(k>=3);
+   txt(g,kx+18,ky+116+k*25,t,{"font-size":15.5,fill:on?"#166534":"#94a3b8","font-weight":on?700:400});
+ });
+ const btn=el("g",{"data-draw-next":1,style:"cursor:pointer"},g);
+ const label=phase<3?("下一步："+["转 OB","转 OA","连线成形"][phase]):"重新演示";
+ mrect(btn,kx+18,ky+kh-58,kw-36,42,11,phase>=3?"#b45309":"#15803d",phase>=3?"#b45309":"#15803d",1.5);
+ txt(btn,kx+kw/2,ky+kh-30,label,{"font-size":16.5,"font-weight":700,fill:"#fff","text-anchor":"middle"});
+}
+
+/* ---- S4 知识网络 ---- */
+function drawS4(g){
+ // 左：旋转示意（三角形绕 O 转 90°）
+ const O=[210,392],P=[210,318],Q=[284,392];
+ poly(g,[O,P,Q],"rgba(37,99,235,.12)","#1d4ed8",2.8);
+ const Pp=rotPt(P,O,90),Qp=rotPt(Q,O,90);
+ poly(g,[O,Pp,Qp],"rgba(22,163,74,.12)","#15803d",2.8,"7 5");
+ path(g,arcD(O[0],O[1],44,-90,0),"none","#dc2626",2.8);
+ const ae=polar(O[0],O[1],44,0);arrowHead(g,ae[0],ae[1],90,"#dc2626",11);
+ circle(g,O[0],O[1],6,"#dc2626","#fff",2);
+ txt(g,O[0]-12,O[1]+20,"O",{"font-size":17,"font-weight":800,fill:"#b91c1c","text-anchor":"end"});
+ txt(g,232,470,"绕 O 顺时针转 90°",{"font-size":17,"font-weight":700,fill:"#b91c1c","text-anchor":"middle"});
+ txt(g,232,498,"形状、大小不变",{"font-size":15.5,fill:"#334155","text-anchor":"middle"});
+ const cards=[
+  {t:"① 三要素",d:"旋转中心（绕哪个点 O）、旋转方向（顺时针/逆时针）、旋转角度（如 90°）。",c:"#0369a1",bg:"#f0f9ff",bd:"#bae6fd"},
+  {t:"② 特征",d:"中心 O 不动；对应点到 O 的距离相等、对应角相等；形状大小不变，位置方向改变。",c:"#b45309",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"③ 画法",d:"找关键点 → 连关键点与 O → 按方向角度数格描对应点 → 按原顺序连线。",c:"#15803d",bg:"#f0fdf4",bd:"#bbf7d0"}
+ ];
+ cards.forEach((cc2,k)=>{
+   const y=236+k*118;
+   mrect(g,430,y,506,102,14,cc2.bg,cc2.bd,1.6);
+   txt(g,452,y+34,cc2.t,{"font-size":19,"font-weight":800,fill:cc2.c});
+   wrapText(g,cc2.d,452,y+64,462,24,16.5,"#374151");
+ });
+}
+function wrapText(parent,s,x,y,maxW,lh,size,fill){
+ let line="",yy=y;
+ for(const ch of s){
+   line+=ch;
+   if(estimateW(line,size)>maxW){txt(parent,x,yy,line.slice(0,-1),{"font-size":size,fill});line=ch;yy+=lh;}
+ }
+ if(line)txt(parent,x,yy,line,{"font-size":size,fill});
+}
+function estimateW(s,size){let w=0;for(const ch of s)w+=/[\u4e00-\u9fa5，。、；：（）→①②③×²°]/u.test(ch)?size:size*0.56;return w;}
+
+/* ================= 右栏 ================= */
+function drawRight(side,i){
+ const s=STEPS[i];
+ const rule=document.createElement("div");rule.className="box rule";
+ rule.innerHTML='<div class="bt"><span class="dot" style="background:#0284c7"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";
+ side.appendChild(rule);
+ const scope=document.createElement("div");scope.className="box scope";
+ scope.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";
+ side.appendChild(scope);
+ const tip=document.createElement("div");tip.className="box";
+ tip.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#9a3412;font-weight:700'>"+s.expr+"</p>";
+ side.appendChild(tip);
+}
+
+/* ================= 测验 ================= */
+function drawQuiz(panel){
+ const qb=document.createElement("div");qb.className="quiz";
+ const qtitle=document.createElement("div");qtitle.className="q";
+ qtitle.textContent="随堂核对（4 题，答完显示得分；可反复修改）";qb.appendChild(qtitle);
+ QUIZ.forEach((item,qi)=>{
+   const qd=document.createElement("div");qd.style.marginBottom="14px";
+   const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+item.q;qd.appendChild(qq);
+   const opts=document.createElement("div");opts.className="opts";
+   item.opts.forEach((op,oi)=>{
+     const b=document.createElement("button");b.className="opt";b.textContent=op;b.dataset.q=qi;b.dataset.o=oi;
+     b.addEventListener("click",()=>answer(qi,oi,opts,qd));
+     opts.appendChild(b);
+   });
+   qd.appendChild(opts);
+   const fb=document.createElement("div");fb.className="feedback";fb.dataset.fb=qi;qd.appendChild(fb);
+   qb.appendChild(qd);
+ });
+ const score=document.createElement("div");score.className="score";score.id="score";
+ score.textContent="当前得分："+state.score+" / 4（选择答案后即时反馈）";
+ qb.appendChild(score);
+ panel.appendChild(qb);
+}
+function answer(qi,oi,opts,qd){
+ const item=QUIZ[qi];const fb=qd.querySelector("[data-fb]");
+ [...opts.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;
+   if(k===item.ans)b.classList.add("correct");
+   if(k===oi&&oi!==item.ans)b.classList.add("wrong");
+   if(k!==item.ans)b.disabled=true;
+ });
+ if(oi===item.ans){
+   if(state.picks[qi]===undefined)state.score++;
+   state.picks[qi]=oi;fb.className="feedback good";fb.style.color="#15803d";fb.textContent="✓ 答对了。"+item.why;
+ }else{
+   state.picks[qi]=oi;fb.className="feedback bad";fb.style.color="#dc2626";fb.textContent="再想一想。提示："+item.why;
+ }
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4（答错可点正确项继续）";
+}
+
+/* ================= 事件委托 ================= */
+document.addEventListener("click",e=>{
+ const clock=e.target.closest("[data-clock]");
+ if(clock){state.clock=clock.dataset.clock;render();return;}
+ const ad=e.target.closest("[data-angle]");
+ if(ad){state.rotAngle=parseInt(ad.dataset.angle,10);render();return;}
+ const rd=e.target.closest("[data-rotdir]");
+ if(rd){state.rotDir=rd.dataset.rotdir;render();return;}
+ const d2=e.target.closest("[data-dir2]");
+ if(d2){state.dir2=d2.dataset.dir2;state.drawPhase=0;render();return;}
+ const nx=e.target.closest("[data-draw-next]");
+ if(nx){state.drawPhase=state.drawPhase>=3?0:state.drawPhase+1;render();return;}
+});
+
+render();
+</script>
+</body>
+</html>
