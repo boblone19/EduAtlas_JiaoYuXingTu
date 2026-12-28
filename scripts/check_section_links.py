@@ -5,6 +5,7 @@
 退出码 0 = 全通过；1 = 有硬错误。
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -54,7 +55,9 @@ for uid, u in link["units"].items():
     if uid not in ki_units:
         errs.append(f"单元 {uid} 不在 knowledge_index 里")
     else:
-        if u["name"] != ki_units[uid]["name"]:
+        # 名字要比对，但允许「只差空白」：初中物理的章名照教材目录写（「电压 电阻」，
+        # 复合词中间有空格），派生索引里是连写「电压电阻」，两者指的是同一章。
+        if re.sub(r"\s+", "", u["name"]) != re.sub(r"\s+", "", ki_units[uid]["name"]):
             errs.append(f"{uid} 名字不一致：桥「{u['name']}」/索引「{ki_units[uid]['name']}」")
         if u.get("pages") != ki_units[uid].get("pages"):
             warns.append(f"{uid} 页码范围与索引不同：{u.get('pages')} vs {ki_units[uid].get('pages')}")

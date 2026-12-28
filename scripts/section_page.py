@@ -37,6 +37,7 @@ PATCHES = {
     "en.prim": "prim_section.css",      # 小学英语（人教·精通，整页还原 + 台词稿；课本规格同小学档）
     "en.hs": "prim_section.css",        # 高中英语（人教版 2019，整页还原；与小学/初中英语同一档）
     "chem.jhs": "prim_section.css",     # 初中化学（2026-12-28 起，整页还原；课本规格同初中数学）
+    "phy.jhs": "prim_section.css",      # 初中物理（同上，2026-12-28 起）
 }
 
 

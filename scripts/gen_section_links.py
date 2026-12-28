@@ -76,16 +76,27 @@ for s in book["sections"]:
         u for u in units
         if (u.get("name") or "").strip()
         and key and (key in clean(u["name"]) or clean(u["name"]) in key)]
+    if not cands:
+        # 理科的章名以教材目录为准，复合名带空格（「电压 电阻」），而索引里是连写
+        # 「电压电阻」；子串比对两边都不成立，最后按「去掉所有空白后相等」兜一次。
+        squashed = re.sub(r"\s+", "", key)
+        cands = [u for u in units
+                 if (u.get("name") or "").strip()
+                 and squashed and re.sub(r"\s+", "", u["name"]) == squashed]
     if len(cands) != 1:
         unmatched.append({"no": s["no"], "chapter": s.get("chapter"), "key": key, "candidates": [u["unit_id"] for u in cands]})
         continue
     u = cands[0]
+    # 单元名以教材写法为准：索引把「电压 电阻」连写成「电压电阻」时，单元页/册桥跟着教材
+    nm = u["name"]
+    if nm != key and re.sub(r"\s+", "", nm) == re.sub(r"\s+", "", key):
+        nm = key
     name = f"{BOOK}-{s['no'].replace('.', '-')}.html"
     up = u.get("pages") or parse_pages(s.get("footer"))
     if isinstance(up, list) and len(up) == 2:
         up = {"printed_start": up[0], "printed_end": up[1]}
     slot = out_units.setdefault(u["unit_id"], {
-        "unit_id": u["unit_id"], "name": u["name"], "no_cn": u.get("no_cn"),
+        "unit_id": u["unit_id"], "name": nm, "no_cn": u.get("no_cn"),
         "pages": up, "sections": [],
     })
     slot["sections"].append({

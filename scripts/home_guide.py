@@ -827,19 +827,33 @@ def book_table(books, href_fn, cell_fn=None) -> str:
     """年级行表（年级 × 上/下册）。`cell_fn` 给格内数字另有来源的册用——
 
     初中英语 5 册还没有 status 式 sections JSON，单元数得问 data/derived/en 的 units.json。
+    册 id 的学期位还有 `c`（「全一册」，物理九年级是九上九下合订的一册）：这种册
+    没有「下册」可排，一格横跨两列，写成「九年级 | 全册」（同 legacy_table 的口径）。
     """
     cell_fn = cell_fn or cell
     by: dict = {}
+    other: list[str] = []
     for b in books:
-        m = re.search(r"-g(\d)([ab])$", b)
+        m = re.search(r"-g(\d)([abc])$", b)
+        if not m:
+            other.append(b)
+            continue
         by.setdefault(int(m.group(1)), {})[m.group(2)] = b
     rows = []
     for g in sorted(by):
+        d = by[g]
+        if "c" in d:
+            rows.append('<tr><th class="g">%s年级</th>%s</tr>'
+                        % (GR_CN[g - 1], cell_fn(d["c"], href_fn).replace("<td>", '<td colspan="2">', 1)))
+            continue
         cells = []
         for t in ("a", "b"):
-            b = by[g].get(t)
+            b = d.get(t)
             cells.append(cell_fn(b, href_fn) if b else '<td class="na"></td>')
         rows.append('<tr><th class="g">%s年级</th>%s</tr>' % (GR_CN[g - 1], "".join(cells)))
+    for b in other:
+        rows.append('<tr><th class="g">%s</th>%s</tr>'
+                    % (short_book(b), cell_fn(b, href_fn).replace("<td>", '<td colspan="2">', 1)))
     return ('<table class="books"><thead><tr><th class="g">年级</th>'
             '<th>上册</th><th>下册</th></tr></thead><tbody>%s</tbody></table>' % "".join(rows))
 
