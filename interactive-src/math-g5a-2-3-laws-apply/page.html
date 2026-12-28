@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>整数乘法运算律推广到小数 · 互动课件（五年级上册 2.3）</title>
+<style>
+:root{--blue:#4f46e5;--teal:#0f766e;--amber:#b45309;--red:#dc2626;--green:#15803d;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}
+body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#312e81,#4f46e5 55%,#6366f1);color:#fff;border-radius:16px;padding:18px 24px;box-shadow:0 8px 24px rgba(79,70,229,.18);}
+.head h1{margin:0 0 6px;font-size:23px;letter-spacing:.5px;}
+.head .sub{font-size:13.5px;opacity:.94;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #c7d2fe;background:#fff;color:#4338ca;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s;}
+.tab:hover{background:#eef2ff;}
+.tab.active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 4px 12px rgba(79,70,229,.3);}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;box-shadow:0 4px 18px rgba(15,23,42,.05);}
+.panel.active{display:block;}
+.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:stretch;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px 8px 4px;min-width:0;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--blue);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#eef2ff;border-color:#c7d2fe;}
+.rule .bt{color:#4338ca;}
+.scope{background:#fffbeb;border-color:#fde68a;}
+.scope .bt{color:#92400e;}
+.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#e0e7ff;color:#4338ca;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;transition:.12s;line-height:1.5;}
+.opt:hover{border-color:var(--blue);background:#eef2ff;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}
+.score{font-size:13px;color:var(--muted);margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;line-height:1.7;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;break-inside:avoid;border:none;box-shadow:none;}.head{box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>2.3 整数乘法运算律推广到小数 · 简算、估算与分段计费</h1>
+    <div class="sub">人教版五年级上册 · 教材第 15、18–20 页正文探究 ｜ 三律验证与例 6 简便计算 · 例 7 购物估算（估大/估小）· 例 8 出租车分段计费</div>
+  </div>
+  <div class="crumb">配套节页：《2.3 整数乘法运算律推广到小数》教材页（五年级上册） ｜ 本课件只做正文探究；P16“做一做”、练习三与 P20“做一做”（水费分段等）在纸质教材完成</div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="panels"></div>
+  <div class="foot-note">EduAtlas 小学数学 · 五年级上册 · 2.3 运算律推广到小数互动课件（自包含，无外部资源）<br>建议配合教材第 15–20 页使用；做一做、练习三与竖式书写请在课本上完成。</div>
+</div>
+
+<script>
+"use strict";
+const SVGNS="http://www.w3.org/2000/svg";
+const VB="32 160 936 440";
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},attrs||{}),parent);t.textContent=s;return t;}
+function mrect(parent,x,y,w,h,rx,fill,stroke,sw){return el("rect",{x,y,width:w,height:h,rx:rx||14,fill:fill||"#fbfcfe",stroke:stroke||"#e5e7eb","stroke-width":sw||1.5},parent);}
+function line(parent,x1,y1,x2,y2,stroke,sw,dash){return el("line",{x1,y1,x2,y2,stroke:stroke||"#94a3b8","stroke-width":sw||2,"stroke-dasharray":dash||""},parent);}
+function circle(parent,cx,cy,r,fill,stroke,sw){return el("circle",{cx,cy,r,fill:fill||"#fff",stroke:stroke||"#334155","stroke-width":sw||2},parent);}
+function poly(parent,pts,fill,stroke,sw,dash){return el("polygon",{points:pts.map(p=>p[0]+","+p[1]).join(" "),fill:fill||"none",stroke:stroke||"#1f2937","stroke-width":sw||3,"stroke-linejoin":"round","stroke-dasharray":dash||""},parent);}
+function arrowHead(parent,x,y,ang,color,size){
+  const a=ang*Math.PI/180,s=size||11;
+  const p1=[x,y],p2=[x-s*Math.cos(a-0.42),y-s*Math.sin(a-0.42)],p3=[x-s*Math.cos(a+0.42),y-s*Math.sin(a+0.42)];
+  poly(parent,[p1,p2,p3],color,"none",0);
+}
+function arrow(parent,x1,y1,x2,y2,color,label){
+  const c=color||"#d97706";
+  line(parent,x1,y1,x2,y2,c,2.8);
+  arrowHead(parent,x2,y2,Math.atan2(y2-y1,x2-x1)*180/Math.PI,c,11);
+  if(label)txt(parent,(x1+x2)/2,(y1+y2)/2-11,label,{"font-size":15,"font-weight":800,fill:"#b45309","text-anchor":"middle"});
+}
+function estimateW(s,size){let w=0;for(const ch of s)w+=/[\u4e00-\u9fa5，。、；：（）→①②③×²°“”《》]/.test(ch)?size:size*0.56;return w;}
+function wrapLines(s,maxW,size){
+  const tokens=s.match(/[0-9A-Za-z]+(?:[.．\-+×÷=][0-9A-Za-z]+)*|[^\s0-9A-Za-z]|\s+/g)||[];
+  const noHead="，。、；：）】」’”";
+  const out=[];let l="";
+  for(const tk of tokens){
+    if(/^\s+$/.test(tk)){if(l&&!l.endsWith(" "))l+=" ";continue;}
+    if(estimateW(l+tk,size)>maxW&&l.trim()!==""){
+      if(noHead.includes(tk)){l+=tk;continue;}
+      out.push(l.replace(/\s+$/,""));l=tk;
+    }else l+=tk;
+  }
+  if(l.trim())out.push(l.replace(/\s+$/,""));
+  return out;
+}
+function wrapText(parent,s,x,y,maxW,lh,size,fill){
+  let yy=y;wrapLines(s,maxW,size).forEach(ln=>{txt(parent,x,yy,ln,{"font-size":size,fill});yy+=lh;});return yy;
+}
+function svgBtn(g,x,y,w,h,label,act,val,on,opts){
+  opts=opts||{};
+  const gg=el("g",{"data-act":act,style:"cursor:pointer"},g);
+  if(val!==undefined&&val!==null)gg.setAttribute("data-val",val);
+  const main=opts.main||"#4f46e5",bd=opts.bd||"#a5b4fc",fg=opts.fg||"#4338ca";
+  mrect(gg,x,y,w,h,10,on?main:"#fff",on?main:bd,1.6);
+  txt(gg,x+w/2,y+h/2+(opts.fs||15.5)/2-1,label,{"font-size":opts.fs||15.5,"font-weight":700,fill:on?"#fff":fg,"text-anchor":"middle"});
+  return gg;
+}
+function numBox(g,x,y,w,h,text,opts){
+  opts=opts||{};
+  mrect(g,x,y,w,h,10,opts.fill||"#fff",opts.stroke||"#a5b4fc",opts.sw||1.8);
+  txt(g,x+w/2,y+h/2+(opts.fs||25)/2-3,text,{"font-size":opts.fs||25,"font-weight":800,fill:opts.fg||"#312e81","text-anchor":"middle"});
+}
+
+const STEPS=[
+ {tab:"1 运算律·例6",title:"活动 1 · 整数乘法运算律推广到小数",pill:"三律验证 · 简便计算",
+  desc:"先验证交换律、结合律、分配律对小数乘法同样成立，再用运算律把能凑整的数先乘、把接近整百的数拆开，使计算简便。",
+  tips:"整数乘法的交换律、结合律、分配律，对于小数乘法也适用。",expr:"凑整先乘 · 拆数分配",
+  ruleTitle:"运算律（小数同样适用）",rule:"交换律 a×b=b×a；结合律 (a×b)×c=a×(b×c)；分配律 (a+b)×c=a×c+b×c。应用运算律有时可使计算简便，如 0.25×4 凑成 1、202=200+2。",
+  scope:"对应教材第 15 页正文三律验证与例 6。第 16 页“做一做”（运算律填空、简便计算 4 题）与练习三全部保持纸笔。"},
+ {tab:"2 例7 估算购物",title:"活动 2 · 例 7：100 元购物够不够（估算）",pill:"估大 / 估小 · 夹逼",
+  desc:"妈妈买 2 袋大米和 0.8 kg 肉，剩下的钱够不够买一盒 10 元或 20 元的鸡蛋？先用表格整理信息，再分别往大估、往小估，确定总价的大致范围。",
+  tips:"判断“够不够”可往大估找上界；判断“不够”可往小估找下界；只需大致范围时用估算。",expr:"估大判够 · 估小判不够",
+  ruleTitle:"估算的策略",rule:"往大估：把单价、数量都看成稍大的整数，若估大后仍不超过 100 元，就一定够；往小估：看成稍小的数，若估小后加上鸡蛋钱已超过 100 元，就一定不够。",
+  scope:"对应教材第 18 页例 7 正文（阅读理解—分析解答—回顾反思）。第 20 页“做一做”（40 元购物、水费分段）保持纸笔。"},
+ {tab:"3 例8 分段计费",title:"活动 3 · 例 8：出租车分段计费",pill:"不足1km按1km · 分段",
+  desc:"3 km 及以内 8 元，超过 3 km 的部分每千米 1.5 元，不足 1 km 按 1 km 计算。选择不同里程，观察里程取整与分段费用。",
+  tips:"分段计费：车费 = 起步价 + 超过部分单价 × 超过里程（先把里程向上取整）。",expr:"先取整 · 再分段",
+  ruleTitle:"分段计费模型",rule:"设计费里程 n=ceil(实际里程)（不足 1 km 按 1 km）。n≤3 时车费 8 元；n>3 时车费 = 8 + 1.5×(n−3)。",
+  scope:"对应教材第 19–20 页例 8 正文与价格表回顾。第 20 页“做一做”水费分段（11 t、17 t）与生活举例保持纸笔。"},
+ {tab:"4 小结与核对",title:"活动 4 · 知识网络与核对",pill:"运算律 · 估算 · 分段",
+  desc:"回顾运算律、估算夹逼与分段计费，完成 4 题核对。",
+  tips:"运算律可简算，估算能定范围，分段计费先取整。",expr:"三律 · 夹逼 · 分段",
+  ruleTitle:"本节知识网络",rule:"①乘法三律推广到小数并用于简便计算；②估算用估大/估小确定总价范围，判断够与不够；③分段计费先向上取整，再按起步价加超出部分。",
+  scope:"小结覆盖第 15、18–20 页例 6–8 与三律验证；做一做、练习三不做互动。"}
+];
+
+const LAWS=[
+ {name:"乘法交换律",formula:"a×b = b×a",L:"0.7 × 1.2",R:"1.2 × 0.7",rl:"0.84",rr:"0.84"},
+ {name:"乘法结合律",formula:"(a×b)×c = a×(b×c)",L:"(0.8×0.5)×0.4",R:"0.8×(0.5×0.4)",rl:"0.16",rr:"0.16"},
+ {name:"乘法分配律",formula:"(a+b)×c = a×c + b×c",L:"0.5×(2.4+3.6)",R:"0.5×2.4+0.5×3.6",rl:"3",rr:"3"}
+];
+const EX6=[
+ {title:"0.25 × 4.78 × 4",hint:"观察到 0.25 × 4 = 1，用交换律、结合律把它们先凑成 1。",
+  lines:["0.25 × 4.78 × 4","= 4.78 × 0.25 × 4","= 4.78 × (0.25 × 4)","= 4.78 × 1","= 4.78"]},
+ {title:"0.65 × 202",hint:"202 接近 200，拆成 200 + 2，用乘法分配律分别相乘。",
+  lines:["0.65 × 202","= 0.65 × (200 + 2)","= 0.65 × 200 + 0.65 × 2","= 130 + 1.3","= 131.3"]}
+];
+const KMS=[2,3,3.1,6.3,7.8,10];
+const PRICE=[8,8,8,9.5,11,12.5,14,15.5,17,18.5];
+function nOf(d){return Math.ceil(d-1e-9);}
+function bill(d){const n=nOf(d);return n<=3?8:8+1.5*(n-3);}
+function fmt(x){return (Math.round(x*100)/100).toString();}
+
+const state={step:0,score:0,picks:{},law:{},lawSub:0,ex6:0,exPhase:0,est:0,km:6.3};
+
+const QUIZ=[
+ {q:"0.25×4.78×4 = 4.78×(0.25×4) 这一步同时用到了（ ）。",opts:["乘法交换律和结合律","只用到乘法交换律","乘法分配律","乘法结合律和分配律"],ans:0,why:"先交换 4.78 与 0.25 的位置（交换律），再把 0.25×4 结合起来先算（结合律）。"},
+ {q:"用简便方法计算 0.65×202，正确的拆分是（ ）。",opts:["0.65×(200+2)","0.65×200+2","0.65×200×2","0.65×200+0.65"],ans:0,why:"把 202 拆成 200+2，再用分配律：0.65×200+0.65×2=130+1.3=131.3；最后一项漏乘 2 是错的。"},
+ {q:"例 7 中要判断“剩下的钱够不够买 20 元一盒的鸡蛋”，最有说服力的估算方法是（ ）。",opts:["把大米和肉都往小估，证明总价加 20 元仍超过 100 元","把大米和肉都往大估","只精确计算鸡蛋价格","无法用估算判断"],ans:0,why:"往小估得到大米和肉总价的下界 80 元，再加 20 元已达 100 元，而实际总价更高，所以不够 20 元。"},
+ {q:"出租车行驶 7.8 km，按规则应付（ ）元。",opts:["14","15.5","17","12.5"],ans:1,why:"7.8 km 不足 1 km 按 1 km，取整为 8 km；8 + 1.5×(8−3) = 8 + 7.5 = 15.5 元。"}
+];
+
+const tabsEl=document.getElementById("tabs"),panelsEl=document.getElementById("panels");
+STEPS.forEach((s,i)=>{
+ const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.dataset.step=i;
+ b.addEventListener("click",()=>{state.step=i;render();});tabsEl.appendChild(b);
+ const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panelsEl.appendChild(p);
+});
+
+function render(){
+ [...tabsEl.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panelsEl.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);
+ panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const goal=document.createElement("p");goal.className="goal";goal.textContent=s.desc;panel.appendChild(goal);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":s.title});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ drawCanvas(svg,state.step);
+ drawRight(side,state.step);
+ if(state.step===3)drawQuiz(panel);
+}
+
+function drawCanvas(g,i){
+ mrect(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);
+ txt(g,64,202,STEPS[i].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700,fill:"#0f172a"});
+ if(i===0)drawS1(g);
+ if(i===1)drawS2(g);
+ if(i===2)drawS3(g);
+ if(i===3)drawS4(g);
+}
+
+/* ============ S1 运算律 + 例6 ============ */
+function drawS1(g){
+ if(state.lawSub===0)drawLaw(g);else drawEx6(g);
+ drawLawRight(g);
+}
+function drawLaw(g){
+ const y0=230;
+ LAWS.forEach((L,k)=>{
+   const y=y0+k*112;
+   mrect(g,60,y,544,104,12,"#ffffff","#dbe3ff",1.5);
+   txt(g,78,y+30,L.name,{"font-size":17,"font-weight":800,fill:"#4338ca"});
+   txt(g,200,y+30,L.formula,{"font-size":13.5,fill:"#64748b"});
+   const done=!!state.law[k];
+   svgBtn(g,500,y+14,90,30,done?"已验证 ✓":"验证","lawcalc",String(k),done,{main:"#15803d",bd:"#86efac",fg:"#166534",fs:13.5});
+   txt(g,80,y+66,L.L,{"font-size":19,"font-weight":700,fill:"#1f2937"});
+   txt(g,292,y+67,done?"=":"?",{"font-size":24,"font-weight":800,fill:done?"#15803d":"#94a3b8","text-anchor":"middle"});
+   txt(g,322,y+66,L.R,{"font-size":19,"font-weight":700,fill:"#1f2937"});
+   if(done){
+     txt(g,80,y+92,"左边 = "+L.rl,{"font-size":14.5,"font-weight":800,fill:"#15803d"});
+     txt(g,322,y+92,"右边 = "+L.rr,{"font-size":14.5,"font-weight":800,fill:"#15803d"});
+     txt(g,452,y+92,"两边相等 ✓",{"font-size":14,"font-weight":800,fill:"#15803d"});
+   }else{
+     txt(g,80,y+92,"点右上角“验证”，比较两边的结果",{"font-size":12.5,fill:"#94a3b8"});
+   }
+ });
+}
+function drawEx6(g){
+ const ex=EX6[state.ex6],ph=state.exPhase;
+ mrect(g,60,230,544,252,12,"#ffffff","#dbe3ff",1.5);
+ const top=262;
+ ex.lines.forEach((ln,k)=>{
+   const y=top+k*42;
+   if(k<=ph){
+     if(k===ph)mrect(g,72,y-27,520,37,9,"#eef2ff","#a5b4fc",1.4);
+     circle(g,88,y-8,11,k===ph?"#4f46e5":"#c7d2fe","none",0);
+     txt(g,88,y-3,String(k+1),{"font-size":13,"font-weight":800,fill:"#fff","text-anchor":"middle"});
+     txt(g,108,y,ln,{"font-size":20.5,"font-weight":k===ph?800:600,fill:k===ph?"#312e81":"#374151"});
+   }else{
+     circle(g,88,y-8,11,"#f1f5f9","#e2e8f0",1);
+     txt(g,88,y-3,String(k+1),{"font-size":13,"font-weight":700,fill:"#cbd5e1","text-anchor":"middle"});
+     txt(g,108,y,"？",{"font-size":20,fill:"#cbd5e1"});
+   }
+ });
+ mrect(g,60,496,544,76,12,"#fffbeb","#fde68a",1.5);
+ txt(g,78,522,"为什么这样算简便？",{"font-size":14.5,"font-weight":800,fill:"#92400e"});
+ wrapText(g,ex.hint,78,546,510,20,14,"#78350f");
+}
+function drawLawRight(g){
+ const kx=628,ky=222,kw=288,kh=358;
+ mrect(g,kx,ky,kw,kh,14,"#eef2ff","#c7d2fe",1.5);
+ svgBtn(g,kx+18,ky+16,kw-36,40,"① 三律验证","lawSub","0",state.lawSub===0,{fs:15});
+ svgBtn(g,kx+18,ky+64,kw-36,40,"② 例 6 简便计算","lawSub","1",state.lawSub===1,{fs:15});
+ if(state.lawSub===0){
+   const n=Object.keys(state.law).length;
+   txt(g,kx+18,ky+138,"验证进度："+n+" / 3",{"font-size":16,"font-weight":800,fill:"#4338ca"});
+   LAWS.forEach((L,k)=>{
+     const y=ky+168+k*40;
+     circle(g,kx+30,y-5,9,state.law[k]?"#16a34a":"#fff",state.law[k]?"#16a34a":"#c7d2fe",1.6);
+     txt(g,kx+30,y-1,state.law[k]?"✓":"",{"font-size":12,"font-weight":800,fill:"#fff","text-anchor":"middle"});
+     txt(g,kx+48,y,L.name,{"font-size":14.5,"font-weight":700,fill:state.law[k]?"#166534":"#475569"});
+   });
+   mrect(g,kx+18,ky+296,kw-36,46,10,"#ffffff","#c7d2fe",1.3);
+   wrapText(g,"三组算式分别对应交换律、结合律、分配律，验证后可见它们对小数乘法同样适用。",kx+30,ky+316,kw-60,19,13,"#3730a3");
+ }else{
+   txt(g,kx+18,ky+132,"选择例题",{"font-size":15,"font-weight":800,fill:"#4338ca"});
+   svgBtn(g,kx+18,ky+144,kw-36,40,"0.25 × 4.78 × 4","ex6case","0",state.ex6===0,{fs:14.5});
+   svgBtn(g,kx+18,ky+192,kw-36,40,"0.65 × 202","ex6case","1",state.ex6===1,{fs:14.5});
+   const ph=state.exPhase,total=EX6[state.ex6].lines.length-1;
+   const label=ph>=total?"重新演示":"下一步（"+(ph+1)+"/"+total+"）";
+   svgBtn(g,kx+18,ky+248,kw-36,46,label,"ex6next",null,ph>=total,{main:ph>=total?"#b45309":"#4f46e5",bd:"#a5b4fc",fg:"#4338ca",fs:15.5});
+   mrect(g,kx+18,ky+308,kw-36,34,10,"#ffffff","#c7d2fe",1.3);
+   txt(g,kx+30,ky+330,ph>=total?"已完成，可重新演示":"按步骤观察变形依据",{"font-size":12.5,fill:"#4338ca"});
+ }
+}
+
+/* ============ S2 例7 估算 ============ */
+function drawS2(g){
+ // 表格
+ const tx=60,ty=230,tw=544;
+ const cols=[76,286,436];
+ mrect(g,tx,ty,tw,126,10,"#ffffff","#cbd5e1",1.5);
+ mrect(g,tx,ty,tw,30,10,"#eef2ff","#c7d2fe",1.2);
+ txt(g,cols[0],ty+21,"商品",{"font-size":14.5,"font-weight":800,fill:"#4338ca"});
+ txt(g,cols[1],ty+21,"单价",{"font-size":14.5,"font-weight":800,fill:"#4338ca"});
+ txt(g,cols[2],ty+21,"数量",{"font-size":14.5,"font-weight":800,fill:"#4338ca"});
+ line(g,tx,ty+30,tx+tw,ty+30,"#c7d2fe",1.3);
+ line(g,cols[1]-12,ty+4,cols[1]-12,ty+122,"#e5e7eb",1.2);
+ line(g,cols[2]-12,ty+4,cols[2]-12,ty+122,"#e5e7eb",1.2);
+ const rows=[["大米","30.98 元/袋","2 袋"],["肉","26.48 元/kg","0.8 kg"],["鸡蛋","10 或 20 元/盒","1 盒（待判断）"]];
+ rows.forEach((r,k)=>{
+   const y=ty+30+k*32;
+   if(k>0)line(g,tx,y,tx+tw,y,"#eef2f2",1.2);
+   txt(g,cols[0],y+22,r[0],{"font-size":14.5,"font-weight":700,fill:"#1f2937"});
+   txt(g,cols[1],y+22,r[1],{"font-size":14,fill:"#374151"});
+   txt(g,cols[2],y+22,r[2],{"font-size":14,fill:"#374151"});
+ });
+ // 结果卡
+ const rx=60,ry=370,rw=544,rh=202;
+ mrect(g,rx,ry,rw,rh,12,"#f8faff","#dbe3ff",1.5);
+ if(state.est===0)drawEstBig(g,rx,ry,rw);
+ else if(state.est===1)drawEstSmall(g,rx,ry,rw);
+ else drawEstExact(g,rx,ry,rw);
+ // 右控制卡
+ const kx=628,ky=222,kw=288,kh=358;
+ mrect(g,kx,ky,kw,kh,14,"#fffbeb","#fde68a",1.5);
+ txt(g,kx+18,ky+32,"选择估算方式",{"font-size":18,"font-weight":800,fill:"#92400e"});
+ svgBtn(g,kx+18,ky+48,kw-36,44,"往大估 · 判断 10 元","est","0",state.est===0,{main:"#15803d",bd:"#86efac",fg:"#166534",fs:14.5});
+ svgBtn(g,kx+18,ky+102,kw-36,44,"往小估 · 判断 20 元","est","1",state.est===1,{main:"#b45309",bd:"#fcd34d",fg:"#92400e",fs:14.5});
+ svgBtn(g,kx+18,ky+156,kw-36,44,"精确算一算（对照）","est","2",state.est===2,{main:"#4f46e5",bd:"#a5b4fc",fg:"#4338ca",fs:14.5});
+ const info=[
+  "往大估：30.98→31、26.48→27、0.8→1，得到总价上界；上界加上 10 元仍小于 100，就一定够。",
+  "往小估：30.98→30、26.48→25，得到总价下界；下界加上 20 元已达到 100，而实际更高，所以不够。",
+  "精确计算大米和肉的总价，再用 100 元减去它，与 10 元、20 元比较，验证估算结论。"
+ ][state.est];
+ mrect(g,kx+18,ky+216,kw-36,124,10,"#ffffff","#fde68a",1.3);
+ wrapText(g,info,kx+32,ky+242,kw-64,22,14,"#78350f");
+}
+function estLine(g,x,y,s,opts){txt(g,x,y,s,Object.assign({"font-size":16,"font-weight":700,fill:"#1f2937"},opts||{}));}
+function drawEstBig(g,x,y,w){
+ estLine(g,x+20,y+34,"往大估：30.98 < 31，26.48 < 27，0.8 < 1",{fill:"#92400e"});
+ estLine(g,x+20,y+72,"大米和肉总价 < 31×2 + 27×1 = 89（元）",{fill:"#312e81","font-size":17});
+ estLine(g,x+20,y+110,"再买 10 元鸡蛋：89 + 10 = 99（元）< 100（元）",{fill:"#312e81","font-size":17});
+ mrect(g,x+20,y+130,w-40,52,10,"#f0fdf4","#86efac",1.5);
+ txt(g,x+36,y+163,"结论：剩下的钱一定够买一盒 10 元的鸡蛋。",{"font-size":16.5,"font-weight":800,fill:"#166534"});
+}
+function drawEstSmall(g,x,y,w){
+ estLine(g,x+20,y+34,"往小估：30.98 > 30，26.48 > 25（数量 0.8 不变）",{fill:"#92400e"});
+ estLine(g,x+20,y+72,"大米和肉总价 > 30×2 + 25×0.8 = 80（元）",{fill:"#312e81","font-size":17});
+ estLine(g,x+20,y+110,"若买 20 元鸡蛋：总价 > 80 + 20 = 100（元）",{fill:"#312e81","font-size":17});
+ mrect(g,x+20,y+130,w-40,52,10,"#fef2f2","#fca5a5",1.5);
+ txt(g,x+36,y+163,"结论：剩下的钱不够买一盒 20 元的鸡蛋。",{"font-size":16.5,"font-weight":800,fill:"#991b1b"});
+}
+function drawEstExact(g,x,y,w){
+ estLine(g,x+20,y+34,"大米：30.98 × 2 = 61.96（元）");
+ estLine(g,x+20,y+68,"肉：26.48 × 0.8 = 21.184（元）");
+ estLine(g,x+20,y+102,"合计：61.96 + 21.184 = 83.144（元）；剩 100 − 83.144 = 16.856（元）",{fill:"#312e81","font-size":15.5});
+ mrect(g,x+20,y+122,w-40,60,10,"#eef2ff","#a5b4fc",1.5);
+ txt(g,x+36,y+148,"10 < 16.856 < 20",{"font-size":18,"font-weight":800,fill:"#312e81"});
+ txt(g,x+36,y+172,"精确结果同样说明：够 10 元，不够 20 元。",{"font-size":14.5,"font-weight":700,fill:"#4338ca"});
+}
+
+/* ============ S3 例8 分段计费 ============ */
+function drawS3(g){
+ const d=state.km,n=nOf(d),fee=bill(d);
+ // 线段图卡
+ const cx=60,cy=230,cw=544,ch=120;
+ mrect(g,cx,cy,cw,ch,12,"#ffffff","#dbe3ff",1.5);
+ txt(g,cx+16,cy+24,"里程分段示意（按计费里程 n 取整）",{"font-size":13.5,"font-weight":800,fill:"#4338ca"});
+ const x0=84,sc=44,axisY=306;
+ line(g,x0,axisY,x0+10*sc+14,axisY,"#94a3b8",2);
+ arrowHead(g,x0+10*sc+14,axisY,0,"#94a3b8",10);
+ for(let i=0;i<=10;i++){
+   const x=x0+i*sc;
+   line(g,x,axisY-5,x,axisY+5,"#94a3b8",1.4);
+   txt(g,x,axisY+22,String(i),{"font-size":11.5,fill:"#64748b","text-anchor":"middle"});
+ }
+ const x3=x0+3*sc,xn=x0+n*sc;
+ line(g,x3,cy+38,x3,axisY+6,"#2563eb",1.6,"5 5");
+ txt(g,x3,cy+34,"3 km",{"font-size":12,"font-weight":800,fill:"#2563eb","text-anchor":"middle"});
+ // 第一段
+ mrect(g,x0,axisY-22,x3-x0,15,5,"#bfdbfe","#2563eb",1.4);
+ txt(g,(x0+x3)/2,axisY-27,"8 元（3 km 内）",{"font-size":12.5,"font-weight":800,fill:"#1d4ed8","text-anchor":"middle"});
+ if(n>3){
+   mrect(g,x3,axisY-22,xn-x3,15,5,"#fed7aa","#ea580c",1.4);
+   if(n-3>=2)txt(g,(x3+xn)/2,axisY-27,"1.5 元/km",{"font-size":12.5,"font-weight":800,fill:"#c2410c","text-anchor":"middle"});
+ }
+ // 当前 n 标记
+ line(g,xn,axisY-30,xn,axisY+6,"#4f46e5",2.2);
+ circle(g,xn,axisY,5,"#4f46e5","#fff",1.5);
+ txt(g,xn,axisY+40,"按 "+n+" km 计",{"font-size":12.5,"font-weight":800,fill:"#4338ca","text-anchor":"middle"});
+ // 分解卡
+ const dx=60,dy=362,dw=544,dh=112;
+ mrect(g,dx,dy,dw,dh,12,"#f8faff","#dbe3ff",1.5);
+ txt(g,dx+18,dy+30,"实际里程 "+d+" km → 不足 1 km 按 1 km，按 "+n+" km 计费",{"font-size":15.5,"font-weight":800,fill:"#312e81"});
+ txt(g,dx+18,dy+62,"前 3 km：8 元",{"font-size":15,fill:"#1f2937"});
+ if(n>3){
+   txt(g,dx+250,dy+62,"超出 "+(n-3)+" km："+(n-3)+" × 1.5 = "+fmt(1.5*(n-3))+" 元",{"font-size":15,fill:"#1f2937"});
+ }else{
+   txt(g,dx+250,dy+62,"未超过 3 km，无超出费用",{"font-size":15,fill:"#64748b"});
+ }
+ mrect(g,dx+18,dy+74,dw-36,30,8,"#eef2ff","#a5b4fc",1.3);
+ txt(g,dx+32,dy+95,"车费 = 8"+(n>3?" + "+fmt(1.5*(n-3)):"")+" = "+fmt(fee)+" 元",{"font-size":17,"font-weight":800,fill:"#312e81"});
+ // 价格表
+ const tx=60,ty=486,tw=544;
+ txt(g,tx+4,ty+14,"出租车价格表（整数里程，元）",{"font-size":13,"font-weight":800,fill:"#4338ca"});
+ const tby=ty+22,colw=50,cellh=24,tx0=tx+4;
+ for(let i=0;i<10;i++){
+   const x=tx0+i*colw;
+   const hot=(i+1)===n;
+   mrect(g,x,tby,colw,cellh,0,hot?"#4f46e5":"#f1f5f9",hot?"#4f46e5":"#cbd5e1",1);
+   txt(g,x+colw/2,tby+17,String(i+1),{"font-size":12.5,"font-weight":700,fill:hot?"#fff":"#475569","text-anchor":"middle"});
+   mrect(g,x,tby+cellh,colw,cellh,0,hot?"#e0e7ff":"#ffffff",hot?"#4f46e5":"#cbd5e1",1);
+   txt(g,x+colw/2,tby+cellh+17,fmt(PRICE[i]),{"font-size":12.5,"font-weight":hot?800:600,fill:hot?"#312e81":"#374151","text-anchor":"middle"});
+ }
+ // 右控制卡
+ const kx=628,ky=222,kw=288,kh=358;
+ mrect(g,kx,ky,kw,kh,14,"#eef2ff","#c7d2fe",1.5);
+ txt(g,kx+18,ky+32,"选择行驶里程",{"font-size":18,"font-weight":800,fill:"#4338ca"});
+ KMS.forEach((km,k)=>{
+   const col=k%2,row=Math.floor(k/2);
+   const bx=kx+18+col*130,by=ky+48+row*50;
+   svgBtn(g,bx,by,122,40,km+" km","km",String(km),state.km===km,{fs:14.5});
+ });
+ mrect(g,kx+18,ky+212,kw-36,128,10,"#ffffff","#c7d2fe",1.3);
+ txt(g,kx+32,ky+238,"计价标准",{"font-size":14.5,"font-weight":800,fill:"#4338ca"});
+ wrapText(g,"3 km 及以内 8 元；超过 3 km 的部分每千米 1.5 元；不足 1 km 按 1 km 计算。",kx+32,ky+262,kw-64,21,14,"#374151");
+}
+
+/* ============ S4 知识网络 ============ */
+function drawS4(g){
+ mrect(g,48,222,372,358,14,"#f5f6ff","#d4d8fb",1.5);
+ txt(g,64,250,"本节三条主线",{"font-size":17,"font-weight":800,fill:"#4338ca"});
+ const nets=[
+  {t:"① 运算律推广",d:"交换、结合、分配律对小数同样适用；凑整先乘、拆数分配。",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"},
+  {t:"② 估算定范围",d:"往大估判“够”，往小估判“不够”，用不等式夹出总价范围。",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"③ 分段计费",d:"先把里程向上取整，再算起步价加超出部分费用。",c:"#15803d",bg:"#f0fdf4",bd:"#bbf7d0"}
+ ];
+ nets.forEach((n,k)=>{
+   const y=266+k*100;
+   mrect(g,64,y,340,88,12,n.bg,n.bd,1.5);
+   txt(g,80,y+30,n.t,{"font-size":16,"font-weight":800,fill:n.c});
+   wrapText(g,n.d,80,y+54,312,20,14,"#374151");
+ });
+ const cards=[
+  {t:"三律字母式",d:"a×b=b×a；(a×b)×c=a×(b×c)；(a+b)×c=a×c+b×c。",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"},
+  {t:"估算夹逼（例7）",d:"总价 < 89；加 10 元 <100 够。总价 > 80；加 20 元 >100 不够。",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"分段公式（例8）",d:"n=ceil(里程)；n≤3 为 8 元，n>3 为 8+1.5(n−3)。",c:"#15803d",bg:"#f0fdf4",bd:"#bbf7d0"}
+ ];
+ cards.forEach((cc2,k)=>{
+   const y=222+k*123;
+   mrect(g,436,y,480,112,14,cc2.bg,cc2.bd,1.6);
+   txt(g,458,y+32,cc2.t,{"font-size":19,"font-weight":800,fill:cc2.c});
+   wrapText(g,cc2.d,458,y+58,440,22,15.5,"#374151");
+ });
+}
+
+/* ================= 右栏 HTML ================= */
+function drawRight(side,i){
+ const s=STEPS[i];
+ const rule=document.createElement("div");rule.className="box rule";
+ rule.innerHTML='<div class="bt"><span class="dot" style="background:#4f46e5"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";
+ side.appendChild(rule);
+ const scope=document.createElement("div");scope.className="box scope";
+ scope.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";
+ side.appendChild(scope);
+ const tip=document.createElement("div");tip.className="box";
+ tip.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#4338ca;font-weight:700'>"+s.expr+"</p>";
+ side.appendChild(tip);
+}
+
+/* ================= 测验 ================= */
+function drawQuiz(panel){
+ const qb=document.createElement("div");qb.className="quiz";
+ const qtitle=document.createElement("div");qtitle.className="q";
+ qtitle.textContent="随堂核对（4 题，答完显示得分；可反复修改）";qb.appendChild(qtitle);
+ QUIZ.forEach((item,qi)=>{
+   const qd=document.createElement("div");qd.style.marginBottom="14px";
+   const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+item.q;qd.appendChild(qq);
+   const opts=document.createElement("div");opts.className="opts";
+   item.opts.forEach((op,oi)=>{
+     const b=document.createElement("button");b.className="opt";b.textContent=op;b.dataset.q=qi;b.dataset.o=oi;
+     b.addEventListener("click",()=>answer(qi,oi,opts,qd));
+     opts.appendChild(b);
+   });
+   qd.appendChild(opts);
+   const fb=document.createElement("div");fb.className="feedback";fb.dataset.fb=qi;qd.appendChild(fb);
+   qb.appendChild(qd);
+ });
+ const score=document.createElement("div");score.className="score";score.id="score";
+ score.textContent="当前得分："+state.score+" / 4（选择答案后即时反馈）";
+ qb.appendChild(score);
+ panel.appendChild(qb);
+}
+function answer(qi,oi,opts,qd){
+ const item=QUIZ[qi];const fb=qd.querySelector("[data-fb]");
+ [...opts.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;
+   if(k===item.ans)b.classList.add("correct");
+   if(k===oi&&oi!==item.ans)b.classList.add("wrong");
+   if(k!==item.ans)b.disabled=true;
+ });
+ if(oi===item.ans){
+   if(state.picks[qi]===undefined)state.score++;
+   state.picks[qi]=oi;fb.className="feedback good";fb.style.color="#15803d";fb.textContent="✓ 答对了。"+item.why;
+ }else{
+   state.picks[qi]=oi;fb.className="feedback bad";fb.style.color="#dc2626";fb.textContent="再想一想。提示："+item.why;
+ }
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4（答错可点正确项继续）";
+}
+
+/* ================= 事件委托 ================= */
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");
+ if(!b)return;
+ const a=b.dataset.act,v=b.dataset.val;
+ if(a==="lawSub"){state.lawSub=parseInt(v,10);render();}
+ else if(a==="lawcalc"){state.law[parseInt(b.dataset.val,10)]=true;render();}
+ else if(a==="ex6case"){state.ex6=parseInt(v,10);state.exPhase=0;render();}
+ else if(a==="ex6next"){const total=EX6[state.ex6].lines.length-1;state.exPhase=state.exPhase>=total?0:state.exPhase+1;render();}
+ else if(a==="est"){state.est=parseInt(v,10);render();}
+ else if(a==="km"){state.km=parseFloat(v);render();}
+});
+
+render();
+</script>
+</body>
+</html>
