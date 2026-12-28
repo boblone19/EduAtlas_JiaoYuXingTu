@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>圆和扇形的认识 · 互动课件（六年级上册 4.1）</title>
+<style>
+:root{--blue:#4f46e5;--teal:#0f766e;--amber:#b45309;--red:#dc2626;--green:#15803d;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}
+body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;box-shadow:0 8px 24px rgba(13,148,136,.18);}
+.head h1{margin:0 0 6px;font-size:23px;letter-spacing:.5px;}
+.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s;}
+.tab:hover{background:#f0fdfa;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 4px 12px rgba(15,118,110,.3);}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;box-shadow:0 4px 18px rgba(15,23,42,.05);}
+.panel.active{display:block;}
+.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:stretch;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px 8px 4px;min-width:0;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}
+.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}
+.scope .bt{color:#92400e;}
+.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;transition:.12s;line-height:1.5;}
+.opt:hover{border-color:var(--teal);background:#f0fdfa;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}
+.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:var(--muted);margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;line-height:1.7;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;break-inside:avoid;border:none;box-shadow:none;}.head{box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>4.1 圆和扇形的认识 · 画圆、半径直径与圆心角</h1>
+    <div class="sub">人教版六年级上册 · 教材第 49–51 页正文探究 ｜ 圆规画圆 · 圆心 O / 半径 r / 直径 d · d=2r · 弧 / 扇形 / 圆心角</div>
+  </div>
+  <div class="crumb">配套节页：《4.1 圆和扇形的认识》教材页（六年级上册） ｜ 本课件只做 P49–51 的认识与探究；“做一做”、P52–54 练习十在纸质教材完成</div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="panels"></div>
+  <div class="foot-note">EduAtlas 小学数学 · 六年级上册 · 4.1 圆和扇形的认识互动课件（自包含，无外部资源）<br>建议配合教材第 48–54 页使用；做一做与练习请在课本上完成。</div>
+</div>
+
+<script>
+"use strict";
+const SVGNS="http://www.w3.org/2000/svg";
+const VB="32 160 936 440";
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},attrs||{}),parent);t.textContent=s;return t;}
+function mrect(parent,x,y,w,h,rx,fill,stroke,sw){return el("rect",{x,y,width:w,height:h,rx:rx||14,fill:fill||"#fbfcfe",stroke:stroke||"#e5e7eb","stroke-width":sw||1.5},parent);}
+function line(parent,x1,y1,x2,y2,stroke,sw,dash){return el("line",{x1,y1,x2,y2,stroke:stroke||"#94a3b8","stroke-width":sw||2,"stroke-dasharray":dash||""},parent);}
+function circle(parent,cx,cy,r,fill,stroke,sw){return el("circle",{cx,cy,r,fill:fill||"#fff",stroke:stroke||"#334155","stroke-width":sw||2},parent);}
+function poly(parent,pts,fill,stroke,sw,dash){return el("polygon",{points:pts.map(p=>p[0]+","+p[1]).join(" "),fill:fill||"none",stroke:stroke||"#1f2937","stroke-width":sw||3,"stroke-linejoin":"round","stroke-dasharray":dash||""},parent);}
+function estimateW(s,size){let w=0;for(const ch of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′]/.test(ch)?size:size*0.56;return w;}
+function wrapLines(s,maxW,size){
+  const tokens=s.match(/[0-9A-Za-z]+(?:[.．\-+×÷=^°′%][0-9A-Za-z°′%]+)*|[^\s0-9A-Za-z]|\s+/g)||[];
+  const noHead="，。、；：）】」’”";
+  const out=[];let l="";
+  for(const tk of tokens){
+    if(/^\s+$/.test(tk)){if(l&&!l.endsWith(" "))l+=" ";continue;}
+    if(estimateW(l+tk,size)>maxW&&l.trim()!==""){
+      if(noHead.includes(tk)){l+=tk;continue;}
+      out.push(l.replace(/\s+$/,""));l=tk;
+    }else l+=tk;
+  }
+  if(l.trim())out.push(l.replace(/\s+$/,""));
+  return out;
+}
+function wrapText(parent,s,x,y,maxW,lh,size,fill){
+  let yy=y;wrapLines(s,maxW,size).forEach(ln=>{txt(parent,x,yy,ln,{"font-size":size,fill});yy+=lh;});return yy;
+}
+function svgBtn(g,x,y,w,h,label,act,val,on,opts){
+  opts=opts||{};
+  const gg=el("g",{"data-act":act,style:"cursor:pointer"},g);
+  if(val!==undefined&&val!==null)gg.setAttribute("data-val",val);
+  const main=opts.main||"#0d9488",bd=opts.bd||"#5eead4",fg=opts.fg||"#0f766e";
+  mrect(gg,x,y,w,h,10,on?main:"#fff",on?main:bd,1.6);
+  txt(gg,x+w/2,y+h/2+(opts.fs||15.5)/2-1,label,{"font-size":opts.fs||15.5,"font-weight":700,fill:on?"#fff":fg,"text-anchor":"middle"});
+  return gg;
+}
+
+const STEPS=[
+ {tab:"1 画圆认圆",title:"活动 1 · 用圆规画圆，认识圆心、半径、直径（教材 P49）",pill:"圆的各部分",
+  desc:"怎样在纸上画一个圆？用圆规画圆，并认识圆心 O、半径 r、直径 d。",
+  tips:"针尖脚固定在 O，旋转时两脚间距保持不变；半径是圆心到圆上任意一点的线段，直径通过圆心且两端都在圆上。",expr:"圆心 O 定位置；半径 r＝圆规两脚间距；d＝2r",
+  ruleTitle:"圆心 · 半径 · 直径（P49）",rule:"圆心：针尖固定的一点，通常用字母 O 表示。半径：连接圆心和圆上任意一点的线段，通常用 r 表示，半径的长度就是圆规两个脚之间的距离。直径：通过圆心并且两端都在圆上的线段，通常用 d 表示。《墨经》：“圆，一中同长也。”",
+  scope:"对应教材第 49 页画圆方法、注意事项与“认一认”。第 50 页“做一做”（r=2 cm 画圆并标注、找杯口圆的圆心）与第 52–54 页练习十全部在纸质教材完成。"},
+ {tab:"2 半径与直径",title:"活动 2 · 折一折：半径、直径与圆的位置大小（教材 P50）",pill:"d＝2r",
+  desc:"画几个不同大小的圆，沿直径折一折、画一画，发现半径和直径的规律；再比较同心圆与等圆。",
+  tips:"同一个圆里半径、直径都有无数条且分别相等；直径长度是半径的 2 倍；圆心确定位置，半径决定大小。",expr:"d＝2r；圆心定位置，半径定大小",
+  ruleTitle:"半径与直径（P50）",rule:"把圆沿任何一条直径对折，两边可以重合，圆是轴对称图形。一个圆的半径有无数条，直径也有无数条；同一个圆所有的半径都相等，所有的直径都相等，直径长度是半径的 2 倍（d=2r）。圆心确定了圆的中心位置，半径决定了圆的大小。",
+  scope:"对应教材第 50 页折纸探究、同心圆 / 等圆画图与“想一想”。第 50 页“做一做”两题保持纸笔，不在课件作答。"},
+ {tab:"3 弧与扇形",title:"活动 3 · 认识弧、扇形和圆心角（教材 P51）",pill:"圆心角",
+  desc:"圆上两点之间的部分是弧，一条弧和两条半径围成扇形；拖动圆心角，看扇形大小怎样变化。",
+  tips:"顶点在圆心的角叫做圆心角；同一个圆中圆心角越大，扇形越大；半圆的圆心角是 180°，四分之一圆是 90°。",expr:"扇形大小 ← 圆心角；半圆 180°，1/4 圆 90°",
+  ruleTitle:"弧 · 扇形 · 圆心角（P51）",rule:"圆上 A、B 两点之间的部分叫做弧，读作“弧 AB”。一条弧和经过这条弧两端的两条半径所围成的图形叫做扇形。像∠AOB 这样，顶点在圆心的角叫做圆心角。在同一个圆中，扇形的大小与这个扇形的圆心角的大小有关；以半圆为弧的扇形圆心角是 180°，以 1/4 圆为弧的是 90°。",
+  scope:"对应教材第 51 页扇形概念与“在同一个圆中画几个不同大小的扇形”。第 51 页“做一做”（指出物体中的扇形、画圆心角 100° 的扇形）保持纸笔。"},
+ {tab:"4 小结核对",title:"活动 4 · 知识网络与核对",pill:"认识 · 关系 · 扇形",
+  desc:"回顾圆的各部分、半径与直径的关系以及扇形，完成 4 题核对。",
+  tips:"会找圆心、辨半径直径、判断圆心角与扇形大小；注意 d=2r 与半圆对应的圆心角。",expr:"d=2r；圆心定位置、半径定大小；扇形由圆心角决定",
+  ruleTitle:"本节知识网络",rule:"①圆的认识：圆心 O、半径 r、直径 d，d=2r，同圆内半径、直径分别相等且都有无数条，圆是轴对称图形；②画圆：圆规三步——定 O、两脚间距为 r、旋转一周，针尖脚固定、间距不变，即“一中同长”；③扇形：弧 AB 加两条半径围成，圆心角顶点在圆心，同圆中圆心角决定扇形大小，半圆 180°、1/4 圆 90°；④应用：车轮、井盖利用半径或直径都相等。",
+  scope:"小结覆盖第 48–51 页正文。第 52–54 页练习十（1–12 题）与“生活中的数学”阅读在课本完成，不做互动。"}
+];
+
+const state={step:0,score:0,picks:{},lab:{o:true,r:true,d:true},draw:0,v2:0,r2:3,fold:0,ang:90};
+
+const QUIZ=[
+ {q:"圆的位置是由（ ）决定的。",opts:["半径","圆心","直径","圆心角"],ans:1,why:"圆心 O 确定圆的中心位置；半径决定圆的大小。"},
+ {q:"同一个圆里，直径与半径的关系是（ ）。",opts:["d = 2r","d = r","r = 2d","d = 3r"],ans:0,why:"同圆内直径长度是半径的 2 倍，即 d=2r。"},
+ {q:"同一个圆中，扇形的大小主要由（ ）决定。",opts:["圆心角的大小","圆心的位置","圆的颜色","半径的条数"],ans:0,why:"同圆中半径相同，圆心角越大，扇形越大。"},
+ {q:"以半圆为弧的扇形，它的圆心角是（ ）。",opts:["360°","90°","180°","45°"],ans:2,why:"半圆对应一个平角，圆心角是 180°；1/4 圆才是 90°。"}
+];
+
+const tabsEl=document.getElementById("tabs"),panelsEl=document.getElementById("panels");
+STEPS.forEach((s,i)=>{
+ const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.dataset.step=i;
+ b.addEventListener("click",()=>{state.step=i;render();});tabsEl.appendChild(b);
+ const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panelsEl.appendChild(p);
+});
+
+function render(){
+ [...tabsEl.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panelsEl.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);
+ panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const goal=document.createElement("p");goal.className="goal";goal.textContent=s.desc;panel.appendChild(goal);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":s.title});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ drawCanvas(svg,state.step);
+ drawRight(side,state.step);
+ if(state.step===3)drawQuiz(panel);
+}
+
+function drawCanvas(g,i){
+ mrect(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);
+ txt(g,64,202,STEPS[i].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700,fill:"#0f172a"});
+ if(i===0)drawS1(g);
+ if(i===1)drawS2(g);
+ if(i===2)drawS3(g);
+ if(i===3)drawS4(g);
+}
+
+/* 通用卡片 */
+function stemCard(g,text){mrect(g,60,224,544,42,10,"#ffffff","#99f6e4",1.5);txt(g,78,252,text,{"font-size":17.5,"font-weight":800,fill:"#0f766e"});}
+function bottomBar(g,text,ok){
+ mrect(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);
+ const lines=wrapLines(text,512,14.5);
+ const ys=lines.length>1?[557,575]:[567];
+ lines.slice(0,2).forEach((ln,i)=>txt(g,76,ys[i],ln,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));
+}
+function ctrlCard(g,title,sub){
+ const kx=628,ky=222,kw=288,kh=358;
+ mrect(g,kx,ky,kw,kh,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,kx+18,ky+32,title,{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ if(sub)wrapText(g,sub,kx+18,ky+54,kw-36,19,13,"#0f766e");
+ return {kx,ky,kw,kh};
+}
+function stepList(g,x,y,steps,ph,gap){
+ steps.forEach((s,k)=>{
+  const done=k<=ph;
+  circle(g,x+9,y-5,9,done?"#0d9488":"#fff",done?"#0d9488":"#99f6e4",1.6);
+  txt(g,x+9,y-1,done?"✓":"",{"font-size":12,"font-weight":800,fill:"#fff","text-anchor":"middle"});
+  txt(g,x+27,y,s,{"font-size":13.5,fill:done?"#115e59":"#94a3b8","font-weight":done?700:500});
+  y+=gap;
+ });
+}
+function polar(cx,cy,R,deg){const a=deg*Math.PI/180;return [cx+R*Math.cos(a),cy+R*Math.sin(a)];}
+function sectorPath(cx,cy,R,a0,a1){
+ const p0=polar(cx,cy,R,a0),p1=polar(cx,cy,R,a1);
+ const large=(a1-a0)>180?1:0;
+ return `M ${cx} ${cy} L ${p0[0].toFixed(2)} ${p0[1].toFixed(2)} A ${R} ${R} 0 ${large} 1 ${p1[0].toFixed(2)} ${p1[1].toFixed(2)} Z`;
+}
+function arcPath(cx,cy,R,a0,a1){
+ const p0=polar(cx,cy,R,a0),p1=polar(cx,cy,R,a1);
+ const large=(a1-a0)>180?1:0;
+ return `M ${p0[0].toFixed(2)} ${p0[1].toFixed(2)} A ${R} ${R} 0 ${large} 1 ${p1[0].toFixed(2)} ${p1[1].toFixed(2)}`;
+}
+function compass(g,cx,cy,R,theta){
+ const gg=el("g",{transform:`rotate(${theta} ${cx} ${cy})`},g);
+ const px=cx,py=cy-88;
+ line(gg,cx,cy,px,py,"#334155",3.4);
+ line(gg,px,py,cx+R,cy,"#0d9488",3.4);
+ circle(gg,cx,cy,3.8,"#dc2626","#fff",1);
+ circle(gg,cx+R,cy,3.4,"#0f766e","#fff",1);
+ circle(gg,px,py,7,"#0f766e","#fff",1.6);
+ line(gg,px-9,py-11,px+9,py-11,"#0f766e",3);
+}
+
+/* ============ S1 画圆与各部分 ============ */
+function drawS1(g){
+ stemCard(g,"怎样用圆规画一个圆？圆心、半径、直径分别是什么？");
+ svgBtn(g,60,276,172,40,(state.lab.o?"✓ ":"")+"圆心 O","lab","o",state.lab.o,{fs:14.5});
+ svgBtn(g,240,276,172,40,(state.lab.r?"✓ ":"")+"半径 r","lab","r",state.lab.r,{fs:14.5});
+ svgBtn(g,420,276,172,40,(state.lab.d?"✓ ":"")+"直径 d","lab","d",state.lab.d,{fs:14.5});
+ mrect(g,60,328,544,196,12,"#ffffff","#cbd5e1",1.4);
+ line(g,392,340,392,512,"#e5e7eb",1.2);
+ const cx=226,cy=446,R=64;
+ if(state.draw===0){
+  circle(g,cx,cy,4.4,"#dc2626","#fff",1);
+  txt(g,cx+12,cy-8,"O",{"font-size":18,"font-weight":800,fill:"#dc2626","text-anchor":"start"});
+  txt(g,cx,492,"① 在纸上确定一个点 O",{"font-size":15.5,"font-weight":700,fill:"#0f766e","text-anchor":"middle"});
+ }
+ if(state.draw===1){
+  circle(g,cx,cy,4.4,"#dc2626","#fff",1);
+  txt(g,cx-12,cy+20,"O",{"font-size":16,"font-weight":800,fill:"#dc2626","text-anchor":"end"});
+  compass(g,cx,cy,R,0);
+  txt(g,cx,512,"② 针尖固定在 O，两脚分开",{"font-size":13.5,"font-weight":700,fill:"#0f766e","text-anchor":"middle"});
+ }
+ if(state.draw===2){
+  line(g,cx,cy,cx+R,cy,"#bae6fd",1.4,"4 4");
+  el("path",{d:arcPath(cx,cy,R,0,270),fill:"none",stroke:"#0284c7","stroke-width":3},g);
+  compass(g,cx,cy,R,270);
+  txt(g,cx,512,"③ 笔芯脚绕 O 旋转一周",{"font-size":13.5,"font-weight":700,fill:"#0f766e","text-anchor":"middle"});
+ }
+ if(state.draw===3){
+  circle(g,cx,cy,R,"#e0f2fe","#0284c7",2);
+  if(state.lab.d){
+   line(g,cx-R,cy,cx+R,cy,"#dc2626",2.6);
+   circle(g,cx-R,cy,3.6,"#dc2626","#fff",1);circle(g,cx+R,cy,3.6,"#dc2626","#fff",1);
+   txt(g,cx-R/2,cy+22,"d",{"font-size":17,"font-weight":800,fill:"#dc2626","text-anchor":"middle"});
+  }
+  if(state.lab.r){
+   const [rx,ry]=polar(cx,cy,R,315);
+   line(g,cx,cy,rx,ry,"#15803d",2.6);
+   circle(g,rx,ry,3.4,"#15803d","#fff",1);
+   txt(g,cx+R*0.46+10,cy-R*0.46-4,"r",{"font-size":17,"font-weight":800,fill:"#15803d","text-anchor":"middle"});
+  }
+  circle(g,cx,cy,4.4,"#dc2626","#fff",1);
+  if(state.lab.o)txt(g,cx-12,cy-10,"O",{"font-size":17,"font-weight":800,fill:"#dc2626","text-anchor":"end"});
+ }
+ /* 右侧说明 */
+ txt(g,404,352,"画圆步骤与观察",{"font-size":13.5,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+ const say=[
+  "① 先在纸上确定一个点，作为圆心 O。",
+  "② 圆规两脚分开，针尖脚固定在 O，两脚间距离就是半径 r。",
+  "③ 让带笔芯的脚绕 O 旋转一周，画出的曲线就是圆。",
+  "圆画好了：O 是圆心，r 是半径，d 是直径；直径通过圆心、两端在圆上。"
+ ][state.draw];
+ wrapText(g,say,404,376,176,20,13.5,"#334155");
+ mrect(g,400,452,184,56,10,state.draw===3?"#f0fdf4":"#f8fafc",state.draw===3?"#86efac":"#cbd5e1",1.4);
+ if(state.draw===3){
+  txt(g,492,475,"r＝圆规两脚间距",{"font-size":13,"font-weight":800,fill:"#15803d","text-anchor":"middle"});
+  txt(g,492,497,"d＝2r",{"font-size":16,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ }else{
+  txt(g,492,486,"按右侧步骤画圆",{"font-size":13.5,fill:"#94a3b8","text-anchor":"middle"});
+ }
+ bottomBar(g,state.draw===3?"《墨经》说“圆，一中同长也”：圆心到圆上任意一点的距离都相等。":"按步骤用圆规画圆：针尖脚固定不动，旋转时两脚间距保持不变。",state.draw===3);
+ const {kx,ky,kw}=ctrlCard(g,"圆规画圆","三步画出一个圆。");
+ mrect(g,kx+18,ky+82,kw-36,118,10,"#ffffff","#99f6e4",1.3);
+ stepList(g,kx+32,ky+106,["确定圆心 O","两脚分开、固定针尖","旋转笔芯一周"],state.draw-1,28);
+ svgBtn(g,kx+18,ky+214,kw-36,40,state.draw>=3?"重新画圆":"下一步","drawNext",null,state.draw>=3,{fs:15});
+ mrect(g,kx+18,ky+262,kw-36,88,10,"#fffbeb","#fde68a",1.3);
+ txt(g,kx+32,ky+284,"画圆注意",{"font-size":13.5,"font-weight":800,fill:"#92400e","text-anchor":"start"});
+ wrapText(g,"有针尖的脚要固定不动；旋转圆规时，两脚间的距离不能变。",kx+32,ky+304,kw-64,18,12.5,"#78350f");
+}
+
+/* ============ S2 半径直径 / 圆心半径 ============ */
+function drawS2(g){
+ stemCard(g,"折一折、比一比：半径、直径与圆心的作用");
+ svgBtn(g,60,276,262,40,"① 半径与直径","v2",0,state.v2===0,{fs:15});
+ svgBtn(g,338,276,262,40,"② 圆心与半径","v2",1,state.v2===1,{fs:15});
+ mrect(g,60,328,544,196,12,"#ffffff","#cbd5e1",1.4);
+ if(state.v2===0){
+  const cx=212,cy=438,R=13*state.r2;
+  if(state.fold===0){
+   for(let k=0;k<6;k++){const a=k*Math.PI/3;line(g,cx,cy,cx+R*Math.cos(a),cy+R*Math.sin(a),"#bae6fd",1.3);}
+   circle(g,cx,cy,R,"#f0f9ff","#0284c7",2);
+   const [rx,ry]=polar(cx,cy,R,315);
+   line(g,cx,cy,rx,ry,"#15803d",2.8);
+   txt(g,cx+R*0.46+10,cy-R*0.46-4,"r",{"font-size":17,"font-weight":800,fill:"#15803d","text-anchor":"middle"});
+   line(g,cx-R,cy,cx+R,cy,"#dc2626",2.8);
+   txt(g,cx-R/2,cy+22,"d",{"font-size":17,"font-weight":800,fill:"#dc2626","text-anchor":"middle"});
+   circle(g,cx,cy,4.2,"#dc2626","#fff",1);
+   txt(g,cx-12,cy-10,"O",{"font-size":16,"font-weight":800,fill:"#dc2626","text-anchor":"end"});
+  }else{
+   /* 对折：竖直直径为轴，右半重合 */
+   el("path",{d:`M ${cx} ${cy-R} A ${R} ${R} 0 0 1 ${cx} ${cy+R} Z`,fill:"#bbf7d0",stroke:"#16a34a","stroke-width":1.6,opacity:.75},g);
+   circle(g,cx,cy,R,"none","#0284c7",2);
+   line(g,cx,cy-R-6,cx,cy+R+6,"#7c3aed",2.2,"6 5");
+   txt(g,cx+10,cy-R-8,"对称轴（直径所在直线）",{"font-size":12.5,"font-weight":800,fill:"#6d28d9","text-anchor":"start"});
+   circle(g,cx,cy,4.2,"#dc2626","#fff",1);
+   txt(g,cx-10,cy-10,"O",{"font-size":15,"font-weight":800,fill:"#dc2626","text-anchor":"end"});
+   txt(g,cx+R/2,cy+4,"两半重合",{"font-size":13.5,"font-weight":800,fill:"#15803d","text-anchor":"middle"});
+  }
+  line(g,392,340,392,512,"#e5e7eb",1.2);
+  txt(g,404,352,"发现",{"font-size":13.5,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+  wrapText(g,"同圆里半径、直径都有无数条，且分别相等；直径是半径的 2 倍。",404,376,176,20,13.5,"#334155");
+  mrect(g,400,448,184,60,10,"#f0fdf4","#86efac",1.4);
+  txt(g,492,472,`r = ${state.r2} cm`,{"font-size":16,"font-weight":800,fill:"#15803d","text-anchor":"middle"});
+  txt(g,492,496,`d = ${2*state.r2} cm`,{"font-size":17,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+  bottomBar(g,state.fold?"沿任意一条直径对折，两边完全重合：圆是轴对称图形，直径所在直线是对称轴。":"调整右侧半径档位，观察 d 始终等于 2r；再点「对折验证」。",state.fold===1);
+  const {kx,ky,kw}=ctrlCard(g,"半径档位","改变 r，看 d 怎样变。");
+  mrect(g,kx+18,ky+78,kw-36,108,10,"#ffffff","#99f6e4",1.3);
+  txt(g,kx+32,ky+104,"半径 r / cm",{"font-size":13,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+  svgBtn(g,kx+30,ky+116,58,34,"−","rminus",null,false,{fs:18});
+  txt(g,kx+144,ky+140,String(state.r2),{"font-size":20,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+  svgBtn(g,kx+198,ky+116,58,34,"＋","rplus",null,false,{fs:18});
+  txt(g,kx+144,ky+172,`d = ${2*state.r2} cm`,{"font-size":14,"font-weight":800,fill:"#15803d","text-anchor":"middle"});
+  svgBtn(g,kx+18,ky+198,kw-36,40,state.fold?"展开圆":"对折验证","fold",null,state.fold===1,{fs:15});
+  mrect(g,kx+18,ky+250,kw-36,100,10,"#fffbeb","#fde68a",1.3);
+  txt(g,kx+32,ky+272,"关系结论",{"font-size":13.5,"font-weight":800,fill:"#92400e","text-anchor":"start"});
+  wrapText(g,"d=2r，r=d÷2；半径、直径都有无数条，同圆内分别相等。",kx+32,ky+292,kw-64,18,12.5,"#78350f");
+ }else{
+  /* 同心圆 vs 等圆 */
+  line(g,332,340,332,512,"#e5e7eb",1.2);
+  txt(g,76,352,"同圆心 · 不同半径",{"font-size":13.5,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+  const o1x=196,o1y=438;
+  circle(g,o1x,o1y,58,"none","#0284c7",2);
+  circle(g,o1x,o1y,30,"#e0f2fe","#0284c7",2);
+  circle(g,o1x,o1y,4.2,"#dc2626","#fff",1);
+  txt(g,o1x-10,o1y-8,"O",{"font-size":15,"font-weight":800,fill:"#dc2626","text-anchor":"end"});
+  txt(g,o1x,512,"圆心相同，大小不同",{"font-size":12.5,"font-weight":700,fill:"#0f766e","text-anchor":"middle"});
+  txt(g,348,352,"同半径 · 不同圆心",{"font-size":13.5,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+  [382,456,530].forEach(x=>{circle(g,x,430,22,"#e0f2fe","#0284c7",1.8);circle(g,x,430,3.8,"#dc2626","#fff",1);});
+  txt(g,456,478,"r 都相同",{"font-size":12.5,"font-weight":700,fill:"#15803d","text-anchor":"middle"});
+  txt(g,456,512,"圆心不同，位置不同",{"font-size":12.5,"font-weight":700,fill:"#0f766e","text-anchor":"middle"});
+  bottomBar(g,"圆心确定圆的位置，半径决定圆的大小。",true);
+  const {kx,ky,kw}=ctrlCard(g,"两种对比","把“位置”和“大小”分开看。");
+  mrect(g,kx+18,ky+82,kw-36,128,10,"#ffffff","#99f6e4",1.3);
+  txt(g,kx+32,ky+104,"看一看",{"font-size":13.5,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+  wrapText(g,"同心圆：一个圆心、半径不同，圆的大小不同。等圆：半径相同、圆心不同，圆的位置不同。",kx+32,ky+125,kw-64,19,12.5,"#334155");
+  svgBtn(g,kx+18,ky+224,kw-36,40,"返回半径与直径","v2",0,false,{fs:15});
+  mrect(g,kx+18,ky+276,kw-36,88,10,"#fffbeb","#fde68a",1.3);
+  txt(g,kx+32,ky+298,"一句话",{"font-size":13.5,"font-weight":800,fill:"#92400e","text-anchor":"start"});
+  wrapText(g,"圆心定位置，半径定大小。",kx+32,ky+318,kw-64,18,13,"#78350f");
+ }
+}
+
+/* ============ S3 弧、扇形、圆心角 ============ */
+function drawS3(g){
+ stemCard(g,"一条弧加两条半径围成扇形；扇形大小由什么决定？");
+ mrect(g,60,328,544,196,12,"#ffffff","#cbd5e1",1.4);
+ line(g,392,340,392,512,"#e5e7eb",1.2);
+ const cx=226,cy=440,R=72,a0=-90,a1=-90+state.ang;
+ el("path",{d:sectorPath(cx,cy,R,a0,a1),fill:"#ccfbf1",stroke:"#0d9488","stroke-width":2},g);
+ const [ax,ay]=polar(cx,cy,R,a0),[bx,by]=polar(cx,cy,R,a1);
+ line(g,cx,cy,ax,ay,"#0f766e",2.4);line(g,cx,cy,bx,by,"#0f766e",2.4);
+ circle(g,cx,cy,4.2,"#dc2626","#fff",1);
+ txt(g,cx-10,cy+16,"O",{"font-size":15,"font-weight":800,fill:"#dc2626","text-anchor":"end"});
+ circle(g,ax,ay,3.4,"#0f766e","#fff",1);circle(g,bx,by,3.4,"#0f766e","#fff",1);
+ txt(g,ax,ay-9,"A",{"font-size":14.5,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ txt(g,bx+9,by+4,"B",{"font-size":14.5,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+ /* 弧 AB 标签 */
+ const am=(a0+a1)/2,[lx,ly]=polar(cx,cy,R+17,am);
+ txt(g,lx,ly+4,"弧 AB",{"font-size":13.5,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ /* 圆心角小弧与度数 */
+ el("path",{d:arcPath(cx,cy,22,a0,a1),fill:"none",stroke:"#dc2626","stroke-width":2},g);
+ const [tx,ty]=polar(cx,cy,38,am);
+ txt(g,tx,ty+5,state.ang+"°",{"font-size":14.5,"font-weight":800,fill:"#dc2626","text-anchor":"middle"});
+ /* 右侧观察 */
+ txt(g,404,352,"观察",{"font-size":13.5,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+ wrapText(g,"顶点在圆心的角叫圆心角；同一个圆中，圆心角越大，扇形越大。",404,376,176,20,13.5,"#334155");
+ mrect(g,400,448,184,60,10,"#f0fdf4","#86efac",1.4);
+ txt(g,492,474,`圆心角 ${state.ang}°`,{"font-size":16.5,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ txt(g,492,497,"扇形大小随它变化",{"font-size":12.5,fill:"#15803d","text-anchor":"middle"});
+ bottomBar(g,"半圆的圆心角是 180°，1/4 圆是 90°；同圆中扇形大小由圆心角决定。",true);
+ const {kx,ky,kw}=ctrlCard(g,"圆心角","拖动档位，观察扇形。");
+ mrect(g,kx+18,ky+74,kw-36,108,10,"#ffffff","#99f6e4",1.3);
+ txt(g,kx+144,ky+106,state.ang+"°",{"font-size":20,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ svgBtn(g,kx+30,ky+118,58,34,"−","angMinus",null,false,{fs:18});
+ svgBtn(g,kx+198,ky+118,58,34,"＋","angPlus",null,false,{fs:18});
+ txt(g,kx+144,ky+170,"10°–350°，每次 10°",{"font-size":11.5,fill:"#64748b","text-anchor":"middle"});
+ svgBtn(g,kx+18,ky+194,78,36,"90°","angSet",90,state.ang===90,{fs:14});
+ svgBtn(g,kx+104,ky+194,78,36,"100°","angSet",100,state.ang===100,{fs:14});
+ svgBtn(g,kx+190,ky+194,80,36,"180°","angSet",180,state.ang===180,{fs:14});
+ mrect(g,kx+18,ky+244,kw-36,106,10,"#eff6ff","#bfdbfe",1.3);
+ txt(g,kx+32,ky+267,"概念",{"font-size":13.5,"font-weight":800,fill:"#1d4ed8","text-anchor":"start"});
+ wrapText(g,"圆上 A、B 间的部分叫弧；弧和两端两条半径围成扇形；顶点在圆心的角叫圆心角。",kx+32,ky+287,kw-64,17,12.5,"#1e3a8a");
+}
+
+/* ============ S4 知识网络 ============ */
+function drawS4(g){
+ mrect(g,48,222,372,358,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,64,248,"本节三条主线",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ const nets=[
+  {t:"① 圆的认识",d:"圆心 O 定位置，半径 r 定大小；同圆 r、d 分别相等，d=2r；半径直径无数条，圆是轴对称图形。",c:"#0f766e",bg:"#ffffff",bd:"#99f6e4"},
+  {t:"② 画圆与一中同长",d:"圆规三步：定 O、两脚间距为 r、旋转一周；针尖脚固定、间距不变；《墨经》“一中同长”。",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"③ 弧与扇形",d:"弧 AB 与两条半径围成扇形；圆心角在圆心，同圆中决定扇形大小，半圆 180°、1/4 圆 90°。",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"}
+ ];
+ nets.forEach((n,k)=>{
+  const y=260+k*99;
+  mrect(g,64,y,340,93,12,n.bg,n.bd,1.5);
+  txt(g,80,y+28,n.t,{"font-size":15.5,"font-weight":800,fill:n.c,"text-anchor":"start"});
+  wrapText(g,n.d,80,y+50,308,17.5,12.8,"#374151");
+ });
+ const cards=[
+  {t:"关系公式",d:"d=2r，r=d÷2；圆规两脚间的距离就是半径 r。",c:"#0f766e",bg:"#f0fdfa",bd:"#99f6e4"},
+  {t:"位置与大小",d:"圆心决定位置、半径决定大小；同心圆同圆心不同半径，等圆同半径不同圆心。",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"生活中的圆",d:"车轮车轴装在圆心，半径处处相等，行驶平稳；圆形井盖直径都相等，怎么放都不会掉进井里。",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"}
+ ];
+ cards.forEach((cc2,k)=>{
+  const y=222+k*124;
+  mrect(g,436,y,480,112,14,cc2.bg,cc2.bd,1.6);
+  txt(g,458,y+32,cc2.t,{"font-size":17,"font-weight":800,fill:cc2.c,"text-anchor":"start"});
+  wrapText(g,cc2.d,458,y+58,440,21,14.5,"#374151");
+ });
+}
+
+/* ================= 右栏 HTML ================= */
+function drawRight(side,i){
+ const s=STEPS[i];
+ const rule=document.createElement("div");rule.className="box rule";
+ rule.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";
+ side.appendChild(rule);
+ const scope=document.createElement("div");scope.className="box scope";
+ scope.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";
+ side.appendChild(scope);
+ const tip=document.createElement("div");tip.className="box";
+ tip.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";
+ side.appendChild(tip);
+}
+
+/* ================= 测验 ================= */
+function drawQuiz(panel){
+ const qb=document.createElement("div");qb.className="quiz";
+ const qtitle=document.createElement("div");qtitle.className="q";
+ qtitle.textContent="随堂核对（4 题，答完显示得分；可反复修改）";qb.appendChild(qtitle);
+ QUIZ.forEach((item,qi)=>{
+   const qd=document.createElement("div");qd.style.marginBottom="14px";
+   const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+item.q;qd.appendChild(qq);
+   const opts=document.createElement("div");opts.className="opts";
+   item.opts.forEach((op,oi)=>{
+     const b=document.createElement("button");b.className="opt";b.textContent=op;b.dataset.q=qi;b.dataset.o=oi;
+     b.addEventListener("click",()=>answer(qi,oi,opts,qd));
+     opts.appendChild(b);
+   });
+   qd.appendChild(opts);
+   const fb=document.createElement("div");fb.className="feedback";fb.dataset.fb=qi;qd.appendChild(fb);
+   qb.appendChild(qd);
+ });
+ const score=document.createElement("div");score.className="score";score.id="score";
+ score.textContent="当前得分："+state.score+" / 4（选择答案后即时反馈）";
+ qb.appendChild(score);
+ panel.appendChild(qb);
+}
+function answer(qi,oi,opts,qd){
+ const item=QUIZ[qi];const fb=qd.querySelector("[data-fb]");
+ [...opts.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;
+   if(k===item.ans)b.classList.add("correct");
+   if(k===oi&&oi!==item.ans)b.classList.add("wrong");
+   if(k!==item.ans)b.disabled=true;
+ });
+ if(oi===item.ans){
+   if(state.picks[qi]===undefined)state.score++;
+   state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+item.why;
+ }else{
+   state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+item.why;
+ }
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4（答错可点正确项继续）";
+}
+
+/* ================= 事件委托 ================= */
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");
+ if(!b)return;
+ const a=b.dataset.act,v=b.dataset.val;
+ if(a==="lab"){state.lab[v]=!state.lab[v];render();}
+ else if(a==="drawNext"){state.draw=state.draw>=3?0:state.draw+1;render();}
+ else if(a==="v2"){state.v2=+v;state.fold=0;render();}
+ else if(a==="rminus"){state.r2=Math.max(2,state.r2-1);render();}
+ else if(a==="rplus"){state.r2=Math.min(5,state.r2+1);render();}
+ else if(a==="fold"){state.fold=state.fold?0:1;render();}
+ else if(a==="angMinus"){state.ang=Math.max(10,state.ang-10);render();}
+ else if(a==="angPlus"){state.ang=Math.min(350,state.ang+10);render();}
+ else if(a==="angSet"){state.ang=+v;render();}
+});
+
+render();
+</script>
+</body>
+</html>
