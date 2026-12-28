@@ -34,6 +34,10 @@ CHEM = DERIVED / "chem"
 BIO = DERIVED / "bio"
 CHN_J = CHN
 HIST = DERIVED / "hist"
+# 高中语文（人教 2019）没有 derived/chn/<book>/，数据只有 data/hs/chinese/<book>.json 一份
+HS_CHN = ROOT / "data" / "hs" / "chinese"
+# 高中语文单元号在数据里是汉字（一…八），课码与页文件名用阿拉伯数字
+UNIT_NUM = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8}
 
 
 def read_json(p: Path) -> dict:
@@ -364,6 +368,47 @@ def chn_j_rows(book: str) -> list[dict]:
     return rows
 
 
+def chn_hs_rows(book: str) -> list[dict]:
+    """高中语文（人教 2019，5 册）：一行一课，落点直接指课页 `hs/chn/<book>/<课码>.html`。
+
+    这批册没有 `data/derived/chn/<book>/`（knowledge_index / section_links 都没建），
+    只有 `data/hs/chinese/<book>.json` 一份：units → lessons → pieces，带教材页码。
+    课码就是 `book-单元号-课号`（与 build_chn_hs_pages.page_key 同形）；页码区间取
+    「本课首页 → 下一课首页前一页」，与渲染时 lesson_range 的口径一致。
+    可搜内容是课题（篇名全串）+ 作者 + 单元名，与初中语文一样没有生字表。
+    """
+    data = read_json(HS_CHN / f"{book}.json")
+    starts = {}
+    for u in data["units"]:
+        for l in u.get("lessons") or []:
+            ps = l.get("pieces") or []
+            if ps:
+                starts[(u["no"], l["no"])] = min(p["page"] for p in ps)
+    order = sorted(starts.values())
+    rows = []
+    for u in data["units"]:
+        theme = u.get("theme") or ""
+        uname = "第%s单元" % u["no"] if u.get("kind") == "reading" or not theme else theme
+        for l in u.get("lessons") or []:
+            ps = l.get("pieces") or []
+            if not ps:
+                continue
+            a = starts[(u["no"], l["no"])]
+            end = (next((s for s in order if s > a), None) or data["page_count"] + 1) - 1
+            authors = [x for x in dict.fromkeys((p.get("author") or "").strip() for p in ps) if x]
+            rows.append({
+                "b": book,
+                "t": " · ".join(p["title"] for p in ps),
+                "u": uname,
+                "h": "%s-%d-%d" % (book, UNIT_NUM.get(u["no"], u["no"]), l["no"]),
+                "p": [a, max(a, end)],
+                "s": "、".join(authors),
+                "k": "",
+                "e": "",
+            })
+    return rows
+
+
 def hist_rows(book: str) -> list[dict]:
     """初中历史：一行一单元。可搜内容是单元名 + 课名 + 课内小标题（教材 13pt 子目）+ 单元要求首句。
 
@@ -425,10 +470,13 @@ def main() -> None:
         if builder is None:
             raise SystemExit(f"注册表里的 builder={q['builder']} 在 build_search.py 里不存在"
                              f"（科目 {q['subject']} / kind {q['kind']}）")
-        folder = DERIVED / q["data_dir"]
+        # 册数据的位置：常见是 derived/<data_dir>/<册>/<probe>；`root`+`flat` 是「一册一份
+        # 平铺 json」的册（高中语文在 data/hs/chinese/<册>.json，没有 derived 目录）
+        folder = (ROOT / q["root"]) if q.get("root") else (DERIVED / q["data_dir"])
         rows = []
         for b in q["books"]:
-            probe = folder / b / q["probe"]
+            probe = ((folder / q["probe"].replace("{b}", b)) if q.get("flat")
+                     else (folder / b / q["probe"]))
             if not probe.exists():
                 continue
             rows += builder(b)

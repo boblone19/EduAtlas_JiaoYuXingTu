@@ -16747,3 +16747,29 @@ p a–b」，活动/整本书/诵读给「N 篇 · 整单元一页」）+ 每个
 **验收**：`--all` 全量重跑五册 81 课，`差额台账 0 课`；130 页体检 0 死链、0 孤儿图、0 缺宽高、
 0 内联 CSS、lazy 26 张；x3-2-6 页《再别康桥》被吞的 8 行诗回位、「荇（xìng）」② 归位、无 figure；
 g1b-5-10 注释 ①–⑪ 连续、无假上标。图片 82 → 81 张（6.55 MB），HTML 130 页 2.07 MB。
+
+## D-688 高中语文进搜一搜：新增 `chnh` 分组 70 课 + 按册看第 13 组（2026-12-28）
+
+高中语文 5 册（人教 2019）此前在搜一搜里一行都没有：`chn` 分组只走小学 12 册（依赖
+`data/derived/chn/<册>/knowledge_index.json`），`chnj` 走初中 36 行。这批册没有 derived 数据，
+只有 `data/hs/chinese/<册>.json`（units → lessons → pieces，带教材页码），
+所以另起一个分组，不硬塞进 `chn`：
+
+- `data/subjects.json`：语文 `search` 加 `chnh`（`builder=chn_hs_rows`、落点 `hs/chn/{b}/{h}.html`、
+  `order=90`、`root=data/hs/chinese` + `flat` + `probe={b}.json`）；`browse` 加第 13 组
+  「高中语文 5 册」（`kind=chnh`、`unitLabel=课`、`href=hs/chn-index.html`）。
+- `scripts/build_search.py`：新增 `chn_hs_rows()`——一行一课，`t` 取篇名全串（`·` 连接，与课页
+  `h1` 同文）、`s` 取作者、`u` 取单元名（阅读单元写「第N单元」，其余用 `theme`）、
+  `h` 取课码 `book-单元号-课号`（与 `build_chn_hs_pages.page_key` 同形）、`p` 取
+  「本课首页 → 下一课首页前一页」。`main()` 的册探针支持 `root`+`flat`：一册一份平铺 json
+  的册不再按 `derived/<data_dir>/<册>/<probe>` 找。
+- 落点自检：`chnh` 五行 70 课逐条 stat，0 死链。
+
+**验收**：索引 12 个分组、81 册（76 + 5），高中语文 70 行；`search.html` 页头「搜一搜 81 册一起找」
+「按册看 81 册」，页脚说明自动追加「高中语文 5 册」；`scripts/subjects.py` 摘要出现
+`chnh(高中语文)` 与「按册看 … 高中语文[5]」。
+
+**遗留（不在本轮）**：① `section_pages.json` 里高中语文 5 册仍记「进行中」——`sections_of()` 只认
+`derived/<科目>/<册>/units.json|section_links.json`，而 `build_section_registry.py` 正在英语线上改
+（工作区在途），不在本轮争抢；② 落点自检 137 条死链全是数学旧壳 `math/<册>/index.html?u=…`，
+即 D-685 记的同一条存量。

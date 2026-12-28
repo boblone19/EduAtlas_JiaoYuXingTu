@@ -326,6 +326,43 @@
      "probe": "outline.json",
      "note": "单元名、课文名、作者、课内小篇目、活动名（初中语文没有生字表，不收单字）",
      "foot_label": "初中语文"
+    },
+    {
+     "kind": "chnh",
+     "label": "高中语文",
+     "color": "#8a4d12",
+     "order": 90,
+     "builder": "chn_hs_rows",
+     "books": [
+      "chn-a-g1a",
+      "chn-a-g1b",
+      "chn-a-x1",
+      "chn-a-x2",
+      "chn-a-x3"
+     ],
+     "href": "hs/chn/{b}/{h}.html",
+     "title": "t",
+     "page": "p",
+     "unit": "u",
+     "fields": [
+      [
+       "t",
+       "t"
+      ],
+      [
+       "s",
+       "s"
+      ],
+      [
+       "u",
+       "u"
+      ]
+     ],
+     "root": "data/hs/chinese",
+     "flat": true,
+     "probe": "{b}.json",
+     "note": "课题（篇名全串）、作者、单元名（高中语文没有生字表，不收单字）",
+     "foot_label": "高中语文"
     }
    ],
    "browse": [
@@ -366,6 +403,21 @@
       "chn-g9b"
      ],
      "href": "index.html#books-chn"
+    },
+    {
+     "label": "高中语文",
+     "color": "#8a4d12",
+     "kind": "chnh",
+     "unitLabel": "课",
+     "order": 90,
+     "books": [
+      "chn-a-g1a",
+      "chn-a-g1b",
+      "chn-a-x1",
+      "chn-a-x2",
+      "chn-a-x3"
+     ],
+     "href": "hs/chn-index.html"
     }
    ]
   },
