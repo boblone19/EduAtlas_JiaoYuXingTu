@@ -16874,3 +16874,50 @@ SVG + 原生 JS）。四步：
 **待用户拍板的范围问题**（interaction.ask 超时未答，先按推荐口径推进、未改动相关节）：①g5a 后续
 是否纳入 1.1 观察组合体 / 7.1 密铺 / 2.x·3.x 计算算理；②4.1/4.2 与 g4b 7.1/7.2 同构，默认不重做
 （仅本决策记录理由），若要五上精简版或复制 g4b 成品改链再立项。
+
+## D-691 高中语文五册总目录页退役：册入口统一走首页 `index.html#books-chn`（2026-12-28）
+
+**为什么退役**：`output/web/hs/chn-index.html`（五册总目录）与首页 `index.html#books-chn`
+的语文页签重复——那页就是「按册逐课」的一张清单，而首页册签已经把五个册、每册第一课、
+单元页与册桥全部列全。高中语文五册 2026-12-28 已进节页体系（D-684）并进搜一搜（D-688），
+总目录页不再是任何路径的必经点，留着只是多一层跳转和一个要同步维护的页面。
+
+**脚本侧改了什么**（`scripts/build_chn_hs_pages.py`，1211 → 1110 行）：
+1. 4 处 topbar（课页 / 单元页 / extras 页 / 册桥）`<a href="../../chn-index.html">高中语文</a>`
+   → `<a href="../../../index.html#books-chn">高中语文</a>`；
+2. 册桥 `uv-nav` 的「← 五册总目录」→「← 高中语文 · 全部册」，同样指首页册签；
+3. `index_page()` 整函数（80 行，含它自己的 CSS 段 `.bk / a.ln / .grp / .it`，24 行）
+   连同 `build_book()` 里的调用、`--all` 帮助文案里的「建完再出 chn-index.html」、
+   `BASE_EXTRA` 注释里那一行一起删掉，原处只留「已退役，不要写回来」的注释；
+4. 头注释的相对路径口径同步改成三层深：页面 `hs/chn/<book>/` 回首页 `../../../index.html`。
+
+**册入口改向**（三处）：
+- `scripts/build_shelf.py` 的 `book_href()`：`chn-a-*` 原返回 `hs/chn-index.html`，改为该册
+  第 1 课页 `hs/chn/<book>/<book>-1-1.html`（缺课时退回册桥 `<book>-unit.html`），与首页
+  「高中语文」段的第一课入口同形；首页那段内嵌的 `B = {…}` 册 → href 映射随之变成
+  `hs/chn/chn-a-g1a/chn-a-g1a-1-1.html` 这种单册页。
+- `data/subjects.json`：`cards` 的 chn-hs 卡与 `browse` 的第 13 组，`href` 都从
+  `hs/chn-index.html` 改成 `index.html#books-chn`（首页 JS 认 `#books-<subj>` 直接翻页签，
+  见首页 `location.hash` 那段）。
+- `scripts/build_hs_pages.py` 的数学册目录页顶栏「高中语文 →」：`../chn-index.html` →
+  `../../index.html#books-chn`（该页在 `hs/math/`，两层深回首页），产物
+  `output/web/hs/math/index.html` 同字替换，未重跑整条数学线。
+
+**产物**：`git rm output/web/hs/chn-index.html`；`build_chn_hs_pages.py --all` 重出五册 130 页
+（130 个页面的顶栏与册桥回退链改成新口径，`_base.css` 因删掉那 24 行目录样式而变小）；
+`build_shelf.py` 重出首页（94 KB）、`build_search.py` 重出 `search.html`（555 KB，索引
+81 册 / 12 分组 / 1180 行不变）。
+
+**校验**：`hs/chn` 130 页 0 死链、0 孤儿图、0 缺宽高、0 内联 CSS、lazy 26 张，
+HTML 2.07 MB + 图片 81 张 6.50 MB；全站 3633 页死链 3 条全是存量（`index.html → en/prep.html`
+是并线删页、`prim/chn/chars.html` 两条是 JS 模板串 `' + s.h + '` 被误判），本轮引入 0 条；
+`check_home_stats.py` 报「首页与数据一致」，`scripts/subjects.py` 摘要里高中语文已挂
+`index.html#books-chn`。
+
+**现状**：全站二级目录页只剩 `hs/math/index.html`（高中数学册目录，非本类不动）；
+`en/ chn/ math/ phy/ chem/ bio/ hist/` 七科学科级书架页此前已全部退役（D-547/D-644/D-649）。
+
+**并线备注**：`scripts/check_subjects.py` 的 `check_books()` 补了 `if q.get("flat"): continue`
+——`chnh` 是一册一份平铺 json（`data/hs/chinese/<book>.json`），没有 `data/derived/<data_dir>/`
+册目录可查，不加这句闸门会 KeyError。该文件当时带着英语/历史线的未提交改动（`check_cards`
+整段重写），按「不带走他人改动」的规矩，这一笔**没有提交这个文件**，那 2 行随并线一起进库。

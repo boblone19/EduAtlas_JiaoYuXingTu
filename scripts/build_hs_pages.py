@@ -25507,7 +25507,7 @@ def index_page():
 <style>%(css)s</style></head><body>
 <div class="topbar"><div class="in"><b><a href="../../index.html#books-math">数学 · 全部册</a></b><span>人教 A 版</span>
 <span style="color:#c9c9d0">/</span><span>%(nb)d 册 · %(npage)d 页</span>
-<div class="right"><a href="../chn-index.html">高中语文 →</a> · <a href="../../index.html">← 全站</a></div></div></div>
+<div class="right"><a href="../../index.html#books-chn">高中语文 →</a> · <a href="../../index.html">← 全站</a></div></div></div>
 <div class="hero"><h1>高中数学<em>人教 A 版 · 必修 + 选择性必修</em></h1>
 <p>五册按教材册次排，一节一页，共 %(npage)d 页。点节名进那一节，正文按教材原页重排；插图按判类，
 结构图与数据图是 SVG，照片、写实渲染与软件界面截图留 WebP。%(n_i3d)d 节带可动示意图（拖滑杆看变化）。

@@ -393,8 +393,11 @@ def book_href(book: str) -> str:
     """册 → 册页地址。高中还没做单册页，先落到学科册目录（那一页写明哪册已拆到节）。"""
     if book.startswith("math-a-"):
         return "hs/math/index.html"   # 数学册目录（D-628：数学收在 hs/math/，语文仍在 hs/ 根）
-    if book.startswith("chn-a-"):          # 高中语文五册合一张索引页，没有单册页
-        return "hs/chn-index.html"
+    if book.startswith("chn-a-"):          # 高中语文五册已进节页体系（D-689 起总目录页退役）
+        # 册 → 该册第 1 课页（与首页「高中语文」段的第一课入口同形），不再指已删的 chn-index.html
+        if (OUT / "hs" / "chn" / book / ("%s-1-1.html" % book)).exists():
+            return "hs/chn/%s/%s-1-1.html" % (book, book)
+        return "hs/chn/%s/%s-unit.html" % (book, book)
     # 数学册：已并进节页体系的（桥文件 + 节页体系那份单元页都在）走 prim/math/<book>-unit.html，
     # 老的 math/<book>/index.html 对该册退役，这里不再指过去（否则删掉就断链）
     # 初中册（七上–九下）同口径但在 jr/math/<book>/，与小学分家。
