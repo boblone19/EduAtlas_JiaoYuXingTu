@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三角形的分类互动课件（四下 5.2）</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0e7490; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0e7490; background: #cffafe; border: 1px solid #67e8f9; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0e7490; border-color: #0e7490; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper span { min-width: 220px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+  @media print { .controls { display: none !important; } #app { grid-template-rows: 56px 1fr; } }
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0e7490; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #0e7490; stroke-width: 2; }
+  .f-opt text { fill: #0e7490; font-size: 14.5px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.sel text { fill: #92400e; }
+  .f-opt.good rect { fill: #bbf7d0; stroke: #15803d; }
+  .f-opt.good text { fill: #15803d; }
+  .f-opt.bad rect { fill: #fee2e2; stroke: #dc2626; }
+  .f-opt.bad text { fill: #dc2626; }
+  .svg-btn { cursor: pointer; }
+  .svg-btn rect { fill: #0e7490; stroke: #0e7490; stroke-width: 1.6; }
+  .svg-btn:hover rect { fill: #155e75; }
+  .svg-btn text { fill: #fff; font-size: 13.5px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .pick { cursor: pointer; }
+  .pick .box { fill: #fff; stroke: #0e7490; stroke-width: 1.8; }
+  .pick.on .box { fill: #0e7490; }
+  .pick text { fill: #0e7490; font-size: 14px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .pick.on text { fill: #fff; }
+  .tri-pick { cursor: pointer; }
+  .tri-pick .cell { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.4; }
+  .tri-pick .shape { fill: #f0f9ff; stroke: #0e7490; stroke-width: 2; stroke-linejoin: round; }
+  .tri-pick.sel .cell { stroke: #d97706; stroke-width: 2.4; fill: #fffbeb; }
+  .tri-pick.sel .shape { stroke: #d97706; }
+  .tri-pick.done .shape { fill: #f1f5f9; stroke: #94a3b8; }
+  .tri-pick.done .no { fill: #94a3b8; }
+  .bin { cursor: pointer; }
+  .bin .box { fill: #fff; stroke: #0e7490; stroke-width: 2; }
+  .bin:hover .box { fill: #ecfeff; }
+  .bin .bt { font-size: 16px; font-weight: 800; text-anchor: middle; }
+  .bin .bd { font-size: 12.5px; fill: #64748b; text-anchor: middle; }
+  .chip { fill: #0e7490; }
+  .chip-t { fill: #fff; font-size: 13px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .kind-card { cursor: pointer; }
+  .kind-card .box { fill: #fff; stroke: #cbd5e1; stroke-width: 1.8; }
+  .kind-card.on .box { stroke: #0e7490; stroke-width: 2.8; fill: #ecfeff; }
+  .life-row { cursor: pointer; }
+  .life-row .box { fill: #fff; stroke: #cbd5e1; stroke-width: 1.6; }
+  .life-row.on .box { stroke: #d97706; stroke-width: 2.6; fill: #fffbeb; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">△</span>
+    <h1>三角形的分类</h1>
+    <span class="sub">四年级下册 · 第五单元 三角形 · 教材第 61–62 页（例 5 按角、例 6 按边；做一做与练习十五保持纸笔）</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 5.2</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap"><div id="stage"></div></main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <div class="stepper">
+        <button type="button" class="btn" id="step-prev">‹ 上一步</button>
+        <span id="step-label">步骤 1/4 · 按角分一分</span>
+        <button type="button" class="btn" id="step-next">下一步 ›</button>
+      </div>
+    </div>
+    <div class="ctrl-group"><button type="button" class="btn primary" id="check-btn">核对本题</button></div>
+    <button type="button" class="btn" id="reset">重置全部</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+<script>
+(function () {
+'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '三角形的分类互动课件' });
+  stage.appendChild(scene);
+  var view = svgEl('g', {}); scene.appendChild(view);
+  var INK = '#1f2d3d', TEAL = '#0e7490', RED = '#dc2626', GREEN = '#15803d', ORANGE = '#d97706';
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    t.textContent = str; return t;
+  }
+  function measureW(s, size) { var c = document.createElement('canvas').getContext('2d'); c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif'; return c.measureText(s).width; }
+  var NO_LINE_START = '，。、；：！？）】》」』.,;:!?)]}';
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) { var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line && NO_LINE_START.indexOf(ch) < 0) { out.push(line); line = ch; } else line += ch; }
+    if (line) out.push(line); return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var g = svgEl('g', {});
+    wrapText(str, maxW, size || 15).forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls || 'bd-text', { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    var style = '';
+    if (extra) for (var k in extra) { if (k === 'fill' || k === 'stroke' || k === 'stroke-width' || k === 'opacity' || k === 'stroke-dasharray') style += k + ':' + extra[k] + ';'; else at[k] = extra[k]; }
+    if (style) at.style = style;
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) { var g = svgEl('g', {}); g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' })); return g; }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 64, title, 'bd-card-title')); if (sub) g.appendChild(text(80, 94, sub, 'bd-card-sub'));
+    view.appendChild(g); return g;
+  }
+  function rightCard() { var g = card(980, 20, 580, 840); view.appendChild(g); return g; }
+  function panelTitle(g, s) { g.appendChild(text(88, 200, s, 'bd-kicker', { size: 16, weight: 800, fill: '#0f172a' })); }
+  function svgButton(g, x, y, w, h, label, ui) {
+    var b = svgEl('g', { class: 'svg-btn', role: 'button', tabindex: '0' }); b.setAttribute('data-ui', ui);
+    b.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 10 }));
+    b.appendChild(text(x + w / 2, y + h / 2 + 1, label, '', { size: 13.5, weight: 800, anchor: 'middle', baseline: 'central' }));
+    g.appendChild(b); return b;
+  }
+  function pickBtn(g, x, y, w, h, label, attr, val, on) {
+    var b = svgEl('g', { class: 'pick' + (on ? ' on' : ''), role: 'button', tabindex: '0' });
+    b.setAttribute('data-' + attr, val);
+    b.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 10, class: 'box' }));
+    b.appendChild(text(x + w / 2, y + h / 2 + 1, label, '', { size: 13.5, weight: 800, anchor: 'middle', baseline: 'central' }));
+    g.appendChild(b); return b;
+  }
+  function unit(a, b) { var dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1; return { x: dx / L, y: dy / L }; }
+  function angleAt(v, p, q) {
+    var ax = p[0] - v[0], ay = p[1] - v[1], bx = q[0] - v[0], by = q[1] - v[1];
+    var d = ax * bx + ay * by, m = Math.hypot(ax, ay) * Math.hypot(bx, by) || 1;
+    var c = Math.max(-1, Math.min(1, d / m)); return Math.acos(c) * 180 / Math.PI;
+  }
+  function catOf(pts) {
+    var an = [angleAt(pts[0], pts[1], pts[2]), angleAt(pts[1], pts[0], pts[2]), angleAt(pts[2], pts[0], pts[1])];
+    if (an.some(function (x) { return Math.abs(x - 90) < 2; })) return 'right';
+    if (an.some(function (x) { return x > 90; })) return 'obtuse';
+    return 'acute';
+  }
+  function arcAt(g, v, p, q, r, color, w) {
+    var u1 = unit(v, p), u2 = unit(v, q), pts = [];
+    for (var i = 0; i <= 12; i++) { var t = i / 12, dx = u1.x * (1 - t) + u2.x * t, dy = u1.y * (1 - t) + u2.y * t, L = Math.hypot(dx, dy) || 1; pts.push((v.x + dx / L * r).toFixed(1) + ',' + (v.y + dy / L * r).toFixed(1)); }
+    g.appendChild(svgEl('polyline', { points: pts.join(' '), fill: 'none', stroke: color || '#94a3b8', 'stroke-width': w || 1.7 }));
+  }
+  function rightMark(g, f, u, v, s) {
+    var p1 = { x: f.x + u.x * s, y: f.y + u.y * s }, p2 = { x: f.x + u.x * s + v.x * s, y: f.y + u.y * s + v.y * s }, p3 = { x: f.x + v.x * s, y: f.y + v.y * s };
+    g.appendChild(svgEl('polyline', { points: p1.x + ',' + p1.y + ' ' + p2.x + ',' + p2.y + ' ' + p3.x + ',' + p3.y, fill: 'none', stroke: RED, 'stroke-width': 2 }));
+  }
+
+  function freshState() { return { step: 0, picks: [null, null, null, null], fbs: [null, null, null, null], sel: null, assign: {}, msg: '先点上方一个三角形，再点下面对应的分类筐。', kind: 'acute', measure: false, shape: 0, eq: false, life: 0 }; }
+  var state = freshState();
+  var LAST = 3;
+
+  var STEPS = [
+    { title: '活动 1 · 按角分一分（例 5）', pill: '三个角都是锐角→锐角；有一个直角→直角；有一个钝角→钝角', page: '教材第 61 页 例 5',
+      desc: '三角形多种多样。把下面 7 个三角形按角的不同分一分：三个角都是锐角的叫锐角三角形；有一个角是直角的叫直角三角形；有一个角是钝角的叫钝角三角形。先点一个三角形，再点对应的分类筐。',
+      tips: '一个三角形最多有一个直角或一个钝角。', expr: '按角分：锐角 / 直角 / 钝角三角形', ruleTitle: '按角分类',
+      rule: '三类互斥：每个三角形恰好属于其中一类。直角三角形有 1 个直角、2 个锐角；钝角三角形有 1 个钝角、2 个锐角。' },
+    { title: '活动 2 · 三类特征与集合关系（例 5）', pill: '三类合起来是所有三角形，互斥且穷尽', page: '教材第 61 页 例 5',
+      desc: '点一点三张卡片，观察每一类的角特征。下方集合条把所有三角形作为一个整体，锐角、直角、钝角三类是这个整体的三个部分，互不重叠，合起来正好是全部三角形。',
+      tips: '不存在“既是直角又是钝角”的三角形。', expr: '三类互斥，合起来是三角形整体', ruleTitle: '集合关系',
+      rule: '锐角三角形、直角三角形、钝角三角形共同组成所有三角形；分类标准是“角”。' },
+    { title: '活动 3 · 等腰三角形（例 6）', pill: '两条腰相等，两个底角相等', page: '教材第 62 页 例 6',
+      desc: '两条边相等的三角形叫等腰三角形。相等的两条边叫腰，另一条边叫底；两腰的夹角叫顶角，底和腰的两个夹角叫底角。点“量一量两个底角”，再“换个高矮”，发现两个底角总是相等。',
+      tips: '等腰三角形的两个底角相等。', expr: '等腰：两腰相等，两底角相等', ruleTitle: '等腰各部分名称',
+      rule: '腰＝相等的两边；底＝另一边；顶角＝两腰的夹角；底角＝底与腰的夹角。' },
+    { title: '活动 4 · 等边三角形与生活识别（例 6）', pill: '等边是特殊的等腰，三个角都是 60°', page: '教材第 62 页 例 6',
+      desc: '三条边都相等的三角形叫等边三角形，也叫正三角形，它是特殊的等腰三角形。量一量三个角，都是 60°。再点一点红领巾、三角尺、警示牌，说说它们各是什么三角形。',
+      tips: '等边三角形一定是等腰三角形，反过来不一定。', expr: '等边三角形：三边相等，三角都是 60°', ruleTitle: '按边分类与生活',
+      rule: '按边可分为不等边三角形和等腰三角形，等边三角形是特殊的等腰三角形。红领巾常是等腰钝角三角形，等腰直角三角尺是等腰直角三角形，警示牌常见等边三角形。' }
+  ];
+  var QUIZ = [
+    { q: '有一个角是直角的三角形叫作？', opts: ['直角三角形', '锐角三角形', '钝角三角形'], ans: 0, ok: '正确！有一个直角就是直角三角形。', bad: '直角三角形的定义是有一个角是直角。' },
+    { q: '一个三角形中最多有几个钝角？', opts: ['1 个', '2 个', '3 个'], ans: 0, ok: '正确！最多 1 个钝角。', bad: '三角形内角和 180°，不可能有两个钝角。' },
+    { q: '等腰三角形的两个底角？', opts: ['相等', '不相等', '无法确定'], ans: 0, ok: '正确！等腰三角形两底角相等。', bad: '等腰三角形的两个底角相等。' },
+    { q: '等边三角形（正三角形）的三个角？', opts: ['都是 60°', '都是 90°', '各不相同'], ans: 0, ok: '正确！等边三角形三个角都是 60°。', bad: '等边三角形三边相等，三个角也相等，都是 60°。' }
+  ];
+
+  function optCol(g, x, y, w, opts, cur, fb, ans, attr, h, gap) {
+    opts.forEach(function (v, i) {
+      var yy = y + i * (h + gap), cls = 'f-opt' + (cur === i ? ' sel' : '');
+      if (fb === 'ok' && cur === i) cls = 'f-opt good';
+      else if (fb === 'bad') { if (i === ans) cls = 'f-opt good'; else if (cur === i) cls = 'f-opt bad'; }
+      var cg = svgEl('g', { class: cls }); cg.setAttribute('data-' + attr, i);
+      cg.appendChild(svgEl('rect', { x: x, y: yy, width: w, height: h, rx: 12 }));
+      cg.appendChild(text(x + w / 2, yy + h / 2 + 1, v, '', { size: 14.3, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+  }
+
+  /* ---------- S1 按角分一分 ---------- */
+  var T7 = [
+    { no: '①', gx: 88,  gy: 212, pts: [[6, 46], [6, 6], [114, 46]] },
+    { no: '②', gx: 296, gy: 212, pts: [[6, 34], [58, 12], [116, 40]] },
+    { no: '③', gx: 504, gy: 212, pts: [[30, 46], [58, 8], [92, 46]] },
+    { no: '④', gx: 712, gy: 212, pts: [[40, 48], [60, 4], [80, 48]] },
+    { no: '⑤', gx: 194, gy: 290, pts: [[24, 48], [60, 8], [96, 48]] },
+    { no: '⑥', gx: 402, gy: 290, pts: [[10, 46], [110, 46], [110, 8]] },
+    { no: '⑦', gx: 610, gy: 290, pts: [[4, 40], [56, 14], [116, 44]] }
+  ];
+  var BINS = [
+    { key: 'acute', name: '锐角三角形', def: '三个角都是锐角', x: 88, color: '#15803d', fill: '#f0fdf4', stroke: '#86efac' },
+    { key: 'right', name: '直角三角形', def: '有一个角是直角', x: 367, color: '#1d4ed8', fill: '#eff6ff', stroke: '#93c5fd' },
+    { key: 'obtuse', name: '钝角三角形', def: '有一个角是钝角', x: 646, color: '#b91c1c', fill: '#fef2f2', stroke: '#fca5a5' }
+  ];
+  function drawSort(g) {
+    panelTitle(g, '例 5 · 把 7 个三角形按角分一分');
+    g.appendChild(text(912, 200, state.msg, '', { size: 13.5, weight: 800, anchor: 'end', fill: state.msg.indexOf('全部分对') >= 0 ? GREEN : (state.msg.indexOf('再看看') >= 0 ? RED : TEAL) }));
+    T7.forEach(function (t, idx) {
+      var done = !!state.assign[idx], sel = state.sel === idx;
+      var tg = svgEl('g', { class: 'tri-pick' + (done ? ' done' : '') + (sel ? ' sel' : '') });
+      tg.setAttribute('data-tid', idx);
+      tg.appendChild(svgEl('rect', { x: t.gx, y: t.gy, width: 196, height: 74, rx: 10, class: 'cell' }));
+      var pts = t.pts.map(function (p) { return (t.gx + 33 + p[0]) + ',' + (t.gy + 8 + p[1]); }).join(' ');
+      tg.appendChild(svgEl('polygon', { points: pts, class: 'shape' }));
+      tg.appendChild(text(t.gx + 12, t.gy + 18, t.no, 'no', { size: 15, weight: 800, fill: done ? '#94a3b8' : INK }));
+      if (done) tg.appendChild(text(t.gx + 180, t.gy + 18, '✓', '', { size: 16, weight: 800, anchor: 'middle', fill: GREEN }));
+      g.appendChild(tg);
+    });
+    BINS.forEach(function (b) {
+      var bg = svgEl('g', { class: 'bin', role: 'button', tabindex: '0' }); bg.setAttribute('data-cat', b.key);
+      bg.appendChild(svgEl('rect', { x: b.x, y: 372, width: 266, height: 190, rx: 14, class: 'box', style: 'fill:' + b.fill + ';stroke:' + b.stroke }));
+      bg.appendChild(text(b.x + 133, 398, b.name, 'bt', { fill: b.color }));
+      bg.appendChild(text(b.x + 133, 420, b.def, 'bd'));
+      var ids = Object.keys(state.assign).filter(function (k) { return state.assign[k] === b.key; }).map(Number).sort(function (a, c) { return a - c; });
+      if (ids.length === 0) {
+        bg.appendChild(text(b.x + 133, 480, '把三角形分到这里', '', { size: 13, fill: '#94a3b8', anchor: 'middle' }));
+      } else {
+        ids.forEach(function (tid, i) {
+          var cx = b.x + 20 + (i % 5) * 46, cy = 446 + Math.floor(i / 5) * 40;
+          bg.appendChild(svgEl('rect', { x: cx, y: cy, width: 38, height: 28, rx: 8, class: 'chip' }));
+          bg.appendChild(text(cx + 19, cy + 15, T7[tid].no, 'chip-t'));
+        });
+      }
+      g.appendChild(bg);
+    });
+  }
+
+  /* ---------- S2 三类特征与集合 ---------- */
+  var KINDS = [
+    { key: 'acute', name: '锐角三角形', def: '三个角都是锐角（都小于 90°）', cx: 221, col: GREEN, fill: '#f0fdf4', stroke: '#86efac', pts: [[171, 322], [221, 252], [271, 322]] },
+    { key: 'right', name: '直角三角形', def: '有一个角是直角（90°），另两个是锐角', cx: 505, col: '#1d4ed8', fill: '#eff6ff', stroke: '#93c5fd', pts: [[455, 322], [455, 256], [555, 322]] },
+    { key: 'obtuse', name: '钝角三角形', def: '有一个角是钝角（大于 90°），另两个是锐角', cx: 789, col: '#b91c1c', fill: '#fef2f2', stroke: '#fca5a5', pts: [[735, 322], [772, 276], [852, 322]] }
+  ];
+  function drawKinds(g) {
+    panelTitle(g, '例 5 · 三类三角形的角特征（点卡片切换）');
+    KINDS.forEach(function (k) {
+      var on = state.kind === k.key;
+      var cg = svgEl('g', { class: 'kind-card' + (on ? ' on' : ''), role: 'button', tabindex: '0' }); cg.setAttribute('data-kind', k.key);
+      cg.appendChild(svgEl('rect', { x: k.cx - 133, y: 214, width: 266, height: 252, rx: 14, class: 'box' }));
+      cg.appendChild(svgEl('polygon', { points: k.pts.map(function (p) { return p.join(','); }).join(' '), fill: k.fill, stroke: k.col, 'stroke-width': 2.4, 'stroke-linejoin': 'round' }));
+      if (k.key === 'right') rightMark(cg, { x: 455, y: 322 }, { x: 1, y: 0 }, { x: 0, y: -1 }, 12);
+      if (k.key === 'obtuse') arcAt(cg, { x: 772, y: 276 }, { x: 735, y: 322 }, { x: 852, y: 322 }, 16, k.col, 2);
+      if (k.key === 'acute') { arcAt(cg, { x: 221, y: 252 }, { x: 171, y: 322 }, { x: 271, y: 322 }, 15, k.col, 1.8); }
+      cg.appendChild(text(k.cx, 356, k.name, '', { size: 17, weight: 800, anchor: 'middle', fill: k.col }));
+      var lines = wrapText(k.def, 226, 13.5);
+      lines.forEach(function (ln, i) { cg.appendChild(text(k.cx, 384 + i * 21, ln, '', { size: 13.5, fill: '#475569', anchor: 'middle' })); });
+      g.appendChild(cg);
+    });
+    /* 集合条 */
+    g.appendChild(mrect(88, 486, 824, 72, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    g.appendChild(text(108, 512, '所有三角形（一个整体）', '', { size: 13.5, weight: 800, fill: INK }));
+    var seg = [['锐角三角形', GREEN, '#dcfce7'], ['直角三角形', '#1d4ed8', '#dbeafe'], ['钝角三角形', '#b91c1c', '#fee2e2']];
+    var sx = 108, sw = 258, sy = 522, sh = 26;
+    seg.forEach(function (s, i) {
+      var on = state.kind === ['acute', 'right', 'obtuse'][i];
+      g.appendChild(svgEl('rect', { x: sx + i * (sw + 8), y: sy, width: sw, height: sh, rx: 8, fill: s[2], stroke: on ? s[1] : 'none', 'stroke-width': on ? 2.4 : 0 }));
+      g.appendChild(text(sx + i * (sw + 8) + sw / 2, sy + sh / 2 + 1, s[0], '', { size: 13.5, weight: 800, anchor: 'middle', baseline: 'central', fill: s[1] }));
+    });
+  }
+
+  /* ---------- S3 等腰 ---------- */
+  function drawIso(g) {
+    panelTitle(g, '例 6 · 等腰三角形各部分名称');
+    var A = state.shape === 0 ? { x: 300, y: 250 } : { x: 300, y: 300 };
+    var B = { x: 180, y: 500 }, C = { x: 420, y: 500 };
+    g.appendChild(svgEl('polygon', { points: A.x + ',' + A.y + ' ' + B.x + ',' + B.y + ' ' + C.x + ',' + C.y, fill: '#f0f9ff', stroke: TEAL, 'stroke-width': 2.6, 'stroke-linejoin': 'round' }));
+    /* 顶点 */
+    [['A', A, 0, -15], ['B', B, -16, 18], ['C', C, 16, 18]].forEach(function (d) {
+      g.appendChild(svgEl('circle', { cx: d[1].x, cy: d[1].y, r: 4.5, fill: TEAL }));
+      g.appendChild(text(d[1].x + d[2], d[1].y + d[3], d[0], '', { size: 19, weight: 800, anchor: 'middle', fill: INK }));
+    });
+    /* 腰 / 底标签 */
+    var mAB = { x: (A.x + B.x) / 2 - 26, y: (A.y + B.y) / 2 };
+    var mAC = { x: (A.x + C.x) / 2 + 26, y: (A.y + C.y) / 2 };
+    g.appendChild(text(mAB.x, mAB.y, '腰', '', { size: 16, weight: 800, anchor: 'middle', fill: TEAL }));
+    g.appendChild(text(mAC.x, mAC.y, '腰', '', { size: 16, weight: 800, anchor: 'middle', fill: TEAL }));
+    g.appendChild(text(300, 528, '底', '', { size: 16, weight: 800, anchor: 'middle', fill: ORANGE }));
+    /* 顶角 / 底角弧与标签 */
+    arcAt(g, A, B, C, 20, RED, 2);
+    g.appendChild(text(A.x, A.y + 34, '顶角', '', { size: 14, weight: 800, anchor: 'middle', fill: RED }));
+    arcAt(g, B, A, C, 18, state.measure ? GREEN : '#94a3b8', state.measure ? 2.6 : 1.7);
+    arcAt(g, C, A, B, 18, state.measure ? GREEN : '#94a3b8', state.measure ? 2.6 : 1.7);
+    g.appendChild(text(B.x + 30, B.y - 12, '底角', '', { size: 13.5, weight: 800, fill: state.measure ? GREEN : '#64748b' }));
+    g.appendChild(text(C.x - 30, C.y - 12, '底角', '', { size: 13.5, weight: 800, anchor: 'end', fill: state.measure ? GREEN : '#64748b' }));
+    if (state.measure) {
+      g.appendChild(text(300, 430, '两个底角相等 ✓', '', { size: 17, weight: 800, anchor: 'middle', fill: GREEN }));
+    }
+    /* 右侧控制卡 */
+    g.appendChild(mrect(600, 222, 312, 330, 14, 'bd-white'));
+    g.appendChild(text(622, 252, '动手量一量', '', { size: 14, weight: 800, fill: TEAL }));
+    svgButton(g, 622, 268, 268, 42, state.measure ? '隐藏底角标记' : '量一量两个底角', 'measure');
+    svgButton(g, 622, 320, 268, 42, state.shape === 0 ? '换个矮胖的等腰' : '换个高瘦的等腰', 'shape');
+    g.appendChild(svgEl('line', { x1: 622, y1: 384, x2: 890, y2: 384, stroke: '#e2e8f0' }));
+    g.appendChild(para(622, 408, '无论等腰三角形高矮胖瘦，两条腰相等，两个底角也相等。', 268, 'bd-text', 14, 22));
+    g.appendChild(text(622, 492, '顶角：两腰的夹角', '', { size: 13, weight: 700, fill: RED }));
+    g.appendChild(text(622, 518, '底角：底与腰的夹角', '', { size: 13, weight: 700, fill: '#64748b' }));
+  }
+
+  /* ---------- S4 等边 + 生活 ---------- */
+  function drawEq(g) {
+    panelTitle(g, '例 6 · 等边三角形与生活中的特殊三角形');
+    /* 左：等边 */
+    g.appendChild(mrect(88, 214, 400, 352, 14, 'bd-white'));
+    var A = { x: 288, y: 250 }, B = { x: 178, y: 440 }, C = { x: 398, y: 440 };
+    g.appendChild(svgEl('polygon', { points: A.x + ',' + A.y + ' ' + B.x + ',' + B.y + ' ' + C.x + ',' + C.y, fill: '#ecfdf5', stroke: GREEN, 'stroke-width': 2.6, 'stroke-linejoin': 'round' }));
+    g.appendChild(text(288, 462, '边', '', { size: 14, weight: 800, anchor: 'middle', fill: '#166534' }));
+    g.appendChild(text(214, 350, '边', '', { size: 14, weight: 800, anchor: 'middle', fill: '#166534' }));
+    g.appendChild(text(362, 350, '边', '', { size: 14, weight: 800, anchor: 'middle', fill: '#166534' }));
+    if (state.eq) {
+      arcAt(g, A, B, C, 17, GREEN, 2.2); arcAt(g, B, A, C, 17, GREEN, 2.2); arcAt(g, C, A, B, 17, GREEN, 2.2);
+      g.appendChild(text(288, 330, '60°', '', { size: 15, weight: 800, anchor: 'middle', fill: GREEN }));
+      g.appendChild(text(232, 420, '60°', '', { size: 14, weight: 800, anchor: 'middle', fill: GREEN }));
+      g.appendChild(text(344, 420, '60°', '', { size: 14, weight: 800, anchor: 'middle', fill: GREEN }));
+    }
+    svgButton(g, 150, 478, 276, 38, state.eq ? '隐藏角度' : '量三个角', 'eq');
+    /* 包含关系 */
+    g.appendChild(mrect(120, 524, 336, 30, 15, '', { fill: '#eff6ff', stroke: '#93c5fd' }));
+    g.appendChild(text(288, 540, '等边是特殊的等腰三角形', '', { size: 13.5, weight: 800, anchor: 'middle', baseline: 'central', fill: '#1d4ed8' }));
+    /* 右：生活实例 */
+    g.appendChild(mrect(504, 214, 408, 352, 14, 'bd-white'));
+    g.appendChild(text(526, 242, '点一点：生活中的特殊三角形', '', { size: 14, weight: 800, fill: TEAL }));
+    var LIFE = [
+      { name: '红领巾', cat: '等腰三角形（且有一个钝角）', desc: '红领巾的两条长边相等，是等腰三角形；最大的角是钝角，所以也是钝角三角形。', icon: 'scarf' },
+      { name: '等腰直角三角尺', cat: '等腰直角三角形', desc: '这把三角尺两条直角边相等、有一个直角，既是等腰三角形，也是直角三角形。', icon: 'ruler' },
+      { name: '交通警示牌', cat: '等边三角形（正三角形）', desc: '常见的警告标志是等边三角形，三条边相等，三个角都是 60°。', icon: 'warn' }
+    ];
+    LIFE.forEach(function (L, i) {
+      var y = 256 + i * 86, on = state.life === i;
+      var row = svgEl('g', { class: 'life-row' + (on ? ' on' : ''), role: 'button', tabindex: '0' }); row.setAttribute('data-life', i);
+      row.appendChild(svgEl('rect', { x: 524, y: y, width: 368, height: 76, rx: 12, class: 'box' }));
+      /* 简笔图标 */
+      var ix = 556, iy = y + 38;
+      if (L.icon === 'scarf') row.appendChild(svgEl('polygon', { points: (ix - 26) + ',' + (iy - 14) + ' ' + (ix + 26) + ',' + (iy - 14) + ' ' + ix + ',' + (iy + 18), fill: '#dc2626', stroke: '#991b1b', 'stroke-width': 1.4 }));
+      else if (L.icon === 'ruler') { row.appendChild(svgEl('polygon', { points: (ix - 24) + ',' + (iy + 16) + ' ' + (ix - 24) + ',' + (iy - 16) + ' ' + (ix + 24) + ',' + (iy + 16), fill: '#fef3c7', stroke: '#b45309', 'stroke-width': 1.6 })); row.appendChild(svgEl('path', { d: 'M' + (ix - 24) + ' ' + (iy + 6) + ' h10 v10', fill: 'none', stroke: '#b45309', 'stroke-width': 1.4 })); }
+      else row.appendChild(svgEl('polygon', { points: ix + ',' + (iy - 20) + ' ' + (ix + 24) + ',' + (iy + 16) + ' ' + (ix - 24) + ',' + (iy + 16), fill: '#fbbf24', stroke: '#b45309', 'stroke-width': 1.8 }));
+      row.appendChild(text(596, y + 30, L.name, '', { size: 15, weight: 800, fill: INK }));
+      row.appendChild(text(596, y + 54, L.cat, '', { size: 12.5, weight: 700, fill: on ? ORANGE : '#64748b' }));
+      g.appendChild(row);
+    });
+    var L = LIFE[state.life];
+    g.appendChild(para(526, 520, L.desc, 364, 'bd-text', 13.2, 19));
+  }
+
+  function drawLeft() {
+    var data = STEPS[state.step];
+    var g = leftCard('5.2 三角形的分类', '四年级下册 · 第五单元 · 教材第 61–62 页（例 5 按角、例 6 按边）');
+    g.appendChild(mrect(64, 108, 872, 52, 14, 'bd-white', { fill: '#ecfeff', stroke: '#a5f3fc' }));
+    g.appendChild(text(88, 140, data.pill, '', { size: 15.5, weight: 700, fill: INK }));
+    g.appendChild(text(912, 140, data.page, '', { size: 13, fill: '#64748b', anchor: 'end' }));
+    g.appendChild(mrect(64, 172, 872, 416, 16, 'bd-panel'));
+    if (state.step === 0) drawSort(g);
+    else if (state.step === 1) drawKinds(g);
+    else if (state.step === 2) drawIso(g);
+    else drawEq(g);
+    g.appendChild(mrect(120, 600, 760, 46, 23, 'bd-white', { fill: '#ecfeff', stroke: '#67e8f9', 'stroke-width': 1.6 }));
+    g.appendChild(text(500, 624, data.expr, '', { size: 18, weight: 800, anchor: 'middle', baseline: 'central', fill: TEAL }));
+    g.appendChild(mrect(64, 660, 872, 180, 14, 'bd-white', { fill: '#fff', stroke: '#e2e8f0' }));
+    g.appendChild(text(88, 688, data.title, 'bd-kicker'));
+    g.appendChild(para(88, 716, data.desc, 824, 'bd-text', 14.3, 22.5));
+    g.appendChild(svgEl('line', { x1: 88, y1: 798, x2: 912, y2: 798, stroke: '#e2e8f0', 'stroke-width': 1.4 }));
+    g.appendChild(text(88, 824, data.tips, '', { size: 14, weight: 700, fill: TEAL }));
+  }
+  function drawRight() {
+    var data = STEPS[state.step], q = QUIZ[state.step], rr = rightCard();
+    rr.appendChild(text(1004, 58, '结论、核对与范围', 'bd-kicker'));
+    rr.appendChild(mrect(1004, 68, 532, 112, 14, 'bd-white', { fill: '#fff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 92, '关键结论', 'bd-small', { size: 12.5, weight: 700, fill: '#64748b' }));
+    rr.appendChild(text(1270, 132, data.expr, '', { size: 15.5, weight: 800, anchor: 'middle', baseline: 'central', fill: TEAL }));
+    rr.appendChild(mrect(1004, 190, 532, 150, 14, 'bd-white', { fill: '#ecfeff', stroke: '#a5f3fc' }));
+    rr.appendChild(text(1024, 216, data.ruleTitle, '', { size: 13, weight: 800, fill: TEAL }));
+    rr.appendChild(para(1024, 242, data.rule, 492, 'bd-text', 14, 20));
+    rr.appendChild(mrect(1004, 350, 532, 336, 14, 'bd-white', { fill: '#ecfeff', stroke: '#a5f3fc' }));
+    rr.appendChild(text(1024, 378, '当堂核对（本页一题）', '', { size: 13, weight: 800, fill: TEAL }));
+    rr.appendChild(para(1024, 402, q.q, 492, 'bd-text', 14.2, 20));
+    var pick = state.picks[state.step], fb = state.fbs[state.step];
+    optCol(rr, 1024, 452, 492, q.opts, pick, fb, q.ans, 'quizopt', 38, 8);
+    if (fb) { var ok = fb === 'ok'; var fg = para(1024, 598, ok ? q.ok : q.bad, 492, '', 13.2, 19); var ts = fg.querySelectorAll('text'); for (var i = 0; i < ts.length; i++) ts[i].setAttribute('fill', ok ? GREEN : RED); rr.appendChild(fg); }
+    rr.appendChild(mrect(1004, 696, 532, 144, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 722, '范围与边界', '', { size: 13, weight: 800, fill: '#475569' }));
+    rr.appendChild(para(1024, 748, '仅探究教材第 61–62 页例 5（按角分类）、例 6（按边分类）。第 62 页“做一做”点子图画三角形、第 63–64 页练习十五（画高、围篱笆、钉子板、连一连、路线、三边判断、猜一猜、剪纸等）保持课堂纸笔，不做练习闯关；生活实例照片只用于识别。', 492, 'bd-text', 12.6, 18.2));
+  }
+  function render() { while (view.firstChild) view.removeChild(view.firstChild); drawLeft(); drawRight(); syncControls(); }
+
+  var stepLabel = document.getElementById('step-label'), prevBtn = document.getElementById('step-prev'), nextBtn = document.getElementById('step-next'), checkBtn = document.getElementById('check-btn'), resetBtn = document.getElementById('reset'), readout = document.getElementById('readout');
+  var STEP_NAMES = ['步骤 1/4 · 按角分一分', '步骤 2/4 · 三类特征与集合', '步骤 3/4 · 等腰三角形', '步骤 4/4 · 等边与生活识别'];
+  function syncControls() { stepLabel.textContent = STEP_NAMES[state.step]; prevBtn.disabled = state.step === 0; nextBtn.disabled = state.step === LAST; readout.textContent = '步骤 ' + (state.step + 1) + '/4 · ' + STEPS[state.step].title; }
+  function gotoStep(i) { state.step = i; render(); }
+  function tryAssign(cat) {
+    if (state.sel == null) { state.msg = '先点上方一个三角形，再点分类筐。'; render(); return; }
+    var tid = state.sel, real = catOf(T7[tid].pts);
+    if (real === cat) {
+      state.assign[tid] = cat; state.sel = null;
+      var n = Object.keys(state.assign).length;
+      state.msg = n === 7 ? '7 个三角形全部分对！' : T7[tid].no + ' 归入' + BINS.filter(function (b) { return b.key === cat; })[0].name + ' ✓（已分 ' + n + '/7）';
+    } else {
+      state.msg = '再看看 ' + T7[tid].no + ' 的角：有几个锐角、直角或钝角？';
+    }
+    render();
+  }
+  scene.addEventListener('click', function (e) {
+    var q = e.target.closest('[data-quizopt]');
+    if (q) { var i = Number(q.getAttribute('data-quizopt')), si = state.step; state.picks[si] = i; state.fbs[si] = (i === QUIZ[si].ans) ? 'ok' : 'bad'; render(); return; }
+    var tp = e.target.closest('[data-tid]');
+    if (tp) { var id = Number(tp.getAttribute('data-tid')); if (!state.assign[id]) { state.sel = id; state.msg = '已选 ' + T7[id].no + '，请点下面对应的分类筐。'; render(); } return; }
+    var bc = e.target.closest('[data-cat]');
+    if (bc) { tryAssign(bc.getAttribute('data-cat')); return; }
+    var kd = e.target.closest('[data-kind]');
+    if (kd) { state.kind = kd.getAttribute('data-kind'); render(); return; }
+    var lf = e.target.closest('[data-life]');
+    if (lf) { state.life = Number(lf.getAttribute('data-life')); render(); return; }
+    var u = e.target.closest('[data-ui]');
+    if (u) {
+      var ui = u.getAttribute('data-ui');
+      if (ui === 'measure') { state.measure = !state.measure; render(); }
+      else if (ui === 'shape') { state.shape = state.shape === 0 ? 1 : 0; state.measure = false; render(); }
+      else if (ui === 'eq') { state.eq = !state.eq; render(); }
+    }
+  });
+  scene.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { var u = e.target.closest && e.target.closest('[data-ui],[data-quizopt],[data-tid],[data-cat],[data-kind],[data-life]'); if (u) { e.preventDefault(); u.dispatchEvent(new MouseEvent('click', { bubbles: true })); } } });
+  prevBtn.addEventListener('click', function () { if (state.step > 0) gotoStep(state.step - 1); });
+  nextBtn.addEventListener('click', function () { if (state.step < LAST) gotoStep(state.step + 1); });
+  checkBtn.addEventListener('click', function () { var si = state.step; if (state.picks[si] == null) { readout.textContent = '请先在右侧选择一个答案，再点“核对本题”。'; return; } state.fbs[si] = (state.picks[si] === QUIZ[si].ans) ? 'ok' : 'bad'; render(); readout.textContent = state.fbs[si] === 'ok' ? '回答正确，请看右侧解析。' : '再想一想，可重新选择答案。'; });
+  resetBtn.addEventListener('click', function () { state = freshState(); render(); readout.textContent = '已重置全部状态。'; });
+  document.addEventListener('keydown', function (e) { if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === 'ArrowLeft' && state.step > 0) gotoStep(state.step - 1); else if (e.key === 'ArrowRight' && state.step < LAST) gotoStep(state.step + 1); });
+  var backBtn = document.getElementById('back-btn');
+  try { var params = new URLSearchParams(location.search), back = params.get('back'); if (back) { backBtn.hidden = false; backBtn.addEventListener('click', function () { location.href = back; }); } } catch (err) {}
+  try { var hm = (location.hash || '').match(/s(\d)/); if (hm) state.step = Math.max(0, Math.min(LAST, parseInt(hm[1], 10) - 1)); } catch (err) {}
+  render();
+})();
+</script>
+</body>
+</html>
