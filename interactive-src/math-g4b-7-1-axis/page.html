@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>轴对称 · 互动课件（四年级下册 7.1）</title>
+<style>
+:root{--blue:#2563eb;--teal:#0f766e;--amber:#b45309;--red:#dc2626;--green:#15803d;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}
+body{margin:0;background:#eef2f7;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#1d4ed8,#0e7490);color:#fff;border-radius:16px;padding:18px 24px;box-shadow:0 8px 24px rgba(29,78,216,.18);}
+.head h1{margin:0 0 6px;font-size:23px;letter-spacing:.5px;}
+.head .sub{font-size:13.5px;opacity:.92;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.crumb a{color:#1d4ed8;text-decoration:none;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #c7d2fe;background:#fff;color:#1e40af;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s;}
+.tab:hover{background:#eef2ff;}
+.tab.active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.3);}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;box-shadow:0 4px 18px rgba(15,23,42,.05);}
+.panel.active{display:block;}
+.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:stretch;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px 8px 4px;min-width:0;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--blue);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0f9ff;border-color:#bae6fd;}
+.rule .bt{color:#0369a1;}
+.scope{background:#fffbeb;border-color:#fde68a;}
+.scope .bt{color:#92400e;}
+.scope p{font-size:12.5px;color:#78350f;}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;}
+button.ui{border:1.5px solid var(--blue);background:#fff;color:var(--blue);border-radius:10px;padding:9px 16px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s;font-family:inherit;}
+button.ui:hover{background:#eff6ff;}
+button.ui.primary{background:var(--blue);color:#fff;}
+button.ui.primary:hover{background:#1d4ed8;}
+button.ui.ok{border-color:var(--green);color:var(--green);}
+button.ui.ok:hover{background:#f0fdf4;}
+button.ui.warn{border-color:var(--amber);color:var(--amber);}
+button.ui.warn:hover{background:#fffbeb;}
+button.ui:disabled{opacity:.45;cursor:not-allowed;}
+.pill{display:inline-block;font-size:12px;background:#e0e7ff;color:#3730a3;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle;}
+.feedback{min-height:24px;font-size:13.5px;font-weight:600;margin-top:10px;line-height:1.6;}
+.feedback.good{color:var(--green);}
+.feedback.bad{color:var(--red);}
+.feedback.info{color:var(--blue);}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;transition:.12s;line-height:1.5;}
+.opt:hover{border-color:var(--blue);background:#f8fafc;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}
+.score{font-size:13px;color:var(--muted);margin-top:10px;}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:6px 2px 0;}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;line-height:1.7;}
+@media print{.tabs,.controls,.quiz{display:none!important;}.panel{display:block!important;break-inside:avoid;border:none;box-shadow:none;}.head{box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>7.1 轴对称 · 图形的运动（二）</h1>
+    <div class="sub">人教版四年级下册 · 教材第 79–80 页正文探究 ｜ 认识轴对称图形与对称轴 · 发现对应点的秘密 · 按四步补全轴对称图形</div>
+  </div>
+  <div class="crumb">配套节页：《7.1 轴对称》教材页（四年级下册） ｜ 本课件只做正文探究，练习二十在纸质教材完成</div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="panels"></div>
+  <div class="foot-note">EduAtlas 小学数学 · 四年级下册 · 7.1 轴对称互动课件（自包含，无外部资源）<br>建议配合教材第 79–80 页使用；方格纸作图请在课本上完成。</div>
+</div>
+
+<script>
+"use strict";
+const SVGNS="http://www.w3.org/2000/svg";
+const VB="32 160 936 440";
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},attrs||{}),parent);t.textContent=s;return t;}
+function mrect(parent,x,y,w,h,rx,fill,stroke,sw){return el("rect",{x,y,width:w,height:h,rx:rx||14,fill:fill||"#fbfcfe",stroke:stroke||"#e5e7eb","stroke-width":sw||1.5},parent);}
+function line(parent,x1,y1,x2,y2,stroke,sw,dash){return el("line",{x1,y1,x2,y2,stroke:stroke||"#94a3b8","stroke-width":sw||2,"stroke-dasharray":dash||""},parent);}
+function circle(parent,cx,cy,r,fill,stroke,sw){return el("circle",{cx,cy,r,fill:fill||"#fff",stroke:stroke||"#334155","stroke-width":sw||2},parent);}
+function poly(parent,pts,fill,stroke,sw,dash){return el("polygon",{points:pts.map(p=>p[0]+","+p[1]).join(" "),fill:fill||"none",stroke:stroke||"#1f2937","stroke-width":sw||3,"stroke-linejoin":"round","stroke-dasharray":dash||""},parent);}
+function path(parent,d,fill,stroke,sw,dash){return el("path",{d,fill:fill||"none",stroke:stroke||"#1f2937","stroke-width":sw||3,"stroke-linejoin":"round","stroke-linecap":"round","stroke-dasharray":dash||""},parent);}
+
+/* ---------- 方格网（格坐标 -> 像素） ---------- */
+const GRID={x:96,y:222,c:36,cols:14,rows:9};
+const GX=c=>GRID.x+c*GRID.c, GY=r=>GRID.y+r*GRID.c;
+function drawGrid(g){
+  const {x,y,c,cols,rows}=GRID;
+  for(let i=0;i<=cols;i++) line(g,x+i*c,y,x+i*c,y+rows*c,"#cfe6f5",1);
+  for(let j=0;j<=rows;j++) line(g,x,y+j*c,x+cols*c,y+j*c,"#cfe6f5",1);
+  el("rect",{x,y,width:cols*c,height:rows*c,fill:"none",stroke:"#38a3d1","stroke-width":2.5},g);
+}
+function axisLine(g,col,label){
+  const x=GX(col);
+  line(g,x,GRID.y-14,x,GRID.y+GRID.rows*GRID.c+10,"#dc2626",2.5,"10 7");
+  txt(g,x+8,GRID.y+GRID.rows*GRID.c+24,label||"对称轴",{"font-size":16,fill:"#dc2626","font-weight":700});
+}
+
+/* ---------- 步骤定义 ---------- */
+const STEPS=[
+ {tab:"1 认识轴对称", title:"活动 1 · 什么是轴对称图形", pill:"沿对称轴对折，两边完全重合",
+  desc:"观察交通标志、红双喜、中式门窗和松树：沿一条直线对折后，直线两旁的部分能够完全重合。点“沿对称轴对折”看一看。",
+  tips:"折痕所在的直线就是对称轴，通常画成虚线。",
+  expr:"对折后完全重合 → 轴对称图形",
+  ruleTitle:"轴对称图形", rule:"一个图形沿一条直线对折，直线两旁的部分能够完全重合，这个图形就是轴对称图形；折痕所在的直线叫作对称轴。",
+  scope:"仅对应教材第 79 页情境与例 1 的概念引入；“你还见过哪些轴对称图形、画对称轴”是课堂交流，练习二十在纸质教材完成。"},
+ {tab:"2 对应点的秘密", title:"活动 2 · 例 1：数一数，你发现了什么", pill:"对应点到对称轴距离相等，连线垂直于轴",
+  desc:"方格纸上的松树是轴对称图形。点选下面三组对应点 A/A′、B/B′、C/C′，数一数它们到对称轴各有几小格，再看对应点的连线和对称轴是什么关系。",
+  tips:"对应点的连线被对称轴垂直平分。",
+  expr:"对应点等距，连线垂直于对称轴",
+  ruleTitle:"对应点的性质", rule:"轴对称图形中，每组对应点到对称轴的距离都相等；对应点的连线与对称轴互相垂直。教材中 A 与 A′ 到对称轴的距离都是 3 小格。",
+  scope:"教材第 79 页例 1（看一看、数一数）。第 80 页“做一做”第 1 题说特点、练习二十第 3 题均为纸笔/口述练习，不在本课件闯关。"},
+ {tab:"3 补全轴对称图形", title:"活动 3 · 例 2：根据对称轴补全图形", pill:"找关键点 → 数距离 → 描对称点 → 按顺序连线",
+  desc:"对称轴在图形右侧，要补出另一半。按四步来：①找关键点（顶点、端点）；②数出每个关键点到对称轴的格数；③在轴另一侧描出对称点；④按已知图形的顺序把点连起来。点“下一步”逐步演示。",
+  tips:"在对称轴上的点，它的对称点就是自己，不用另描。",
+  expr:"找 — 数 — 描 — 连",
+  ruleTitle:"补全四步法", rule:"先找决定形状的关键点；再数每个点到对称轴的距离；然后在另一侧等距处描出对称点；最后按原图形的顺序连线。顺序不能乱，图形才不会变形。",
+  scope:"教材第 80 页例 2（怎样画得又好又快）。同页“做一做”第 2 题、练习二十第 5、7 题（含斜对称轴）为动手作图题，保持纸笔完成。"},
+ {tab:"4 小结与核对", title:"活动 4 · 知识网络与核对", pill:"重合 · 等距 · 垂直 · 四步补全",
+  desc:"回顾轴对称图形的特点和补全方法，完成右侧 4 题核对。",
+  tips:"对称轴两侧的图形形状、大小完全相同。",
+  expr:"轴对称：对折重合、对应点等距、连线垂直",
+  ruleTitle:"本节知识网络", rule:"轴对称图形对折后完全重合，折痕是对称轴；对应点到轴距离相等、连线垂直于轴；补全图形用“找、数、描、连”四步。",
+  scope:"小结只覆盖第 79–80 页正文探究；练习二十第 1 题数长方形/正方形/等边三角形/正六边形的对称轴条数、第 2 题脸谱、第 4 题对折剪纸、第 6 题剪纸连线等均为练习，不做互动。"}
+];
+
+/* ---------- 状态 ---------- */
+const state={step:0,picks:{},fbs:{},score:0,fold:false,pair:0,fillPhase:0};
+const QUIZ=[
+ {q:"一个图形沿一条直线对折后，直线两旁的部分能够完全重合，这个图形叫作（ ）。",opts:["轴对称图形","平移图形","旋转图形"],ans:0,
+  why:"对折后两边完全重合的图形是轴对称图形，折痕所在直线是对称轴。"},
+ {q:"轴对称图形中，一组对应点到对称轴的距离（ ）。",opts:["相等","不相等","有时相等有时不等"],ans:0,
+  why:"对应点到对称轴的距离一定相等，如 A 与 A′ 都是 3 小格。"},
+ {q:"根据对称轴补全轴对称图形，正确的顺序是（ ）。",opts:["找关键点 → 数距离 → 描对称点 → 连线","先把线画完再找关键点","凭感觉直接画另一半"],ans:0,
+  why:"找、数、描、连四步，关键点决定形状，等距描点保证对称。"},
+ {q:"轴对称图形中，对应点的连线与对称轴（ ）。",opts:["互相垂直","互相平行","没有关系"],ans:0,
+  why:"对应点连线被对称轴垂直平分，所以二者互相垂直。"}
+];
+
+const tabsEl=document.getElementById("tabs"),panelsEl=document.getElementById("panels");
+STEPS.forEach((s,i)=>{
+ const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.dataset.step=i;
+ b.addEventListener("click",()=>{state.step=i;render();});tabsEl.appendChild(b);
+ const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panelsEl.appendChild(p);
+});
+
+function render(){
+ [...tabsEl.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panelsEl.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);
+ panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const goal=document.createElement("p");goal.className="goal";goal.textContent=s.desc;panel.appendChild(goal);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":s.title});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ drawCanvas(svg,state.step);
+ drawRight(side,state.step);
+ if(state.step===3) drawQuiz(panel);
+}
+
+/* ================= 左画布 ================= */
+function drawCanvas(g,i){
+ mrect(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);
+ txt(g,64,202,STEPS[i].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700,fill:"#0f172a"});
+ if(i===0) drawS1(g);
+ if(i===1) drawS2(g);
+ if(i===2) drawS3(g);
+ if(i===3) drawS4(g);
+}
+
+/* ---- S1 蝴蝶对折 + 生活实例 ---- */
+function wingPaths(){
+ return [
+  "M322 352 C 252 296, 176 318, 198 392 C 214 442, 282 442, 322 402 Z",
+  "M322 402 C 270 428, 234 470, 268 494 C 302 514, 322 470, 322 428 Z"
+ ];
+}
+function drawS1(g){
+ const AX=330;
+ line(g,AX,246,AX,498,"#dc2626",2.5,"10 7");
+ txt(g,AX+10,250,"对称轴",{"font-size":17,fill:"#dc2626","font-weight":700});
+ // 左翅（原始坐标）
+ const wings=wingPaths();
+ wings.forEach(d=>path(g,d,"#7dd3fc","#0369a1",3));
+ // 右翅：正常态镜像；对折态折回左侧与左翅重合
+ const rg=el("g",{},g);
+ if(state.fold){
+   wings.forEach(d=>path(rg,d,"#f59e0b","#b45309",3));
+   rg.setAttribute("opacity","0.55");
+ }else{
+   rg.setAttribute("transform","translate(660,0) scale(-1,1)");
+   wings.forEach(d=>path(rg,d,"#7dd3fc","#0369a1",3));
+ }
+ // 身体与触角
+ el("ellipse",{cx:AX,cy:392,rx:11,ry:48,fill:"#334155"},g);
+ circle(g,AX,332,13,"#334155","#1e293b",2);
+ path(g,"M324 322 C 308 300, 296 296, 286 292","none","#334155",2.5);
+ path(g,"M336 322 C 352 300, 364 296, 374 292","none","#334155",2.5);
+ circle(g,285,291,3.5,"#334155");circle(g,375,291,3.5,"#334155");
+ if(state.fold){
+   txt(g,AX,530,"对折后两边完全重合 ✓",{"font-size":24,"font-weight":800,fill:"#15803d","text-anchor":"middle"});
+ }else{
+   txt(g,AX,530,"这是一只轴对称蝴蝶",{"font-size":20,fill:"#475569","text-anchor":"middle"});
+ }
+ // 生活实例三卡
+ const items=[
+  {x:96,kind:"arrow",name:"交通标志"},
+  {x:272,kind:"xi",name:"红双喜剪纸"},
+  {x:448,kind:"warn",name:"警示标志"}
+ ];
+ items.forEach(it=>{
+   mrect(g,it.x,548,160,34,10,"#ffffff","#dbe4ee",1.5);
+   drawMiniIcon(g,it.kind,it.x+24,565);
+   txt(g,it.x+44,571,it.name,{"font-size":15.5,fill:"#334155"});
+ });
+ // 内部说明卡
+ const cx=628,cy=222,cw=288,ch=330;
+ mrect(g,cx,cy,cw,ch,14,"#f0f9ff","#bae6fd",1.5);
+ txt(g,cx+18,cy+34,"动手折一折",{"font-size":19,"font-weight":800,fill:"#0369a1"});
+ const lines=[
+  "沿红色虚线（对称轴）",
+  "把蝴蝶的右半向左对折：",
+  state.fold?"右半正好和左半重合。":"观察右半会怎样。",
+  "",
+  "生活中还有很多轴对称",
+  "图形：双喜、门窗、",
+  "交通标志、树叶……"
+ ];
+ lines.forEach((t,k)=>txt(g,cx+18,cy+68+k*27,t,{"font-size":16,fill:"#334155"}));
+ const btn=el("g",{"data-ui":"fold",style:"cursor:pointer"},g);
+ mrect(btn,cx+18,cy+ch-62,cw-36,44,11,state.fold?"#15803d":"#2563eb",state.fold?"#15803d":"#2563eb",1.5);
+ txt(btn,cx+cw/2,cy+ch-34,state.fold?"展开图形":"沿对称轴对折",{"font-size":17,"font-weight":700,fill:"#fff","text-anchor":"middle"});
+}
+function drawMiniIcon(g,kind,x,y){
+ if(kind==="arrow"){
+   circle(g,x,y,15,"#1d4ed8","#1e40af",1.5);
+   path(g,`M${x} ${y+8} L${x} ${y-7} M${x-5} ${y-2} L${x} ${y-8} L${x+5} ${y-2}`,"none","#fff",2.4);
+ }else if(kind==="xi"){
+   txt(g,x,y+7,"囍",{"font-size":24,"font-weight":800,fill:"#dc2626","text-anchor":"middle"});
+ }else{
+   path(g,`M${x} ${y-14} L${x+15} ${y+11} L${x-15} ${y+11} Z`,"#f59e0b","#b45309",1.8);
+   txt(g,x,y+8,"!",{"font-size":18,"font-weight":900,fill:"#1f2937","text-anchor":"middle"});
+ }
+}
+
+/* ---- S2 方格松树 + 对应点 ---- */
+const TREE=[[7,1],[5,3],[6,3],[4,5],[6,5],[6,8],[8,8],[8,5],[10,5],[8,3],[9,3]];
+const PAIRS=[{a:[4,5],b:[10,5],d:3,name:"A / A′"},{a:[5,3],b:[9,3],d:2,name:"B / B′"},{a:[6,8],b:[8,8],d:1,name:"C / C′"}];
+function drawS2(g){
+ drawGrid(g);axisLine(g,7);
+ const pts=TREE.map(p=>[GX(p[0]),GY(p[1])]);
+ poly(g,pts,"#eef6ff","#1f2937",3);
+ // 树干强调
+ line(g,GX(6),GY(8),GX(8),GY(8),"#1f2937",3);
+ const pr=PAIRS[state.pair];
+ const ax=GX(7),ay1=GY(pr.a[1]),axA=GX(pr.a[0]),axB=GX(pr.b[0]);
+ // 对应点连线（水平，垂直于竖直轴）
+ line(g,axA,ay1,axB,ay1,"#dc2626",2.4,"9 6");
+ // 直角符号（轴与连线交点）
+ const r=9;
+ path(g,`M${ax} ${ay1-r} L${ax+r} ${ay1-r} L${ax+r} ${ay1}`,"none","#dc2626",2);
+ // 距离标注（轴到 A 之间）
+ const midX=(axA+ax)/2;
+ txt(g,midX,ay1-10,pr.d+" 小格",{"font-size":16,"font-weight":700,fill:"#b45309","text-anchor":"middle"});
+ txt(g,(ax+axB)/2,ay1-10,pr.d+" 小格",{"font-size":16,"font-weight":700,fill:"#b45309","text-anchor":"middle"});
+ // 点
+ circle(g,axA,ay1,7,"#2563eb","#fff",2.5);circle(g,axB,ay1,7,"#ea580c","#fff",2.5);
+ txt(g,axA-14,ay1+24,pr.name.split(" / ")[0],{"font-size":20,"font-weight":800,fill:"#1d4ed8"});
+ txt(g,axB+8,ay1+24,pr.name.split(" / ")[1],{"font-size":20,"font-weight":800,fill:"#c2410c"});
+ // 内部侧卡
+ const cx=628,cy=222,cw=288,ch=330;
+ mrect(g,cx,cy,cw,ch,14,"#fffbeb","#fde68a",1.5);
+ txt(g,cx+18,cy+34,"点选一组对应点",{"font-size":19,"font-weight":800,fill:"#92400e"});
+ PAIRS.forEach((p,k)=>{
+   const bx=cx+18+k*88, by=cy+52;
+   const bg=el("g",{"data-pair":String(k),style:"cursor:pointer"},g);
+   mrect(bg,bx,by,80,40,10,state.pair===k?"#b45309":"#fff",state.pair===k?"#b45309":"#fcd34d",1.6);
+   txt(bg,bx+40,by+26,p.name,{"font-size":15.5,"font-weight":700,fill:state.pair===k?"#fff":"#92400e","text-anchor":"middle"});
+ });
+ const info=[
+  "当前："+pr.name+" 这一组",
+  "点 "+pr.name.split(" / ")[0]+" 到对称轴 = "+pr.d+" 小格",
+  "点 "+pr.name.split(" / ")[1]+" 到对称轴 = "+pr.d+" 小格",
+  "",
+  "两点到对称轴都是 "+pr.d+" 小格；",
+  "两点的连线与对称轴",
+  "互相垂直（图中直角符）。"
+ ];
+ info.forEach((t,k)=>txt(g,cx+18,cy+122+k*28,t,Object.assign({"font-size":16,fill:"#374151"},k===4?{id:"fb-pair","font-weight":700,fill:"#92400e"}:{})));
+}
+
+/* ---- S3 补全四步 ---- */
+const HALF=[[7,1],[5,2],[6,3],[3,4],[5,5],[4,7],[7,7]];
+function mirror(p){return [14-p[0],p[1]];} // 轴 col=7
+function drawS3(g){
+ drawGrid(g);axisLine(g,7);
+ const phase=state.fillPhase;
+ const P=HALF, Q=P.map(mirror);
+ const pxy=P.map(p=>[GX(p[0]),GY(p[1])]);
+ const qxy=Q.map(p=>[GX(p[0]),GY(p[1])]);
+ // 已知左半
+ poly(g,pxy,"#eef6ff","#1f2937",3.2);
+ // phase>=1 关键点 + 距离
+ if(phase>=1){
+   P.forEach((p,idx)=>{
+     const [x,y]=[GX(p[0]),GY(p[1])];
+     circle(g,x,y,6.5,"#2563eb","#fff",2);
+     if(p[0]!==7){
+       const ax=GX(7);
+       line(g,x,y,ax,y,"#93c5fd",1.8,"6 5");
+       txt(g,(x+ax)/2,y-8,Math.abs(7-p[0])+"格",{"font-size":13.5,fill:"#1d4ed8","text-anchor":"middle"});
+     }
+   });
+ }
+ // phase>=2 对称点
+ if(phase>=2){
+   Q.forEach((p,idx)=>{
+     if(P[idx][0]===7) return;
+     const [x,y]=[GX(p[0]),GY(p[1])];
+     circle(g,x,y,7,"#16a34a","#fff",2.5);
+   });
+ }
+ // phase>=3 连线补全
+ if(phase>=3){
+   poly(g,qxy,"rgba(22,163,74,.10)","#15803d",3.2);
+   // 完整图形浅色填充：左半+右半合并
+   const full=[...pxy,...qxy.slice().reverse()];
+   poly(g,full,"rgba(37,99,235,.06)","none",0);
+ }
+ // 内部侧卡
+ const cx=628,cy=222,cw=288,ch=330;
+ mrect(g,cx,cy,cw,ch,14,"#f0fdf4","#bbf7d0",1.5);
+ txt(g,cx+18,cy+34,"补全四步",{"font-size":19,"font-weight":800,fill:"#166534"});
+ const stepInfo=[
+  "找出折线的顶点、端点，",
+  "它们决定图形的形状。",
+  "数每个关键点到对称轴",
+  "有几小格（轴上点为 0）。",
+  "在轴另一侧等距处描出",
+  "绿色对称点。",
+  "按左半的顺序把对称点",
+  "连起来，补全另一半。"
+ ];
+ const activeLine=[0,2,4,6][phase];
+ stepInfo.forEach((t,k)=>{
+   const on=Math.floor(k/2)===phase;
+   txt(g,cx+18,cy+68+k*25,t,{"font-size":15.5,fill:on?"#15803d":"#94a3b8","font-weight":on?700:400});
+ });
+ const btn=el("g",{"data-ui":"fill-next",style:"cursor:pointer"},g);
+ const label=phase<3?("下一步："+["找关键点","数距离","描对称点","连线"][phase]):"重新演示";
+ mrect(btn,cx+18,cy+ch-60,cw-36,42,11,phase>=3?"#b45309":"#15803d",phase>=3?"#b45309":"#15803d",1.5);
+ txt(btn,cx+cw/2,cy+ch-32,label,{"font-size":16.5,"font-weight":700,fill:"#fff","text-anchor":"middle"});
+}
+
+/* ---- S4 知识网络 ---- */
+function drawS4(g){
+ // 左：完整示例（小松树）+ 三条结论
+ const gx=150,gy=250,cell=26,ax=7;
+ const X=c=>gx+c*cell,Y=r=>gy+r*cell;
+ const tree=TREE.map(p=>[X(p[0]),Y(p[1])]);
+ poly(g,tree,"#eef6ff","#1f2937",2.6);
+ line(g,X(ax),gy-12,X(ax),gy+9*cell+6,"#dc2626",2.2,"9 6");
+ txt(g,X(ax)+8,gy-16,"对称轴",{"font-size":15,fill:"#dc2626","font-weight":700});
+ // 右侧结论卡
+ const cards=[
+  {t:"① 对折重合",d:"沿对称轴对折，两边完全重合的图形是轴对称图形。",c:"#2563eb",bg:"#eff6ff",bd:"#bfdbfe"},
+  {t:"② 对应点等距",d:"每组对应点到对称轴的距离相等，连线垂直于对称轴。",c:"#b45309",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"③ 补全四步",d:"找关键点 → 数距离 → 描对称点 → 按顺序连线。",c:"#15803d",bg:"#f0fdf4",bd:"#bbf7d0"}
+ ];
+ cards.forEach((c,k)=>{
+   const y=236+k*118;
+   mrect(g,430,y,506,102,14,c.bg,c.bd,1.6);
+   txt(g,452,y+34,c.t,{"font-size":19,"font-weight":800,fill:c.c});
+   wrapText(g,c.d,452,y+64,462,24,16.5,"#374151");
+ });
+}
+function wrapText(parent,s,x,y,maxW,lh,size,fill){
+ let line="",yy=y;
+ for(const ch of s){
+   line+=ch;
+   const w=estimateW(line,size);
+   if(w>maxW){txt(parent,x,yy,line.slice(0,-1),{"font-size":size,fill});line=ch;yy+=lh;}
+ }
+ if(line)txt(parent,x,yy,line,{"font-size":size,fill});
+}
+function estimateW(s,size){let w=0;for(const ch of s)w+=/[\u4e00-\u9fa5，。、；：（）→①②③]/u.test(ch)?size:size*0.56;return w;}
+
+/* ================= 右栏 ================= */
+function drawRight(side,i){
+ const s=STEPS[i];
+ const rule=document.createElement("div");rule.className="box rule";
+ rule.innerHTML='<div class="bt"><span class="dot" style="background:#0284c7"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";
+ side.appendChild(rule);
+ const scope=document.createElement("div");scope.className="box scope";
+ scope.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";
+ side.appendChild(scope);
+ const tip=document.createElement("div");tip.className="box";
+ tip.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";
+ side.appendChild(tip);
+ // 操作控件与状态反馈统一放在左侧画布卡片内，右栏只放规则/范围/提示，避免重复
+}
+
+/* ================= 测验 ================= */
+function drawQuiz(panel){
+ const qb=document.createElement("div");qb.className="quiz";
+ const qtitle=document.createElement("div");qtitle.className="q";
+ qtitle.textContent="随堂核对（4 题，答完显示得分；可反复修改）";qb.appendChild(qtitle);
+ QUIZ.forEach((item,qi)=>{
+   const qd=document.createElement("div");qd.style.marginBottom="14px";
+   const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+item.q;qd.appendChild(qq);
+   const opts=document.createElement("div");opts.className="opts";
+   item.opts.forEach((op,oi)=>{
+     const b=document.createElement("button");b.className="opt";b.textContent=op;b.dataset.q=qi;b.dataset.o=oi;
+     b.addEventListener("click",()=>answer(qi,oi,opts,qd));
+     opts.appendChild(b);
+   });
+   qd.appendChild(opts);
+   const fb=document.createElement("div");fb.className="feedback";fb.dataset.fb=qi;qd.appendChild(fb);
+   qb.appendChild(qd);
+ });
+ const score=document.createElement("div");score.className="score";score.id="score";
+ score.textContent="当前得分："+state.score+" / 4（选择答案后即时反馈）";
+ qb.appendChild(score);
+ panel.appendChild(qb);
+}
+function answer(qi,oi,opts,qd){
+ const item=QUIZ[qi];const fb=qd.querySelector("[data-fb]");
+ [...opts.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;
+   if(k===item.ans)b.classList.add("correct");
+   if(k===oi&&oi!==item.ans)b.classList.add("wrong");
+   if(k!==item.ans)b.disabled=true;
+ });
+ if(oi===item.ans){
+   if(state.picks[qi]===undefined){state.score++;}
+   state.picks[qi]=oi;fb.className="feedback good";fb.textContent="✓ 答对了。"+item.why;
+ }else{
+   state.picks[qi]=oi;fb.className="feedback bad";fb.textContent="再想一想。提示："+item.why;
+ }
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4（答错可点正确项继续）";
+}
+
+/* ================= 事件委托 ================= */
+document.addEventListener("click",e=>{
+ const fold=e.target.closest("[data-ui='fold']");
+ if(fold){state.fold=!state.fold;render();return;}
+ const next=e.target.closest("[data-ui='fill-next']");
+ if(next){state.fillPhase=state.fillPhase>=3?0:state.fillPhase+1;render();return;}
+ const pair=e.target.closest("[data-pair]");
+ if(pair){state.pair=Number(pair.dataset.pair);render();return;}
+});
+
+render();
+</script>
+</body>
+</html>
