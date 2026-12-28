@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>用方向和距离确定位置 · 互动课件（六年级上册 1.2）</title>
+<style>
+:root{--blue:#4f46e5;--teal:#0f766e;--amber:#b45309;--red:#dc2626;--green:#15803d;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}
+body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;box-shadow:0 8px 24px rgba(13,148,136,.18);}
+.head h1{margin:0 0 6px;font-size:23px;letter-spacing:.5px;}
+.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s;}
+.tab:hover{background:#f0fdfa;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 4px 12px rgba(15,118,110,.3);}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;box-shadow:0 4px 18px rgba(15,23,42,.05);}
+.panel.active{display:block;}
+.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:stretch;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px 8px 4px;min-width:0;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}
+.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}
+.scope .bt{color:#92400e;}
+.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;transition:.12s;line-height:1.5;}
+.opt:hover{border-color:var(--teal);background:#f0fdfa;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}
+.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:var(--muted);margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;line-height:1.7;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;break-inside:avoid;border:none;box-shadow:none;}.head{box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>1.2 用方向和距离确定位置 · 参照点、方向角与比例尺</h1>
+    <div class="sub">人教版六年级上册 · 教材第 5、7、9 页例题探究 ｜ 雷达定位 · 两步作图 · 分段路线与反向描述</div>
+  </div>
+  <div class="crumb">配套节页：《1.2 用方向和距离确定位置》教材页（六年级上册） ｜ 本课件只做例 3/例 4/例 5 正文探究；做一做与练习在纸质教材完成</div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="panels"></div>
+  <div class="foot-note">EduAtlas 小学数学 · 六年级上册 · 1.2 用方向和距离确定位置互动课件（自包含，无外部资源）<br>建议配合教材第 5–9 页使用；量一量、画一画的做一做与练习请在课本上完成。</div>
+</div>
+
+<script>
+"use strict";
+const SVGNS="http://www.w3.org/2000/svg";
+const VB="32 160 936 440";
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},attrs||{}),parent);t.textContent=s;return t;}
+function mrect(parent,x,y,w,h,rx,fill,stroke,sw){return el("rect",{x,y,width:w,height:h,rx:rx||14,fill:fill||"#fbfcfe",stroke:stroke||"#e5e7eb","stroke-width":sw||1.5},parent);}
+function line(parent,x1,y1,x2,y2,stroke,sw,dash){return el("line",{x1,y1,x2,y2,stroke:stroke||"#94a3b8","stroke-width":sw||2,"stroke-dasharray":dash||""},parent);}
+function circle(parent,cx,cy,r,fill,stroke,sw){return el("circle",{cx,cy,r,fill:fill||"#fff",stroke:stroke||"#334155","stroke-width":sw||2},parent);}
+function poly(parent,pts,fill,stroke,sw,dash){return el("polygon",{points:pts.map(p=>p[0]+","+p[1]).join(" "),fill:fill||"none",stroke:stroke||"#1f2937","stroke-width":sw||3,"stroke-linejoin":"round","stroke-dasharray":dash||""},parent);}
+function estimateW(s,size){let w=0;for(const ch of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′]/.test(ch)?size:size*0.56;return w;}
+function wrapLines(s,maxW,size){
+  const tokens=s.match(/[0-9A-Za-z]+(?:[.．\-+×÷=^°′%][0-9A-Za-z°′%]+)*|[^\s0-9A-Za-z]|\s+/g)||[];
+  const noHead="，。、；：）】」’”";
+  const out=[];let l="";
+  for(const tk of tokens){
+    if(/^\s+$/.test(tk)){if(l&&!l.endsWith(" "))l+=" ";continue;}
+    if(estimateW(l+tk,size)>maxW&&l.trim()!==""){
+      if(noHead.includes(tk)){l+=tk;continue;}
+      out.push(l.replace(/\s+$/,""));l=tk;
+    }else l+=tk;
+  }
+  if(l.trim())out.push(l.replace(/\s+$/,""));
+  return out;
+}
+function wrapText(parent,s,x,y,maxW,lh,size,fill){let yy=y;wrapLines(s,maxW,size).forEach(ln=>{txt(parent,x,yy,ln,{"font-size":size,fill});yy+=lh;});return yy;}
+function svgBtn(g,x,y,w,h,label,act,val,on,opts){
+  opts=opts||{};
+  const gg=el("g",{"data-act":act,style:"cursor:pointer"},g);
+  if(val!==undefined&&val!==null)gg.setAttribute("data-val",val);
+  const main=opts.main||"#0d9488",bd=opts.bd||"#5eead4",fg=opts.fg||"#0f766e";
+  mrect(gg,x,y,w,h,10,on?main:"#fff",on?main:bd,1.6);
+  txt(gg,x+w/2,y+h/2+(opts.fs||15.5)/2-1,label,{"font-size":opts.fs||15.5,"font-weight":700,fill:on?"#fff":fg,"text-anchor":"middle"});
+  return gg;
+}
+/* 方位角：屏幕坐标 y 向下。东偏南 θ：(cx+r cosθ, cy+r sinθ)；北偏西 θ：(cx-r sinθ, cy-r cosθ) */
+function ptES(cx,cy,r,deg){const a=deg*Math.PI/180;return [cx+r*Math.cos(a),cy+r*Math.sin(a)];}
+function ptNW(cx,cy,r,deg){const a=deg*Math.PI/180;return [cx-r*Math.sin(a),cy-r*Math.cos(a)];}
+function arcD(cx,cy,r,p0,p1,sweep){return `M ${p0[0].toFixed(1)} ${p0[1].toFixed(1)} A ${r} ${r} 0 0 ${sweep} ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}`;}
+
+const STEPS=[
+ {tab:"1 方向与距离",title:"活动 1 · 雷达救援：方向和距离确定位置（教材 P5 例 3）",pill:"参照点+方向+距离",
+  desc:"搜救船发现渔船距它 1500 m；只用距离只能画出一个圆，加上方向才能确定渔船的准确位置。",
+  tips:"确定位置先定参照点，还要知道方向和距离。东偏南 25° 与南偏东 65° 都对，习惯用不大于 45° 的角描述。",expr:"参照点 + 方向（角度）+ 距离（比例尺）",
+  ruleTitle:"方向和距离（P5）",rule:"确定平面内一个物体的准确位置，要先确定参照点，再知道物体相对于参照点的方向和距离。图中 1 cm 表示 500 m，渔船图上距离 3 cm，实际 1500 m；渔船在搜救船东偏南 25° 方向上，也可以说成南偏东 65°。两种说法都对，但一般习惯用不大于 45° 的角来描述。只用距离时，渔船可能在以搜救船为圆心、1500 m 为半径的圆上任意一点，所以还必须有方向。",
+  scope:"对应教材第 5 页例 3。第 6 页“做一做”（量北京与各城市方向、人民广场周边填表、北京—哈尔滨相对方向）为量角器实测，在纸质教材完成。"},
+ {tab:"2 按方向距离找点",title:"活动 2 · 标出货船位置：先画方向射线，再按比例尺定距离（教材 P7 例 4）",pill:"两步作图",
+  desc:"货船在搜救船北偏西 40°、距离 1000 m。按“先方向、后距离”两步在图上标出它。",
+  tips:"先在给定方向上画一条射线；再按比例尺算出图上长度（1 cm 表示 500 m，1000 m 画 2 cm），在射线上截出点。",expr:"方向定射线 → 比例尺定长度",
+  ruleTitle:"根据方向和距离标位置（P7）",rule:"标位置分两步：①以参照点为端点，用量角器在指定方向（如北偏西 40°）画一条射线；②根据比例尺把实际距离换算成图上距离（1 cm 表示 500 m，1000 m 用 2 cm 表示），在射线上量出相应长度并标出目标点。方向和距离缺一不可。",
+  scope:"对应教材第 7 页例 4。第 7 页“做一做”（画 A 岛三个方向）与第 8 页练习（校园建筑、四家与学校）保持纸笔作图与测量。"},
+ {tab:"3 分段路线",title:"活动 3 · 描述回家路线：每段换一个参照点（教材 P9 例 5）",pill:"分段 · 参照点",
+  desc:"小明回家路线分 3 段，每段都以该段起点为参照点说清方向和距离；再反过来描述返校路线。",
+  tips:"描述路线要分段，每段以起点为参照点；反向走时方向相反、角度不变、距离不变。",expr:"学校→邮局→书店→小明家；反向方向相反",
+  ruleTitle:"分段描述路线（P9）",rule:"小明回家：①以学校为参照点，向南偏东 30° 走 200 m 到邮局；②以邮局为参照点，向东偏南 30° 走 600 m 到书店；③以书店为参照点，向正东走 540 m 到小明家。描述路线时每一段都以该段起点为参照点确定方向。返校时逐段反向：家→书店正西 540 m，书店→邮局西偏北 30° 600 m，邮局→学校北偏西 30° 200 m。",
+  scope:"对应教材第 9 页例 5。第 9 页“做一做”（按同伴描述画路线示意图）为纸笔作图，不做互动。"},
+ {tab:"4 小结核对",title:"活动 4 · 知识网络与核对",pill:"三要素 · 路线",
+  desc:"回顾方向与距离定位、两步作图和分段路线，完成 4 题核对。",
+  tips:"先找参照点，再看方向角和比例尺；说路线逐段换参照点，反向方向相反。",expr:"参照点 + 方向 + 距离；分段描述、反向相反",
+  ruleTitle:"本节知识网络",rule:"①三要素：参照点、方向、距离，缺一不可；②方向：用“北偏东 / 南偏西……”表示，东偏南 25° 与南偏东 65° 等价，习惯取不大于 45° 的角；③距离：按比例尺换算图上距离；④路线：分段描述，每段以起点为参照点，反向路线方向相反、角度与距离不变。",
+  scope:"小结覆盖第 5、7、9 页例题。第 6、8–9 页做一做与练习在课本完成。"}
+];
+
+const state={step:0,score:0,picks:{},
+  m1mode:0,m1ang:25,m1dist:1500,m1circle:false,
+  m2step:0,m2ang:40,m2dist:1000,
+  m3rev:0,m3seg:0,m3play:null};
+
+const QUIZ=[
+ {q:"渔船在搜救船东偏南 25° 方向上，还可以说成（ ）。",opts:["南偏东 65°","南偏东 25°","东偏南 65°","西偏北 25°"],ans:0,why:"东偏南 25° 表示从东向南偏 25°，离正南还有 90−25=65°，即南偏东 65°。"},
+ {q:"图上 1 cm 表示实际 500 m，渔船图上距离 3 cm，实际距离是（ ）。",opts:["150 m","1500 m","3000 m","500 m"],ans:1,why:"500×3=1500 m。"},
+ {q:"货船距搜救船 1000 m，比例尺 1 cm 表示 500 m，图上应画（ ）。",opts:["1 cm","4 cm","500 cm","2 cm"],ans:3,why:"1000÷500=2 cm。"},
+ {q:"邮局→书店是东偏南 30° 走 600 m，那么书店→邮局是（ ）。",opts:["东偏南 30° 600 m","北偏西 30° 600 m","西偏北 30° 600 m","南偏东 30° 600 m"],ans:2,why:"原路返回方向相反、角度不变：东偏南 30° 的反方向是西偏北 30°，距离仍 600 m。"}
+];
+
+const tabsEl=document.getElementById("tabs"),panelsEl=document.getElementById("panels");
+STEPS.forEach((s,i)=>{
+ const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.dataset.step=i;
+ b.addEventListener("click",()=>{state.step=i;render();});tabsEl.appendChild(b);
+ const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panelsEl.appendChild(p);
+});
+
+function render(){
+ [...tabsEl.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panelsEl.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);
+ panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const goal=document.createElement("p");goal.className="goal";goal.textContent=s.desc;panel.appendChild(goal);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":s.title});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ drawCanvas(svg,state.step);
+ drawRight(side,state.step);
+ if(state.step===3)drawQuiz(panel);
+}
+
+function drawCanvas(g,i){
+ mrect(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);
+ txt(g,64,202,STEPS[i].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700,fill:"#0f172a"});
+ if(i===0)drawS1(g);
+ if(i===1)drawS2(g);
+ if(i===2)drawS3(g);
+ if(i===3)drawS4(g);
+}
+function stemCard(g,text){mrect(g,60,224,544,42,10,"#ffffff","#99f6e4",1.5);txt(g,78,252,text,{"font-size":17.5,"font-weight":800,fill:"#0f766e"});}
+function bottomBar(g,text,ok){
+ mrect(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);
+ const lines=wrapLines(text,512,14.5);
+ const ys=lines.length>1?[557,575]:[567];
+ lines.slice(0,2).forEach((ln,i)=>txt(g,76,ys[i],ln,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));
+}
+function ctrlCard(g,title,sub){
+ const kx=628,ky=222,kw=288,kh=358;
+ mrect(g,kx,ky,kw,kh,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,kx+18,ky+32,title,{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ if(sub)wrapText(g,sub,kx+18,ky+54,kw-36,19,13,"#0f766e");
+ return {kx,ky,kw,kh};
+}
+/* 方位十字轴（绘图区中心 cx,cy） */
+function compassAxes(g,cx,cy,rx,ry){
+ line(g,cx-rx,cy,cx+rx,cy,"#94a3b8",1.6);
+ poly(g,[[cx+rx,cy],[cx+rx-8,cy-4],[cx+rx-8,cy+4]],"#94a3b8");
+ poly(g,[[cx-rx,cy],[cx-rx+8,cy-4],[cx-rx+8,cy+4]],"#94a3b8");
+ line(g,cx,cy+ry,cx,cy-ry,"#94a3b8",1.6);
+ poly(g,[[cx,cy-ry],[cx-4,cy-ry+8],[cx+4,cy-ry+8]],"#94a3b8");
+ poly(g,[[cx,cy+ry],[cx-4,cy+ry-8],[cx+4,cy+ry-8]],"#94a3b8");
+ txt(g,cx,cy-ry-8,"北",{"font-size":14,"font-weight":800,fill:"#334155","text-anchor":"middle"});
+ txt(g,cx+rx+12,cy+5,"东",{"font-size":14,"font-weight":800,fill:"#334155"});
+ txt(g,cx-rx-12,cy+5,"西",{"font-size":14,"font-weight":800,fill:"#334155","text-anchor":"end"});
+ txt(g,cx,cy+ry+18,"南",{"font-size":14,"font-weight":800,fill:"#334155","text-anchor":"middle"});
+}
+const SCALE=24; /* 500m -> 24px */
+const rOf=m=>m/500*SCALE;
+
+/* ============ S1 例3 雷达定位 ============ */
+function drawS1(g){
+ stemCard(g,"只用距离是一个圆；加上方向，才确定渔船位置。");
+ mrect(g,60,276,544,40,10,"#f8fafc","#e2e8f0",1.3);
+ txt(g,332,302,"拖动角度、切换距离圆，体会“方向 + 距离”",{"font-size":14,"font-weight":700,fill:"#64748b","text-anchor":"middle"});
+ mrect(g,60,328,544,196,12,"#ffffff","#cbd5e1",1.4);
+ const cx=206,cy=432;
+ compassAxes(g,cx,cy,128,82);
+ /* 雷达距离圆 */
+ [500,1000,1500,2000].forEach(m=>{
+  const r=rOf(m);
+  circle(g,cx,cy,r,"none",state.m1circle?"#5eead4":"#e2e8f0",state.m1circle?1.8:1);
+ });
+ txt(g,cx-8,cy-6,"搜救船",{"font-size":13,"font-weight":800,fill:"#0f172a","text-anchor":"end"});
+ circle(g,cx,cy,4.5,"#0f172a");
+ if(state.m1circle){
+  /* 仅距离：圆上多点示意 */
+  for(let a=0;a<360;a+=30){const p=ptES(cx,cy,rOf(state.m1dist),a);circle(g,p[0],p[1],2.6,"#99f6e4","#0d9488",1);}
+ }else{
+  const th=state.m1ang, r=rOf(state.m1dist);
+  const p=ptES(cx,cy,r,th);
+  line(g,cx,cy,p[0],p[1],"#0d9488",2.4);
+  /* 角度弧：东轴 -> 射线 */
+  const a0=[cx+22,cy],a1=ptES(cx,cy,22,th);
+  el("path",{d:arcD(cx,cy,22,a0,a1,1),fill:"none",stroke:"#b45309","stroke-width":1.8},g);
+  const angLab=ptES(cx,cy,14,th/2);
+  txt(g,angLab[0],angLab[1]+4,th+"°",{"font-size":12.5,"font-weight":800,fill:"#b45309","text-anchor":"middle",stroke:"#fff","stroke-width":3.5,"paint-order":"stroke","stroke-linejoin":"round"});
+  circle(g,p[0],p[1],6,"#dc2626","#fff",1.6);
+  txt(g,p[0]+10,p[1]+5,"渔船",{"font-size":13.5,"font-weight":800,fill:"#b91c1c",stroke:"#fff","stroke-width":3,"paint-order":"stroke"});
+  /* 距离标注：沿射线法向错开，加白描边 */
+  const mp0=ptES(cx,cy,r*0.62,th), na=th*Math.PI/180;
+  const mp=[mp0[0]-Math.sin(na)*13, mp0[1]+Math.cos(na)*13];
+  txt(g,mp[0],mp[1]+4,state.m1dist+" m",{"font-size":12.5,"font-weight":800,fill:"#0f766e","text-anchor":"middle",stroke:"#fff","stroke-width":3.5,"paint-order":"stroke","stroke-linejoin":"round"});
+ }
+ /* 比例尺 */
+ line(g,80,506,80+SCALE,506,"#334155",2);
+ line(g,80,501,80,511,"#334155",2);line(g,80+SCALE,501,80+SCALE,511,"#334155",2);
+ txt(g,80+SCALE/2,521,"500 m",{"font-size":11.5,fill:"#475569","text-anchor":"middle"});
+ /* 右说明 */
+ line(g,392,340,392,512,"#e5e7eb",1.2);
+ txt(g,404,352,"读数",{"font-size":13.5,"font-weight":800,fill:"#0f766e"});
+ const dirTxt=state.m1mode===0?("东偏南 "+state.m1ang+"°"):("南偏东 "+(90-state.m1ang)+"°");
+ wrapText(g,state.m1circle?"只知道距离时，渔船在一个圆上，方向不确定。":("渔船在搜救船"+dirTxt+"方向，距离 "+state.m1dist+" m。"),404,376,176,19,13.5,"#334155");
+ mrect(g,400,452,184,56,10,"#f0fdf4","#86efac",1.4);
+ txt(g,492,476,state.m1circle?"距离圆":dirTxt,{"font-size":14.5,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ txt(g,492,499,state.m1circle?("r="+state.m1dist+" m"):("距 "+state.m1dist+" m"),{"font-size":14,"font-weight":700,fill:"#15803d","text-anchor":"middle"});
+ bottomBar(g,"先定参照点，再用“方向（角度）+ 距离”确定位置；习惯用不大于 45° 的角描述。",true);
+ const {kx,ky}=ctrlCard(g,"方向与距离","切换说法、调整角度和距离。");
+ mrect(g,kx+18,ky+70,252,128,10,"#ffffff","#99f6e4",1.3);
+ txt(g,kx+32,ky+90,"方向说法",{"font-size":12.5,"font-weight":800,fill:"#0f766e"});
+ svgBtn(g,kx+18,ky+98,118,30,"东偏南 θ","m1mode",0,state.m1mode===0,{fs:13});
+ svgBtn(g,kx+152,ky+98,118,30,"南偏东","m1mode",1,state.m1mode===1,{fs:13});
+ txt(g,kx+32,ky+150,"角度 θ（5–45°）",{"font-size":12.5,"font-weight":800,fill:"#0f766e"});
+ svgBtn(g,kx+18,ky+158,44,30,"−","m1angm",null,false,{fs:18});
+ txt(g,kx+144,ky+179,state.m1ang+"°",{"font-size":19,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ svgBtn(g,kx+226,ky+158,44,30,"＋","m1angp",null,false,{fs:18});
+ txt(g,kx+18,ky+220,"距离（比例尺 500 m/cm）",{"font-size":12.5,"font-weight":800,fill:"#0f766e"});
+ [500,1000,1500,2000].forEach((m,i)=>{
+  svgBtn(g,kx+18+i*64,ky+228,58,30,String(m),"m1dist",m,state.m1dist===m,{fs:12.5});
+ });
+ svgBtn(g,kx+18,ky+268,252,34,state.m1circle?"显示方向与定点":"只看距离圆（缺方向）","m1circle",null,state.m1circle,{fs:13.5});
+ mrect(g,kx+18,ky+312,252,34,10,"#fffbeb","#fde68a",1.3);
+ wrapText(g,"东偏南 25° ＝ 南偏东 65°；两种说法都对。",kx+30,ky+333,228,0,12.5,"#78350f");
+}
+
+/* ============ S2 例4 两步作图 ============ */
+function drawS2(g){
+ stemCard(g,"第一步画方向射线，第二步按比例尺截出距离。");
+ mrect(g,60,276,544,40,10,"#f8fafc","#e2e8f0",1.3);
+ txt(g,332,302,"默认教材值：北偏西 40°、1000 m（1 cm 表示 500 m）",{"font-size":14,"font-weight":700,fill:"#64748b","text-anchor":"middle"});
+ mrect(g,60,328,544,196,12,"#ffffff","#cbd5e1",1.4);
+ const cx=206,cy=438;
+ compassAxes(g,cx,cy,128,78);
+ /* 量角器（北半平面） */
+ const R=78;
+ el("path",{d:`M ${cx-R} ${cy} A ${R} ${R} 0 0 1 ${cx+R} ${cy}`,fill:"#f8fafc",stroke:"#cbd5e1","stroke-width":1.4},g);
+ for(let a=0;a<=180;a+=15){
+  /* 北半平面：从西(180°)经北(270°)到东(360°)，用极角 */
+  const ang=(180+a)*Math.PI/180;
+  const p1=[cx+R*Math.cos(ang),cy+R*Math.sin(ang)];
+  const p2=[cx+(R-7)*Math.cos(ang),cy+(R-7)*Math.sin(ang)];
+  line(g,p1[0],p1[1],p2[0],p2[1],"#94a3b8",1);
+ }
+ txt(g,cx,cy-8,"搜救船",{"font-size":13,"font-weight":800,fill:"#0f172a","text-anchor":"middle"});
+ circle(g,cx,cy,4.5,"#0f172a");
+ const th=state.m2ang, r=rOf(state.m2dist);
+ if(state.m2step>=1){
+  const end=ptNW(cx,cy,96,th);
+  line(g,cx,cy,end[0],end[1],"#0d9488",2.2);
+  const a0=[cx,cy-24],a1=ptNW(cx,cy,24,th);
+  el("path",{d:arcD(cx,cy,24,a0,a1,0),fill:"none",stroke:"#b45309","stroke-width":1.8},g);
+  const mid=ptNW(cx,cy,33,th/2);
+  txt(g,mid[0],mid[1]+4,th+"°",{"font-size":13,"font-weight":800,fill:"#b45309","text-anchor":"middle",stroke:"#fff","stroke-width":3.5,"paint-order":"stroke","stroke-linejoin":"round"});
+  txt(g,end[0]-4,end[1]-6,"方向射线",{"font-size":11.5,"font-weight":700,fill:"#0f766e","text-anchor":"end",stroke:"#fff","stroke-width":3,"paint-order":"stroke"});
+ }
+ if(state.m2step>=2){
+  const p=ptNW(cx,cy,r,th);
+  circle(g,p[0],p[1],6,"#dc2626","#fff",1.6);
+  txt(g,p[0]-8,p[1]+20,"货船",{"font-size":13.5,"font-weight":800,fill:"#b91c1c","text-anchor":"end",stroke:"#fff","stroke-width":3.5,"paint-order":"stroke","stroke-linejoin":"round"});
+ }
+ /* 比例尺 */
+ line(g,80,506,80+SCALE,506,"#334155",2);
+ line(g,80,501,80,511,"#334155",2);line(g,80+SCALE,501,80+SCALE,511,"#334155",2);
+ txt(g,80+SCALE/2,521,"500 m",{"font-size":11.5,fill:"#475569","text-anchor":"middle"});
+ line(g,392,340,392,512,"#e5e7eb",1.2);
+ txt(g,404,352,"作图步骤",{"font-size":13.5,"font-weight":800,fill:"#0f766e"});
+ const stepTxt=["① 先在北偏西 40° 方向画一条射线。","② 按比例尺 1 cm＝500 m，1000 m 画 2 cm，在射线上定出货船。","已完成：北偏西 40°、1000 m 的货船位置。"][state.m2step];
+ wrapText(g,stepTxt,404,376,176,19,13.5,"#334155");
+ mrect(g,400,452,184,56,10,"#f0fdf4","#86efac",1.4);
+ txt(g,492,476,"北偏西 "+state.m2ang+"°",{"font-size":14.5,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ txt(g,492,499,"图上 "+(state.m2dist/500)+" cm ＝ "+state.m2dist+" m",{"font-size":13,"font-weight":700,fill:"#15803d","text-anchor":"middle"});
+ bottomBar(g,"方向定射线、比例尺定长度，两步缺一不可。",state.m2step===2);
+ const {kx,ky}=ctrlCard(g,"两步作图","点“下一步”逐步完成。");
+ mrect(g,kx+18,ky+70,252,96,10,"#ffffff","#99f6e4",1.3);
+ txt(g,kx+32,ky+92,"当前步骤："+(state.m2step+1)+" / 3",{"font-size":12.5,"font-weight":800,fill:"#0f766e"});
+ svgBtn(g,kx+18,ky+102,158,34,state.m2step===2?"已完成 ✓":"下一步","m2next",null,state.m2step===2,{fs:14});
+ svgBtn(g,kx+184,ky+102,68,34,"重置","m2reset",null,false,{fs:13.5});
+ txt(g,kx+18,ky+190,"角度（北偏西 5–80°）",{"font-size":12.5,"font-weight":800,fill:"#0f766e"});
+ svgBtn(g,kx+18,ky+198,44,30,"−","m2angm",null,false,{fs:18});
+ txt(g,kx+144,ky+219,state.m2ang+"°",{"font-size":19,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ svgBtn(g,kx+226,ky+198,44,30,"＋","m2angp",null,false,{fs:18});
+ txt(g,kx+18,ky+258,"距离",{"font-size":12.5,"font-weight":800,fill:"#0f766e"});
+ [500,1000,1500].forEach((m,i)=>{
+  svgBtn(g,kx+18+i*84,ky+266,78,30,String(m)+" m","m2dist",m,state.m2dist===m,{fs:12.5});
+ });
+ mrect(g,kx+18,ky+308,252,38,10,"#fffbeb","#fde68a",1.3);
+ wrapText(g,"1000 m ÷ 500 m/cm ＝ 2 cm。",kx+30,ky+332,228,0,12.5,"#78350f");
+}
+
+/* ============ S3 例5 分段路线 ============ */
+const ROUTE_HOME=[
+ {from:"学校",to:"邮局",dir:"南偏东 30°",dist:200,ref:"学校",a:30,kind:"SE"},
+ {from:"邮局",to:"书店",dir:"东偏南 30°",dist:600,ref:"邮局",a:30,kind:"ES"},
+ {from:"书店",to:"小明家",dir:"正东",dist:540,ref:"书店",a:0,kind:"E"}
+];
+const ROUTE_BACK=[
+ {from:"小明家",to:"书店",dir:"正西",dist:540,ref:"小明家",a:0,kind:"W"},
+ {from:"书店",to:"邮局",dir:"西偏北 30°",dist:600,ref:"书店",a:30,kind:"WN"},
+ {from:"邮局",to:"学校",dir:"北偏西 30°",dist:200,ref:"邮局",a:30,kind:"NW"}
+];
+/* 固定示意坐标（方向角准确，长度不严格按比例） */
+const RP={S:[118,356],P:[150,411],B:[254,471],H:[324,471]};
+function segGeom(rev){
+ /* 返回当前方向下三段的端点与数据（物理段固定，反向仅换序与箭头） */
+ if(!rev)return [
+  {a:RP.S,b:RP.P,d:ROUTE_HOME[0]},
+  {a:RP.P,b:RP.B,d:ROUTE_HOME[1]},
+  {a:RP.B,b:RP.H,d:ROUTE_HOME[2]}
+ ];
+ return [
+  {a:RP.H,b:RP.B,d:ROUTE_BACK[0]},
+  {a:RP.B,b:RP.P,d:ROUTE_BACK[1]},
+  {a:RP.P,b:RP.S,d:ROUTE_BACK[2]}
+ ];
+}
+function arrowHead(g,tx,ty,angDeg,color){
+ const a=angDeg*Math.PI/180, ux=Math.cos(a),uy=Math.sin(a),nx=-uy,ny=ux,s=10;
+ const bx=tx-ux*s, by=ty-uy*s, w=5.4;
+ poly(g,[[tx,ty],[bx+nx*w,by+ny*w],[bx-nx*w,by-ny*w]],color,color,1);
+}
+function drawS3(g){
+ stemCard(g,"每一段都以该段起点为参照点；切换回家 / 返校。");
+ svgBtn(g,60,276,262,40,"回家路线（3 段）","m3rev",0,state.m3rev===0,{fs:15});
+ svgBtn(g,338,276,262,40,"返校路线（反向）","m3rev",1,state.m3rev===1,{fs:15});
+ mrect(g,60,328,544,196,12,"#ffffff","#cbd5e1",1.4);
+ const segs=segGeom(state.m3rev);
+ const cols=["#0d9488","#2563eb","#b45309"];
+ /* 先画非选中淡线，再画选中 */
+ segs.forEach((sg,i)=>{
+  const on=i===state.m3seg;
+  line(g,sg.a[0],sg.a[1],sg.b[0],sg.b[1],on?cols[i]:"#cbd5e1",on?3.4:2.2);
+  const dx=sg.b[0]-sg.a[0],dy=sg.b[1]-sg.a[1];
+  const len=Math.hypot(dx,dy)||1, ux=dx/len,uy=dy/len;
+  const ang=Math.atan2(dy,dx)*180/Math.PI;
+  arrowHead(g,sg.b[0]-ux*9,sg.b[1]-uy*9,ang,on?cols[i]:"#94a3b8");
+ });
+ /* 点与标签（物理四点） */
+ const pts=[["S","学校",RP.S,-8,-10,"end"],["P","邮局",RP.P,-10,18,"end"],["B","书店",RP.B,0,22,"middle"],["H","小明家",RP.H,10,5,"start"]];
+ pts.forEach(([k,name,p,dx,dy,anc])=>{
+  circle(g,p[0],p[1],5,"#0f172a","#fff",1.4);
+  txt(g,p[0]+dx,p[1]+dy,name,{"font-size":13,"font-weight":800,fill:"#0f172a","text-anchor":anc});
+ });
+ /* 选中段起点十字方位与角度弧 */
+ const cur=segs[state.m3seg];
+ const o=cur.a;
+ line(g,o[0]-26,o[1],o[0]+26,o[1],"#cbd5e1",1,"4 3");
+ line(g,o[0],o[1]-26,o[0],o[1]+26,"#cbd5e1",1,"4 3");
+ const d=cur.d;
+ if(d.a>0){
+  const lab={SE:[o[0]-28,o[1]+20],ES:[o[0]+22,o[1]+18],WN:[o[0]-32,o[1]-12],NW:[o[0]-26,o[1]-16]}[d.kind]||[o[0]+16,o[1]+16];
+  txt(g,lab[0],lab[1],d.a+"°",{"font-size":13.5,"font-weight":800,fill:"#b45309","text-anchor":"middle",stroke:"#fff","stroke-width":3.5,"paint-order":"stroke","stroke-linejoin":"round"});
+ }
+ /* 右说明 */
+ line(g,392,340,392,512,"#e5e7eb",1.2);
+ txt(g,404,352,"第 "+(state.m3seg+1)+" 段",{"font-size":13.5,"font-weight":800,fill:"#0f766e"});
+ const info="以"+d.ref+"为参照点，向"+d.dir+"走 "+d.dist+" m，到达"+d.to+"。";
+ wrapText(g,info,404,376,176,19,13.5,"#334155");
+ mrect(g,400,452,184,56,10,"#f0fdf4","#86efac",1.4);
+ txt(g,492,476,d.dir,{"font-size":14.5,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ txt(g,492,499,d.dist+" m · "+d.ref+"→"+d.to,{"font-size":12.5,"font-weight":700,fill:"#15803d","text-anchor":"middle"});
+ bottomBar(g,state.m3rev?"返校逐段反向：方向相反、角度与距离不变，每段仍以起点为参照点。":"回家分 3 段，每段以该段起点为参照点说方向和距离。",true);
+ const {kx,ky}=ctrlCard(g,"分段路线","选择段，或切换方向。");
+ mrect(g,kx+18,ky+70,252,86,10,"#ffffff","#99f6e4",1.3);
+ txt(g,kx+32,ky+92,"路线方向",{"font-size":12.5,"font-weight":800,fill:"#0f766e"});
+ svgBtn(g,kx+18,ky+100,118,32,"回家","m3rev",0,state.m3rev===0,{fs:13.5});
+ svgBtn(g,kx+152,ky+100,118,32,"返校","m3rev",1,state.m3rev===1,{fs:13.5});
+ txt(g,kx+18,ky+180,"选择段落",{"font-size":12.5,"font-weight":800,fill:"#0f766e"});
+ [0,1,2].forEach(i=>{
+  svgBtn(g,kx+18+i*84,ky+188,78,32,"第"+(i+1)+"段","m3seg",i,state.m3seg===i,{fs:13});
+ });
+ mrect(g,kx+18,ky+232,252,126,10,"#fffbeb","#fde68a",1.3);
+ txt(g,kx+32,ky+256,"参照点提示",{"font-size":13.5,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"每一段都以当前起点为参照点；换一段，参照点就换一次。反向返校时方向相反、角度与距离不变。",kx+32,ky+278,228,19,12.5,"#78350f");
+}
+
+/* ============ S4 知识网络 ============ */
+function drawS4(g){
+ mrect(g,48,222,372,358,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,64,248,"本节三条主线",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ const nets=[
+  {t:"① 三要素",d:"参照点、方向（角度）、距离（比例尺），缺一不可；先定参照点。",c:"#0f766e",bg:"#ffffff",bd:"#99f6e4"},
+  {t:"② 方向与角度",d:"北偏东 / 南偏西等；东偏南 25°＝南偏东 65°，习惯取不大于 45° 的角。",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"③ 分段路线",d:"每段以起点为参照点；反向路线方向相反、角度与距离不变。",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"}
+ ];
+ nets.forEach((n,k)=>{
+  const y=260+k*99;
+  mrect(g,64,y,340,93,12,n.bg,n.bd,1.5);
+  txt(g,80,y+28,n.t,{"font-size":15.5,"font-weight":800,fill:n.c});
+  wrapText(g,n.d,80,y+50,308,17.5,12.8,"#374151");
+ });
+ const cards=[
+  {t:"雷达与救援",d:"以搜救船为参照点，用方向角和距离找到渔船、货船。",c:"#0f766e",bg:"#f0fdfa",bd:"#99f6e4"},
+  {t:"平面图定位",d:"校园、城市平面图按比例尺量算距离，用量角器确定方向。",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"路线与导航",d:"公交、导航把路线分成一段段，逐段说方向和距离，返程反向。",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"}
+ ];
+ cards.forEach((cc2,k)=>{
+  const y=216+k*120;
+  mrect(g,436,y,480,108,14,cc2.bg,cc2.bd,1.6);
+  txt(g,458,y+30,cc2.t,{"font-size":17,"font-weight":800,fill:cc2.c});
+  wrapText(g,cc2.d,458,y+54,440,20,14.5,"#374151");
+ });
+}
+
+/* ================= 右栏 HTML ================= */
+function drawRight(side,i){
+ const s=STEPS[i];
+ const rule=document.createElement("div");rule.className="box rule";
+ rule.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";
+ side.appendChild(rule);
+ const scope=document.createElement("div");scope.className="box scope";
+ scope.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";
+ side.appendChild(scope);
+ const tip=document.createElement("div");tip.className="box";
+ tip.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";
+ side.appendChild(tip);
+}
+
+/* ================= 测验 ================= */
+function drawQuiz(panel){
+ const qb=document.createElement("div");qb.className="quiz";
+ const qtitle=document.createElement("div");qtitle.className="q";
+ qtitle.textContent="随堂核对（4 题，答完显示得分；可反复修改）";qb.appendChild(qtitle);
+ QUIZ.forEach((item,qi)=>{
+   const qd=document.createElement("div");qd.style.marginBottom="14px";
+   const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+item.q;qd.appendChild(qq);
+   const opts=document.createElement("div");opts.className="opts";
+   item.opts.forEach((op,oi)=>{
+     const b=document.createElement("button");b.className="opt";b.textContent=op;b.dataset.q=qi;b.dataset.o=oi;
+     b.addEventListener("click",()=>answer(qi,oi,opts,qd));
+     opts.appendChild(b);
+   });
+   qd.appendChild(opts);
+   const fb=document.createElement("div");fb.className="feedback";fb.dataset.fb=qi;qd.appendChild(fb);
+   qb.appendChild(qd);
+ });
+ const score=document.createElement("div");score.className="score";score.id="score";
+ score.textContent="当前得分："+state.score+" / 4（选择答案后即时反馈）";
+ qb.appendChild(score);
+ panel.appendChild(qb);
+}
+function answer(qi,oi,opts,qd){
+ const item=QUIZ[qi];const fb=qd.querySelector("[data-fb]");
+ [...opts.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;
+   if(k===item.ans)b.classList.add("correct");
+   if(k===oi&&oi!==item.ans)b.classList.add("wrong");
+   if(k!==item.ans)b.disabled=true;
+ });
+ if(oi===item.ans){
+   if(state.picks[qi]===undefined)state.score++;
+   state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+item.why;
+ }else{
+   state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+item.why;
+ }
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4（答错可点正确项继续）";
+}
+
+/* ================= 事件委托 ================= */
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");
+ if(!b)return;
+ const a=b.dataset.act,v=b.dataset.val;
+ if(a==="m1mode"){state.m1mode=+v;render();}
+ else if(a==="m1angm"){state.m1ang=Math.max(5,state.m1ang-5);render();}
+ else if(a==="m1angp"){state.m1ang=Math.min(45,state.m1ang+5);render();}
+ else if(a==="m1dist"){state.m1dist=+v;render();}
+ else if(a==="m1circle"){state.m1circle=!state.m1circle;render();}
+ else if(a==="m2next"){if(state.m2step<2)state.m2step++;render();}
+ else if(a==="m2reset"){state.m2step=0;render();}
+ else if(a==="m2angm"){state.m2ang=Math.max(5,state.m2ang-5);render();}
+ else if(a==="m2angp"){state.m2ang=Math.min(80,state.m2ang+5);render();}
+ else if(a==="m2dist"){state.m2dist=+v;render();}
+ else if(a==="m3rev"){state.m3rev=+v;state.m3seg=0;render();}
+ else if(a==="m3seg"){state.m3seg=+v;render();}
+});
+
+render();
+</script>
+</body>
+</html>
