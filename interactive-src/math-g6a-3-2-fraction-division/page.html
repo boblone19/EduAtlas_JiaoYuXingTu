@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>分数除法 · 算理互动课件（六年级上册 3.2）</title>
+<style>
+:root{--blue:#4f46e5;--teal:#0f766e;--amber:#b45309;--red:#dc2626;--green:#15803d;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}
+body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;box-shadow:0 8px 24px rgba(13,148,136,.18);}
+.head h1{margin:0 0 6px;font-size:23px;letter-spacing:.5px;}
+.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s;}
+.tab:hover{background:#f0fdfa;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 4px 12px rgba(15,118,110,.3);}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;box-shadow:0 4px 18px rgba(15,23,42,.05);}
+.panel.active{display:block;}
+.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:stretch;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px 8px 4px;min-width:0;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}
+.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}
+.scope .bt{color:#92400e;}
+.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;transition:.12s;line-height:1.5;}
+.opt:hover{border-color:var(--teal);background:#f0fdfa;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}
+.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:var(--muted);margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;line-height:1.7;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;break-inside:avoid;border:none;box-shadow:none;}.head{box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>3.2 分数除法 · 算理互动课件</h1>
+    <div class="sub">人教版六年级上册 · 教材第 33–36 页例题探究 ｜ 分数除以整数 · 一个数除以分数 · 除以一个数等于乘它的倒数</div>
+  </div>
+  <div class="crumb">配套节页：《3.2 分数除法》教材页（六年级上册） ｜ 本课件只做例 1、例 2 与法则证明；做一做、练习七在纸质教材完成</div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="panels"></div>
+  <div class="foot-note">EduAtlas 小学数学 · 六年级上册 · 3.2 分数除法互动课件（自包含，无外部资源）<br>建议配合教材第 33–37 页使用；做一做与练习七请在课本上完成。</div>
+</div>
+
+<script>
+"use strict";
+const SVGNS="http://www.w3.org/2000/svg";
+const VB="32 160 936 440";
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},attrs||{}),parent);t.textContent=s;return t;}
+function mrect(parent,x,y,w,h,rx,fill,stroke,sw){return el("rect",{x,y,width:w,height:h,rx:rx||14,fill:fill||"#fbfcfe",stroke:stroke||"#e5e7eb","stroke-width":sw||1.5},parent);}
+function line(parent,x1,y1,x2,y2,stroke,sw,dash){return el("line",{x1,y1,x2,y2,stroke:stroke||"#94a3b8","stroke-width":sw||2,"stroke-dasharray":dash||""},parent);}
+function circle(parent,cx,cy,r,fill,stroke,sw){return el("circle",{cx,cy,r,fill:fill||"#fff",stroke:stroke||"#334155","stroke-width":sw||2},parent);}
+function poly(parent,pts,fill,stroke,sw,dash){return el("polygon",{points:pts.map(p=>p[0]+","+p[1]).join(" "),fill:fill||"none",stroke:stroke||"#1f2937","stroke-width":sw||3,"stroke-linejoin":"round","stroke-dasharray":dash||""},parent);}
+function estimateW(s,size){let w=0;for(const ch of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′]/.test(ch)?size:size*0.56;return w;}
+function wrapLines(s,maxW,size){
+  const tokens=s.match(/[0-9A-Za-z]+(?:[.．\-+×÷=^°′%/][0-9A-Za-z°′%/]+)*|[^\s0-9A-Za-z]|\s+/g)||[];
+  const noHead="，。、；：）】」’”";
+  const out=[];let l="";
+  for(const tk of tokens){
+    if(/^\s+$/.test(tk)){if(l&&!l.endsWith(" "))l+=" ";continue;}
+    if(estimateW(l+tk,size)>maxW&&l.trim()!==""){
+      if(noHead.includes(tk)){l+=tk;continue;}
+      out.push(l.replace(/\s+$/,""));l=tk;
+    }else l+=tk;
+  }
+  if(l.trim())out.push(l.replace(/\s+$/,""));
+  return out;
+}
+function wrapText(parent,s,x,y,maxW,lh,size,fill){let yy=y;wrapLines(s,maxW,size).forEach(ln=>{txt(parent,x,yy,ln,{"font-size":size,fill});yy+=lh;});return yy;}
+function svgBtn(g,x,y,w,h,label,act,val,on,opts){
+  opts=opts||{};
+  const gg=el("g",{"data-act":act,style:"cursor:pointer"},g);
+  if(val!==undefined&&val!==null)gg.setAttribute("data-val",val);
+  const main=opts.main||"#0d9488",bd=opts.bd||"#5eead4",fg=opts.fg||"#0f766e";
+  mrect(gg,x,y,w,h,10,on?main:"#fff",on?main:bd,1.6);
+  txt(gg,x+w/2,y+h/2+(opts.fs||15.5)/2-1,label,{"font-size":opts.fs||15.5,"font-weight":700,fill:on?"#fff":fg,"text-anchor":"middle"});
+  return gg;
+}
+function gcd(a,b){return b?gcd(b,a%b):a;}
+function frac(n,d){const g=gcd(n,d);return g===1?(n+"/"+d):(n/g+"/"+d/g);}
+
+const STEPS=[
+ {tab:"1 除以整数",title:"活动 1 · 4/5 公顷平均分成几份：分数除以整数（教材 P33 例 1）",pill:"面积条算理",
+  desc:"种植基地有 4/5 公顷蔬菜，平均分给 2 个或 3 个小组。用长条图看清 4/5÷2 与 4/5÷3 的道理。",
+  tips:"分数除以整数（0 除外），等于乘这个整数的倒数：4/5÷2=4/5×1/2=2/5；4/5÷3=4/5×1/3=4/15。",expr:"4/5 ÷ n = 4/5 × 1/n（n≠0）",
+  ruleTitle:"分数除以整数（P33 例 1）",rule:"把 4/5 公顷平均分给 2 个组：方法一，把 4 个 1/5 平均分成 2 份，每份是 (4÷2) 个 1/5，即 4/5÷2=(4÷2)/5=2/5；方法二，平均分成 2 份，每份是 4/5 的 1/2，即 4/5×1/2=2/5。分给 3 个组时，4 个 1/5 不能整分，用方法二：4/5÷3=4/5×1/3=4/15。讨论得到：分数除以整数（0 除外），等于乘这个整数的倒数。",
+  scope:"对应教材第 33 页例 1。第 34 页“做一做”（9/10÷3、3/8÷2 与丝带问题）在纸质教材完成。"},
+ {tab:"2 除以分数",title:"活动 2 · 160÷4/5 与 2/5÷2/3：一个数除以分数（教材 P34–35 例 2）",pill:"线段图算理",
+  desc:"已知一个数的几分之几是多少，求这个数。用线段图和等式链看清“除以分数”为什么等于“乘倒数”。",
+  tips:"160÷4/5：先求 1 份 160÷4=40，再求 5 份 40×5=200，贯通为 160×5/4；2/5÷2/3=2/5×3/2=3/5。",expr:"除以一个分数 = 乘这个分数的倒数",
+  ruleTitle:"一个数除以分数（P34–35 例 2）",rule:"牛奶 160 g 是砂糖的 4/5，砂糖质量×4/5=牛奶质量，所以砂糖=160÷4/5。线段图上牛奶 4 份对应 160 g，先求 1 份 160÷4=40 g，再求砂糖 5 份 40×5=200 g，即 160÷4/5=160÷4×5=160×5/4=200（g）。鸡蛋 2/5 kg 是面粉的 2/3，同理 2/5÷2/3=2/5÷2×3=2/5×1/2×3=2/5×3/2=3/5（kg）。一个数除以分数，等于乘这个分数的倒数。",
+  scope:"对应教材第 34–35 页例 2(1)(2)。第 34 页做一做、第 36 页做一做（计算与商和被除数大小比较）在纸质教材完成。"},
+ {tab:"3 法则证明",title:"活动 3 · 用 ▲ 证明 2/5÷2/3（教材 P35–36）",pill:"代数推理",
+  desc:"从“除法是乘法的逆运算”出发，用等式的基本性质和乘法运算律，严格推出除以分数等于乘倒数。",
+  tips:"除以一个数（0 除外），等于乘这个数的倒数；字母表示 b/a÷d/c=b/a×c/d（a、c、d≠0）。",expr:"b/a ÷ d/c = b/a × c/d（a、c、d≠0）",
+  ruleTitle:"统一法则与字母表示（P35–36）",rule:"例 1、例 2 的结论合起来：除以一个数（0 除外），等于乘这个数的倒数。把整数看成分母是 1 的分数，分数除法统一为 b/a÷d/c=b/a×c/d（a、c、d≠0）。P36 用 ▲ 证明：设 2/5÷2/3=▲，由逆运算 2/3×▲=2/5；两边同乘 3/2，得 ▲=2/5×3/2，所以 2/5÷2/3=2/5×3/2。0 没有倒数，且 0 不能作除数，所以要注明 0 除外。",
+  scope:"覆盖 P35 法则归纳与 P36 ▲ 证明、字母公式。第 36 页做一做与第 37 页练习七（含神舟、国土等应用）在纸质教材完成。"},
+ {tab:"4 小结核对",title:"活动 4 · 知识网络与核对",pill:"算理 · 法则",
+  desc:"回顾两类分数除法的算理与统一法则，完成 4 题核对。",
+  tips:"先判断除数是整数还是分数，再把“÷”改成“×”、除数换成倒数；能约分的先约分。",expr:"÷一个数（0 除外）→ ×它的倒数",
+  ruleTitle:"本节知识网络",rule:"①分数除以整数：4/5÷2=4/5×1/2=2/5，乘整数的倒数；②一个数除以分数：160÷4/5=160×5/4=200，乘分数的倒数；③统一法则：除以一个数（0 除外）等于乘它的倒数，b/a÷d/c=b/a×c/d；④应用：已知一个数的几分之几是多少求这个数，用除法或列方程。",
+  scope:"小结覆盖第 33–36 页例题与证明。第 34、36 页做一做与第 37 页练习七在课本完成。"}
+];
+
+const state={step:0,score:0,picks:{},n1:2,s1:0,ex2:0,s2:0,p3:0};
+
+const QUIZ=[
+ {q:"4/5 ÷ 2 的结果是（ ）。",opts:["8/5","5/2","2/5","4/5"],ans:2,why:"4/5÷2=4/5×1/2=4/10=2/5。"},
+ {q:"160 ÷ 4/5 的结果是（ ）。",opts:["128 g","200 g","40 g","160 g"],ans:1,why:"160÷4/5=160×5/4=200（g）。"},
+ {q:"2/5 ÷ 2/3 的结果是（ ）。",opts:["5/3","4/15","2/5","3/5"],ans:3,why:"2/5÷2/3=2/5×3/2=6/10=3/5。"},
+ {q:"关于分数除法，下列说法正确的是（ ）。",opts:["除以一个数（0 除外），等于乘这个数的倒数","除以分数要把分子、分母分别相除","一个数除以真分数，商一定小于被除数","0 可以作除数"],ans:0,why:"统一法则是乘除数的倒数；除以真分数商反而变大，0 不能作除数。"}
+];
+
+const tabsEl=document.getElementById("tabs"),panelsEl=document.getElementById("panels");
+STEPS.forEach((s,i)=>{
+ const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.dataset.step=i;
+ b.addEventListener("click",()=>{state.step=i;render();});tabsEl.appendChild(b);
+ const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panelsEl.appendChild(p);
+});
+
+function render(){
+ [...tabsEl.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panelsEl.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);
+ panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const goal=document.createElement("p");goal.className="goal";goal.textContent=s.desc;panel.appendChild(goal);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":s.title});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ drawCanvas(svg,state.step);
+ drawRight(side,state.step);
+ if(state.step===3)drawQuiz(panel);
+}
+
+function drawCanvas(g,i){
+ mrect(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);
+ txt(g,64,202,STEPS[i].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700,fill:"#0f172a"});
+ if(i===0)drawS1(g);
+ if(i===1)drawS2(g);
+ if(i===2)drawS3(g);
+ if(i===3)drawS4(g);
+}
+function stemCard(g,text){mrect(g,60,224,544,42,10,"#ffffff","#99f6e4",1.5);txt(g,78,252,text,{"font-size":17,"font-weight":800,fill:"#0f766e"});}
+function bottomBar(g,text,ok){
+ mrect(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);
+ const lines=wrapLines(text,512,14.5);
+ const ys=lines.length>1?[557,575]:[567];
+ lines.slice(0,2).forEach((ln,i)=>txt(g,76,ys[i],ln,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));
+}
+function ctrlCard(g,title,sub){
+ const kx=628,ky=222,kw=288,kh=358;
+ mrect(g,kx,ky,kw,kh,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,kx+18,ky+32,title,{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ if(sub)wrapText(g,sub,kx+18,ky+54,kw-36,19,13,"#0f766e");
+ return {kx,ky,kw,kh};
+}
+function readCard(g,title,lines,formula,sub2){
+ line(g,392,340,392,512,"#e5e7eb",1.2);
+ txt(g,404,352,title,{"font-size":13.5,"font-weight":800,fill:"#0f766e"});
+ let y=376;
+ lines.forEach(ln=>{y=wrapText(g,ln,404,y,176,19,13.5,"#334155")+2;});
+ mrect(g,400,452,184,56,10,"#f0fdf4","#86efac",1.4);
+ txt(g,492,476,formula,{"font-size":15,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ if(sub2)txt(g,492,499,sub2,{"font-size":12.5,"font-weight":700,fill:"#15803d","text-anchor":"middle"});
+}
+
+/* ============ S1 分数除以整数 4/5÷n ============ */
+function drawS1(g){
+ const n=state.n1,s=state.s1;
+ stemCard(g,"4/5 公顷平均分给 n 个小组，看 4/5÷n 怎样算。");
+ mrect(g,60,276,544,40,10,"#f8fafc","#e2e8f0",1.3);
+ txt(g,332,302,"右侧切换小组数 n＝2 或 3，再点“下一步”看两种算理",{"font-size":14,"font-weight":700,fill:"#64748b","text-anchor":"middle"});
+ mrect(g,60,328,544,196,12,"#ffffff","#cbd5e1",1.4);
+ const x0=96,y0=372,CW=52,H=50,W=CW*5;
+ /* 原 4/5 底色 */
+ for(let i=0;i<4;i++)mrect(g,x0+i*CW,y0,CW,H,0,"#bae6fd","none",0);
+ /* 方法二：每大格细分 n 小份 */
+ if(s>=2){
+   const sw=CW/n;
+   for(let i=0;i<5;i++)for(let j=1;j<n;j++)line(g,x0+i*CW+j*sw,y0,x0+i*CW+j*sw,y0+H,"#7dd3fc",1);
+   /* 取 4/5 的 1/n：每大格第 1 小份，共 4 小格 */
+   for(let i=0;i<4;i++)mrect(g,x0+i*CW,y0,sw,H,0,"#f59e0b","none",0).setAttribute("opacity","0.45");
+   for(let i=0;i<4;i++)el("rect",{x:x0+i*CW,y:y0,width:sw,height:H,fill:"none",stroke:"#b45309","stroke-width":1.6},g);
+ }
+ /* 方法一：n=2 时把 4 个 1/5 分成两组 */
+ if(s===1&&n===2){
+   el("rect",{x:x0,y:y0,width:CW*2,height:H,fill:"none",stroke:"#0f766e","stroke-width":2.4},g);
+   el("rect",{x:x0+CW*2,y:y0,width:CW*2,height:H,fill:"none",stroke:"#0f766e","stroke-width":2.4},g);
+ }
+ /* 外框与大格线 */
+ mrect(g,x0,y0,W,H,0,"none","#334155",1.8);
+ for(let i=1;i<5;i++)line(g,x0+i*CW,y0,x0+i*CW,y0+H,"#64748b",1);
+ txt(g,x0+W/2,y0-10,"4/5 公顷",{"font-size":14,"font-weight":800,fill:"#0f172a","text-anchor":"middle"});
+ /* 条下说明 */
+ if(s===0){
+   txt(g,x0+W/2,y0+H+22,"平均分给 "+n+" 个小组",{"font-size":13.5,"font-weight":700,fill:"#475569","text-anchor":"middle"});
+ }else if(s===1&&n===2){
+   txt(g,x0+CW,y0+H+20,"第 1 份 2/5",{"font-size":12.5,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+   txt(g,x0+CW*3,y0+H+20,"第 2 份 2/5",{"font-size":12.5,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+   txt(g,x0+W/2,y0+H+39,"4 个 1/5 平均分成 2 份，每份 (4÷2) 个 1/5",{"font-size":12.5,"font-weight":700,fill:"#334155","text-anchor":"middle"});
+ }else if(s===1&&n===3){
+   txt(g,x0+W/2,y0+H+24,"4 个 1/5 平均分成 3 份，4÷3 不能整分",{"font-size":13,"font-weight":800,fill:"#dc2626","text-anchor":"middle"});
+   txt(g,x0+W/2,y0+H+43,"方法一不方便，改用“取 4/5 的 1/3”",{"font-size":12.5,"font-weight":700,fill:"#b45309","text-anchor":"middle"});
+ }else{
+   txt(g,x0+W/2,y0+H+20,"每 1/5 再平均分成 "+n+" 小份，取 4/5 的 1/"+n,{"font-size":12.5,"font-weight":700,fill:"#b45309","text-anchor":"middle"});
+   txt(g,x0+W/2,y0+H+39,"4/5 × 1/"+n+" = "+frac(4,5*n)+"（公顷）",{"font-size":13,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ }
+ const curLine=[
+  "把 4/5 公顷平均分给 "+n+" 个小组，求每份多少公顷。",
+  n===2?"方法一：4 个 1/5 平均分成 2 份，每份 2 个 1/5，得 2/5。":"方法一：4 个 1/5 分成 3 份不能整分，需换方法二。",
+  "方法二：每份是 4/5 的 1/"+n+"，即 4/5×1/"+n+"。",
+  "分数除以整数（0 除外），等于乘这个整数的倒数。"
+  ][s];
+ const formula=n===2?"4/5 ÷ 2":"4/5 ÷ 3";
+ const sub2=s>=3?(n===2?"= 4/5 × 1/2 = 2/5":"= 4/5 × 1/3 = 4/15"):"除以整数 → 乘倒数";
+ readCard(g,"算理分步",[curLine],formula,sub2);
+ const bars=[
+  "把 4/5 公顷平均分给 "+n+" 个小组。",
+  n===2?"方法一：(4÷2) 个 1/5 = 2/5 公顷。":"4÷3 不能整除，方法一受限，改用方法二。",
+  "方法二：每份是 4/5 的 1/"+n+"，用乘法 4/5×1/"+n+"。",
+  n===2?"4/5÷2 = 4/5×1/2 = 2/5（公顷）。":"4/5÷3 = 4/5×1/3 = 4/15（公顷）。"
+  ][s];
+ bottomBar(g,bars,s===3);
+ const {kx,ky}=ctrlCard(g,"小组数与步骤","教材例 1：先分 2 个组，再分 3 个组。");
+ txt(g,kx+18,ky+92,"平均分给几个小组 n",{"font-size":12.5,"font-weight":800,fill:"#0f766e"});
+ svgBtn(g,kx+18,ky+100,120,36,"n = 2","n1set",2,n===2,{fs:15});
+ svgBtn(g,kx+150,ky+100,120,36,"n = 3","n1set",3,n===3,{fs:15});
+ svgBtn(g,kx+18,ky+156,158,34,s===3?"已到结论 ✓":"算理下一步","s1next",null,s===3,{fs:14});
+ svgBtn(g,kx+184,ky+156,68,34,"重置","s1reset",null,false,{fs:13.5});
+ mrect(g,kx+18,ky+208,252,128,10,"#fffbeb","#fde68a",1.3);
+ txt(g,kx+32,ky+232,"法则",{"font-size":13.5,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"分数除以整数（0 除外），等于乘这个整数的倒数；能约分的先约分。",kx+32,ky+254,228,19,12.5,"#78350f");
+}
+
+/* ============ S2 一个数除以分数 ============ */
+function drawS2(g){
+ const ex=state.ex2,s=state.s2;
+ stemCard(g,ex===0?"牛奶 160 g 是砂糖的 4/5，求砂糖多少克。":"鸡蛋 2/5 kg 是面粉的 2/3，求面粉多少千克。");
+ mrect(g,60,276,544,40,10,"#f8fafc","#e2e8f0",1.3);
+ txt(g,332,302,"右侧切换例题，再点“下一步”看线段图与等式链",{"font-size":14,"font-weight":700,fill:"#64748b","text-anchor":"middle"});
+ mrect(g,60,328,544,196,12,"#ffffff","#cbd5e1",1.4);
+ if(ex===0)drawS2a(g,s); else drawS2b(g,s);
+ const curLine=ex===0?[
+  "砂糖质量×4/5＝牛奶质量，所以砂糖＝160÷4/5。",
+  "牛奶 4 份对应 160 g，先求 1 份：160÷4＝40 g。",
+  "砂糖有这样的 5 份：40×5＝200 g。",
+  "贯通：160÷4/5＝160÷4×5＝160×5/4＝200（g）。"
+  ][s]:[
+  "面粉质量×2/3＝鸡蛋质量，所以面粉＝2/5÷2/3。",
+  "先把 2/5 平均分成 2 份，每份是 1/5（即 2/5÷2）。",
+  "再取这样的 3 份：1/5×3＝3/5（即 ×3）。",
+  "贯通：2/5÷2/3＝2/5÷2×3＝2/5×3/2＝3/5（kg）。"
+  ][s];
+ const formula=ex===0?"160 ÷ 4/5":"2/5 ÷ 2/3";
+ const sub2=s>=3?(ex===0?"= 160 × 5/4 = 200 g":"= 2/5 × 3/2 = 3/5 kg"):"除以分数 → 乘倒数";
+ readCard(g,"算理分步",[curLine],formula,sub2);
+ const bars=ex===0?[
+  "画线段：砂糖 5 份，牛奶 4 份对应 160 g。",
+  "先求 1 份：160÷4＝40（g）。",
+  "再求砂糖 5 份：40×5＝200（g）。",
+  "160÷4/5 = 160×5/4 = 200（g）。"
+  ][s]:[
+  "鸡蛋 2/5 kg 是面粉的 2/3。",
+  "÷2：把 2/5 平均分成 2 份，每份 1/5。",
+  "×3：取这样的 3 份，得 3/5。",
+  "2/5÷2/3 = 2/5×3/2 = 3/5（kg）。"
+  ][s];
+ bottomBar(g,bars,s===3);
+ const {kx,ky}=ctrlCard(g,"选择例题","教材 P34–35 例 2(1)(2)。");
+ svgBtn(g,kx+18,ky+86,120,38,"牛奶 160÷4/5","ex2set",0,ex===0,{fs:12.5});
+ svgBtn(g,kx+150,ky+86,120,38,"鸡蛋 2/5÷2/3","ex2set",1,ex===1,{fs:12.5});
+ svgBtn(g,kx+18,ky+146,158,34,s===3?"已到结论 ✓":"下一步","s2next",null,s===3,{fs:14});
+ svgBtn(g,kx+184,ky+146,68,34,"重置","s2reset",null,false,{fs:13.5});
+ mrect(g,kx+18,ky+198,252,138,10,"#fffbeb","#fde68a",1.3);
+ txt(g,kx+32,ky+222,"法则",{"font-size":13.5,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"一个数除以分数，等于乘这个分数的倒数；除以 4/5 就乘 5/4，除以 2/3 就乘 3/2。",kx+32,ky+244,228,19,12.5,"#78350f");
+}
+/* S2 例(1) 线段图 */
+function drawS2a(g,s){
+ const x0=100,seg=44;
+ /* 砂糖 5 段 y370 */
+ txt(g,92,387,"砂糖",{"font-size":13.5,"font-weight":800,fill:"#334155","text-anchor":"end"});
+ if(s>=2)mrect(g,x0,370,seg*5,24,0,"#bae6fd","none",0);
+ mrect(g,x0,370,seg*5,24,0,"none","#334155",1.6);
+ for(let i=1;i<5;i++)line(g,x0+seg*i,370,x0+seg*i,394,"#64748b",1);
+ txt(g,x0,362,"砂糖（5 份）",{"font-size":12.5,"font-weight":800,fill:"#0f766e"});
+ if(s>=2)txt(g,x0+seg*5/2,387,"5 份 = 200 g",{"font-size":12.5,"font-weight":800,fill:"#15803d","text-anchor":"middle"});
+ /* 牛奶 4 段 y432 */
+ txt(g,92,449,"牛奶",{"font-size":13.5,"font-weight":800,fill:"#334155","text-anchor":"end"});
+ if(s>=1)mrect(g,x0,432,seg*4,24,0,"#bbf7d0","none",0);
+ mrect(g,x0,432,seg*4,24,0,"none","#334155",1.6);
+ for(let i=1;i<4;i++)line(g,x0+seg*i,432,x0+seg*i,456,"#64748b",1);
+ txt(g,x0+seg*2,449,"4 份 = 160 g",{"font-size":12.5,"font-weight":800,fill:"#166534","text-anchor":"middle"});
+ if(s>=1)txt(g,x0,476,"1 份 = 160÷4 = 40 g",{"font-size":12.5,"font-weight":800,fill:"#15803d"});
+ if(s>=3)txt(g,x0,502,"160 ÷ 4/5 = 160 × 5/4 = 200（g）",{"font-size":14.5,"font-weight":800,fill:"#0f766e"});
+}
+/* S2 例(2) 分数条 ÷2×3 */
+function drawS2b(g,s){
+ const x0=104,y0=388,CW=50,H=52,W=CW*5;
+ for(let i=0;i<2;i++)mrect(g,x0+i*CW,y0,CW,H,0,"#bae6fd","none",0);
+ if(s>=2)for(let i=0;i<3;i++)mrect(g,x0+i*CW,y0,CW,H,0,"#bbf7d0","none",0).setAttribute("opacity","0.75");
+ mrect(g,x0,y0,W,H,0,"none","#334155",1.8);
+ for(let i=1;i<5;i++)line(g,x0+i*CW,y0,x0+i*CW,y0+H,"#64748b",1);
+ if(s>=1){el("rect",{x:x0,y:y0,width:CW,height:H,fill:"none",stroke:"#0f766e","stroke-width":2.4},g);el("rect",{x:x0+CW,y:y0,width:CW,height:H,fill:"none",stroke:"#0f766e","stroke-width":2.4},g);}
+ if(s>=2)el("rect",{x:x0,y:y0,width:CW*3,height:H,fill:"none",stroke:"#15803d","stroke-width":2.6},g);
+ txt(g,x0+W/2,y0-10,"2/5 kg（鸡蛋）",{"font-size":13.5,"font-weight":800,fill:"#0f172a","text-anchor":"middle"});
+ if(s===0)txt(g,x0+W/2,y0+H+24,"先表示出 2/5",{"font-size":13,"font-weight":700,fill:"#475569","text-anchor":"middle"});
+ if(s===1)txt(g,x0+W/2,y0+H+24,"÷2：平均分成 2 份，每份 1/5",{"font-size":12.5,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ if(s>=2)txt(g,x0+W/2,y0+H+24,"×3：取这样的 3 份 = 3/5",{"font-size":12.5,"font-weight":800,fill:"#15803d","text-anchor":"middle"});
+ if(s>=3)txt(g,x0+W/2,y0+H+44,"2/5 ÷ 2/3 = 2/5 × 3/2 = 3/5（kg）",{"font-size":13.5,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+}
+
+/* ============ S3 ▲ 证明 ============ */
+const PROOF=[
+ {t:"2/5 ÷ 2/3 = ▲",d:"设商为 ▲"},
+ {t:"2/3 × ▲ = 2/5",d:"除法是乘法的逆运算"},
+ {t:"2/3 × ▲ × 3/2 = 2/5 × 3/2",d:"等式两边同时乘 3/2"},
+ {t:"▲ = 2/5 × 3/2 = 3/5",d:"2/3 × 3/2 = 1（乘法运算律）"}
+];
+function drawS3(g){
+ const p=state.p3;
+ stemCard(g,"用 ▲ 表示商，依据逆运算与等式性质逐步证明。");
+ mrect(g,60,276,544,40,10,"#f8fafc","#e2e8f0",1.3);
+ txt(g,332,302,"点“下一步”逐行展开证明，右侧查看每一步依据",{"font-size":14,"font-weight":700,fill:"#64748b","text-anchor":"middle"});
+ mrect(g,60,328,544,196,12,"#ffffff","#cbd5e1",1.4);
+ PROOF.forEach((r,i)=>{
+   if(i<=p){
+     const y=340+i*40;
+     mrect(g,78,y,306,32,8,i===p?"#f0fdfa":"#f8fafc",i===p?"#99f6e4":"#e2e8f0",1.2);
+     txt(g,92,y+21,(i+1)+". "+r.t,{"font-size":i===2?14:16,"font-weight":800,fill:i===p?"#0f766e":"#334155"});
+   }
+ });
+ if(p===0)txt(g,80,512,"点右侧“下一步”开始证明……",{"font-size":13,fill:"#94a3b8"});
+ if(p>=3)txt(g,80,512,"等量的等量相等：2/5÷2/3 = 2/5×3/2。",{"font-size":12.5,"font-weight":800,fill:"#b45309"});
+ line(g,392,340,392,512,"#e5e7eb",1.2);
+ txt(g,404,352,"依据",{"font-size":13.5,"font-weight":800,fill:"#0f766e"});
+ wrapText(g,PROOF[p].d,404,376,176,19,13.5,"#334155");
+ mrect(g,400,452,184,56,10,"#eef2ff","#c7d2fe",1.4);
+ txt(g,492,476,"b/a ÷ d/c",{"font-size":15,"font-weight":800,fill:"#4338ca","text-anchor":"middle"});
+ txt(g,492,499,"= b/a × c/d",{"font-size":13.5,"font-weight":700,fill:"#4338ca","text-anchor":"middle"});
+ bottomBar(g,"除以一个数（0 除外），等于乘这个数的倒数；0 没有倒数，不能作除数。",true);
+ const {kx,ky}=ctrlCard(g,"证明步骤","P36 用 ▲ 的严格推导。");
+ svgBtn(g,kx+18,ky+86,158,34,p>=3?"已完成 ✓":"下一步","p3next",null,p>=3,{fs:14});
+ svgBtn(g,kx+184,ky+86,68,34,"重置","p3reset",null,false,{fs:13.5});
+ mrect(g,kx+18,ky+138,252,198,10,"#fffbeb","#fde68a",1.3);
+ txt(g,kx+32,ky+162,"为什么要注明 0 除外",{"font-size":13.5,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"0 没有倒数；且 0 作除数没有意义（找不到商或商不唯一）。字母公式中 a、c、d 都不能为 0。",kx+32,ky+184,228,20,12.5,"#78350f");
+}
+
+/* ============ S4 知识网络 ============ */
+function drawS4(g){
+ mrect(g,48,222,372,358,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,64,248,"本节三条主线",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ const nets=[
+  {t:"① 分数除以整数",d:"4/5÷2=4/5×1/2=2/5；乘整数的倒数，分子能整除时也可直接除。",c:"#0f766e",bg:"#ffffff",bd:"#99f6e4"},
+  {t:"② 一个数除以分数",d:"160÷4/5=160×5/4=200；先求 1 份再求几份，或直接乘倒数。",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"③ 统一法则",d:"除以一个数（0 除外）等于乘它的倒数：b/a÷d/c=b/a×c/d。",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"}
+ ];
+ nets.forEach((n,k)=>{
+  const y=260+k*99;
+  mrect(g,64,y,340,93,12,n.bg,n.bd,1.5);
+  txt(g,80,y+28,n.t,{"font-size":15.5,"font-weight":800,fill:n.c});
+  wrapText(g,n.d,80,y+50,308,17.5,12.8,"#374151");
+ });
+ const cards=[
+  {t:"线段图与面积条",d:"分数除以整数用长条分份；除以分数用线段图先求 1 份，把道理画出来。",c:"#0f766e",bg:"#f0fdfa",bd:"#99f6e4"},
+  {t:"倒数是关键",d:"除以谁就乘谁的倒数；整数看成分母 1 的分数，能约分先约分。",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"解决问题",d:"已知一个数的几分之几是多少，求这个数，用除法或列方程；如砂糖质量、面粉质量。",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"}
+ ];
+ cards.forEach((cc2,k)=>{
+  const y=216+k*120;
+  mrect(g,436,y,480,108,14,cc2.bg,cc2.bd,1.6);
+  txt(g,458,y+30,cc2.t,{"font-size":17,"font-weight":800,fill:cc2.c});
+  wrapText(g,cc2.d,458,y+54,440,20,14.5,"#374151");
+ });
+}
+
+/* ================= 右栏 HTML ================= */
+function drawRight(side,i){
+ const s=STEPS[i];
+ const rule=document.createElement("div");rule.className="box rule";
+ rule.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";
+ side.appendChild(rule);
+ const scope=document.createElement("div");scope.className="box scope";
+ scope.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";
+ side.appendChild(scope);
+ const tip=document.createElement("div");tip.className="box";
+ tip.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";
+ side.appendChild(tip);
+}
+
+/* ================= 测验 ================= */
+function drawQuiz(panel){
+ const qb=document.createElement("div");qb.className="quiz";
+ const qtitle=document.createElement("div");qtitle.className="q";
+ qtitle.textContent="随堂核对（4 题，答完显示得分；可反复修改）";qb.appendChild(qtitle);
+ QUIZ.forEach((item,qi)=>{
+   const qd=document.createElement("div");qd.style.marginBottom="14px";
+   const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+item.q;qd.appendChild(qq);
+   const opts=document.createElement("div");opts.className="opts";
+   item.opts.forEach((op,oi)=>{
+     const b=document.createElement("button");b.className="opt";b.textContent=op;b.dataset.q=qi;b.dataset.o=oi;
+     b.addEventListener("click",()=>answer(qi,oi,opts,qd));
+     opts.appendChild(b);
+   });
+   qd.appendChild(opts);
+   const fb=document.createElement("div");fb.className="feedback";fb.dataset.fb=qi;qd.appendChild(fb);
+   qb.appendChild(qd);
+ });
+ const score=document.createElement("div");score.className="score";score.id="score";
+ score.textContent="当前得分："+state.score+" / 4（选择答案后即时反馈）";
+ qb.appendChild(score);
+ panel.appendChild(qb);
+}
+function answer(qi,oi,opts,qd){
+ const item=QUIZ[qi];const fb=qd.querySelector("[data-fb]");
+ [...opts.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;
+   if(k===item.ans)b.classList.add("correct");
+   if(k===oi&&oi!==item.ans)b.classList.add("wrong");
+   if(k!==item.ans)b.disabled=true;
+ });
+ if(oi===item.ans){
+   if(state.picks[qi]===undefined)state.score++;
+   state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+item.why;
+ }else{
+   state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+item.why;
+ }
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4（答错可点正确项继续）";
+}
+
+/* ================= 事件委托 ================= */
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");
+ if(!b)return;
+ const a=b.dataset.act,v=b.dataset.val;
+ if(a==="n1set"){state.n1=+v;state.s1=0;render();}
+ else if(a==="s1next"){state.s1=Math.min(3,state.s1+1);render();}
+ else if(a==="s1reset"){state.s1=0;render();}
+ else if(a==="ex2set"){state.ex2=+v;state.s2=0;render();}
+ else if(a==="s2next"){state.s2=Math.min(3,state.s2+1);render();}
+ else if(a==="s2reset"){state.s2=0;render();}
+ else if(a==="p3next"){state.p3=Math.min(3,state.p3+1);render();}
+ else if(a==="p3reset"){state.p3=0;render();}
+});
+
+render();
+</script>
+</body>
+</html>
