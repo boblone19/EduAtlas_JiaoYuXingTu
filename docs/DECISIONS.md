@@ -16060,3 +16060,60 @@ phonics、statutory word list、连笔书写），我们是从三年级起点的
 未做：没有抽人教小学 13 册与高中 7 册的单元目标（分母仍偏小，要等那 17 册补完才齐）；
 没有动 1347 个节页，本条只改对照页与数据层。复核：英语块与数学块 Edge 无头截图目检，
 数学块徽章（更细 / 缺 / 相当）与斜纹补录不变。本地提交，不 push。
+
+## D-673 英语借 Marble 能力点的落法：单元只定域，条目按域给参考（不逐单元锚定）
+
+`D-672` 把 Marble 415 条逐条判了「可迁移 / 需改造 / 不适用」，这一条回答「怎么用起来」。
+第一版做的是**逐单元自动挂条目**：单元目标与条目原文 TF-IDF（0.7）+ 域加成（0.3），
+取 top3、阈值 0.12。结果 251 个单元挂出 753 条，抽检全线崩：
+
+| 单元 | 挂到的条目 | 命中的词 |
+|---|---|---|
+| `en-g3a-u1 Hello!`（打招呼、报名字） | Knowing all letters / Building on Others in Discussions / Evaluating a Speaker's Argument | name |
+| `en-g7a-u1 You and Me` | Presentations that build a theme / Grammar for Effect / Colons after labels | make、new、name |
+| `en-rm-g5a-u1 Around the world` | Knowing What You Don't Know | know |
+| `en-rm-g3a-u1 Greetings` | Planning Ideas Before Writing | down |
+
+根因不是阈值松：教材单元是**话题 + 功能 + 语法**（Greetings / Around the world / Time to Relax），
+Marble 是**能力条目**（cite evidence / evaluate arguments）。两者词面上重叠的全是话题词和虚词，
+能力对应关系不在字面上。加 `basis` 标注后 753 条仍全满（域 355 / 域+文 217 / 文 181），
+说明「同域 + 同段」本身就能过阈值，词面根本没起区分作用——这数据看着精细，用起来是误导。
+所以第一版的 28 个 `skill_links.json` 与 `scripts/build_en_skill_links.py` 全部删除，不留半成品。
+
+改成两层，两层都站得住：
+
+**第一层：单元 → 能力域**（可靠）。11 册有概念层的按 `concepts.json` 的单元目标 `cls_en` 计票取前二；
+其余 17 册按 `goal / lead / questions / patterns / objectives / points[].title` 的中英文关键词规则判，
+各域给权重 2/1；判不出的**留空不猜**。结果 251 单元：`concepts` 99 / `rule` 110 / `none` 42。
+42 个 none 全是 Review / Assessment 复习测评单元——它们本来就是把前几单元合起来测一遍，
+没有单一新域，留空是结论，不是漏判。多域分布 0 域 42 / 1 域 50 / 2 域 90 / 3 域 69。
+
+**第二层：域 → 参考条目**。同域、同学段、`verdict=transferable`，中心度降序、年龄起点低者次之。
+排序不用「年龄接近度优先」：Marble 是母语课，9 岁的「高阶阅读策略」对 EFL 九岁毫无对应，
+按年龄对齐反而会把 `Justifying Views About Texts`(9–11) 推给小学。中心度高的才是更基础的能力点。
+一个单元常横跨读/说/写几域，`refs` 按域轮流各取一条（总数 3），不把三条全堆在首域——
+否则 `en-b1-u1 Teenage Life`（read / hear and talk / write 三件事）会被三条写作条目塞满。
+
+产物：
+- `data/derived/en/<book>/skill_refs.json` ×28，`units[uid] = {name, no, domains[], domains_cn[], domain_source, refs[3]}`，
+  ref 含 `id/name/domain/domain_cn/age/centrality`；`meta.note` 明写「refs 是同域同学段的参考条目，
+  不是『属于本单元』的映射，精确锚定需人工」。
+- `data/derived/en/marble_skill_guide.json`：学段 × 域 18 格，每格 `n_avail / min_age / tier` + 前 4 条。
+
+**这一层给出的真实结论**（比数据本身重要）——按 `min_age` 给 `tier`：
+
+| 学段 | 有格的域 | tier | 说明 |
+|---|---|---|---|
+| 小学 | 7（口语 21 / 语法 59 / 思维 6 / 写作 27 / 阅读 55 / 词汇 18 / 拼读 25） | 基础层可借 | 池内有 9 岁及以下条目，`Listening and responding` / `Building sentences` / `Question Words` / `Knowing all letters` / `Sorting & Categorising` 直接对得上我们小学单元的问答、句型、字母、归类 |
+| 初中 | 6（口语 7 / 语法 23 / 思维 1 / 写作 14 / 阅读 14 / 词汇 5），无「英语思维」格（17 条全判 NA） | 仅高阶，需自建 | 池内最小起点 ≥10，且全是 `Formal Debates` / `Performing Scripts & Poetry` / `Grammar for Effect` / `Evaluating Arguments` |
+| 高中 | 5（口语 6 / 语法 6 / 写作 3 / 阅读 9 / 词汇 6） | 仅高阶，需自建 | CCSS ELA 9–12，`Drawing Evidence from…` / `Advanced Conventions` / `Central Ideas in Complex…` |
+
+也就是说：**Marble 能补我们的只有小学段的细粒度能力点**。初中段它只有 61 条可迁移、且条条高阶
+（母语课假设 12 岁早会日常对话，不再设基础口语条目），高中段能借的只有 `D-672` 数出的 30 条。
+所以「借它完善我们」的正确姿势是：小学段拿它当中文里常说的「能力点清单」用（尤其口语问答、
+句型起步、词汇归类、拼读四个域，我们单元目标里这几类写得最粗）；初中、高中段它给不了粒度，
+这一段的能力点体系要我们自建，不能拿它的辩论/修辞条目硬降级。
+
+未做：①没有抽那 17 册的单元目标（人教小学 13 + 高中 7），分母仍偏小，人教小学的域现在靠
+`points[].title` 里的句型与「字母 ou/ow」线索判；②第 4 步的呈现形态（单元页折叠块 / addl-print 纸件 /
+只交数据层）未拍板，本条只落数据层，不动任何节页与单元页。复跑即得同一结果。本地提交，不 push。

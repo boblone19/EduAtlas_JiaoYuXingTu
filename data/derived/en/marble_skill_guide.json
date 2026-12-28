@@ -1,0 +1,621 @@
+{
+ "meta": {
+  "generated_by": "scripts/build_en_skill_refs.py",
+  "index": "data/derived/marble_en_index.json",
+  "note": "按学段 × 域的参考清单：该域在该段有多少条可迁移条目、推荐前几条。tier=基础层可借 表示池内有 9 岁及以下的基础条目；tier=仅高阶，需自建 表示该段 Marble 只有高阶能力点，借不到细粒度。条目原文见 marble_en_index.json。",
+  "n_units": 251,
+  "unit_stats": {
+   "rule": 110,
+   "none": 42,
+   "concepts": 99
+  }
+ },
+ "grid": [
+  {
+   "stage": "prim",
+   "stage_cn": "小学",
+   "domain": "Speaking & Listening",
+   "domain_cn": "口语交际",
+   "n_avail": 21,
+   "min_age": 4,
+   "tier": "基础层可借",
+   "refs": [
+    {
+     "id": "mt_mB7DVai-Uf",
+     "name": "Listening and responding",
+     "age": "4-7",
+     "centrality": 0.3567073170731707
+    },
+    {
+     "id": "mt_n6GhzDPllD",
+     "name": "Exploring Ideas Through Talk",
+     "age": "4-7",
+     "centrality": 0.2865853658536585
+    },
+    {
+     "id": "mt_f8n4txtLej",
+     "name": "Asking Questions",
+     "age": "5-7",
+     "centrality": 0.1686991869918699
+    },
+    {
+     "id": "mt_wwdRhPyz6s",
+     "name": "Group discussions",
+     "age": "4-7",
+     "centrality": 0.1534552845528455
+    }
+   ]
+  },
+  {
+   "stage": "prim",
+   "stage_cn": "小学",
+   "domain": "Grammar & Punctuation",
+   "domain_cn": "语法与标点",
+   "n_avail": 59,
+   "min_age": 4,
+   "tier": "基础层可借",
+   "refs": [
+    {
+     "id": "mt_N8CpN1EJrP",
+     "name": "Building sentences",
+     "age": "4-7",
+     "centrality": 0.2601626016260163
+    },
+    {
+     "id": "mt_6lHBTwQPrS",
+     "name": "Question Words",
+     "age": "5-7",
+     "centrality": 0.165650406504065
+    },
+    {
+     "id": "mt_QEr24lqzvH",
+     "name": "Starting and Ending Sentences",
+     "age": "5-7",
+     "centrality": 0.08130081300813008
+    },
+    {
+     "id": "mt_yBJyCfhtem",
+     "name": "Basic Nouns & Verbs",
+     "age": "5-7",
+     "centrality": 0.07215447154471545
+    }
+   ]
+  },
+  {
+   "stage": "prim",
+   "stage_cn": "小学",
+   "domain": "English Thinking",
+   "domain_cn": "育人探究",
+   "n_avail": 6,
+   "min_age": 5,
+   "tier": "基础层可借",
+   "refs": [
+    {
+     "id": "mt_scBgiMKhG_",
+     "name": "Reading for Meaning",
+     "age": "5-6",
+     "centrality": 0.1026422764227642
+    },
+    {
+     "id": "mt_GugVunb2lI",
+     "name": "Monitoring Comprehension",
+     "age": "6-8",
+     "centrality": 0.09349593495934959
+    },
+    {
+     "id": "mt_U_8iVFZuHH",
+     "name": "Reviewing Own Writing",
+     "age": "8-10",
+     "centrality": 0.03963414634146342
+    },
+    {
+     "id": "mt_LH714Riydn",
+     "name": "Knowing What You Don't Know",
+     "age": "8-10",
+     "centrality": 0.02845528455284553
+    }
+   ]
+  },
+  {
+   "stage": "prim",
+   "stage_cn": "小学",
+   "domain": "Writing Composition",
+   "domain_cn": "写作",
+   "n_avail": 27,
+   "min_age": 5,
+   "tier": "基础层可借",
+   "refs": [
+    {
+     "id": "mt_o8ciHks8t2",
+     "name": "Writing Process Vocabulary",
+     "age": "5-8",
+     "centrality": 0.133130081300813
+    },
+    {
+     "id": "mt_PJyCGJz5Hv",
+     "name": "Saying Sentences Before Writing Them",
+     "age": "5-7",
+     "centrality": 0.1067073170731707
+    },
+    {
+     "id": "mt_nDAcXoPa0c",
+     "name": "Simple Stories with Beginning and Ending",
+     "age": "5-7",
+     "centrality": 0.09247967479674797
+    },
+    {
+     "id": "mt_FW9_8F52bw",
+     "name": "Short Research Projects",
+     "age": "8-10",
+     "centrality": 0.07926829268292683
+    }
+   ]
+  },
+  {
+   "stage": "prim",
+   "stage_cn": "小学",
+   "domain": "Reading Comprehension",
+   "domain_cn": "阅读理解",
+   "n_avail": 55,
+   "min_age": 3,
+   "tier": "基础层可借",
+   "refs": [
+    {
+     "id": "mt_mLPEMpYb_R",
+     "name": "Listening to Texts Read Aloud",
+     "age": "3-7",
+     "centrality": 0.2804878048780488
+    },
+    {
+     "id": "mt_sSQlLOnAow",
+     "name": "Characters, settings, and events",
+     "age": "3-6",
+     "centrality": 0.1859756097560976
+    },
+    {
+     "id": "mt_IX37F4rNed",
+     "name": "Justifying Views About Texts",
+     "age": "9-11",
+     "centrality": 0.1341463414634146
+    },
+    {
+     "id": "mt_E5KC4AnRLW",
+     "name": "Reading between the lines",
+     "age": "5-7",
+     "centrality": 0.1260162601626016
+    }
+   ]
+  },
+  {
+   "stage": "prim",
+   "stage_cn": "小学",
+   "domain": "Vocabulary",
+   "domain_cn": "词汇",
+   "n_avail": 18,
+   "min_age": 3,
+   "tier": "基础层可借",
+   "refs": [
+    {
+     "id": "mt_6-MYToNZ39",
+     "name": "Discussing and Questioning New Words",
+     "age": "3-6",
+     "centrality": 0.1636178861788618
+    },
+    {
+     "id": "mt_oL9s_bufDp",
+     "name": "Sorting & Categorising Words",
+     "age": "5-7",
+     "centrality": 0.1504065040650407
+    },
+    {
+     "id": "mt_f_dMmvzxwo",
+     "name": "Defining Words",
+     "age": "6-9",
+     "centrality": 0.116869918699187
+    },
+    {
+     "id": "mt_WzOyJFKDIu",
+     "name": "Domain Vocabulary Across Subject Areas",
+     "age": "8-11",
+     "centrality": 0.08028455284552846
+    }
+   ]
+  },
+  {
+   "stage": "prim",
+   "stage_cn": "小学",
+   "domain": "Phonics & Word Reading",
+   "domain_cn": "字母与拼读",
+   "n_avail": 25,
+   "min_age": 4,
+   "tier": "基础层可借",
+   "refs": [
+    {
+     "id": "mt_frDIaXzWbx",
+     "name": "Knowing all letters",
+     "age": "4-6",
+     "centrality": 0.1981707317073171
+    },
+    {
+     "id": "mt_F978c32kDr",
+     "name": "Single Letter Sounds",
+     "age": "4-6",
+     "centrality": 0.1910569105691057
+    },
+    {
+     "id": "mt_4GiE83rJF_",
+     "name": "Rhyming words",
+     "age": "4-6",
+     "centrality": 0.1890243902439024
+    },
+    {
+     "id": "mt_PvU3eoikev",
+     "name": "Onsets & Rimes",
+     "age": "4-6",
+     "centrality": 0.1869918699186992
+    }
+   ]
+  },
+  {
+   "stage": "jr",
+   "stage_cn": "初中",
+   "domain": "Speaking & Listening",
+   "domain_cn": "口语交际",
+   "n_avail": 7,
+   "min_age": 10,
+   "tier": "仅高阶，需自建",
+   "refs": [
+    {
+     "id": "mt_Yrjn8jAt1c",
+     "name": "Formal Debates",
+     "age": "12-14",
+     "centrality": 0.1900406504065041
+    },
+    {
+     "id": "mt_ylFTYS80d1",
+     "name": "Performing Scripts & Poetry",
+     "age": "11-14",
+     "centrality": 0.125
+    },
+    {
+     "id": "mt_cIxLOPS1Hc",
+     "name": "Presentations that build a theme",
+     "age": "11-12",
+     "centrality": 0.04776422764227643
+    },
+    {
+     "id": "mt_Cc-QHVo747",
+     "name": "Drawing Conclusions from Discussion",
+     "age": "10-12",
+     "centrality": 0.0274390243902439
+    }
+   ]
+  },
+  {
+   "stage": "jr",
+   "stage_cn": "初中",
+   "domain": "Grammar & Punctuation",
+   "domain_cn": "语法与标点",
+   "n_avail": 23,
+   "min_age": 10,
+   "tier": "仅高阶，需自建",
+   "refs": [
+    {
+     "id": "mt_N5tiL3uIeq",
+     "name": "Grammar for Effect",
+     "age": "12-14",
+     "centrality": 0.06910569105691057
+    },
+    {
+     "id": "mt_HCweOHWSiu",
+     "name": "Literary and Language Terminology",
+     "age": "11-14",
+     "centrality": 0.06504065040650407
+    },
+    {
+     "id": "mt_gvU3c_FLyu",
+     "name": "Colons after labels",
+     "age": "11-12",
+     "centrality": 0.06199186991869918
+    },
+    {
+     "id": "mt_hzkNpp2PdV",
+     "name": "Grammar Terms: Voice and Punctuation",
+     "age": "10-12",
+     "centrality": 0.05894308943089431
+    }
+   ]
+  },
+  {
+   "stage": "jr",
+   "stage_cn": "初中",
+   "domain": "English Thinking",
+   "domain_cn": "育人探究",
+   "n_avail": 1,
+   "min_age": 10,
+   "tier": "仅高阶，需自建",
+   "refs": [
+    {
+     "id": "mt_haNr13NIuN",
+     "name": "Reflecting on Your Language Use",
+     "age": "10-11",
+     "centrality": 0.04573170731707317
+    }
+   ]
+  },
+  {
+   "stage": "jr",
+   "stage_cn": "初中",
+   "domain": "Writing Composition",
+   "domain_cn": "写作",
+   "n_avail": 14,
+   "min_age": 10,
+   "tier": "仅高阶，需自建",
+   "refs": [
+    {
+     "id": "mt_Qcsl1Z1x0l",
+     "name": "Research & Source Evaluation",
+     "age": "11-14",
+     "centrality": 0.1930894308943089
+    },
+    {
+     "id": "mt_Qxyikkkzam",
+     "name": "Persuasive Writing",
+     "age": "11-14",
+     "centrality": 0.1890243902439024
+    },
+    {
+     "id": "mt_s6-6FYb5UQ",
+     "name": "Writing Techniques for Effect",
+     "age": "11-14",
+     "centrality": 0.1788617886178862
+    },
+    {
+     "id": "mt_av-uRBrhwT",
+     "name": "Planning, Revising and Editing Writing",
+     "age": "11-14",
+     "centrality": 0.08943089430894309
+    }
+   ]
+  },
+  {
+   "stage": "jr",
+   "stage_cn": "初中",
+   "domain": "Reading Comprehension",
+   "domain_cn": "阅读理解",
+   "n_avail": 14,
+   "min_age": 10,
+   "tier": "仅高阶，需自建",
+   "refs": [
+    {
+     "id": "mt_gMSFymQlrW",
+     "name": "Evaluating Arguments in Non-Fiction",
+     "age": "11-14",
+     "centrality": 0.1361788617886179
+    },
+    {
+     "id": "mt_DVSHx3YMkN",
+     "name": "Figurative Language and Literary Devices",
+     "age": "11-14",
+     "centrality": 0.1351626016260163
+    },
+    {
+     "id": "mt_dmFnJzxKwz",
+     "name": "Using and Evaluating Textual Evidence",
+     "age": "11-14",
+     "centrality": 0.1341463414634146
+    },
+    {
+     "id": "mt_x2sWtfTeYT",
+     "name": "Narrative Perspective and Unreliable Narrators",
+     "age": "11-14",
+     "centrality": 0.125
+    }
+   ]
+  },
+  {
+   "stage": "jr",
+   "stage_cn": "初中",
+   "domain": "Vocabulary",
+   "domain_cn": "词汇",
+   "n_avail": 5,
+   "min_age": 10,
+   "tier": "仅高阶，需自建",
+   "refs": [
+    {
+     "id": "mt_MlmIrLb_7x",
+     "name": "Advanced Figurative Language",
+     "age": "11-14",
+     "centrality": 0.1300813008130081
+    },
+    {
+     "id": "mt_OLwNsTI6C7",
+     "name": "Academic Vocabulary",
+     "age": "11-14",
+     "centrality": 0.03658536585365853
+    },
+    {
+     "id": "mt_WZnwITSWr8",
+     "name": "Vocabulary Strategies",
+     "age": "11-14",
+     "centrality": 0.02540650406504065
+    },
+    {
+     "id": "mt_h3vmvQW5Wa",
+     "name": "Choosing Formal Vocabulary",
+     "age": "10-12",
+     "centrality": 0.01626016260162602
+    }
+   ]
+  },
+  {
+   "stage": "hs",
+   "stage_cn": "高中",
+   "domain": "Speaking & Listening",
+   "domain_cn": "口语交际",
+   "n_avail": 6,
+   "min_age": 14,
+   "tier": "仅高阶，需自建",
+   "refs": [
+    {
+     "id": "mtx_en_sl_present_adv",
+     "name": "Advanced Presentation and Media",
+     "age": "17-18",
+     "centrality": 0.023
+    },
+    {
+     "id": "mtx_en_sl_sources",
+     "name": "Integrating and Evaluating Sources Spoken",
+     "age": "15-16",
+     "centrality": 0.0115
+    },
+    {
+     "id": "mtx_en_sl_present",
+     "name": "Presenting Findings",
+     "age": "15-16",
+     "centrality": 0.0115
+    },
+    {
+     "id": "mtx_en_sl_discussion_adv",
+     "name": "Advanced Collaborative Discussion",
+     "age": "16-17",
+     "centrality": 0.0115
+    }
+   ]
+  },
+  {
+   "stage": "hs",
+   "stage_cn": "高中",
+   "domain": "Grammar & Punctuation",
+   "domain_cn": "语法与标点",
+   "n_avail": 6,
+   "min_age": 14,
+   "tier": "仅高阶，需自建",
+   "refs": [
+    {
+     "id": "mtx_en_g_style",
+     "name": "Language, Style and Effect",
+     "age": "15-16",
+     "centrality": 0.0115
+    },
+    {
+     "id": "mtx_en_g_punct_adv",
+     "name": "Advanced Conventions: Hyphenation and Spelling",
+     "age": "16-17",
+     "centrality": 0.0115
+    },
+    {
+     "id": "mtx_en_g_grammar_adv",
+     "name": "Usage as Convention",
+     "age": "16-17",
+     "centrality": 0.0115
+    },
+    {
+     "id": "mtx_en_g_style_adv",
+     "name": "Syntax and Effect at Grade 11-12",
+     "age": "17-18",
+     "centrality": 0.0115
+    }
+   ]
+  },
+  {
+   "stage": "hs",
+   "stage_cn": "高中",
+   "domain": "Writing Composition",
+   "domain_cn": "写作",
+   "n_avail": 3,
+   "min_age": 15,
+   "tier": "仅高阶，需自建",
+   "refs": [
+    {
+     "id": "mtx_en_w_evidence_draw",
+     "name": "Drawing Evidence from Literary and Informational Texts",
+     "age": "16-17",
+     "centrality": 0.046
+    },
+    {
+     "id": "mtx_en_w_production",
+     "name": "Writing Process: Audience, Revision and Publication",
+     "age": "15-16",
+     "centrality": 0.023
+    },
+    {
+     "id": "mtx_en_w_production_adv",
+     "name": "Advanced Writing Process and Publication",
+     "age": "17-18",
+     "centrality": 0.023
+    }
+   ]
+  },
+  {
+   "stage": "hs",
+   "stage_cn": "高中",
+   "domain": "Reading Comprehension",
+   "domain_cn": "阅读理解",
+   "n_avail": 9,
+   "min_age": 14,
+   "tier": "仅高阶，需自建",
+   "refs": [
+    {
+     "id": "mtx_en_info_central",
+     "name": "Central Idea and Objective Summary",
+     "age": "14-15",
+     "centrality": 0.0115
+    },
+    {
+     "id": "mtx_en_info_words",
+     "name": "Word Choice and Tone in Nonfiction",
+     "age": "15-16",
+     "centrality": 0.0115
+    },
+    {
+     "id": "mtx_en_info_central_adv",
+     "name": "Central Ideas in Complex Nonfiction",
+     "age": "16-17",
+     "centrality": 0.0115
+    },
+    {
+     "id": "mtx_en_lit_evidence_adv",
+     "name": "Evidence and What a Text Leaves Open",
+     "age": "16-17",
+     "centrality": 0.0115
+    }
+   ]
+  },
+  {
+   "stage": "hs",
+   "stage_cn": "高中",
+   "domain": "Vocabulary",
+   "domain_cn": "词汇",
+   "n_avail": 6,
+   "min_age": 14,
+   "tier": "仅高阶，需自建",
+   "refs": [
+    {
+     "id": "mtx_en_v_academic",
+     "name": "Academic and Domain Vocabulary",
+     "age": "15-16",
+     "centrality": 0.0115
+    },
+    {
+     "id": "mtx_en_v_figurative",
+     "name": "Figurative Language and Connotation",
+     "age": "15-16",
+     "centrality": 0.0115
+    },
+    {
+     "id": "mtx_en_v_figurative_adv",
+     "name": "Figurative Language in Argument and Literature",
+     "age": "16-17",
+     "centrality": 0.0115
+    },
+    {
+     "id": "mtx_en_v_context_adv",
+     "name": "Word Meaning in Complex Texts",
+     "age": "16-17",
+     "centrality": 0.0115
+    }
+   ]
+  }
+ ]
+}
