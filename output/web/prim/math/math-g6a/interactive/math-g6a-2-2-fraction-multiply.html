@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一个数乘分数 · 互动课件（六年级上册 2.2）</title>
+<style>
+:root{--blue:#4f46e5;--teal:#0f766e;--amber:#b45309;--red:#dc2626;--green:#15803d;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}
+body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;box-shadow:0 8px 24px rgba(13,148,136,.18);}
+.head h1{margin:0 0 6px;font-size:23px;letter-spacing:.5px;}
+.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s;}
+.tab:hover{background:#f0fdfa;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 4px 12px rgba(15,118,110,.3);}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;box-shadow:0 4px 18px rgba(15,23,42,.05);}
+.panel.active{display:block;}
+.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:stretch;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px 8px 4px;min-width:0;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}
+.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}
+.scope .bt{color:#92400e;}
+.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;transition:.12s;line-height:1.5;}
+.opt:hover{border-color:var(--teal);background:#f0fdfa;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}
+.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:var(--muted);margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;line-height:1.7;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;break-inside:avoid;border:none;box-shadow:none;}.head{box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>2.2 一个数乘分数 · 面积模型理解算理</h1>
+    <div class="sub">人教版六年级上册 · 教材第 17–18 页例题探究 ｜ 整数乘分数 · 分数乘分数 · 分子分母分别相乘</div>
+  </div>
+  <div class="crumb">配套节页：《2.2 一个数乘分数》教材页（六年级上册） ｜ 本课件只做例 2(1)(2) 正文探究；做一做与练习三在纸质教材完成</div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="panels"></div>
+  <div class="foot-note">EduAtlas 小学数学 · 六年级上册 · 2.2 一个数乘分数互动课件（自包含，无外部资源）<br>建议配合教材第 17–20 页使用；看图计算与练习题请在课本上完成。</div>
+</div>
+
+<script>
+"use strict";
+const SVGNS="http://www.w3.org/2000/svg";
+const VB="32 160 936 440";
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},attrs||{}),parent);t.textContent=s;return t;}
+function mrect(parent,x,y,w,h,rx,fill,stroke,sw){return el("rect",{x,y,width:w,height:h,rx:rx||14,fill:fill||"#fbfcfe",stroke:stroke||"#e5e7eb","stroke-width":sw||1.5},parent);}
+function line(parent,x1,y1,x2,y2,stroke,sw,dash){return el("line",{x1,y1,x2,y2,stroke:stroke||"#94a3b8","stroke-width":sw||2,"stroke-dasharray":dash||""},parent);}
+function circle(parent,cx,cy,r,fill,stroke,sw){return el("circle",{cx,cy,r,fill:fill||"#fff",stroke:stroke||"#334155","stroke-width":sw||2},parent);}
+function poly(parent,pts,fill,stroke,sw,dash){return el("polygon",{points:pts.map(p=>p[0]+","+p[1]).join(" "),fill:fill||"none",stroke:stroke||"#1f2937","stroke-width":sw||3,"stroke-linejoin":"round","stroke-dasharray":dash||""},parent);}
+function estimateW(s,size){let w=0;for(const ch of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′]/.test(ch)?size:size*0.56;return w;}
+function wrapLines(s,maxW,size){
+  const tokens=s.match(/[0-9A-Za-z]+(?:[.．\-+×÷=^°′%/][0-9A-Za-z°′%/]+)*|[^\s0-9A-Za-z]|\s+/g)||[];
+  const noHead="，。、；：）】」’”";
+  const out=[];let l="";
+  for(const tk of tokens){
+    if(/^\s+$/.test(tk)){if(l&&!l.endsWith(" "))l+=" ";continue;}
+    if(estimateW(l+tk,size)>maxW&&l.trim()!==""){
+      if(noHead.includes(tk)){l+=tk;continue;}
+      out.push(l.replace(/\s+$/,""));l=tk;
+    }else l+=tk;
+  }
+  if(l.trim())out.push(l.replace(/\s+$/,""));
+  return out;
+}
+function wrapText(parent,s,x,y,maxW,lh,size,fill){let yy=y;wrapLines(s,maxW,size).forEach(ln=>{txt(parent,x,yy,ln,{"font-size":size,fill});yy+=lh;});return yy;}
+function svgBtn(g,x,y,w,h,label,act,val,on,opts){
+  opts=opts||{};
+  const gg=el("g",{"data-act":act,style:"cursor:pointer"},g);
+  if(val!==undefined&&val!==null)gg.setAttribute("data-val",val);
+  const main=opts.main||"#0d9488",bd=opts.bd||"#5eead4",fg=opts.fg||"#0f766e";
+  mrect(gg,x,y,w,h,10,on?main:"#fff",on?main:bd,1.6);
+  txt(gg,x+w/2,y+h/2+(opts.fs||15.5)/2-1,label,{"font-size":opts.fs||15.5,"font-weight":700,fill:on?"#fff":fg,"text-anchor":"middle"});
+  return gg;
+}
+function gcd(a,b){return b?gcd(b,a%b):a;}
+function frac(n,d){const g=gcd(n,d);return g===1?(n+"/"+d):(n/g+"/"+d/g);}
+
+const STEPS=[
+ {tab:"1 整数乘分数",title:"活动 1 · 2 公顷的 5/8：整数乘分数（教材 P17 例 2(1)）",pill:"面积模型",
+  desc:"育苗基地 2 公顷，5/8 种柳树。用长方形面积图看清 2×5/8 为什么等于 (2×5)/8。",
+  tips:"把 2 公顷平均分成 8 份，每份是 2/8 公顷；涂 5 份就是 5 个 2/8，也可看成 (2×5) 个 1/8。",expr:"整数乘分数：整数乘分子作分子，分母不变",
+  ruleTitle:"整数乘分数（P17）",rule:"求 2 公顷的 5/8 是多少，用乘法 2×5/8。把 2 公顷平均分成 8 份，每份是 2/8 公顷，5 份是 5 个 2/8 公顷；从图上看，涂色部分是 2 个 5/8 公顷，也就是 (2×5) 个 1/8 公顷，所以 2×5/8=(2×5)/8=10/8=5/4（公顷）。整数乘分数，用整数乘分子的积作分子，分母不变；能约分的先约分。",
+  scope:"对应教材第 17 页例 2(1)。第 18 页“做一做”第 1 题看图计算、第 2 题计算，以及第 19–20 页练习三全部题目（含同构面积图、改错与应用）在纸质教材完成。"},
+ {tab:"2 分数乘分数",title:"活动 2 · 4/5 公顷的 2/3：分数乘分数（教材 P18 例 2(2)）",pill:"双阴影模型",
+  desc:"4/5 公顷的 2/3 种银杏。先表示 4/5，再在其中取 2/3，用双阴影看出结果。",
+  tips:"先把 1 公顷平均分成 5 份取 4 份（4/5 公顷），再把这 4 份平均分成 3 列取 2 列；整张 1 公顷被分成 5×3=15 格，双阴影占 4×2=8 格。",expr:"4/5 × 2/3 = (4×2)/(5×3) = 8/15",
+  ruleTitle:"分数乘分数（P18）",rule:"求 4/5 公顷的 2/3 是多少，列式 4/5×2/3。画图：先把 1 公顷平均分成 5 份，涂出其中 4 份表示 4/5 公顷；再把这 4 份平均分成 3 份，取其中 2 份（双阴影）。整个 1 公顷被分成 5×3=15 个小格，双阴影占 4×2=8 格，所以 4/5×2/3=(4×2)/(5×3)=8/15（公顷）。分数乘分数，用分子相乘的积作分子、分母相乘的积作分母。",
+  scope:"对应教材第 18 页例 2(2)。第 18 页“做一做”与第 19–20 页练习三保持纸笔作图与计算。"},
+ {tab:"3 法则推导",title:"活动 3 · 从面积模型到计算法则（P17–18）",pill:"算理 → 算法",
+  desc:"切换两个例题，逐步展开等式，把面积图里的道理整理成计算法则。",
+  tips:"整数可以看成分母是 1 的分数；计算时能约分的先约分，再相乘更简便。",expr:"b/a × d/c = bd/ac（a、c≠0）",
+  ruleTitle:"分数乘法法则",rule:"分数乘分数：分子相乘的积作分子，分母相乘的积作分母，字母表示 b/a×d/c=bd/ac（a、c≠0）。整数可以看成分母为 1 的分数，所以整数乘分数也适用同一法则，如 2×5/8=2/1×5/8=(2×5)/(1×8)=10/8=5/4。能约分的要先约分再计算。",
+  scope:"法则归纳覆盖 P17–18 例题与“讨论”。P19 练习三第 2 题（积与因数大小关系）、第 3 题改错等仍在课本完成。"},
+ {tab:"4 小结核对",title:"活动 4 · 知识网络与核对",pill:"算理 · 法则",
+  desc:"回顾面积模型与分数乘法法则，完成 4 题核对。",
+  tips:"先想“求一个数的几分之几是多少”用乘法；再用分子乘分子、分母乘分母，能约先约。",expr:"求几分之几 → 乘法；分子乘分子、分母乘分母",
+  ruleTitle:"本节知识网络",rule:"①意义：求一个数的几分之几是多少用乘法；②整数乘分数：整数乘分子作分子、分母不变，如 2×5/8=10/8=5/4；③分数乘分数：分子相乘作分子、分母相乘作分母，如 4/5×2/3=8/15；④字母公式 b/a×d/c=bd/ac（a、c≠0），整数看作分母 1 的分数，能约分先约分。",
+  scope:"小结覆盖第 17–18 页例题。第 18 页做一做与第 19–20 页练习三在课本完成。"}
+];
+
+const state={step:0,score:0,picks:{},k1:5,s1:2,a2:4,c2:2,s2:2,ex3:0,p3:2};
+
+const QUIZ=[
+ {q:"求 2 公顷的 5/8 是多少公顷，正确列式是（ ）。",opts:["2 × 5/8","2 ÷ 5/8","5/8 ÷ 2","2 + 5/8"],ans:0,why:"求一个数的几分之几是多少，用乘法：2×5/8。"},
+ {q:"4/5 × 2/3 的结果是（ ）。",opts:["6/15","8/15","6/8","8/8"],ans:1,why:"分子 4×2=8，分母 5×3=15，得 8/15。"},
+ {q:"分数乘分数的计算法则是（ ）。",opts:["分子相加、分母相加","分子相乘、分母不变","分母相乘、分子不变","分子相乘作分子、分母相乘作分母"],ans:3,why:"分数乘分数，分子相乘的积作分子，分母相乘的积作分母。"},
+ {q:"2 × 5/8 约分后的结果是（ ）。",opts:["10/8","5/8","5/4","2/4"],ans:2,why:"2×5/8=10/8，分子分母同除以 2，得 5/4。"}
+];
+
+const tabsEl=document.getElementById("tabs"),panelsEl=document.getElementById("panels");
+STEPS.forEach((s,i)=>{
+ const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.dataset.step=i;
+ b.addEventListener("click",()=>{state.step=i;render();});tabsEl.appendChild(b);
+ const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panelsEl.appendChild(p);
+});
+
+function render(){
+ [...tabsEl.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panelsEl.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);
+ panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const goal=document.createElement("p");goal.className="goal";goal.textContent=s.desc;panel.appendChild(goal);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":s.title});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ drawCanvas(svg,state.step);
+ drawRight(side,state.step);
+ if(state.step===3)drawQuiz(panel);
+}
+
+function drawCanvas(g,i){
+ mrect(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);
+ txt(g,64,202,STEPS[i].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700,fill:"#0f172a"});
+ if(i===0)drawS1(g);
+ if(i===1)drawS2(g);
+ if(i===2)drawS3(g);
+ if(i===3)drawS4(g);
+}
+function stemCard(g,text){mrect(g,60,224,544,42,10,"#ffffff","#99f6e4",1.5);txt(g,78,252,text,{"font-size":17,"font-weight":800,fill:"#0f766e"});}
+function bottomBar(g,text,ok){
+ mrect(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);
+ const lines=wrapLines(text,512,14.5);
+ const ys=lines.length>1?[557,575]:[567];
+ lines.slice(0,2).forEach((ln,i)=>txt(g,76,ys[i],ln,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));
+}
+function ctrlCard(g,title,sub){
+ const kx=628,ky=222,kw=288,kh=358;
+ mrect(g,kx,ky,kw,kh,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,kx+18,ky+32,title,{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ if(sub)wrapText(g,sub,kx+18,ky+54,kw-36,19,13,"#0f766e");
+ return {kx,ky,kw,kh};
+}
+function readCard(g,title,lines,formula,sub2){
+ line(g,392,340,392,512,"#e5e7eb",1.2);
+ txt(g,404,352,title,{"font-size":13.5,"font-weight":800,fill:"#0f766e"});
+ let y=376;
+ lines.forEach(ln=>{y=wrapText(g,ln,404,y,176,19,13.5,"#334155")+2;});
+ mrect(g,400,452,184,56,10,"#f0fdf4","#86efac",1.4);
+ txt(g,492,476,formula,{"font-size":15,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ if(sub2)txt(g,492,499,sub2,{"font-size":12.5,"font-weight":700,fill:"#15803d","text-anchor":"middle"});
+}
+
+/* ============ S1 整数乘分数 2×k/8 ============ */
+function drawS1(g){
+ stemCard(g,"2 公顷平均分成 8 份，涂其中 k 份，看 2×k/8。");
+ mrect(g,60,276,544,40,10,"#f8fafc","#e2e8f0",1.3);
+ txt(g,332,302,"点图上的列，或用右侧按钮改变涂色份数",{"font-size":14,"font-weight":700,fill:"#64748b","text-anchor":"middle"});
+ mrect(g,60,328,544,196,12,"#ffffff","#cbd5e1",1.4);
+ const x0=128,y0=348,W=192,H=128,CW=24,MID=y0+H/2;
+ /* 涂色 k 列 */
+ for(let i=0;i<state.k1;i++)mrect(g,x0+i*CW,y0,CW,H,0,"#bae6fd","none",0);
+ /* 外框与网格 */
+ mrect(g,x0,y0,W,H,0,"none","#334155",1.8);
+ for(let i=1;i<8;i++)line(g,x0+i*CW,y0,x0+i*CW,y0+H,"#64748b",1);
+ line(g,x0,y0+MID-y0,x0+W,MID,"#64748b",1.4,"5 4");
+ /* 点列热区 */
+ for(let i=0;i<8;i++){
+  el("rect",{x:x0+i*CW,y:y0,width:CW,height:H,fill:"transparent","pointer-events":"all","data-act":"kcol","data-val":i+1,style:"cursor:pointer"},g);
+ }
+ /* 标注 */
+ txt(g,x0+W/2,y0-8,"2 公顷",{"font-size":14,"font-weight":800,fill:"#0f172a","text-anchor":"middle"});
+ txt(g,x0-8,(y0+MID)/2+4,"1 公顷",{"font-size":11.5,fill:"#475569","text-anchor":"end"});
+ txt(g,x0-8,(MID+y0+H)/2+4,"1 公顷",{"font-size":11.5,fill:"#475569","text-anchor":"end"});
+ if(state.s1>=1)txt(g,x0+W/2,y0+H+18,"每列是 2/8 公顷",{"font-size":12.5,"font-weight":700,fill:"#0f766e","text-anchor":"middle"});
+ if(state.s1>=2)txt(g,x0+W/2,y0+H+34,"涂色 = (2×"+state.k1+") 个 1/8 公顷",{"font-size":12.5,"font-weight":800,fill:"#b45309","text-anchor":"middle"});
+ const k=state.k1;
+ const curLine=[
+  "把 2 公顷平均分成 8 份，每份是 2/8 公顷。",
+  "涂出 "+k+" 份，就是 "+k+" 个 2/8 公顷。",
+  "也可看成 (2×"+k+") 个 1/8 公顷，即 "+frac(2*k,8)+" 公顷。"
+  ][state.s1];
+ readCard(g,"算理分步",[curLine],"2 × "+k+"/8 = "+(2*k)+"/8","约分 = "+frac(2*k,8)+" 公顷");
+ const bars=["先把 2 公顷平均分成 8 份。","涂出其中 "+k+" 份："+k+" 个 2/8 公顷。","2×"+k+"/8 = (2×"+k+")/8 = "+frac(2*k,8)+"（公顷）。"][state.s1];
+ bottomBar(g,bars,state.s1===2);
+ const {kx,ky}=ctrlCard(g,"涂色份数","点列或用 −/＋，k＝1–8。");
+ txt(g,kx+18,ky+92,"涂色份数 k（分母 8）",{"font-size":12.5,"font-weight":800,fill:"#0f766e"});
+ svgBtn(g,kx+18,ky+100,44,30,"−","k1m",null,false,{fs:18});
+ txt(g,kx+144,ky+121,k+" / 8",{"font-size":19,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ svgBtn(g,kx+226,ky+100,44,30,"＋","k1p",null,false,{fs:18});
+ txt(g,kx+18,ky+158,"直接选列",{"font-size":12.5,"font-weight":800,fill:"#0f766e"});
+ for(let i=0;i<8;i++)svgBtn(g,kx+18+i*30,ky+166,26,28,String(i+1),"kcol",i+1,k===i+1,{fs:12.5});
+ svgBtn(g,kx+18,ky+208,158,34,state.s1===2?"已到结论 ✓":"算理下一步","s1next",null,state.s1===2,{fs:14});
+ svgBtn(g,kx+184,ky+208,68,34,"重置","s1reset",null,false,{fs:13.5});
+ mrect(g,kx+18,ky+254,252,92,10,"#fffbeb","#fde68a",1.3);
+ txt(g,kx+32,ky+278,"法则",{"font-size":13.5,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"整数乘分数：整数乘分子的积作分子，分母不变；能约分的先约分。",kx+32,ky+299,228,18,12.5,"#78350f");
+}
+
+/* ============ S2 分数乘分数 5×3 网格双阴影 ============ */
+function drawS2(g){
+ stemCard(g,"先取 4/5 行，再在其中取 2/3 列，双阴影就是乘积。");
+ mrect(g,60,276,544,40,10,"#f8fafc","#e2e8f0",1.3);
+ txt(g,332,302,"调整行数 a 与列数 c，观察 1 公顷被分成多少格",{"font-size":14,"font-weight":700,fill:"#64748b","text-anchor":"middle"});
+ mrect(g,60,328,544,196,12,"#ffffff","#cbd5e1",1.4);
+ const x0=152,y0=342,cell=28,COLS=3,ROWS=5,W=cell*COLS,H=cell*ROWS;
+ const a=state.a2,c=state.c2;
+ /* 行底（前 a 行） */
+ if(state.s2>=1)mrect(g,x0,y0,W,cell*a,0,"#dbeafe","none",0);
+ /* 交叉双阴影（前 a 行 × 前 c 列） */
+ if(state.s2>=2)mrect(g,x0,y0,cell*c,cell*a,0,"#6366f1","none",0).setAttribute("opacity","0.38");
+ /* 网格 */
+ mrect(g,x0,y0,W,H,0,"none","#334155",1.8);
+ for(let i=1;i<COLS;i++)line(g,x0+cell*i,y0,x0+cell*i,y0+H,"#64748b",1);
+ for(let j=1;j<ROWS;j++)line(g,x0,y0+cell*j,x0+W,y0+cell*j,"#64748b",1);
+ /* 标注 */
+ if(state.s2>=1){
+  txt(g,x0-8,y0+cell*a/2+4,a+"/5 公顷",{"font-size":12.5,"font-weight":800,fill:"#1d4ed8","text-anchor":"end"});
+ }
+ if(state.s2>=2){
+  txt(g,x0+cell*c/2,y0-8,c+"/3",{"font-size":13,"font-weight":800,fill:"#4338ca","text-anchor":"middle"});
+ }
+ txt(g,x0+W/2,y0+H+18,"1 公顷 = 5×3 = 15 格",{"font-size":12.5,"font-weight":700,fill:"#475569","text-anchor":"middle"});
+ if(state.s2>=3)txt(g,x0+W/2,y0+H+34,"双阴影 "+(a*c)+" 格 → "+(a*c)+"/15",{"font-size":12.5,"font-weight":800,fill:"#b45309","text-anchor":"middle"});
+ const curLine=[
+  "把 1 公顷平均分成 5 行，先取其中 "+a+" 行，表示 "+a+"/5 公顷。",
+  "再把这 "+a+" 行平均分成 3 列，取其中 "+c+" 列（双阴影）。",
+  "1 公顷共 5×3=15 格，双阴影 "+a+"×"+c+"="+(a*c)+" 格。",
+  "所以结果是 "+frac(a*c,15)+" 公顷（算式见下方）。"
+  ][state.s2];
+ readCard(g,"双阴影算理",[curLine],a+"/5 × "+c+"/3","= "+(a*c)+"/15"+(frac(a*c,15)!==(a*c)+"/15"?" = "+frac(a*c,15):""));
+ const bars=[
+  "第一步：涂出 "+a+"/5 公顷（前 "+a+" 行）。",
+  "第二步：在 "+a+"/5 公顷里取 "+c+"/3（前 "+c+" 列双阴影）。",
+  "整张 1 公顷分成 15 格，双阴影 "+(a*c)+" 格。",
+  "分数乘分数：分子相乘、分母相乘，得 "+frac(a*c,15)+" 公顷。"
+  ][state.s2];
+ bottomBar(g,bars,state.s2===3);
+ const {kx,ky}=ctrlCard(g,"行数与列数","分母固定 5 行、3 列。");
+ txt(g,kx+18,ky+92,"取几行 a（1–5，分母 5）",{"font-size":12.5,"font-weight":800,fill:"#0f766e"});
+ svgBtn(g,kx+18,ky+100,44,30,"−","a2m",null,false,{fs:18});
+ txt(g,kx+144,ky+121,a+" / 5",{"font-size":19,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ svgBtn(g,kx+226,ky+100,44,30,"＋","a2p",null,false,{fs:18});
+ txt(g,kx+18,ky+158,"取几列 c（1–3，分母 3）",{"font-size":12.5,"font-weight":800,fill:"#0f766e"});
+ svgBtn(g,kx+18,ky+166,44,30,"−","c2m",null,false,{fs:18});
+ txt(g,kx+144,ky+187,c+" / 3",{"font-size":19,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ svgBtn(g,kx+226,ky+166,44,30,"＋","c2p",null,false,{fs:18});
+ svgBtn(g,kx+18,ky+214,158,34,state.s2===3?"已到结论 ✓":"下一步","s2next",null,state.s2===3,{fs:14});
+ svgBtn(g,kx+184,ky+214,68,34,"重置","s2reset",null,false,{fs:13.5});
+ mrect(g,kx+18,ky+260,252,86,10,"#fffbeb","#fde68a",1.3);
+ txt(g,kx+32,ky+284,"法则",{"font-size":13.5,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"分子相乘的积作分子，分母相乘的积作分母；能约分先约分。",kx+32,ky+305,228,18,12.5,"#78350f");
+}
+
+/* ============ S3 法则推导 ============ */
+const DERIVE=[
+ {name:"例 2(1) 整数乘分数",steps:["2 × 5/8","= (2×5)/8 = 10/8","= 5/4（10、8 同除以 2）"]},
+ {name:"例 2(2) 分数乘分数",steps:["4/5 × 2/3","= (4×2)/(5×3)","= 8/15"]}
+];
+function drawS3(g){
+ stemCard(g,"切换例题，逐步展开等式，把算理整理成法则。");
+ mrect(g,60,276,544,40,10,"#f8fafc","#e2e8f0",1.3);
+ txt(g,332,302,"先选例题，再点“下一步”逐步推导",{"font-size":14,"font-weight":700,fill:"#64748b","text-anchor":"middle"});
+ mrect(g,60,328,544,196,12,"#ffffff","#cbd5e1",1.4);
+ const d=DERIVE[state.ex3];
+ txt(g,80,356,d.name,{"font-size":14.5,"font-weight":800,fill:"#0f766e"});
+ const ys=[392,438,484];
+ d.steps.forEach((st,i)=>{
+  if(i<=state.p3){
+   mrect(g,78,ys[i]-24,470,34,8,i===state.p3?"#f0fdfa":"#f8fafc",i===state.p3?"#99f6e4":"#e2e8f0",1.2);
+   txt(g,94,ys[i],st,{"font-size":21,"font-weight":800,fill:i===state.p3?"#0f766e":"#334155"});
+  }
+ });
+ if(state.p3===0)txt(g,80,470,"点右侧“下一步”展开推导……",{"font-size":13.5,fill:"#94a3b8"});
+ line(g,392,340,392,512,"#e5e7eb",1.2);
+ txt(g,404,352,"法则要点",{"font-size":13.5,"font-weight":800,fill:"#0f766e"});
+ wrapText(g,state.ex3===0?"整数乘分数：整数乘分子作分子，分母不变；10/8 要约成 5/4。":"分数乘分数：分子相乘作分子、分母相乘作分母，得 8/15。",404,376,176,19,13.5,"#334155");
+ mrect(g,400,452,184,56,10,"#eef2ff","#c7d2fe",1.4);
+ txt(g,492,476,"b/a × d/c",{"font-size":15,"font-weight":800,fill:"#4338ca","text-anchor":"middle"});
+ txt(g,492,499,"= bd/ac（a、c≠0）",{"font-size":13,"font-weight":700,fill:"#4338ca","text-anchor":"middle"});
+ bottomBar(g,"整数可看成分母是 1 的分数，分数乘法法则对整数同样适用。",true);
+ const {kx,ky}=ctrlCard(g,"例题与步骤","选择要推导的例题。");
+ svgBtn(g,kx+18,ky+70,252,34,"例 2(1) 2×5/8","ex3",0,state.ex3===0,{fs:13.5});
+ svgBtn(g,kx+18,ky+112,252,34,"例 2(2) 4/5×2/3","ex3",1,state.ex3===1,{fs:13.5});
+ svgBtn(g,kx+18,ky+166,158,34,state.p3>=2?"已到结论 ✓":"下一步","p3next",null,state.p3>=2,{fs:14});
+ svgBtn(g,kx+184,ky+166,68,34,"重置","p3reset",null,false,{fs:13.5});
+ mrect(g,kx+18,ky+218,252,128,10,"#fffbeb","#fde68a",1.3);
+ txt(g,kx+32,ky+242,"约分提示",{"font-size":13.5,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"能约分的可以先约分再乘，例如 2 和分母 8 先约，计算更简便。",kx+32,ky+264,228,19,12.5,"#78350f");
+}
+
+/* ============ S4 知识网络 ============ */
+function drawS4(g){
+ mrect(g,48,222,372,358,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,64,248,"本节三条主线",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ const nets=[
+  {t:"① 意义",d:"求一个数的几分之几是多少，用乘法：2 的 5/8、4/5 的 2/3。",c:"#0f766e",bg:"#ffffff",bd:"#99f6e4"},
+  {t:"② 整数乘分数",d:"整数乘分子的积作分子，分母不变；2×5/8=10/8=5/4。",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"③ 分数乘分数",d:"分子相乘作分子、分母相乘作分母：4/5×2/3=8/15；字母 bd/ac。",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"}
+ ];
+ nets.forEach((n,k)=>{
+  const y=260+k*99;
+  mrect(g,64,y,340,93,12,n.bg,n.bd,1.5);
+  txt(g,80,y+28,n.t,{"font-size":15.5,"font-weight":800,fill:n.c});
+  wrapText(g,n.d,80,y+50,308,17.5,12.8,"#374151");
+ });
+ const cards=[
+  {t:"面积模型",d:"长方形分份、双阴影，把“几分之几的几分之几”画成格子数。",c:"#0f766e",bg:"#f0fdfa",bd:"#99f6e4"},
+  {t:"约分",d:"10/8 约成 5/4；能先约分的先约分，结果化成最简分数。",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"生活应用",d:"育苗面积、刷墙、质量与路程等“求一个数的几分之几”问题。",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"}
+ ];
+ cards.forEach((cc2,k)=>{
+  const y=216+k*120;
+  mrect(g,436,y,480,108,14,cc2.bg,cc2.bd,1.6);
+  txt(g,458,y+30,cc2.t,{"font-size":17,"font-weight":800,fill:cc2.c});
+  wrapText(g,cc2.d,458,y+54,440,20,14.5,"#374151");
+ });
+}
+
+/* ================= 右栏 HTML ================= */
+function drawRight(side,i){
+ const s=STEPS[i];
+ const rule=document.createElement("div");rule.className="box rule";
+ rule.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";
+ side.appendChild(rule);
+ const scope=document.createElement("div");scope.className="box scope";
+ scope.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";
+ side.appendChild(scope);
+ const tip=document.createElement("div");tip.className="box";
+ tip.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";
+ side.appendChild(tip);
+}
+
+/* ================= 测验 ================= */
+function drawQuiz(panel){
+ const qb=document.createElement("div");qb.className="quiz";
+ const qtitle=document.createElement("div");qtitle.className="q";
+ qtitle.textContent="随堂核对（4 题，答完显示得分；可反复修改）";qb.appendChild(qtitle);
+ QUIZ.forEach((item,qi)=>{
+   const qd=document.createElement("div");qd.style.marginBottom="14px";
+   const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+item.q;qd.appendChild(qq);
+   const opts=document.createElement("div");opts.className="opts";
+   item.opts.forEach((op,oi)=>{
+     const b=document.createElement("button");b.className="opt";b.textContent=op;b.dataset.q=qi;b.dataset.o=oi;
+     b.addEventListener("click",()=>answer(qi,oi,opts,qd));
+     opts.appendChild(b);
+   });
+   qd.appendChild(opts);
+   const fb=document.createElement("div");fb.className="feedback";fb.dataset.fb=qi;qd.appendChild(fb);
+   qb.appendChild(qd);
+ });
+ const score=document.createElement("div");score.className="score";score.id="score";
+ score.textContent="当前得分："+state.score+" / 4（选择答案后即时反馈）";
+ qb.appendChild(score);
+ panel.appendChild(qb);
+}
+function answer(qi,oi,opts,qd){
+ const item=QUIZ[qi];const fb=qd.querySelector("[data-fb]");
+ [...opts.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;
+   if(k===item.ans)b.classList.add("correct");
+   if(k===oi&&oi!==item.ans)b.classList.add("wrong");
+   if(k!==item.ans)b.disabled=true;
+ });
+ if(oi===item.ans){
+   if(state.picks[qi]===undefined)state.score++;
+   state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+item.why;
+ }else{
+   state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+item.why;
+ }
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4（答错可点正确项继续）";
+}
+
+/* ================= 事件委托 ================= */
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");
+ if(!b)return;
+ const a=b.dataset.act,v=b.dataset.val;
+ if(a==="kcol"){state.k1=+v;render();}
+ else if(a==="k1m"){state.k1=Math.max(1,state.k1-1);render();}
+ else if(a==="k1p"){state.k1=Math.min(8,state.k1+1);render();}
+ else if(a==="s1next"){state.s1=Math.min(2,state.s1+1);render();}
+ else if(a==="s1reset"){state.s1=0;render();}
+ else if(a==="a2m"){state.a2=Math.max(1,state.a2-1);render();}
+ else if(a==="a2p"){state.a2=Math.min(5,state.a2+1);render();}
+ else if(a==="c2m"){state.c2=Math.max(1,state.c2-1);render();}
+ else if(a==="c2p"){state.c2=Math.min(3,state.c2+1);render();}
+ else if(a==="s2next"){state.s2=Math.min(3,state.s2+1);render();}
+ else if(a==="s2reset"){state.s2=0;state.a2=4;state.c2=2;render();}
+ else if(a==="ex3"){state.ex3=+v;state.p3=0;render();}
+ else if(a==="p3next"){state.p3=Math.min(2,state.p3+1);render();}
+ else if(a==="p3reset"){state.p3=0;render();}
+});
+
+render();
+</script>
+</body>
+</html>
