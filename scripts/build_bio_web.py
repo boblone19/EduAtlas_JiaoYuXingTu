@@ -1,12 +1,17 @@
 # -*- coding: utf-8 -*-
-"""生物册页（样例接入）：单元 → 章 → 节导航。
+"""生物册页（样例接入，**已退役**）：单元 → 章 → 节导航。
 
-**这一科目前只有样例数据**（`scripts/make_sample_bio_index.py` 生成，页面上标明「样例」），
+**这个脚本 2026-12-28 起退役，不要再跑**（D-693）：生物四册整科迁进节页体系
+（`scripts/gen_bio_jr_pages.py` → `scripts/section_page.py` + `scripts/build_sci_jr_web.py`，
+产物 `output/web/jr/bio/<book>/`），旧的整册壳 `output/web/bio/<book>/index.html` 已 `git rm`。
+保留它只为说明当年「新增一科」的接入成本：模板、构建脚本、三处汇总、build_all 一步。
+
+**这一科最初只有样例数据**（`scripts/make_sample_bio_index.py` 生成，页面上标明「样例」），
 放进来是为了验证「新增一科」的接入成本：模板、构建脚本、三处汇总、build_all 一步。
 raw_material 里放入生物 PDF、写出真实抽取器之后，只要它产出同结构的
 `data/derived/bio/<book>/knowledge_index.json`，这个脚本一行不用改。
 
-输出
+输出（均已退役）
 - output/web/bio/<book>/index.html
 - output/web/bio/index.html          册架
 

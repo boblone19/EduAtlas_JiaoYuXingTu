@@ -39,6 +39,7 @@ PATCHES = {
     "chem.jhs": "prim_section.css",     # 初中化学（2026-12-28 起，整页还原；课本规格同初中数学）
     "phy.jhs": "prim_section.css",      # 初中物理（同上，2026-12-28 起）
     "hist.jhs": "prim_section.css",     # 初中历史（同上，2026-12-28 起；教材单位是「课」）
+    "bio.jhs": "prim_section.css",      # 初中生物（同上，2026-12-28 起；三层 单元→章→节）
 }
 
 
@@ -1787,6 +1788,10 @@ def unit_nav(book: dict, sec: dict, out_dir: Path) -> str:
         lis.append(f'<li><a href="{s["href"]}"{on}><span class="n">{e(s["no"])}</span>'
                    f'{e(s["title"])}{pg}</a></li>')
     no_cn = ""   # 教材印刷的单元号（六 / 七）与节页的「第八单元」不是一套编号，导航条里不显示，免得同屏两个编号
+    # 生物一条单元里除节之外还有综合实践项目（4.6.p1）与单元小结（4.r），导航条的「共 N 节」只数节
+    cnt = len(u["sections"])
+    if book_id.startswith("bio-"):
+        cnt = sum(1 for s in u["sections"] if not re.search(r"\.(?:r|p\d+)$", s["no"]))
     if len(u["sections"]) == 1:
         # 只有一个节的单元（如一上「观察物体」）：只留回单元页那一条，不摆一个只有自己的清单
         return f"""
@@ -1797,7 +1802,7 @@ def unit_nav(book: dict, sec: dict, out_dir: Path) -> str:
     return f"""
 <div class="unit-nav">
   <div class="un-h"><b>本单元 · {e(u["name"])}</b>
-    <span>{no_cn + " · " if no_cn else ""}共 {len(u["sections"])} {_UN['w']}</span>
+    <span>{no_cn + " · " if no_cn else ""}共 {cnt} {_UN['w']}</span>
     <a class="un-go" href="{href_book}">{_UN['go']}</a></div>
   <ol>{''.join(lis)}</ol>
 </div>"""

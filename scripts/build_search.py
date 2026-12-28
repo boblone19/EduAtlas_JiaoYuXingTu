@@ -322,27 +322,34 @@ def chem_rows(book: str) -> list[dict]:
 
 
 def bio_rows(book: str) -> list[dict]:
-    """生物：一行一单元。可搜内容是章名 + 节名 + 节内小标题，颗粒与物理同构。
+    """生物：一行一单元。可搜内容是章名 + 节名 + 综合实践项目名 + 单元入口问题。
 
-    `u` 放单元的 index，因为册页用 `#u<index>` 定位。
+    生物是三层（单元 → 章 → 节），一单元 1–4 章、最多十节，配额照物理（一单元=一章）放宽一档，
+    否则排在后面的节（「从种到界」这类）会被截掉搜不到。
+
+    2026-12-28 起册入口走节页体系（D-693），落点是单元页 `jr/bio/<册>/<册>-u<n>.html`：
+    `u` 用教材单元号（七上 1–2、七下 3–4、八上 4–5、八下 6），不是册内序号——
+    与旧壳 `bio/<册>/index.html#u<i>` 的册内序号不同，模板已在 subjects.json 里同步改掉。
     """
     index = read_json(BIO / book / "knowledge_index.json")
+    link = read_json(BIO / book / "section_links.json")
     rows = []
-    for u in index["units_detail"]:
-        pts = u.get("points", [])
-        secs = [p["title"] for p in pts if p.get("type") == "section"]
-        subs = [p["label"] for p in pts if p.get("type") == "subhead"]
-        chaps = [p["title"] for p in pts if p.get("type") == "chapter"]
-        goals = [g["text"] for g in u.get("goals", [])]
+    for u in index["units"]:
+        secs = ((link.get("units") or {}).get(u["unit_id"]) or {}).get("sections") or []
+        chaps = [c["name"] for c in u.get("chapters") or []]
+        # 节清单里混着综合实践项目（4.6.p1）与单元小结（4.r），项目名进 `k` 好搜，
+        # 单元小结不进索引（各册都一样，纯噪声）
+        lessons = [s["title"] for s in secs
+                   if not s["no"].endswith(".r") and not re.search(r"\.p\d+$", s["no"])]
+        projs = [s["title"] for s in secs if re.search(r"\.p\d+$", s["no"])]
+        goals = [g["text"] for g in u.get("goals") or []]
         rows.append({
             "b": book,
-            "n": "第%d单元 %s" % (u["no"], u["name"]),
-            "u": u["index"],
+            "n": f"第{u.get('no_cn')}单元 {u['name']}",
+            "u": u["no"],
             "p": [u["pages"]["printed_start"], u["pages"]["printed_end"]],
-            # 生物一单元跨 1–2 章、最多四五节，配额要比物理（一单元=一章）宽一档，
-            # 否则「食物链和食物网」这类排在后面的小标题会被截在 14 条之外，搜不到
-            "s": " ".join(clip(s, 20) for s in chaps[:6] + secs[:16]),
-            "k": " ".join(clip(s, 16) for s in subs[:24]),
+            "s": " ".join(clip(x, 20) for x in chaps[:6] + lessons[:16]),
+            "k": " ".join(clip(x, 18) for x in projs[:4]),
             "g": " ".join(clip(g, 26) for g in goals[:4]),
         })
     return rows

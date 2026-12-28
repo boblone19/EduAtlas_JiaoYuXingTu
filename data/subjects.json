@@ -69,6 +69,9 @@
   "chem-g9a": "化学 九年级上册",
   "chem-g9b": "化学 九年级下册",
   "bio-g7a": "生物 七年级上册",
+  "bio-g7b": "生物 七年级下册",
+  "bio-g8a": "生物 八年级上册",
+  "bio-g8b": "生物 八年级下册",
   "chn-g7a": "语文 七年级上册",
   "chn-g7b": "语文 七年级下册",
   "chn-g8a": "语文 八年级上册",
@@ -1064,7 +1067,10 @@
      "stage": "junior",
      "href": "index.html#books-bio",
      "books": [
-      "bio-g7a"
+      "bio-g7a",
+      "bio-g7b",
+      "bio-g8a",
+      "bio-g8b"
      ]
     }
    ],
@@ -1076,9 +1082,12 @@
      "order": 55,
      "builder": "bio_rows",
      "books": [
-      "bio-g7a"
+      "bio-g7a",
+      "bio-g7b",
+      "bio-g8a",
+      "bio-g8b"
      ],
-     "href": "bio/{b}/index.html#u{u}",
+     "href": "jr/bio/{b}/{b}-u{u}.html",
      "title": "n",
      "page": "p",
      "fields": [
@@ -1101,7 +1110,7 @@
      ],
      "data_dir": "bio",
      "probe": "knowledge_index.json",
-     "note": "七上，<b>样例数据</b>：单元名、章名、节名、节内小标题",
+     "note": "单元名、章名、节名、综合实践项目名；有「一起去揭秘」问题页的四册各收入口问题首句。2026-12-28 起落点是节页体系的单元页，不再指旧整册壳",
      "foot_label": "生物"
     }
    ],
@@ -1113,7 +1122,10 @@
      "unitLabel": "单元",
      "order": 55,
      "books": [
-      "bio-g7a"
+      "bio-g7a",
+      "bio-g7b",
+      "bio-g8a",
+      "bio-g8b"
      ],
      "href": "index.html#books-bio"
     }

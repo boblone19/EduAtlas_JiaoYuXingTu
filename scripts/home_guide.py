@@ -534,6 +534,11 @@ def sec_counts(book: str) -> tuple[int, int, int]:
     d = read_json(SECTIONS / f"{book}.json")
     toc = d.get("toc", [])
     lessons = sum(len(t.get("items", [])) for t in toc)
+    if book.startswith("bio-"):
+        # 生物的条目里混着综合实践项目（4.6.p1）与单元小结（4.r）：它们有页有号，但不是节。
+        # 册卡上「24 课时」会把 10 节数成 12，所以生物只数节，量词也换成「节」。
+        lessons = sum(1 for t in toc for it in t.get("items", [])
+                      if not re.search(r"\.(?:r|p\d+)$", it.get("no") or ""))
     if str(d.get("subject_stage", "")).startswith("en"):
         sl = DERIVED / "en" / book / "section_links.json"
         if sl.exists():
@@ -594,8 +599,13 @@ def chn_jr_addl() -> tuple[int, int, int] | None:
 
 
 def unit_word(book: str) -> str:
-    """教材里最小单位的写法：历史整册连续课号（第1课…第24课），写「课」；其余写「课时」。"""
-    return "课" if book.startswith("hist-") else "课时"
+    """教材里最小单位的写法：历史整册连续课号（第1课…第24课），写「课」；其余写「课时」。
+
+    生物例外写「节」：教材单位就是节，单元里还夹着综合实践项目与单元小结（`sec_counts` 只数节）。
+    """
+    if book.startswith("hist-"):
+        return "课"
+    return "节" if book.startswith("bio-") else "课时"
 
 
 def cell(book: str, href_fn) -> str:
@@ -1321,8 +1331,9 @@ def render(grade_html: str, book_href) -> str:
                          '（给一二年级家长的起步指南）。</li>'
                          '</ul>')
         else:
-            # 历史整册连续课号，教材单位是「课」（「134 课时」读着像课时安排表，不是教材目录）
-            uw = "课" if subj == "hist" else "课时"
+            # 历史整册连续课号，教材单位是「课」（「134 课时」读着像课时安排表，不是教材目录）；
+            # 生物三层（单元→章→节），教材单位是「节」，且条目里含项目/单元小结，只数节
+            uw = "课" if subj == "hist" else ("节" if subj == "bio" else "课时")
             sub = "%d 册 · %d 单元 · %d %s" % (n, u, l, uw)
             notes = ('<ul class="notes">'
                      '<li>册表跟着数据走：单元、%s、专题数都从 <code>data/sections</code> 现读。</li>'
