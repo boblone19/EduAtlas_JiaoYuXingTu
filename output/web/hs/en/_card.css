@@ -72,6 +72,8 @@ a.uv-card:hover{border-color:var(--blue)}
 .uv-skill-own .dm{display:inline-block;margin-right:8px;padding:1px 7px;border-radius:999px;
   background:var(--paper);border:1px solid var(--line);color:var(--sub);font-size:11.5px;
   font-family:"Microsoft YaHei","Segoe UI",sans-serif;white-space:nowrap}
+/* 复合目标（一条里两个动作，如「读…并写观点」）的副域：虚线签，跟主域区分开 */
+.uv-skill-own .dm.alt{background:transparent;border-style:dashed;margin-left:-4px}
 .uv-skill-ref{list-style:none;margin:0;padding:0;counter-reset:uvr}
 .uv-skill-ref li{padding:8px 0 8px 26px;position:relative;border-top:1px dashed var(--line)}
 .uv-skill-ref li:first-child{border-top:0;padding-top:4px}

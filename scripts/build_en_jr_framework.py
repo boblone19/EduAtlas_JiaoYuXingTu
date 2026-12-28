@@ -66,12 +66,17 @@ VERB_DOM = {
     "read": "Reading Comprehension", "retell": "Reading Comprehension",
     "identify": "Reading Comprehension",   # 「identify the features of a speech」是读文本特征
     "name": "Vocabulary", "spell": "Vocabulary",
+    "appreciate": "English Thinking",   # 鉴赏/体会属主题探究
     "talk": "Speaking & Listening", "introduce": "Speaking & Listening",
     "ask": "Speaking & Listening", "answer": "Speaking & Listening",
     "discuss": "Speaking & Listening", "greet": "Speaking & Listening",
     "say": "Speaking & Listening", "describe": "Speaking & Listening",
     "share": "Speaking & Listening", "tell": "Speaking & Listening",
     "express": "Speaking & Listening", "give": "Speaking & Listening",
+    "hear": "Speaking & Listening", "listen": "Speaking & Listening",
+    "prepare": "Speaking & Listening", "present": "Speaking & Listening",
+    "act": "Speaking & Listening", "perform": "Speaking & Listening",
+    "sing": "Speaking & Listening", "recite": "Speaking & Listening",
     "use": "Speaking & Listening",
 }
 

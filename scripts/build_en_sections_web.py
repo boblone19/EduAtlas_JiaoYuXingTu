@@ -104,6 +104,8 @@ a.uv-card:hover{border-color:var(--blue)}
 .uv-skill-own .dm{display:inline-block;margin-right:8px;padding:1px 7px;border-radius:999px;
   background:var(--paper);border:1px solid var(--line);color:var(--sub);font-size:11.5px;
   font-family:"Microsoft YaHei","Segoe UI",sans-serif;white-space:nowrap}
+/* 复合目标（一条里两个动作，如「读…并写观点」）的副域：虚线签，跟主域区分开 */
+.uv-skill-own .dm.alt{background:transparent;border-style:dashed;margin-left:-4px}
 .uv-skill-ref{list-style:none;margin:0;padding:0;counter-reset:uvr}
 .uv-skill-ref li{padding:8px 0 8px 26px;position:relative;border-top:1px dashed var(--line)}
 .uv-skill-ref li:first-child{border-top:0;padding-top:4px}
@@ -196,6 +198,8 @@ def skill_block(book_id: str, uid: str) -> str:
     objs = [str(o) for o in (sr.get("objectives") or []) if str(o).strip()]
     own = sr.get("own_skills") or []
     refs = sr.get("refs") or []
+    # 高中 7 册（en-b1…en-s4）：能力点就是教材单元页 printed 原文，措辞按学段分流
+    is_hs = book_id.startswith(("en-b", "en-s"))
     if not objs and not refs and not own:
         return ""
     # 有自建能力点时，摘要的域要取这几条实际的域（去重），不能沿用 skill_refs 里
@@ -203,9 +207,9 @@ def skill_block(book_id: str, uid: str) -> str:
     if own:
         doms = []
         for s_ in own:
-            c_ = s_.get("domain_cn")
-            if c_ and c_ not in doms:
-                doms.append(c_)
+            for c_ in (s_.get("domain_cn"), s_.get("alt_cn")):
+                if c_ and c_ not in doms:
+                    doms.append(c_)
     else:
         doms = list(sr.get("domains_cn") or [])
     sum_v = " · ".join(doms) if doms else "未定域（复习单元）"
@@ -217,11 +221,18 @@ def skill_block(book_id: str, uid: str) -> str:
            f'<span class="k">本单元能力点</span><span class="v">{esc(sum_v)}</span>'
            f'<span class="n">{esc(sum_n)}</span></summary><div class="uv-skill-in">']
     if own:
-        # 初中 5 册：Marble 在这一段只有高阶条目（D-673），can-do 用我们自己那几条
+        # 初中 5 册（D-686）与高中 7 册（D-687）都走这一段：Marble 在这两段只有高阶条目，
+        # 本单元能力点用我们自己那几条，Marble 降为对标。
         li = "".join(f'<li><span class="dm">{esc(s.get("domain_cn"))}</span>'
-                     f'{esc(s.get("text"))}</li>' for s in own)
-        out.append('<h3>本单元四条目标<span>人教 2024 新版单元页的四类目标，按 can-do 句整理</span></h3>'
-                   f'<ol class="uv-skill-own">{li}</ol>')
+                     + (f'<span class="dm alt">+{esc(s.get("alt_cn"))}</span>'
+                        if s.get("alt_cn") else "")
+                     + f'{esc(s.get("text"))}</li>' for s in own)
+        if is_hs:
+            out.append('<h3>本单元目标<span>人教 2019 版单元页原文（In this unit, you will…）</span></h3>'
+                       f'<ol class="uv-skill-own">{li}</ol>')
+        else:
+            out.append('<h3>本单元四条目标<span>人教 2024 新版单元页的四类目标，按 can-do 句整理</span></h3>'
+                       f'<ol class="uv-skill-own">{li}</ol>')
     elif objs:
         o_src = sr.get("objectives_source")
         tip = ("按教材板块整理" if o_src == "derived" else "教材单元页原文"
@@ -243,17 +254,26 @@ def skill_block(book_id: str, uid: str) -> str:
                       + (f'<span class="ag">{esc(ag)} 岁</span>' if ag else "")
                       + (f"<em>{esc(desc)}</em>" if desc else "") + "</li>")
         if own:
-            out.append("<h3>可对标的更高阶目标<span>Marble English · 初中学段只有高阶条目，这里只列本单元主域那一条</span></h3>"
+            tip = ("高中段只有 CCSS ELA 9–12 的高阶条目，这里只列本单元主域那一条"
+                   if is_hs else "初中学段只有高阶条目，这里只列本单元主域那一条")
+            out.append(f"<h3>可对标的更高阶目标<span>Marble English · {tip}</span></h3>"
                        f'<ol class="uv-skill-ref">{"".join(li)}</ol>')
         else:
             out.append("<h3>同域同学段的参考条目<span>Marble English</span></h3>"
                        f'<ol class="uv-skill-ref">{"".join(li)}</ol>')
-    note = ('上面那几条是本项目自建的能力点（来自教材单元页的四类目标）；Marble 在初中学段'
-            '只有辩论、剧本、修辞这类高阶条目，借不到同级粒度，所以只列作更长远的对标，'
-            '不是本单元该教的内容。该学段条目就那几条，多数单元会对到同样一条，'
-            '全量条目见 <a href="../../../marble.html">英语与 Marble 对照页</a>。') if own else (
-           '能力域按本单元目标层判定；下面这些条目是同域、同学段的备课参照，'
-           '不等于「本单元要教这几条」。条目原文见对照页。')
+    if own:
+        note = ('上面那几条是本单元的教学目标原文（人教 2019 版单元页 In this unit, you will…）'
+                '；Marble 在 9–12 段只有 CCSS ELA 的高阶条目（文学分析、论证评估、修辞效果），'
+                '借不到同级粒度，所以只列作更长远的对标，不是本单元该教的内容。'
+                '该学段条目就那几条，多数单元会对到同样一条，'
+                '全量条目见 <a href="../../../marble.html">英语与 Marble 对照页</a>。') if is_hs else (
+               '上面那几条是本项目自建的能力点（来自教材单元页的四类目标）；Marble 在初中学段'
+               '只有辩论、剧本、修辞这类高阶条目，借不到同级粒度，所以只列作更长远的对标，'
+               '不是本单元该教的内容。该学段条目就那几条，多数单元会对到同样一条，'
+               '全量条目见 <a href="../../../marble.html">英语与 Marble 对照页</a>。')
+    else:
+        note = ('能力域按本单元目标层判定；下面这些条目是同域、同学段的备课参照，'
+                '不等于「本单元要教这几条」。条目原文见对照页。')
     out.append(f'<p class="uv-skill-note">{note}</p></div></details>')
     return "".join(out)
 

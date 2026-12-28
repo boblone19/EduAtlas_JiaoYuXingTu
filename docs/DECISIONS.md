@@ -16773,3 +16773,59 @@ g1b-5-10 注释 ①–⑪ 连续、无假上标。图片 82 → 81 张（6.55 MB
 `derived/<科目>/<册>/units.json|section_links.json`，而 `build_section_registry.py` 正在英语线上改
 （工作区在途），不在本轮争抢；② 落点自检 137 条死链全是数学旧壳 `math/<册>/index.html?u=…`，
 即 D-685 记的同一条存量。
+
+## D-689 高中英语自建能力点：教材单元页 printed 原文升为本单元目标（2026-12-28）
+
+接 D-686（初中自建）、D-675（高中 7 册 `objectives` 100% 覆盖）。高中段和初中段的
+做法**不一样**，先说清差别：
+
+- 初中：人教 2024 的四类目标落在 `concepts.json` 的 can-do 句里，单元页没有原文，所以要
+  「立」体系（154 条逐条判域）。
+- 高中：教材单元页「In this unit, you will …」的原文 D-675 早就抽出来了
+  （`data/derived/en/<book>/unit_objectives.json`，`meta.source == "printed"`，36 单元 145 条），
+  所以这一段不是造条目，而是**给这 145 条原文判能力域**，把它们从「一张附表」升为
+  「本单元能力点」主段，Marble 退为对标。
+
+**判域结果**（`scripts/build_en_hs_framework.py` → `data/derived/en/hs_skill_framework.json`）
+145 条 / 36 单元：阅读理解 39 条 / 36 单元、口语交际 39 / 36、写作 32 / 34、英语思维 35 / 35。
+`FORM` 正则在高中这批文本上**零命中**——高中 objectives 都是 `read about…` /
+`listen to and talk about…` / `write…` / `learn about…` 的纯类别表述，不含时态、从句
+这类术语，所以判域就是「首动词即类别」，比初中干净得多。判域函数直接复用初中的
+（`build_en_jr_framework.py` 的 `FORM` / `VERB_DOM` / `first_verb` / `domain_of`），两个
+学段一个口径。
+
+`VERB_DOM` 顺手补了几个高中才会出现、原来只能兜底到口语的动词：
+`hear` / `listen` / `prepare` / `present` / `act` / `perform` / `sing` / `recite` → 口语交际，
+`appreciate` → 英语思维（鉴赏体味属主题探究）。初中 154 条重跑后分布一字未动（初中没有
+这些动词），D-686 的数字仍然有效。
+
+**复合目标加副域**：高中 2 条是「一句两个动作」——`read about the pros and cons of
+advances in technology, and write your opinions`（s1-u2）、`read about making good
+lifestyle choices and write your own story`（s3-u2）。按首动词只能落一个域，硬选任一个
+都会漏掉另一半，所以给这 2 条加 `alt` 副域（写作），页面上主域签后面跟一枚**虚线签**
+「+写作」，摘要的域也算进去。初中段没有这类复合句，不加。
+
+**呈现**（`skill_block()` 按 `is_hs = book_id.startswith(("en-b", "en-s"))` 分流措辞）
+- 第一段 h3「本单元目标 / 人教 2019 版单元页原文（In this unit, you will…）」，每条前面
+  一枚域签；初中仍是「本单元四条目标 / 人教 2024 新版…按 can-do 句整理」。
+- 第二段「可对标的更高阶目标」，高中只说「高中段只有 CCSS ELA 9–12 的高阶条目」，
+  仍只列 1 条、链到对照页。
+- note 按学段分流：高中写「上面那几条是本单元的教学目标原文」，初中写「本项目自建的
+  能力点」。
+- `CARD_CSS` 增 `.uv-skill-own .dm.alt`（虚线签）。三份 `_card.css` 同步到 6815 B
+  （build 只写当前学段那份，另两份照 D-686 的做法复制）。`_base.css` / `_audio.css` 零变更。
+
+**验算下来的口径**：36 单元里 32 个有写作域，其余 4 个不是判漏，是教材本身第 3 条不是
+「写」——`en-s1-u4 Body Language` 是 `describe how people use body language`、
+`en-s4-u4 Sharing` 是 `give a speech about China's aid`（演讲归口语），另有 s1-u2 / s3-u2
+两条「读后写」已用副域标上。这与 D-686 里「初中写作只 5 条」同源：教材目标层里写作的
+权重本来就低。
+
+**验收**：36 个单元页（含 `en-b1-wu.html` Welcome Unit）`uv-skill-own` 全在、7 张册桥无块；
+初中 5 册 39 页与三个 Starter 单元零变更（数据未动的直接证据）；Edge 无头目检四页——
+`en-b1-u1`（四条 printed + 1 条 CCSS）、`en-s1-u2`（副域虚线签）、`en-s4-u4`（无写作域）、
+`en-s2-u3`。
+
+**遗留**：小学人教 8 册（derived 目标）与湘少 6 册仍走「本单元目标 + 同域 Marble 参考」旧形态
+——那两段 Marble 有基础层可借（D-673：小学 7 域「基础层可借」），不必自建；`
+addl-print` 教师一页纸（18 格指南）仍待定。
