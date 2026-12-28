@@ -570,6 +570,29 @@ def chn_write(book: str) -> int:
     return read_json(p)["stats"].get("write_char_unique", 0) if p.exists() else 0
 
 
+CHN_JR_BOOKS = ("chn-g7a", "chn-g7b", "chn-g8a", "chn-g8b", "chn-g9a", "chn-g9b")
+
+
+def chn_jr_addl() -> tuple[int, int, int] | None:
+    """初中语文六册的内容拓展练习纸：册数 / 讲数 / 题数。
+
+    全部从各册 addl-print.html 内嵌的 data JSON 现算（与节页组卡、册桥、单元页同一份数据），
+    不写死「70 讲 700 题」——九上只有 5 个单元时这里自然变成 10 讲 100 题。
+    """
+    books = [b for b in CHN_JR_BOOKS if addl_n(b)]
+    if not books:
+        return None
+    n_topic = n_q = 0
+    for b in books:
+        p = _book_dir(b) / "addl-print.html"
+        m = re.search(r'<script id="data" type="application/json">(.*?)</script>',
+                      p.read_text(encoding="utf-8"), re.S)
+        for t in json.loads(m.group(1)).get("topics") or []:
+            n_topic += 1
+            n_q += len(t.get("drills") or []) + len(t.get("quiz") or [])
+    return len(books), n_topic, n_q
+
+
 def cell(book: str, href_fn) -> str:
     nu, nx, nl = sec_counts(book)
     name = _NAMES[book]
@@ -1237,11 +1260,18 @@ def render(grade_html: str, book_href) -> str:
             if seg.startswith("小学"):
                 sub += (" · <b>%d</b>会认字 · <b>%d</b>会写字（%d 册按字去重）"
                         % (cc["read"], cc["write"], n))
+            # 「内容拓展」只有初中六册有（小学语文的 addl 讲义是另一套，别混着报）
+            cj = chn_jr_addl()
+            addl_li = ('<li><b>内容拓展</b>初中 %d 册每册一份 A4 练习纸（%d 讲 / %d 题，'
+                       '每讲 6 道写一写 + 4 道选一选，附答案与理由）：册桥、单元页都有入口，'
+                       '节页正文末尾的靛青组卡直跳本课那一讲。</li>' % cj) if cj else ''
             notes = ('<ul class="notes">'
                      '<li><b>课时按教材篇目算</b>：一篇课文、一次习作、一个语文园地，各算一课。</li>'
                      '<li><b>会认 / 会写</b>是 %d 册按字去重后的合计数，单册字数在节页生字表和字词索引里。</li>'
                      '<li>按字查课文：<a class="lk" href="prim/chn/chars.html">字词索引</a>（一字一条，回链到那一课）。</li>'
-                     '</ul>' % n)
+                     % n
+                     + addl_li
+                     + '</ul>')
         elif subj == "en":
             sub = "%d 册 · %d 单元 · %d 课时" % (n, u, l)
             if seg == "高中":

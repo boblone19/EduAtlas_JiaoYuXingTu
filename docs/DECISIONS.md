@@ -16183,3 +16183,59 @@ concepts 99 / rule 110 / none 42，42 个 none 照旧全是 Review / Assessment 
 未做：人教小学的 derived 目标里词汇计数偏宽（`hello / hi / I / am / I'm / Miss` 这类功能词也计入，
 `en-rm-g3a-u1` 报 22 个词），只影响那一条的措辞，不影响域判定；第 4 步呈现仍未动页面。
 复跑 `build_en_unit_objectives.py` → `build_en_skill_refs.py` 即得同一结果。本地提交，不 push。
+
+## D-676 初中语文收尾：册桥/单元页接练习纸入口、首页报「250 课时」、搜索补 21 课（2026-12-28）
+
+初中六册内容拓展练习纸（D-663/666/667/668/669/670）落地后，入口只挂在节页组卡与练习纸自身，
+册桥和单元页点不进去；首页语文页签还写「35 单元 · 249 课时」，八上卡写 44 课时；
+`search.html` 里八上第 21 课《人民英雄永垂不朽》搜不到。本轮一次收口。
+
+**一、册桥与单元页加练习纸入口（改 `scripts/build_chn_jr_web.py`，六册整册重跑）**
+
+1. 新增 `addl_map(book_id, book, units)`：读 `data/knowledge/<book>/addl_lessons.json`，
+   复用 `gen_addl_cards` 的 `sec_rows()` + `sec_of_topic()` 判每讲落在哪一节（与节页组卡、
+   练习纸讲目录同一把尺），再由 `section_links.json` 的 `units[uid].sections[].no` 反查所属单元。
+   没有 addl 文件的册整块不出现，页面逐字不变——所以这条对小学语文、高中数学零影响。
+2. 单元页 `uN.html`：`<ol class="uv-list">` 后插入「本单元练习纸 · N 讲」小卡，
+   逐讲给落点（`第一单元 · 落 1.3`），尾注点名这一讲落在哪几节 + 「整册练习纸」链接。
+3. 册桥 `<book>-unit.html`：单元卡网格后插入「内容拓展 · 整册练习纸」总卡
+   （`N 讲 · M 题`、每讲 6 写一写 + 4 选一选、A4 双面打印可装订、按讲/按课两套目录），
+   下面排全部讲目次（右侧「第X单元 · 落 3.1」），末尾一句「N 讲落在 M 节；节页正文末尾也有同一张组卡」。
+4. 视觉取节页 `.addl-group` 那一套靛青（`#2e4b6b` 左线 3px + 纸灰 `#dbe1e6`），
+   h2 不设 font-size 只染色，跟同页「本单元 9 节」的标题齐平（首轮压成 16px 看着矮半头，已改回）；
+   `@media print` 隐藏、窄屏 760px 下把「打开练习纸 ↗」换行。
+5. 顺带修 `stats_pages`：原来 `sum(len(s["blocks"]))` 把组卡当整页图算（七上 153→163），
+   改成只数 `kind == "fig"` 的块。页数回到真值：g7a 153 / g8a 160 / g9a 127。
+
+**二、首页语文页签报真数（改 `scripts/home_guide.py` + 重跑 `build_shelf.py`）**
+
+新增 `chn_jr_addl()`：册数、讲数、题数全部从六册 `addl-print.html` 内嵌 data JSON 现算，
+不写死「70 讲 700 题」（九上只有 5 单元，自然算成 10 讲 100 题）。语文 notes 末尾因此多一条
+「内容拓展：初中 6 册每册一份 A4 练习纸（70 讲 / 700 题…）」。数字变化：
+语文页签「6 册 · 35 单元 · **249 → 250** 课时」，八上卡「44 → **45** 课时」。
+课时口径是 `data/sections/<book>.json` 的 toc items 合计（六册 250），不是 `outline.stats`。
+
+**三、`outline.json` 只补 stats，不重跑抽取**
+
+`data/derived/chn/<book>/outline.json` 是 `extract_chn_junior.py` 从 PDF 抽的原样产物，
+重跑会把 D-660 手工补进去的第 21 课冲掉，所以不重跑，只按自身 items 重算顶层 stats：
+八上 `lessons 25→26`、`self_read 7→8`、`items 44→45`；其余五册重算后与现值一致，不动。
+九上 `units: 6` **保持不动**——extract 的口径是「目录里有几个单元节点」（第六单元 pending 空壳也数），
+而首页「5 单元」数的是落页单元，两者本来就不同口径，不是 bug。
+
+**四、搜索索引重跑**
+
+`build_search.py` 重跑后 `search.html` 543 KB。初中语文是「一行一单元」（`chn_j_rows`，六册 36 行），
+八上第五单元的课名串已含「人民英雄永垂不朽」，点进去落到 `u5.html`。这是既有设计（单元粒度），
+不是漏了节级行；要节级搜索得另起一条 `section_links` 驱动的 rows，本轮不做。
+
+**已知遗留（不在本轮范围）**
+
+- `build_search.py` 落点自检报 137 条指向不存在的页面，全是 `math/math-g1a/index.html?u=…`
+  这套旧数学册架路径（D-547 已退役），属数学线，待那边切换数据源。
+- 首页「节课页 2515 → 2516」是当前磁盘现算值，含并行线数学的 1 页变化；首页本来就随工作区口径走。
+- 语文 notes 里「会认/会写 18 册按字去重」「按字查课文 chars.html」两条是小学口径，
+  和初中同段出现，属既有文案，未动。
+
+复跑 `build_chn_jr_web.py chn-g7a…chn-g9b` → `build_shelf.py` → `build_search.py` 即得同一结果。
+本地提交，不 push。
