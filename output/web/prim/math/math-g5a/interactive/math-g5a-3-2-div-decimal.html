@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一个数除以小数 · 互动课件（五年级上册 3.2）</title>
+<style>
+:root{--blue:#4f46e5;--teal:#0f766e;--amber:#b45309;--red:#dc2626;--green:#15803d;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}
+body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;box-shadow:0 8px 24px rgba(13,148,136,.18);}
+.head h1{margin:0 0 6px;font-size:23px;letter-spacing:.5px;}
+.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s;}
+.tab:hover{background:#f0fdfa;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 4px 12px rgba(15,118,110,.3);}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;box-shadow:0 4px 18px rgba(15,23,42,.05);}
+.panel.active{display:block;}
+.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:stretch;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px 8px 4px;min-width:0;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}
+.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}
+.scope .bt{color:#92400e;}
+.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;transition:.12s;line-height:1.5;}
+.opt:hover{border-color:var(--teal);background:#f0fdfa;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}
+.score{font-size:13px;color:var(--muted);margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;line-height:1.7;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;break-inside:avoid;border:none;box-shadow:none;}.head{box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>3.2 一个数除以小数 · 小数点同步移动与补 0</h1>
+    <div class="sub">人教版五年级上册 · 教材第 31–32 页正文探究 ｜ 例 4 商不变转化（7.65÷0.85） · 例 5 位数不够补 0（12.6÷0.28） · 一看二移三算</div>
+  </div>
+  <div class="crumb">配套节页：《3.2 一个数除以小数》教材页（五年级上册） ｜ 本课件只做例 4、例 5 与算法讨论；第 31–32 页“做一做”、第 33–34 页练习六与第 35 页例 6 在纸质教材完成</div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="panels"></div>
+  <div class="foot-note">EduAtlas 小学数学 · 五年级上册 · 3.2 一个数除以小数互动课件（自包含，无外部资源）<br>建议配合教材第 31–35 页使用；做一做、练习六与竖式书写请在课本上完成。</div>
+</div>
+
+<script>
+"use strict";
+const SVGNS="http://www.w3.org/2000/svg";
+const VB="32 160 936 440";
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},attrs||{}),parent);t.textContent=s;return t;}
+function mrect(parent,x,y,w,h,rx,fill,stroke,sw){return el("rect",{x,y,width:w,height:h,rx:rx||14,fill:fill||"#fbfcfe",stroke:stroke||"#e5e7eb","stroke-width":sw||1.5},parent);}
+function line(parent,x1,y1,x2,y2,stroke,sw,dash){return el("line",{x1,y1,x2,y2,stroke:stroke||"#94a3b8","stroke-width":sw||2,"stroke-dasharray":dash||""},parent);}
+function circle(parent,cx,cy,r,fill,stroke,sw){return el("circle",{cx,cy,r,fill:fill||"#fff",stroke:stroke||"#334155","stroke-width":sw||2},parent);}
+function poly(parent,pts,fill,stroke,sw,dash){return el("polygon",{points:pts.map(p=>p[0]+","+p[1]).join(" "),fill:fill||"none",stroke:stroke||"#1f2937","stroke-width":sw||3,"stroke-linejoin":"round","stroke-dasharray":dash||""},parent);}
+function arrowHead(parent,x,y,ang,color,size){
+  const a=ang*Math.PI/180,s=size||11;
+  const p1=[x,y],p2=[x-s*Math.cos(a-0.42),y-s*Math.sin(a-0.42)],p3=[x-s*Math.cos(a+0.42),y-s*Math.sin(a+0.42)];
+  poly(parent,[p1,p2,p3],color,"none",0);
+}
+function arrow(parent,x1,y1,x2,y2,color,label){
+  const c=color||"#0d9488";
+  line(parent,x1,y1,x2,y2,c,2.8);
+  arrowHead(parent,x2,y2,Math.atan2(y2-y1,x2-x1)*180/Math.PI,c,11);
+  if(label)txt(parent,(x1+x2)/2,(y1+y2)/2-11,label,{"font-size":15,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+}
+function estimateW(s,size){let w=0;for(const ch of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》]/.test(ch)?size:size*0.56;return w;}
+function wrapLines(s,maxW,size){
+  const tokens=s.match(/[0-9A-Za-z]+(?:[.．\-+×÷=][0-9A-Za-z]+)*|[^\s0-9A-Za-z]|\s+/g)||[];
+  const noHead="，。、；：）】」’”";
+  const out=[];let l="";
+  for(const tk of tokens){
+    if(/^\s+$/.test(tk)){if(l&&!l.endsWith(" "))l+=" ";continue;}
+    if(estimateW(l+tk,size)>maxW&&l.trim()!==""){
+      if(noHead.includes(tk)){l+=tk;continue;}
+      out.push(l.replace(/\s+$/,""));l=tk;
+    }else l+=tk;
+  }
+  if(l.trim())out.push(l.replace(/\s+$/,""));
+  return out;
+}
+function wrapText(parent,s,x,y,maxW,lh,size,fill){
+  let yy=y;wrapLines(s,maxW,size).forEach(ln=>{txt(parent,x,yy,ln,{"font-size":size,fill});yy+=lh;});return yy;
+}
+function svgBtn(g,x,y,w,h,label,act,val,on,opts){
+  opts=opts||{};
+  const gg=el("g",{"data-act":act,style:"cursor:pointer"},g);
+  if(val!==undefined&&val!==null)gg.setAttribute("data-val",val);
+  const main=opts.main||"#0d9488",bd=opts.bd||"#5eead4",fg=opts.fg||"#0f766e";
+  mrect(gg,x,y,w,h,10,on?main:"#fff",on?main:bd,1.6);
+  txt(gg,x+w/2,y+h/2+(opts.fs||15.5)/2-1,label,{"font-size":opts.fs||15.5,"font-weight":700,fill:on?"#fff":fg,"text-anchor":"middle"});
+  return gg;
+}
+function vtxt(g,x,y,s,size,fill,weight,anchor){
+  return txt(g,x,y,s,{"font-size":size||19,fill:fill||"#1f2937","font-weight":weight||700,"text-anchor":anchor||"middle"});
+}
+
+const STEPS=[
+ {tab:"1 例4 转化",title:"活动 1 · 例 4：7.65 ÷ 0.85（除数是小数）",pill:"商不变 · 同步移动",
+  desc:"奶奶编中国结，编一个要用 0.85 m 丝绳，用 7.65 m 丝绳可以编几个？除数是小数，怎样把它转化成已经会算的整数除法？",
+  tips:"除数和被除数同时乘同一个数（0 除外），商不变；小数点移动的位数由除数的小数位数决定。",expr:"同时 ×100：0.85→85，7.65→765",
+  ruleTitle:"算理要点（例 4）",rule:"7.65÷0.85：用单位换算，7.65 m=765 cm、0.85 m=85 cm，765÷85=9；也可根据商不变规律，除数和被除数同时乘 100，转化成 765÷85=9。",
+  scope:"对应教材第 31 页例 4。同页“做一做”（2.6⟌62.4、0.34⟌2.38、0.16⟌0.544，先说同时扩大多少倍、怎样移小数点再计算）保持纸笔。"},
+ {tab:"2 例5 补0",title:"活动 2 · 例 5：12.6 ÷ 0.28（位数不够补 0）",pill:"同步右移 · 末尾补0",
+  desc:"12.6÷0.28，除数 0.28 是两位小数；把除数变成整数时，被除数 12.6 的位数不够，怎么办？",
+  tips:"被除数的小数点也要向右移动相同位数；位数不够时，在被除数的末尾用 0 补足。",expr:"12.6→1260（补 1 个 0），0.28→28",
+  ruleTitle:"算理要点（例 5）",rule:"除数 0.28 乘 100 变成 28；被除数 12.6 也乘 100，小数点向右移动两位，位数不够，在末尾补 1 个 0 变成 1260；1260÷28=45。",
+  scope:"对应教材第 32 页例 5 与“讨论”算法三条。同页“做一做”8 道计算题，以及第 2 组商与被除数大小关系的比较，均保持纸笔。"},
+ {tab:"3 算法三步",title:"活动 3 · 除数是小数的除法怎样算",pill:"一看 · 二移 · 三算",
+  desc:"结合例 4、例 5，把教材第 32 页“讨论”的算法整理成三步；关键是小数点移动的方向、位数，以及位数不够时补 0。",
+  tips:"移动位数以除数的小数位数为准；除数变成整数后，再按除数是整数的小数除法计算。",expr:"一看 · 二移 · 三算",
+  ruleTitle:"计算法则（教材结论）",rule:"①先移动除数的小数点，使它变成整数；②除数的小数点向右移动几位，被除数的小数点也向右移动几位（位数不够的，在被除数的末尾用 0 补足）；③然后按除数是整数的小数除法进行计算。",
+  scope:"对应教材第 32 页“讨论”。第 33–34 页练习六题 1–10（转化、改错、计算、填表、应用、找规律、分段计费）全部保持纸笔，不做互动。"},
+ {tab:"4 小结核对",title:"活动 4 · 知识网络与核对",pill:"转化 · 补0 · 核对",
+  desc:"回顾除数是小数的除法算法，完成 4 题核对。",
+  tips:"除数化整数、被除数同步移；位数不够就补 0，再按整数除法计算。",expr:"一看 · 二移 · 三算",
+  ruleTitle:"本节知识网络",rule:"①商不变：除数和被除数同时乘同一个不为 0 的数；②小数点同步向右移动，位数不够在末尾补 0；③按除数是整数的小数除法计算，商的小数点对齐，可用“商×除数=被除数”验算。",
+  scope:"小结覆盖第 31–32 页例 4、例 5 与算法讨论；第 35 页例 6（商的近似数、去尾法与进一法）及其“做一做”、练习六均保持纸笔，例 6 另作后续评估。"}
+];
+
+const state={step:0,score:0,picks:{},p4:0,p5:0};
+
+const QUIZ=[
+ {q:"把 7.65÷0.85 转化成除数是整数的除法，正确的是（ ）。",opts:["765÷85","7.65÷85","76.5÷85","765÷8.5"],ans:0,why:"除数 0.85 乘 100 变成 85，被除数 7.65 也要同时乘 100 变成 765，商才不变。"},
+ {q:"计算 12.6÷0.28 时，被除数 12.6 的小数点向右移动两位、位数不够，应当（ ）。",opts:["保持 12.6 不变","在末尾补 1 个 0，变成 1260","在末尾补 2 个 0，变成 12600","把小数点直接去掉"],ans:1,why:"12.6 右移一位是 126，再移一位要在末尾补 1 个 0，得到 1260；除数同时变成 28。"},
+ {q:"移动小数点把除数变成整数时，被除数的小数点应当（ ）。",opts:["保持不动","只在除数上移动","向右移动相同的位数，位数不够就补 0","向左移动相同的位数"],ans:2,why:"根据商不变规律，除数和被除数要同时扩大相同倍数，小数点向右移动相同的位数。"},
+ {q:"下面算式中，商等于被除数的是（ ）。",opts:["4.8÷1.2","4.8÷1","4.8÷0.8","4.8÷0.4"],ans:1,why:"除数是 1 时，一个数除以 1 仍等于它本身；除数大于 1 商变小，除数小于 1 商变大。"}
+];
+
+const tabsEl=document.getElementById("tabs"),panelsEl=document.getElementById("panels");
+STEPS.forEach((s,i)=>{
+ const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.dataset.step=i;
+ b.addEventListener("click",()=>{state.step=i;render();});tabsEl.appendChild(b);
+ const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panelsEl.appendChild(p);
+});
+
+function render(){
+ [...tabsEl.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panelsEl.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);
+ panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const goal=document.createElement("p");goal.className="goal";goal.textContent=s.desc;panel.appendChild(goal);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":s.title});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ drawCanvas(svg,state.step);
+ drawRight(side,state.step);
+ if(state.step===3)drawQuiz(panel);
+}
+
+function drawCanvas(g,i){
+ mrect(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);
+ txt(g,64,202,STEPS[i].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700,fill:"#0f172a"});
+ if(i===0)drawS1(g);
+ if(i===1)drawS2(g);
+ if(i===2)drawS3(g);
+ if(i===3)drawS4(g);
+}
+
+/* 通用：题面卡 / 讲解卡 / 底部结论 / 右控制卡 / 步骤清单 */
+function stemCard(g,text){mrect(g,60,224,544,42,10,"#ffffff","#99f6e4",1.5);txt(g,78,252,text,{"font-size":19,"font-weight":800,fill:"#0f766e"});}
+function noteCard(g,x,y,w,h,title,lines,accent){
+ const c=accent||"#0f766e";
+ mrect(g,x,y,w,h,12,"#f8fafc","#cbd5e1",1.4);
+ txt(g,x+16,y+28,title,{"font-size":15,"font-weight":800,fill:c});
+ let yy=y+52;
+ lines.forEach(ln=>{yy=wrapText(g,ln,x+16,yy,w-32,21,14.5,"#334155")+4;});
+}
+function bottomBar(g,text,ok){
+ mrect(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);
+ const lines=wrapLines(text,512,14.5);
+ const ys=lines.length>1?[557,575]:[567];
+ lines.slice(0,2).forEach((ln,i)=>txt(g,76,ys[i],ln,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));
+}
+function ctrlCard(g,title,sub){
+ const kx=628,ky=222,kw=288,kh=358;
+ mrect(g,kx,ky,kw,kh,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,kx+18,ky+32,title,{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ if(sub)wrapText(g,sub,kx+18,ky+54,kw-36,19,13,"#0f766e");
+ return {kx,ky,kw,kh};
+}
+function stepList(g,x,y,steps,ph,gap){
+ steps.forEach((s,k)=>{
+  const done=k<=ph;
+  circle(g,x+9,y-5,9,done?"#0d9488":"#fff",done?"#0d9488":"#99f6e4",1.6);
+  txt(g,x+9,y-1,done?"✓":"",{"font-size":12,"font-weight":800,fill:"#fff","text-anchor":"middle"});
+  txt(g,x+27,y,s,{"font-size":13.5,fill:done?"#115e59":"#94a3b8","font-weight":done?700:500});
+  y+=gap;
+ });
+}
+function nextBtn(g,kx,ky,kw,ph,total,act){
+ const label=ph>=total?"重新演示":"下一步（"+(ph+1)+"/"+total+"）";
+ svgBtn(g,kx+18,ky+62,kw-36,44,label,act,null,ph>=total,{main:ph>=total?"#b45309":"#0d9488",bd:"#5eead4",fg:"#0f766e",fs:15});
+}
+
+/* ============ S1 例4：7.65÷0.85=9 ============ */
+function drawS1(g){
+ stemCard(g,"例 4：7.65 ÷ 0.85 = ?（编中国结）");
+ const ph=state.p4;
+ // 转化卡
+ mrect(g,60,278,252,98,12,"#ffffff","#cbd5e1",1.4);
+ txt(g,74,299,"除数是小数 → 同时 ×100",{"font-size":13,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+ vtxt(g,186,323,"7.65 ÷ 0.85",18,ph>=1?"#94a3b8":"#1f2937",700);
+ txt(g,186,343,ph>=1?"↓ 同时乘 100":"小数点怎样移动？",{"font-size":12.5,"font-weight":700,fill:ph>=1?"#dc2626":"#94a3b8","text-anchor":"middle"});
+ vtxt(g,186,367,ph>=2?"765 ÷ 85":"? ÷ ?",19,ph>=2?"#0f766e":"#cbd5e1",800);
+ // 竖式卡
+ mrect(g,60,384,252,146,12,"#ffffff","#cbd5e1",1.4);
+ if(ph<3){
+  wrapText(g,"先完成小数点移动，再列竖式计算。",76,450,220,20,13.5,"#94a3b8");
+ }else{
+  vtxt(g,190,407,"9",22,"#0f766e",800);
+  vtxt(g,92,431,"8",19);vtxt(g,112,431,"5",19);
+  txt(g,126,431,")",{"font-size":22,"font-weight":700});
+  vtxt(g,150,431,"7",19);vtxt(g,170,431,"6",19);vtxt(g,190,431,"5",19);
+  line(g,140,438,208,438,"#334155",1.6);
+  vtxt(g,150,460,"7",18);vtxt(g,170,460,"6",18);vtxt(g,190,460,"5",18);
+  line(g,140,467,208,467,"#94a3b8",1.3);
+  vtxt(g,190,489,"0",18,"#15803d",800);
+  if(ph>=4)txt(g,186,515,"验算：0.85×9=7.65",{"font-size":12.5,fill:"#15803d","font-weight":700,"text-anchor":"middle"});
+ }
+ const notes=[
+  ["提出问题","7.65 m 丝绳，每个中国结用 0.85 m，求个数用 7.65÷0.85；除数是小数。"],
+  ["除数变整数","0.85 是两位小数，小数点向右移动两位，乘 100 变成 85。"],
+  ["被除数同步","根据商不变规律，7.65 也乘 100，小数点右移两位变成 765，转化成 765÷85。"],
+  ["列竖式计算","85×9=765，商 9，正好除尽，余数是 0。"],
+  ["作答并验算","7.65÷0.85=9（个）；用 0.85×9=7.65 验算，结果正确。"]
+ ][ph];
+ noteCard(g,324,278,280,252,notes[0],[notes[1]],"#0f766e");
+ bottomBar(g,ph>=4?"7.65 ÷ 0.85 = 9（个）：除数和被除数同时 ×100，商不变。":"提示：点右侧“下一步”，先看小数点怎样同步移动。",ph>=4);
+ // 右控制卡
+ const {kx,ky,kw}=ctrlCard(g,"分步演示","");
+ nextBtn(g,kx,ky,kw,ph,4,"ex4next");
+ stepList(g,kx+18,ky+128,["提出问题","除数 ×100 变 85","被除数 ×100 变 765","竖式商 9","验算并作答"],ph,32);
+ mrect(g,kx+18,ky+272,kw-36,72,10,"#ffffff","#99f6e4",1.3);
+ txt(g,kx+32,ky+293,"单位换算（另一种思路）",{"font-size":13,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+ txt(g,kx+32,ky+313,"7.65 m = 765 cm",{"font-size":13,fill:"#334155","text-anchor":"start"});
+ txt(g,kx+32,ky+332,"0.85 m = 85 cm",{"font-size":13,fill:"#334155","text-anchor":"start"});
+}
+
+/* ============ S2 例5：12.6÷0.28=45（补0） ============ */
+function drawS2(g){
+ stemCard(g,"例 5：12.6 ÷ 0.28 = ?（位数不够怎么办）");
+ const ph=state.p5;
+ // 转化卡
+ mrect(g,60,278,288,98,12,"#ffffff","#cbd5e1",1.4);
+ txt(g,74,299,"除数两位小数：小数点右移两位",{"font-size":13,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+ vtxt(g,204,322,"12.6 ÷ 0.28",18,ph>=1?"#94a3b8":"#1f2937",700);
+ vtxt(g,204,348,ph>=2?"1260 ÷ 28":"? ÷ ?",19,ph>=2?"#0f766e":"#cbd5e1",800);
+ if(ph>=2)txt(g,204,370,"12.6 右移两位，末尾补 1 个 0",{"font-size":12.5,"font-weight":700,fill:"#15803d","text-anchor":"middle"});
+ else txt(g,204,370,ph>=1?"被除数也要右移两位":"先移动除数的小数点",{"font-size":12.5,"font-weight":700,fill:"#94a3b8","text-anchor":"middle"});
+ // 竖式卡
+ mrect(g,60,382,288,148,12,"#ffffff","#cbd5e1",1.4);
+ if(ph<3){
+  wrapText(g,"完成转化、补 0 后，再列竖式计算。",76,452,256,20,13.5,"#94a3b8");
+ }else{
+  vtxt(g,176,404,"4",19,"#0f766e",800);
+  if(ph>=4)vtxt(g,194,404,"5",19,"#0f766e",800);
+  vtxt(g,88,425,"2",17);vtxt(g,106,425,"8",17);
+  txt(g,119,425,")",{"font-size":20,"font-weight":700});
+  vtxt(g,140,425,"1",17);vtxt(g,158,425,"2",17);vtxt(g,176,425,"6",17);vtxt(g,194,425,"0",17);
+  line(g,130,433,212,433,"#334155",1.6);
+  vtxt(g,140,451,"1",16);vtxt(g,158,451,"1",16);vtxt(g,176,451,"2",16);
+  line(g,130,459,212,459,"#94a3b8",1.3);
+  vtxt(g,158,475,"1",16,"#b45309",800);vtxt(g,176,475,"4",16,"#b45309",800);vtxt(g,194,475,"0",16,"#b45309",800);
+  if(ph>=4){
+   vtxt(g,158,497,"1",16);vtxt(g,176,497,"4",16);vtxt(g,194,497,"0",16);
+   line(g,150,505,212,505,"#94a3b8",1.3);
+   vtxt(g,194,521,"0",16,"#15803d",800);
+  }
+ }
+ const notes=[
+  ["观察除数","0.28 是两位小数，要把它变成整数，小数点向右移动两位。"],
+  ["除数变 28","0.28×100=28，除数的小数点划掉并右移两位。"],
+  ["被除数补 0","12.6 也乘 100；右移两位时位数不够，在末尾补 1 个 0，变成 1260。"],
+  ["商 4 余 14","126÷28 商 4，28×4=112，余 14；落下末位 0 成 140。"],
+  ["商 5 得 45","140÷28 商 5，28×5=140，余 0；12.6÷0.28=45，验算 28×45=1260。"]
+ ][ph];
+ noteCard(g,360,278,244,252,notes[0],[notes[1]],"#0f766e");
+ bottomBar(g,ph>=4?"12.6 ÷ 0.28 = 45：位数不够时，在被除数末尾补 0 再除。":"提示：点右侧“下一步”，重点看被除数怎样补 0。",ph>=4);
+ // 右控制卡
+ const {kx,ky,kw}=ctrlCard(g,"分步演示","");
+ nextBtn(g,kx,ky,kw,ph,4,"ex5next");
+ stepList(g,kx+18,ky+128,["观察除数两位小数","除数右移两位变 28","被除数补 0 变 1260","商 4，余 14 落 0","商 5，得 45 并验算"],ph,32);
+ mrect(g,kx+18,ky+272,kw-36,72,10,"#ffffff","#99f6e4",1.3);
+ wrapText(g,"补 0 后再除；商的小数点要和移动后的被除数对齐。",kx+32,ky+294,kw-64,20,13,"#115e59");
+}
+
+/* ============ S3 算法三步（静态知识网络） ============ */
+function drawS3(g){
+ mrect(g,48,222,372,358,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,64,250,"一看 · 二移 · 三算",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ const steps=[
+  {n:"1",t:"一看",d:"看除数有几位小数，确定小数点要向右移动几位。",c:"#0f766e",bg:"#ffffff",bd:"#99f6e4"},
+  {n:"2",t:"二移",d:"除数小数点右移变成整数；被除数小数点向右移动相同位数，位数不够就在末尾补 0。",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+  {n:"3",t:"三算",d:"按除数是整数的小数除法计算，商的小数点与移动后的被除数对齐。",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"}
+ ];
+ steps.forEach((s,k)=>{
+  const y=266+k*100;
+  mrect(g,64,y,340,88,12,s.bg,s.bd,1.5);
+  circle(g,92,y+30,15,s.c,"none",0);
+  txt(g,92,y+36,s.n,{"font-size":17,"font-weight":800,fill:"#fff","text-anchor":"middle"});
+  txt(g,118,y+36,s.t,{"font-size":17,"font-weight":800,fill:s.c,"text-anchor":"start"});
+  wrapText(g,s.d,80,y+58,312,20,13.5,"#374151");
+ });
+ const cards=[
+  {t:"依据：商不变规律",d:"除数和被除数同时乘同一个不为 0 的数，商不变。例：0.85×100=85，7.65×100=765。",c:"#0f766e",bg:"#f0fdfa",bd:"#99f6e4"},
+  {t:"位数不够怎么办",d:"12.6÷0.28：被除数 12.6 只有一位小数，右移两位不够，在末尾补 1 个 0，变成 1260。",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"一个提醒",d:"移动位数以除数为准；除数变成整数后，再按 3.1 学过的“除数是整数”的方法计算。",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"}
+ ];
+ cards.forEach((c,k)=>{
+  const y=222+k*124;
+  mrect(g,436,y,480,112,14,c.bg,c.bd,1.6);
+  txt(g,458,y+32,c.t,{"font-size":18,"font-weight":800,fill:c.c,"text-anchor":"start"});
+  wrapText(g,c.d,458,y+58,440,21,14.5,"#374151");
+ });
+}
+
+/* ============ S4 知识网络 ============ */
+function drawS4(g){
+ mrect(g,48,222,372,358,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,64,250,"本节三条主线",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ const nets=[
+  {t:"① 商不变，除数化整数",d:"除数和被除数同时乘 10、100……，把除数变成整数，商不变（7.65÷0.85=765÷85）。",c:"#0f766e",bg:"#f0fdfa",bd:"#99f6e4"},
+  {t:"② 同步移动，不够补 0",d:"被除数小数点向右移动相同位数；位数不够时，在末尾用 0 补足（12.6→1260）。",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"③ 按整数除法计算",d:"除数变成整数后按 3.1 的方法除，商的小数点对齐，可用乘法验算。",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"}
+ ];
+ nets.forEach((n,k)=>{
+  const y=266+k*100;
+  mrect(g,64,y,340,88,12,n.bg,n.bd,1.5);
+  txt(g,80,y+30,n.t,{"font-size":15.5,"font-weight":800,fill:n.c,"text-anchor":"start"});
+  wrapText(g,n.d,80,y+54,312,20,13.5,"#374151");
+ });
+ const cards=[
+  {t:"例 4 · 同时 ×100",d:"7.65÷0.85 = 765÷85 = 9（个）；米和厘米换算也能得到同样结果。",c:"#0f766e",bg:"#f0fdfa",bd:"#99f6e4"},
+  {t:"例 5 · 末尾补 0",d:"12.6÷0.28 = 1260÷28 = 45；被除数右移两位不够，补 1 个 0。",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"易错提醒",d:"移动位数看除数；被除数要同步移、不够就补 0；算完用“商×除数=被除数”验算。",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"}
+ ];
+ cards.forEach((cc2,k)=>{
+  const y=222+k*124;
+  mrect(g,436,y,480,112,14,cc2.bg,cc2.bd,1.6);
+  txt(g,458,y+32,cc2.t,{"font-size":18,"font-weight":800,fill:cc2.c,"text-anchor":"start"});
+  wrapText(g,cc2.d,458,y+58,440,21,15,"#374151");
+ });
+}
+
+/* ================= 右栏 HTML ================= */
+function drawRight(side,i){
+ const s=STEPS[i];
+ const rule=document.createElement("div");rule.className="box rule";
+ rule.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";
+ side.appendChild(rule);
+ const scope=document.createElement("div");scope.className="box scope";
+ scope.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";
+ side.appendChild(scope);
+ const tip=document.createElement("div");tip.className="box";
+ tip.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";
+ side.appendChild(tip);
+}
+
+/* ================= 测验 ================= */
+function drawQuiz(panel){
+ const qb=document.createElement("div");qb.className="quiz";
+ const qtitle=document.createElement("div");qtitle.className="q";
+ qtitle.textContent="随堂核对（4 题，答完显示得分；可反复修改）";qb.appendChild(qtitle);
+ QUIZ.forEach((item,qi)=>{
+   const qd=document.createElement("div");qd.style.marginBottom="14px";
+   const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+item.q;qd.appendChild(qq);
+   const opts=document.createElement("div");opts.className="opts";
+   item.opts.forEach((op,oi)=>{
+     const b=document.createElement("button");b.className="opt";b.textContent=op;b.dataset.q=qi;b.dataset.o=oi;
+     b.addEventListener("click",()=>answer(qi,oi,opts,qd));
+     opts.appendChild(b);
+   });
+   qd.appendChild(opts);
+   const fb=document.createElement("div");fb.className="feedback";fb.dataset.fb=qi;qd.appendChild(fb);
+   qb.appendChild(qd);
+ });
+ const score=document.createElement("div");score.className="score";score.id="score";
+ score.textContent="当前得分："+state.score+" / 4（选择答案后即时反馈）";
+ qb.appendChild(score);
+ panel.appendChild(qb);
+}
+function answer(qi,oi,opts,qd){
+ const item=QUIZ[qi];const fb=qd.querySelector("[data-fb]");
+ [...opts.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;
+   if(k===item.ans)b.classList.add("correct");
+   if(k===oi&&oi!==item.ans)b.classList.add("wrong");
+   if(k!==item.ans)b.disabled=true;
+ });
+ if(oi===item.ans){
+   if(state.picks[qi]===undefined)state.score++;
+   state.picks[qi]=oi;fb.className="feedback good";fb.style.color="#15803d";fb.textContent="✓ 答对了。"+item.why;
+ }else{
+   state.picks[qi]=oi;fb.className="feedback bad";fb.style.color="#dc2626";fb.textContent="再想一想。提示："+item.why;
+ }
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4（答错可点正确项继续）";
+}
+
+/* ================= 事件委托 ================= */
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");
+ if(!b)return;
+ const a=b.dataset.act,v=b.dataset.val;
+ if(a==="ex4next"){state.p4=state.p4>=4?0:state.p4+1;render();}
+ else if(a==="ex5next"){state.p5=state.p5>=4?0:state.p5+1;render();}
+});
+
+render();
+</script>
+</body>
+</html>
