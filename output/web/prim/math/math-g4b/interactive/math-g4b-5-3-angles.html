@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三角形的内角和互动课件（四下 5.3）</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0e7490; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0e7490; background: #cffafe; border: 1px solid #67e8f9; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0e7490; border-color: #0e7490; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper span { min-width: 220px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+  @media print { .controls { display: none !important; } #app { grid-template-rows: 56px 1fr; } }
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0e7490; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #0e7490; stroke-width: 2; }
+  .f-opt text { fill: #0e7490; font-size: 14.5px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.sel text { fill: #92400e; }
+  .f-opt.good rect { fill: #bbf7d0; stroke: #15803d; }
+  .f-opt.good text { fill: #15803d; }
+  .f-opt.bad rect { fill: #fee2e2; stroke: #dc2626; }
+  .f-opt.bad text { fill: #dc2626; }
+  .svg-btn { cursor: pointer; }
+  .svg-btn rect { fill: #0e7490; stroke: #0e7490; stroke-width: 1.6; }
+  .svg-btn:hover rect { fill: #155e75; }
+  .svg-btn text { fill: #fff; font-size: 13.5px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .pick { cursor: pointer; }
+  .pick .box { fill: #fff; stroke: #0e7490; stroke-width: 1.8; }
+  .pick.on .box { fill: #0e7490; }
+  .pick text { fill: #0e7490; font-size: 14px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .pick.on text { fill: #fff; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">△</span>
+    <h1>三角形的内角和</h1>
+    <span class="sub">四年级下册 · 第五单元 三角形 · 教材第 65–66 页（例 6 三角形、例 7 四边形；做一做与练习十六保持纸笔）</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 5.3</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap"><div id="stage"></div></main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <div class="stepper">
+        <button type="button" class="btn" id="step-prev">‹ 上一步</button>
+        <span id="step-label">步骤 1/4 · 量一量</span>
+        <button type="button" class="btn" id="step-next">下一步 ›</button>
+      </div>
+    </div>
+    <div class="ctrl-group"><button type="button" class="btn primary" id="check-btn">核对本题</button></div>
+    <button type="button" class="btn" id="reset">重置全部</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+<script>
+(function () {
+'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '三角形的内角和互动课件' });
+  stage.appendChild(scene);
+  var view = svgEl('g', {}); scene.appendChild(view);
+  var INK = '#1f2d3d', TEAL = '#0e7490', RED = '#dc2626', GREEN = '#15803d', ORANGE = '#d97706', BLUE = '#1d4ed8';
+  var ANG = ['#0e7490', '#d97706', '#15803d'];
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    t.textContent = str; return t;
+  }
+  function measureW(s, size) { var c = document.createElement('canvas').getContext('2d'); c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif'; return c.measureText(s).width; }
+  var NO_LINE_START = '，。、；：！？）】》」』.,;:!?)]}';
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) { var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line && NO_LINE_START.indexOf(ch) < 0) { out.push(line); line = ch; } else line += ch; }
+    if (line) out.push(line); return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var g = svgEl('g', {});
+    wrapText(str, maxW, size || 15).forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls || 'bd-text', { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    var style = '';
+    if (extra) for (var k in extra) { if (k === 'fill' || k === 'stroke' || k === 'stroke-width' || k === 'opacity' || k === 'stroke-dasharray') style += k + ':' + extra[k] + ';'; else at[k] = extra[k]; }
+    if (style) at.style = style;
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) { var g = svgEl('g', {}); g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' })); return g; }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 64, title, 'bd-card-title')); if (sub) g.appendChild(text(80, 94, sub, 'bd-card-sub'));
+    view.appendChild(g); return g;
+  }
+  function rightCard() { var g = card(980, 20, 580, 840); view.appendChild(g); return g; }
+  function panelTitle(g, s) { g.appendChild(text(88, 200, s, 'bd-kicker', { size: 16, weight: 800, fill: '#0f172a' })); }
+  function svgButton(g, x, y, w, h, label, ui) {
+    var b = svgEl('g', { class: 'svg-btn', role: 'button', tabindex: '0' }); b.setAttribute('data-ui', ui);
+    b.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 10 }));
+    b.appendChild(text(x + w / 2, y + h / 2 + 1, label, '', { size: 13.5, weight: 800, anchor: 'middle', baseline: 'central' }));
+    g.appendChild(b); return b;
+  }
+  function pickBtn(g, x, y, w, h, label, attr, val, on) {
+    var b = svgEl('g', { class: 'pick' + (on ? ' on' : ''), role: 'button', tabindex: '0' });
+    b.setAttribute('data-' + attr, val);
+    b.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 10, class: 'box' }));
+    b.appendChild(text(x + w / 2, y + h / 2 + 1, label, '', { size: 13.5, weight: 800, anchor: 'middle', baseline: 'central' }));
+    g.appendChild(b); return b;
+  }
+  function unit(a, b) { var dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1; return { x: dx / L, y: dy / L }; }
+  function angleAt(v, p, q) {
+    var ax = p[0] - v[0], ay = p[1] - v[1], bx = q[0] - v[0], by = q[1] - v[1];
+    var d = ax * bx + ay * by, m = Math.hypot(ax, ay) * Math.hypot(bx, by) || 1;
+    var c = Math.max(-1, Math.min(1, d / m)); return Math.acos(c) * 180 / Math.PI;
+  }
+  function arcAt(g, v, p, q, r, color, w) {
+    var u1 = unit(v, p), u2 = unit(v, q), pts = [];
+    for (var i = 0; i <= 12; i++) { var t = i / 12, dx = u1.x * (1 - t) + u2.x * t, dy = u1.y * (1 - t) + u2.y * t, L = Math.hypot(dx, dy) || 1; pts.push((v.x + dx / L * r).toFixed(1) + ',' + (v.y + dy / L * r).toFixed(1)); }
+    g.appendChild(svgEl('polyline', { points: pts.join(' '), fill: 'none', stroke: color || '#94a3b8', 'stroke-width': w || 1.7 }));
+  }
+  function angLabelPos(V, P, Q, r) {
+    var u1 = unit(V, P), u2 = unit(V, Q), mx = u1.x + u2.x, my = u1.y + u2.y, L = Math.hypot(mx, my) || 1;
+    return { x: V.x + mx / L * r, y: V.y + my / L * r };
+  }
+  /* 由 B、C 两角（度）与底边 L 精确构造三角形（局部坐标，y 向上，B=(0,0) C=(L,0)） */
+  function buildTri(aB, aC, L) {
+    var ar = Math.PI / 180;
+    var t = L * Math.sin(aC * ar) / Math.sin((aB + aC) * ar);
+    return { A: { x: t * Math.cos(aB * ar), y: t * Math.sin(aB * ar) }, B: { x: 0, y: 0 }, C: { x: L, y: 0 } };
+  }
+  /* 相似变换到目标框：底边落在 baseY，水平居中 cx，不改变角度 */
+  function fitTri(tri, cx, baseY, maxW, maxH) {
+    var pts = [tri.A, tri.B, tri.C];
+    var minX = Math.min.apply(null, pts.map(function (p) { return p.x; })), maxX = Math.max.apply(null, pts.map(function (p) { return p.x; }));
+    var minY = Math.min.apply(null, pts.map(function (p) { return p.y; })), maxY = Math.max.apply(null, pts.map(function (p) { return p.y; }));
+    var s = Math.min(maxW / (maxX - minX), maxH / (maxY - minY)), mx = (minX + maxX) / 2;
+    function mp(p) { return { x: cx + (p.x - mx) * s, y: baseY - (p.y - minY) * s }; }
+    return { A: mp(tri.A), B: mp(tri.B), C: mp(tri.C) };
+  }
+  function polar(cx, cy, r, deg) { var a = deg * Math.PI / 180; return [cx + r * Math.cos(a), cy - r * Math.sin(a)]; }
+  /* 数学角 a0 -> a1（递减，走上半圆/整圆）的扇形 path，屏幕坐标已翻转 */
+  function sectorPath(cx, cy, r, a0, a1) {
+    var p0 = polar(cx, cy, r, a0), p1 = polar(cx, cy, r, a1), large = Math.abs(a0 - a1) > 180.01 ? 1 : 0;
+    return 'M' + cx + ',' + cy + ' L' + p0[0].toFixed(1) + ',' + p0[1].toFixed(1) +
+      ' A' + r + ',' + r + ' 0 ' + large + ' 1 ' + p1[0].toFixed(1) + ',' + p1[1].toFixed(1) + ' Z';
+  }
+
+  function freshState() { return { step: 0, picks: [null, null, null, null], fbs: [null, null, null, null], tri: 'acute', measured: false, tear: false, quad: 'split' }; }
+  var state = freshState();
+  var LAST = 3;
+
+  var TRI = [
+    { key: 'acute', name: '锐角三角形', aB: 70, aC: 50, angs: [60, 70, 50], col: GREEN },
+    { key: 'right', name: '直角三角形', aB: 90, aC: 55, angs: [35, 90, 55], col: BLUE },
+    { key: 'obtuse', name: '钝角三角形', aB: 35, aC: 25, angs: [120, 35, 25], col: RED }
+  ];
+  function triByKey(k) { return TRI.filter(function (t) { return t.key === k; })[0]; }
+
+  var STEPS = [
+    { title: '活动 1 · 量一量，算一算（例 6）', pill: '不同类型的三角形，三个内角的和都约是 180°', page: '教材第 65 页 例 6',
+      desc: '画几个不同类型的三角形，量一量、算一算三个内角的和。先选一种三角形，再点“量出三个角并求和”，看看锐角、直角、钝角三角形的内角和分别是多少。测量会有一点误差，结果都接近 180°。',
+      tips: '测量有误差，多个三角形的结果都接近 180°。', expr: '三角形内角和 ≈ 180°', ruleTitle: '量一量',
+      rule: '把三个内角度数相加：60°+70°+50°=180°，90°+55°+35°=180°，120°+35°+25°=180°。无论哪种三角形，内角和都约是 180°。' },
+    { title: '活动 2 · 剪一剪，拼一拼（例 6）', pill: '三个内角拼在一起，正好是一个平角（180°）', page: '教材第 65 页 例 6',
+      desc: '把一个三角形的三个角剪下来，顶点对齐、拼在一起，看看拼成了一个什么角。点“剪下三个角，拼一拼”，观察 ∠1、∠2、∠3 拼成的图形：外侧两条边成了一条直线，正好是一个平角。',
+      tips: '平角 = 180°，所以三角形内角和是 180°。', expr: '∠1 + ∠2 + ∠3 = 180°（平角）', ruleTitle: '撕拼验证',
+      rule: '剪拼时三个角的顶点重合，三个角依次相邻，最外侧两边在同一直线上，拼成一个平角。平角是 180°，由此验证三角形内角和是 180°。' },
+    { title: '活动 3 · 四边形的内角和（例 7）', pill: '分成 2 个三角形，或把 4 个角拼成周角，都是 360°', page: '教材第 66 页 例 7',
+      desc: '长方形、正方形的 4 个角都是直角，内角和是 90°×4=360°。一般四边形呢？用两种方法研究：连一条对角线分成 2 个三角形；或把 4 个角剪下来拼成一个周角。点按钮切换方法。',
+      tips: '四边形内角和 = 360°。', expr: '四边形内角和 = 360°', ruleTitle: '两种方法',
+      rule: '方法一：一条对角线把四边形分成 2 个三角形，180°+180°=360°。方法二：四个内角剪下拼在一起，顶点重合，正好拼成一个周角，周角是 360°。' },
+    { title: '活动 4 · 内角和知识网络', pill: '三角形 180°，四边形 360°，多边形可分成若干三角形', page: '教材第 65–66 页 例 6–7',
+      desc: '把今天的结论连起来：三角形的内角和是 180°，与它的形状、大小无关；四边形的内角和是 360°，可以分成 2 个三角形。更复杂的多边形，也可以分成若干个三角形来求内角和。',
+      tips: '大三角形分成两个小三角形，每个小三角形的内角和仍是 180°。', expr: '三角形 180° · 四边形 360°', ruleTitle: '结论网络',
+      rule: '三角形内角和 180°；四边形内角和 360°（180°×2）。一个多边形能分成几个三角形，内角和就是几个 180°。' }
+  ];
+  var QUIZ = [
+    { q: '三角形的内角和是多少度？', opts: ['180°', '360°', '90°'], ans: 0, ok: '正确！三角形内角和是 180°。', bad: '三角形三个内角的和是 180°。' },
+    { q: '把三角形的三个内角剪下来拼在一起，拼成的是一个什么角？', opts: ['平角（180°）', '周角（360°）', '直角（90°）'], ans: 0, ok: '正确！三个角拼成一个平角。', bad: '三个角拼在一起，外侧两边成一直线，是平角。' },
+    { q: '四边形的内角和是多少度？', opts: ['360°', '180°', '270°'], ans: 0, ok: '正确！四边形内角和是 360°。', bad: '四边形可分成 2 个三角形，180°×2=360°。' },
+    { q: '三角形的内角和与它的形状、大小有关系吗？', opts: ['没有关系，都是 180°', '三角形越大，内角和越大', '直角三角形的内角和更小'], ans: 0, ok: '正确！无论形状大小，内角和都是 180°。', bad: '内角和只与“是三角形”有关，与形状、大小无关。' }
+  ];
+
+  function optCol(g, x, y, w, opts, cur, fb, ans, attr, h, gap) {
+    opts.forEach(function (v, i) {
+      var yy = y + i * (h + gap), cls = 'f-opt' + (cur === i ? ' sel' : '');
+      if (fb === 'ok' && cur === i) cls = 'f-opt good';
+      else if (fb === 'bad') { if (i === ans) cls = 'f-opt good'; else if (cur === i) cls = 'f-opt bad'; }
+      var cg = svgEl('g', { class: cls }); cg.setAttribute('data-' + attr, i);
+      cg.appendChild(svgEl('rect', { x: x, y: yy, width: w, height: h, rx: 12 }));
+      cg.appendChild(text(x + w / 2, yy + h / 2 + 1, v, '', { size: 14.3, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+  }
+
+  /* ---------- S1 量一量 ---------- */
+  function drawMeasure(g) {
+    panelTitle(g, '例 6 · 量一量、算一算（点类型，再量角）');
+    TRI.forEach(function (t, i) {
+      pickBtn(g, 88 + i * 283, 212, 266, 44, t.name, 'tri', t.key, state.tri === t.key);
+    });
+    var t = triByKey(state.tri);
+    var tri = fitTri(buildTri(t.aB, t.aC, 260), 288, 536, 372, 232);
+    var P = [tri.A, tri.B, tri.C], names = ['∠1', '∠2', '∠3'];
+    g.appendChild(svgEl('polygon', { points: P.map(function (p) { return p.x + ',' + p.y; }).join(' '), fill: '#f0f9ff', stroke: TEAL, 'stroke-width': 2.6, 'stroke-linejoin': 'round' }));
+    [['A', tri.A], ['B', tri.B], ['C', tri.C]].forEach(function (d) {
+      g.appendChild(svgEl('circle', { cx: d[1].x, cy: d[1].y, r: 4.5, fill: TEAL }));
+    });
+    for (var i = 0; i < 3; i++) {
+      var V = P[i], Q1 = P[(i + 1) % 3], Q2 = P[(i + 2) % 3];
+      arcAt(g, V, Q1, Q2, 20, state.measured ? t.col : '#94a3b8', state.measured ? 2.6 : 1.7);
+      var lp = angLabelPos(V, Q1, Q2, 40);
+      g.appendChild(text(lp.x, lp.y, state.measured ? (names[i] + ' ' + t.angs[i] + '°') : names[i], '', { size: 14.5, weight: 800, anchor: 'middle', baseline: 'central', fill: state.measured ? t.col : '#64748b' }));
+    }
+    g.appendChild(text(288, 566, t.name + '（三个内角）', '', { size: 14, weight: 800, anchor: 'middle', fill: '#475569' }));
+    /* 右侧量算卡 */
+    g.appendChild(mrect(556, 270, 356, 298, 14, 'bd-white'));
+    g.appendChild(text(578, 300, '量出三个内角', '', { size: 14.5, weight: 800, fill: TEAL }));
+    for (var j = 0; j < 3; j++) {
+      var yy = 332 + j * 32;
+      g.appendChild(text(578, yy, names[j], '', { size: 15, weight: 800, fill: INK }));
+      g.appendChild(text(888, yy, state.measured ? (t.angs[j] + '°') : '? °', '', { size: 15, weight: 800, anchor: 'end', fill: state.measured ? t.col : '#94a3b8' }));
+    }
+    g.appendChild(svgEl('line', { x1: 578, y1: 420, x2: 890, y2: 420, stroke: '#e2e8f0' }));
+    if (state.measured) {
+      g.appendChild(text(734, 450, t.angs[0] + '° + ' + t.angs[1] + '° + ' + t.angs[2] + '°', '', { size: 17, weight: 800, anchor: 'middle', fill: INK }));
+      g.appendChild(text(734, 482, '= 180°', '', { size: 24, weight: 800, anchor: 'middle', fill: GREEN }));
+    } else {
+      g.appendChild(para(578, 446, '先点下方按钮，量出三个角并相加。', 312, 'bd-text', 13.5, 20));
+    }
+    svgButton(g, 578, 512, 312, 42, state.measured ? '隐藏度数' : '量出三个角并求和', 'measure');
+  }
+
+  /* ---------- S2 撕拼平角 ---------- */
+  function drawTear(g) {
+    panelTitle(g, '例 6 · 剪下三个角，拼成一个平角');
+    var tri = fitTri(buildTri(70, 50, 240), 250, 492, 300, 214);
+    var P = [tri.A, tri.B, tri.C], names = ['∠1', '∠2', '∠3'];
+    g.appendChild(svgEl('polygon', { points: P.map(function (p) { return p.x + ',' + p.y; }).join(' '), fill: '#f0f9ff', stroke: TEAL, 'stroke-width': 2.6, 'stroke-linejoin': 'round' }));
+    for (var i = 0; i < 3; i++) {
+      var V = P[i], Q1 = P[(i + 1) % 3], Q2 = P[(i + 2) % 3];
+      arcAt(g, V, Q1, Q2, 19, ANG[i], 2.6);
+      var lp = angLabelPos(V, Q1, Q2, 38);
+      g.appendChild(text(lp.x, lp.y, names[i], '', { size: 15, weight: 800, anchor: 'middle', baseline: 'central', fill: ANG[i] }));
+    }
+    g.appendChild(text(250, 516, '原来的三角形', '', { size: 13.5, weight: 700, anchor: 'middle', fill: '#64748b' }));
+    svgButton(g, 110, 536, 280, 42, state.tear ? '还原三角形' : '剪下三个角，拼一拼', 'tear');
+    /* 箭头 */
+    g.appendChild(text(470, 400, '→', '', { size: 46, weight: 800, anchor: 'middle', fill: state.tear ? TEAL : '#cbd5e1' }));
+    /* 右侧拼合卡 */
+    g.appendChild(mrect(500, 214, 412, 356, 14, 'bd-white'));
+    g.appendChild(text(522, 244, '拼一拼：顶点重合', '', { size: 14.5, weight: 800, fill: TEAL }));
+    var O = { x: 706, y: 430 }, R = 102;
+    if (!state.tear) {
+      g.appendChild(svgEl('path', { d: sectorPath(O.x, O.y, R, 180, 0), fill: '#f8fafc', stroke: '#cbd5e1', 'stroke-width': 1.6, 'stroke-dasharray': '6 6' }));
+      g.appendChild(text(O.x, O.y - 46, '三个角拼到这里', '', { size: 14, weight: 700, anchor: 'middle', fill: '#94a3b8' }));
+      g.appendChild(text(O.x, 520, '点左侧按钮开始剪拼', '', { size: 13, anchor: 'middle', fill: '#94a3b8' }));
+    } else {
+      var angs = [60, 70, 50], start = 180;
+      for (var k = 0; k < 3; k++) {
+        var a0 = start, a1 = start - angs[k];
+        g.appendChild(svgEl('path', { d: sectorPath(O.x, O.y, R, a0, a1), fill: ANG[k], 'fill-opacity': 0.28, stroke: ANG[k], 'stroke-width': 2 }));
+        var mid = (a0 + a1) / 2, lp2 = polar(O.x, O.y, R * 0.62, mid);
+        g.appendChild(text(lp2[0], lp2[1] - 7, names[k], '', { size: 14.5, weight: 800, anchor: 'middle', baseline: 'central', fill: ANG[k] }));
+        g.appendChild(text(lp2[0], lp2[1] + 11, angs[k] + '°', '', { size: 13, weight: 800, anchor: 'middle', baseline: 'central', fill: ANG[k] }));
+        start = a1;
+      }
+      g.appendChild(svgEl('line', { x1: O.x - R, y1: O.y, x2: O.x + R, y2: O.y, stroke: INK, 'stroke-width': 2.4 }));
+      g.appendChild(svgEl('circle', { cx: O.x, cy: O.y, r: 4, fill: INK }));
+      g.appendChild(text(O.x - R - 6, O.y + 20, '平角的一边', '', { size: 11.5, anchor: 'end', fill: '#64748b' }));
+      g.appendChild(text(O.x + R + 6, O.y + 20, '平角的另一边', '', { size: 11.5, fill: '#64748b' }));
+      g.appendChild(text(O.x, 300, '拼成一个平角', '', { size: 17, weight: 800, anchor: 'middle', fill: RED }));
+      g.appendChild(text(O.x, 520, '∠1 + ∠2 + ∠3 = 180°', '', { size: 18, weight: 800, anchor: 'middle', fill: GREEN }));
+      g.appendChild(text(O.x, 548, '平角 = 180°', '', { size: 13.5, weight: 700, anchor: 'middle', fill: '#475569' }));
+    }
+  }
+
+  /* ---------- S3 四边形 ---------- */
+  var Q = [{ x: 150, y: 382 }, { x: 402, y: 356 }, { x: 442, y: 540 }, { x: 182, y: 556 }];
+  function qAngles() { return Q.map(function (v, i) { return angleAt([v.x, v.y], [Q[(i + 3) % 4].x, Q[(i + 3) % 4].y], [Q[(i + 1) % 4].x, Q[(i + 1) % 4].y]); }); }
+  function drawQuad(g) {
+    panelTitle(g, '例 7 · 四边形的内角和');
+    /* 顶部起点卡 */
+    g.appendChild(mrect(88, 210, 824, 66, 14, 'bd-white', { fill: '#f8fafc' }));
+    g.appendChild(svgEl('rect', { x: 112, y: 226, width: 58, height: 34, rx: 3, fill: '#fff', stroke: TEAL, 'stroke-width': 2 }));
+    g.appendChild(svgEl('rect', { x: 186, y: 226, width: 34, height: 34, rx: 3, fill: '#fff', stroke: TEAL, 'stroke-width': 2 }));
+    g.appendChild(text(240, 240, '长方形、正方形：4 个角都是直角', '', { size: 14, weight: 700, fill: INK }));
+    g.appendChild(text(240, 262, '90° × 4 = 360°', '', { size: 14.5, weight: 800, fill: BLUE }));
+    g.appendChild(text(896, 250, '一般四边形呢？', '', { size: 14, weight: 800, anchor: 'end', fill: ORANGE }));
+    /* 方法切换 */
+    pickBtn(g, 88, 288, 230, 40, '方法一：分成 2 个三角形', 'quad', 'split', state.quad === 'split');
+    pickBtn(g, 330, 288, 230, 40, '方法二：4 个角拼周角', 'quad', 'cut', state.quad === 'cut');
+    /* 左：四边形 */
+    var qpts = Q.map(function (p) { return p.x + ',' + p.y; }).join(' ');
+    if (state.quad === 'split') {
+      g.appendChild(svgEl('polygon', { points: Q[0].x + ',' + Q[0].y + ' ' + Q[1].x + ',' + Q[1].y + ' ' + Q[2].x + ',' + Q[2].y, fill: '#ecfeff', stroke: 'none' }));
+      g.appendChild(svgEl('polygon', { points: Q[0].x + ',' + Q[0].y + ' ' + Q[2].x + ',' + Q[2].y + ' ' + Q[3].x + ',' + Q[3].y, fill: '#fff7ed', stroke: 'none' }));
+      g.appendChild(svgEl('line', { x1: Q[0].x, y1: Q[0].y, x2: Q[2].x, y2: Q[2].y, stroke: ORANGE, 'stroke-width': 2.2, 'stroke-dasharray': '7 5' }));
+      var c1 = { x: (Q[0].x + Q[1].x + Q[2].x) / 3, y: (Q[0].y + Q[1].y + Q[2].y) / 3 };
+      var c2 = { x: (Q[0].x + Q[2].x + Q[3].x) / 3, y: (Q[0].y + Q[2].y + Q[3].y) / 3 };
+      g.appendChild(text(c1.x, c1.y, '180°', '', { size: 17, weight: 800, anchor: 'middle', baseline: 'central', fill: TEAL }));
+      g.appendChild(text(c2.x, c2.y, '180°', '', { size: 17, weight: 800, anchor: 'middle', baseline: 'central', fill: ORANGE }));
+    }
+    g.appendChild(svgEl('polygon', { points: qpts, fill: 'none', stroke: TEAL, 'stroke-width': 2.6, 'stroke-linejoin': 'round' }));
+    var angs = qAngles();
+    Q.forEach(function (v, i) {
+      var prev = Q[(i + 3) % 4], next = Q[(i + 1) % 4];
+      var col = state.quad === 'cut' ? ANG[i % 3] : '#94a3b8';
+      arcAt(g, v, prev, next, 18, col, state.quad === 'cut' ? 2.6 : 1.6);
+      if (state.quad === 'cut') {
+        var lp = angLabelPos(v, prev, next, 36);
+        g.appendChild(text(lp.x, lp.y, '∠' + (i + 1), '', { size: 14, weight: 800, anchor: 'middle', baseline: 'central', fill: col }));
+      }
+    });
+    g.appendChild(text(296, 580, '任意一个四边形', '', { size: 13.5, weight: 700, anchor: 'middle', fill: '#64748b' }));
+    /* 右：方法说明卡 */
+    g.appendChild(mrect(480, 336, 432, 232, 14, 'bd-white'));
+    if (state.quad === 'split') {
+      g.appendChild(text(502, 366, '连一条对角线，分成 2 个三角形', '', { size: 14.5, weight: 800, fill: TEAL }));
+      g.appendChild(para(502, 392, '对角线把四边形分成两个三角形，每个三角形内角和都是 180°。', 388, 'bd-text', 13.6, 20));
+      g.appendChild(text(696, 470, '180° + 180° = 360°', '', { size: 23, weight: 800, anchor: 'middle', fill: GREEN }));
+      g.appendChild(text(696, 512, '四边形的内角和是 360°', '', { size: 15, weight: 800, anchor: 'middle', fill: INK }));
+      g.appendChild(text(696, 544, '两个三角形的内角合起来，正好是四边形的四个内角。', '', { size: 12.5, anchor: 'middle', fill: '#64748b' }));
+    } else {
+      g.appendChild(text(502, 366, '四个角剪下来，拼成一个周角', '', { size: 14.5, weight: 800, fill: TEAL }));
+      var O = { x: 588, y: 478 }, R = 66, start = 180;
+      for (var k = 0; k < 4; k++) {
+        var a = angs[k];
+        g.appendChild(svgEl('path', { d: sectorPath(O.x, O.y, R, start, start - a), fill: ANG[k % 3], 'fill-opacity': 0.26, stroke: ANG[k % 3], 'stroke-width': 1.8 }));
+        var mid = start - a / 2, lp = polar(O.x, O.y, R * 0.6, mid);
+        g.appendChild(text(lp[0], lp[1], '∠' + (k + 1), '', { size: 11.5, weight: 800, anchor: 'middle', baseline: 'central', fill: ANG[k % 3] }));
+        start -= a;
+      }
+      g.appendChild(svgEl('circle', { cx: O.x, cy: O.y, r: 3.4, fill: INK }));
+      g.appendChild(text(688, 430, '四个内角顶点重合，', '', { size: 13.5, fill: '#334155' }));
+      g.appendChild(text(688, 454, '正好拼成一个周角。', '', { size: 13.5, fill: '#334155' }));
+      g.appendChild(text(688, 492, '周角 = 360°', '', { size: 19, weight: 800, fill: GREEN }));
+      g.appendChild(text(688, 524, '所以四边形内角和是 360°。', '', { size: 12.8, fill: '#64748b' }));
+    }
+  }
+
+  /* ---------- S4 知识网络 ---------- */
+  function drawNet(g) {
+    panelTitle(g, '小结 · 内角和知识网络');
+    /* 三角形卡 */
+    g.appendChild(mrect(88, 222, 396, 300, 16, 'bd-white', { fill: '#f0fdfa', stroke: '#99f6e4' }));
+    g.appendChild(svgEl('polygon', { points: '140,262 108,320 172,320', fill: '#ccfbf1', stroke: TEAL, 'stroke-width': 2.4, 'stroke-linejoin': 'round' }));
+    g.appendChild(text(196, 292, '三角形', '', { size: 20, weight: 800, fill: TEAL }));
+    g.appendChild(text(286, 356, '内角和 180°', '', { size: 27, weight: 800, anchor: 'middle', fill: GREEN }));
+    g.appendChild(para(112, 392, '· 与形状、大小无关，锐角、直角、钝角三角形都是 180°。', 350, 'bd-text', 13.8, 22));
+    g.appendChild(para(112, 452, '· 一个大三角形分成两个小三角形，每个小三角形的内角和仍然是 180°。', 350, 'bd-text', 13.8, 22));
+    /* 四边形卡 */
+    g.appendChild(mrect(508, 222, 396, 300, 16, 'bd-white', { fill: '#fff7ed', stroke: '#fed7aa' }));
+    g.appendChild(svgEl('polygon', { points: '560,262 612,252 624,312 552,318', fill: '#ffedd5', stroke: ORANGE, 'stroke-width': 2.4, 'stroke-linejoin': 'round' }));
+    g.appendChild(text(648, 292, '四边形', '', { size: 20, weight: 800, fill: ORANGE }));
+    g.appendChild(text(706, 356, '内角和 360°', '', { size: 27, weight: 800, anchor: 'middle', fill: ORANGE }));
+    g.appendChild(para(532, 392, '· 长方形、正方形：90°×4 = 360°。', 350, 'bd-text', 13.8, 22));
+    g.appendChild(para(532, 430, '· 一般四边形：分成 2 个三角形，180°×2 = 360°。', 350, 'bd-text', 13.8, 22));
+    g.appendChild(para(532, 468, '· 四个内角也可以拼成一个周角。', 350, 'bd-text', 13.8, 22));
+    /* 推广条 */
+    g.appendChild(mrect(88, 540, 816, 42, 21, 'bd-white', { fill: '#ecfeff', stroke: '#67e8f9' }));
+    g.appendChild(text(496, 562, '更复杂的多边形，也可以分成若干个三角形，用 180° 乘三角形个数来求内角和。', '', { size: 14.5, weight: 800, anchor: 'middle', baseline: 'central', fill: TEAL }));
+  }
+
+  function drawLeft() {
+    var data = STEPS[state.step];
+    var g = leftCard('5.3 三角形的内角和', '四年级下册 · 第五单元 · 教材第 65–66 页（例 6 三角形、例 7 四边形）');
+    g.appendChild(mrect(64, 108, 872, 52, 14, 'bd-white', { fill: '#ecfeff', stroke: '#a5f3fc' }));
+    g.appendChild(text(88, 140, data.pill, '', { size: 15.5, weight: 700, fill: INK }));
+    g.appendChild(text(912, 140, data.page, '', { size: 13, fill: '#64748b', anchor: 'end' }));
+    g.appendChild(mrect(64, 172, 872, 416, 16, 'bd-panel'));
+    if (state.step === 0) drawMeasure(g);
+    else if (state.step === 1) drawTear(g);
+    else if (state.step === 2) drawQuad(g);
+    else drawNet(g);
+    g.appendChild(mrect(120, 600, 760, 46, 23, 'bd-white', { fill: '#ecfeff', stroke: '#67e8f9', 'stroke-width': 1.6 }));
+    g.appendChild(text(500, 624, data.expr, '', { size: 18, weight: 800, anchor: 'middle', baseline: 'central', fill: TEAL }));
+    g.appendChild(mrect(64, 660, 872, 180, 14, 'bd-white', { fill: '#fff', stroke: '#e2e8f0' }));
+    g.appendChild(text(88, 688, data.title, 'bd-kicker'));
+    g.appendChild(para(88, 716, data.desc, 824, 'bd-text', 14.3, 22.5));
+    g.appendChild(svgEl('line', { x1: 88, y1: 798, x2: 912, y2: 798, stroke: '#e2e8f0', 'stroke-width': 1.4 }));
+    g.appendChild(text(88, 824, data.tips, '', { size: 14, weight: 700, fill: TEAL }));
+  }
+  function drawRight() {
+    var data = STEPS[state.step], q = QUIZ[state.step], rr = rightCard();
+    rr.appendChild(text(1004, 58, '结论、核对与范围', 'bd-kicker'));
+    rr.appendChild(mrect(1004, 68, 532, 112, 14, 'bd-white', { fill: '#fff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 92, '关键结论', 'bd-small', { size: 12.5, weight: 700, fill: '#64748b' }));
+    rr.appendChild(text(1270, 132, data.expr, '', { size: 15.5, weight: 800, anchor: 'middle', baseline: 'central', fill: TEAL }));
+    rr.appendChild(mrect(1004, 190, 532, 150, 14, 'bd-white', { fill: '#ecfeff', stroke: '#a5f3fc' }));
+    rr.appendChild(text(1024, 216, data.ruleTitle, '', { size: 13, weight: 800, fill: TEAL }));
+    rr.appendChild(para(1024, 242, data.rule, 492, 'bd-text', 14, 20));
+    rr.appendChild(mrect(1004, 350, 532, 336, 14, 'bd-white', { fill: '#ecfeff', stroke: '#a5f3fc' }));
+    rr.appendChild(text(1024, 378, '当堂核对（本页一题）', '', { size: 13, weight: 800, fill: TEAL }));
+    rr.appendChild(para(1024, 402, q.q, 492, 'bd-text', 14.2, 20));
+    var pick = state.picks[state.step], fb = state.fbs[state.step];
+    optCol(rr, 1024, 452, 492, q.opts, pick, fb, q.ans, 'quizopt', 38, 8);
+    if (fb) { var ok = fb === 'ok'; var fg = para(1024, 598, ok ? q.ok : q.bad, 492, '', 13.2, 19); var ts = fg.querySelectorAll('text'); for (var i = 0; i < ts.length; i++) ts[i].setAttribute('fill', ok ? GREEN : RED); rr.appendChild(fg); }
+    rr.appendChild(mrect(1004, 696, 532, 144, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 722, '范围与边界', '', { size: 13, weight: 800, fill: '#475569' }));
+    rr.appendChild(para(1024, 748, '仅探究教材第 65 页例 6（三角形内角和）、第 66 页例 7（四边形内角和）。第 65 页“做一做”（求未知角、剪成两个小三角形）、第 66 页“做一做”（六边形）与第 67–68 页练习十六（求角、等腰求角、风筝、多边形填表、连一连、猜一猜、数三角形等）保持课堂纸笔，不做练习闯关；多边形公式与折叠组合见内容拓展练习纸。', 492, 'bd-text', 12.6, 18.2));
+  }
+  function render() { while (view.firstChild) view.removeChild(view.firstChild); drawLeft(); drawRight(); syncControls(); }
+
+  var stepLabel = document.getElementById('step-label'), prevBtn = document.getElementById('step-prev'), nextBtn = document.getElementById('step-next'), checkBtn = document.getElementById('check-btn'), resetBtn = document.getElementById('reset'), readout = document.getElementById('readout');
+  var STEP_NAMES = ['步骤 1/4 · 量一量', '步骤 2/4 · 撕拼平角', '步骤 3/4 · 四边形内角和', '步骤 4/4 · 知识网络'];
+  function syncControls() { stepLabel.textContent = STEP_NAMES[state.step]; prevBtn.disabled = state.step === 0; nextBtn.disabled = state.step === LAST; readout.textContent = '步骤 ' + (state.step + 1) + '/4 · ' + STEPS[state.step].title; }
+  function gotoStep(i) { state.step = i; render(); }
+  scene.addEventListener('click', function (e) {
+    var q = e.target.closest('[data-quizopt]');
+    if (q) { var i = Number(q.getAttribute('data-quizopt')), si = state.step; state.picks[si] = i; state.fbs[si] = (i === QUIZ[si].ans) ? 'ok' : 'bad'; render(); return; }
+    var tr = e.target.closest('[data-tri]');
+    if (tr) { state.tri = tr.getAttribute('data-tri'); state.measured = false; render(); return; }
+    var qd = e.target.closest('[data-quad]');
+    if (qd) { state.quad = qd.getAttribute('data-quad'); render(); return; }
+    var ui = e.target.closest('[data-ui]');
+    if (ui) {
+      var u = ui.getAttribute('data-ui');
+      if (u === 'measure') state.measured = !state.measured;
+      else if (u === 'tear') state.tear = !state.tear;
+      render();
+    }
+  });
+  scene.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { var u = e.target.closest && e.target.closest('[data-ui],[data-quizopt],[data-tri]'); if (u) { e.preventDefault(); u.dispatchEvent(new MouseEvent('click', { bubbles: true })); } } });
+  prevBtn.addEventListener('click', function () { if (state.step > 0) gotoStep(state.step - 1); });
+  nextBtn.addEventListener('click', function () { if (state.step < LAST) gotoStep(state.step + 1); });
+  checkBtn.addEventListener('click', function () { var si = state.step; if (state.picks[si] == null) { readout.textContent = '请先在右侧选择一个答案，再点“核对本题”。'; return; } state.fbs[si] = (state.picks[si] === QUIZ[si].ans) ? 'ok' : 'bad'; render(); readout.textContent = state.fbs[si] === 'ok' ? '回答正确，请看右侧解析。' : '再想一想，可重新选择答案。'; });
+  resetBtn.addEventListener('click', function () { state = freshState(); render(); readout.textContent = '已重置全部状态。'; });
+  document.addEventListener('keydown', function (e) { if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === 'ArrowLeft' && state.step > 0) gotoStep(state.step - 1); else if (e.key === 'ArrowRight' && state.step < LAST) gotoStep(state.step + 1); });
+  var backBtn = document.getElementById('back-btn');
+  try { var params = new URLSearchParams(location.search), back = params.get('back'); if (back) { backBtn.hidden = false; backBtn.addEventListener('click', function () { location.href = back; }); } } catch (err) {}
+  try { var hm = (location.hash || '').match(/s(\d)/); if (hm) state.step = Math.max(0, Math.min(LAST, parseInt(hm[1], 10) - 1)); } catch (err) {}
+  render();
+})();
+</script>
+</body>
+</html>
