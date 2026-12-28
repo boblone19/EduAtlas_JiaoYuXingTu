@@ -368,6 +368,8 @@ def hist_rows(book: str) -> list[dict]:
     """初中历史：一行一单元。可搜内容是单元名 + 课名 + 课内小标题（教材 13pt 子目）+ 单元要求首句。
 
     历史没有生字表、没有知识点，`g` 只放教材扉页要求的第一句，够定位。
+    2026-12-28 起册入口走节页体系，落点是单元页 `jr/hist/<册>/<册>-u<n>.html`，
+    `u` 为此改用单元号（1…n），与理科同一形状；旧壳 `hist/<册>/index.html#u<i>` 已退役。
     """
     data = read_json(HIST / book / "outline.json")
     rows = []
@@ -377,7 +379,7 @@ def hist_rows(book: str) -> list[dict]:
         rows.append({
             "b": book,
             "n": u["name"],
-            "u": i,
+            "u": i + 1,
             "p": [u["page"], u.get("printed_end") or u["page"]],
             "s": " ".join(clip(x["title"], 18) for x in lessons[:10]),
             "k": " ".join(clip(s, 14) for s in subs[:12]),

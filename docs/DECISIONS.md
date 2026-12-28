@@ -16573,3 +16573,85 @@ p a–b」，活动/整本书/诵读给「N 篇 · 整单元一页」）+ 每个
 
 **遗留**（存量，非本轮引入）：`notes_audit.json` 仍 2 课对账不平（g1b 五单元 k10 正文标记 18 /
 注释 17、x3 二单元 k6 6/7）；高中语文仍无 sections JSON，节页体系只到「课」这一层。
+
+## D-685 初中历史 6 册迁入节页体系：`jr/hist` 整页还原 134 课 751 页（2026-12-28）
+
+接 D-679（化学）、D-681（物理）的口径铺历史：人教版中国历史七上/七下/八上/八下、世界历史
+九上/九下（`hist-g7a`…`hist-g9b`）六册整科落 `output/web/jr/hist/`，一课一页、原页整页还原
+（地图、文物图、时间轴、史料卡片原样），旧的「一册一个单元导航壳」退役。
+
+**可能与前后册混淆的三点，先写清**
+
+1. 历史是「单元 → 第N课」，课号在**全册连续**（第 1 课…第 24 课），没有理科那种「章.节」。
+   所以节号直接用课号 `16`（不带点）、文件 `hist-g7a-16.html`；标题栏另给 `num: 第16课`，
+   否则 h1 里光一个「16」会被读成页码。为此两处小补丁：`gen_section_links.py` 的 `sort_key`
+   支持不带点的节号（靠页序兜底排序），`section_page.py` 支持节内可选 `num` 字段。
+2. 教材单位是「课」，不是「节」/「课时」：`section_page.py` 的 `_UN["w"]` 按 `hist-` 前缀写
+   「课」；`build_sci_jr_web.py` 加 `WORD = "课" if subj == "hist" else "节"`（单元页「本单元 3 课」、
+   册桥「21 课」）；`home_guide.py` 加 `unit_word()`（册卡「4 单元 · 21 课」）+ 页签小字改
+   「134 课」——「134 课时」读着像课时安排表，不是教材目录。
+3. 单元扉页（整幅底色设计页，印单元名 + 目标）与紧随的导语页并入**本单元第一课**，同化学/物理
+   把章扉页并进第一节。课与课首尾相接（课末没有占位页），单元末 = 下一单元扉页 − 1，
+   末单元 = 正文末页。
+
+**源与版面（pymupdf 实测，六册逐页核对）**
+
+- 矢量三册 g7a/g8a/g9a（521.6×737，文本层齐全）：`off=5`；扫描三册 g7b/g8b/g9b（917×1296
+  纯图、`pages_with_text=0`）：`off=6`。印刷页码逐页对过（g7a idx6 = 印刷 p2 单元扉页）。
+- 裁切 `TOP=36/737, BOTTOM=684/737`，**左右不裁**。下沿用 684 而不是理科的 673：历史单元扉页
+  与导语页的彩色带一直压到 682（白字的单元目标最低到 679），页脚「页码 + 单元名」从 688 起，
+  684 正好夹在两者之间——带子不切、页码不带。8 张样张目检（g7a p2/p6/p120、g7b p3/p12/p129、
+  g9b p1/p108）上下都不切字。
+- 出图：矢量三册 2.4 倍 + WebP q82（1252 宽，同化学/物理）；扫描三册原生 917 宽 ×1.2 倍
+  = 1101 宽 + q78（再放大会糊）。六册 751 张实测 86.4 MB（平均 118 KB/页）。
+
+**派生数据的三处事实性缺陷，按页面结构统算并回写**
+
+1. 扫描三册 units 的 `printed_end` 全是 `null`，每单元最后一课的 `printed_end` 又等于它的起始页
+   （OCR 没读到末页）——`sync_outline()` 双向校正（单元末页 + 每课末页），共改 39 处
+   （g7a 3 / g7b 6 / g8a 2 / g8b 14 / g9a 2 / g9b 12），回写 `outline.json`（indent=1，无格式噪音）。
+2. 矢量三册的最后一课（活动课）把「学史方法 + 附录」整段吃进了课范围（g7a 119–129、g8a 133–145、
+   g9a 122–133）；正文末页改由文本检测定位（`BACK_MATTER = ^(学\s*史\s*方\s*法|附\s*录|后\s*记)`，
+   从印刷 90 起扫），得 120/134/123。扫描三册没有文本层，`end` 写在 `BOOKS` 里（129/142/108，
+   逐页目检联络表确认）。
+3. g9b 每单元扉页只有 1 页（U1 扉页 p1、第 1 课 p2），其余五册是扉页 + 导语两页——`plan_of()`
+   一律从 `unit.page` 起算，两种版式自动兼容。
+
+**书末不入册**（同化学附录口径）：学史方法（g7b 130–131、g8a 135–137、g9a 124–125，g9b 没有
+这一栏）、附录大事年表、译名对照表（g9b 111–112）、后记、致谢、版权页、封底。
+
+**产物**：`output/web/jr/hist/{hist-g7a…hist-g9b}/` —— 21/22/22/24/22/23 课，合计 34 单元 134 课
+751 页整页图，含 34 张单元页、6 张册桥、一份共用 `jr/hist/_base.css`；图随册落
+`<book>/img/<book>/`（D-650 口径，不建学科级 img）。
+
+**改动**
+
+- 新脚本 `scripts/gen_hist_jr_pages.py`（结构全部来自 `data/derived/hist/<book>/outline.json`，
+  自带 `sync_outline()` 校正与 `write_ki()` 派生 `knowledge_index.json`——历史派生层原先只有
+  outline，没有单元要求索引，单元的 `goals` 直接取 outline 里印刷的单元目标，出处写「单元导语」，
+  g9b 无印要求条目故 `goals=[]`）。
+- `scripts/section_page.py`：`PATCHES` 加 `hist.jhs → prim_section.css`；`_UN["w"]` 按册写「课」；
+  节号支持 `num`。
+- `scripts/gen_section_links.py`：`sort_key` 支持不带点的节号（六册 `unmatched=0`）。
+- `scripts/build_sci_jr_web.py`：`WORD` 按学科切「课/节」，页签与说明里「课时/节」一并换。
+- `scripts/build_search.py` + `data/subjects.json`：历史搜一搜落点由旧壳
+  `hist/<册>/index.html#u<i>`（0 基）改为 `jr/hist/<册>/<册>-u<n>.html`（`hist_rows` 的 `u` 改
+  `i+1`）；**顺带修掉物理/化学的 404**——两条模板写的是 `jr/{subj}/{b}/{u}.html`，拼出来
+  `jr/phy/phy-g8a/1.html` 并不存在（实际单元页是 `phy-g8a-u1.html`），此前「物理 0 条坏链」
+  的结论只看了本站页面互链，没跑搜一搜的落点自检。改后 `audit_links` 里 phy/chem/hist 全部归零。
+- `scripts/home_guide.py`：`unit_word()` + 页签小字与脚注的量词。
+- `data/section_pages.json`：历史六行由「待接 / `sections=null`」改「已落页」（21+4+1 … 23+6+1 =
+  174 页），totals `books_with_work 76→82`、`sections_known 2293→2427`、`pages_built 3178→3352`。
+  该文件工作区另带数学 g4b 的在途改动（`pages_built 3180`），故按 hunk 提交（`git show HEAD:` 取
+  基线、只打历史这 21 行，`hash-object -w` + `update-index --cacheinfo`，同 D-681 的做法），
+  工作区那份单独补成含历史的版本供本地校验。
+- 清退：`output/web/hist/<册>/index.html` 六个 `git rm`；全仓已无 `hist/<册>/index.html` 引用。
+
+**验收**：六册 `check_section_links.py` 全部「0 错误 0 警告」；`check_home_stats.py`「首页与数据一致」、
+`check_subjects.py`「注册表与产物一致」（7 科目 86 册）；`build_search.py` 落点自检里 phy/chem/hist
+零死链；Edge 无头目检 6 页（g7a 第 1 课 / 第 16 课 / u1 / 册桥、g9b 第 23 课 / u6）——顶栏
+「第N课」、左栏「本单元 3 课」、册桥「4 单元 · 21 课 · 119 页整页还原」都对。
+
+**遗留（存量，非本轮引入）**：搜一搜里**数学 137 行**仍指 `math/<册>/index.html?u=…`，而数学学科
+册页已在 D-547 退役，1088 条落点自检里这 137 条是死链；修法与物理/化学同形（改 `prim/math/<册>` /
+`jr/math/<册>` 的单元页模板），不在历史这一轮里做。

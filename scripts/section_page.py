@@ -38,6 +38,7 @@ PATCHES = {
     "en.hs": "prim_section.css",        # 高中英语（人教版 2019，整页还原；与小学/初中英语同一档）
     "chem.jhs": "prim_section.css",     # 初中化学（2026-12-28 起，整页还原；课本规格同初中数学）
     "phy.jhs": "prim_section.css",      # 初中物理（同上，2026-12-28 起）
+    "hist.jhs": "prim_section.css",     # 初中历史（同上，2026-12-28 起；教材单位是「课」）
 }
 
 
@@ -1955,7 +1956,9 @@ def build(book: dict, only: str | None = None) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     # 配套音频：只有 data/derived/en/<book>/audio_map.json 存在才生效（小学英语 12 册），
     # 没有就整块不拼，别的学科页面一个字节都不变
-    _UN["w"] = "课时" if book["book_id"].startswith("en-") else "节"
+    # 历史整册就一套连续课号（第1课…第24课），教材单位是「课」，不是「节」
+    _UN["w"] = "课时" if book["book_id"].startswith("en-") else (
+        "课" if book["book_id"].startswith("hist-") else "节")
     if book["book_id"].startswith("en-"):
         # 英语单元页摆的是单元目标、词表、句型、课时清单与教材原页，没有数学那种「跨册来龙去脉」
         _UN["go"] = "单元页：目标 / 词表 / 课时清单 →"
@@ -1987,7 +1990,9 @@ def build(book: dict, only: str | None = None) -> list[Path]:
         if only and sec["no"] != only:
             continue
         fname = f'{book["book_id"]}-{sec["no"].replace(".", "-")}.html'
-        num = "◆" if sec["no"].endswith(".r") else sec["no"]  # 汇总页不占课时号，与左栏一致
+        # 节号：历史整册课号连续（1…24），标题栏要写「第16课」而不是光一个 16（会被当成页码），
+        # 所以章节数据里可以另给 num；没给就沿用原来的口径。汇总页不占课时号，与左栏一致。
+        num = sec.get("num") or ("◆" if sec["no"].endswith(".r") else sec["no"])
         tx = tx_html(sec)
         pf = bool(sec.get("no_figs"))
         nr = bool(sec.get("no_read"))

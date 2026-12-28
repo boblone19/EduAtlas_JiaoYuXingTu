@@ -593,11 +593,16 @@ def chn_jr_addl() -> tuple[int, int, int] | None:
     return len(books), n_topic, n_q
 
 
+def unit_word(book: str) -> str:
+    """教材里最小单位的写法：历史整册连续课号（第1课…第24课），写「课」；其余写「课时」。"""
+    return "课" if book.startswith("hist-") else "课时"
+
+
 def cell(book: str, href_fn) -> str:
     nu, nx, nl = sec_counts(book)
     name = _NAMES[book]
     short = name.split(" ", 1)[1] if " " in name else name
-    meta = f'<span class="num">{nu} 单元 · {nl} 课时</span>'
+    meta = f'<span class="num">{nu} 单元 · {nl} {unit_word(book)}</span>'
     tags = []
     if nx:
         tags.append(f'<i class="tg">{nx} 专题</i>')
@@ -1316,10 +1321,12 @@ def render(grade_html: str, book_href) -> str:
                          '（给一二年级家长的起步指南）。</li>'
                          '</ul>')
         else:
-            sub = "%d 册 · %d 单元 · %d 课时" % (n, u, l)
+            # 历史整册连续课号，教材单位是「课」（「134 课时」读着像课时安排表，不是教材目录）
+            uw = "课" if subj == "hist" else "课时"
+            sub = "%d 册 · %d 单元 · %d %s" % (n, u, l, uw)
             notes = ('<ul class="notes">'
-                     '<li>册表跟着数据走：单元、课时、专题数都从 <code>data/sections</code> 现读。</li>'
-                     '</ul>')
+                     '<li>册表跟着数据走：单元、%s、专题数都从 <code>data/sections</code> 现读。</li>'
+                     '</ul>' % uw)
         return sub, notes
 
     cards = {c["key"]: c for c in REG.cards()}

@@ -3,6 +3,7 @@
 与 `build_chn_jr_web.py` 同一套壳：
 
 - `uN.html`：本单元目标（knowledge_index 的 goals，逐条）+ 本节清单（号、标题、页码、可点）
+  （历史写「本单元 N 课」：整册连续课号，教材单位是课）
 - `<book>-unit.html`：全册总览（每单元一张卡，链到 uN.html）
 
 两者都用 `section_page.py` 的 `shell()` / `toc_for()`，左栏、顶栏、纸色、字号层级与节页一致；
@@ -68,6 +69,8 @@ def pages_txt(a, b) -> str:
 
 def build(book_id: str) -> None:
     subj = book_id.split("-")[0]
+    # 教材单位：历史整册连续课号，写「课」；理科章下是「节」
+    WORD = "课" if subj == "hist" else "节"
     book = json.loads((SEC / f"{book_id}.json").read_text(encoding="utf-8"))
     link = json.loads((DER / subj / book_id / "section_links.json").read_text(encoding="utf-8"))
     ki = json.loads((DER / subj / book_id / "knowledge_index.json").read_text(encoding="utf-8"))
@@ -104,8 +107,8 @@ def build(book_id: str) -> None:
         body = ''
         if g_items:
             body += f'<h2>本单元要求 · {len(goals)} 条</h2><ol class="uv-goals">{g_items}</ol>'
-        body += f'<h2>本单元 {len(rows)} 节</h2><ol class="uv-list">{"".join(rows)}</ol>'
-        body += (f'<p class="sec-meta">全册共 {len(order)} 单元 · {stats_secs} 节 · '
+        body += (f'<h2>本单元 {len(rows)} {WORD}</h2><ol class="uv-list">{"".join(rows)}</ol>')
+        body += (f'<p class="sec-meta">全册共 {len(order)} 单元 · {stats_secs} {WORD} · '
                  f'{stats_pages} 页整页图 · <a href="{book_id}-unit.html">回全册总览</a></p>')
         fname = f"{uid}.html"
         page = sp.shell(
@@ -128,17 +131,17 @@ def build(book_id: str) -> None:
         cards.append(
             f'<a class="uv-card" href="{uid}.html"><b>{esc(u["name"])}</b>'
             f'<div class="d">{esc(lead) or "—"}</div>'
-            f'<div class="m">{len(u["sections"])} 节 · '
+            f'<div class="m">{len(u["sections"])} {WORD} · '
             f'{esc(pages_txt(u["pages"]["printed_start"], u["pages"]["printed_end"]))}</div></a>')
     body = (f'<div class="uv-intro"><p>{esc(book["book_label"])}：{len(order)} 个单元 · '
-            f'{stats_secs} 节 · {stats_pages} 页整页还原。点单元进单元页，再点节名看教材原页。</p></div>'
+            f'{stats_secs} {WORD} · {stats_pages} 页整页还原。点单元进单元页，再点{WORD}名看教材原页。</p></div>'
             f'<div class="uv-grid">{"".join(cards)}</div>')
     fname = f"{book_id}-unit.html"
     page = sp.shell(
         home_href=book.get("home_href", "#"), home_label=book["home_label"],
         book_label=book["book_label"], chapter_label="全册总览",
         sec_label="全册总览", sec_no="", sec_title="全册总览",
-        meta=f'{book["book_label"]} · {len(order)} 单元 · {stats_secs} 节',
+        meta=f'{book["book_label"]} · {len(order)} 单元 · {stats_secs} {WORD}',
         toc=sp.toc_for(book, fname), body=body,
         footer=book.get("footer", ""), nav="", chapter_href="",
     ).replace("@@CSS@@", css)

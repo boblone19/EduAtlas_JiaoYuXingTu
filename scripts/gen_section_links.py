@@ -112,7 +112,12 @@ for s in book["sections"]:
 # 节号排序会把 5.r2/5.r3 挤到 5.1 前面、把 5.r 甩到单元末，左栏顺序就和书不一样了。
 def sort_key(x):
     pg = x.get("pages") or (10**6, 10**6)
-    a, b = x["no"].split(".")
+    # 历史整册课号连续（第 1 课…第 24 课），节号本身就是「16」这种不带点的号：
+    # 拆不出点数时把它当 a、b 留空，靠页序兜底排序（课与课首尾相接，页序=书序）。
+    if "." in x["no"]:
+        a, b = x["no"].split(".")
+    else:
+        a, b = x["no"], ""
     m = re.fullmatch(r"([a-z])(\d*)", b)
     tail = ({"b": 0, "r": 1}.get(m.group(1), 2), int(m.group(2) or 0)) if m else (2, int(b) if b.isdigit() else 0)
     return (pg[0], pg[1], int(a), tail)
