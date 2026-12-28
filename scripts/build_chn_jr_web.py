@@ -49,6 +49,21 @@ CARD_CSS = """
 .uv-card b{display:block;font-size:16px;margin-bottom:6px;color:var(--blue)}
 .uv-card .d{color:var(--sub);font-size:13.5px;line-height:1.7;margin-bottom:8px}
 .uv-card .m{color:var(--sub);font-size:12.5px;font-variant-numeric:tabular-nums}
+/* 内容拓展（练习纸）入口：与节页 addl_group 同一套靛青 #2e4b6b + 纸灰 #dbe1e6，
+   不跟数学那边的金色单讲卡混。打印册桥/单元页时这块不出（纸件用不到入口）。 */
+.uv-addl{margin:26px 0 8px;padding:2px 0 2px 16px;border-left:3px solid #2e4b6b}
+.uv-addl h2{margin:0 0 10px;color:#2e4b6b}
+.uv-addl .uv-list .n{min-width:3.5em;color:#2e4b6b}
+.uv-addl-top{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;text-decoration:none;
+  background:#f6f8fa;border:1px solid #dbe1e6;border-radius:10px;padding:12px 16px;
+  margin:0 0 12px;color:var(--ink)}
+.uv-addl-top:hover{border-color:#2e4b6b}
+.uv-addl-top b{font-size:16px;color:#2e4b6b}
+.uv-addl-top span{color:var(--sub);font-size:13.5px;line-height:1.7}
+.uv-addl-top i{margin-left:auto;font-style:normal;font-size:13px;font-weight:600;color:#2e4b6b}
+.uv-addl-note{margin:8px 0 0;color:var(--sub);font-size:12.5px;line-height:1.8}
+@media (max-width:760px){.uv-addl-top i{margin-left:0}}
+@media print{.uv-addl{display:none}}
 </style>
 """
 
@@ -59,6 +74,50 @@ def esc(s) -> str:
 
 def pages_txt(a, b) -> str:
     return f"教材 p{a}" + (f"–{b}" if b and b != a else "")
+
+
+def addl_map(book_id: str, book: dict, units: dict):
+    """讲 → 单元：读 data/knowledge/<book>/addl_lessons.json，把每一讲按首锚页落到节，再按节归单元。
+
+    判据直接借 gen_addl_cards 的 sec_rows / sec_of_topic（与节页组卡、练习纸讲目录同一把尺），
+    这里不另写一套，免得单元页列出的讲与节页组卡对不上。
+    返回 (按单元的讲列表 {uid: [topic]}, 讲→节号 {topic_id: sec_no}, 全部讲 或 [])。
+    """
+    kp = ROOT / "data" / "knowledge" / book_id / "addl_lessons.json"
+    if not kp.exists():
+        return {}, {}, []
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import gen_addl_cards as gc  # noqa: E402
+
+    addl = json.loads(kp.read_text(encoding="utf-8"))
+    topics = sorted(addl.get("topics") or [], key=lambda x: x["no"])
+    rows = gc.sec_rows(book)
+    sec2uid = {}
+    for uid, u in units.items():
+        for s in u["sections"]:
+            sec2uid[s["no"]] = uid
+    by_uid, t_sec = {}, {}
+    for t in topics:
+        no = gc.sec_of_topic(t, rows)
+        t_sec[t["id"]] = no
+        uid = sec2uid.get(no)
+        if uid:
+            by_uid.setdefault(uid, []).append(t)
+    return by_uid, t_sec, topics
+
+
+def addl_rows(book_id: str, tps: list, tail_fn=None) -> str:
+    """一组讲排成 .uv-list 行：第N讲 · 标题 · 右侧落点（节号或单元）。"""
+    import gen_addl_cards as gc  # noqa: E402
+    out = []
+    for t in tps:
+        right = esc(tail_fn(t)) if tail_fn else ""
+        out.append(
+            f'<li><a href="addl-print.html#{esc(t["id"])}">'
+            f'<span class="n">第{gc.num_cn(int(t["no"]))}讲</span>'
+            f'<span class="t">{esc(t["title"])}</span>'
+            f'<span class="p">{right or "练习纸 ↗"}</span></a></li>')
+    return '<ol class="uv-list">' + "".join(out) + "</ol>"
 
 
 def build(book_id: str) -> None:
@@ -86,9 +145,15 @@ def build(book_id: str) -> None:
 
     units = link.get("units") or {}
     order = sorted(units)  # u1, u2, … 字符串序对 u 单数字够用
+    # 内容拓展（练习纸）：讲 → 节 → 单元。没有 addl_lessons.json 的册整块不出现，
+    # 页面与从前逐字一致（小学 12 册不走这个脚本，不受影响）。
+    addl_by_uid, addl_sec, addl_all = addl_map(book_id, book, units)
 
     stats_secs = len(book["sections"])
-    stats_pages = sum(len(s["blocks"]) for s in book["sections"])
+    # 只数图块：D-663 起 blocks 末尾还挂 addl_group 组卡，按 len(blocks) 数会把讲点当成整页图
+    # （七上曾因此从 153 页涨到 163 页）。
+    stats_pages = sum(1 for s in book["sections"] for b in s.get("blocks") or []
+                      if b.get("kind") == "fig")
 
     for uid in order:
         u = units[uid]
@@ -106,6 +171,14 @@ def build(book_id: str) -> None:
                 f'<span class="p">{esc(extra)}</span></a></li>')
         body = f'<div class="uv-intro"><p>{esc(intro) if intro else "（本单元导语待补）"}</p></div>'
         body += f'<h2>本单元 {len(rows)} 节</h2><ol class="uv-list">{"".join(rows)}</ol>'
+        tps = sorted(addl_by_uid.get(uid) or [], key=lambda x: x["no"])
+        if tps:
+            lands = "、".join(addl_sec.get(t["id"]) or "—" for t in tps)
+            body += (f'<div class="uv-addl"><h2>本单元练习纸 · {len(tps)} 讲</h2>'
+                     + addl_rows(book_id, tps)
+                     + f'<p class="uv-addl-note">这 {len(tps)} 讲落在 {esc(lands)}；'
+                       f'<a href="addl-print.html">整册练习纸</a>按讲目次排，'
+                       f'每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div>')
         body += (f'<p class="sec-meta">全册共 {len(order)} 单元 · {stats_secs} 节 · '
                  f'{stats_pages} 页整页图 · <a href="{book_id}-unit.html">回全册总览</a></p>')
         page = sp.shell(
@@ -132,6 +205,23 @@ def build(book_id: str) -> None:
     body = (f'<div class="uv-intro"><p>{esc(book["book_label"])}：{len(order)} 个单元 · '
             f'{stats_secs} 节 · {stats_pages} 页整页还原。点单元进单元页，再点节名看教材原页。</p></div>'
             f'<div class="uv-grid">{"".join(cards)}</div>')
+    if addl_all:
+        n_q = sum(len(t.get("drills") or []) + len(t.get("quiz") or []) for t in addl_all)
+        n_sec = len({v for v in addl_sec.values() if v})
+        uid2name = {uid: units[uid]["name"] for uid in order}
+        t_uid = {t["id"]: u for u, tps in addl_by_uid.items() for t in tps}
+
+        def _land(t):
+            return f'{uid2name.get(t_uid.get(t["id"]), "")} · 落 {addl_sec.get(t["id"]) or "—"}'
+
+        body += (f'<div class="uv-addl"><h2>内容拓展 · 整册练习纸</h2>'
+                 f'<a class="uv-addl-top" href="addl-print.html">'
+                 f'<b>{len(addl_all)} 讲 · {n_q} 题</b>'
+                 f'<span>每讲 6 道写一写 + 4 道选一选，附答案与理由；A4 双面打印可装订，'
+                 f'按讲 / 按课两套目录</span><i>打开练习纸 ↗</i></a>'
+                 + addl_rows(book_id, addl_all, tail_fn=_land)
+                 + f'<p class="uv-addl-note">{len(addl_all)} 讲落在 {n_sec} 节；'
+                   f'节页正文末尾也有同一张组卡，读到那一课就能点进来。</p></div>')
     fname = f"{book_id}-unit.html"
     page = sp.shell(
         home_href=book.get("home_href", "#"), home_label=book["home_label"],
