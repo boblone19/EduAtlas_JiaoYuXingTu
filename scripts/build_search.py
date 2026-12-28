@@ -160,6 +160,14 @@ def chn_rows(book: str) -> list[dict]:
 
 
 def math_rows(book: str) -> list[dict]:
+    """数学：一行一个单元，落点是册目录下的单元页 `<册>-u<n>.html`。
+
+    `u` 直接放**完整单元 id**（`math-g1a-u1`），模板 `{seg}/math/{b}/{u}.html` 拼出来就是
+    `prim/math/math-g1a/math-g1a-u1.html`。`seg` 按年级给：g1–g6 在 prim、g7–g9 在 jr
+    （D-650 目录分家）。2026-12-28 前模板还是 `math/{b}/index.html?u={u}&tab=list`，
+    数学学科书架页 D-547 退役后 137 行落点全是 404（D-613 同类毛病，这次补上）。
+    """
+    seg = "prim" if book[6] in "123456" else "jr"
     index = read_json(MATH / book / "knowledge_index.json")
     rows = []
     for u in index["units_detail"]:
@@ -169,6 +177,7 @@ def math_rows(book: str) -> list[dict]:
         goals = [g["text"] for g in u.get("goals", [])]
         rows.append({
             "b": book,
+            "seg": seg,
             "n": (u.get("no_cn") + "、" if u.get("no_cn") else "") + u["name"],
             "u": u["unit_id"],
             "p": [u["pages"]["printed_start"], u["pages"]["printed_end"]],
