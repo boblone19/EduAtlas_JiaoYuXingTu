@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>用有序数对确定位置 · 互动课件（六年级上册 1.1）</title>
+<style>
+:root{--blue:#4f46e5;--teal:#0f766e;--amber:#b45309;--red:#dc2626;--green:#15803d;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}
+body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;box-shadow:0 8px 24px rgba(13,148,136,.18);}
+.head h1{margin:0 0 6px;font-size:23px;letter-spacing:.5px;}
+.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s;}
+.tab:hover{background:#f0fdfa;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 4px 12px rgba(15,118,110,.3);}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;box-shadow:0 4px 18px rgba(15,23,42,.05);}
+.panel.active{display:block;}
+.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:stretch;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px 8px 4px;min-width:0;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}
+.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}
+.scope .bt{color:#92400e;}
+.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;transition:.12s;line-height:1.5;}
+.opt:hover{border-color:var(--teal);background:#f0fdfa;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}
+.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:var(--muted);margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;line-height:1.7;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;break-inside:avoid;border:none;box-shadow:none;}.head{box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>1.1 用有序数对确定位置 · 列、行与数对</h1>
+    <div class="sub">人教版六年级上册 · 教材第 1–2 页正文探究 ｜ 座位表 · 数对 (列,行) · 同列同行规律 · (2,a) 与 (b,3)</div>
+  </div>
+  <div class="crumb">配套节页：《1.1 用有序数对确定位置》教材页（六年级上册） ｜ 本课件只做 P1–P2 的认识与探究；“做一做”、P3–4 练习一在纸质教材完成</div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="panels"></div>
+  <div class="foot-note">EduAtlas 小学数学 · 六年级上册 · 1.1 用有序数对确定位置互动课件（自包含，无外部资源）<br>建议配合教材第 1–4 页使用；做一做与练习请在课本上完成。</div>
+</div>
+
+<script>
+"use strict";
+const SVGNS="http://www.w3.org/2000/svg";
+const VB="32 160 936 440";
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},attrs||{}),parent);t.textContent=s;return t;}
+function mrect(parent,x,y,w,h,rx,fill,stroke,sw){return el("rect",{x,y,width:w,height:h,rx:rx||14,fill:fill||"#fbfcfe",stroke:stroke||"#e5e7eb","stroke-width":sw||1.5},parent);}
+function line(parent,x1,y1,x2,y2,stroke,sw,dash){return el("line",{x1,y1,x2,y2,stroke:stroke||"#94a3b8","stroke-width":sw||2,"stroke-dasharray":dash||""},parent);}
+function circle(parent,cx,cy,r,fill,stroke,sw){return el("circle",{cx,cy,r,fill:fill||"#fff",stroke:stroke||"#334155","stroke-width":sw||2},parent);}
+function poly(parent,pts,fill,stroke,sw,dash){return el("polygon",{points:pts.map(p=>p[0]+","+p[1]).join(" "),fill:fill||"none",stroke:stroke||"#1f2937","stroke-width":sw||3,"stroke-linejoin":"round","stroke-dasharray":dash||""},parent);}
+function estimateW(s,size){let w=0;for(const ch of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′]/.test(ch)?size:size*0.56;return w;}
+function wrapLines(s,maxW,size){
+  const tokens=s.match(/[0-9A-Za-z]+(?:[.．\-+×÷=^°′%][0-9A-Za-z°′%]+)*|[^\s0-9A-Za-z]|\s+/g)||[];
+  const noHead="，。、；：）】」’”";
+  const out=[];let l="";
+  for(const tk of tokens){
+    if(/^\s+$/.test(tk)){if(l&&!l.endsWith(" "))l+=" ";continue;}
+    if(estimateW(l+tk,size)>maxW&&l.trim()!==""){
+      if(noHead.includes(tk)){l+=tk;continue;}
+      out.push(l.replace(/\s+$/,""));l=tk;
+    }else l+=tk;
+  }
+  if(l.trim())out.push(l.replace(/\s+$/,""));
+  return out;
+}
+function wrapText(parent,s,x,y,maxW,lh,size,fill){
+  let yy=y;wrapLines(s,maxW,size).forEach(ln=>{txt(parent,x,yy,ln,{"font-size":size,fill});yy+=lh;});return yy;
+}
+function svgBtn(g,x,y,w,h,label,act,val,on,opts){
+  opts=opts||{};
+  const gg=el("g",{"data-act":act,style:"cursor:pointer"},g);
+  if(val!==undefined&&val!==null)gg.setAttribute("data-val",val);
+  const main=opts.main||"#0d9488",bd=opts.bd||"#5eead4",fg=opts.fg||"#0f766e";
+  mrect(gg,x,y,w,h,10,on?main:"#fff",on?main:bd,1.6);
+  txt(gg,x+w/2,y+h/2+(opts.fs||15.5)/2-1,label,{"font-size":opts.fs||15.5,"font-weight":700,fill:on?"#fff":fg,"text-anchor":"middle"});
+  return gg;
+}
+
+const STEPS=[
+ {tab:"1 座位与数对",title:"活动 1 · 教室里的位置：列、行与数对（教材 P1）",pill:"先列后行",
+  desc:"张亮在第 2 列、第 3 行，用数对 (2,3) 表示；点一点座位，学会用数对确定位置。",
+  tips:"竖排叫列，从左往右数；横排叫行，从前往后数。数对先写列数、再写行数，中间用逗号隔开。",expr:"第 c 列第 r 行 → 数对 (c, r)",
+  ruleTitle:"列、行与数对（P1）",rule:"确定位置时，竖排叫做列，横排叫做行；确定第几列一般从左往右数，确定第几行一般从前往后数。张亮在第 2 列、第 3 行，位置可以用数对 (2,3) 表示。数对中第一个数表示列，第二个数表示行，两个数的顺序不能颠倒。",
+  scope:"对应教材第 1 页座位情境与第 2 页方格图。第 2 页“做一做”（写点的位置、描点连线）与第 3–4 页练习一（影院座位、涂色、平移、机器人路线等）全部在纸质教材完成。"},
+ {tab:"2 方格图与规律",title:"活动 2 · 方格图上的点：同列、同行的规律（教材 P2）",pill:"同列同行",
+  desc:"把同学的位置画到方格图上，看数对找点、看点说数对，发现同列、同行的规律。",
+  tips:"同一列的点，数对第一个数相同；同一行的点，数对第二个数相同。",expr:"同列 → 第一个数相同；同行 → 第二个数相同",
+  ruleTitle:"方格图上的数对（P2）",rule:"方格图中横向是列、纵向是行，每个点都能用一对数表示：周明 (1,3)、张亮 (2,3)、孙芳 (2,2)、李小冬 (2,1)、王艳 (3,4)、赵雪 (4,3)。同一列上的点，数对第一个数相同（第 2 列的张亮、孙芳、李小冬都是 2 开头）；同一行上的点，数对第二个数相同（第 3 行的周明、张亮、赵雪都是 3 结尾）。",
+  scope:"对应教材第 2 页方格图探究与“说一说”。“做一做”两题（写 A/B/C/D、描点连线）保持纸笔。"},
+ {tab:"3 字母数对",title:"活动 3 · 用字母表示一列或一行：(2,a) 与 (b,3)（教材 P2）",pill:"一列 / 一行",
+  desc:"一个数只能确定一条线上的位置；(2,a) 表示第 2 列上的所有点，(b,3) 表示第 3 行上的所有点。",
+  tips:"(2,a) 第一个数固定为 2，表示第 2 列；(b,3) 第二个数固定为 3，表示第 3 行。数对有序，(2,3) 与 (3,2) 不是同一个位置。",expr:"(2,a)＝第 2 列；(b,3)＝第 3 行",
+  ruleTitle:"含字母的数对（P2）",rule:"在 (2,a) 中，第一个数 2 固定，表示第 2 列，a 取不同非零整数时表示第 2 列上不同行的点；在 (b,3) 中，第二个数 3 固定，表示第 3 行，b 取不同值时表示第 3 行上不同列的点。只用一个数只能确定一条直线（一列或一行），要用两个数（列、行）才能确定平面上的一个点。数对有顺序，(2,3) 与 (3,2) 表示不同位置。",
+  scope:"对应教材第 2 页“说一说：(2,a) 表示哪些同学？(b,3) 呢？（a、b 为非零整数）”。"},
+ {tab:"4 小结核对",title:"活动 4 · 知识网络与核对",pill:"列行 · 数对 · 规律",
+  desc:"回顾列行、数对与同列同行规律，完成 4 题核对。",
+  tips:"先分清列与行，再按“先列后行”写数对；注意同列第一个数相同、同行第二个数相同。",expr:"先列后行，数对有序；同列首数同、同行次数同",
+  ruleTitle:"本节知识网络",rule:"①列与行：竖排为列（从左往右）、横排为行（从前往后）；②数对：(列,行)，先列后行、有序，如张亮 (2,3)；③规律：同列第一个数相同、同行第二个数相同，(2,a) 表示第 2 列、(b,3) 表示第 3 行；④应用：教室座位、影院座位（排与号）、地球经纬度都用两个数确定位置。",
+  scope:"小结覆盖第 1–2 页正文。第 3–4 页练习一（1–6 题）与“生活中的数学”阅读在课本完成，不做互动。"}
+];
+
+const PEOPLE=[
+ {k:"zhou",name:"周明",c:1,r:3,dx:-7,dy:19,anc:"end"},
+ {k:"zhang",name:"张亮",c:2,r:3,dx:0,dy:-9,anc:"middle"},
+ {k:"sun",name:"孙芳",c:2,r:2,dx:9,dy:4,anc:"start"},
+ {k:"li",name:"李小冬",c:2,r:1,dx:9,dy:4,anc:"start"},
+ {k:"wang",name:"王艳",c:3,r:4,dx:9,dy:-6,anc:"start"},
+ {k:"zhao",name:"赵雪",c:4,r:3,dx:9,dy:-6,anc:"start"}
+];
+const byKey=Object.fromEntries(PEOPLE.map(p=>[p.k,p]));
+
+const state={step:0,score:0,picks:{},sel:{c:2,r:3},selKey:"zhang",m1:0,hl:0,lm:0,a:2,b:3};
+
+const QUIZ=[
+ {q:"第 3 列、第 2 行的位置，用数对表示是（ ）。",opts:["(2,3)","(3,2)","(3,3)","(2,2)"],ans:1,why:"数对先列后行：第 3 列写 3、第 2 行写 2，即 (3,2)。"},
+ {q:"数对 (5,4) 中，4 表示（ ）。",opts:["第 5 列","第 4 列","第 4 行","第 5 行"],ans:2,why:"第二个数表示行，4 即第 4 行；第一个数 5 表示第 5 列。"},
+ {q:"数对 (4,3) 和 (4,1) 表示的两个点在同一（ ）。",opts:["列","行","对角线","无法确定"],ans:0,why:"第一个数都是 4，说明都在第 4 列；行数分别是 3 和 1。"},
+ {q:"(2,a)（a 为非零整数）表示的位置是（ ）。",opts:["第 2 行上的所有点","第 a 行上的所有点","一个固定的座位","第 2 列上的所有点"],ans:3,why:"第一个数 2 固定表示第 2 列，a 变化时行在变，所以是第 2 列上的所有点。"}
+];
+
+const tabsEl=document.getElementById("tabs"),panelsEl=document.getElementById("panels");
+STEPS.forEach((s,i)=>{
+ const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.dataset.step=i;
+ b.addEventListener("click",()=>{state.step=i;render();});tabsEl.appendChild(b);
+ const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panelsEl.appendChild(p);
+});
+
+function render(){
+ [...tabsEl.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panelsEl.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);
+ panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const goal=document.createElement("p");goal.className="goal";goal.textContent=s.desc;panel.appendChild(goal);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":s.title});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ drawCanvas(svg,state.step);
+ drawRight(side,state.step);
+ if(state.step===3)drawQuiz(panel);
+}
+
+function drawCanvas(g,i){
+ mrect(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);
+ txt(g,64,202,STEPS[i].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700,fill:"#0f172a"});
+ if(i===0)drawS1(g);
+ if(i===1)drawS2(g);
+ if(i===2)drawS3(g);
+ if(i===3)drawS4(g);
+}
+
+function stemCard(g,text){mrect(g,60,224,544,42,10,"#ffffff","#99f6e4",1.5);txt(g,78,252,text,{"font-size":17.5,"font-weight":800,fill:"#0f766e"});}
+function hintBar(g,text){mrect(g,60,276,544,40,10,"#f8fafc","#e2e8f0",1.3);txt(g,332,302,text,{"font-size":14,"font-weight":700,fill:"#64748b","text-anchor":"middle"});}
+function bottomBar(g,text,ok){
+ mrect(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);
+ const lines=wrapLines(text,512,14.5);
+ const ys=lines.length>1?[557,575]:[567];
+ lines.slice(0,2).forEach((ln,i)=>txt(g,76,ys[i],ln,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));
+}
+function ctrlCard(g,title,sub){
+ const kx=628,ky=222,kw=288,kh=358;
+ mrect(g,kx,ky,kw,kh,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,kx+18,ky+32,title,{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ if(sub)wrapText(g,sub,kx+18,ky+54,kw-36,19,13,"#0f766e");
+ return {kx,ky,kw,kh};
+}
+
+/* 方格几何：列 c 0..6，行 r 0..5；行 1 在底部 */
+const GX=150,GY=500,CELL=28;
+const X=c=>GX+c*CELL, Y=r=>GY-r*CELL;
+function drawGridBase(g,opt){
+ opt=opt||{};
+ for(let c=0;c<=6;c++)line(g,X(c),Y(0),X(c),Y(5),"#e2e8f0",1);
+ for(let r=0;r<=5;r++)line(g,X(0),Y(r),X(6),Y(r),"#e2e8f0",1);
+ line(g,X(0),Y(0),X(6)+16,Y(0),"#475569",1.8);
+ poly(g,[[X(6)+16,Y(0)],[X(6)+8,Y(0)-4],[X(6)+8,Y(0)+4]],"#475569");
+ line(g,X(0),Y(0),X(0),Y(5)-16,"#475569",1.8);
+ poly(g,[[X(0),Y(5)-16],[X(0)-4,Y(5)-8],[X(0)+4,Y(5)-8]],"#475569");
+ for(let c=0;c<=6;c++)txt(g,X(c),Y(0)+16,String(c),{"font-size":12.5,fill:"#64748b","text-anchor":"middle"});
+ for(let r=1;r<=5;r++)txt(g,X(0)-10,Y(r)+4,String(r),{"font-size":12.5,fill:"#64748b","text-anchor":"end"});
+ txt(g,X(6)+18,Y(0)+4,"列",{"font-size":12.5,fill:"#475569"});
+ txt(g,X(0)-4,Y(5)-20,"行",{"font-size":12.5,fill:"#475569","text-anchor":"end"});
+}
+
+/* ============ S1 座位与数对 ============ */
+function drawS1(g){
+ stemCard(g,"怎样用数对说出一个座位？先列后行。");
+ hintBar(g,"点一点下面的座位，或用右侧按钮选择同学");
+ mrect(g,60,328,544,196,12,"#ffffff","#cbd5e1",1.4);
+ /* 座位 6 列 5 行 */
+ for(let r=1;r<=5;r++)for(let c=1;c<=6;c++){
+  const sel=state.sel.c===c&&state.sel.r===r;
+  mrect(g,X(c-1)+2,Y(r)-CELL+2,CELL-4,CELL-4,5,sel?"#99f6e4":"#f1f5f9",sel?"#0f766e":"#cbd5e1",sel?2:1);
+ }
+ /* 行列号 */
+ for(let c=1;c<=6;c++)txt(g,X(c)-CELL/2,Y(0)+17,String(c),{"font-size":12.5,"font-weight":700,fill:"#0f766e","text-anchor":"middle"});
+ for(let r=1;r<=5;r++)txt(g,GX-12,Y(r)-CELL/2+4,String(r),{"font-size":12.5,"font-weight":700,fill:"#0f766e","text-anchor":"end"});
+ /* 点击热区 */
+ for(let r=1;r<=5;r++)for(let c=1;c<=6;c++){
+  const h=el("rect",{x:X(c-1),y:Y(r)-CELL,width:CELL,height:CELL,fill:"transparent","data-act":"seat","data-c":c,"data-r":r,style:"cursor:pointer"},g);
+ }
+ /* 当前选中人物（姓名在右侧读数卡显示） */
+ const p=PEOPLE.find(q=>q.c===state.sel.c&&q.r===state.sel.r);
+ /* 右侧说明 */
+ line(g,392,340,392,512,"#e5e7eb",1.2);
+ txt(g,404,352,"读数",{"font-size":13.5,"font-weight":800,fill:"#0f766e"});
+ mrect(g,400,362,184,86,10,"#f0fdf4","#86efac",1.4);
+ txt(g,492,398,"("+state.sel.c+", "+state.sel.r+")",{"font-size":26,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ txt(g,492,426,"第 "+state.sel.c+" 列 · 第 "+state.sel.r+" 行",{"font-size":13.5,"font-weight":700,fill:"#15803d","text-anchor":"middle"});
+ txt(g,492,444,p?("对应同学："+p.name):"（空座位）",{"font-size":12,fill:"#64748b","text-anchor":"middle"});
+ bottomBar(g,"先列后行：第 c 列第 r 行记作 (c, r)，顺序不能颠倒。",true);
+ const {kx,ky,kw}=ctrlCard(g,"点一点座位","点击网格中的座位。");
+ mrect(g,kx+18,ky+74,kw-36,92,10,"#ffffff","#99f6e4",1.3);
+ txt(g,kx+144,ky+100,"当前数对",{"font-size":12.5,fill:"#64748b","text-anchor":"middle"});
+ txt(g,kx+144,ky+132,"("+state.sel.c+", "+state.sel.r+")",{"font-size":24,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ txt(g,kx+144,ky+156,"第 "+state.sel.c+" 列 · 第 "+state.sel.r+" 行",{"font-size":12.5,"font-weight":700,fill:"#15803d","text-anchor":"middle"});
+ svgBtn(g,kx+18,ky+178,78,36,"张亮","person","zhang",state.selKey==="zhang"&&state.sel.c===2&&state.sel.r===3,{fs:13.5});
+ svgBtn(g,kx+104,ky+178,78,36,"王艳","person","wang",state.selKey==="wang",{fs:13.5});
+ svgBtn(g,kx+190,ky+178,80,36,"赵雪","person","zhao",state.selKey==="zhao",{fs:13.5});
+ mrect(g,kx+18,ky+226,kw-36,106,10,"#fffbeb","#fde68a",1.3);
+ txt(g,kx+32,ky+248,"列与行",{"font-size":13.5,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"竖排叫列，从左往右数；横排叫行，从前往后数。",kx+32,ky+269,kw-64,18,12.5,"#78350f");
+}
+
+/* ============ S2 方格图与规律 ============ */
+function drawS2(g){
+ if(!byKey[state.selKey])state.selKey="zhang";
+ stemCard(g,"方格图上的点：看数对找点，看点说数对。");
+ svgBtn(g,60,276,262,40,"① 看数对 · 找点","m1",0,state.m1===0,{fs:15});
+ svgBtn(g,338,276,262,40,"② 看点 · 说数对","m1",1,state.m1===1,{fs:15});
+ mrect(g,60,328,544,196,12,"#ffffff","#cbd5e1",1.4);
+ /* 规律高亮带（在网格下） */
+ if(state.hl===1)mrect(g,X(1),Y(5),CELL,5*CELL,0,"#ccfbf1","none",0);
+ if(state.hl===2)mrect(g,X(0),Y(3)-CELL,6*CELL,CELL,0,"#fef3c7","none",0);
+ drawGridBase(g);
+ /* 点与标签 */
+ PEOPLE.forEach(p=>{
+  const sel=state.selKey===p.k;
+  circle(g,X(p.c),Y(p.r),sel?6.5:5,sel?"#dc2626":"#0d9488","#fff",1.6);
+  txt(g,X(p.c)+p.dx,Y(p.r)+p.dy,p.name,{"font-size":12.5,"font-weight":sel?800:600,fill:sel?"#b91c1c":"#134e4a","text-anchor":p.anc});
+  const h=circle(g,X(p.c),Y(p.r),13,"transparent","none",0);
+  h.setAttribute("data-act","pt");h.setAttribute("data-key",p.k);h.style.cursor="pointer";
+ });
+ /* 右侧说明 */
+ line(g,392,340,392,512,"#e5e7eb",1.2);
+ const p=byKey[state.selKey];
+ txt(g,404,352,state.hl===1?"同列规律":state.hl===2?"同行规律":"观察",{"font-size":13.5,"font-weight":800,fill:"#0f766e"});
+ let say;
+ if(state.hl===1)say="第 2 列上的点：张亮 (2,3)、孙芳 (2,2)、李小冬 (2,1)，第一个数都是 2。";
+ else if(state.hl===2)say="第 3 行上的点：周明 (1,3)、张亮 (2,3)、赵雪 (4,3)，第二个数都是 3。";
+ else if(state.m1===1)say="点击图上的同学点，读出他的数对；也可用右侧按钮选择。";
+ else say="点右侧同学按钮，或直接点图上的点，看数对怎样确定位置。";
+ wrapText(g,say,404,376,176,19,13.5,"#334155");
+ mrect(g,400,452,184,56,10,"#f0fdf4","#86efac",1.4);
+ txt(g,492,476,p.name,{"font-size":14,"font-weight":800,fill:"#15803d","text-anchor":"middle"});
+ txt(g,492,499,"("+p.c+", "+p.r+")",{"font-size":18,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ bottomBar(g,state.hl===1?"同一列，数对的第一个数相同。":state.hl===2?"同一行，数对的第二个数相同。":"同一列第一个数相同，同一行第二个数相同。",state.hl!==0);
+ const {kx,ky,kw}=ctrlCard(g,"人物与规律","选择同学，或高亮一列 / 一行。");
+ mrect(g,kx+18,ky+74,kw-36,150,10,"#ffffff","#99f6e4",1.3);
+ txt(g,kx+32,ky+96,"同学（点击找点）",{"font-size":12.5,"font-weight":800,fill:"#0f766e"});
+ PEOPLE.forEach((p,i)=>{
+  const col=i%2,row=Math.floor(i/2);
+  svgBtn(g,kx+18+col*124,ky+106+row*36,116,30,p.name+" ("+p.c+","+p.r+")","person",p.k,state.selKey===p.k,{fs:12.5});
+ });
+ svgBtn(g,kx+18,ky+232,122,36,"高亮第 2 列","hl",1,state.hl===1,{fs:13.5});
+ svgBtn(g,kx+148,ky+232,122,36,"高亮第 3 行","hl",2,state.hl===2,{fs:13.5});
+ mrect(g,kx+18,ky+278,kw-36,72,10,"#fffbeb","#fde68a",1.3);
+ txt(g,kx+32,ky+300,"规律",{"font-size":13.5,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"同列首数同，同行次数同。",kx+32,ky+320,kw-64,18,12.5,"#78350f");
+}
+
+/* ============ S3 字母数对 ============ */
+function drawS3(g){
+ stemCard(g,"一个数确定一条线，两个数确定一个点。");
+ svgBtn(g,60,276,262,40,"(2, a) · 第 2 列","lm",0,state.lm===0,{fs:15});
+ svgBtn(g,338,276,262,40,"(b, 3) · 第 3 行","lm",1,state.lm===1,{fs:15});
+ mrect(g,60,328,544,196,12,"#ffffff","#cbd5e1",1.4);
+ if(state.lm===0){
+  mrect(g,X(1),Y(5),CELL,5*CELL,0,"#ccfbf1","none",0);
+ }else{
+  mrect(g,X(0),Y(3)-CELL,6*CELL,CELL,0,"#fef3c7","none",0);
+ }
+ drawGridBase(g);
+ const c=state.lm===0?2:state.b, r=state.lm===0?state.a:3;
+ circle(g,X(c),Y(r),7.5,"#dc2626","#fff",2);
+ txt(g,X(c)+12,Y(r)+5,"("+c+", "+r+")",{"font-size":16,"font-weight":800,fill:"#b91c1c"});
+ /* 右侧说明 */
+ line(g,392,340,392,512,"#e5e7eb",1.2);
+ txt(g,404,352,"看一看",{"font-size":13.5,"font-weight":800,fill:"#0f766e"});
+ const say=state.lm===0
+  ?"第一个数固定为 2，a 取 1–5 时，点在第 2 列上下移动，(2,a) 表示第 2 列上的所有点。"
+  :"第二个数固定为 3，b 取 1–6 时，点在第 3 行左右移动，(b,3) 表示第 3 行上的所有点。";
+ wrapText(g,say,404,376,176,19,13.5,"#334155");
+ mrect(g,400,452,184,56,10,"#f0fdf4","#86efac",1.4);
+ txt(g,492,476,state.lm===0?"(2, a)":"(b, 3)",{"font-size":15,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ txt(g,492,499,"当前 "+(state.lm===0?("a = "+state.a):("b = "+state.b)),{"font-size":14,"font-weight":700,fill:"#15803d","text-anchor":"middle"});
+ bottomBar(g,"数对是有序的：(2,3) 与 (3,2) 列行交换，是两个不同的位置。",true);
+ const {kx,ky,kw}=ctrlCard(g,"字母取值","用 − ／ ＋ 改变字母。");
+ mrect(g,kx+18,ky+74,kw-36,108,10,"#ffffff","#99f6e4",1.3);
+ txt(g,kx+144,ky+100,state.lm===0?"a 的值（1–5）":"b 的值（1–6）",{"font-size":12.5,fill:"#64748b","text-anchor":"middle"});
+ svgBtn(g,kx+30,ky+116,58,34,"−",state.lm===0?"aminus":"bminus",null,false,{fs:18});
+ txt(g,kx+144,ky+140,String(state.lm===0?state.a:state.b),{"font-size":20,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ svgBtn(g,kx+198,ky+116,58,34,"＋",state.lm===0?"aplus":"bplus",null,false,{fs:18});
+ txt(g,kx+144,ky+172,state.lm===0?"(2, a)：固定第 2 列":"(b, 3)：固定第 3 行",{"font-size":12.5,"font-weight":700,fill:"#15803d","text-anchor":"middle"});
+ mrect(g,kx+18,ky+198,kw-36,152,10,"#eff6ff","#bfdbfe",1.3);
+ txt(g,kx+32,ky+220,"为什么用字母",{"font-size":13.5,"font-weight":800,fill:"#1d4ed8"});
+ wrapText(g,"一个数只能确定一条线：(2,a) 固定列、变化行，表示第 2 列所有点；(b,3) 固定行、变化列，表示第 3 行所有点。两个数才能确定一个点，且顺序不能交换。",kx+32,ky+241,kw-64,18,12.5,"#1e3a8a");
+}
+
+/* ============ S4 知识网络 ============ */
+function drawS4(g){
+ mrect(g,48,222,372,358,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,64,248,"本节三条主线",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ const nets=[
+  {t:"① 列与行",d:"竖排叫列（从左往右数），横排叫行（从前往后数）；先确定列，再确定行。",c:"#0f766e",bg:"#ffffff",bd:"#99f6e4"},
+  {t:"② 数对 (列,行)",d:"先列后行、有序，如张亮在第 2 列第 3 行记作 (2,3)；(2,3)≠(3,2)。",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"③ 同列同行规律",d:"同列第一个数相同、同行第二个数相同；(2,a) 是第 2 列，(b,3) 是第 3 行。",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"}
+ ];
+ nets.forEach((n,k)=>{
+  const y=260+k*99;
+  mrect(g,64,y,340,93,12,n.bg,n.bd,1.5);
+  txt(g,80,y+28,n.t,{"font-size":15.5,"font-weight":800,fill:n.c});
+  wrapText(g,n.d,80,y+50,308,17.5,12.8,"#374151");
+ });
+ const cards=[
+  {t:"座位与教室",d:"用“第几列、第几行”描述座位，再写成数对；列从左、行从前往后。",c:"#0f766e",bg:"#f0fdfa",bd:"#99f6e4"},
+  {t:"生活中的位置",d:"影院用“排、号”、地球用经度和纬度，都是用两个数确定一个位置。",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"方格与坐标",d:"方格图上横向是列、纵向是行；描点连线、平移图形都要先写对每个顶点的数对。",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"}
+ ];
+ cards.forEach((cc2,k)=>{
+  const y=216+k*120;
+  mrect(g,436,y,480,108,14,cc2.bg,cc2.bd,1.6);
+  txt(g,458,y+30,cc2.t,{"font-size":17,"font-weight":800,fill:cc2.c});
+  wrapText(g,cc2.d,458,y+54,440,20,14.5,"#374151");
+ });
+}
+
+/* ================= 右栏 HTML ================= */
+function drawRight(side,i){
+ const s=STEPS[i];
+ const rule=document.createElement("div");rule.className="box rule";
+ rule.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";
+ side.appendChild(rule);
+ const scope=document.createElement("div");scope.className="box scope";
+ scope.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";
+ side.appendChild(scope);
+ const tip=document.createElement("div");tip.className="box";
+ tip.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";
+ side.appendChild(tip);
+}
+
+/* ================= 测验 ================= */
+function drawQuiz(panel){
+ const qb=document.createElement("div");qb.className="quiz";
+ const qtitle=document.createElement("div");qtitle.className="q";
+ qtitle.textContent="随堂核对（4 题，答完显示得分；可反复修改）";qb.appendChild(qtitle);
+ QUIZ.forEach((item,qi)=>{
+   const qd=document.createElement("div");qd.style.marginBottom="14px";
+   const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+item.q;qd.appendChild(qq);
+   const opts=document.createElement("div");opts.className="opts";
+   item.opts.forEach((op,oi)=>{
+     const b=document.createElement("button");b.className="opt";b.textContent=op;b.dataset.q=qi;b.dataset.o=oi;
+     b.addEventListener("click",()=>answer(qi,oi,opts,qd));
+     opts.appendChild(b);
+   });
+   qd.appendChild(opts);
+   const fb=document.createElement("div");fb.className="feedback";fb.dataset.fb=qi;qd.appendChild(fb);
+   qb.appendChild(qd);
+ });
+ const score=document.createElement("div");score.className="score";score.id="score";
+ score.textContent="当前得分："+state.score+" / 4（选择答案后即时反馈）";
+ qb.appendChild(score);
+ panel.appendChild(qb);
+}
+function answer(qi,oi,opts,qd){
+ const item=QUIZ[qi];const fb=qd.querySelector("[data-fb]");
+ [...opts.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;
+   if(k===item.ans)b.classList.add("correct");
+   if(k===oi&&oi!==item.ans)b.classList.add("wrong");
+   if(k!==item.ans)b.disabled=true;
+ });
+ if(oi===item.ans){
+   if(state.picks[qi]===undefined)state.score++;
+   state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+item.why;
+ }else{
+   state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+item.why;
+ }
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4（答错可点正确项继续）";
+}
+
+/* ================= 事件委托 ================= */
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");
+ if(!b)return;
+ const a=b.dataset.act,v=b.dataset.val;
+ if(a==="seat"){state.sel={c:+b.dataset.c,r:+b.dataset.r};state.selKey=null;render();}
+ else if(a==="person"){const p=byKey[v];state.selKey=v;state.sel={c:p.c,r:p.r};render();}
+ else if(a==="pt"){const p=byKey[b.dataset.key];state.selKey=p.k;state.sel={c:p.c,r:p.r};render();}
+ else if(a==="m1"){state.m1=+v;render();}
+ else if(a==="hl"){state.hl=state.hl===+v?0:+v;render();}
+ else if(a==="lm"){state.lm=+v;render();}
+ else if(a==="aminus"){state.a=Math.max(1,state.a-1);render();}
+ else if(a==="aplus"){state.a=Math.min(5,state.a+1);render();}
+ else if(a==="bminus"){state.b=Math.max(1,state.b-1);render();}
+ else if(a==="bplus"){state.b=Math.min(6,state.b+1);render();}
+});
+
+render();
+</script>
+</body>
+</html>
