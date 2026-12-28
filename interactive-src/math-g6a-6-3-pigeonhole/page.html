@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鸽巢问题 · 互动课件（六年级上册 6.3 数学广角）</title>
+<style>
+:root{--blue:#4f46e5;--teal:#0f766e;--amber:#b45309;--red:#dc2626;--green:#15803d;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}
+body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;box-shadow:0 8px 24px rgba(13,148,136,.18);}
+.head h1{margin:0 0 6px;font-size:23px;letter-spacing:.5px;}
+.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s;}
+.tab:hover{background:#f0fdfa;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 4px 12px rgba(15,118,110,.3);}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;box-shadow:0 4px 18px rgba(15,23,42,.05);}
+.panel.active{display:block;}
+.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:stretch;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px 8px 4px;min-width:0;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}
+.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}
+.scope .bt{color:#92400e;}
+.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;transition:.12s;line-height:1.5;}
+.opt:hover{border-color:var(--teal);background:#f0fdfa;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}
+.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:var(--muted);margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;line-height:1.7;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;break-inside:avoid;border:none;box-shadow:none;}.head{box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>6.3 数学广角 · 鸽巢问题互动课件</h1>
+    <div class="sub">人教版六年级上册（复习与关联）· 教材第 116–117 页 ｜ 枚举 · 尽量平均 · 除法与反证 · 鸽巢模型迁移</div>
+  </div>
+  <div class="crumb">配套节页：《6.3 数学广角：鸽巢问题》教材页（六年级上册） ｜ 本课件做核心探究与模型归纳；“挑战自我”两道题在纸质教材完成</div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="panels"></div>
+  <div class="foot-note">EduAtlas 小学数学 · 六年级上册 · 6.3 鸽巢问题互动课件（自包含，无外部资源）<br>建议配合教材第 116–117 页使用；挑战自我与练习请在课本上完成。</div>
+</div>
+
+<script>
+"use strict";
+const SVGNS="http://www.w3.org/2000/svg";
+const VB="32 160 936 440";
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},attrs||{}),parent);t.textContent=s;return t;}
+function mrect(parent,x,y,w,h,rx,fill,stroke,sw){return el("rect",{x,y,width:w,height:h,rx:rx||14,fill:fill||"#fbfcfe",stroke:stroke||"#e5e7eb","stroke-width":sw||1.5},parent);}
+function line(parent,x1,y1,x2,y2,stroke,sw,dash){return el("line",{x1,y1,x2,y2,stroke:stroke||"#94a3b8","stroke-width":sw||2,"stroke-dasharray":dash||""},parent);}
+function circle(parent,cx,cy,r,fill,stroke,sw){return el("circle",{cx,cy,r,fill:fill||"#fff",stroke:stroke||"#334155","stroke-width":sw||2},parent);}
+function poly(parent,pts,fill,stroke,sw,dash){return el("polygon",{points:pts.map(p=>p[0]+","+p[1]).join(" "),fill:fill||"none",stroke:stroke||"#1f2937","stroke-width":sw||3,"stroke-linejoin":"round","stroke-dasharray":dash||""},parent);}
+function estimateW(s,size){let w=0;for(const ch of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……]/.test(ch)?size:size*0.56;return w;}
+function wrapLines(s,maxW,size){
+  const tokens=s.match(/[0-9A-Za-z]+(?:[.．\-+×÷=^°′%/……][0-9A-Za-z°′%/……]+)*|[^\s0-9A-Za-z]|\s+/g)||[];
+  const noHead="，。、；：）】」’”";
+  const out=[];let l="";
+  for(const tk of tokens){
+    if(/^\s+$/.test(tk)){if(l&&!l.endsWith(" "))l+=" ";continue;}
+    if(estimateW(l+tk,size)>maxW&&l.trim()!==""){
+      if(noHead.includes(tk)){l+=tk;continue;}
+      out.push(l.replace(/\s+$/,""));l=tk;
+    }else l+=tk;
+  }
+  if(l.trim())out.push(l.replace(/\s+$/,""));
+  return out;
+}
+function wrapText(parent,s,x,y,maxW,lh,size,fill){let yy=y;wrapLines(s,maxW,size).forEach(ln=>{txt(parent,x,yy,ln,{"font-size":size,fill});yy+=lh;});return yy;}
+function svgBtn(g,x,y,w,h,label,act,val,on,opts){
+  opts=opts||{};
+  const gg=el("g",{"data-act":act,style:"cursor:pointer"},g);
+  if(val!==undefined&&val!==null)gg.setAttribute("data-val",val);
+  const main=opts.main||"#0d9488",bd=opts.bd||"#5eead4",fg=opts.fg||"#0f766e";
+  mrect(gg,x,y,w,h,10,on?main:"#fff",on?main:bd,1.6);
+  txt(gg,x+w/2,y+h/2+(opts.fs||15.5)/2-1,label,{"font-size":opts.fs||15.5,"font-weight":700,fill:on?"#fff":fg,"text-anchor":"middle"});
+  return gg;
+}
+function qr(n,m){const q=Math.floor(n/m),r=n%m;return {q,r,least:r>0?q+1:q};}
+
+const STEPS=[
+ {tab:"1 动手分鸽巢",title:"活动 1 · 7 只鸽子飞进 3 个鸽笼：动手分一分（教材 P116）",pill:"分配模拟器",
+  desc:"改变鸽子数 n 与鸽笼数 m，比较“尽量平均”和“全挤进一个笼”两种分法，观察总有一个笼至少有几只。",
+  tips:"尽量平均时，先每个笼分同样多，剩下的再分；至少数＝商＋1（有余数），没有余数时就是商。",expr:"至少数 = ⌈n ÷ m⌉（n÷m 有余数时商+1）",
+  ruleTitle:"核心问题（P116）",rule:"7 只鸽子飞进 3 个鸽笼，总有一个鸽笼至少飞进 3 只鸽子。“尽量平均”地分：先让每个鸽笼飞进 2 只，共 6 只，还剩 1 只；这 1 只不管飞进哪个笼，那个笼就有 3 只。也可以枚举所有分法，如（0,0,7）（0,1,6）（0,2,5）（1,1,5）（1,2,4）（2,2,3），每组里最大的数都不小于 3。",
+  scope:"对应教材第 116 页“尝试”“探究”。第 117 页“挑战自我”第 1、2 题在纸质教材完成。"},
+ {tab:"2 两种说理",title:"活动 2 · 为什么总有一笼至少 3 只（教材 P116–117）",pill:"枚举 · 除法 · 反证",
+  desc:"逐步展开枚举、平均分、除法算式和反证法，把“为什么”讲清楚。",
+  tips:"除法：7÷3=2……1，有余数，所以至少 2+1=3；反证：每笼最多 2 只，3 笼最多 6 只，6<7。",expr:"7÷3=2（只）……1（只） → 至少 3 只",
+  ruleTitle:"两种说理（P116–117）",rule:"①枚举：有序列出 7 只鸽子在 3 个笼里的各种分配，每组最大数都 ≥3；②平均分：每笼先放 2 只共 6 只，剩 1 只放入任一笼，该笼变 3 只；③除法：7÷3=2（只）……1（只），因为有余数，“总有”一个笼比 2 只多 1 只，即至少 3 只；④反过来想（反证）：如果每个笼最多飞进 2 只，3 个笼最多飞进 6 只，可现在有 7 只，所以总有 1 个笼至少 3 只。",
+  scope:"覆盖 P116–117 探究与“我用除法表示”“反过来想”。挑战自我两题仍在课本完成。"},
+ {tab:"3 模型与迁移",title:"活动 3 · 从鸽巢到抽屉、属相、奇偶（教材 P117 反思）",pill:"鸽巢模型",
+  desc:"把生活问题里的“鸽子”和“鸽笼”认出来，并用一般公式算至少数。",
+  tips:"关键是找清楚：谁是“鸽子”（要分的对象），谁是“鸽笼”（分类的类别/容器）。",expr:"n 个对象分进 m 类，至少一类有 ⌈n/m⌉ 个",
+  ruleTitle:"“总有”与“至少”（P117 反思）",rule:"“总有”指一定存在一个鸽笼；“至少”指这个鸽笼的鸽子数不少于某个数。把 3 本书放进 2 个抽屉，总有 1 个抽屉至少放 2 本——书是鸽子、抽屉是鸽笼。13 名同学对应 12 种属相：13÷12=1……1，至少 2 人属相相同。任意 3 个自然数按奇、偶分成 2 类，至少 2 个数同奇偶，它们的和是偶数。",
+  scope:"对应 P117“反思”与机器人提问的模型归类。“挑战自我”第 1、2 题请在课本上书写理由，课件只做模型提示。"},
+ {tab:"4 小结核对",title:"活动 4 · 知识网络与核对",pill:"模型 · 方法",
+  desc:"回顾鸽巢问题的方法与模型，完成 4 题核对。",
+  tips:"先找鸽子和鸽笼，再用 n÷m 求商和余数；有余数商加 1，没余数就是商。",expr:"枚举 / 平均分 / 除法 / 反证 → 鸽巢原理",
+  ruleTitle:"本节知识网络",rule:"①核心：n 只鸽子进 m 个笼，总有一笼至少 ⌈n/m⌉ 只；②方法：有序枚举、尽量平均、除法（商+余数）、反证（最多 m×(q) 仍不够）；③关键词：“总有”＝一定存在，“至少”＝不少于；④迁移：抽屉（书）、属相（12 类）、奇偶（2 类）等都是鸽巢模型。",
+  scope:"小结覆盖第 116–117 页。挑战自我与课本练习在纸质教材完成。"}
+];
+
+const state={step:0,score:0,picks:{},m1:3,n1:7,mode1:"avg",s2:0,map3:0,n3:7,m3:3};
+
+const QUIZ=[
+ {q:"7 只鸽子飞进 3 个鸽笼，总有一个鸽笼至少飞进（ ）只。",opts:["2 只","4 只","3 只","7 只"],ans:2,why:"7÷3=2……1，至少 2+1=3 只。"},
+ {q:"把 7 只鸽子尽量平均放进 3 个笼，7÷3=2……1，总有一笼至少有（ ）只。",opts:["2 只","1 只","4 只","3 只"],ans:3,why:"有余数，商 2 还要加 1，得 3 只。"},
+ {q:"随意找 13 名同学，属相共 12 种，他们中至少有（ ）人的属相相同。",opts:["1 人","2 人","3 人","12 人"],ans:1,why:"13÷12=1……1，至少 1+1=2 人。"},
+ {q:"把 3 本书放进 2 个抽屉，这个问题里的“鸽笼”对应（ ）。",opts:["抽屉","书","3 本","2 个"],ans:0,why:"书是要分的“鸽子”，抽屉是“鸽笼”。"}
+];
+
+const tabsEl=document.getElementById("tabs"),panelsEl=document.getElementById("panels");
+STEPS.forEach((s,i)=>{
+ const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.dataset.step=i;
+ b.addEventListener("click",()=>{state.step=i;render();});tabsEl.appendChild(b);
+ const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panelsEl.appendChild(p);
+});
+
+function render(){
+ [...tabsEl.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panelsEl.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);
+ panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const goal=document.createElement("p");goal.className="goal";goal.textContent=s.desc;panel.appendChild(goal);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":s.title});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ drawCanvas(svg,state.step);
+ drawRight(side,state.step);
+ if(state.step===3)drawQuiz(panel);
+}
+
+function drawCanvas(g,i){
+ mrect(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);
+ txt(g,64,202,STEPS[i].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700,fill:"#0f172a"});
+ if(i===0)drawS1(g);
+ if(i===1)drawS2(g);
+ if(i===2)drawS3(g);
+ if(i===3)drawS4(g);
+}
+function stemCard(g,text){mrect(g,60,224,544,42,10,"#ffffff","#99f6e4",1.5);txt(g,78,252,text,{"font-size":17,"font-weight":800,fill:"#0f766e"});}
+function bottomBar(g,text,ok){
+ mrect(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);
+ const lines=wrapLines(text,512,14.5);
+ const ys=lines.length>1?[557,575]:[567];
+ lines.slice(0,2).forEach((ln,i)=>txt(g,76,ys[i],ln,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));
+}
+function ctrlCard(g,title,sub){
+ const kx=628,ky=222,kw=288,kh=358;
+ mrect(g,kx,ky,kw,kh,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,kx+18,ky+32,title,{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ if(sub)wrapText(g,sub,kx+18,ky+54,kw-36,19,13,"#0f766e");
+ return {kx,ky,kw,kh};
+}
+function readCard(g,title,lines,formula,sub2){
+ line(g,392,340,392,512,"#e5e7eb",1.2);
+ txt(g,404,352,title,{"font-size":13.5,"font-weight":800,fill:"#0f766e"});
+ let y=376;
+ lines.forEach(ln=>{y=wrapText(g,ln,404,y,176,19,13.5,"#334155")+2;});
+ mrect(g,400,452,184,56,10,"#f0fdf4","#86efac",1.4);
+ txt(g,492,476,formula,{"font-size":15,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ if(sub2)txt(g,492,499,sub2,{"font-size":12.5,"font-weight":700,fill:"#15803d","text-anchor":"middle"});
+}
+function drawDots(g,x0,y0,count,cols,gapX,gapY,r,fill){
+ for(let k=0;k<count;k++){
+  const c=k%cols,row=Math.floor(k/cols);
+  circle(g,x0+c*gapX,y0+row*gapY,r,fill,"#ffffff",1);
+ }
+}
+
+/* ============ S1 鸽巢模拟器 ============ */
+function drawS1(g){
+ const m=state.m1,n=state.n1,mode=state.mode1;
+ const {q,r,least}=qr(n,m);
+ stemCard(g,"改变鸽子数与鸽笼数，比较两种分法，找“至少数”。");
+ mrect(g,60,276,544,40,10,"#f8fafc","#e2e8f0",1.3);
+ txt(g,332,302,"右侧调 m、n 并切换分配方式；圆点代表鸽子",{"font-size":14,"font-weight":700,fill:"#64748b","text-anchor":"middle"});
+ mrect(g,60,328,544,196,12,"#ffffff","#cbd5e1",1.4);
+ const areaX=80,areaW=300,topY=366,cageH=100,gap=12;
+ const cw=(areaW-gap*(m-1))/m;
+ let counts;
+ if(mode==="avg"){counts=Array(m).fill(q).map((_,i)=>i<r?q+1:q);}
+ else {counts=Array(m).fill(0);counts[0]=n;}
+ const cols=m===2?5:m===3?4:3, gx=m===2?20:17;
+ counts.forEach((cnt,i)=>{
+  const x=areaX+i*(cw+gap);
+  poly(g,[[x-3,topY+2],[x+cw/2,topY-9],[x+cw+3,topY+2]],"#e2e8f0","#94a3b8",1.4);
+  mrect(g,x,topY+2,cw,cageH,8,"#ffffff","#94a3b8",1.6);
+  const totalW=(cols-1)*gx;
+  const sx=x+cw/2-totalW/2;
+  const dotFill=(mode==="mix"&&i===0)?"#b45309":"#0f766e";
+  drawDots(g,sx,topY+20,cnt,cols,gx,16,6.5,dotFill);
+  txt(g,x+cw/2,topY+cageH+20,"笼 "+(i+1)+"："+cnt+" 只",{"font-size":12.5,"font-weight":800,fill:i===0&&mode==="mix"?"#b45309":"#334155","text-anchor":"middle"});
+ });
+ const note=mode==="avg"
+  ? (r>0?("尽量平均：每笼 "+q+" 只，余 "+r+" 只再分 → 最多的笼 "+(q+1)+" 只"):("正好平均分：每笼 "+q+" 只，没有剩余"))
+  : "集中分："+n+" 只全进笼 1，最多的笼有 "+n+" 只（极端情况）";
+ txt(g,areaX+areaW/2,512,note,{"font-size":12.5,"font-weight":800,fill:mode==="avg"?"#0f766e":"#b45309","text-anchor":"middle"});
+ const one=mode==="avg"
+  ? (r>0?("尽量平均：每笼先分 "+q+" 只，余 "+r+" 只再分，最大的笼 "+(q+1)+" 只。"):("正好平均分：每笼 "+q+" 只，没有剩余。"))
+  : ("集中分："+n+" 只全进笼 1，最大笼 "+n+" 只；“至少”要看所有分法中最大数的最小值。");
+ readCard(g,"分配与结论",[one],n+" ÷ "+m+" = "+q+(r>0?" …… "+r:""),"至少 "+least+" 只（"+(r>0?"商+1":"整除取商")+"）");
+ bottomBar(g,mode==="avg"?("尽量平均时，"+n+"÷"+m+"="+q+(r>0?"……"+r:"")+"，总有一笼至少 "+least+" 只。"):("集中分只是其中一种情况；鸽巢问题要保证“无论怎么分”都成立，所以看尽量平均。"),mode==="avg");
+ const {kx,ky}=ctrlCard(g,"参数与分法","m 个鸽笼、n 只鸽子。");
+ txt(g,kx+18,ky+80,"鸽笼数 m",{"font-size":12.5,"font-weight":800,fill:"#0f766e"});
+ [2,3,4].forEach((mm,i)=>svgBtn(g,kx+18+i*84,ky+88,78,30,String(mm),"m1set",mm,m===mm,{fs:14}));
+ txt(g,kx+18,ky+138,"鸽子数 n（1–12）",{"font-size":12.5,"font-weight":800,fill:"#0f766e"});
+ svgBtn(g,kx+18,ky+146,44,30,"−","n1m",null,false,{fs:18});
+ txt(g,kx+144,ky+167,n+" / 12",{"font-size":18,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ svgBtn(g,kx+226,ky+146,44,30,"＋","n1p",null,false,{fs:18});
+ txt(g,kx+18,ky+206,"分配方式",{"font-size":12.5,"font-weight":800,fill:"#0f766e"});
+ svgBtn(g,kx+18,ky+214,120,32,"尽量平均","mode1set","avg",mode==="avg",{fs:13});
+ svgBtn(g,kx+150,ky+214,120,32,"集中一只笼","mode1set","mix",mode==="mix",{fs:13});
+ svgBtn(g,kx+18,ky+256,252,32,"重置为 7 只 / 3 笼 / 平均","s1reset",null,false,{fs:13});
+ mrect(g,kx+18,ky+300,252,46,10,"#fffbeb","#fde68a",1.3);
+ wrapText(g,"“至少”是所有分法里最大笼数的最小值；尽量平均能让这个值最小。",kx+32,ky+320,228,17,12,"#78350f");
+}
+
+/* ============ S2 两种说理 ============ */
+const ENUM=[[0,0,7],[0,1,6],[0,2,5],[1,1,5],[1,2,4],[2,2,3]];
+function drawS2(g){
+ const s=state.s2;
+ stemCard(g,"以 7 只鸽子、3 个鸽笼为例，逐步讲清“为什么”。");
+ mrect(g,60,276,544,40,10,"#f8fafc","#e2e8f0",1.3);
+ txt(g,332,302,"点“下一步”依次看枚举、平均分、除法与反证",{"font-size":14,"font-weight":700,fill:"#64748b","text-anchor":"middle"});
+ mrect(g,60,328,544,196,12,"#ffffff","#cbd5e1",1.4);
+ if(s===0)drawS2Enum(g);
+ if(s===1)drawS2Avg(g);
+ if(s===2)drawS2Div(g);
+ if(s===3)drawS2Proof(g);
+ const lines=[
+  "有序枚举 7 在 3 个笼里的分配，每组最大数都不小于 3。",
+  "先每笼 2 只共 6 只，剩 1 只进入任一笼，该笼变 3 只。",
+  "7÷3=2……1，有余数，至少数是商+1＝3。",
+  "反证：每笼最多 2 只，3 笼最多 6 只，6<7，假设不成立。"
+  ][s];
+ readCard(g,"说理步骤",[lines],["枚举：最大≥3","平均分：2+1=3","7÷3=2……1","2×3=6<7"][s],["逐个列举","剩 1 只","商+1","矛盾"][s]);
+ bottomBar(g,[
+  "枚举所有代表情况，红圈标出每组的最大笼数，都 ≥3。",
+  "尽量平均：每笼 2 只，剩下 1 只无论进哪个笼都有 3 只。",
+  "用除法表示平均分：7÷3=2（只）……1（只），至少 3 只。",
+  "反过来想：若每笼至多 2 只，最多 6 只，装不下 7 只。"
+  ][s],s===3);
+ const {kx,ky}=ctrlCard(g,"说理步骤","四种方法互相印证。");
+ svgBtn(g,kx+18,ky+86,158,34,s>=3?"已到结论 ✓":"下一步","s2next",null,s>=3,{fs:14});
+ svgBtn(g,kx+184,ky+86,68,34,"重置","s2reset",null,false,{fs:13.5});
+ mrect(g,kx+18,ky+138,252,198,10,"#fffbeb","#fde68a",1.3);
+ txt(g,kx+32,ky+162,"枚举小提示",{"font-size":13.5,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"按第一个笼的只数从 0 开始有序列举，再列第二个笼，可避免重复和遗漏；教材列出了部分代表情况。",kx+32,ky+184,228,20,12.5,"#78350f");
+}
+function drawS2Enum(g){
+ txt(g,92,352,"部分分配情况（笼 1，笼 2，笼 3）",{"font-size":13.5,"font-weight":800,fill:"#0f766e"});
+ ENUM.forEach((row,i)=>{
+  const y=376+i*22;
+  txt(g,96,y,"("+row.join(", ")+")",{"font-size":14.5,fill:"#334155"});
+  const mx=Math.max(...row);
+  txt(g,262,y,"最大 "+mx,{"font-size":14,"font-weight":800,fill:"#dc2626"});
+  if(mx>=3)circle(g,330,y-5,9,"none","#dc2626",1.6);
+ });
+ txt(g,92,512,"每组最大数都 ≥ 3",{"font-size":13,"font-weight":800,fill:"#b45309"});
+}
+function drawS2Avg(g){
+ const xs=[96,196,296],w=80,y=398,h=72;
+ xs.forEach((x,i)=>{
+  mrect(g,x,y,w,h,8,"#ffffff","#94a3b8",1.6);
+  drawDots(g,x+w/2-17,y+20,2,2,34,15,6.5,"#0f766e");
+  txt(g,x+w/2,y+h+18,"笼 "+(i+1)+"：2 只",{"font-size":12.5,"font-weight":800,fill:"#334155","text-anchor":"middle"});
+ });
+ circle(g,236,372,7,"#f59e0b","#b45309",1.6).setAttribute("stroke-dasharray","3 2");
+ line(g,236,380,236,392,"#b45309",2.4);
+ poly(g,[[231,390],[241,390],[236,398]],"#b45309","#b45309",1);
+ txt(g,92,512,"剩 1 只（虚线）放进任一笼 → 该笼 3 只",{"font-size":13,"font-weight":800,fill:"#b45309"});
+}
+function drawS2Div(g){
+ txt(g,236,408,"7 ÷ 3 = 2（只）……1（只）",{"font-size":25,"font-weight":800,fill:"#0f172a","text-anchor":"middle"});
+ mrect(g,110,430,252,34,10,"#f0fdfa","#99f6e4",1.4);
+ txt(g,236,453,"每笼先分 2 只，还余 1 只",{"font-size":14.5,"font-weight":700,fill:"#0f766e","text-anchor":"middle"});
+ txt(g,236,492,"有余数：至少 2 + 1 = 3（只）",{"font-size":17,"font-weight":800,fill:"#15803d","text-anchor":"middle"});
+}
+function drawS2Proof(g){
+ const rows=["假设每个鸽笼最多飞进 2 只","3 个鸽笼最多飞进 2 × 3 = 6（只）","可现在有 7 只，6 < 7，矛盾"];
+ rows.forEach((t,i)=>{
+  const y=372+i*44;
+  mrect(g,84,y-24,292,34,8,i===2?"#fef2f2":"#f8fafc",i===2?"#fecaca":"#e2e8f0",1.2);
+  txt(g,98,y,t,{"font-size":15.5,"font-weight":i===2?800:700,fill:i===2?"#991b1b":"#334155"});
+ });
+ txt(g,92,512,"所以“总有一个鸽笼至少 3 只”成立。",{"font-size":13,"font-weight":800,fill:"#15803d"});
+}
+
+/* ============ S3 模型迁移 ============ */
+const MAPS=[
+ {t:"3 本书放进 2 个抽屉",pigeon:"书（3 本）",cage:"抽屉（2 个）",calc:"3÷2=1……1",ans:"至少 1+1=2 本",detail:"书是要分的对象（鸽子），抽屉是容器（鸽笼）；总有一个抽屉至少放 2 本。"},
+ {t:"13 名同学对应 12 种属相",pigeon:"同学（13 名）",cage:"属相（12 种）",calc:"13÷12=1……1",ans:"至少 2 人属相相同",detail:"把 12 种属相看成 12 个鸽笼，13 名同学是 13 只鸽子；至少 2 人同属相。"},
+ {t:"3 个自然数按奇偶分类",pigeon:"自然数（3 个）",cage:"奇数 / 偶数（2 类）",calc:"3÷2=1……1",ans:"至少 2 个同奇偶",detail:"3 个数分进奇、偶两类，至少 2 个同类；同奇偶两数之和是偶数。"}
+];
+function drawS3(g){
+ const mi=state.map3,mp=MAPS[mi];
+ stemCard(g,"认出“鸽子”和“鸽笼”，用 n÷m 求至少数。");
+ mrect(g,60,276,544,40,10,"#f8fafc","#e2e8f0",1.3);
+ txt(g,332,302,"点击左侧三张模型卡，查看对应关系与结论",{"font-size":14,"font-weight":700,fill:"#64748b","text-anchor":"middle"});
+ mrect(g,60,328,544,196,12,"#ffffff","#cbd5e1",1.4);
+ MAPS.forEach((mm,i)=>{
+  const y=340+i*58, on=i===mi;
+  mrect(g,78,y,306,50,10,on?"#f0fdfa":"#f8fafc",on?"#0f766e":"#e2e8f0",on?2:1.3);
+  txt(g,92,y+20,mm.t,{"font-size":13.5,"font-weight":800,fill:on?"#0f766e":"#334155"});
+  txt(g,92,y+40,"鸽子："+mm.pigeon+"　｜　鸽笼："+mm.cage,{"font-size":11.5,fill:"#475569"});
+  el("rect",{x:78,y,width:306,height:50,rx:10,fill:"transparent","pointer-events":"all","data-act":"map3set","data-val":i,style:"cursor:pointer"},g);
+ });
+ line(g,392,340,392,512,"#e5e7eb",1.2);
+ txt(g,404,352,"模型详解",{"font-size":13.5,"font-weight":800,fill:"#0f766e"});
+ wrapText(g,mp.detail,404,376,176,19,13.5,"#334155");
+ mrect(g,400,452,184,56,10,"#eef2ff","#c7d2fe",1.4);
+ txt(g,492,476,mp.calc,{"font-size":15,"font-weight":800,fill:"#4338ca","text-anchor":"middle"});
+ txt(g,492,499,mp.ans,{"font-size":12.5,"font-weight":700,fill:"#4338ca","text-anchor":"middle"});
+ bottomBar(g,"n 个对象分进 m 个类别：有余数时至少一类有 商+1 个，整除时恰有商个。",true);
+ const {kx,ky}=ctrlCard(g,"一般公式小算","输入 n、m 验证至少数。");
+ txt(g,kx+18,ky+86,"对象数 n",{"font-size":12.5,"font-weight":800,fill:"#0f766e"});
+ svgBtn(g,kx+18,ky+94,44,30,"−","n3m",null,false,{fs:18});
+ txt(g,kx+144,ky+115,String(state.n3),{"font-size":18,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ svgBtn(g,kx+226,ky+94,44,30,"＋","n3p",null,false,{fs:18});
+ txt(g,kx+18,ky+150,"类别数 m",{"font-size":12.5,"font-weight":800,fill:"#0f766e"});
+ svgBtn(g,kx+18,ky+158,44,30,"−","m3m",null,false,{fs:18});
+ txt(g,kx+144,ky+179,String(state.m3),{"font-size":18,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ svgBtn(g,kx+226,ky+158,44,30,"＋","m3p",null,false,{fs:18});
+ const rr=qr(state.n3,state.m3);
+ mrect(g,kx+18,ky+202,252,60,10,"#f0fdf4","#86efac",1.4);
+ txt(g,kx+144,ky+228,state.n3+" ÷ "+state.m3+" = "+rr.q+(rr.r?"……"+rr.r:""),{"font-size":15,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ txt(g,kx+144,ky+250,"至少 "+rr.least+" 个",{"font-size":14,"font-weight":800,fill:"#15803d","text-anchor":"middle"});
+ mrect(g,kx+18,ky+274,252,72,10,"#fffbeb","#fde68a",1.3);
+ wrapText(g,"n>m 时，总有一个类别至少有 2 个；这就是最基本的鸽巢原理。",kx+32,ky+296,228,18,12.5,"#78350f");
+}
+
+/* ============ S4 知识网络 ============ */
+function drawS4(g){
+ mrect(g,48,222,372,358,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,64,248,"本节三条主线",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ const nets=[
+  {t:"① 枚举与平均",d:"有序列出各种分配；尽量平均使每个笼尽量接近，剩 1 只再分。",c:"#0f766e",bg:"#ffffff",bd:"#99f6e4"},
+  {t:"② 除法与反证",d:"7÷3=2……1，至少 3；或假设每笼最多 2，3 笼最多 6<7。",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"③ 模型与迁移",d:"书/抽屉、同学/属相、自然数/奇偶都是鸽子与鸽笼。",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"}
+ ];
+ nets.forEach((n,k)=>{
+  const y=260+k*99;
+  mrect(g,64,y,340,93,12,n.bg,n.bd,1.5);
+  txt(g,80,y+28,n.t,{"font-size":15.5,"font-weight":800,fill:n.c});
+  wrapText(g,n.d,80,y+50,308,17.5,12.8,"#374151");
+ });
+ const cards=[
+  {t:"关键词",d:"“总有”＝一定存在一个；“至少”＝不少于某个数。",c:"#0f766e",bg:"#f0fdfa",bd:"#99f6e4"},
+  {t:"一般公式",d:"n 只进 m 笼：有余数至少 商+1，整除至少 商，即 ⌈n/m⌉。",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"生活迁移",d:"抽屉放书、属相相同、奇偶配对、分组抽签等都可用鸽巢原理解释。",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"}
+ ];
+ cards.forEach((cc2,k)=>{
+  const y=216+k*120;
+  mrect(g,436,y,480,108,14,cc2.bg,cc2.bd,1.6);
+  txt(g,458,y+30,cc2.t,{"font-size":17,"font-weight":800,fill:cc2.c});
+  wrapText(g,cc2.d,458,y+54,440,20,14.5,"#374151");
+ });
+}
+
+/* ================= 右栏 HTML ================= */
+function drawRight(side,i){
+ const s=STEPS[i];
+ const rule=document.createElement("div");rule.className="box rule";
+ rule.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";
+ side.appendChild(rule);
+ const scope=document.createElement("div");scope.className="box scope";
+ scope.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";
+ side.appendChild(scope);
+ const tip=document.createElement("div");tip.className="box";
+ tip.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";
+ side.appendChild(tip);
+}
+
+/* ================= 测验 ================= */
+function drawQuiz(panel){
+ const qb=document.createElement("div");qb.className="quiz";
+ const qtitle=document.createElement("div");qtitle.className="q";
+ qtitle.textContent="随堂核对（4 题，答完显示得分；可反复修改）";qb.appendChild(qtitle);
+ QUIZ.forEach((item,qi)=>{
+   const qd=document.createElement("div");qd.style.marginBottom="14px";
+   const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+item.q;qd.appendChild(qq);
+   const opts=document.createElement("div");opts.className="opts";
+   item.opts.forEach((op,oi)=>{
+     const b=document.createElement("button");b.className="opt";b.textContent=op;b.dataset.q=qi;b.dataset.o=oi;
+     b.addEventListener("click",()=>answer(qi,oi,opts,qd));
+     opts.appendChild(b);
+   });
+   qd.appendChild(opts);
+   const fb=document.createElement("div");fb.className="feedback";fb.dataset.fb=qi;qd.appendChild(fb);
+   qb.appendChild(qd);
+ });
+ const score=document.createElement("div");score.className="score";score.id="score";
+ score.textContent="当前得分："+state.score+" / 4（选择答案后即时反馈）";
+ qb.appendChild(score);
+ panel.appendChild(qb);
+}
+function answer(qi,oi,opts,qd){
+ const item=QUIZ[qi];const fb=qd.querySelector("[data-fb]");
+ [...opts.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;
+   if(k===item.ans)b.classList.add("correct");
+   if(k===oi&&oi!==item.ans)b.classList.add("wrong");
+   if(k!==item.ans)b.disabled=true;
+ });
+ if(oi===item.ans){
+   if(state.picks[qi]===undefined)state.score++;
+   state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+item.why;
+ }else{
+   state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+item.why;
+ }
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4（答错可点正确项继续）";
+}
+
+/* ================= 事件委托 ================= */
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");
+ if(!b)return;
+ const a=b.dataset.act,v=b.dataset.val;
+ if(a==="m1set"){state.m1=+v;render();}
+ else if(a==="n1m"){state.n1=Math.max(1,state.n1-1);render();}
+ else if(a==="n1p"){state.n1=Math.min(12,state.n1+1);render();}
+ else if(a==="mode1set"){state.mode1=v;render();}
+ else if(a==="s1reset"){state.m1=3;state.n1=7;state.mode1="avg";render();}
+ else if(a==="s2next"){state.s2=Math.min(3,state.s2+1);render();}
+ else if(a==="s2reset"){state.s2=0;render();}
+ else if(a==="map3set"){state.map3=+v;render();}
+ else if(a==="n3m"){state.n3=Math.max(1,state.n3-1);render();}
+ else if(a==="n3p"){state.n3=Math.min(30,state.n3+1);render();}
+ else if(a==="m3m"){state.m3=Math.max(1,state.m3-1);render();}
+ else if(a==="m3p"){state.m3=Math.min(12,state.m3+1);render();}
+});
+
+render();
+</script>
+</body>
+</html>
