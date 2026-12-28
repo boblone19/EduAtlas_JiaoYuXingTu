@@ -65,6 +65,13 @@ a.uv-card:hover{border-color:var(--blue)}
 .uv-skill-obj li{padding:3px 0 3px 14px;position:relative;font-size:14px;line-height:1.7;
   color:var(--ink)}
 .uv-skill-obj li::before{content:"·";position:absolute;left:2px;color:var(--blue)}
+/* 初中自建能力点：一域一枚小签 + can-do 原句（英文，雅黑栈避免宋体拉丁挤字） */
+.uv-skill-own{list-style:none;margin:0;padding:0}
+.uv-skill-own li{padding:4px 0;font-size:14px;line-height:1.75;color:var(--ink);
+  font-family:"Microsoft YaHei","Segoe UI",sans-serif;text-align:left}
+.uv-skill-own .dm{display:inline-block;margin-right:8px;padding:1px 7px;border-radius:999px;
+  background:var(--paper);border:1px solid var(--line);color:var(--sub);font-size:11.5px;
+  font-family:"Microsoft YaHei","Segoe UI",sans-serif;white-space:nowrap}
 .uv-skill-ref{list-style:none;margin:0;padding:0;counter-reset:uvr}
 .uv-skill-ref li{padding:8px 0 8px 26px;position:relative;border-top:1px dashed var(--line)}
 .uv-skill-ref li:first-child{border-top:0;padding-top:4px}

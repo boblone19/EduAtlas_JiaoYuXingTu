@@ -16655,3 +16655,70 @@ p a–b」，活动/整本书/诵读给「N 篇 · 整单元一页」）+ 每个
 **遗留（存量，非本轮引入）**：搜一搜里**数学 137 行**仍指 `math/<册>/index.html?u=…`，而数学学科
 册页已在 D-547 退役，1088 条落点自检里这 137 条是死链；修法与物理/化学同形（改 `prim/math/<册>` /
 `jr/math/<册>` 的单元页模板），不在历史这一轮里做。
+
+## D-686 初中英语自建能力点：Marble 借不到细粒度，改用单元 can-do 体系（2026-12-28）
+
+接 D-673 的结论「初中 6 域、高中 5 域仅高阶，需自建」，本轮把初中 5 册（`en-g7a`…`en-g9a`）
+39 单元的能力点**自己做出来**，Marble 从「逐单元挂条目」降为「可对标的高阶目标」。
+
+**为什么不用 Marble 挂**：初中 5 册 39 单元在 Marble 里能拿到的条目池最小起点 ≥10 岁，
+清一色 Formal Debates / Performing Scripts / Grammar for Effect / Evaluating Arguments 这类
+高阶条目；按 D-673 的规则逐单元取 3 条，**39 个单元里 22 个会对到完全相同的三条**——
+逐单元列等于复制粘贴，信息量为零。反过来，我们自己的 `concepts.json` 已经把这 39 个单元
+的 can-do 句写全了（154 条，`type=function`，形如 `introduce yourself and others.` /
+`talk about personal information in the simple present tense (be).`），正对应人教 2024 新版
+单元页的四类目标（交际 / 语言形式 / 产出 / 主题探究）。所以能力点用我们自己的，Marble 只留
+作更长远的对标。
+
+**判域规则**（`scripts/build_en_jr_framework.py`，新）
+
+- `FORM` 正则先判「这条讲的是用什么形式说」：tense / clauses / using / with since /
+  comparative / -'s / word order / modal verbs / infinitive / gerund / participle /
+  imperatives，本轮扩到 `pronouns? / adverbs? / articles? / conjunctions? / nouns? /
+  countable / uncountable / plural / singular / possessive / passive / reported speech`。
+  命中即归**语法与标点**，不看首动词。
+- 未命中则取首动词映射 `VERB_DOM`：explore/discover/learn/understand/reflect/compare/
+  explain → 英语思维；make/write/design/create/draft → 写作；read/retell/**identify** →
+  阅读理解（`identify the features of a speech` 是读文本特征，不是背词）；name/spell → 词汇；
+  其余兜底口语交际。
+- 两处实测修正：`use indefinite pronouns to talk about uncertain people…` 原本因首动词 `use`
+  被判口语，补代词进 `FORM` 后归语法；`identify` 从词汇改到阅读理解。
+
+**分布**（`data/derived/en/jr_skill_framework.json`，154 条 / 39 单元）
+
+口语交际 65 条 / 35 单元、语法与标点 30 / 28、英语思维 51 / 37、写作 5 / 5、
+阅读理解 2 / 2、词汇 1 / 1。**写作只有 5 条不是判漏**：教材单元页第 3 条多数是
+`express your feelings…` / `discuss ways to…` 这类交际或探究表述，真正的
+`make your own personal profile` / `write your music story` 只有 5 处——这是人教 2024
+目标层的真实分布，也说明初中写作在教材目标里权重确实低。
+`en-g7a` 的 S1.1–S1.3 三个 Starter 单元无概念层（预热单元，教材没给四条目标），
+无自建能力点，仍走 Marble 参考块。
+
+**接入方式**
+
+- `build_en_skill_refs.py`：读 `jr_skill_framework.json`，每单元增 `own_skills`（28 册统一
+  有这个字段，非初中册为空数组）。其余判域与 `refs` 逻辑不变。
+- `build_en_sections_web.py` 的 `skill_block()` 分三支：
+  1. 有 `own_skills`（初中 39 单元）→ 第一段「本单元四条目标 · 人教 2024 新版单元页的
+     四类目标，按 can-do 句整理」，每条前面一枚域标签（`.dm` 小圆签）；第二段「可对标的
+     更高阶目标」**只列 1 条**（首域那条），note 说明 Marble 这一段只有高阶条目、
+     该学段条目就那几条、全量见对照页并给 `../../../marble.html` 链接。
+  2. 无 `own_skills` 但有目标层（高中 printed / 人教小学 derived）→ 原形态不动。
+  3. 都没有（湘少、以及初中的三个 Starter）→ 原 Marble 参考块不动。
+- 摘要行的域不再沿用 `skill_refs` 概念层计票的前二，改取这几条 can-do 实际的域去重——
+  否则 `en-g7a-u1` 摘要会写「口语·语法」而下面列着「写作」，自相矛盾。
+- `CARD_CSS` 增 `.uv-skill-own` / `.uv-skill-own .dm` 七行。**三份 `_card.css` 要一起同步**：
+  build 只写当前册所属学段那一份（`out_dir.parent / "_card.css"`），本轮改完把 jr 那份复制到
+  prim/hs，三份同为 6614 B、0 CRLF。
+
+**细化 D-673 的口径**：初中池不是「全高阶」。Starter 单元按口语域取到的
+`Presentations that build a theme`（11–12 岁）就挺贴预热单元；但语法、思维、写作几域的池
+确实只剩 12–14 岁的高阶条目。所以更准确的说法是「初中多数域只剩高阶，口语/表达域还有低龄条目」。
+
+**验收**：39 个单元页 `uv-skill-own` 全在（`en-g7a` 7 + 其余四册各 8），5 张册桥无块，
+`_base.css` / `_audio.css` 零变更；Edge 无头目检四页——`en-g7a-u1`（四域自建 + 1 条对标）、
+`en-g8b-u8`（阅读理解域）、`en-g9a-u7`（写作域）、`en-g7a-s1`（Starter 降级为 Marble 参考）。
+
+**遗留**：① Starter 三单元无自建（无概念层，属数据事实）；② 写作类 5 条（同上）；
+③ 人教小学 `derived` 目标里词汇计数偏宽（`en-rm-g3a-u1` 报 22 个词含 I/am 等功能词），
+只影响措辞不影响判域，未修；④ 高中段同理「仅高阶」，是否也自建待定。

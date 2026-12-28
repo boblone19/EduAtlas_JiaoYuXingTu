@@ -145,6 +145,10 @@ def main():
     books = sorted(p.name for p in EN_DIR.iterdir()
                    if p.is_dir() and not p.name.startswith("_")
                    and (p / "knowledge_index.json").exists())
+    # 初中 5 册的自建能力点（scripts/build_en_jr_framework.py 产出）：这一段 Marble 只有高阶
+    # 条目、借不到细粒度，所以本单元能力点用我们自己那 4 条 can-do，Marble 降为「可对标的更高阶目标」。
+    fw_p = EN_DIR / "jr_skill_framework.json"
+    fw = (json.loads(fw_p.read_text(encoding="utf-8")).get("units") or {}) if fw_p.exists() else {}
     stat = collections.Counter()
     tot_u = 0
     for book in books:
@@ -190,10 +194,12 @@ def main():
                             break
                     if len(refs) >= UNIT_REFS:
                         break
+            own = (fw.get(uid) or {}).get("skills") or []
             out["units"][uid] = {"name": u.get("name"), "no": u.get("no"),
                                  "domains": doms,
                                  "domains_cn": [MS.EN_DOM_CN.get(d, d) for d in doms],
                                  "domain_source": src,
+                                 "own_skills": own,
                                  "objectives": objs,
                                  "objectives_source": (uo_src if uid in uo
                                                        else ("printed" if u.get("objectives") else None)),
