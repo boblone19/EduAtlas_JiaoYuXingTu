@@ -422,6 +422,14 @@ def book_href(book: str) -> str:
                     for seg in ("prim", "jr", "hs"):
                         if (OUT / seg / "en" / book / f"{book}-unit.html").exists():
                             return f"{seg}/en/{book}/{book}-unit.html"
+            # 理科/历史（化学 2026-12-28 起）：与语文/英语同口径——派生数据 + 册桥都在就改道
+            # jr/<学科>/<book>/<book>-unit.html，老 <subj>/<book>/index.html 对该册退役。
+            # 判据驱动，物理/生物/历史接一册自动改一册，不写死名单。
+            if pre in ("phy", "chem", "bio", "hist"):
+                seg = "jr" if book.split("-g")[1][0] in "789" else "prim"
+                if (ROOT / "data" / "derived" / pre / book / "section_links.json").exists() and \
+                        (OUT / seg / pre / book / f"{book}-unit.html").exists():
+                    return f"{seg}/{pre}/{book}/{book}-unit.html"
             return "%s/%s/index.html" % (pre, book)
     return ""
 
