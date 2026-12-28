@@ -78,6 +78,37 @@ a.uv-card:hover{border-color:var(--blue)}
 .uv-pat{list-style:none;margin:6px 0 0;padding:0}
 .uv-pat li{padding:4px 0 4px 14px;border-left:2px solid var(--line);margin:0 0 6px;
   color:var(--ink);font-size:14.5px}
+/* 本单元能力点（D-676）：折叠块，默认收起——它服务备课，不该打断读课文的动线。
+   数据来自 data/derived/en/<book>/skill_refs.json，页面不手写。 */
+.uv-skill{margin:22px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.uv-skill>summary{cursor:pointer;padding:11px 16px;display:flex;gap:10px;align-items:baseline;
+  flex-wrap:wrap;list-style:none;outline-offset:-2px}
+.uv-skill>summary::-webkit-details-marker{display:none}
+.uv-skill>summary::before{content:"";flex:0 0 auto;align-self:center;width:0;height:0;border-left:5px solid var(--blue);border-top:4px solid transparent;border-bottom:4px solid transparent}.uv-skill[open]>summary::before{border-left:0;border-top:5px solid var(--blue);border-right:4px solid transparent}
+.uv-skill .k{font-weight:700;color:var(--ink);font-size:15px}
+.uv-skill .v{color:var(--blue);font-size:13.5px}
+.uv-skill .n{color:var(--sub);font-size:12.5px;margin-left:auto;font-variant-numeric:tabular-nums}
+.uv-skill-in{padding:2px 16px 14px;border-top:1px solid var(--line)}
+.uv-skill-note{margin:12px 0 0;color:var(--sub);font-size:12.5px;line-height:1.75}
+.uv-skill-in h3{margin:16px 0 6px;font-size:13px;color:var(--sub);font-weight:600;
+  letter-spacing:.02em}
+.uv-skill-in h3 span{font-weight:400;color:var(--sub);margin-left:6px;font-size:12px}
+.uv-skill-obj{list-style:none;margin:0;padding:0}
+.uv-skill-obj li{padding:3px 0 3px 14px;position:relative;font-size:14px;line-height:1.7;
+  color:var(--ink)}
+.uv-skill-obj li::before{content:"·";position:absolute;left:2px;color:var(--blue)}
+.uv-skill-ref{list-style:none;margin:0;padding:0;counter-reset:uvr}
+.uv-skill-ref li{padding:8px 0 8px 26px;position:relative;border-top:1px dashed var(--line)}
+.uv-skill-ref li:first-child{border-top:0;padding-top:4px}
+.uv-skill-ref li::before{counter-increment:uvr;content:counter(uvr);position:absolute;left:0;
+  top:8px;width:17px;height:17px;border-radius:50%;background:var(--paper);
+  border:1px solid var(--line);color:var(--sub);font-size:11px;line-height:16px;text-align:center}
+.uv-skill-ref b{font-family:"Times New Roman",Georgia,serif;font-size:14.5px;color:var(--ink);
+  font-weight:600}
+.uv-skill-ref .ag{color:var(--sub);font-size:12px;margin-left:8px;
+  font-variant-numeric:tabular-nums}
+.uv-skill-ref em{display:block;margin-top:3px;color:var(--sub);font-size:12.5px;
+  font-style:normal;line-height:1.65}
 </style>
 """
 
@@ -115,6 +146,78 @@ def page_src(out_dir, book_id: str, p: int) -> str:
     if (d / f"p{p:03d}.webp").exists():
         return f"img/p{p:03d}.webp"
     return f"img/p{p:03d}.png"
+
+
+_MARBLE = {"desc": {}}
+
+
+def marble_desc() -> dict:
+    """Marble 条目 id → 英文原描述，只取了拿来在图上一句话说明「这条讲什么」。"""
+    if not _MARBLE["desc"]:
+        p = ROOT / "data" / "derived" / "marble_en_index.json"
+        if p.exists():
+            for t in json.loads(p.read_text(encoding="utf-8"))["topics"]:
+                _MARBLE["desc"][t["id"]] = (t.get("description") or "").strip()
+    return _MARBLE["desc"]
+
+
+def _clip(s: str, n: int = 200) -> str:
+    """截英文描述：优先在句号处收尾，其次退到整词，别把单词切成两半。"""
+    s = re.sub(r"\s+", " ", s or "").strip()
+    if len(s) <= n:
+        return s
+    cut = s[:n]
+    if "." in cut[40:]:
+        return cut[:cut.rindex(".") + 1]
+    i = cut.rfind(" ")
+    return (cut[:i] if i > 40 else cut).rstrip(",;:") + "…"
+
+
+def skill_block(book_id: str, uid: str) -> str:
+    """本单元能力点：单元目标层 + 同域同学段的 Marble 参考条目（D-676）。
+
+    措辞上必须把两件事分清：目标层是「本单元要做什么」；Marble 那几条只是
+    同域、同学段的**备课参照**，不是「属于本单元」的对应项——逐单元自动锚定
+    已被 D-673 证伪（词面重叠全是话题词），页面上不能把它写成映射。
+    """
+    p = DER / book_id / "skill_refs.json"
+    if not p.exists():
+        return ""
+    sr = (json.loads(p.read_text(encoding="utf-8")).get("units") or {}).get(uid)
+    if not sr:
+        return ""
+    objs = [str(o) for o in (sr.get("objectives") or []) if str(o).strip()]
+    refs = sr.get("refs") or []
+    if not objs and not refs:
+        return ""
+    doms = sr.get("domains_cn") or []
+    sum_v = " · ".join(doms) if doms else "未定域（复习单元）"
+    sum_n = f"Marble 参考 {len(refs)} 条" if refs else "无同域参考条目"
+    out = ['<details class="uv-skill"><summary>'
+           f'<span class="k">本单元能力点</span><span class="v">{esc(sum_v)}</span>'
+           f'<span class="n">{esc(sum_n)}</span></summary><div class="uv-skill-in">']
+    if objs:
+        o_src = sr.get("objectives_source")
+        tip = ("按教材板块整理" if o_src == "derived" else "教材单元页原文"
+               if o_src == "printed" else "")
+        out.append("<h3>本单元目标" + (f"<span>{tip}</span>" if tip else "") + "</h3>"
+                   '<ul class="uv-skill-obj">'
+                   + "".join(f"<li>{esc(o)}</li>" for o in objs) + "</ul>")
+    if refs:
+        d = marble_desc()
+        li = []
+        for r in refs:
+            ag = str(r.get("age") or "").replace("-", "–")
+            desc = _clip(d.get(r.get("id"), ""))
+            li.append(f'<li><b>{esc(r.get("name"))}</b>'
+                      + (f'<span class="ag">{esc(ag)} 岁</span>' if ag else "")
+                      + (f"<em>{esc(desc)}</em>" if desc else "") + "</li>")
+        out.append("<h3>同域同学段的参考条目<span>Marble English</span></h3>"
+                   f'<ol class="uv-skill-ref">{"".join(li)}</ol>')
+    out.append('<p class="uv-skill-note">能力域按本单元目标层判定；下面这些条目是'
+               '同域、同学段的备课参照，不等于「本单元要教这几条」。条目原文见对照页。</p>'
+               "</div></details>")
+    return "".join(out)
 
 
 def unit_chapter(book: dict, u: dict) -> str:
@@ -303,6 +406,9 @@ def build(book_id: str) -> None:
             else:
                 hint = "整单元录音与附录（单词表 / Let's Know More / Assessment / Songs），点一条播放"
             body += '<h2>本单元音频</h2>' + sp.audio_html(au_rows, lead="", hint=hint)
+        sb = skill_block(book_id, uid)
+        if sb:
+            body += sb
         body += (f'<p class="sec-meta">全册 {len(ki.get("units", []))} 单元 · '
                  f'{len(book["sections"])} 课时已落页 · {n_pages} 张页图 · '
                  f'<a href="{book_id}-unit.html">回全册总览</a></p>')

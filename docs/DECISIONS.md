@@ -16239,3 +16239,41 @@ concepts 99 / rule 110 / none 42，42 个 none 照旧全是 Review / Assessment 
 
 复跑 `build_chn_jr_web.py chn-g7a…chn-g9b` → `build_shelf.py` → `build_search.py` 即得同一结果。
 本地提交，不 push。
+
+## D-677 单元页加「本单元能力点」折叠块（226 页，默认收起）
+
+第 ③ 步的数据层（`D-673` / `D-675`）一直没上页面。这一条把它落到单元页：
+每册 `<uid>.html`（单元页，不是课时页）底部、本单元音频之后，加一块 `<details>`，
+默认收起——它是备课参考，不该挤进读课文的动线。
+
+块里两段，来源严格分开：
+
+1. **本单元目标**。高中 7 册是教材单元页原文（`objectives_source=printed`，页面标「教材单元页原文」）；
+   人教小学 8 册是按 `/patterns / vocab / points` 派生的（`derived`，页面标「按教材板块整理」）。
+   湘少各册没有目标层，这一段不出。
+2. **同域同学段的参考条目**（3 条，Marble English）：条目名、年龄段、英文原描述（截到 200 字符，
+   优先在句号收尾、其次退到整词，不让单词被切一半）。
+   措辞写死为「同域、同学段的备课参照，不等于『本单元要教这几条』」——逐单元自动锚定已被
+   `D-673` 证伪，页面上不能把它写成映射。
+
+改动：
+
+- `build_en_sections_web.py` 新增 `skill_block()`（读 `data/derived/en/<book>/skill_refs.json`）
+  与 `marble_desc()`（从 `marble_en_index.json` 取条目 id → 原描述），body 在音频块之后调用。
+- `CARD_CSS` 增 `.uv-skill*` 一组规则，经 `card_css_body()` 进三份外链 `_card.css`
+  （`output/web/{prim,jr,hs}/en/_card.css`，单元页与册桥共引一份）。
+  折叠三角用 CSS border 画（`▸`/`▾` 在页面字体栈里缺字形，渲染成小点）。
+- 全量重跑 28 册：226 个单元页重生成 + 3 份 `_card.css`。`_base.css` 与 `_audio.css` 零变更
+  （重跑没有带出并发线漂移，与 `D-662` 的口径一致）。
+
+不出块的 25 个单元全部是 Review / Assessment（湘少 R1–R3 与对应复习测评页）：
+域判定按 `REVIEW` 正则先拦，`refs` 与 `objectives` 都空，页面整块不出——
+这正是 `D-673` 里「留空是结论」的可见形态。
+
+目检三册三形态：`en-g3a-u1`（湘少，只有 3 条参考、无目标段）、`en-b1-u1`（高中，4 条教材原目标
++ 三条高阶 CCSS 参考）、`en-rm-g5a-u1`（人教小学，5 条派生目标含「字母 ou/ow」+ 3 条基础参考）。
+Edge 无头截图按老口径（`& $edge @a 2>&1 | Out-String | Out-Null` 强制等管道关闭，每次新 user-data-dir），
+展开态用页面副本把 `class="uv-skill"` 改成 `open` 后截、裁块区域看，副本截完即删。
+
+未做：没动任何课时页（`section_page.py` 一行未改），课时页版式与 `D-662` 时完全一致；
+addl-print 纸件那条路（第 ④ 步的另一半）仍未做。本地提交，不 push。
