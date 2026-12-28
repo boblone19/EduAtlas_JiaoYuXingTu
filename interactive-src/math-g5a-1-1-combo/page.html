@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>观察简单组合体 · 互动课件（五年级上册 1.1）</title>
+<style>
+:root{--blue:#0e7490;--teal:#0f766e;--amber:#b45309;--red:#dc2626;--green:#15803d;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}
+body{margin:0;background:#eef4f7;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#155e75,#0e7490 55%,#0369a1);color:#fff;border-radius:16px;padding:18px 24px;box-shadow:0 8px 24px rgba(14,116,144,.18);}
+.head h1{margin:0 0 6px;font-size:23px;letter-spacing:.5px;}
+.head .sub{font-size:13.5px;opacity:.94;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #a5d8e8;background:#fff;color:#155e75;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s;}
+.tab:hover{background:#f0f9ff;}
+.tab.active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 4px 12px rgba(14,116,144,.3);}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;box-shadow:0 4px 18px rgba(15,23,42,.05);}
+.panel.active{display:block;}
+.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:stretch;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px 8px 4px;min-width:0;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--blue);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0f9ff;border-color:#bae6fd;}
+.rule .bt{color:#0369a1;}
+.scope{background:#fffbeb;border-color:#fde68a;}
+.scope .bt{color:#92400e;}
+.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#cffafe;color:#155e75;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;transition:.12s;line-height:1.5;}
+.opt:hover{border-color:var(--blue);background:#f0f9ff;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}
+.score{font-size:13px;color:var(--muted);margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;line-height:1.7;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;break-inside:avoid;border:none;box-shadow:none;}.head{box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>1.1 观察简单组合体 · 观察物体（一）</h1>
+    <div class="sub">人教版五年级上册 · 教材第 1–3 页正文探究 ｜ 例 1 两种摆法与三视图 · 例 2 同方向的同与不同 · 例 3 按视图摆组合体</div>
+  </div>
+  <div class="crumb">配套节页：《1.1 观察简单组合体》教材页（五年级上册） ｜ 本课件只做例 1–3 正文探究；第 2–3 页“做一做”与第 4–6 页练习一在纸质教材完成</div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="panels"></div>
+  <div class="foot-note">EduAtlas 小学数学 · 五年级上册 · 1.1 观察简单组合体互动课件（自包含，无外部资源）<br>建议配合教材第 1–3 页使用；摆一摆、连一连与方格作图请在课本与学具上完成。</div>
+</div>
+
+<script>
+"use strict";
+const SVGNS="http://www.w3.org/2000/svg";
+const VB="32 160 936 440";
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},attrs||{}),parent);t.textContent=s;return t;}
+function mrect(parent,x,y,w,h,rx,fill,stroke,sw){return el("rect",{x,y,width:w,height:h,rx:rx||14,fill:fill||"#fbfcfe",stroke:stroke||"#e5e7eb","stroke-width":sw||1.5},parent);}
+function line(parent,x1,y1,x2,y2,stroke,sw,dash){return el("line",{x1,y1,x2,y2,stroke:stroke||"#94a3b8","stroke-width":sw||2,"stroke-dasharray":dash||""},parent);}
+function circle(parent,cx,cy,r,fill,stroke,sw){return el("circle",{cx,cy,r,fill:fill||"#fff",stroke:stroke||"#334155","stroke-width":sw||2},parent);}
+function poly(parent,pts,fill,stroke,sw,dash){return el("polygon",{points:pts.map(p=>p[0]+","+p[1]).join(" "),fill:fill||"none",stroke:stroke||"#1f2937","stroke-width":sw||3,"stroke-linejoin":"round","stroke-dasharray":dash||""},parent);}
+function wrapLines(s,maxW,size){
+  const out=[];let l="";
+  for(const ch of s){
+    if(estimateW(l+ch,size)>maxW){out.push(l);l=ch;}else l+=ch;
+  }
+  if(l)out.push(l);
+  return out;
+}
+function wrapText(parent,s,x,y,maxW,lh,size,fill){
+  let yy=y;
+  wrapLines(s,maxW,size).forEach(ln=>{txt(parent,x,yy,ln,{"font-size":size,fill});yy+=lh;});
+  return yy;
+}
+function estimateW(s,size){let w=0;for(const ch of s)w+=/[\u4e00-\u9fa5，。、；：（）→①②③×²°“”《》]/u.test(ch)?size:size*0.56;return w;}
+function paraList(parent,items,x,y,maxW,lh,size,gap,fill){
+  let yy=y;
+  items.forEach(it=>{
+    wrapLines(it,maxW,size).forEach(ln=>{txt(parent,x,yy,ln,{"font-size":size,fill:fill||"#374151"});yy+=lh;});
+    yy+=gap||4;
+  });
+  return yy;
+}
+function svgBtn(g,x,y,w,h,label,act,val,on,opts){
+  opts=opts||{};
+  const gg=el("g",{"data-act":act,style:"cursor:pointer"},g);
+  if(val!==undefined&&val!==null)gg.setAttribute("data-val",val);
+  const main=opts.main||"#0e7490",bd=opts.bd||"#7dd3fc",fg=opts.fg||"#0e7490";
+  mrect(gg,x,y,w,h,10,on?main:"#fff",on?main:bd,1.6);
+  txt(gg,x+w/2,y+h/2+(opts.fs||15.5)/2-1,label,{"font-size":opts.fs||15.5,"font-weight":700,fill:on?"#fff":fg,"text-anchor":"middle"});
+  return gg;
+}
+
+/* ============ 组合体数据（坐标 x=左右, y=前后(+y 朝观察者/前), z=上下） ============ */
+const C_XH=[[0,0,0],[1,0,0],[2,0,0],[0,1,0]];                 // 小红：前排横3 + 后排左1
+const C_XL=[[0,0,0],[1,0,0],[2,0,0],[1,0,1]];                 // 小亮：横3 + 中间上方1
+const C_B2=[0,1,2].map(i=>[[0,0,0],[1,0,0],[2,0,0],[i,0,1]]); // 例2：上层在左/中/右
+const C_BASE3A=[[0,0,0],[0,0,1],[1,0,0]];                     // 例3(1) 基础 L（3块）
+const ADD_FRONT=[1,1,0], ADD_BACK=[1,-1,0];                   // 在前面 / 后面加一块（不改变前视）
+const C_T3B=[[0,0,0],[0,1,0],[0,2,0],[1,2,0],[0,2,1]];        // 例3(2) 三视图还原目标（5块）
+const P3B_PHASES=[[],[[0,0,0],[0,1,0],[0,2,0],[1,2,0]],C_T3B,C_T3B];
+const DIR_NAME={front:"从前面看",top:"从上面看",left:"从左面看"};
+
+/* ============ 等轴测立体绘制 ============ */
+function isoCorners(c){
+  const x=c[0],y=c[1],z=c[2];
+  return [[x,y,z],[x+1,y,z],[x,y+1,z],[x+1,y+1,z],[x,y,z+1],[x+1,y,z+1],[x,y+1,z+1],[x+1,y+1,z+1]];
+}
+function isoBounds(cells){
+  const P=(x,y,z)=>[x-y,(x+y)*0.5-z*1.2];
+  let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
+  cells.forEach(c=>isoCorners(c).forEach(p=>{const q=P(p[0],p[1],p[2]);minX=Math.min(minX,q[0]);maxX=Math.max(maxX,q[0]);minY=Math.min(minY,q[1]);maxY=Math.max(maxY,q[1]);}));
+  return {minX,maxX,minY,maxY};
+}
+function drawIso(g,cells,box,hotSet){
+  if(!cells.length)return;
+  const b=isoBounds(cells);
+  const s=Math.min(box.w/(b.maxX-b.minX),box.h/(b.maxY-b.minY));
+  const ox=box.x+box.w/2-s*(b.minX+b.maxX)/2;
+  const oy=box.y+box.h/2-s*(b.minY+b.maxY)/2;
+  const P=(x,y,z)=>[ox+(x-y)*s,oy+((x+y)*0.5-z*1.2)*s];
+  const has=(x,y,z)=>cells.some(c=>c[0]===x&&c[1]===y&&c[2]===z);
+  const sorted=[...cells].sort((p,q)=>(p[0]+p[1])-(q[0]+q[1])||p[2]-q[2]||p[0]-q[0]);
+  const F={top:"#c4e6f4",front:"#93cde4",right:"#6fb4d4",edge:"#3a7d99"};
+  const H={top:"#fbd9bd",front:"#f4b98a",right:"#e8915a",edge:"#c2612c"};
+  sorted.forEach(c=>{
+    const x=c[0],y=c[1],z=c[2];
+    const hot=hotSet&&hotSet.has(x+","+y+","+z);
+    const col=hot?H:F;
+    if(!has(x,y+1,z)) poly(g,[P(x,y+1,z),P(x+1,y+1,z),P(x+1,y+1,z+1),P(x,y+1,z+1)],col.front,col.edge,1.3);
+    if(!has(x+1,y,z)) poly(g,[P(x+1,y,z),P(x+1,y+1,z),P(x+1,y+1,z+1),P(x+1,y,z+1)],col.right,col.edge,1.3);
+    if(!has(x,y,z+1)) poly(g,[P(x,y,z+1),P(x+1,y,z+1),P(x+1,y+1,z+1),P(x,y+1,z+1)],col.top,col.edge,1.3);
+  });
+}
+function isoPanel(g,label,cells,hotSet){
+  mrect(g,48,222,294,358,14,"#f4fafd","#d7e6ee",1.5);
+  txt(g,64,246,label,{"font-size":14.5,"font-weight":800,fill:"#155e75"});
+  const box={x:58,y:256,w:274,h:316};
+  if(!cells.length){
+    txt(g,195,400,"（尚未摆放）",{"font-size":17,fill:"#94a3b8","text-anchor":"middle"});
+    txt(g,195,428,"按右侧步骤点“下一步”",{"font-size":13.5,fill:"#94a3b8","text-anchor":"middle"});
+    return;
+  }
+  drawIso(g,cells,box,hotSet);
+}
+
+/* ============ 二维三视图 ============ */
+function viewModel(cells,dir){
+  const m=new Map();
+  cells.forEach(c=>{
+    let a,b;
+    if(dir==="front"){a=c[0];b=c[2];}
+    else if(dir==="top"){a=c[0];b=c[1];}
+    else {a=c[1];b=c[2];}
+    m.set(a+","+b,{a,b});
+  });
+  if(!m.size)return null;
+  const arr=[...m.values()];
+  const minA=Math.min(...arr.map(v=>v.a)),maxA=Math.max(...arr.map(v=>v.a));
+  const minB=Math.min(...arr.map(v=>v.b)),maxB=Math.max(...arr.map(v=>v.b));
+  const cols=maxA-minA+1,rows=maxB-minB+1,occ=new Set();
+  arr.forEach(v=>{
+    const col=dir==="left"?maxA-v.a:v.a-minA; // 左视图：物体后面(y大)在左
+    const row=maxB-v.b;                        // 上/前/左视图均为 b 大在上
+    occ.add(col+","+row);
+  });
+  return {cols,rows,occ};
+}
+function paintView(g,vm,x,y,w,h,zone,dir){
+  const s=Math.min(w/vm.cols,h/vm.rows,30);
+  const gw=vm.cols*s,gh=vm.rows*s;
+  const gx=x+(w-gw)/2,gy=y+(h-gh)/2;
+  vm.occ.forEach(k=>{
+    const [c,r]=k.split(",").map(Number);
+    el("rect",{x:(gx+c*s+0.6).toFixed(1),y:(gy+r*s+0.6).toFixed(1),width:Math.max(2,s-1.2).toFixed(1),height:Math.max(2,s-1.2).toFixed(1),rx:2,fill:"#bfe3f2",stroke:"#3a7d99","stroke-width":1.4,"data-v":dir,"data-zone":zone||"main","data-c":c,"data-r":r},g);
+  });
+  return {gx,gy,s};
+}
+function drawViewCard(g,x,y,w,h,dir,cells,zone){
+  mrect(g,x,y,w,h,11,"#ffffff","#d7e6ee",1.4);
+  txt(g,x+13,y+22,DIR_NAME[dir],{"font-size":14.5,"font-weight":800,fill:"#155e75"});
+  const vm=viewModel(cells,dir);
+  if(!vm){
+    mrect(g,x+13,y+32,w-26,h-42,7,"#f8fbfd","#e2edf3",1.2);
+    txt(g,x+w/2,y+h/2+12,"未摆放",{"font-size":13,fill:"#94a3b8","text-anchor":"middle"});
+    return;
+  }
+  paintView(g,vm,x+14,y+30,w-28,h-40,zone,dir);
+}
+function drawViewStack(g,cells,zone){
+  const x=350,w=266,ys=[222,344,466],h=114;
+  ["front","top","left"].forEach((d,i)=>drawViewCard(g,x,ys[i],w,h,d,cells,zone||"main"));
+}
+function drawMini(g,x,y,w,h,dir,cells,label,active,zone){
+  mrect(g,x,y,w,h,8,active?"#e6f6fb":"#f8fbfd",active?"#0e7490":"#d7e6ee",active?2:1.3);
+  const vm=viewModel(cells,dir);
+  if(vm)paintView(g,vm,x+6,y+5,w-12,h-22,zone||"target",dir);
+  else txt(g,x+w/2,y+h/2-4,"—",{"font-size":13,fill:"#94a3b8","text-anchor":"middle"});
+  txt(g,x+w/2,y+h-6,label,{"font-size":11.5,"font-weight":700,fill:active?"#0e7490":"#64748b","text-anchor":"middle"});
+}
+
+/* ============ 步骤文案 ============ */
+const STEPS=[
+ {tab:"1 例1 两种摆法",title:"活动 1 · 例 1：4 个正方体的两种摆法",pill:"前面 · 上面 · 左面",
+  desc:"切换小红、小亮的摆法，观察左边立体图与右侧三个方向看到的图形。教材里的“连一连”，就是把每组三个视图与观察方向对应起来。",
+  tips:"先数清每一排、每一层有几个小正方体，再画视图。",
+  expr:"三视图：从前面、上面、左面看",
+  ruleTitle:"三个观察方向",rule:"观察组合体通常从前面、上面、左面三个方向看。前视图反映左右和上下，上视图反映左右和前后，左视图反映前后和上下（沿左右方向压缩，同一前后排只看最高几层）。",
+  scope:"仅对应教材第 1 页例 1 小红、小亮两种摆法与连线。第 4–6 页练习一为纸笔练习，不做互动。"},
+ {tab:"2 例2 同与不同",title:"活动 2 · 例 2：上层分别在左、中、右",pill:"同方向 · 可能相同",
+  desc:"切换三个组合体（底层横排 3 个，上层 1 个分别在左、中、右），比较三个方向的视图：哪些相同，哪个不同？",
+  tips:"左视图会把左右方向压缩，单排组合体只显示最高的层数。",
+  expr:"同一方向观察不同组合体，图形可能相同",
+  ruleTitle:"同与不同",rule:"例 2 三个组合体：从上面看都是 3 个横排（相同）；从左面看都是 2 个竖排（相同）；从前面看分别是 L 形、T 形、反 L 形（不同）。所以从同一方向观察不同组合体，看到的图形可能相同。",
+  scope:"对应第 2 页例 2 正文。同页“做一做”（塔高到 3 层）保持纸笔，可课后用同样方法判断。"},
+ {tab:"3 例3 按视图摆",title:"活动 3 · 例 3：按要求摆组合体",pill:"一个视图不唯一 · 三视图还原",
+  desc:"先看 (1)：只给前面视图时，在前面或后面加块，视图不变；再看 (2)：按前、上、左三个视图分步还原组合体。",
+  tips:"上面视图定“占地”，左面视图定“前后排的高度”，前面视图核对左右列高度。",
+  expr:"上视铺底 → 左视定排高 → 前视核对",
+  ruleTitle:"按视图摆组合体",rule:"只给一个方向的视图不能唯一确定组合体，可在不改变该视图的前后位置增加方块。给出三个视图后：先按上面视图摆出底面各格，再按左面视图确定各前后排的高度，最后用前面视图核对左右列高度。",
+  scope:"对应第 3 页例 3(1)(2) 正文引导。同页“做一做”三视图还原是练习，保持纸笔。"},
+ {tab:"4 小结与核对",title:"活动 4 · 知识网络与核对",pill:"方向 · 规律 · 还原",
+  desc:"回顾三视图的方向、同与不同的规律，以及按三视图还原的步骤，完成 4 题核对。",
+  tips:"视图是“压缩”后的形状：不同摆法可能得到同一个视图。",
+  expr:"看方向、数格子、想压缩",
+  ruleTitle:"本节知识网络",rule:"①从前面、上面、左面三个方向观察；②同一方向看不同组合体，图形可能相同；③只给一个方向的视图摆法不唯一，三个视图一起可确定组合体；④还原时上视铺底、左视定排高、前视核对。",
+  scope:"小结只覆盖第 1–3 页正文探究；练习一、“做一做”与单元整理复习不做互动。"}
+];
+
+const state={step:0,picks:{},score:0,who:"xh",b2:0,s3mode:"a",addF:false,addB:false,p3b:0};
+
+const QUIZ=[
+ {q:"观察一个简单组合体，通常从哪三个方向看？（ ）",opts:["前面、上面、左面","前面、后面、左面","上面、下面、左面"],ans:0,why:"教材规定的三个观察方向是前面、上面、左面。"},
+ {q:"例 2 的三个组合体（上层分别在左、中、右），从上面看（ ）。",opts:["都不相同","都相同，都是 3 个横排","只有中间那个相同"],ans:1,why:"三个体底层都是横排 3 个、且只有一排，上面看都是 3 个横排。"},
+ {q:"例 2 的三个组合体都只有一排、最高 2 层，从左面看（ ）。",opts:["分别是 L、T、反 L 形","都是 2 个竖排","都是 3 个横排"],ans:1,why:"左视沿左右方向压缩，单排只显示最高 2 层，所以都是 2 个竖排；L/T/反 L 是前面看的结果。"},
+ {q:"只凭“从前面看是 L 形”这一个视图，能唯一确定组合体吗？（ ）",opts:["不能，可在前面或后面增加方块","能，只能用 3 个小正方体","能，必须正好用 4 个"],ans:0,why:"只约束前后方向的投影时，在前面或后面加同列方块，前视不变，所以摆法不唯一。"}
+];
+
+const tabsEl=document.getElementById("tabs"),panelsEl=document.getElementById("panels");
+STEPS.forEach((s,i)=>{
+ const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.dataset.step=i;
+ b.addEventListener("click",()=>{state.step=i;render();});tabsEl.appendChild(b);
+ const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panelsEl.appendChild(p);
+});
+
+function render(){
+ [...tabsEl.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panelsEl.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);
+ panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const goal=document.createElement("p");goal.className="goal";goal.textContent=s.desc;panel.appendChild(goal);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":s.title});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ drawCanvas(svg,state.step);
+ drawRight(side,state.step);
+ if(state.step===3) drawQuiz(panel);
+}
+
+function drawCanvas(g,i){
+ mrect(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);
+ txt(g,64,202,STEPS[i].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700,fill:"#0f172a"});
+ if(i===0)drawS1(g);
+ if(i===1)drawS2(g);
+ if(i===2)drawS3(g);
+ if(i===3)drawS4(g);
+}
+
+/* ---- S1 例1 ---- */
+function drawS1(g){
+ const cells=state.who==="xh"?C_XH:C_XL;
+ isoPanel(g,state.who==="xh"?"小红的摆法（4 个）":"小亮的摆法（4 个）",cells,null);
+ drawViewStack(g,cells,"main");
+ const kx=628,ky=222,kw=288,kh=358;
+ mrect(g,kx,ky,kw,kh,14,"#f0f9ff","#bae6fd",1.5);
+ txt(g,kx+18,ky+32,"选择摆法",{"font-size":19,"font-weight":800,fill:"#0369a1"});
+ svgBtn(g,kx+18,ky+46,122,44,"小红","who","xh",state.who==="xh",{main:"#0e7490",bd:"#7dd3fc"});
+ svgBtn(g,kx+18+130,ky+46,122,44,"小亮","who","xl",state.who==="xl",{main:"#0e7490",bd:"#7dd3fc"});
+ const isXH=state.who==="xh";
+ txt(g,kx+18,ky+122,isXH?"小红的三个视图":"小亮的三个视图",{"font-size":17,"font-weight":800,fill:"#155e75"});
+ const items=isXH?[
+   "从前面看：3 个横排。",
+   "从上面看：L 形（前排 3 个，后排左 1 个）。",
+   "从左面看：2 个横排（前后两排压成一行）。"
+ ]:[
+   "从前面看：T 形（下排 3 个，中间上方 1 个）。",
+   "从上面看：3 个横排。",
+   "从左面看：2 个竖排（单排、最高 2 层）。"
+ ];
+ paraList(g,items,kx+18,ky+150,kw-36,22,15,6,"#334155");
+ mrect(g,kx+18,ky+268,kw-36,76,10,"#ffffff","#bae6fd",1.3);
+ wrapText(g,"连一连：把每组的三个图形分别连到“从前面看 / 从上面看 / 从左面看”。切换摆法，核对你的连线。",kx+32,ky+292,kw-64,21,14,"#075985");
+}
+
+/* ---- S2 例2 ---- */
+function drawS2(g){
+ const cells=C_B2[state.b2];
+ isoPanel(g,"组合体（上层在"+["左","中","右"][state.b2]+"）",cells,null);
+ drawViewStack(g,cells,"main");
+ const kx=628,ky=222,kw=288,kh=358;
+ mrect(g,kx,ky,kw,kh,14,"#f0f9ff","#bae6fd",1.5);
+ txt(g,kx+18,ky+32,"上层位置",{"font-size":19,"font-weight":800,fill:"#0369a1"});
+ [["左高",0],["中高",1],["右高",2]].forEach(([lab,v],idx)=>{
+   svgBtn(g,kx+18+idx*84,ky+46,78,40,lab,"b2",String(v),state.b2===v,{main:"#0e7490",bd:"#7dd3fc",fs:14.5});
+ });
+ txt(g,kx+18,ky+112,"从前面看（各不相同）",{"font-size":14.5,"font-weight":800,fill:"#155e75"});
+ const miniY=ky+120;
+ [0,1,2].forEach((v,idx)=>{
+   drawMini(g,kx+18+idx*84,miniY,78,62,"front",C_B2[v],["L 形","T 形","反 L"][v],state.b2===v,"target");
+ });
+ line(g,kx+18,ky+196,kx+kw-18,ky+196,"#bae6fd",1.4);
+ paraList(g,[
+   "上面看：都是 3 个横排，相同。",
+   "左面看：都是 2 个竖排，相同。",
+   "前面看：L、T、反 L，不同。"
+ ],kx+18,ky+222,kw-36,23,15,8,"#334155");
+ mrect(g,kx+18,ky+300,kw-36,46,10,"#ecfeff","#67e8f9",1.4);
+ wrapText(g,"发现：同一方向观察不同组合体，看到的图形可能相同。",kx+32,ky+320,kw-64,20,14.5,"#155e75");
+}
+
+/* ---- S3 例3 ---- */
+function s3CellsA(){
+ const cells=C_BASE3A.map(c=>c.slice());
+ if(state.addF)cells.push(ADD_FRONT.slice());
+ if(state.addB)cells.push(ADD_BACK.slice());
+ return cells;
+}
+function drawS3(g){
+ const kx=628,ky=222,kw=288,kh=358;
+ mrect(g,kx,ky,kw,kh,14,"#fffbeb","#fde68a",1.5);
+ svgBtn(g,kx+18,ky+18,122,38,"（1）一个视图","s3mode","a",state.s3mode==="a",{main:"#b45309",bd:"#fcd34d",fg:"#92400e",fs:14});
+ svgBtn(g,kx+18+130,ky+18,122,38,"（2）三视图还原","s3mode","b",state.s3mode==="b",{main:"#b45309",bd:"#fcd34d",fg:"#92400e",fs:14});
+ if(state.s3mode==="a")drawS3a(g,kx,ky,kw,kh);
+ else drawS3b(g,kx,ky,kw,kh);
+}
+function drawS3a(g,kx,ky,kw,kh){
+ const cells=s3CellsA();
+ const hot=new Set();
+ if(state.addF)hot.add(ADD_FRONT.join(","));
+ if(state.addB)hot.add(ADD_BACK.join(","));
+ isoPanel(g,"例 3(1)：前面看是 L 形",cells,hot);
+ drawViewStack(g,cells,"main");
+ txt(g,kx+18,ky+84,"只给前面视图，摆法不唯一",{"font-size":16.5,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"先用 3 个正方体摆出前面的 L 形（左列 2 层、右列 1 层），再在前面或后面增加方块。",kx+18,ky+110,kw-36,21,14.5,"#78350f");
+ svgBtn(g,kx+18,ky+166,kw-36,42,"在前面加一块","add","front",state.addF,{main:"#d97706",bd:"#fcd34d",fg:"#92400e"});
+ svgBtn(g,kx+18,ky+216,kw-36,42,"在后面加一块","add","back",state.addB,{main:"#d97706",bd:"#fcd34d",fg:"#92400e"});
+ svgBtn(g,kx+18,ky+266,kw-36,38,"重置","s3reset",null,false,{main:"#fff",bd:"#fcd34d",fg:"#92400e"});
+ mrect(g,kx+18,ky+314,kw-36,32,9,"#fff7ed","#fed7aa",1.3);
+ txt(g,kx+30,ky+335,"橙色为新增块；前视始终是 L，上视会变。",{"font-size":13.5,"font-weight":700,fill:"#9a3412"});
+}
+function drawS3b(g,kx,ky,kw,kh){
+ const phase=state.p3b;
+ const cells=P3B_PHASES[phase];
+ const hot=phase>=2?new Set(["0,2,1"]):null;
+ isoPanel(g,"例 3(2)：按三视图还原",cells,hot);
+ drawViewStack(g,cells,"main");
+ txt(g,kx+18,ky+80,"目标三视图（教材）",{"font-size":14.5,"font-weight":800,fill:"#92400e"});
+ [["front","前面"],["top","上面"],["left","左面"]].forEach(([d,lab],idx)=>{
+   drawMini(g,kx+18+idx*84,ky+88,78,70,d,C_T3B,lab,false,"target");
+ });
+ const steps=[
+   "第 0 步：先看清前、上、左三个视图。",
+   "第 1 步：按上面视图铺出 4 个底面格。",
+   "第 2 步：按左面视图，在最后排左列叠高 1 块。",
+   "第 3 步：对照前面视图核对，三视图完全吻合。"
+ ];
+ wrapText(g,steps[phase],kx+18,ky+182,kw-36,21,14.5,"#78350f");
+ // 进度点
+ for(let i=0;i<4;i++){
+   circle(g,kx+26+i*22,ky+226,6,i<=phase?"#d97706":"#fde68a","#d97706",1.2);
+   if(i<3)line(g,kx+32+i*22,ky+226,kx+42+i*22,ky+226,"#fcd34d",2);
+ }
+ const label=phase<3?("下一步："+["铺底座","叠高层","核对"][phase]):"重新演示";
+ svgBtn(g,kx+18,ky+250,kw-36,44,label,"s3next",null,phase>=3,{main:phase>=3?"#b45309":"#d97706",bd:"#fcd34d",fg:"#92400e"});
+ txt(g,kx+18,ky+318,"口诀：上视铺底，左视定排高，前视核对。",{"font-size":13,"font-weight":700,fill:"#92400e"});
+}
+
+/* ---- S4 知识网络 ---- */
+function drawS4(g){
+ mrect(g,48,222,372,358,14,"#f4fafd","#d7e6ee",1.5);
+ txt(g,64,248,"一个组合体，三个方向",{"font-size":15,"font-weight":800,fill:"#155e75"});
+ drawIso(g,C_B2[1],{x:66,y:262,w:336,h:238},null);
+ const labs=[["前面看","T 形",120],["上面看","横 3",234],["左面看","竖 2",348]];
+ labs.forEach(([t,d,cx])=>{
+   mrect(g,cx-52,516,104,48,9,"#ffffff","#bae6fd",1.4);
+   txt(g,cx,536,t,{"font-size":13,"font-weight":800,fill:"#0369a1","text-anchor":"middle"});
+   txt(g,cx,555,d,{"font-size":13.5,"font-weight":700,fill:"#0e7490","text-anchor":"middle"});
+ });
+ const cards=[
+  {t:"① 三个方向",d:"前面、上面、左面；前视看左右与上下，上视看左右与前后，左视看前后与上下。",c:"#0369a1",bg:"#f0f9ff",bd:"#bae6fd"},
+  {t:"② 同与不同",d:"同一方向观察不同组合体，图形可能相同（例 2 上视、左视相同，前视不同）。",c:"#b45309",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"③ 按视图还原",d:"一个视图不唯一；三视图齐全时，上视铺底、左视定排高、前视核对。",c:"#15803d",bg:"#f0fdf4",bd:"#bbf7d0"}
+ ];
+ cards.forEach((cc2,k)=>{
+   const y=222+k*123;
+   mrect(g,436,y,480,112,14,cc2.bg,cc2.bd,1.6);
+   txt(g,458,y+32,cc2.t,{"font-size":19,"font-weight":800,fill:cc2.c});
+   wrapText(g,cc2.d,458,y+58,440,22,15.5,"#374151");
+ });
+}
+
+/* ================= 右栏（HTML） ================= */
+function drawRight(side,i){
+ const s=STEPS[i];
+ const rule=document.createElement("div");rule.className="box rule";
+ rule.innerHTML='<div class="bt"><span class="dot" style="background:#0284c7"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";
+ side.appendChild(rule);
+ const scope=document.createElement("div");scope.className="box scope";
+ scope.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";
+ side.appendChild(scope);
+ const tip=document.createElement("div");tip.className="box";
+ tip.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0e7490;font-weight:700'>"+s.expr+"</p>";
+ side.appendChild(tip);
+}
+
+/* ================= 测验 ================= */
+function drawQuiz(panel){
+ const qb=document.createElement("div");qb.className="quiz";
+ const qtitle=document.createElement("div");qtitle.className="q";
+ qtitle.textContent="随堂核对（4 题，答完显示得分；可反复修改）";qb.appendChild(qtitle);
+ QUIZ.forEach((item,qi)=>{
+   const qd=document.createElement("div");qd.style.marginBottom="14px";
+   const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+item.q;qd.appendChild(qq);
+   const opts=document.createElement("div");opts.className="opts";
+   item.opts.forEach((op,oi)=>{
+     const b=document.createElement("button");b.className="opt";b.textContent=op;b.dataset.q=qi;b.dataset.o=oi;
+     b.addEventListener("click",()=>answer(qi,oi,opts,qd));
+     opts.appendChild(b);
+   });
+   qd.appendChild(opts);
+   const fb=document.createElement("div");fb.className="feedback";fb.dataset.fb=qi;qd.appendChild(fb);
+   qb.appendChild(qd);
+ });
+ const score=document.createElement("div");score.className="score";score.id="score";
+ score.textContent="当前得分："+state.score+" / 4（选择答案后即时反馈）";
+ qb.appendChild(score);
+ panel.appendChild(qb);
+}
+function answer(qi,oi,opts,qd){
+ const item=QUIZ[qi];const fb=qd.querySelector("[data-fb]");
+ [...opts.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;
+   if(k===item.ans)b.classList.add("correct");
+   if(k===oi&&oi!==item.ans)b.classList.add("wrong");
+   if(k!==item.ans)b.disabled=true;
+ });
+ if(oi===item.ans){
+   if(state.picks[qi]===undefined)state.score++;
+   state.picks[qi]=oi;fb.className="feedback good";fb.style.color="#15803d";fb.textContent="✓ 答对了。"+item.why;
+ }else{
+   state.picks[qi]=oi;fb.className="feedback bad";fb.style.color="#dc2626";fb.textContent="再想一想。提示："+item.why;
+ }
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4（答错可点正确项继续）";
+}
+
+/* ================= 事件委托 ================= */
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");
+ if(!b)return;
+ const a=b.dataset.act,v=b.dataset.val;
+ if(a==="who"){state.who=v;render();}
+ else if(a==="b2"){state.b2=parseInt(v,10);render();}
+ else if(a==="s3mode"){state.s3mode=v;render();}
+ else if(a==="add"){if(v==="front")state.addF=!state.addF;else if(v==="back")state.addB=!state.addB;render();}
+ else if(a==="s3next"){state.p3b=state.p3b>=3?0:state.p3b+1;render();}
+ else if(a==="s3reset"){state.addF=false;state.addB=false;state.p3b=0;render();}
+});
+
+render();
+</script>
+</body>
+</html>
