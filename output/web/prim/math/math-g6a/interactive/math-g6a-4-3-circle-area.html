@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>圆的面积 · 互动课件（六年级上册 4.3）</title>
+<style>
+:root{--blue:#4f46e5;--teal:#0f766e;--amber:#b45309;--red:#dc2626;--green:#15803d;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}
+body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;box-shadow:0 8px 24px rgba(13,148,136,.18);}
+.head h1{margin:0 0 6px;font-size:23px;letter-spacing:.5px;}
+.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s;}
+.tab:hover{background:#f0fdfa;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 4px 12px rgba(15,118,110,.3);}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;box-shadow:0 4px 18px rgba(15,23,42,.05);}
+.panel.active{display:block;}
+.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:stretch;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px 8px 4px;min-width:0;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}
+.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}
+.scope .bt{color:#92400e;}
+.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;transition:.12s;line-height:1.5;}
+.opt:hover{border-color:var(--teal);background:#f0fdfa;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}
+.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:var(--muted);margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;line-height:1.7;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;break-inside:avoid;border:none;box-shadow:none;}.head{box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>4.3 圆的面积 · 数方格估算与剪拼推导 S = πr²</h1>
+    <div class="sub">人教版六年级上册 · 教材第 60–65 页正文探究 ｜ 数方格估算（约 310 cm²） · 剪拼转化推导公式 · 风电 / 圆环 / 割补例题 · 外方内圆与外圆内方</div>
+  </div>
+  <div class="crumb">配套节页：《4.3 圆的面积》教材页（六年级上册） ｜ 本课件只做 P60–65 的估算、推导与例题；“做一做”、P66–69 练习与例 4 表格填空在纸质教材完成</div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="panels"></div>
+  <div class="foot-note">EduAtlas 小学数学 · 六年级上册 · 4.3 圆的面积互动课件（自包含，无外部资源）<br>建议配合教材第 60–69 页使用；做一做与练习请在课本上完成。</div>
+</div>
+
+<script>
+"use strict";
+const SVGNS="http://www.w3.org/2000/svg";
+const VB="32 160 936 440";
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},attrs||{}),parent);t.textContent=s;return t;}
+function mrect(parent,x,y,w,h,rx,fill,stroke,sw){return el("rect",{x,y,width:w,height:h,rx:rx||14,fill:fill||"#fbfcfe",stroke:stroke||"#e5e7eb","stroke-width":sw||1.5},parent);}
+function line(parent,x1,y1,x2,y2,stroke,sw,dash){return el("line",{x1,y1,x2,y2,stroke:stroke||"#94a3b8","stroke-width":sw||2,"stroke-dasharray":dash||""},parent);}
+function circle(parent,cx,cy,r,fill,stroke,sw){return el("circle",{cx,cy,r,fill:fill||"#fff",stroke:stroke||"#334155","stroke-width":sw||2},parent);}
+function poly(parent,pts,fill,stroke,sw,dash){return el("polygon",{points:pts.map(p=>p[0]+","+p[1]).join(" "),fill:fill||"none",stroke:stroke||"#1f2937","stroke-width":sw||3,"stroke-linejoin":"round","stroke-dasharray":dash||""},parent);}
+function arrowHead(parent,x,y,ang,color,size){
+  const a=ang*Math.PI/180,s=size||11;
+  const p1=[x,y],p2=[x-s*Math.cos(a-0.42),y-s*Math.sin(a-0.42)],p3=[x-s*Math.cos(a+0.42),y-s*Math.sin(a+0.42)];
+  poly(parent,[p1,p2,p3],color,"none",0);
+}
+function arrow(parent,x1,y1,x2,y2,color,label){
+  const c=color||"#0d9488";
+  line(parent,x1,y1,x2,y2,c,2.8);
+  arrowHead(parent,x2,y2,Math.atan2(y2-y1,x2-x1)*180/Math.PI,c,11);
+  if(label)txt(parent,(x1+x2)/2,(y1+y2)/2-11,label,{"font-size":15,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+}
+function estimateW(s,size){let w=0;for(const ch of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π]/.test(ch)?size:size*0.56;return w;}
+function wrapLines(s,maxW,size){
+  const tokens=s.match(/[0-9A-Za-z]+(?:[.．\-+×÷=^][0-9A-Za-z]+)*|[^\s0-9A-Za-z]|\s+/g)||[];
+  const noHead="，。、；：）】」’”";
+  const out=[];let l="";
+  for(const tk of tokens){
+    if(/^\s+$/.test(tk)){if(l&&!l.endsWith(" "))l+=" ";continue;}
+    if(estimateW(l+tk,size)>maxW&&l.trim()!==""){
+      if(noHead.includes(tk)){l+=tk;continue;}
+      out.push(l.replace(/\s+$/,""));l=tk;
+    }else l+=tk;
+  }
+  if(l.trim())out.push(l.replace(/\s+$/,""));
+  return out;
+}
+function wrapText(parent,s,x,y,maxW,lh,size,fill){
+  let yy=y;wrapLines(s,maxW,size).forEach(ln=>{txt(parent,x,yy,ln,{"font-size":size,fill});yy+=lh;});return yy;
+}
+function svgBtn(g,x,y,w,h,label,act,val,on,opts){
+  opts=opts||{};
+  const gg=el("g",{"data-act":act,style:"cursor:pointer"},g);
+  if(val!==undefined&&val!==null)gg.setAttribute("data-val",val);
+  const main=opts.main||"#0d9488",bd=opts.bd||"#5eead4",fg=opts.fg||"#0f766e";
+  mrect(gg,x,y,w,h,10,on?main:"#fff",on?main:bd,1.6);
+  txt(gg,x+w/2,y+h/2+(opts.fs||15.5)/2-1,label,{"font-size":opts.fs||15.5,"font-weight":700,fill:on?"#fff":fg,"text-anchor":"middle"});
+  return gg;
+}
+function vtxt(g,x,y,s,size,fill,weight,anchor){
+  return txt(g,x,y,s,{"font-size":size||19,fill:fill||"#1f2937","font-weight":weight||700,"text-anchor":anchor||"middle"});
+}
+
+const STEPS=[
+ {tab:"1 数方格估算",title:"活动 1 · 数方格估算圆的面积（教材 P60）",pill:"估算 · 极限思想",
+  desc:"一个半径为 10 cm 的圆，怎样求它的面积？先数 1/4 圆内的小方格（每格边长 1 cm），再乘 4 得到整个圆的面积。",
+  tips:"数方格时，不满一格的处理方式不同，结果会略有差异；把方格分得越来越小，估算会越来越精确。",expr:"满格 69、不满格 17；半格法约 310 cm²",
+  ruleTitle:"数方格估算（P60）",rule:"先数 1/4 圆：满格 69 个。①只数满格：69×4=276；②不满一格算一格：(69+17)×4=344；③不满一格算半格：(69+17÷2)×4=310。教材采用半格法，圆面积大约是 310 cm²，约是半径平方（10²=100）的 3.1 倍。",
+  scope:"对应教材第 60 页“(1) 数一数”和“想一想”。方格越小越精确的讨论在课堂完成；第 62–63 页“做一做”与第 66–69 页练习全部保持纸笔。"},
+ {tab:"2 剪拼推导",title:"活动 2 · 剪拼转化，推导 S = πr²（教材 P61）",pill:"转化 · 无限逼近",
+  desc:"以前把三角形转化成平行四边形求面积；能不能把圆也转化成学过的图形？把圆等分成若干份，剪开后交错拼一拼。",
+  tips:"等分份数越多，每份扇形越窄，拼成的图形上下边缘越平，越接近长方形；长相当于圆周长的一半，宽相当于半径。",expr:"长 ≈ C/2 = πr，宽 ≈ r，S = πr²",
+  ruleTitle:"剪拼推导（P61）",rule:"把圆等分成 n 份（n 为偶数），剪开后交错拼成近似长方形。当 n 越来越大时，长方形的长近似于圆周长的一半 C/2=πr，宽近似于半径 r。因为长方形面积=长×宽，所以圆的面积 S=πr×r=πr²。",
+  scope:"对应教材第 61 页“(2) 剪一剪、拼一拼”和“信息技术应用”（n=48/96/192/384）。本课件份数提供到 96；更大份数由教师用教材信息技术素材演示。"},
+ {tab:"3 例题应用",title:"活动 3 · 例题：风电、圆环与割补（教材 P62–63）",pill:"公式应用 · 割补",
+  desc:"用 S=πr² 解决实际问题：例 1 风电叶轮扫风面积；例 2 圆环面积（两种算法）；例 3 用旋转、平移割补求组合图形面积。",
+  tips:"已知直径或周长时，先求半径再算面积；圆环面积等于外圆面积减内圆面积；不规则组合图形可通过割补转化成基本图形。",expr:"S=πr²；S环=π(R²−r²)",
+  ruleTitle:"例题要点（P62–63）",rule:"例 1：r=150 m，S=3.14×150²=70650 m²，约相当于 70650÷(105×68)≈10 个足球场。例 2：R=13.15、r=2.7，S环=3.14×(13.15²−2.7²)≈520.1 cm²。例 3：旋转补成大半圆 3.14×5²÷2=39.25 cm²；平移拼成长方形 6×3=18 cm²。",
+  scope:"对应教材第 62 页例 1、第 63 页例 2 与例 3。同页“做一做”（茶几、蓄水池、涂色面积）保持纸笔，不在课件作答。"},
+ {tab:"4 小结核对",title:"活动 4 · 知识网络与核对",pill:"公式 · 转化 · 核对",
+  desc:"回顾圆的面积公式、圆环与割补方法，以及“外方内圆 / 外圆内方”的固定比，完成 4 题核对。",
+  tips:"求面积先找半径；直径、周长要先换算成半径；组合图形优先想割补转化。",expr:"S=πr²；S环=π(R²−r²)；方与圆 π:4、π:2",
+  ruleTitle:"本节知识网络",rule:"①估算与极限：数方格约 3.1r²，方格越小越精确；②剪拼推导：近似长方形的长是 πr、宽是 r，S=πr²；③应用：已知 d 或 C 先求 r，圆环 S=π(R²−r²)，组合图形用旋转、平移割补；④例 4：外方内圆中圆面积是正方形的 π/4，外圆内方中圆面积是正方形的 π/2。",
+  scope:"小结覆盖第 60–65 页估算、推导、例 1–例 4。第 65 页“做一做”（正方形面积 20 cm² 求圆与涂色面积）、第 66–69 页练习十五均在课本完成。"}
+];
+
+const state={step:0,score:0,picks:{},m1:2,n2:16,e3:0,show3:false};
+
+const QUIZ=[
+ {q:"圆的面积计算公式是（ ）。",opts:["S = πd²","S = 2πr","S = πr²","S = πr"],ans:2,why:"圆的面积等于圆周率乘半径的平方：S=πr²；2πr 是圆的周长。"},
+ {q:"一个圆形茶几桌面的直径是 1 m，它的面积是（ ）。",opts:["3.14 m²","0.785 m²","1.57 m²","0.25 m²"],ans:1,why:"先求半径 r=1÷2=0.5 m，再算 S=3.14×0.5²=0.785 m²，不能直接把直径代入平方。"},
+ {q:"求圆环面积（外半径 13.15 cm、内半径 2.7 cm），下面列式最简便的是（ ）。",opts:["3.14×(13.15²−2.7²)","3.14×13.15²−2.7²","3.14×(13.15−2.7)²","3.14×13.15²−2.7"],ans:0,why:"圆环面积=外圆面积−内圆面积，可提取公因数写成 3.14×(R²−r²)；其余选项漏了内圆的平方或括号位置不对。"},
+ {q:"把圆等分后剪拼成近似长方形，等分份数越多越接近长方形；这个长方形的长相当于（ ）。",opts:["正方形的边长 r","三角形的底 2r","圆周长的一半 πr","梯形的上底 C"],ans:2,why:"拼成的长方形长约等于圆周长的一半 C/2=πr，宽约等于半径 r，所以 S=πr×r=πr²。"}
+];
+
+const tabsEl=document.getElementById("tabs"),panelsEl=document.getElementById("panels");
+STEPS.forEach((s,i)=>{
+ const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.dataset.step=i;
+ b.addEventListener("click",()=>{state.step=i;render();});tabsEl.appendChild(b);
+ const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panelsEl.appendChild(p);
+});
+
+function render(){
+ [...tabsEl.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panelsEl.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);
+ panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const goal=document.createElement("p");goal.className="goal";goal.textContent=s.desc;panel.appendChild(goal);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":s.title});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ drawCanvas(svg,state.step);
+ drawRight(side,state.step);
+ if(state.step===3)drawQuiz(panel);
+}
+
+function drawCanvas(g,i){
+ mrect(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);
+ txt(g,64,202,STEPS[i].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700,fill:"#0f172a"});
+ if(i===0)drawS1(g);
+ if(i===1)drawS2(g);
+ if(i===2)drawS3(g);
+ if(i===3)drawS4(g);
+}
+
+/* 通用卡片 */
+function stemCard(g,text){mrect(g,60,224,544,42,10,"#ffffff","#99f6e4",1.5);txt(g,78,252,text,{"font-size":18,"font-weight":800,fill:"#0f766e"});}
+function noteCard(g,x,y,w,h,title,lines,accent){
+ const c=accent||"#0f766e";
+ mrect(g,x,y,w,h,12,"#f8fafc","#cbd5e1",1.4);
+ txt(g,x+16,y+28,title,{"font-size":15,"font-weight":800,fill:c});
+ let yy=y+52;
+ lines.forEach(ln=>{yy=wrapText(g,ln,x+16,yy,w-32,21,14.5,"#334155")+4;});
+}
+function bottomBar(g,text,ok){
+ mrect(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);
+ const lines=wrapLines(text,512,14.5);
+ const ys=lines.length>1?[557,575]:[567];
+ lines.slice(0,2).forEach((ln,i)=>txt(g,76,ys[i],ln,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));
+}
+function ctrlCard(g,title,sub){
+ const kx=628,ky=222,kw=288,kh=358;
+ mrect(g,kx,ky,kw,kh,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,kx+18,ky+32,title,{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ if(sub)wrapText(g,sub,kx+18,ky+54,kw-36,19,13,"#0f766e");
+ return {kx,ky,kw,kh};
+}
+function stepList(g,x,y,steps,ph,gap){
+ steps.forEach((s,k)=>{
+  const done=k<=ph;
+  circle(g,x+9,y-5,9,done?"#0d9488":"#fff",done?"#0d9488":"#99f6e4",1.6);
+  txt(g,x+9,y-1,done?"✓":"",{"font-size":12,"font-weight":800,fill:"#fff","text-anchor":"middle"});
+  txt(g,x+27,y,s,{"font-size":13.5,fill:done?"#115e59":"#94a3b8","font-weight":done?700:500});
+  y+=gap;
+ });
+}
+
+/* ============ S1 数方格估算 ============ */
+function gridClass(i,j){
+ const far=(i+1)*(i+1)+(j+1)*(j+1);
+ const near=i*i+j*j;
+ if(far<=100)return 1;
+ if(near<=100)return 2;
+ return 0;
+}
+function drawGridQuarter(g){
+ const gx=72,gy=360,cell=14,N=10,size=cell*N,cy=gy+size;
+ for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+  const cls=gridClass(i,j);
+  let fill="#ffffff";
+  if(cls===1)fill="#fde68a";
+  else if(cls===2)fill=state.m1===0?"#e2e8f0":(state.m1===1?"#86efac":"#bbf7d0");
+  el("rect",{x:gx+i*cell,y:cy-(j+1)*cell,width:cell,height:cell,fill,stroke:"#cbd5e1","stroke-width":0.5},g);
+ }
+ const d="M "+gx+" "+gy+" A "+size+" "+size+" 0 0 1 "+(gx+size)+" "+cy;
+ el("path",{d,fill:"none",stroke:"#1f2937","stroke-width":2},g);
+ line(g,gx,gy,gx,cy,"#1f2937",1.6);
+ line(g,gx,cy,gx+size,cy,"#1f2937",1.6);
+ circle(g,gx,cy,2.8,"#dc2626","none",0);
+ txt(g,gx-13,cy+17,"O",{"font-size":14,"font-weight":700});
+ txt(g,gx+size/2-8,cy+18,"r = 10 cm",{"font-size":12.5,fill:"#dc2626","font-weight":700});
+ /* 图例 */
+ const lx=224;
+ el("rect",{x:lx,y:360,width:12,height:12,fill:"#fde68a",stroke:"#d97706","stroke-width":0.8},g);
+ txt(g,lx+17,371,"满格",{"font-size":12.5});
+ el("rect",{x:lx,y:382,width:12,height:12,fill:"#86efac",stroke:"#16a34a","stroke-width":0.8},g);
+ txt(g,lx+17,393,"不满格",{"font-size":12.5});
+ el("rect",{x:lx,y:404,width:12,height:12,fill:"#e2e8f0",stroke:"#cbd5e1","stroke-width":0.8},g);
+ txt(g,lx+17,415,"格外",{"font-size":12.5});
+ txt(g,lx,440,"颜色随数法变化",{"font-size":11,fill:"#94a3b8"});
+}
+function drawS1(g){
+ stemCard(g,"半径 10 cm 的圆，先数 1/4 圆内的小方格");
+ const labels=["① 只数满格（69）","② 不满算一格（17）","③ 不满算半格（17÷2）"];
+ labels.forEach((lb,k)=>svgBtn(g,60+k*180,276,172,40,lb,"m1",k,state.m1===k,{fs:13}));
+ mrect(g,60,328,236,196,12,"#ffffff","#cbd5e1",1.4);
+ txt(g,74,349,"1/4 圆网格（每格 1 cm）",{"font-size":12.5,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+ drawGridQuarter(g);
+ const DATA=[
+  {a:"满格 69 个",b:"69 × 4 = 276",c:"只数满格，结果偏小",d:"约 276 cm²",dc:"#b45309"},
+  {a:"69 + 17 = 86（个）",b:"86 × 4 = 344",c:"不满一格也算一格，偏大",d:"约 344 cm²",dc:"#b45309"},
+  {a:"69 + 17÷2 = 77.5（个）",b:"77.5 × 4 = 310",c:"不满一格算半格，更接近",d:"约 310 cm²",dc:"#15803d"}
+ ][state.m1];
+ mrect(g,308,328,292,196,12,"#ffffff","#cbd5e1",1.4);
+ txt(g,324,352,"先数 1/4 圆，再乘 4",{"font-size":14,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+ line(g,324,362,584,362,"#e5e7eb",1.2);
+ txt(g,324,392,DATA.a,{"font-size":16,"font-weight":700,"text-anchor":"start"});
+ txt(g,324,432,DATA.b,{"font-size":23,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+ wrapText(g,DATA.c,324,462,262,20,13.5,"#64748b");
+ txt(g,324,503,DATA.d,{"font-size":19,"font-weight":800,fill:DATA.dc,"text-anchor":"start"});
+ bottomBar(g,"三种数法得 276、344、310；教材用半格法约 310 cm²，约是 r² 的 3.1 倍，方格越小越精确。",true);
+ const {kx,ky,kw}=ctrlCard(g,"数法切换","");
+ wrapText(g,"点选三种计数口径，观察左侧网格高亮与右侧整圆结果。",kx+18,ky+58,kw-36,20,13,"#0f766e");
+ mrect(g,kx+18,ky+118,kw-36,120,10,"#ffffff","#99f6e4",1.3);
+ txt(g,kx+32,ky+141,"为什么要乘 4？",{"font-size":13.5,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+ wrapText(g,"网格只数了 1/4 圆，四个相同的 1/4 圆合起来才是整个圆，所以个数与面积都要乘 4。",kx+32,ky+163,kw-64,20,13,"#334155");
+ mrect(g,kx+18,ky+252,kw-36,90,10,"#fffbeb","#fde68a",1.3);
+ txt(g,kx+32,ky+275,"极限思想",{"font-size":13.5,"font-weight":800,fill:"#92400e","text-anchor":"start"});
+ wrapText(g,"边长 1 mm 的小方格会更精确；方格越分越小，估算就越接近圆的真实面积。",kx+32,ky+297,kw-64,20,13,"#78350f");
+}
+
+/* ============ S2 剪拼推导 ============ */
+function sector(g,cx,cy,R,a0,a1,fill){
+ const x0=cx+R*Math.cos(a0),y0=cy+R*Math.sin(a0),x1=cx+R*Math.cos(a1),y1=cy+R*Math.sin(a1);
+ const large=(a1-a0)>Math.PI?1:0;
+ const d="M "+cx+" "+cy+" L "+x0.toFixed(2)+" "+y0.toFixed(2)+" A "+R+" "+R+" 0 "+large+" 1 "+x1.toFixed(2)+" "+y1.toFixed(2)+" Z";
+ el("path",{d,fill,stroke:"#ffffff","stroke-width":1},g);
+}
+function drawCircleN(g,cx,cy,R,n){
+ for(let k=0;k<n;k++){
+  const a0=-Math.PI/2+k*2*Math.PI/n,a1=a0+2*Math.PI/n;
+  sector(g,cx,cy,R,a0,a1,k%2?"#a7f3d0":"#fcd34d");
+ }
+ circle(g,cx,cy,R,"none","#334155",1.6);
+ circle(g,cx,cy,2.6,"#334155","none",0);
+}
+function drawStrip(g,x,y,W,H,n){
+ mrect(g,x,y,W,H,0,"#ffffff","none",0);
+ const sw=W/n;
+ for(let k=0;k<n;k++){
+  el("rect",{x:x+k*sw,y:y,width:sw+0.4,height:H,fill:k%2?"#bbf7d0":"#fde68a",stroke:"#ffffff","stroke-width":0.6},g);
+ }
+ const bulge=H*(1-Math.cos(Math.PI/n));
+ let dTop="M "+x+" "+y;
+ for(let k=0;k<n;k++){const x0=x+k*sw,x1=x+(k+1)*sw,xm=(x0+x1)/2;dTop+=" Q "+xm.toFixed(2)+" "+(y-bulge).toFixed(2)+" "+x1.toFixed(2)+" "+y;}
+ el("path",{d:dTop,fill:"none",stroke:"#334155","stroke-width":1.6},g);
+ let dBot="M "+x+" "+(y+H);
+ for(let k=0;k<n;k++){const x0=x+k*sw,x1=x+(k+1)*sw,xm=(x0+x1)/2;dBot+=" Q "+xm.toFixed(2)+" "+(y+H+bulge).toFixed(2)+" "+x1.toFixed(2)+" "+(y+H);}
+ el("path",{d:dBot,fill:"none",stroke:"#334155","stroke-width":1.6},g);
+ el("rect",{x,y,width:W,height:H,fill:"none",stroke:"#64748b","stroke-width":1.2,"stroke-dasharray":"5 4"},g);
+}
+function drawS2(g){
+ stemCard(g,"把圆等分成 n 份，剪开后交错拼成近似长方形");
+ mrect(g,56,276,196,250,12,"#ffffff","#cbd5e1",1.4);
+ txt(g,154,300,"圆平均分成 n 份",{"font-size":13.5,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ drawCircleN(g,154,392,66,state.n2);
+ txt(g,154,482,"n = "+state.n2+" 等份",{"font-size":15,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ arrow(g,258,392,272,392,"#0d9488");
+ mrect(g,276,276,324,250,12,"#ffffff","#cbd5e1",1.4);
+ txt(g,438,300,"剪拼后：近似长方形",{"font-size":13.5,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ const H=58,W=Math.PI*H,x=438-W/2,y=352;
+ drawStrip(g,x,y,W,H,state.n2);
+ /* 长标注 */
+ line(g,x,y+H+22,x+W,y+H+22,"#0f766e",1.8);
+ arrowHead(g,x,y+H+22,180,"#0f766e",9);arrowHead(g,x+W,y+H+22,0,"#0f766e",9);
+ txt(g,438,y+H+40,"长 ≈ C/2 = πr",{"font-size":14,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ /* 宽标注 */
+ const wx=x+W+16;
+ line(g,wx,y,wx,y+H,"#0f766e",1.8);
+ arrowHead(g,wx,y,-90,"#0f766e",9);arrowHead(g,wx,y+H,90,"#0f766e",9);
+ txt(g,wx+12,y+H/2+5,"r",{"font-size":15,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+ txt(g,438,486,"n 越大，上下边缘越平，越接近长方形",{"font-size":12.5,fill:"#64748b","text-anchor":"middle"});
+ txt(g,438,507,"虚线框是理想长方形（长 πr、宽 r）",{"font-size":11.5,fill:"#94a3b8","text-anchor":"middle"});
+ bottomBar(g,"当 n 足够大：长 ≈ πr，宽 ≈ r，S = 长 × 宽 = πr × r = πr²。",true);
+ const {kx,ky,kw}=ctrlCard(g,"等分份数 n","");
+ const seq=[8,16,32,48,96],bw=44,gap=7,bx=kx+18;
+ seq.forEach((v,k)=>svgBtn(g,bx+k*(bw+gap),ky+56,bw,38,String(v),"n2",v,state.n2===v,{fs:14}));
+ wrapText(g,"点选份数，观察左圆等分与右图边缘变化；也可逐步加密。",kx+18,ky+118,kw-36,20,13,"#0f766e");
+ svgBtn(g,kx+18,ky+168,kw-36,42,"逐步加密 →","n2next",null,false,{main:"#4338ca",bd:"#c7d2fe",fg:"#4338ca",fs:15});
+ mrect(g,kx+18,ky+226,kw-36,128,10,"#ffffff","#99f6e4",1.3);
+ txt(g,kx+32,ky+250,"极限思想",{"font-size":13.5,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+ wrapText(g,"分的份数越多，每一份就越小，拼成的图形越接近长方形；这是一种无限逼近的思想。",kx+32,ky+272,kw-64,20,13,"#334155");
+}
+
+/* ============ S3 例题应用 ============ */
+function drawS3(g){
+ const tabs=["例 1 · 风电叶轮","例 2 · 圆环璧","例 3 · 割补图形"];
+ tabs.forEach((lb,k)=>svgBtn(g,60+k*180,276,172,40,lb,"e3",k,state.e3===k,{fs:13.5}));
+ mrect(g,60,328,540,196,12,"#ffffff","#cbd5e1",1.4);
+ if(state.e3===0)drawEx1(g);
+ if(state.e3===1)drawEx2(g);
+ if(state.e3===2)drawEx3(g);
+ const conclusions=[
+  "例 1：S=πr²=70650 m²，约相当于 10 个足球场。",
+  "例 2：S环=π(R²−r²)≈520.1 cm²，两种算法结果相同。",
+  "例 3：旋转、平移割补后，分别得到 39.25 cm² 与 18 cm²。"
+ ];
+ bottomBar(g,state.show3?conclusions[state.e3]:"先读题、想一想怎样列式，再点右侧“显示解答”。",state.show3);
+ const {kx,ky,kw}=ctrlCard(g,"例题演示","");
+ svgBtn(g,kx+18,ky+56,kw-36,44,state.show3?"隐藏解答":"显示解答","show3",null,state.show3,{fs:15});
+ const steps=[
+  ["把扫风面积看成圆","用 S=πr² 计算","再与足球场面积比较"],
+  ["先求外、内半径","圆环=外圆−内圆","两种算法互相验证"],
+  ["观察图形组成","旋转 / 平移割补","转化成基本图形计算"]
+ ][state.e3];
+ txt(g,kx+18,ky+128,"本题思路",{"font-size":13.5,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+ stepList(g,kx+18,ky+152,steps,state.show3?2:-1,32);
+ mrect(g,kx+18,ky+246,kw-36,104,10,"#fffbeb","#fde68a",1.3);
+ txt(g,kx+32,ky+270,"提醒",{"font-size":13.5,"font-weight":800,fill:"#92400e","text-anchor":"start"});
+ const tips=[
+  "半径 150 m 很大，注意 150²=22500，不要写成 150×2。",
+  "直径先除以 2 得半径；保留一位小数看百分位四舍五入。",
+  "割补只改变位置、不改变面积；拼完确认拼成什么基本图形。"
+  ][state.e3];
+ wrapText(g,tips,kx+32,ky+292,kw-64,19,13,"#78350f");
+}
+function drawEx1(g){
+ const cx=150,cy=428,R=56;
+ circle(g,cx,cy,R,"#e0f2fe","#0284c7",1.8);
+ for(let k=0;k<3;k++){
+  const a=-Math.PI/2+k*2*Math.PI/3;
+  line(g,cx,cy,cx+R*0.92*Math.cos(a),cy+R*0.92*Math.sin(a),"#0369a1",3);
+ }
+ circle(g,cx,cy,6,"#0369a1","none",0);
+ line(g,cx,cy,cx+R,cy,"#dc2626",1.6);
+ txt(g,cx,503,"r = 150 m（示意）",{"font-size":12,fill:"#64748b","text-anchor":"middle"});
+ const x=238;
+ if(!state.show3){
+  wrapText(g,"叶轮半径 150 m，风起来时叶轮转动形成一个圆，这个圆的面积就是扫风面积。它大约是多少平方米？相当于几个长 105 m、宽 68 m 的标准足球场？",x,360,342,22,14,"#334155");
+  return;
+ }
+ txt(g,x,360,"S = πr²",{"font-size":17,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+ txt(g,x,388,"3.14 × 150² = 70650（m²）",{"font-size":15.5,"font-weight":700,"text-anchor":"start"});
+ txt(g,x,416,"足球场：105 × 68 = 7140（m²）",{"font-size":15.5,"text-anchor":"start"});
+ txt(g,x,444,"70650 ÷ 7140 ≈ 10（个）",{"font-size":15.5,"font-weight":700,"text-anchor":"start"});
+ wrapText(g,"答：扫风面积约 70650 m²，大约相当于 10 个足球场。",x,476,342,20,14,"#15803d");
+}
+function drawEx2(g){
+ const cx=150,cy=428;
+ circle(g,cx,cy,58,"#dbeafe","#1d4ed8",1.8);
+ circle(g,cx,cy,27,"#ffffff","#1d4ed8",1.6);
+ txt(g,cx,362,"外 d = 26.3 cm",{"font-size":12,fill:"#1d4ed8","font-weight":700,"text-anchor":"middle"});
+ txt(g,cx,432,"内 d 5.4",{"font-size":11.5,fill:"#1d4ed8","font-weight":700,"text-anchor":"middle"});
+ txt(g,cx,503,"青玉御题蚕纹璧（圆环示意）",{"font-size":11.5,fill:"#64748b","text-anchor":"middle"});
+ const x=238;
+ if(!state.show3){
+  wrapText(g,"圆环外圆直径 26.3 cm，内圆直径 5.4 cm。这个圆环的面积约是多少？（可借助计算器，得数保留一位小数）",x,360,342,22,14,"#334155");
+  return;
+ }
+ txt(g,x,358,"R = 26.3÷2 = 13.15，r = 5.4÷2 = 2.7",{"font-size":13.5,"font-weight":700,"text-anchor":"start"});
+ txt(g,x,386,"小丽：3.14×13.15² − 3.14×2.7²",{"font-size":13.5,"text-anchor":"start"});
+ txt(g,x,410,"小明：3.14×(13.15² − 2.7²)",{"font-size":13.5,"text-anchor":"start"});
+ txt(g,x,440,"= 3.14 × 165.6325 ≈ 520.1（cm²）",{"font-size":15,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+ wrapText(g,"答：圆环面积约是 520.1 cm²。两种算法结果相同。",x,472,342,20,14,"#15803d");
+}
+function drawEx3(g){
+ const cards=[
+  {x:72,t:"① 旋转拼补（左图）",d:"大半圆挖去一个小半圆，再把同样的小半圆绕大圆圆心旋转、补到另一侧，正好拼成一个大半圆。",f:"3.14 × 5² ÷ 2 = 39.25（cm²）"},
+  {x:328,t:"② 平移拼补（右图）",d:"把上面的半圆平移到下面的空缺处，拼成一个长 6 cm、宽 3 cm 的长方形。",f:"6 × 3 = 18（cm²）"}
+ ];
+ cards.forEach(c=>{
+  mrect(g,c.x,344,244,168,12,"#f8fafc","#cbd5e1",1.4);
+  txt(g,c.x+16,370,c.t,{"font-size":14,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+  wrapText(g,c.d,c.x+16,394,212,20,13,"#334155");
+  if(state.show3){
+   line(g,c.x+16,470,c.x+228,470,"#e5e7eb",1.2);
+   txt(g,c.x+16,494,c.f,{"font-size":14.5,"font-weight":800,fill:"#15803d","text-anchor":"start"});
+  }else{
+   txt(g,c.x+16,494,"点击右侧“显示解答”查看算式",{"font-size":12.5,fill:"#94a3b8","text-anchor":"start"});
+  }
+ });
+}
+
+/* ============ S4 知识网络 ============ */
+function drawS4(g){
+ mrect(g,48,222,372,358,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,64,250,"本节三条主线",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ const nets=[
+  {t:"① 估算与极限",d:"数方格得到约 310 cm²（约 3.1r²）；方格越小，估算越精确。",c:"#0f766e",bg:"#ffffff",bd:"#99f6e4"},
+  {t:"② 剪拼推导公式",d:"等分剪拼成长方形：长 ≈ πr、宽 ≈ r，S=πr²。",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"③ 应用与割补",d:"已知 d 或 C 先求 r；圆环 S=π(R²−r²)；组合图形旋转、平移割补。",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"}
+ ];
+ nets.forEach((n,k)=>{
+  const y=266+k*100;
+  mrect(g,64,y,340,88,12,n.bg,n.bd,1.5);
+  txt(g,80,y+30,n.t,{"font-size":15.5,"font-weight":800,fill:n.c,"text-anchor":"start"});
+  wrapText(g,n.d,80,y+54,312,20,13.5,"#374151");
+ });
+ const cards=[
+  {t:"公式与半径换算",d:"S=πr²；C=2πr。已知直径 r=d÷2，已知周长 r=C÷(2π)。",c:"#0f766e",bg:"#f0fdfa",bd:"#99f6e4"},
+  {t:"圆环与组合图形",d:"S环=πR²−πr²=π(R²−r²)；割补前后面积不变。",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"外方内圆 / 外圆内方（例 4）",d:"外方内圆：圆面积是正方形的 π/4；外圆内方：圆面积是正方形的 π/2；大正方形面积是小正方形的 2 倍。",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"}
+ ];
+ cards.forEach((cc2,k)=>{
+  const y=222+k*124;
+  mrect(g,436,y,480,112,14,cc2.bg,cc2.bd,1.6);
+  txt(g,458,y+32,cc2.t,{"font-size":17,"font-weight":800,fill:cc2.c,"text-anchor":"start"});
+  wrapText(g,cc2.d,458,y+58,440,21,14.5,"#374151");
+ });
+}
+
+/* ================= 右栏 HTML ================= */
+function drawRight(side,i){
+ const s=STEPS[i];
+ const rule=document.createElement("div");rule.className="box rule";
+ rule.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";
+ side.appendChild(rule);
+ const scope=document.createElement("div");scope.className="box scope";
+ scope.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";
+ side.appendChild(scope);
+ const tip=document.createElement("div");tip.className="box";
+ tip.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";
+ side.appendChild(tip);
+}
+
+/* ================= 测验 ================= */
+function drawQuiz(panel){
+ const qb=document.createElement("div");qb.className="quiz";
+ const qtitle=document.createElement("div");qtitle.className="q";
+ qtitle.textContent="随堂核对（4 题，答完显示得分；可反复修改）";qb.appendChild(qtitle);
+ QUIZ.forEach((item,qi)=>{
+   const qd=document.createElement("div");qd.style.marginBottom="14px";
+   const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+item.q;qd.appendChild(qq);
+   const opts=document.createElement("div");opts.className="opts";
+   item.opts.forEach((op,oi)=>{
+     const b=document.createElement("button");b.className="opt";b.textContent=op;b.dataset.q=qi;b.dataset.o=oi;
+     b.addEventListener("click",()=>answer(qi,oi,opts,qd));
+     opts.appendChild(b);
+   });
+   qd.appendChild(opts);
+   const fb=document.createElement("div");fb.className="feedback";fb.dataset.fb=qi;qd.appendChild(fb);
+   qb.appendChild(qd);
+ });
+ const score=document.createElement("div");score.className="score";score.id="score";
+ score.textContent="当前得分："+state.score+" / 4（选择答案后即时反馈）";
+ qb.appendChild(score);
+ panel.appendChild(qb);
+}
+function answer(qi,oi,opts,qd){
+ const item=QUIZ[qi];const fb=qd.querySelector("[data-fb]");
+ [...opts.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;
+   if(k===item.ans)b.classList.add("correct");
+   if(k===oi&&oi!==item.ans)b.classList.add("wrong");
+   if(k!==item.ans)b.disabled=true;
+ });
+ if(oi===item.ans){
+   if(state.picks[qi]===undefined)state.score++;
+   state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+item.why;
+ }else{
+   state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+item.why;
+ }
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4（答错可点正确项继续）";
+}
+
+/* ================= 事件委托 ================= */
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");
+ if(!b)return;
+ const a=b.dataset.act,v=b.dataset.val;
+ if(a==="m1"){state.m1=+v;render();}
+ else if(a==="n2"){state.n2=+v;render();}
+ else if(a==="n2next"){const seq=[8,16,32,48,96];const idx=seq.indexOf(state.n2);state.n2=seq[Math.min(idx+1,seq.length-1)];render();}
+ else if(a==="e3"){state.e3=+v;state.show3=false;render();}
+ else if(a==="show3"){state.show3=!state.show3;render();}
+});
+
+render();
+</script>
+</body>
+</html>
