@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三角形的特性互动课件（四下 5.1）</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0e7490; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0e7490; background: #cffafe; border: 1px solid #67e8f9; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0e7490; border-color: #0e7490; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper span { min-width: 220px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+  @media print { .controls { display: none !important; } #app { grid-template-rows: 56px 1fr; } }
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0e7490; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #0e7490; stroke-width: 2; }
+  .f-opt text { fill: #0e7490; font-size: 14.5px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.sel text { fill: #92400e; }
+  .f-opt.good rect { fill: #bbf7d0; stroke: #15803d; }
+  .f-opt.good text { fill: #15803d; }
+  .f-opt.bad rect { fill: #fee2e2; stroke: #dc2626; }
+  .f-opt.bad text { fill: #dc2626; }
+  .svg-btn { cursor: pointer; }
+  .svg-btn rect { fill: #0e7490; stroke: #0e7490; stroke-width: 1.6; }
+  .svg-btn:hover rect { fill: #155e75; }
+  .svg-btn text { fill: #fff; font-size: 13.5px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .pick { cursor: pointer; }
+  .pick .box { fill: #fff; stroke: #0e7490; stroke-width: 1.8; }
+  .pick.on .box { fill: #0e7490; }
+  .pick text { fill: #0e7490; font-size: 14px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .pick.on text { fill: #fff; }
+  .route-hit { cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">△</span>
+    <h1>三角形的特性</h1>
+    <span class="sub">四年级下册 · 第五单元 三角形 · 教材第 57–60 页（例 1–例 4 探究；照片导入、做一做与练习保持纸笔）</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 5.1</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap"><div id="stage"></div></main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <div class="stepper">
+        <button type="button" class="btn" id="step-prev">‹ 上一步</button>
+        <span id="step-label">步骤 1/4 · 认识三角形和高</span>
+        <button type="button" class="btn" id="step-next">下一步 ›</button>
+      </div>
+    </div>
+    <div class="ctrl-group"><button type="button" class="btn primary" id="check-btn">核对本题</button></div>
+    <button type="button" class="btn" id="reset">重置全部</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+<script>
+(function () {
+'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '三角形的特性互动课件' });
+  stage.appendChild(scene);
+  var view = svgEl('g', {}); scene.appendChild(view);
+  var INK = '#1f2d3d', TEAL = '#0e7490', RED = '#dc2626', GREEN = '#15803d', ORANGE = '#d97706';
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    t.textContent = str; return t;
+  }
+  function measureW(s, size) { var c = document.createElement('canvas').getContext('2d'); c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif'; return c.measureText(s).width; }
+  var NO_LINE_START = '，。、；：！？）】》」』.,;:!?)]}';
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) { var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line && NO_LINE_START.indexOf(ch) < 0) { out.push(line); line = ch; } else line += ch; }
+    if (line) out.push(line); return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var g = svgEl('g', {});
+    wrapText(str, maxW, size || 15).forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    var style = '';
+    if (extra) for (var k in extra) { if (k === 'fill' || k === 'stroke' || k === 'stroke-width' || k === 'opacity' || k === 'stroke-dasharray') style += k + ':' + extra[k] + ';'; else at[k] = extra[k]; }
+    if (style) at.style = style;
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) { var g = svgEl('g', {}); g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' })); return g; }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 64, title, 'bd-card-title')); if (sub) g.appendChild(text(80, 94, sub, 'bd-card-sub'));
+    view.appendChild(g); return g;
+  }
+  function rightCard() { var g = card(980, 20, 580, 840); view.appendChild(g); return g; }
+  function panelTitle(g, s) { g.appendChild(text(88, 202, s, 'bd-kicker', { size: 16, weight: 800, fill: '#0f172a' })); }
+  function svgButton(g, x, y, w, h, label, ui) {
+    var b = svgEl('g', { class: 'svg-btn', role: 'button', tabindex: '0' }); b.setAttribute('data-ui', ui);
+    b.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 10 }));
+    b.appendChild(text(x + w / 2, y + h / 2 + 1, label, '', { size: 13.5, weight: 800, anchor: 'middle', baseline: 'central' }));
+    g.appendChild(b); return b;
+  }
+  function pickBtn(g, x, y, w, h, label, attr, val, on) {
+    var b = svgEl('g', { class: 'pick' + (on ? ' on' : ''), role: 'button', tabindex: '0' });
+    b.setAttribute('data-' + attr, val);
+    b.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 10, class: 'box' }));
+    b.appendChild(text(x + w / 2, y + h / 2 + 1, label, '', { size: 13.5, weight: 800, anchor: 'middle', baseline: 'central' }));
+    g.appendChild(b); return b;
+  }
+  /* 点 p 到直线 ab 的垂足 */
+  function footOf(p, a, b) {
+    var vx = b.x - a.x, vy = b.y - a.y, L2 = vx * vx + vy * vy;
+    var t = ((p.x - a.x) * vx + (p.y - a.y) * vy) / L2;
+    return { x: a.x + t * vx, y: a.y + t * vy, t: t };
+  }
+  function unit(a, b) { var dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1; return { x: dx / L, y: dy / L }; }
+  function rightMark(g, f, u, v, s) {
+    var p1 = { x: f.x + u.x * s, y: f.y + u.y * s };
+    var p2 = { x: f.x + u.x * s + v.x * s, y: f.y + u.y * s + v.y * s };
+    var p3 = { x: f.x + v.x * s, y: f.y + v.y * s };
+    g.appendChild(svgEl('polyline', { points: p1.x + ',' + p1.y + ' ' + p2.x + ',' + p2.y + ' ' + p3.x + ',' + p3.y, fill: 'none', stroke: RED, 'stroke-width': 2 }));
+  }
+
+  function freshState() { return { step: 0, picks: [null, null, null, null], fbs: [null, null, null, null], base: 0, pull: false, route: 0, group: 0 }; }
+  var state = freshState();
+  var LAST = 3;
+
+  var STEPS = [
+    { title: '活动 1 · 认识三角形和高（例 1）', pill: '3 条边、3 个角、3 个顶点；高与底互相垂直', page: '教材第 58 页 例 1',
+      desc: '由 3 条线段围成的图形（每相邻两条线段的端点相连）叫作三角形，它有 3 条边、3 个角、3 个顶点，记作三角形 ABC。从一个顶点到它的对边作一条垂线，顶点和垂足之间的线段叫作三角形的高，这条对边叫作底。点右侧按钮换一条底，看看对应的高。',
+      tips: '一个三角形有 3 条高；高和对应的底互相垂直。', expr: '三角形有 3 条高，高⊥底', ruleTitle: '高与底',
+      rule: '高是从顶点向对边作的垂线段，用虚线画并标直角符号；底不同，对应的高也不同。' },
+    { title: '活动 2 · 三角形的稳定性（例 2）', pill: '三角形拉不动，四边形一拉就变形', page: '教材第 59 页 例 2',
+      desc: '用 3 根同样长的小棒围三角形，无论怎样摆，形状大小都一样；用 4 根小棒围四边形，却能围出不同形状。拉一拉框架：三角形的三条边长度固定，形状不会改变；四边形容易变形。三角形具有稳定性，空调支架、塔吊、电线杆等都利用了它。',
+      tips: '稳定性来自“三边长度确定后，三角形形状唯一”。', expr: '三角形具有稳定性', ruleTitle: '稳定性的应用',
+      rule: '生活中利用三角形稳定性的有：空调外机支架、塔吊桁架、电线杆横担、自行车车架、屋顶桁架等。' },
+    { title: '活动 3 · 两点间的距离（例 3）', pill: '两点间所有连线中，线段最短', page: '教材第 60 页 例 3',
+      desc: '小明家到学校有三条路：直接走中间的线段，或经过邮局、商店走折线。点一点三条路比一比：折线的路程更长，中间的线段最短。两点间所有连线中线段最短，这条线段的长度叫作两点间的距离。',
+      tips: '路径越“绕”越长，直连的线段最短。', expr: '两点之间，线段最短', ruleTitle: '两点间的距离',
+      rule: '连接两点可以画很多条线，其中线段最短；线段的长度就是这两点间的距离。' },
+    { title: '活动 4 · 三边关系实验（例 4）', pill: '较短两边之和大于最长边，才能围成三角形', page: '教材第 60 页 例 4',
+      desc: '用 4 组纸条围三角形：6、7、8 能围成；4、5、9 中 4+5=9，刚好拉直，围不成；3、6、10 中 3+6<10，接不上，围不成；8、11、11 能围成。判断小窍门：只要较短两边的和大于最长边，就能围成三角形（三角形任意两边的和大于第三边）。',
+      tips: '只需验证“较短两边之和 > 最长边”这一条。', expr: '任意两边之和大于第三边', ruleTitle: '三边关系',
+      rule: '三角形任意两边的和大于第三边；若两边之和等于或小于第三边，就围不成三角形。' }
+  ];
+  var QUIZ = [
+    { q: '一个三角形一共有几条高？', opts: ['3 条（每条底对应一条高）', '1 条', '无数条'], ans: 0, ok: '正确！3 个顶点各向对边作一条高，共 3 条。', bad: '三角形有 3 条边，每条底都对应一条高，共 3 条。' },
+    { q: '下面哪种框架用力拉时不容易变形？', opts: ['三角形框架', '四边形框架', '五边形框架'], ans: 0, ok: '正确！三角形具有稳定性。', bad: '四边形、五边形都容易变形，只有三角形稳定。' },
+    { q: '两点间的所有连线中，最短的是？', opts: ['线段', '折线', '曲线'], ans: 0, ok: '正确！两点之间线段最短。', bad: '折线、曲线都比直连的线段长。' },
+    { q: '下面哪组纸条（单位 cm）能围成三角形？', opts: ['6、7、8', '4、5、9', '3、6、10'], ans: 0, ok: '正确！6+7>8，能围成；其余两组不满足三边关系。', bad: '4+5=9、3+6<10，都不能围成；6+7>8 可以。' }
+  ];
+
+  function optCol(g, x, y, w, opts, cur, fb, ans, attr, h, gap) {
+    opts.forEach(function (v, i) {
+      var yy = y + i * (h + gap), cls = 'f-opt' + (cur === i ? ' sel' : '');
+      if (fb === 'ok' && cur === i) cls = 'f-opt good';
+      else if (fb === 'bad') { if (i === ans) cls = 'f-opt good'; else if (cur === i) cls = 'f-opt bad'; }
+      var cg = svgEl('g', { class: cls }); cg.setAttribute('data-' + attr, i);
+      cg.appendChild(svgEl('rect', { x: x, y: yy, width: w, height: h, rx: 12 }));
+      cg.appendChild(text(x + w / 2, yy + h / 2 + 1, v, '', { size: 14.3, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+  }
+
+  /* ---------- S1 三角形与高 ---------- */
+  var TRI = { A: { x: 330, y: 252 }, B: { x: 178, y: 470 }, C: { x: 602, y: 470 } };
+  var BASES = [
+    { key: 'BC', a: 'B', b: 'C', opp: 'A', label: '以 BC 为底' },
+    { key: 'AC', a: 'A', b: 'C', opp: 'B', label: '以 AC 为底' },
+    { key: 'AB', a: 'A', b: 'B', opp: 'C', label: '以 AB 为底' }
+  ];
+  function drawHigh(g) {
+    panelTitle(g, '例 1 · 三角形各部分与高、底');
+    var P = TRI;
+    /* 三角形填充与边 */
+    g.appendChild(svgEl('polygon', { points: P.A.x + ',' + P.A.y + ' ' + P.B.x + ',' + P.B.y + ' ' + P.C.x + ',' + P.C.y, fill: '#f0f9ff', stroke: TEAL, 'stroke-width': 2.4, 'stroke-linejoin': 'round' }));
+    var bi = state.base, bd = BASES[bi];
+    var pa = P[bd.a], pb = P[bd.b], po = P[bd.opp];
+    var f = footOf(po, pa, pb);
+    var ub = unit(pa, pb), vh = unit(f, po);
+    /* 高亮所选底 */
+    g.appendChild(svgEl('line', { x1: pa.x, y1: pa.y, x2: pb.x, y2: pb.y, stroke: ORANGE, 'stroke-width': 6, 'stroke-linecap': 'round', opacity: 0.85 }));
+    /* 高（虚线） */
+    g.appendChild(svgEl('line', { x1: po.x, y1: po.y, x2: f.x, y2: f.y, stroke: RED, 'stroke-width': 2.6, 'stroke-dasharray': '8 6' }));
+    rightMark(g, f, ub, vh, 13);
+    /* 顶点 */
+    ['A', 'B', 'C'].forEach(function (k) {
+      g.appendChild(svgEl('circle', { cx: P[k].x, cy: P[k].y, r: 4.5, fill: TEAL }));
+      var off = { A: [0, -16], B: [-16, 18], C: [16, 18] }[k];
+      g.appendChild(text(P[k].x + off[0], P[k].y + off[1], k, '', { size: 19, weight: 800, anchor: 'middle', fill: INK }));
+    });
+    /* 三个内角弧 */
+    function angleArc(v, p, q, r) {
+      var u1 = unit(v, p), u2 = unit(v, q), pts = [];
+      for (var i = 0; i <= 10; i++) {
+        var t = i / 10, dx = u1.x * (1 - t) + u2.x * t, dy = u1.y * (1 - t) + u2.y * t, L = Math.hypot(dx, dy) || 1;
+        pts.push((v.x + dx / L * r).toFixed(1) + ',' + (v.y + dy / L * r).toFixed(1));
+      }
+      g.appendChild(svgEl('polyline', { points: pts.join(' '), fill: 'none', stroke: '#94a3b8', 'stroke-width': 1.6 }));
+    }
+    angleArc(P.A, P.B, P.C, 15); angleArc(P.B, P.A, P.C, 15); angleArc(P.C, P.A, P.B, 15);
+    g.appendChild(text(207, 455, '角', '', { size: 13, weight: 700, anchor: 'middle', fill: '#64748b' }));
+    g.appendChild(text(573, 459, '角', '', { size: 13, weight: 700, anchor: 'middle', fill: '#64748b' }));
+    /* 边 / 底标签：随所选底定位到对应边中点外侧 */
+    var cen = { x: (P.A.x + P.B.x + P.C.x) / 3, y: (P.A.y + P.B.y + P.C.y) / 3 };
+    [['AB', 'A', 'B'], ['BC', 'B', 'C'], ['AC', 'A', 'C']].forEach(function (e) {
+      var m = { x: (P[e[1]].x + P[e[2]].x) / 2, y: (P[e[1]].y + P[e[2]].y) / 2 };
+      var out = unit(cen, m);
+      var isBase = bd.key === e[0];
+      var lx = m.x + out.x * 21, ly = m.y + out.y * 21;
+      g.appendChild(text(lx, ly, isBase ? '底（' + e[0] + '）' : '边', '', { size: isBase ? 14.5 : 14, weight: 800, anchor: 'middle', baseline: 'central', fill: isBase ? ORANGE : '#94a3b8' }));
+    });
+    /* 高标签 */
+    var mx = (po.x + f.x) / 2, my = (po.y + f.y) / 2;
+    g.appendChild(text(mx + 16, my, '高', '', { size: 16, weight: 800, fill: RED }));
+    /* 右侧选择卡 */
+    g.appendChild(mrect(650, 226, 262, 322, 14, 'bd-white'));
+    g.appendChild(text(672, 256, '选择一条底，画出对应的高', '', { size: 14, weight: 800, fill: TEAL }));
+    BASES.forEach(function (b, i) { pickBtn(g, 672, 272 + i * 52, 218, 40, b.label, 'base', i, state.base === i); });
+    g.appendChild(svgEl('line', { x1: 672, y1: 446, x2: 890, y2: 446, stroke: '#e2e8f0' }));
+    g.appendChild(para(672, 470, '高用虚线画，与底垂直，垂足处标直角符号。', 218, 'bd-text', 13, 20));
+    g.appendChild(text(672, 528, '三角形共有 3 条高。', '', { size: 13.5, weight: 800, fill: RED }));
+  }
+
+  /* ---------- S2 稳定性 ---------- */
+  function drawStable(g) {
+    panelTitle(g, '例 2 · 拉一拉：三角形稳定，四边形易变形');
+    /* 左 三角形 */
+    g.appendChild(mrect(96, 226, 380, 318, 14, 'bd-white'));
+    g.appendChild(text(286, 256, '三角形框架', '', { size: 16, weight: 800, anchor: 'middle', fill: TEAL }));
+    var tri = [[286, 292], [182, 470], [390, 470]];
+    g.appendChild(svgEl('polygon', { points: tri.map(function (p) { return p.join(','); }).join(' '), fill: '#ecfeff', stroke: TEAL, 'stroke-width': 4, 'stroke-linejoin': 'round' }));
+    tri.forEach(function (p) { g.appendChild(svgEl('circle', { cx: p[0], cy: p[1], r: 7, fill: '#fff', stroke: TEAL, 'stroke-width': 3 })); });
+    g.appendChild(text(286, 512, state.pull ? '拉不动，形状不变 ✓' : '三根小棒铰接', '', { size: 15, weight: 800, anchor: 'middle', fill: state.pull ? GREEN : '#64748b' }));
+    /* 右 四边形 */
+    g.appendChild(mrect(520, 226, 380, 318, 14, 'bd-white'));
+    g.appendChild(text(710, 256, '四边形框架', '', { size: 16, weight: 800, anchor: 'middle', fill: TEAL }));
+    var q0 = [[612, 300], [806, 300], [832, 470], [586, 470]];
+    var q1 = [[648, 300], [858, 300], [800, 470], [556, 470]];
+    var q = state.pull ? q1 : q0;
+    g.appendChild(svgEl('polygon', { points: q.map(function (p) { return p.join(','); }).join(' '), fill: '#fff7ed', stroke: ORANGE, 'stroke-width': 4, 'stroke-linejoin': 'round' }));
+    q.forEach(function (p) { g.appendChild(svgEl('circle', { cx: p[0], cy: p[1], r: 7, fill: '#fff', stroke: ORANGE, 'stroke-width': 3 })); });
+    g.appendChild(text(710, 512, state.pull ? '一拉就变形了 ✗' : '四根小棒铰接', '', { size: 15, weight: 800, anchor: 'middle', fill: state.pull ? RED : '#64748b' }));
+    /* 拉按钮 */
+    svgButton(g, 420, 556, 200, 30, state.pull ? '复位框架' : '拉一拉两个框架', 'pull');
+  }
+
+  /* ---------- S3 距离 ---------- */
+  function drawDistance(g) {
+    panelTitle(g, '例 3 · 小明上学走哪条路最近');
+    var H = { x: 150, y: 430 }, S = { x: 600, y: 430 }, P = { x: 375, y: 268 }, Q = { x: 375, y: 540 };
+    var routes = [
+      { pts: [H, S], name: '中间线段', desc: '直连的线段，最短', col: TEAL },
+      { pts: [H, P, S], name: '经邮局', desc: '走折线，路程更长', col: '#64748b' },
+      { pts: [H, Q, S], name: '经商店', desc: '走折线，路程更长', col: '#64748b' }
+    ];
+    routes.forEach(function (r, i) {
+      var on = state.route === i;
+      var pts = r.pts.map(function (p) { return p.x + ',' + p.y; }).join(' ');
+      g.appendChild(svgEl('polyline', { points: pts, fill: 'none', stroke: on ? r.col : '#cbd5e1', 'stroke-width': on ? 6 : 3.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+      var hit = svgEl('polyline', { points: pts, fill: 'none', stroke: 'transparent', 'stroke-width': 24, 'stroke-linecap': 'round', class: 'route-hit' });
+      hit.setAttribute('data-route', i); g.appendChild(hit);
+    });
+    [[H, '小明家', -8, 26], [S, '学校', 8, 26], [P, '邮局', 0, -14], [Q, '商店', 0, 28]].forEach(function (d) {
+      g.appendChild(svgEl('circle', { cx: d[0].x, cy: d[0].y, r: 6, fill: RED }));
+      g.appendChild(text(d[0].x + d[2], d[0].y + d[3], d[1], '', { size: 16, weight: 800, anchor: d[2] === 0 ? 'middle' : (d[2] < 0 ? 'end' : 'start'), fill: INK }));
+    });
+    /* 右侧信息卡 */
+    g.appendChild(mrect(660, 226, 252, 322, 14, 'bd-white'));
+    g.appendChild(text(680, 256, '点一点三条路', '', { size: 14, weight: 800, fill: TEAL }));
+    routes.forEach(function (r, i) { pickBtn(g, 680, 270 + i * 48, 212, 38, r.name, 'route', i, state.route === i); });
+    g.appendChild(svgEl('line', { x1: 680, y1: 432, x2: 892, y2: 432, stroke: '#e2e8f0' }));
+    var cur = routes[state.route];
+    g.appendChild(text(680, 462, cur.name, '', { size: 15, weight: 800, fill: cur.col }));
+    g.appendChild(para(680, 488, cur.desc + '。', 212, 'bd-text', 13.5, 20));
+    g.appendChild(text(680, 534, '线段的长度叫距离。', '', { size: 13, weight: 800, fill: RED }));
+  }
+
+  /* ---------- S4 三边关系 ---------- */
+  var GROUPS = [
+    { a: 6, b: 7, c: 8, can: true, short: '6 + 7 = 13 > 8', why: '较短两边之和大于最长边，能围成。' },
+    { a: 4, b: 5, c: 9, can: false, short: '4 + 5 = 9 = 9', why: '两边之和等于第三边，三条线段刚好拉直，围不成。' },
+    { a: 3, b: 6, c: 10, can: false, short: '3 + 6 = 9 < 10', why: '两边之和小于第三边，两头接不上，围不成。' },
+    { a: 8, b: 11, c: 11, can: true, short: '8 + 11 = 19 > 11', why: '较短两边之和大于最长边，能围成。' }
+  ];
+  function triSSS(g, cx, baseY, a, b, c, scale) {
+    /* 以 c 为底边，a、b 为两腰（a 左、b 右） */
+    var base = c * scale, x0 = cx - base / 2;
+    var x = (c * c + a * a - b * b) / (2 * c) * scale;
+    var h = Math.sqrt(Math.max(0, a * a - Math.pow(x / scale, 2))) * scale;
+    var A = { x: x0, y: baseY }, B = { x: x0 + base, y: baseY }, T = { x: x0 + x, y: baseY - h };
+    g.appendChild(svgEl('polygon', { points: A.x + ',' + A.y + ' ' + B.x + ',' + B.y + ' ' + T.x + ',' + T.y, fill: '#ecfdf5', stroke: GREEN, 'stroke-width': 2.6, 'stroke-linejoin': 'round' }));
+    /* 边长标注 */
+    function mid(p, q, dx, dy, s) { g.appendChild(text((p.x + q.x) / 2 + dx, (p.y + q.y) / 2 + dy, String(s), '', { size: 14, weight: 800, anchor: 'middle', fill: '#166534' })); }
+    mid(A, B, 0, 22, c); mid(A, T, -14, -2, a); mid(B, T, 14, -2, b);
+  }
+  function drawRelation(g) {
+    panelTitle(g, '例 4 · 哪组纸条能围成三角形（单位 cm）');
+    var gw = 196, gap = 12, x0 = 88;
+    GROUPS.forEach(function (d, i) {
+      pickBtn(g, x0 + i * (gw + gap), 214, gw, 58, '（' + (i + 1) + '）' + d.a + '、' + d.b + '、' + d.c, 'group', i, state.group === i);
+    });
+    var d = GROUPS[state.group];
+    /* 左图形卡 */
+    g.appendChild(mrect(88, 290, 470, 278, 14, 'bd-white'));
+    if (d.can && state.group === 0) {
+      triSSS(g, 323, 500, 6, 7, 8, 26);
+      g.appendChild(text(323, 330, '围成三角形', '', { size: 15, weight: 800, anchor: 'middle', fill: GREEN }));
+    } else if (d.can) {
+      triSSS(g, 323, 500, 11, 11, 8, 18);
+      g.appendChild(text(323, 330, '围成三角形（等腰）', '', { size: 15, weight: 800, anchor: 'middle', fill: GREEN }));
+    } else if (state.group === 1) {
+      var sc = 34, y = 430, sx = 170;
+      g.appendChild(svgEl('line', { x1: sx, y1: y, x2: sx + 4 * sc, y2: y, stroke: TEAL, 'stroke-width': 10, 'stroke-linecap': 'round' }));
+      g.appendChild(svgEl('line', { x1: sx + 4 * sc, y1: y, x2: sx + 9 * sc, y2: y, stroke: ORANGE, 'stroke-width': 10, 'stroke-linecap': 'round' }));
+      [[sx, '4'], [sx + 4 * sc, ''], [sx + 9 * sc, '9']].forEach(function (t) { g.appendChild(svgEl('line', { x1: t[0], y1: y - 12, x2: t[0], y2: y + 12, stroke: INK, 'stroke-width': 2 })); });
+      g.appendChild(text(sx + 2 * sc, y - 22, '4', '', { size: 15, weight: 800, anchor: 'middle', fill: TEAL }));
+      g.appendChild(text(sx + 6.5 * sc, y - 22, '5', '', { size: 15, weight: 800, anchor: 'middle', fill: ORANGE }));
+      g.appendChild(text(sx + 4.5 * sc, y + 40, '4 + 5 = 9，刚好拉成一条直线', '', { size: 14.5, weight: 800, anchor: 'middle', fill: RED }));
+    } else {
+      var sc2 = 28, y2 = 470, sx2 = 183, L = 10 * sc2;
+      g.appendChild(svgEl('line', { x1: sx2, y1: y2, x2: sx2 + L, y2: y2, stroke: '#94a3b8', 'stroke-width': 4 }));
+      g.appendChild(svgEl('line', { x1: sx2, y1: y2, x2: sx2 + 3 * sc2, y2: y2, stroke: TEAL, 'stroke-width': 10, 'stroke-linecap': 'round' }));
+      g.appendChild(svgEl('line', { x1: sx2 + L, y1: y2, x2: sx2 + L - 6 * sc2, y2: y2, stroke: ORANGE, 'stroke-width': 10, 'stroke-linecap': 'round' }));
+      var gapL = sx2 + 3 * sc2, gapR = sx2 + L - 6 * sc2;
+      g.appendChild(svgEl('line', { x1: gapL, y1: y2 - 20, x2: gapR, y2: y2 - 20, stroke: RED, 'stroke-width': 2, 'stroke-dasharray': '5 4' }));
+      g.appendChild(text((gapL + gapR) / 2, y2 - 28, '缺口', '', { size: 13.5, weight: 800, anchor: 'middle', fill: RED }));
+      g.appendChild(text(sx2 + 1.5 * sc2, y2 - 22, '3', '', { size: 15, weight: 800, anchor: 'middle', fill: TEAL }));
+      g.appendChild(text(sx2 + L - 3 * sc2, y2 - 22, '6', '', { size: 15, weight: 800, anchor: 'middle', fill: ORANGE }));
+      g.appendChild(text(sx2 + L / 2, y2 + 38, '最长边 10；3 + 6 = 9 < 10，接不上', '', { size: 14.5, weight: 800, anchor: 'middle', fill: RED }));
+    }
+    /* 右判定卡 */
+    g.appendChild(mrect(574, 290, 338, 278, 14, 'bd-white'));
+    g.appendChild(text(598, 324, '判定', '', { size: 14, weight: 800, fill: TEAL }));
+    g.appendChild(mrect(598, 338, 290, 58, 12, '', { fill: d.can ? '#f0fdf4' : '#fef2f2', stroke: d.can ? '#86efac' : '#fca5a5' }));
+    g.appendChild(text(743, 368, d.short, '', { size: 19, weight: 800, anchor: 'middle', baseline: 'central', fill: d.can ? GREEN : RED }));
+    g.appendChild(para(598, 424, d.why, 290, 'bd-text', 14, 22));
+    g.appendChild(svgEl('line', { x1: 598, y1: 500, x2: 888, y2: 500, stroke: '#e2e8f0' }));
+    var concl = para(598, 524, '结论：三角形任意两边的和大于第三边。', 290, '', 14, 21);
+    concl.querySelectorAll('text').forEach(function (t) { t.setAttribute('fill', TEAL); t.setAttribute('font-weight', '800'); });
+    g.appendChild(concl);
+  }
+
+  function drawLeft() {
+    var data = STEPS[state.step];
+    var g = leftCard('5.1 三角形的特性', '四年级下册 · 第五单元 · 教材第 57–60 页（例 1–例 4 探究）');
+    g.appendChild(mrect(64, 108, 872, 52, 14, 'bd-white', { fill: '#ecfeff', stroke: '#a5f3fc' }));
+    g.appendChild(text(88, 140, data.pill, '', { size: 15.5, weight: 700, fill: INK }));
+    g.appendChild(text(912, 140, data.page, '', { size: 13, fill: '#64748b', anchor: 'end' }));
+    g.appendChild(mrect(64, 172, 872, 416, 16, 'bd-panel'));
+    if (state.step === 0) drawHigh(g);
+    else if (state.step === 1) drawStable(g);
+    else if (state.step === 2) drawDistance(g);
+    else drawRelation(g);
+    g.appendChild(mrect(120, 600, 760, 46, 23, 'bd-white', { fill: '#ecfeff', stroke: '#67e8f9', 'stroke-width': 1.6 }));
+    g.appendChild(text(500, 624, data.expr, '', { size: 18, weight: 800, anchor: 'middle', baseline: 'central', fill: TEAL }));
+    g.appendChild(mrect(64, 660, 872, 180, 14, 'bd-white', { fill: '#fff', stroke: '#e2e8f0' }));
+    g.appendChild(text(88, 688, data.title, 'bd-kicker'));
+    g.appendChild(para(88, 716, data.desc, 824, 'bd-text', 14.3, 22.5));
+    g.appendChild(svgEl('line', { x1: 88, y1: 798, x2: 912, y2: 798, stroke: '#e2e8f0', 'stroke-width': 1.4 }));
+    g.appendChild(text(88, 824, data.tips, '', { size: 14, weight: 700, fill: TEAL }));
+  }
+  function drawRight() {
+    var data = STEPS[state.step], q = QUIZ[state.step], rr = rightCard();
+    rr.appendChild(text(1004, 58, '结论、核对与范围', 'bd-kicker'));
+    rr.appendChild(mrect(1004, 68, 532, 112, 14, 'bd-white', { fill: '#fff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 92, '关键结论', 'bd-small', { size: 12.5, weight: 700, fill: '#64748b' }));
+    rr.appendChild(text(1270, 132, data.expr, '', { size: 16, weight: 800, anchor: 'middle', baseline: 'central', fill: TEAL }));
+    rr.appendChild(mrect(1004, 190, 532, 150, 14, 'bd-white', { fill: '#ecfeff', stroke: '#a5f3fc' }));
+    rr.appendChild(text(1024, 216, data.ruleTitle, '', { size: 13, weight: 800, fill: TEAL }));
+    rr.appendChild(para(1024, 242, data.rule, 492, 'bd-text', 14, 20));
+    rr.appendChild(mrect(1004, 350, 532, 336, 14, 'bd-white', { fill: '#ecfeff', stroke: '#a5f3fc' }));
+    rr.appendChild(text(1024, 378, '当堂核对（本页一题）', '', { size: 13, weight: 800, fill: TEAL }));
+    rr.appendChild(para(1024, 402, q.q, 492, 'bd-text', 14.2, 20));
+    var pick = state.picks[state.step], fb = state.fbs[state.step];
+    optCol(rr, 1024, 452, 492, q.opts, pick, fb, q.ans, 'quizopt', 38, 8);
+    if (fb) { var ok = fb === 'ok'; var fg = para(1024, 598, ok ? q.ok : q.bad, 492, '', 13.2, 19); var ts = fg.querySelectorAll('text'); for (var i = 0; i < ts.length; i++) ts[i].setAttribute('fill', ok ? GREEN : RED); rr.appendChild(fg); }
+    rr.appendChild(mrect(1004, 696, 532, 144, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 722, '范围与边界', '', { size: 13, weight: 800, fill: '#475569' }));
+    rr.appendChild(para(1024, 748, '仅探究教材第 58–60 页例 1–例 4：各部分名称与高、稳定性、两点间距离、三边关系实验。第 57 页金字塔与大桥照片导入、第 58–59 页“做一做”（画高、举稳定性例子）及后续练习十五保持课堂纸笔，不做练习闯关。', 492, 'bd-text', 12.6, 18.2));
+  }
+  function render() { while (view.firstChild) view.removeChild(view.firstChild); drawLeft(); drawRight(); syncControls(); }
+
+  var stepLabel = document.getElementById('step-label'), prevBtn = document.getElementById('step-prev'), nextBtn = document.getElementById('step-next'), checkBtn = document.getElementById('check-btn'), resetBtn = document.getElementById('reset'), readout = document.getElementById('readout');
+  var STEP_NAMES = ['步骤 1/4 · 认识三角形和高', '步骤 2/4 · 稳定性', '步骤 3/4 · 两点间距离', '步骤 4/4 · 三边关系实验'];
+  function syncControls() { stepLabel.textContent = STEP_NAMES[state.step]; prevBtn.disabled = state.step === 0; nextBtn.disabled = state.step === LAST; readout.textContent = '步骤 ' + (state.step + 1) + '/4 · ' + STEPS[state.step].title; }
+  function gotoStep(i) { state.step = i; render(); }
+  scene.addEventListener('click', function (e) {
+    var q = e.target.closest('[data-quizopt]');
+    if (q) { var i = Number(q.getAttribute('data-quizopt')), si = state.step; state.picks[si] = i; state.fbs[si] = (i === QUIZ[si].ans) ? 'ok' : 'bad'; render(); return; }
+    var b = e.target.closest('[data-base]');
+    if (b) { state.base = Number(b.getAttribute('data-base')); render(); return; }
+    var r = e.target.closest('[data-route]');
+    if (r) { state.route = Number(r.getAttribute('data-route')); render(); return; }
+    var gr = e.target.closest('[data-group]');
+    if (gr) { state.group = Number(gr.getAttribute('data-group')); render(); return; }
+    var u = e.target.closest('[data-ui]');
+    if (u && u.getAttribute('data-ui') === 'pull') { state.pull = !state.pull; render(); }
+  });
+  scene.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { var u = e.target.closest && e.target.closest('[data-ui],[data-quizopt],[data-base],[data-route],[data-group]'); if (u) { e.preventDefault(); u.dispatchEvent(new MouseEvent('click', { bubbles: true })); } } });
+  prevBtn.addEventListener('click', function () { if (state.step > 0) gotoStep(state.step - 1); });
+  nextBtn.addEventListener('click', function () { if (state.step < LAST) gotoStep(state.step + 1); });
+  checkBtn.addEventListener('click', function () { var si = state.step; if (state.picks[si] == null) { readout.textContent = '请先在右侧选择一个答案，再点“核对本题”。'; return; } state.fbs[si] = (state.picks[si] === QUIZ[si].ans) ? 'ok' : 'bad'; render(); readout.textContent = state.fbs[si] === 'ok' ? '回答正确，请看右侧解析。' : '再想一想，可重新选择答案。'; });
+  resetBtn.addEventListener('click', function () { state = freshState(); render(); readout.textContent = '已重置全部状态。'; });
+  document.addEventListener('keydown', function (e) { if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === 'ArrowLeft' && state.step > 0) gotoStep(state.step - 1); else if (e.key === 'ArrowRight' && state.step < LAST) gotoStep(state.step + 1); });
+  var backBtn = document.getElementById('back-btn');
+  try { var params = new URLSearchParams(location.search), back = params.get('back'); if (back) { backBtn.hidden = false; backBtn.addEventListener('click', function () { location.href = back; }); } } catch (err) {}
+  try { var hm = (location.hash || '').match(/s(\d)/); if (hm) state.step = Math.max(0, Math.min(LAST, parseInt(hm[1], 10) - 1)); } catch (err) {}
+  render();
+})();
+</script>
+</body>
+</html>
