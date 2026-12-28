@@ -23,6 +23,26 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output/web/hs"
 DATA = ROOT / "data/hs/chinese"
 CSS = (ROOT / "web/templates/chn_hs_section.css").read_text(encoding="utf-8")
+
+# 高中语文从 `hs/` 根平铺迁进 `hs/chn/<book>/`（对齐 `hs/math/<book>/`）：
+#   页面 hs/chn/<book>/chn-a-g1a-1-1.html   → 回 chn-index 走 ../../chn-index.html
+#   图   hs/chn/<book>/img/*.webp           → 页面里仍写 src="img/…"，与图同级
+#   样式 hs/chn/_base.css                   → 页面 ../_base.css（一份，不再逐页内联）
+# 图只随册落盘，`hs/img/` 不再新增（D-684）。
+SEC = OUT / "chn"
+BASE_CSS = SEC / "_base.css"
+
+
+def sec_dir(code: str) -> Path:
+    return SEC / code
+
+
+def img_dir(code: str) -> Path:
+    return sec_dir(code) / "img"
+
+
+def page_path(code: str, name: str) -> Path:
+    return sec_dir(code) / name
 SUP_RE = re.compile(r"<SUP(\d+)>")
 NOTE_RE = re.compile(r"<NOTE(\d+)>")
 
@@ -83,9 +103,10 @@ def piece_html(pc: dict, idx: int, total: int, verse_first: bool = False) -> str
             continue
         flush_verse()
         if b["t"] == "fig":
-            # 表格 / 结构图按坐标裁的原图，宽度按「原宽 pt × 1.62」给上限，宽表自动缩到版心
+            # 表格 / 结构图按坐标裁的原图（WebP），宽度按「原宽 pt × 1.62」给上限，宽表自动缩到版心
             prose_after.append('<figure class="fig"><img src="%s" alt="教材原表（图）"'
-                               ' style="width:min(100%%,%dpx)"></figure>' % (b["src"], b["w"]))
+                               ' width="%d" height="%d" style="width:min(100%%,%dpx)"></figure>'
+                               % (b["src"], b.get("pw") or 0, b.get("ph") or 0, b["w"]))
             continue
         if b["t"] == "h3":
             # 活动单元的小节标题（「一记录家乡的人和物」），14pt，按正文顺序排。
@@ -280,6 +301,41 @@ TASK_FIGS = {
 }
 
 
+def crop_fig(book_code: str, pno: int, rect, name: str) -> tuple[str, int, int]:
+    """按坐标从 PDF 裁图，直接落 WebP（q82），返 (页面用 src, 像素宽, 像素高)。
+
+    PNG 只当中间文件：`CL.crop_png` 落盘后再转 WebP、删掉 PNG。82 张图原来
+    在 `hs/img/` 是 28 MB PNG（平均 345 KB），转 WebP 后约 3–4 MB。
+    图随册落 `hs/chn/<book>/img/`，页面写 `img/xxx.webp`（与图同级）。
+    """
+    from PIL import Image
+
+    d = img_dir(book_code)
+    d.mkdir(parents=True, exist_ok=True)
+    stem = Path(name).stem
+    tmp = d / ("_tmp_%s.png" % stem)
+    CL.crop_png(BOOK_DOC, pno, rect, tmp)
+    dst = d / ("%s.webp" % stem)
+    im = Image.open(tmp).convert("RGB")
+    im.save(dst, "WEBP", quality=82, method=6)
+    tmp.unlink(missing_ok=True)
+    return "img/" + dst.name, im.width, im.height
+
+
+def lazy_imgs(html: str) -> str:
+    """页面里第一张插图随首屏加载，第二张起 `loading="lazy"`（与英语 D-654 同口径）。
+
+    高中语文每页最多三四张图（表格 / 画作），首张常在正文开头，懒加载会先留白。
+    """
+    n = [0]
+
+    def one(m):
+        n[0] += 1
+        return m.group(0) if n[0] == 1 else m.group(0).replace("<img ", '<img loading="lazy" ', 1)
+
+    return re.sub(r'<img src="img/[^"]+"', one, html)
+
+
 def attach_task_figs(book_code: str, paras: list, span: tuple) -> list:
     """任务页按锚点插表图；找不到锚点就贴到页末（不能丢图）。
 
@@ -291,10 +347,10 @@ def attach_task_figs(book_code: str, paras: list, span: tuple) -> list:
     for anchor, name, page, rect in TASK_FIGS.get(book_code, []):
         if not (a <= page <= b):
             continue
-        CL.crop_png(BOOK_DOC, page + PAGE_OFF, rect, OUT / "img" / name)
-        fig = ('<figure class="fig"><img src="img/%s" alt="教材原表（图）" '
+        src, pw, ph = crop_fig(book_code, page + PAGE_OFF, rect, name)
+        fig = ('<figure class="fig"><img src="%s" alt="教材原表（图）" width="%d" height="%d" '
                'style="width:min(100%%,%dpx)"></figure>'
-               % (name, int((rect[2] - rect[0]) * 1.62)))
+               % (src, pw, ph, int((rect[2] - rect[0]) * 1.62)))
         idx = None
         for i, p in enumerate(out):
             if anchor in p:
@@ -330,9 +386,9 @@ def apply_figures(book_code: str, pieces: list, pages) -> int:
     for pno, rect, name, mode in figs_of(book_code):
         if pno not in pages or name is None:
             continue
-        dst = OUT / "img" / name
-        CL.crop_png(BOOK_DOC, pno, rect, dst)
-        blk = {"t": "fig", "src": "img/" + name, "w": int((rect[2] - rect[0]) * 1.62)}
+        src, pw, ph = crop_fig(book_code, pno, rect, name)
+        blk = {"t": "fig", "src": src, "w": int((rect[2] - rect[0]) * 1.62),
+               "pw": pw, "ph": ph}
         top = mode == "top"
         placed = False
         for pc in pieces:
@@ -475,30 +531,8 @@ def build_unit_extras(book: dict, unit: dict, tag_kind: str) -> dict:
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>%(title)s · 高中语文 人教版 %(label)s</title>
-<style>%(css)s
-.extras-head{margin:0 0 6px}
-.chip{display:inline-block;margin:0 8px 8px 0;padding:2px 9px;border:1px solid #ddd8c8;
- border-radius:2px;font:400 12.5px/1.7 "Microsoft YaHei",sans-serif;color:#6b5a2a;background:#fbf8ee}
-.unit-intro{border-left:3px solid #e8e0c8;background:#fcfaf3;padding:14px 18px 6px;margin:0 0 30px}
-.unit-intro .ih{font:600 15px/1.7 "Microsoft YaHei",sans-serif;color:#7a6428;margin:0 0 8px}
-.unit-intro p{font-size:15px;line-height:1.9;margin:0 0 8px}
-.unit-intro .verse{text-align:center}
-/* 诵读单元的诗行是一行一段，收紧行距，别让 4 首之间散成两屏 */
-.verse-block{margin:0}
-.verse-block .verse{margin:0 0 2px;line-height:1.95}
-/* 诵读页注释在赏析之前，补一点下边距，别让赏析段贴住注释末行 */
-.notes{margin:10px 0 18px}
-/* 活动单元的小节标题（14pt 原题「一…/二…/三…」） */
-p.subh{font:600 16px/1.85 "Songti SC",serif;color:#2a2f36;margin:26px 0 10px;text-indent:0}
-p.subh:first-child{margin-top:0}
-/* 「活动提示」是教材的 13pt 小标签，压在节内正文之上，别和正文同级 */
-p.aphint{font:600 13px/1.6 "Microsoft YaHei",sans-serif;color:#8a6d3b;letter-spacing:.5px;
- margin:18px 0 6px;text-indent:0}
-/* 表格 / 结构图：按坐标裁的教材原图，3 倍分辨率，显示宽度按原宽 pt×1.62 封顶 */
-figure.fig{margin:20px 0 26px;text-align:center}
-figure.fig img{display:inline-block;max-width:100%%;height:auto}
-</style></head><body>
-<div class="topbar"><div class="in"><b><a href="chn-index.html">高中语文</a></b><span>人教版 · %(label)s</span>
+<link rel="stylesheet" href="../_base.css"></head><body>
+<div class="topbar"><div class="in"><b><a href="../../chn-index.html">高中语文</a></b><span>人教版 · %(label)s</span>
 <div class="right">%(title)s</div></div></div>
 <div class="wrap"><nav class="toc">%(toc)s</nav><article>
 <h1 class="sec">%(title)s</h1>
@@ -507,10 +541,11 @@ figure.fig img{display:inline-block;max-width:100%%;height:auto}
 %(body)s
 <footer class="pilot">%(foot)s</footer>
 </article></div></body></html>""" % dict(
-        css=CSS, label=esc(book["label"]), title=title, toc=toc_html(book, unit, key),
+        label=esc(book["label"]), title=title, toc=toc_html(book, unit, key),
         a=a, b=b, np=("%d 节" % len(names)) if act else ("%d 篇" % len(pieces)),
         items=items, body=body, foot=foot)
-    dst = OUT / key
+    dst = page_path(book["code"], key)
+    page = lazy_imgs(page)
     dst.write_text(page, encoding="utf-8")
     print("  写出 %-20s p%d-%d  %d 篇  %d 注" % (key, a, b, len(pieces), n_n))
     return {"key": key[:-5], "path": dst, "pages": (a, b), "pieces": len(pieces),
@@ -579,9 +614,9 @@ def build_lesson(book: dict, unit: dict, lesson: dict) -> dict:
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第%(un)s单元 %(names)s · 高中语文 人教版 %(label)s</title>
-<style>%(css)s</style></head><body>
-<div class="topbar"><div class="in"><b><a href="chn-index.html">高中语文</a></b><span>人教版 · %(label)s</span>
-<span style="color:#c9c9d0">/</span><span>%(ulabel)s</span>
+<link rel="stylesheet" href="../_base.css"></head><body>
+<div class="topbar"><div class="in"><b><a href="../../chn-index.html">高中语文</a></b><span>人教版 · %(label)s</span>
+<span style="color:#c9c9d0">/</span><a class="crumb" href="u%(uu)d.html">第%(un)s单元</a>
 <div class="right">第 %(kn)d 课 %(names)s</div></div></div>
 <div class="wrap">
 <nav class="toc">%(toc)s</nav>
@@ -591,11 +626,12 @@ def build_lesson(book: dict, unit: dict, lesson: dict) -> dict:
 %(body)s
 <footer class="pilot">%(foot)s</footer>
 </article></div></body></html>""" % dict(
-        un=unit["no"], kn=lesson["no"], names=esc(names), css=CSS, label=book["label"],
-        ulabel=label_of(unit, lesson), toc=toc_html(book, unit, key), a=a, b=b,
-        np=len(pieces), body=body, foot=foot)
-    dst = OUT / ("%s.html" % key)
+        un=unit["no"], uu=UNIT_NUM[unit["no"]], kn=lesson["no"], names=esc(names),
+        label=book["label"], ulabel=label_of(unit, lesson), toc=toc_html(book, unit, key),
+        a=a, b=b, np=len(pieces), body=body, foot=foot)
+    dst = page_path(book["code"], "%s.html" % key)
     dst.parent.mkdir(parents=True, exist_ok=True)
+    page = lazy_imgs(page)
     dst.write_text(page, encoding="utf-8")
     info = {"key": key, "path": dst, "pages": (a, b), "pieces": len(pieces),
             "marks": sum(pc["n_marks"] for pc in pieces),
@@ -620,6 +656,23 @@ AUDIT: list[dict] = []
 
 
 BUILT: dict[str, str] = {}
+# 全册构建时先排好「本册会出哪些页」，左栏目录按计划点亮，不等文件写完。
+# 否则第 1 课的目录里第 2、3 课是灰的（`BUILT` 只记已写盘的），一册翻到底只有最后一页是全亮的。
+PLANNED: dict[str, set] = {}
+
+
+def plan_book(book: dict) -> None:
+    s = set()
+    for u in book["units"]:
+        if u["kind"] == "reading":
+            n = UNIT_NUM[u["no"]]
+            s.update("%s-%d-%d" % (book["code"], n, l["no"]) for l in u["lessons"])
+        else:
+            ekey = {"recital": RECITAL_KEY, "whole": WHOLE_KEY,
+                    "activity": ACTIVITY_KEY}.get(u["kind"])
+            if ekey:
+                s.add(extras_key(book["code"], u, ekey)[:-5])
+    PLANNED[book["code"]] = s
 
 
 def toc_html(book: dict, cur_unit: dict, cur_key: str) -> str:
@@ -635,7 +688,7 @@ def toc_html(book: dict, cur_unit: dict, cur_key: str) -> str:
             for l in u["lessons"]:
                 key = "%s-%d-%d" % (book["code"], n, l["no"])
                 name = " · ".join(p["title"] for p in l["pieces"])
-                if key in BUILT:
+                if key in BUILT or key in PLANNED.get(book["code"], ()):
                     cls = ' class="on"' if key == cur_key else ""
                     out.append('<a href="%s.html"%s><span class="n">%s</span>%s</a>'
                                % (key, cls, l["no"], esc(name)))
@@ -651,7 +704,7 @@ def toc_html(book: dict, cur_unit: dict, cur_key: str) -> str:
         key = fname[:-5]
         label = NAME.get(ekey) or (u["theme"] or "活动单元")
         cls = ' class="on"' if key == cur_key else ""
-        if (OUT / fname).exists():
+        if page_path(book["code"], fname).exists() or key in PLANNED.get(book["code"], ()):
             out.append('<a href="%s"%s><span class="n">%s</span>%s</a>'
                        % (fname, cls, MARK[ekey], esc(label)))
         else:
@@ -687,13 +740,13 @@ def index_page(book: dict, built: list[dict]):
                     head = "%s · %s" % (esc(u["no"]), head)
                 ekey = {"recital": RECITAL_KEY, "whole": WHOLE_KEY, "activity": ACTIVITY_KEY}.get(u["kind"])
                 fname = extras_key(code, u, ekey) if ekey else ""
-                if fname and (OUT / fname).exists():
+                if fname and page_path(code, fname).exists():
                     # 已出整单元页：这一行直接可点，篇目不再重复列
                     # items 的第一项是单元名本身（活动单元 / 整本书阅读），不算篇/节
                     n_it = len(items) - (1 if u["kind"] in ("whole", "activity") else 0)
                     unit_word = " 节" if ekey == ACTIVITY_KEY else " 篇"
-                    rows.append('<a class="ln grp-on" href="%s">%s<em>%d%s</em></a>'
-                                % (fname, head, n_it, unit_word))
+                    rows.append('<a class="ln grp-on" href="chn/%s/%s">%s<em>%d%s</em></a>'
+                                % (code, fname, head, n_it, unit_word))
                     continue
                 rows.append('<div class="grp">%s<em>　%d 项</em></div>' % (head, len(items)))
                 for it in items:
@@ -706,31 +759,98 @@ def index_page(book: dict, built: list[dict]):
                 key = "%s-%d-%d" % (code, n, l["no"])
                 name = " · ".join(p["title"] for p in l["pieces"])
                 start = min(p["page"] for p in l["pieces"])
-                if (OUT / ("%s.html" % key)).exists():
+                if page_path(code, ("%s.html" % key)).exists():
                     n_ready += 1
-                    rows.append('<a class="ln" href="%s.html"><span class="u">%s-%d</span>%s'
+                    rows.append('<a class="ln" href="chn/%s/%s.html"><span class="u">%s-%d</span>%s'
                                 '<span class="p">p%d%s</span></a>'
-                                % (key, u["no"], l["no"], esc(name), start,
+                                % (code, key, u["no"], l["no"], esc(name), start,
                                    " · 自读" if l["pieces"][0]["self"] else ""))
             tkey = "%s-u%s-task" % (code, n)
-            if (OUT / ("%s.html" % tkey)).exists():
-                rows.append('<a class="ln task" href="%s.html"><span class="u">%s</span>%s'
+            if page_path(code, ("%s.html" % tkey)).exists():
+                rows.append('<a class="ln task" href="chn/%s/%s.html"><span class="u">%s</span>%s'
                             '<span class="p">单元学习任务</span></a>'
-                            % (tkey, u["no"], esc((u["theme"] or "") + " · 单元任务")))
-        sections.append('<div class="bk"><h2>%s<em>　%d 课 · 已生成 %d　·　单元页 %d</em></h2>%s</div>'
+                            % (code, tkey, u["no"],
+                               esc(((u["theme"] + " · ") if u["theme"] else "") + "单元任务")))
+        sections.append('<div class="bk"><h2>%s<em>　%d 课 · 已生成 %d　·　单元页 %d</em>'
+                        '<a class="bklink" href="chn/%s/%s-unit.html">册桥 · 单元页目录 ↗</a></h2>%s</div>'
                         % (esc(b["label"]), sum(1 for u in b["units"] if u["kind"] == "reading"
                                                 for _ in u["lessons"]),
                            sum(1 for r in rows if 'class="ln"' in r and "grp-on" not in r),
-                           sum(1 for r in rows if "grp-on" in r),
+                           sum(1 for u in b["units"] if u["kind"] == "reading"
+                               and page_path(code, "u%d.html" % UNIT_NUM[u["no"]]).exists()),
+                           code, code,
                            "".join(rows) or '<p class="tip">待生成</p>'))
     page = """<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>高中语文 · 人教版 5 册</title>
-<style>%(css)s
+<link rel="stylesheet" href="chn/_base.css"></head><body>
+<div class="topbar"><div class="in"><b><a href="../index.html#books-chn">高中</a></b><span>人教版 · 语文 5 册</span>
+<div class="right">语文 · 必修上/下 + 选择性必修上/中/下</div></div></div>
+<div class="wrap"><nav class="toc"></nav><article>
+<h1 class="sec">高中语文 · 人教版五册</h1>
+<div class="sec-meta">5 册 · %(lessons)d 课（阅读单元）· 已生成 %(ready)d 课</div>
+<p>每课一页：篇名、作者、正文、页底注释、学习提示；诗行逐行保留，散文按缩进并段。
+册名进<a href="chn/chn-a-g1a/chn-a-g1a-unit.html">册桥</a>（单元卡 + 逐课目录），单元页再按单元排课。</p>
+%(sections)s
+<footer class="pilot">页码为教材印刷页码；结构与课文页均由 PDF 自动抽取，插图与手迹未收录。</footer>
+</article></div></body></html>""" % dict(lessons=n_lesson, ready=n_ready, sections="".join(sections))
+    (OUT / "chn-index.html").write_text(page, encoding="utf-8")
+
+
+# —— 页级样式：全站一份 hs/chn/_base.css ——
+# 原来课文页把 chn_hs_section.css 逐页内联（103 页 × 5.1 KB = 532 KB），
+# 单元任务页与 extras 页各自再内联一段补丁。迁移后统一走一份外链：
+#   hs/chn/<book>/xxx.html  →  ../_base.css
+#   hs/chn-index.html       →  chn/_base.css
+BASE_EXTRA = """
+/* 面包屑：册 / 第X单元 两级都能点回 */
+a.crumb{color:inherit;text-decoration:none;border-bottom:1px dashed #c9c9d0}
+a.crumb:hover{color:#0b63b6;border-bottom-color:#0b63b6}
+
+/* —— 单元页（u1..uN.html）—— */
+.uv-head{margin:0 0 4px}
+.uv-item{display:flex;gap:14px;align-items:baseline;padding:11px 14px;
+ border-bottom:1px solid var(--line);text-decoration:none;color:#1f2328;
+ font:400 15.5px/1.6 "Microsoft YaHei",sans-serif}
+.uv-item:hover{background:#f5f7fb}
+.uv-item .no{font:600 13px/1 "Microsoft YaHei",sans-serif;color:var(--blue);min-width:2.2em}
+.uv-item .tt{flex:1 1 auto;min-width:0}
+.uv-item .pg{font:400 12px/1 "Microsoft YaHei",sans-serif;color:var(--muted);white-space:nowrap}
+.uv-item .ss{font:400 11.5px/1 "Microsoft YaHei",sans-serif;color:#8a4d12;
+ border:1px solid #eadfcc;background:#fbf8f1;padding:3px 6px;border-radius:2px;font-style:normal}
+.uv-item .go{margin-left:10px;color:#c2c2cc;font-style:normal}
+.uv-item.off{color:#a8a8b0}
+.uv-item.off .go{display:none}
+.uv-item.task{background:#fbfaf7}
+.uv-item.task .no{color:#8a4d12;font-weight:400}
+.uv-nav{display:flex;gap:14px;flex-wrap:wrap;margin:28px 0 0;
+ font:400 13.5px/1.8 "Microsoft YaHei",sans-serif}
+.uv-nav a{color:#0b63b6;text-decoration:none}
+.uv-nav a:hover{text-decoration:underline}
+.uv-nav .sp{margin-left:auto}
+
+/* —— 册桥（<book>-unit.html）—— */
+.bridge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0 0}
+@media (max-width:820px){.bridge-grid{grid-template-columns:1fr}}
+.uu{display:block;padding:16px 18px;border:1px solid var(--line);border-radius:3px;
+ background:#fff;text-decoration:none;color:#1f2328}
+.uu:hover{border-color:#b9c6d6;box-shadow:0 2px 8px rgba(31,35,40,.05)}
+.uu .no{font:600 12.5px/1 "Microsoft YaHei",sans-serif;color:var(--blue);letter-spacing:.5px}
+.uu .tt{display:block;margin:8px 0 0;font:600 17px/1.5 "Songti SC",serif}
+.uu .mt{display:block;margin:6px 0 0;font:400 12.5px/1.6 "Microsoft YaHei",sans-serif;color:var(--muted)}
+.uu .go{display:block;margin:10px 0 0;font:400 12.5px/1 "Microsoft YaHei",sans-serif;color:#0b63b6}
+.uu.off{background:#f7f8fa;border-style:dashed}
+.uu.off .go{color:#a8a8b0}
+
+/* —— chn-index.html（五册总目录）—— */
 .bk{margin:26px 0 0}
-.bk h2{font:600 20px/1.4 "Songti SC",serif;margin:0 0 10px;color:#1f2328}
+.bk h2{font:600 20px/1.4 "Songti SC",serif;margin:0 0 10px;color:#1f2328;display:flex;
+ align-items:baseline;gap:12px;flex-wrap:wrap}
 .bk h2 em{font:400 13px/1.4 "Microsoft YaHei",sans-serif;color:var(--muted);font-style:normal}
+.bk h2 a.bklink{margin-left:auto;font:400 12.5px/1.4 "Microsoft YaHei",sans-serif;
+ color:#0b63b6;text-decoration:none;border-bottom:1px dashed #b9c9dd}
+.bk h2 a.bklink:hover{border-bottom-style:solid}
 a.ln{display:flex;gap:12px;align-items:baseline;padding:7px 10px;border-bottom:1px solid var(--line);
   text-decoration:none;color:#1f2328;font:400 15px/1.5 "Microsoft YaHei",sans-serif}
 a.ln:hover{background:#f5f7fb}
@@ -747,17 +867,157 @@ a.ln.grp-on em{font:400 12px/1 "Microsoft YaHei",sans-serif;color:var(--muted);f
 .it{display:flex;gap:10px;padding:4px 10px;font:400 13.5px/1.5 "Microsoft YaHei",sans-serif;
   color:#55555e;border-bottom:1px dashed #eee}
 .it span{margin-left:auto;color:#a8a8b0;font-size:12px}
-</style></head><body>
-<div class="topbar"><div class="in"><b><a href="../index.html#books-chn">高中</a></b><span>人教版 · 语文 5 册</span>
-<div class="right">语文 · 必修上/下 + 选择性必修上/中/下</div></div></div>
+
+/* —— extras 页（诵读 / 整本书 / 活动单元）—— */
+.extras-head{margin:0 0 6px}
+.chip{display:inline-block;margin:0 8px 8px 0;padding:2px 9px;border:1px solid #ddd8c8;
+ border-radius:2px;font:400 12.5px/1.7 "Microsoft YaHei",sans-serif;color:#6b5a2a;background:#fbf8ee}
+.unit-intro{border-left:3px solid #e8e0c8;background:#fcfaf3;padding:14px 18px 6px;margin:0 0 30px}
+.unit-intro .ih{font:600 15px/1.7 "Microsoft YaHei",sans-serif;color:#7a6428;margin:0 0 8px}
+.unit-intro p{font-size:15px;line-height:1.9;margin:0 0 8px}
+.unit-intro .verse{text-align:center}
+/* 诵读单元的诗行是一行一段，收紧行距，别让 4 首之间散成两屏 */
+.verse-block{margin:0}
+.verse-block .verse{margin:0 0 2px;line-height:1.95}
+/* 诵读页注释在赏析之前，补一点下边距，别让赏析段贴住注释末行 */
+.notes{margin:10px 0 18px}
+/* 活动单元的小节标题（14pt 原题「一…/二…/三…」） */
+p.subh{font:600 16px/1.85 "Songti SC",serif;color:#2a2f36;margin:26px 0 10px;text-indent:0}
+p.subh:first-child{margin-top:0}
+/* 「活动提示」是教材的 13pt 小标签，压在节内正文之上，别和正文同级 */
+p.aphint{font:600 13px/1.6 "Microsoft YaHei",sans-serif;color:#8a6d3b;letter-spacing:.5px;
+ margin:18px 0 6px;text-indent:0}
+/* 表格 / 结构图：按坐标裁的教材原图（WebP），显示宽度按原宽 pt×1.62 封顶 */
+figure.fig{margin:20px 0 26px;text-align:center}
+figure.fig img{display:inline-block;max-width:100%;height:auto}
+"""
+
+
+def write_base_css() -> None:
+    SEC.mkdir(parents=True, exist_ok=True)
+    BASE_CSS.write_text(CSS + BASE_EXTRA, encoding="utf-8", newline="\n")
+    print("样式 → %s（%.1f KB）" % (BASE_CSS.relative_to(ROOT),
+                                   BASE_CSS.stat().st_size / 1024))
+
+
+def unit_page(book: dict, unit: dict) -> str:
+    """一单元一页：单元名 + 本单元逐课（链到课页）+ 单元任务 + 上下单元。
+
+    高中语文是「一课一页」，单元页只做入口与目录，不复制正文——点课名才进正文页。
+    """
+    code = book["code"]
+    n = UNIT_NUM[unit["no"]]
+    a, b = unit_span(book, unit)
+    rows = []
+    for l in unit["lessons"]:
+        key = "%s-%d-%d" % (code, n, l["no"])
+        name = " · ".join(p["title"] for p in l["pieces"])
+        start = min(p["page"] for p in l["pieces"])
+        inner = ('<span class="no">%d</span><span class="tt">%s</span><span class="pg">p%d</span>'
+                 '<i class="ss">自读</i>' % (l["no"], esc(name), start)
+                 if l["pieces"][0]["self"] else
+                 '<span class="no">%d</span><span class="tt">%s</span><span class="pg">p%d</span>'
+                 % (l["no"], esc(name), start))
+        if page_path(code, "%s.html" % key).exists():
+            rows.append('<a class="uv-item" href="%s.html">%s<i class="go">↗</i></a>' % (key, inner))
+        else:
+            rows.append('<div class="uv-item off" title="本课尚未生成">%s</div>' % inner)
+    tkey = "%s-u%s-task" % (code, n)
+    if page_path(code, tkey + ".html").exists():
+        rows.append('<a class="uv-item task" href="%s.html"><span class="no">任务</span>'
+                    '<span class="tt">单元学习任务</span><span class="pg"></span>'
+                    '<i class="go">↗</i></a>' % tkey)
+    nav = ['<a href="%s-unit.html">← 整册单元</a>' % code]
+    if page_path(code, "u%d.html" % (n - 1)).exists():
+        nav.append('<a href="u%d.html">← 第%s单元</a>'
+                   % (n - 1, next((u["no"] for u in book["units"]
+                                   if UNIT_NUM.get(u["no"]) == n - 1), "")))
+    nxt = next((u for u in book["units"] if UNIT_NUM.get(u["no"]) == n + 1), None)
+    if nxt and page_path(code, "u%d.html" % (n + 1)).exists():
+        nav.append('<a class="sp" href="u%d.html">第%s单元 →</a>' % (n + 1, nxt["no"]))
+    page = """<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>%(head)s · 高中语文 %(label)s</title>
+<link rel="stylesheet" href="../_base.css"></head><body>
+<div class="topbar"><div class="in"><b><a href="../../chn-index.html">高中语文</a></b><span>人教版 · %(label)s</span>
+<span style="color:#c9c9d0">/</span><a class="crumb" href="%(code)s-unit.html">整册单元</a>
+<div class="right">%(head)s</div></div></div>
 <div class="wrap"><nav class="toc"></nav><article>
-<h1 class="sec">高中语文 · 人教版五册</h1>
-<div class="sec-meta">5 册 · %(lessons)d 课（阅读单元）· 已生成 %(ready)d 课</div>
-<p>每课一页：篇名、作者、正文、页底注释、学习提示；诗行逐行保留，散文按缩进并段。</p>
-%(sections)s
+<h1 class="sec"><span class="num">%(head)s</span>%(theme)s</h1>
+<div class="sec-meta">%(label)s · 教材 第 %(a)d–%(b)d 页 · %(nl)d 课</div>
+<p class="uv-head">这一单元按课排；课名点进去是正文页（篇名、正文、页底注释、学习提示）。</p>
+%(rows)s
+<div class="uv-nav">%(nav)s</div>
 <footer class="pilot">页码为教材印刷页码；结构与课文页均由 PDF 自动抽取，插图与手迹未收录。</footer>
-</article></div></body></html>""" % dict(css=CSS, lessons=n_lesson, ready=n_ready, sections="".join(sections))
-    (OUT / "chn-index.html").write_text(page, encoding="utf-8")
+</article></div></body></html>""" % dict(
+        head=("第%s单元" % esc(unit["no"])), theme=esc(unit["theme"] or ""), label=esc(book["label"]),
+        code=code, a=a, b=b, nl=len(unit["lessons"]), rows="".join(rows), nav="".join(nav))
+    dst = page_path(code, "u%d.html" % n)
+    dst.write_text(page, encoding="utf-8")
+    return dst.name
+
+
+def bridge_page(book: dict) -> str:
+    """册桥：一册的单元卡（阅读单元 + 诵读/整本书/活动单元），点卡进单元页。"""
+    code = book["code"]
+    cards = []
+    for u in book["units"]:
+        n = UNIT_NUM.get(u["no"])
+        kind = u["kind"]
+        if kind == "reading":
+            link = "u%d.html" % n
+            # 卡片首行与标题不重复：有单元主题时首行「第X单元」+ 主题；没主题时首行写「阅读单元」
+            if u["theme"]:
+                no, title = "第%s单元" % u["no"], u["theme"]
+            else:
+                no, title = "阅读单元", "第%s单元" % u["no"]
+            a, b = unit_span(book, u)
+            meta = "%d 课 · 教材 p%d–%d" % (len(u["lessons"]), a, b)
+        else:
+            ekey = {"recital": RECITAL_KEY, "whole": WHOLE_KEY,
+                    "activity": ACTIVITY_KEY}.get(kind)
+            fname = extras_key(code, u, ekey) if ekey else ""
+            link = fname
+            title = u.get("theme") or {"recital": "古诗词诵读", "whole": "整本书阅读",
+                                       "activity": "活动单元"}.get(kind, "")
+            no = {"recital": "诵读", "whole": "整本书", "activity": "活动"}.get(kind, "")
+            items = u.get("items") or []
+            n_it = len(items) - (1 if kind in ("whole", "activity") else 0)
+            meta = ("%d %s" % (n_it, "节" if kind == ACTIVITY_KEY else "篇")
+                    + " · 整单元一页")
+        ok = bool(link) and page_path(code, link).exists()
+        cards.append(
+            '<a class="uu%s" href="%s">'
+            '<span class="no">%s</span><span class="tt">%s</span>'
+            '<span class="mt">%s</span><span class="go">%s</span></a>'
+            % ("" if ok else " off", link if ok else "#",
+               esc(no), esc(title), esc(meta),
+               "打开单元页 ↗" if ok else "尚未生成"))
+    n_read = sum(1 for u in book["units"] if u["kind"] == "reading")
+    n_less = sum(len(u["lessons"]) for u in book["units"] if u["kind"] == "reading")
+    page = """<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>%(label)s · 高中语文 人教版</title>
+<link rel="stylesheet" href="../_base.css"></head><body>
+<div class="topbar"><div class="in"><b><a href="../../chn-index.html">高中语文</a></b><span>人教版 · 五册</span>
+<div class="right">%(label)s</div></div></div>
+<div class="wrap"><nav class="toc"></nav><article>
+<h1 class="sec">%(label)s<em>　整册</em></h1>
+<div class="sec-meta">%(n_read)d 个阅读单元 · %(n_less)d 课 · 教材 %(pc)d 页</div>
+<p>先按单元进（单元页列本单元所有课），也可以直接点课；每课一页：篇名、作者、正文、页底注释、学习提示。</p>
+<div class="bridge-grid">%(cards)s</div>
+<div class="uv-nav"><a href="../../chn-index.html">← 五册总目录</a>
+<a class="sp" href="%(first)s">从第 1 课进 →</a></div>
+<footer class="pilot">页码为教材印刷页码；结构与课文页均由 PDF 自动抽取，插图与手迹未收录。</footer>
+</article></div></body></html>""" % dict(
+        label=esc(book["label"]), n_read=n_read, n_less=n_less,
+        pc=book.get("page_count") or "", cards="".join(cards),
+        first="%s-1-1.html" % code if page_path(code, "%s-1-1.html" % code).exists() else "#")
+    dst = page_path(code, "%s-unit.html" % code)
+    dst.write_text(page, encoding="utf-8")
+    return dst.name
 
 
 TASK_HEAD_RE = re.compile(r"(?=(?:[一二三四五六七八九十]、|[\d]{1,2}\.))")
@@ -816,8 +1076,9 @@ def unit_task_page(book: dict, unit: dict, last_info: dict) -> str:
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第%(cn)s单元 %(tk)s · 高中语文 人教版 %(label)s</title>
-<style>%(css)s</style></head><body>
-<div class="topbar"><div class="in"><b><a href="chn-index.html">高中语文</a></b><span>人教版 · %(label)s</span>
+<link rel="stylesheet" href="../_base.css"></head><body>
+<div class="topbar"><div class="in"><b><a href="../../chn-index.html">高中语文</a></b><span>人教版 · %(label)s</span>
+<span style="color:#c9c9d0">/</span><a class="crumb" href="u%(uu)d.html">第%(cn)s单元</a>
 <div class="right">第%(cn)s单元 %(tk)s</div></div></div>
 <div class="wrap"><nav class="toc">%(toc)s</nav><article>
 <h1 class="sec">第%(cn)s单元 · %(tk)s<em>%(theme)s</em></h1>
@@ -826,10 +1087,11 @@ def unit_task_page(book: dict, unit: dict, last_info: dict) -> str:
 %(paras)s
 <footer class="pilot">内容由教材 PDF 文本层抽取；插图与手迹未收录。</footer>
 </article></div></body></html>""" % dict(
-        css=CSS, label=book["label"], cn=esc(unit["no"]), tk=task["title"],
+        label=book["label"], cn=esc(unit["no"]), uu=n, tk=task["title"],
         theme=esc(unit["theme"] or ""),
         toc=toc_html(book, unit, key + ".html"), a=a, b=b, paras=paras)
-    dst = OUT / ("%s.html" % key)
+    dst = page_path(book["code"], "%s.html" % key)
+    page = lazy_imgs(page)
     dst.write_text(page, encoding="utf-8")
     return key
 
@@ -845,6 +1107,8 @@ def main():
 
     all_books = args.all or not args.book
     codes = BOOK_CODES if all_books else [args.book]
+    if not args.list:
+        write_base_css()
     total = 0
     for code in codes:
         total += build_book(args, code)
@@ -872,6 +1136,8 @@ def build_book(args, code: str) -> int:
         for part in args.lessons.split(","):
             u, k = part.split("-")
             want.add((UNIT_NUM[u], int(k)))
+    if not want and not want_units:
+        plan_book(book)
 
     built = []
     for u in book["units"]:
@@ -920,8 +1186,17 @@ def build_book(args, code: str) -> int:
                 last_info["path"].write_text(html, encoding="utf-8")
 
     if not args.list and built:
+        # 单元页与册桥要等本册课页都落盘后再出：单元页按课页存在性给链接，
+        # 册桥按单元页存在性给「打开单元页」。
+        n_units = 0
+        for u in book["units"]:
+            if u["kind"] == "reading" and UNIT_NUM.get(u["no"]) is not None:
+                unit_page(book, u)
+                n_units += 1
+        bridge_page(book)
         index_page(book, built)
-        print("写出 %d 页 → %s" % (len(built), OUT))
+        print("写出 %d 页 + 单元页 %d + 册桥 1 → %s"
+              % (len(built), n_units, sec_dir(book["code"]).relative_to(ROOT)))
     return len(built)
 
 

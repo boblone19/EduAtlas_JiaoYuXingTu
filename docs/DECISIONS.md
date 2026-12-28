@@ -16533,3 +16533,43 @@ SVG + 原生 JS）。四步：
 g4b 互动候选至此全部收官，累计 13 节（3.1 / 3.2 / 4.1 / 4.2 / 5.1 / 5.2 / 5.3 / 7.1 / 7.2 / 8.1 /
 8.2 / 10.1 / 2.1）；其余 1.4 / 3.3 / 4.3 / 4.4 / 4.5 / 6.x / 9.1 / 11.x 偏应用、技能、复习、综合实践，
 按 D-505/D-501 口径不做互动。
+
+## D-684 高中语文 5 册迁入 `hs/chn/<book>/`：图随册 WebP + CSS 外链 + 单元页/册桥（2026-12-28）
+
+高中语文原有 103 页平铺在 `output/web/hs/` 根、共用 `hs/img/` 82 张 PNG、每页内联一份
+`chn_hs_section.css`，与数学 `hs/math/<book>/` 的口径不一致。本轮三步一次归位（用户「执行 1,2,3」）：
+
+**① 性能三债**：82 张 PNG 27.63 MB → 82 张 WebP（quality 82, method 6）6.55 MB（-76%）；每页内联
+5.1 KB CSS（103 页合计 532 KB）→ 全站一份 `hs/chn/_base.css`（10.2 KB，含 `chn_hs_section.css`
++ 面包屑/单元页/册桥/总目录四族新增样式），130 页零内联 `<style>`；`<img>` 全带 `width/height`
+（82 张，缺 0），第二张起插 `loading="lazy"`（56 页带图，26 张 lazy）。
+
+**② 页与图随册**：页面进 `hs/chn/<book>/`，图进同册 `img/`；相对路径 `../_base.css`、
+`../../chn-index.html`、`img/xxx.webp`。`chn-index.html` 留在 `hs` 根（D-547 特例，与
+`hs/math/index.html` 并列），内部 103 条链改 `chn/<book>/<file>`，册标题右侧加「册桥 · 单元页目录 ↗」。
+`scripts/home_guide.py` 的 `hs_chn_index()` 首课路径与 `hs_chn_table()` 落点同步改 `hs/chn/<book>/…`，
+首页语文页签高中段文案改「点册名从第 1 课进，页顶有册桥与单元页」。
+
+**③ 进节页体系（轻量解法）**：一册一张册桥 `<book>-unit.html`（单元卡：阅读单元给「第X单元 · N 课 ·
+p a–b」，活动/整本书/诵读给「N 篇 · 整单元一页」）+ 每个阅读单元一张 `u<N>.html`（逐课行 → 课页、
+单元任务行、上下单元）。全站 5 册 = 22 个阅读单元页 + 5 张册桥。课页顶栏加一级面包屑
+「第X单元」链回 `u<N>.html`，面包屑「整册单元」链回册桥。**不建** `data/sections/chn-a-*.json`、
+不进搜一搜（语文搜索索引仍只有小学 12 册 + 初中 36 行）。
+
+**脚本改造（`scripts/build_chn_hs_pages.py`，+415 行）**：`sec_dir/img_dir/page_path` 三个路径函数；
+`crop_fig()` 落临时 PNG → PIL 转 WebP 后删中间文件，返 `(src, 宽, 高)`；`lazy_imgs()`；`PLANNED`
+字典 + `plan_book()` 预先把本册会出的课页排进计划——原来左栏目录只认已写盘（`BUILT`），单册跑完
+前面几页的目录是灰的，改后实测 1-1 页 `class="off"` 为 0；`write_base_css()`、`unit_page()`、
+`bridge_page()`；`index_page()` 改链并修「单元页 N」口径（原按组卡数，现按 `u<N>.html` 存在性）。
+
+**清退**：`output/web/hs/chn-a-*.html` 103 个、`output/web/hs/img/*.png` 82 张全部 `git rm`
+（逐条 pathspec，`hs/img/` 目录随空删除）。删前实测：旧 PNG 只被旧平铺页自己引用（142 处），
+`scripts/`+`docs/` 只剩 `FIGURES` 里的图名（作 stem，后缀随 `crop_fig` 换）与历史决策记述。
+
+**验收**：130 页 0 死链、0 孤儿图、0 内联 CSS、0 缺宽高；全站 3465 页死链体检仅剩 2 页 3 条，
+均非本轮（`index.html → en/prep.html` 属并发线删文件、`prim/chn/chars.html` 的 JS 模板串误报）。
+体积：课页 103 个 2.53 MB（平均 25.1 KB）→ 130 页 2.07 MB（平均 16.3 KB，含新增的 27 个小页）；
+`chn-index.html` 20.8 → 16.5 KB。Edge 无头目检 6 页（总目录 / 1-1 课页 / u1 / 册桥 / 6-13 双篇 / 诵读）。
+
+**遗留**（存量，非本轮引入）：`notes_audit.json` 仍 2 课对账不平（g1b 五单元 k10 正文标记 18 /
+注释 17、x3 二单元 k6 6/7）；高中语文仍无 sections JSON，节页体系只到「课」这一层。

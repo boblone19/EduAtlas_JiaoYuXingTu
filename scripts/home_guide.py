@@ -733,24 +733,26 @@ def hs_chn_short(label: str) -> str:
 @lru_cache(maxsize=1)
 def hs_chn_index() -> dict:
     """高中语文五册：`data/hs/chinese/chn-a-<前缀>.json` 就是权威结构（units → lessons → pieces），
-    比扫磁盘准。首课固定是 `chn-a-<前缀>-1-1.html`（各册第 1 单元第 1 课），磁盘上有才给链接。"""
+    比扫磁盘准。首课固定是 `hs/chn/chn-a-<前缀>/chn-a-<前缀>-1-1.html`（各册第 1 单元第 1 课），
+    磁盘上有才给链接；册桥与单元页同目录（D-683 图随册、页随册）。"""
     idx = {}
     for f in sorted(HS_CHN_DIR.glob("chn-a-*.json")):
         d = read_json(f)
         book = d["code"]
         pre = book.replace("chn-a-", "")
-        first = "chn-a-%s-1-1.html" % pre
+        first = "chn/%s/%s-1-1.html" % (book, book)
         c = d.get("counts") or {}
         idx[book] = {"label": d.get("label", ""), "units": c.get("units", len(d.get("units") or [])),
                      "lessons": c.get("lessons", 0), "pieces": c.get("pieces", 0),
-                     "first": first if (OUT / "hs" / first).exists() else ""}
+                     "first": first if (OUT / "hs" / first).exists() else "",
+                     "bridge": "chn/%s/%s-unit.html" % (book, book)}
     return idx
 
 
 def hs_chn_segline(books) -> str:
     idx = hs_chn_index()
     ds = [idx[b] for b in books if b in idx]
-    return ("%d 册 · %d 单元 · %d 课（%d 篇）· 点册名从第 1 课进，左栏是整册目录"
+    return ("%d 册 · %d 单元 · %d 课（%d 篇）· 点册名从第 1 课进，页顶有册桥与单元页"
             % (len(ds), sum(d["units"] for d in ds), sum(d["lessons"] for d in ds),
                sum(d["pieces"] for d in ds)))
 
