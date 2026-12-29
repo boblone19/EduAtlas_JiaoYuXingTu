@@ -1,0 +1,404 @@
+{
+ "version": 1,
+ "note": "表 C 中「Marble 有、课标没要求、判域表也没有节领它」的 16 条，逐条对到选修 A–E 类。verdict：yes 选修有 / part 选修只讲一部分 / no 选修也没有——只有 no 才是「课标（含选修）确实没有这条要求」。",
+ "electiveFrom": "data/derived/curriculum_std_hs_elective.json",
+ "verdictCn": {
+  "yes": "选修有",
+  "part": "选修只讲一部分",
+  "no": "选修也没有"
+ },
+ "stats": {
+  "total": 16,
+  "byVerdict": {
+   "yes": 9,
+   "part": 1,
+   "no": 6
+  }
+ },
+ "entries": [
+  {
+   "code": "mtx_a_systems_matrix",
+   "name": "Matrices and Linear Systems",
+   "domain": "Algebra",
+   "domain_cn": "代数",
+   "verdict": "yes",
+   "units": [
+    {
+     "code": "E-A2-U2",
+     "cls": "A",
+     "topic": "空间向量与代数",
+     "topicNo": 2,
+     "no": "2",
+     "name": "三阶矩阵与行列式",
+     "pdfPage": 62,
+     "items": 3
+    },
+    {
+     "code": "E-A2-U3",
+     "cls": "A",
+     "topic": "空间向量与代数",
+     "topicNo": 2,
+     "no": "3",
+     "name": "三元一次方程组",
+     "pdfPage": 63,
+     "items": 5
+    },
+    {
+     "code": "E-B2-U2",
+     "cls": "B",
+     "topic": "空间向量与代数",
+     "topicNo": 2,
+     "no": "2",
+     "name": "三阶矩阵与行列式",
+     "pdfPage": 68,
+     "items": 2
+    },
+    {
+     "code": "E-B2-U3",
+     "cls": "B",
+     "topic": "空间向量与代数",
+     "topicNo": 2,
+     "no": "3",
+     "name": "三元一次方程组",
+     "pdfPage": 68,
+     "items": 5
+    }
+   ],
+   "why": "矩阵与线性方程组：选修 A 类「三阶矩阵与行列式」「三元一次方程组」（高斯消元、齐次与非齐次解的结构、克拉默法则），B 类同题但要求浅一档。"
+  },
+  {
+   "code": "mtx_fn_graph_rational",
+   "name": "Graphing Rational Functions",
+   "domain": "Algebra",
+   "domain_cn": "代数",
+   "verdict": "no",
+   "units": [],
+   "why": "有理函数作图：必修、选必、选修 A–E 都没有这条要求，选修只到「二元函数」「参变数模型」这类。"
+  },
+  {
+   "code": "mtx_g_matrices",
+   "name": "Matrices and Their Operations",
+   "domain": "Algebra",
+   "domain_cn": "代数",
+   "verdict": "yes",
+   "units": [
+    {
+     "code": "E-A2-U2",
+     "cls": "A",
+     "topic": "空间向量与代数",
+     "topicNo": 2,
+     "no": "2",
+     "name": "三阶矩阵与行列式",
+     "pdfPage": 62,
+     "items": 3
+    },
+    {
+     "code": "E-B2-U2",
+     "cls": "B",
+     "topic": "空间向量与代数",
+     "topicNo": 2,
+     "no": "2",
+     "name": "三阶矩阵与行列式",
+     "pdfPage": 68,
+     "items": 2
+    }
+   ],
+   "why": "矩阵的三种基本运算及性质是选修 A 类「三阶矩阵与行列式」的第一条要求，B 类也要求掌握。"
+  },
+  {
+   "code": "mtx_trig_inverse",
+   "name": "Inverse Trigonometric Functions and Equations",
+   "domain": "Geometry",
+   "domain_cn": "几何",
+   "verdict": "no",
+   "units": [],
+   "why": "反三角函数与反三角方程：三套课程都没有；必修只讲三角函数本身，选修概率统计里的 t 分布等也不涉及反三角。"
+  },
+  {
+   "code": "mtx_cal_limit_intro",
+   "name": "Limits and How to Estimate Them",
+   "domain": "Algebra",
+   "domain_cn": "代数",
+   "verdict": "yes",
+   "units": [
+    {
+     "code": "E-A1-U1",
+     "cls": "A",
+     "topic": "微积分",
+     "topicNo": 1,
+     "no": "1",
+     "name": "数列极限",
+     "pdfPage": 60,
+     "items": 5
+    },
+    {
+     "code": "E-A1-U2",
+     "cls": "A",
+     "topic": "微积分",
+     "topicNo": 1,
+     "no": "2",
+     "name": "函数极限",
+     "pdfPage": 60,
+     "items": 3
+    },
+    {
+     "code": "E-B1-U1",
+     "cls": "B",
+     "topic": "微积分",
+     "topicNo": 1,
+     "no": "1",
+     "name": "极限",
+     "pdfPage": 66,
+     "items": 2
+    }
+   ],
+   "why": "选修 A 类微积分开篇就是数列极限与函数极限（含 ε-N、ε-δ 定义、四则运算、两个重要极限）；B 类「极限」只要求了解符号与单调有界。"
+  },
+  {
+   "code": "mtx_cal_continuity",
+   "name": "Continuity and the Intermediate Value Theorem",
+   "domain": "Algebra",
+   "domain_cn": "代数",
+   "verdict": "yes",
+   "units": [
+    {
+     "code": "E-A1-U3",
+     "cls": "A",
+     "topic": "微积分",
+     "topicNo": 1,
+     "no": "3",
+     "name": "连续函数",
+     "pdfPage": 61,
+     "items": 2
+    },
+    {
+     "code": "E-B1-U1",
+     "cls": "B",
+     "topic": "微积分",
+     "topicNo": 1,
+     "no": "1",
+     "name": "极限",
+     "pdfPage": 66,
+     "items": 2
+    }
+   ],
+   "why": "选修 A 类「连续函数」：理解定义，了解闭区间上连续函数的有界性、介值性及其应用（二分法）；B 类在「极限」单元里也要求了解闭区间连续函数性质。"
+  },
+  {
+   "code": "mtx_cal_antideriv",
+   "name": "Antiderivatives and Indefinite Integrals",
+   "domain": "Algebra",
+   "domain_cn": "代数",
+   "verdict": "part",
+   "units": [
+    {
+     "code": "E-A1-U4",
+     "cls": "A",
+     "topic": "微积分",
+     "topicNo": 1,
+     "no": "4",
+     "name": "导数与微分",
+     "pdfPage": 61,
+     "items": 7
+    },
+    {
+     "code": "E-A1-U5",
+     "cls": "A",
+     "topic": "微积分",
+     "topicNo": 1,
+     "no": "5",
+     "name": "定积分",
+     "pdfPage": 61,
+     "items": 4
+    }
+   ],
+   "why": "选修没有单列「原函数与不定积分」单元，只在「导数与微分」「定积分」里由牛顿-莱布尼茨公式反向用到原函数。"
+  },
+  {
+   "code": "mtx_cal_integral_accum",
+   "name": "Accumulation and the Definite Integral",
+   "domain": "Algebra",
+   "domain_cn": "代数",
+   "verdict": "yes",
+   "units": [
+    {
+     "code": "E-A1-U5",
+     "cls": "A",
+     "topic": "微积分",
+     "topicNo": 1,
+     "no": "5",
+     "name": "定积分",
+     "pdfPage": 61,
+     "items": 4
+    },
+    {
+     "code": "E-B1-U3",
+     "cls": "B",
+     "topic": "微积分",
+     "topicNo": 1,
+     "no": "3",
+     "name": "定积分",
+     "pdfPage": 67,
+     "items": 4
+    }
+   ],
+   "why": "选修 A 类「定积分」：由等分区间求曲边梯形面积的极限过程理解定积分及其几何、物理意义；B 类同。"
+  },
+  {
+   "code": "mtx_cal_ftc",
+   "name": "The Fundamental Theorem of Calculus",
+   "domain": "Algebra",
+   "domain_cn": "代数",
+   "verdict": "yes",
+   "units": [
+    {
+     "code": "E-A1-U5",
+     "cls": "A",
+     "topic": "微积分",
+     "topicNo": 1,
+     "no": "5",
+     "name": "定积分",
+     "pdfPage": 61,
+     "items": 4
+    },
+    {
+     "code": "E-B1-U3",
+     "cls": "B",
+     "topic": "微积分",
+     "topicNo": 1,
+     "no": "3",
+     "name": "定积分",
+     "pdfPage": 67,
+     "items": 4
+    }
+   ],
+   "why": "牛顿-莱布尼茨公式就是课标里的微积分基本定理：A 类要求理解并掌握，B 类要求借单调性与拉格朗日中值定理推导。"
+  },
+  {
+   "code": "mtx_cal_int_apply",
+   "name": "Areas and Volumes by Integration",
+   "domain": "Algebra",
+   "domain_cn": "代数",
+   "verdict": "yes",
+   "units": [
+    {
+     "code": "E-A1-U5",
+     "cls": "A",
+     "topic": "微积分",
+     "topicNo": 1,
+     "no": "5",
+     "name": "定积分",
+     "pdfPage": 61,
+     "items": 4
+    },
+    {
+     "code": "E-B1-U3",
+     "cls": "B",
+     "topic": "微积分",
+     "topicNo": 1,
+     "no": "3",
+     "name": "定积分",
+     "pdfPage": 67,
+     "items": 4
+    }
+   ],
+   "why": "选修 A 类要求用定积分求封闭图形面积，求球、圆锥、圆台与某些棱锥棱台的体积，并解决作功、重心问题；B 类同（并提祖暅原理）。"
+  },
+  {
+   "code": "mtx_cal_diffeq",
+   "name": "Slope Fields and Separable Equations",
+   "domain": "Algebra",
+   "domain_cn": "代数",
+   "verdict": "no",
+   "units": [],
+   "why": "斜率场与可分离变量微分方程：选修 A/B 类微积分到定积分、二元函数为止，没有微分方程单元。"
+  },
+  {
+   "code": "mtx_calc_param",
+   "name": "Parametric Equations and Curves",
+   "domain": "Geometry",
+   "domain_cn": "几何",
+   "verdict": "yes",
+   "units": [
+    {
+     "code": "E-B4-U5",
+     "cls": "B",
+     "topic": "模型",
+     "topicNo": 4,
+     "no": "5",
+     "name": "参变数模型",
+     "pdfPage": 72,
+     "items": 3
+    }
+   ],
+   "why": "Ｂ类「模型」专题的「参变数模型」单元：平面（弹道）、空间（螺旋曲线）的参变数模型与参变数范围，正是参数方程与曲线。"
+  },
+  {
+   "code": "mtx_calc_polar",
+   "name": "Polar Coordinates and Polar Curves",
+   "domain": "Geometry",
+   "domain_cn": "几何",
+   "verdict": "no",
+   "units": [],
+   "why": "极坐标与极坐标曲线：课标三套都没有极坐标；选修里最接近的是「参变数模型」。"
+  },
+  {
+   "code": "mtx_ser_converge",
+   "name": "Infinite Series and Convergence Tests",
+   "domain": "Algebra",
+   "domain_cn": "代数",
+   "verdict": "no",
+   "units": [],
+   "why": "级数与收敛判别：选修只讲数列极限（含单调有界、两个重要极限），没有级数及其收敛判别。"
+  },
+  {
+   "code": "mtx_ser_power",
+   "name": "Power Series and Taylor Polynomials",
+   "domain": "Algebra",
+   "domain_cn": "代数",
+   "verdict": "no",
+   "units": [],
+   "why": "幂级数与泰勒多项式：课标三套都没有；选修 A 类最高到二阶导数与拉格朗日中值定理。"
+  },
+  {
+   "code": "mtx_calc_matrix_det",
+   "name": "Determinants and Linear Transformations",
+   "domain": "Algebra",
+   "domain_cn": "代数",
+   "verdict": "yes",
+   "units": [
+    {
+     "code": "E-A2-U2",
+     "cls": "A",
+     "topic": "空间向量与代数",
+     "topicNo": 2,
+     "no": "2",
+     "name": "三阶矩阵与行列式",
+     "pdfPage": 62,
+     "items": 3
+    },
+    {
+     "code": "E-A2-U5",
+     "cls": "A",
+     "topic": "空间向量与代数",
+     "topicNo": 2,
+     "no": "5",
+     "name": "等距变换",
+     "pdfPage": 63,
+     "items": 6
+    },
+    {
+     "code": "E-B2-U2",
+     "cls": "B",
+     "topic": "空间向量与代数",
+     "topicNo": 2,
+     "no": "2",
+     "name": "三阶矩阵与行列式",
+     "pdfPage": 68,
+     "items": 2
+    }
+   ],
+   "why": "行列式的定义与计算在选修 A 类「三阶矩阵与行列式」；矩阵表示各种变换（含等距变换的矩阵表示）在「等距变换」。"
+  }
+ ]
+}

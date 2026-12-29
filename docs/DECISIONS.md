@@ -18203,3 +18203,20 @@ K-9 那三行用 514 条里的 Coordinates (age 8+)／Coordinates in All Four Qu
 
 **产物**：`scripts/math_taxonomy.py`、`scripts/build_math_taxonomy_page.py`（本批改了渲染器与 CSS，与 D-744 不同，这次进白名单）、`output/web/math-taxonomy.html`、`docs/math-taxonomy.md`、`docs/DECISIONS.md`。DECISIONS 号：并发线在同一分钟抢了 D-745（「我方节」点进节页那条），本笔改 D-746。
 
+
+## D-747 选修 A–E 逐条抽成 151 条：表 C 里 16 条「课标没要求」，查过选修后 9 条有、6 条才是真没有（2026-12-30）
+
+**背景**：表 C（Marble 有、课标没要求 40 条）那 16 条「判域表里没有节领它」的，原因一栏写的是「课标没这条要求」。这句话只对必修、选择性必修成立——选修 A 类（供数理方向）整个专题就是微积分、空间向量与代数、概率与统计，极限、连续、定积分、牛顿-莱布尼茨公式、矩阵与行列式都在里面。不先把选修翻完就说「课标没有」，是把口径问题说成了事实问题。
+
+**做法**（两步，各自留账本）：
+
+- `scripts/extract_curriculum_std_hs_elective.py` → `data/derived/curriculum_std_hs_elective.json`：选修段单独抽，不并进那 157 条。结构是 类 → 专题 → 单元 → 条目，**没有【内容要求】/【教学提示】/【学业要求】三段**，状态机与必修完全不同。类抬头 28.5pt 斜体数学字（犃–犈，不是全角 Ａ）；专题抬头 **12.4pt**（比正文还小，这本书的排版特例）；单元按行首全角序号认，允许缺间隔点；条目 = 一个（１）块或一整段无编号正文，与必修口径一致。E 类没有内容要求，只登记课程清单。
+- `scripts/author_cn_hs_elective_map.py` → `data/derived/cn_hs_elective_map.json`：表 C 的 16 条逐条人写对位，verdict 三值 `yes`（选修有）/`part`（只讲一部分）/`no`（选修也没有），逐条写理由。三道自检：目标集合与账本键必须一一相等、单元码必须在 elective 数据里存在、verdict 与单元列表不能矛盾。
+
+**页面**（`scripts/marble_hs_view.py`）：h2 改「课标 157 条 ＋ 选修 A–E 151 条」；导语里「选修未逐条抽」换成实测条数；表 C 每行原因下加一行小字「选修有：A·定积分、B·定积分」（只给有依据的）；表 C 之后新增**表 D**（16 条 × 选修依据 × 判定 pill）与**表 E**（5 类汇总 + 按类折叠的单元清单）。md 同步两段。157 条口径、覆盖率换算、节页都不动——Marble 高中带没有对手，选修这批不进分母。
+
+**读数**：选修 151 条 / 64 单元 / 14 专题（A 15 单元 55 条、B 19/55、C 13/24、D 17/17、E 0 条 4 行清单）；体检 0 空单元、0 短条目。表 D：选修有 9、只讲一部分 1（原函数与不定积分：有牛顿-莱布尼茨公式、没有该单元）、选修也没有 6（有理函数作图、反三角、微分方程、极坐标、级数、幂级数）。
+
+**坑**：① 单元序号与名字之间是私有区字符 `\ue010` 而非「．」，不先剥 PUA 就漏 4 个单元（B 类「模型」3 个、C 类「逻辑推理初步」5 个整段），条数从 135 变 151；② 专题抬头 12.4pt 比正文 23.1pt 小，「越大越是标题」会一个专题都认不出；③ `extract_curriculum_std_hs.py` 被 import 时已把 stdout 换成 utf-8 wrapper，再包一层会在退出时 close 掉 buffer（`I/O operation on closed file`），只能 `reconfigure`；④ 只截页面片段目检时，body 里另起的第二个 `<style>` 会被丢掉，必须把全文 style 搬进 head（D-745 踩过，这次又踩，脚本 `E:\Temp\marble-skin\cut_de.py` 已改成自动搬）。
+
+**影响面**：`scripts/extract_curriculum_std_hs_elective.py`、`scripts/author_cn_hs_elective_map.py`、`scripts/marble_hs_view.py`、`data/derived/curriculum_std_hs_elective.json`、`data/derived/cn_hs_elective_map.json`、`output/web/marble-curriculum.html`、`docs/marble-curriculum-map.md`、`docs/DECISIONS.md`。未 push。
