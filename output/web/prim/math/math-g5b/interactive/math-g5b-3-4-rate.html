@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>体积单位间的进率 · 互动课件（五年级下册 3.4）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>3.4 体积单位间的进率 · 互动课件</h1>
+ <div class="sub">人教版五年级下册 · 长方体和正方体 教材第 34–35 页 ｜ 推导 1 dm³＝1000 cm³、1 m³＝1000 dm³，单位换算与牛奶箱体积</div></div>
+ <div class="crumb">配套节页：《3.4 体积单位间的进率》（五年级下册） ｜ 做一做与练习八保持纸笔</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 五年级下册 · 3.4 体积单位间的进率（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²]+[0-9A-Za-z°′%/……()（）℃³²]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,10,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||15)/2-1,label,{"font-size":o.fs||15,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+const STEPS=[
+ {tab:"1 推导进率",title:"活动 1 · 1 dm³ 里有多少个 1 cm³（例 2）",pill:"算理",desc:"分步把棱长 1 dm 的正方体切成 1 cm 的小正方体。",tips:"10×10×10＝1000。",expr:"1 dm³＝1000 cm³",ruleTitle:"体积单位进率",rule:"棱长 1 dm 的正方体体积是 1 dm³；把棱长看作 10 cm，可分成 10×10×10＝1000 个 1 cm³ 的小正方体，所以 1 dm³＝1000 cm³。同理 1 m³＝1000 dm³。",scope:"对应教材第 34 页例 2。"},
+ {tab:"2 三类单位",title:"活动 2 · 长度、面积、体积单位的进率",pill:"对比",desc:"切换单位类型，比较相邻单位间的进率。",tips:"长度 10、面积 100、体积 1000。",expr:"进率随维度平方、立方",ruleTitle:"进率规律",rule:"相邻长度单位进率是 10；面积是长度的平方，进率是 10²＝100；体积是长度的立方，进率是 10³＝1000。如 1 m＝10 dm，1 m²＝100 dm²，1 m³＝1000 dm³。",scope:"对应教材第 34 页单位整理表。"},
+ {tab:"3 换算应用",title:"活动 3 · 单位换算与牛奶箱体积（例 3、例 4）",pill:"应用",desc:"选择题目，分步揭示换算过程；先想进率，再乘或除以 1000。",tips:"大化小乘 1000，小化大除以 1000。",expr:"3.8 m³＝3800 dm³",ruleTitle:"换算方法",rule:"高级单位化低级单位乘进率，低级单位化高级单位除以进率。体积相邻单位进率为 1000。牛奶箱 50×30×40＝60000 cm³＝60 dm³＝0.06 m³。",scope:"对应教材第 35 页例 3、例 4；做一做与练习八保持纸笔。"},
+ {tab:"4 小结核对",title:"活动 4 · 随堂核对",pill:"4 题",desc:"完成 4 题核对，答完显示得分。",tips:"看清单位与方向。",expr:"相邻体积单位进率 1000",ruleTitle:"核对建议",rule:"1 dm³＝1000 cm³，1 m³＝1000 dm³；大化小乘 1000（小数点右移三位），小化大除以 1000（左移三位）；面积进率是 100，不要与体积混淆。",scope:"核对题依据 P34–35 编制。"}
+];
+const state={step:0,cut:0,kind:"vol",q:"A",s:0,score:0,picks:{}};
+const QUIZ=[
+ {q:"1 dm³＝（ ）cm³。",opts:["10","100","1000","10000"],ans:2,why:"棱长 1 dm＝10 cm，10³＝1000。"},
+ {q:"3.8 m³＝（ ）dm³。",opts:["38","380","3800","38000"],ans:2,why:"1 m³＝1000 dm³，3.8×1000＝3800。"},
+ {q:"2400 cm³＝（ ）dm³。",opts:["24","2.4","0.24","240"],ans:1,why:"1000 cm³＝1 dm³，2400÷1000＝2.4。"},
+ {q:"相邻两个体积单位之间的进率是（ ）。",opts:["10","100","1000","10000"],ans:2,why:"体积是长度的立方，相邻进率为 10³＝1000。"}
+];
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,36,10,"#fff","#99f6e4",1.5);tx(g,78,246,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14.5);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*18:567,l,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function draw(g,i){card(g);if(i===0)d1(g);if(i===1)d2(g);if(i===2)d3(g);if(i===3)d4(g);}
+function cubePts(x0,y0,S,dx,dy){return{A:[x0,y0],B:[x0+S,y0],C:[x0+S,y0-S],D:[x0,y0-S],E:[x0+dx,y0+dy],F:[x0+S+dx,y0+dy],G:[x0+S+dx,y0-S+dy],H:[x0+dx,y0-S+dy]};}
+function poly(g,P,keys,fill,stroke,op){return el("polygon",{points:keys.map(k=>P[k].join(",")).join(" "),fill,stroke:stroke||"#0e7490","stroke-width":1.4,opacity:op==null?1:op},g);}
+function d1(g){
+ stem(g,"棱长 1 dm 的正方体，切成棱长 1 cm 的小正方体。");
+ const x0=214,y0=486,S=170,dx=40,dy=-26,P=cubePts(x0,y0,S,dx,dy);const cut=state.cut;
+ poly(g,P,["D","C","G","H"],"#e0f2fe","#0e7490");poly(g,P,["B","C","G","F"],"#bae6fd","#0e7490");poly(g,P,["A","B","C","D"],"#f8fafc","#0e7490");
+ // 网格（cut>=2）
+ if(cut>=2){const n=10;
+  for(let i=1;i<n;i++){const t=i/n;
+   // 正面竖/横
+   el("line",{x1:x0+S*t,y1:y0,x2:x0+S*t,y2:y0-S,stroke:"#7dd3fc","stroke-width":0.8},g);
+   el("line",{x1:x0,y1:y0-S*t,x2:x0+S,y2:y0-S*t,stroke:"#7dd3fc","stroke-width":0.8},g);
+   // 顶面：DC 等分点 -> HG（沿深）；DH 等分点 -> CG（沿长）
+   const dC=[x0+S*t,y0-S],hG=[x0+S*t+dx,y0-S+dy];el("line",{x1:dC[0],y1:dC[1],x2:hG[0],y2:hG[1],stroke:"#7dd3fc","stroke-width":0.8},g);
+   const dH=[x0+dx*t,y0-S+dy*t],cG=[x0+S+dx*t,y0-S+dy*t];el("line",{x1:dH[0],y1:dH[1],x2:cG[0],y2:cG[1],stroke:"#7dd3fc","stroke-width":0.8},g);
+   // 右面：BC 等分点 -> FG（沿深）；BF 等分点 -> CG（沿高）
+   const bC=[x0+S,y0-S*t],fG=[x0+S+dx,y0-S*t+dy];el("line",{x1:bC[0],y1:bC[1],x2:fG[0],y2:fG[1],stroke:"#38bdf8","stroke-width":0.8},g);
+   const bF=[x0+S+dx*t,y0+dy*t],cG2=[x0+S+dx*t,y0-S+dy*t];el("line",{x1:bF[0],y1:bF[1],x2:cG2[0],y2:cG2[1],stroke:"#38bdf8","stroke-width":0.8},g);
+  }}
+ // 棱
+ [["A","B"],["B","C"],["C","D"],["D","A"],["D","H"],["C","G"],["B","F"],["H","G"],["G","F"],["A","E"],["E","F"],["E","H"]].forEach(([a,b])=>{const p=P[a],q=P[b];el("line",{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:"#0f766e","stroke-width":2},g);});
+ // 棱长标注
+ const lab=cut>=1?"10 cm":"1 dm";
+ tx(g,x0+S/2,y0+26,lab,{"font-size":16,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ tx(g,x0-14,y0-S/2,"",{});
+ const {kx,ky}=ctrl(g,"切分步骤");
+ btn(g,kx+18,ky+58,252,38,"下一步 →","cutnext",null,cut>=3,{fs:14});
+ btn(g,kx+18,ky+104,252,34,"上一步","cutprev",null,false,{fs:13});
+ const names=["棱长 1 dm，体积 1 dm³","棱长看作 10 cm","长宽高各分 10 份","共 1000 个 1 cm³"];
+ rc(g,kx+18,ky+150,252,190,10,"#fff","#99f6e4",1.3);
+ tx(g,kx+32,ky+176,"第 "+cut+" / 3 步",{"font-size":13.5,"font-weight":800,fill:"#0f766e"});
+ wt(g,names[cut]+"。",kx+32,ky+200,224,20,13,"#374151");
+ if(cut>=3)wt(g,"每层 10×10＝100 个，10 层共 100×10＝1000 个。所以 1 dm³＝1000 cm³。",kx+32,ky+252,224,20,12.5,"#166534");
+ const barTxt=["棱长 1 dm 的正方体，体积是 1 dm³。","1 dm＝10 cm，换个单位看。","沿长、宽、高各平均分成 10 份。","10×10×10＝1000，所以 1 dm³＝1000 cm³。"][cut];
+ bar(g,barTxt,cut===3);
+}
+function d2(g){
+ stem(g,"选一种计量单位，看相邻单位间的进率。");
+ const data={
+  len:{name:"长度",units:["米 m","分米 dm","厘米 cm"],rate:"10",why:"1 m＝10 dm，1 dm＝10 cm；相邻长度单位进率是 10。",c:"#0f766e",bg:"#f0fdfa",bd:"#99f6e4"},
+  area:{name:"面积",units:["平方米 m²","平方分米 dm²","平方厘米 cm²"],rate:"100",why:"面积是长度的平方：1 m²＝10 dm×10 dm＝100 dm²，进率 10²＝100。",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+  vol:{name:"体积",units:["立方米 m³","立方分米 dm³","立方厘米 cm³"],rate:"1000",why:"体积是长度的立方：1 m³＝10 dm×10 dm×10 dm＝1000 dm³，进率 10³＝1000。",c:"#1e40af",bg:"#eff6ff",bd:"#bfdbfe"}
+ };
+ [["len","长度",60],["area","面积",244],["vol","体积",428]].forEach(([v,l,x])=>btn(g,x,268,172,38,l,"kind",v,state.kind===v,{fs:14}));
+ const d=data[state.kind];
+ // 单位链
+ const ys=330;const boxW=150,gap=42,x0=66;
+ d.units.forEach((u,i)=>{const x=x0+i*(boxW+gap);rc(g,x,ys,boxW,64,12,d.bg,d.bd,1.6);tx(g,x+boxW/2,ys+39,u,{"font-size":15.5,"font-weight":800,"text-anchor":"middle",fill:d.c});
+  if(i<2){const ax=x+boxW+6;tx(g,ax+15,ys+26,d.rate,{"font-size":15,"font-weight":900,"text-anchor":"middle",fill:"#dc2626"});el("line",{x1:x+boxW+4,y1:ys+36,x2:x+boxW+gap-4,y2:ys+36,stroke:"#94a3b8","stroke-width":1.6},g);el("path",{d:`M${x+boxW+gap-4} ${ys+36} l-7 -4 v8 z`,fill:"#94a3b8"},g);}});
+ rc(g,60,424,544,100,12,"#fff","#e5e7eb",1.4);
+ tx(g,80,454,d.name+"单位进率："+d.rate,{"font-size":17,"font-weight":800,fill:d.c});
+ wt(g,d.why,80,480,504,22,14,"#374151");
+ const {kx,ky}=ctrl(g,"规律");
+ rc(g,kx+18,ky+60,252,250,12,"#fff","#99f6e4",1.3);
+ let yy2=ky+92;
+ ["长度：一维，进率 10。","面积：二维，进率 10²＝100。","体积：三维，进率 10³＝1000。"].forEach(t=>{yy2=wt(g,t,kx+34,yy2,224,20,14,"#374151")+8;});
+ yy2+=4;wt(g,"所以 1 m³＝1000 dm³，1 dm³＝1000 cm³。",kx+34,yy2,224,20,13.5,"#166534");
+ bar(g,"相邻体积单位进率是 1000；面积是 100，别混淆。",true);
+}
+const QDATA={
+ A:{title:"例 3（1）3.8 m³ 是多少立方分米？",steps:["想：1 m³＝1000 dm³","高级单位 → 低级单位，乘进率 1000","3.8 × 1000 ＝ 3800","所以 3.8 m³ ＝ 3800 dm³"]},
+ B:{title:"例 3（2）2400 cm³ 是多少立方分米？",steps:["想：1000 cm³＝1 dm³","低级单位 → 高级单位，除以进率 1000","2400 ÷ 1000 ＝ 2.4","所以 2400 cm³ ＝ 2.4 dm³"]},
+ C:{title:"例 4 牛奶箱 50×30×40 cm，体积是多少？",steps:["V＝a b h＝50×30×40","＝60000（cm³）","60000 cm³ ÷ 1000 ＝ 60 dm³","60 dm³ ÷ 1000 ＝ 0.06 m³"]}
+};
+function d3(g){
+ stem(g,"选择题目，点「下一步」逐步揭示。");
+ [["A","3.8 m³",60],["B","2400 cm³",244],["C","牛奶箱",428]].forEach(([v,l,x])=>btn(g,x,268,172,38,l,"q",v,state.q===v,{fs:14}));
+ const q=QDATA[state.q];
+ tx(g,60,332,q.title,{"font-size":15.5,"font-weight":800,fill:"#0f766e"});
+ const top=348;
+ q.steps.forEach((s,i)=>{const y=top+i*44;const shown=i<state.s;
+  rc(g,60,y,544,36,9,shown?(i===q.steps.length-1?"#f0fdf4":"#f8fafc"):"#fafafa",shown?(i===q.steps.length-1?"#86efac":"#e2e8f0"):"#eef2f7",1.3);
+  if(shown){tx(g,76,y+24,(i+1)+". "+s,{"font-size":14.5,"font-weight":i===q.steps.length-1?800:600,fill:i===q.steps.length-1?"#166534":"#1f2937"});}
+  else{tx(g,76,y+24,(i+1)+". （点击下一步揭示）",{"font-size":13.5,fill:"#cbd5e1"});}});
+ const {kx,ky}=ctrl(g,"分步控制");
+ btn(g,kx+18,ky+60,252,40,"下一步 →","snext",null,state.s>=4,{fs:14});
+ btn(g,kx+18,ky+108,252,36,"重置本题","sreset",null,false,{fs:13});
+ rc(g,kx+18,ky+160,252,180,10,"#fff","#99f6e4",1.3);
+ let yy3=ky+188;
+ ["换算口诀：","大化小，乘进率；","小化大，除以进率。","体积相邻进率是 1000，小数点右（左）移三位。"].forEach((t,i)=>{yy3=wt(g,t,kx+34,yy3,224,20,13.5,i===0?"#0f766e":"#374151")+6;});
+ bar(g,state.s>=4?"已完成：注意单位与乘除方向。":"先想进率，再决定乘还是除以 1000。",state.s>=4);
+}
+function d4(g){rc(g,60,232,876,120,14,"#f0fdfa","#99f6e4",1.5);tx(g,84,266,"进率要点",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ ["1 dm³＝1000 cm³","1 m³＝1000 dm³","相邻体积进率 1000"].forEach((t,i)=>{const x=84+i*286;rc(g,x,282,268,52,10,"#fff","#99f6e4",1.3);tx(g,x+16,314,t,{"font-size":14,"font-weight":800,fill:"#0f766e"});});
+ rc(g,60,372,876,150,14,"#fffbeb","#fde68a",1.5);tx(g,84,404,"换算方向",{"font-size":17,"font-weight":800,fill:"#92400e"});
+ wt(g,"高级单位 → 低级单位：乘 1000，小数点向右移三位（如 3.8 m³＝3800 dm³）。低级单位 → 高级单位：除以 1000，小数点向左移三位（如 2400 cm³＝2.4 dm³）。体积与面积进率不同（面积 100），不要混用。",84,432,828,24,15,"#78350f");}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="cutnext"){if(state.cut<3){state.cut++;render();}}
+ else if(a==="cutprev"){if(state.cut>0){state.cut--;render();}}
+ else if(a==="kind"){state.kind=v;render();}
+ else if(a==="q"){state.q=v;state.s=0;render();}
+ else if(a==="snext"){if(state.s<4){state.s++;render();}}
+ else if(a==="sreset"){state.s=0;render();}});
+render();
+</script>
+</body>
+</html>
