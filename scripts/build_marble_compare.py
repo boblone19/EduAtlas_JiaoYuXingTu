@@ -66,8 +66,12 @@ data = json.load(open(CONCEPTS, encoding="utf-8"))
 main = [c for c in data["concepts"]
         if c["subject"] == "math"
         and c["type"] in ("concept", "skill")
-        and (c.get("grade") or 0) <= 6
-        and UNIT_THEME[c["unit_id"]] != "综合实践"]
+        # D-735：高中 214 条正式进 concepts.json 了（grade 10–12，unit_id 形如 math-a-g1a:ch1）。
+        # 这里必须卡「1 ≤ grade ≤ 6」而不是 grade <= 6：grade 缺省的行若被当成 0 混进来，
+        # 「同样六年」这个数就假了。
+        and 1 <= (c.get("grade") or 0) <= 6
+        # 主题表里还没登记的单元（新加册/单元）不进这张对照，等它自己那一笔把主题登记进来。
+        and UNIT_THEME.get(c["unit_id"]) not in (None, "综合实践")]
 by_theme = collections.Counter(UNIT_THEME[c["unit_id"]] for c in main)
 
 # ---- 补录层：活动单元里被整块记成 activity 的知识点 ----

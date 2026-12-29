@@ -31,11 +31,21 @@ data = json.load(open(SRC, encoding="utf-8"))
 # 借湘教版的两章（math-g8b-hn / math-g9b-hn）也在 concepts 里，同样进链——
 # 它们是「数据的分析」「概率」在本套教材里的那一段，不接上反而断链。
 cs = [c for c in data["concepts"] if c["subject"] == "math"]
+# 2026-12-29（D-735）：高中 5 册（unit_id 形如 math-a-g1a:ch1）不进这张链条。
+# 链条的口径是 18 册（一上…九下）、layer 是 LAYERS 下标，高中册不在 LAYERS 里；
+# 高中自己的「前后」由判域表按节给（marble_map_hs.json），不在这里硬连。
+cs = [c for c in cs if not c["unit_id"].startswith("math-a-")]
 
 units = {}
+no_theme = []
 for c in cs:
     tid = c["unit_id"]
-    th = UNIT_THEME[tid]
+    # 主题表（unit_theme.UNIT_THEME）是人工维护的 23 门口径；表里还没有的单元（新加的册/单元）
+    # 不硬编一个主题，直接跳过并计数，等它自己那一笔把主题登记进来（D-735）。
+    th = UNIT_THEME.get(tid)
+    if th is None:
+        no_theme.append(tid)
+        continue
     if th == "综合实践":
         continue
     bid = book_of(tid)
@@ -153,4 +163,7 @@ for bid in sorted(by_book, key=layer_of):
     withnext = sum(1 for r in rows.values() if r["next"])
     print("  %s  %d 单元 / 有前 %d / 有后 %d" % (label_of(bid), len(rows), withprev, withnext))
 print("\n写出 %s (%d 字节)" % (OUT, os.path.getsize(OUT)))
+if no_theme:
+    print("\n没登记主题、未进链条的单元 %d 个：%s"
+          % (len(set(no_theme)), "、".join(sorted(set(no_theme)))))
 

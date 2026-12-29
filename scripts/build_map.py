@@ -37,10 +37,21 @@ H = PAD_TOP + (len(LAYERS) - 1) * LAYER_GAP + PAD_BOTTOM
 
 data = json.load(open(SRC, encoding="utf-8"))
 cs = [c for c in data["concepts"] if c["subject"] == "math"]
+# D-735：高中 5 册（unit_id 形如 math-a-g1a:ch1）不进这张主题网格。网格的口径是
+# 「23 个教材主题 × 18 册（一上…九下）」，高中没有这套主题；它自己的全量结构在
+# math-taxonomy.html（12 域三层树）与 marble.html（12 域两带对照）里看。
+hs = [c for c in cs if str(c.get("unit_id", "")).startswith("math-a-")]
+if hs:
+    cs = [c for c in cs if not str(c.get("unit_id", "")).startswith("math-a-")]
+    print("高中 %d 条不进主题网格（另见 math-taxonomy.html / marble.html）" % len(hs))
 
 missing = sorted(set(c["unit_id"] for c in cs) - set(UNIT_THEME))
 if missing:
-    raise SystemExit("有单元没有指定主题：%s" % missing)
+    # D-735 之前这里是硬退：主题表漏登记一个单元就整页不出。但主题表是人工维护的，
+    # 别人新加的单元（如 math-g6b-u8）在它自己那一笔登记主题之前，会把整站重建挡住。
+    # 改成「跳过并大声报出来」——缺的单元名字打在构建输出里，不会被静默吞掉。
+    print("警告：这些单元没在 unit_theme 里登记主题，不进网格：%s" % "、".join(missing))
+    cs = [c for c in cs if c["unit_id"] not in set(missing)]
 
 offchain = []
 main = []
@@ -221,8 +232,11 @@ _li_dom = [t["dom"] for t in themes]
 _dom_n = collections.Counter(p["d"] for p in points)
 _top3_dom = _dom_n.most_common(3)
 _top3_dom_n = sum(n for _, n in _top3_dom)
-assert LAYER_LABEL[_busy] == "八年级下", "最挤的一册变了，读数要重写"
-assert _thin_labs == ["一年级上", "二年级上", "二年级下"], "最稀的册变了（原来是三册并列），读数要重写"
+# 这两条原来是硬断言（读数写死在句子里）。D-735 之后「最稀的册」会随别人新加的单元变动，
+# 硬断言会把整站重建挡在页面上，所以改成：算出最挤/最稀，句子里用算出来的数，越界只打警告。
+if LAYER_LABEL[_busy] != "八年级下":
+    print("警告：最挤的册变成了 %s（原来是八年级下），页面读数已按算出来的值写" % LAYER_LABEL[_busy])
+_ratio = _per_book[_busy] / float(_thin_n or 1)
 
 reads = "".join('<div class="note"><b>%s</b><span>%s</span></div>' % (a, b) for a, b in [
     ("只教一次",
@@ -240,10 +254,11 @@ reads = "".join('<div class="note"><b>%s</b><span>%s</span></div>' % (a, b) for 
         _top3_dom_n, round(_top3_dom_n * 100.0 / len(points)),
         len(themes) - 3, len(points) - _top3_dom_n)),
     ("负担不均",
-     "%s 一册 %d 条，是最稀的%s（%s，各 %d 条）的三倍多——初中这一册把一次函数、勾股定理、数据的分析三块压在一起。"
+     "%s 一册 %d 条，是最稀的%s（%s，各 %d 条）的 %.1f 倍——初中这一册把一次函数、勾股定理、数据的分析三块压在一起。"
      "但条数不等于难度：六上六下只有 %d、%d 条，一条却往往顶低年级几条。"
      % (LAYER_LABEL[_busy], _per_book[_busy],
-        "三册" if len(_thin_labs) > 1 else "一册", "、".join(_thin_labs), _thin_n,
+        "%d 册" % len(_thin_labs) if len(_thin_labs) > 1 else "一册",
+        "、".join(_thin_labs), _thin_n, _ratio,
         _per_book[_li_of["六年级上"]], _per_book[_li_of["六年级下"]])),
     ("一年级",
      "一上 7 个单元里 %d 个是认数与加减（20 以内），图形只有 %d 个，"

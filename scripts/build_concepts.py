@@ -89,17 +89,17 @@ def base(c, subject, name, text, typ, bid, grade, sem, page, source, origin, uni
 # ---------------- 数学 ----------------
 def collect_math():
     out = []
-    hs_on = bool(os.environ.get("MATH_HS"))
+    # 高中 5 册（math-a-*）的知识层由 build_math_hs_knowledge.py 产出，最小字段里带 stage="hs"。
+    # 2026-12-29（D-730）：先单独建好、默认不进总表，等判域与结构树都落定。
+    # 2026-12-29（D-735）：已落定，正式接入——闸拆掉，高中 214 条与 K-9 一起进总表，
+    # 一次重建全部下游。要临时退回只看 K-9：$env:MATH_HS=0。
+    k9_only = os.environ.get("MATH_HS") == "0"   # 临时只看 K-9 时设 0
     for book in sorted(glob.glob(os.path.join(ROOT, "data", "derived", "math", "math-*"))):
         idx = os.path.join(book, "knowledge_index.json")
         if not os.path.exists(idx):
             continue
         d = json.load(open(idx, encoding="utf-8"))
-        # 高中 5 册（math-a-*）的知识层由 build_math_hs_knowledge.py 产出，最小字段里带 stage="hs"。
-        # 2026-12-29（D-730）：概念层先单独建好、默认不进总表——它一进来，所有吃 concepts.json
-        # 的页面（星图、链、判域、三份 Marble 报告）都会跟着动，那是高中线单独一轮的活。
-        # 要验高中这条链能不能通，临时跑：$env:MATH_HS=1; python scripts/build_concepts.py
-        if d.get("stage") == "hs" and not hs_on:
+        if d.get("stage") == "hs" and k9_only:
             continue
         bid, grade, sem = d.get("book_id"), d.get("grade"), d.get("semester")
         for u in d.get("units", []) or []:
@@ -235,7 +235,9 @@ for s in by_subj:
     print("\n[%s] %d 条 | 有页码 %d (%.0f%%) | type %s" % (
         s, by_subj[s], n_page[s], 100.0 * n_page[s] / by_subj[s],
         {t: n for (ss, t), n in by_type.items() if ss == s}))
-    print("     年级:", dict(sorted(by_grade[s].items())))
+    # 高中册的 grade 可能缺省（None），排序时把 None 排到最后，别让 print 崩在交付前
+    print("     年级:", dict(sorted(by_grade[s].items(),
+                                  key=lambda kv: (kv[0] is None, kv[0] or 0))))
 
 payload = {
     "version": 1,
@@ -247,7 +249,9 @@ payload = {
         "count": len(concepts),
         "by_subject": dict(by_subj),
         "by_type": {"%s:%s" % k: v for k, v in by_type.items()},
-        "by_grade": {s: {str(k): v for k, v in sorted(by_grade[s].items())} for s in by_subj},
+        "by_grade": {s: {str(k): v for k, v in
+                           sorted(by_grade[s].items(), key=lambda kv: (kv[0] is None, kv[0] or 0))}
+                           for s in by_subj},
         "with_page": dict(n_page),
         "repeats": len(reps),
     },

@@ -59,7 +59,8 @@ def hard_ancestors(i):
 
 
 def okey(c):
-    return ((c["grade"] - 1) * 2 + SEM.get(c.get("semester"), 0),
+    # D-735：高中册 grade 可能缺省，排序按 10 年级兜底，别让候选池在排序上崩。
+    return (((c.get("grade") or 10) - 1) * 2 + SEM.get(c.get("semester"), 0),
             c.get("unit_index") or 99,
             c["printed_page"] if c.get("printed_page") is not None else 9999)
 

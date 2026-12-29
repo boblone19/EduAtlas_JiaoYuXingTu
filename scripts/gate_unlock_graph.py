@@ -55,8 +55,13 @@ for p in (CON, SUP, CHEM, PHY):
 
 
 def okey(c):
-    """册次 + 单元 + 页：教材序的完整键（跨册比较只看前两段）。"""
-    return ((c["grade"] - 1) * 2 + SEM.get(c.get("semester"), 0),
+    """册次 + 单元 + 页：教材序的完整键（跨册比较只看前两段）。
+
+    D-735：高中册（math-a-*）的 grade 字段可能缺省，排序键里按 10 年级（高一起）兜底，
+    否则整条闸门会在排序上崩掉——闸门崩了，后面的页面全停在旧数上。
+    """
+    g = c.get("grade") or 10
+    return ((g - 1) * 2 + SEM.get(c.get("semester"), 0),
             c.get("unit_index") or 99,
             c["printed_page"] if c.get("printed_page") is not None else 9999)
 

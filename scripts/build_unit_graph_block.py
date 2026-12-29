@@ -42,8 +42,18 @@ def WF(w):
 
 
 def book_label(bid, grade, sem):
-    """册标签：跟页面上的写法一致（「七年级 上」）。湖南版之类带后缀的照后缀走。"""
-    g = CN[grade - 1] + "年级" if 1 <= grade <= 9 else str(grade) + "年级"
+    """册标签：跟页面上的写法一致（「七年级 上」）。湖南版之类带后缀的照后缀走。
+
+    D-735：高中册（math-a-*）的 grade 可能缺省，缺省按高一（10）算；10–12 年级写「高一/高二/高三」，
+    不写「10 年级」——站上高中册一律用高一/高二/高三这套叫法。
+    """
+    grade = grade or 10
+    if 1 <= grade <= 9:
+        g = CN[grade - 1] + "年级"
+    elif 10 <= grade <= 12:
+        g = ("高一", "高二", "高三")[grade - 10]
+    else:
+        g = str(grade) + "年级"
     return g + (" 上" if sem == "a" else " 下")
 
 
