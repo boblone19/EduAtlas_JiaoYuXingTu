@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数的改写和求近似数 · 互动课件（四年级上册 1.3）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>1.3 数的改写和求近似数 · 互动课件</h1>
+ <div class="sub">人教版四年级上册 · 第一单元 教材第 17–18 页 ｜ 整万整亿数改写（等号）、四舍五入到万位 / 亿位（约等号）</div></div>
+ <div class="crumb">配套节页：《1.3 数的改写和求近似数》（四年级上册） ｜ 做一做保持纸笔</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 四年级上册 · 1.3 数的改写和求近似数（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function mono(p,x,y,s,a){return tx(p,x,y,s,Object.assign({"font-family":"Consolas,'Courier New',monospace"},a||{}));}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²]+[0-9A-Za-z°′%/……()（）℃³²]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,10,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||15)/2-1,label,{"font-size":o.fs||15,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+const STEPS=[
+ {tab:"1 数的改写",title:"活动 1 · 整万、整亿数的改写（例 7）",pill:"改写",desc:"分级找到万位或亿位，去掉末尾的 4 个或 8 个 0，再写上“万”或“亿”。",tips:"改写后大小不变，用等号“＝”。",expr:"25000000＝2500 万",ruleTitle:"改写：大小不变",rule:"把整万数末尾的 4 个 0 去掉、写上“万”；把整亿数末尾的 8 个 0 去掉、写上“亿”。改写只是换一种写法，数的大小不变，所以用“＝”。",scope:"对应教材第 17 页例 7；做一做改写保持纸笔。"},
+ {tab:"2 四舍五入到万位",title:"活动 2 · 求万位近似数（例 8）",pill:"四舍五入",desc:"省略万位后面的尾数，要看千位：小于 5 舍去，等于或大于 5 向前一位进 1。",tips:"看尾数最高位（千位）。",expr:"182068≈18 万",ruleTitle:"四舍五入法",rule:"省略万位后面的尾数时，看千位上的数：千位小于 5，把万位后面的尾数舍去并改写成 0；千位等于或大于 5，先向万位进 1，再舍去尾数。近似数用“≈”。",scope:"对应教材第 18 页例 8 前两题。"},
+ {tab:"3 四舍五入到亿位",title:"活动 3 · 省略亿位后面的尾数",pill:"进一",desc:"省略亿位后面的尾数要看千万位；遇连续进位要一步一步进。",tips:"9876540000≈99 亿。",expr:"9876540000≈99 亿",ruleTitle:"亿位近似数",rule:"省略亿位后面的尾数，看千万位：小于 5 舍去，大于或等于 5 向亿位进 1。9876540000 的千万位是 7，进 1 后 98 亿变成 99 亿（连续进位）。",scope:"对应教材第 18 页“试一试”；做一做保持纸笔。"},
+ {tab:"4 小结核对",title:"活动 4 · 随堂核对",pill:"4 题",desc:"完成 4 题核对，答完显示得分。",tips:"改写用＝，近似用≈。",expr:"＝ 与 ≈",ruleTitle:"核对建议",rule:"改写是精确相等，去掉固定个数的 0 并加单位；求近似数是接近的数，用四舍五入，关键看省略部分的最高位。",scope:"核对题依据第 17–18 页编制。"}
+];
+const RW=[
+ {n:"25000000",g:"2500|0000",unit:"万",z:4,res:"2500"},
+ {n:"30000",g:"3|0000",unit:"万",z:4,res:"3"},
+ {n:"200000000",g:"2|0000|0000",unit:"亿",z:8,res:"2"},
+ {n:"530500000000",g:"5305|0000|0000",unit:"亿",z:8,res:"5305"}
+];
+const WAN=[
+ {n:182068,wan:18,qian:2,act:"舍",res:"18",full:"180000"},
+ {n:218309,wan:21,qian:8,act:"入",res:"22",full:"220000"}
+];
+const YI=[
+ {n:1034500000,yi:10,qian:3,act:"舍",res:"10"},
+ {n:9876540000,yi:98,qian:7,act:"入",res:"99",carry:true}
+];
+const state={step:0,rw:0,rstep:0,wan:0,wstep:0,yi:0,ystep:0,score:0,picks:{}};
+const QUIZ=[
+ {q:"25000000 改写成用“万”作单位的数是（ ）。",opts:["25 万","2500 万","25000 万","250 万"],ans:1,why:"去掉末尾 4 个 0，25000000＝2500 万。"},
+ {q:"30000 改写成用“万”作单位的数是（ ）。",opts:["30 万","300 万","3 万","3000 万"],ans:2,why:"30000 去掉 4 个 0 是 3，即 3 万。"},
+ {q:"182068 省略万位后面的尾数，约是（ ）。",opts:["19 万","18 万","182 万","20 万"],ans:1,why:"千位是 2，小于 5，舍去，182068≈18 万。"},
+ {q:"9876540000 省略亿位后面的尾数，约是（ ）。",opts:["98 亿","100 亿","99 亿","987 亿"],ans:2,why:"千万位是 7，向亿位进 1，98 亿→99 亿。"}
+];
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,36,10,"#fff","#99f6e4",1.5);tx(g,78,246,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14.5);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*18:567,l,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function draw(g,i){card(g);if(i===0)d1(g);if(i===1)d2(g);if(i===2)d3(g);if(i===3)d4(g);}
+/* 分级数字串：groups 如 ["2500","0000"]，hi 组内字符下标集合 */
+function gradeNum(g,groups,cx,y,fs,hiSet,color){
+ fs=fs||30;const cw=fs*0.62,gap=14;
+ const widths=groups.map(s=>s.length*cw);const total=widths.reduce((a,b)=>a+b,0)+gap*(groups.length-1);
+ let x=cx-total/2;const centers=[];
+ groups.forEach((s,gi)=>{const w=widths[gi];centers.push(x+w/2);
+  rc(g,x-6,y-fs-6,w+12,fs+16,8,"#f8fafc","#cbd5e1",1.3);
+  [...s].forEach((ch,ci)=>{const hl=hiSet&&hiSet[gi]&&hiSet[gi].includes(ci);
+   if(hl)rc(g,x+ci*cw-2,y-fs-2,cw,fs+8,5,"#fef3c7","#f59e0b",1.4);
+   mono(g,x+ci*cw,y,ch,{"font-size":fs,"font-weight":hl?900:700,fill:hl?"#b45309":(color||"#1f2937")});});
+  x+=w+gap;});
+ return centers;
+}
+function d1(g){
+ stem(g,"先分级，找到万位或亿位，再去掉末尾的 0。");
+ RW.forEach((r,i)=>btn(g,60+i*132,268,120,34,r.n.length>9?r.unit+"（"+r.n.slice(0,4)+"…）":r.unit+"（"+r.n+"）","rw",String(i),state.rw===i,{fs:12.5}));
+ const R=RW[state.rw],st=state.rstep;
+ const groups=R.g.split("|");
+ const hi0={};groups.forEach((grp,gi)=>{if(/^0+$/.test(grp))hi0[gi]=[...grp].map((_,i)=>i);});
+ rc(g,60,312,544,150,14,"#fff","#99f6e4",1.5);
+ tx(g,332,344,"原数（四位一级）",{"font-size":14,"font-weight":800,"text-anchor":"middle",fill:"#64748b"});
+ gradeNum(g,groups,332,392,30,st>=1?hi0:null,st>=1?"#94a3b8":"#1f2937");
+ if(st>=1){tx(g,332,432,"去掉末尾 "+R.z+" 个 0，写上“"+R.unit+"”",{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:"#b45309"});}
+ if(st>=2){
+  rc(g,120,478,424,44,10,"#f0fdf4","#86efac",1.6);
+  mono(g,332,508,R.n+" ＝ "+R.res+" "+R.unit,{"font-size":23,"font-weight":900,"text-anchor":"middle",fill:"#166534"});
+ }
+ const {kx,ky}=ctrl(g,"分步");
+ btn(g,kx+18,ky+58,252,38,"下一步 →","rnext",null,st>=2,{fs:14});
+ btn(g,kx+18,ky+104,252,34,"重置","rreset",null,false,{fs:13});
+ rc(g,kx+18,ky+150,252,190,10,"#fff","#99f6e4",1.3);
+ let yy=ky+180;
+ ["① 分级：从右往左每 4 位一级。","② 找万位 / 亿位，去掉后面的 4 / 8 个 0。","③ 写上单位，用等号连接。"].forEach((t,i)=>{if(i<=st)yy=wt(g,t,kx+34,yy,224,21,13.5,"#374151")+8;});
+ bar(g,st>=2?R.n+" ＝ "+R.res+" "+R.unit+"（大小不变）。":"改写只换写法，数的大小不变。",st>=2);
+}
+/* 数轴：单位 unit（万/亿），数据 n 原始整数，lo 为目标单位整数下界 */
+function numberLine(g,n,unit,lo,step,act){
+ const ax0=110,ax1=560,ay=372;const scale=unit==="万"?10000:1e8;
+ const val=n/scale,hi=lo+1,mid=lo+0.5;
+ const X=v=>ax0+(v-lo)/(hi-lo)*(ax1-ax0);
+ rc(g,ax0,ay-16,X(mid)-ax0,32,0,"#dcfce7",null);
+ rc(g,X(mid),ay-16,ax1-X(mid),32,0,"#ffedd5",null);
+ el("line",{x1:ax0,y1:ay,x2:ax1,y2:ay,stroke:"#475569","stroke-width":2},g);
+ [lo,mid,hi].forEach((v,i)=>{el("line",{x1:X(v),y1:ay-6,x2:X(v),y2:ay+6,stroke:"#475569","stroke-width":1.6},g);
+  tx(g,X(v),ay+26,(i===1?mid.toFixed(1):String(v))+unit,{"font-size":12.5,"text-anchor":"middle",fill:i===1?"#dc2626":"#475569","font-weight":i===1?800:400});});
+ el("line",{x1:X(mid),y1:ay-26,x2:X(mid),y2:ay+8,stroke:"#dc2626","stroke-width":1.6,"stroke-dasharray":"5 4"},g);
+ tx(g,X(mid),ay-32,"分界点（尾数最高位＝5）",{"font-size":12,"text-anchor":"middle",fill:"#dc2626"});
+ const cx=X(val);const shown=step>=2;
+ el("circle",{cx,cy:ay,r:9,fill:shown?(act==="舍"?"#16a34a":"#ea580c"):"#0f766e",stroke:"#fff","stroke-width":2},g);
+ tx(g,cx,ay-16,String(n),{"font-size":14,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+ tx(g,(ax0+X(mid))/2,ay+48,"“舍”区间（< 5）",{"font-size":12.5,"text-anchor":"middle",fill:"#166534"});
+ tx(g,(X(mid)+ax1)/2,ay+48,"“入”区间（≥ 5）",{"font-size":12.5,"text-anchor":"middle",fill:"#9a3412"});
+}
+function d2(g){
+ stem(g,"省略万位后面的尾数：看千位上的数。");
+ WAN.forEach((r,i)=>btn(g,60+i*150,268,138,34,r.n+" 万位","wan",String(i),state.wan===i,{fs:13}));
+ const R=WAN[state.wan],st=state.wstep;
+ numberLine(g,R.n,"万",R.wan,st,R.act);
+ /* 数位分解 */
+ rc(g,60,436,544,90,12,"#fff","#99f6e4",1.4);
+ const groups=[String(R.wan),String(R.n%10000).padStart(4,"0")];
+ const c2=gradeNum(g,groups,232,474,26,st>=1?{1:[0]}:null);
+ tx(g,c2[0],510,"万级",{"font-size":12,"text-anchor":"middle",fill:"#64748b"});
+ tx(g,c2[1],510,"个级",{"font-size":12,"text-anchor":"middle",fill:"#64748b"});
+ tx(g,392,466,"千位是 "+R.qian,{"font-size":15,"font-weight":800,fill:st>=1?(R.act==="舍"?"#166534":"#ea580c"):"#374151"});
+ if(st>=2)tx(g,392,494,R.act==="舍"?"< 5，舍去万位后尾数":"≥ 5，向万位进 1",{"font-size":14,"font-weight":800,fill:R.act==="舍"?"#166534":"#ea580c"});
+ if(st>=3)tx(g,392,516,R.n+" ≈ "+R.res+" 万",{"font-size":15,"font-weight":900,fill:"#166534"});
+ const {kx,ky}=ctrl(g,"分步");
+ btn(g,kx+18,ky+58,252,38,"下一步 →","wnext",null,st>=3,{fs:14});
+ btn(g,kx+18,ky+104,252,34,"重置","wreset",null,false,{fs:13});
+ rc(g,kx+18,ky+150,252,190,10,"#fff","#99f6e4",1.3);
+ let yy=ky+180;
+ ["① 找到万位（万级）。","② 看尾数最高位千位。","③ <5 舍，≥5 入，再写“万”。"].forEach((t,i)=>{if(i<=st)yy=wt(g,t,kx+34,yy,224,21,13.5,"#374151")+8;});
+ bar(g,st>=3?R.n+"≈"+R.res+" 万（四舍五入）。":"先看千位，再决定舍还是入。",st>=3);
+}
+function d3(g){
+ stem(g,"省略亿位后面的尾数：看千万位上的数。");
+ YI.forEach((r,i)=>btn(g,60+i*150,268,138,34,r.n+" 亿位","yi",String(i),state.yi===i,{fs:13}));
+ const R=YI[state.yi],st=state.ystep;
+ numberLine(g,R.n,"亿",R.yi,st,R.act);
+ rc(g,60,436,544,90,12,"#fff","#99f6e4",1.4);
+ const s=String(R.n);const groups=[s.slice(0,-8),s.slice(-8,-4),s.slice(-4)];
+ gradeNum(g,groups,232,474,24,st>=1?{1:[0]}:null);
+ tx(g,232,510,"亿级 · 万级 · 个级",{"font-size":12,"text-anchor":"middle",fill:"#64748b"});
+ tx(g,400,466,"千万位是 "+R.qian,{"font-size":15,"font-weight":800,fill:st>=1?(R.act==="舍"?"#166534":"#ea580c"):"#374151"});
+ if(st>=2)tx(g,400,494,R.act==="舍"?"< 5，舍去亿位后尾数":(R.carry?"≥ 5，进 1 后连续进位":"≥ 5，向亿位进 1"),{"font-size":13.5,"font-weight":800,fill:R.act==="舍"?"#166534":"#ea580c"});
+ if(st>=3)tx(g,400,516,R.n+" ≈ "+R.res+" 亿",{"font-size":15,"font-weight":900,fill:"#166534"});
+ const {kx,ky}=ctrl(g,"分步");
+ btn(g,kx+18,ky+58,252,38,"下一步 →","ynext",null,st>=3,{fs:14});
+ btn(g,kx+18,ky+104,252,34,"重置","yreset",null,false,{fs:13});
+ rc(g,kx+18,ky+150,252,190,10,"#fff","#99f6e4",1.3);
+ let yy=ky+180;
+ ["① 找到亿位，分级。","② 看千万位。","③ 舍或入，注意连续进位。"].forEach((t,i)=>{if(i<=st)yy=wt(g,t,kx+34,yy,224,21,13.5,"#374151")+8;});
+ bar(g,st>=3?R.n+"≈"+R.res+" 亿。":"千万位决定舍与入。",st>=3);
+}
+function d4(g){rc(g,60,232,876,120,14,"#f0fdfa","#99f6e4",1.5);tx(g,84,266,"两种符号",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ rc(g,84,282,410,52,10,"#fff","#99f6e4",1.3);tx(g,100,305,"改写：大小不变，用 ＝",{"font-size":14.5,"font-weight":800,fill:"#0f766e"});tx(g,100,326,"25000000＝2500 万",{"font-size":13.5,fill:"#374151"});
+ rc(g,510,282,410,52,10,"#fff","#fde68a",1.3);tx(g,526,305,"近似数：接近即可，用 ≈",{"font-size":14.5,"font-weight":800,fill:"#92400e"});tx(g,526,326,"182068≈18 万",{"font-size":13.5,fill:"#374151"});
+ rc(g,60,372,876,150,14,"#fffbeb","#fde68a",1.5);tx(g,84,404,"四舍五入看哪一位",{"font-size":17,"font-weight":800,fill:"#92400e"});
+ wt(g,"省略到万位看千位，省略到亿位看千万位——也就是“省略部分的最高位”。这一位小于 5 就舍去，等于或大于 5 就向前一位进 1。进 1 后若前一位满十，要连续进位（如 98 亿进 1 得 99 亿）。",84,432,828,24,15,"#78350f");}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="rw"){state.rw=Number(v);state.rstep=0;render();}
+ else if(a==="rnext"){if(state.rstep<2){state.rstep++;render();}}
+ else if(a==="rreset"){state.rstep=0;render();}
+ else if(a==="wan"){state.wan=Number(v);state.wstep=0;render();}
+ else if(a==="wnext"){if(state.wstep<3){state.wstep++;render();}}
+ else if(a==="wreset"){state.wstep=0;render();}
+ else if(a==="yi"){state.yi=Number(v);state.ystep=0;render();}
+ else if(a==="ynext"){if(state.ystep<3){state.ystep++;render();}}
+ else if(a==="yreset"){state.ystep=0;render();}});
+render();
+</script>
+</body>
+</html>
