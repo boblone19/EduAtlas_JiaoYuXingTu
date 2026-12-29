@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>解决问题 · 互动课件（六年级上册 2.4）</title>
+<style>
+:root{--teal:#0f766e;--amber:#b45309;--red:#dc2626;--green:#15803d;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}
+body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;box-shadow:0 8px 24px rgba(13,148,136,.18);}
+.head h1{margin:0 0 6px;font-size:23px;letter-spacing:.5px;}
+.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s;}
+.tab:hover{background:#f0fdfa;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 4px 12px rgba(15,118,110,.3);}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;box-shadow:0 4px 18px rgba(15,23,42,.05);}
+.panel.active{display:block;}
+.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:stretch;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px 8px 4px;min-width:0;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}
+.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}
+.scope .bt{color:#92400e;}
+.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;transition:.12s;line-height:1.5;}
+.opt:hover{border-color:var(--teal);background:#f0fdfa;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}
+.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:var(--muted);margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;line-height:1.7;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;break-inside:avoid;border:none;box-shadow:none;}.head{box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>2.4 解决问题 · 互动课件</h1>
+    <div class="sub">人教版六年级上册 · 教材第 25–27 页 ｜ 连续求一个数的几分之几 · 比一个数少几分之几（线段图）</div>
+  </div>
+  <div class="crumb">配套节页：《2.4 解决问题》教材页（六年级上册） ｜ 本课件做例 5、例 6 的画图分析；做一做与练习五在纸质教材完成</div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="panels"></div>
+  <div class="foot-note">EduAtlas 小学数学 · 六年级上册 · 2.4 解决问题互动课件（自包含，无外部资源）<br>建议配合教材第 25–27 页使用；做一做与练习请在课本上完成。</div>
+</div>
+
+<script>
+"use strict";
+const SVGNS="http://www.w3.org/2000/svg";
+const VB="32 160 936 440";
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},attrs||{}),parent);t.textContent=s;return t;}
+function mrect(parent,x,y,w,h,rx,fill,stroke,sw){return el("rect",{x,y,width:w,height:h,rx:rx||14,fill:fill||"#fbfcfe",stroke:stroke||"#e5e7eb","stroke-width":sw||1.5},parent);}
+function line(parent,x1,y1,x2,y2,stroke,sw,dash){return el("line",{x1,y1,x2,y2,stroke:stroke||"#94a3b8","stroke-width":sw||2,"stroke-dasharray":dash||""},parent);}
+function estimateW(s,size){let w=0;for(const ch of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……]/.test(ch)?size:size*0.56;return w;}
+function wrapLines(s,maxW,size){
+  const tokens=s.match(/[0-9A-Za-z]+(?:[.．\-+×÷=^°′%/……()（）]+[0-9A-Za-z°′%/……()（）]+)*|[^\s0-9A-Za-z]|\s+/g)||[];
+  const noHead="，。、；：）】」’”";
+  const out=[];let l="";
+  for(const tk of tokens){
+    if(/^\s+$/.test(tk)){if(l&&!l.endsWith(" "))l+=" ";continue;}
+    if(estimateW(l+tk,size)>maxW&&l.trim()!==""){
+      if(noHead.includes(tk)){l+=tk;continue;}
+      out.push(l.replace(/\s+$/,""));l=tk;
+    }else l+=tk;
+  }
+  if(l.trim())out.push(l.replace(/\s+$/,""));
+  return out;
+}
+function wrapText(parent,s,x,y,maxW,lh,size,fill){let yy=y;wrapLines(s,maxW,size).forEach(ln=>{txt(parent,x,yy,ln,{"font-size":size,fill});yy+=lh;});return yy;}
+function svgBtn(g,x,y,w,h,label,act,val,on,opts){
+  opts=opts||{};
+  const gg=el("g",{"data-act":act,style:"cursor:pointer"},g);
+  if(val!==undefined&&val!==null)gg.setAttribute("data-val",val);
+  const main=opts.main||"#0d9488",bd=opts.bd||"#5eead4",fg=opts.fg||"#0f766e";
+  mrect(gg,x,y,w,h,10,on?main:"#fff",on?main:bd,1.6);
+  txt(gg,x+w/2,y+h/2+(opts.fs||15.5)/2-1,label,{"font-size":opts.fs||15.5,"font-weight":700,fill:on?"#fff":fg,"text-anchor":"middle"});
+  return gg;
+}
+
+const STEPS=[
+ {tab:"1 例5 连乘",title:"活动 1 · 连续求一个数的几分之几（教材 P25 例 5）",pill:"双阴影网格",
+  desc:"休闲场所 4800 m²，3/5 开辟为运动健身区，器械类占运动区的 1/4。画图看器械区有多大。",
+  tips:"连续求一个数的几分之几，要分清每一步把谁看作单位“1”。",expr:"4800 × 3/5 × 1/4 = 720（m²）",
+  ruleTitle:"例 5 两种思路",rule:"先求运动区：4800×3/5＝2880（m²），再求器械区：2880×1/4＝720（m²），综合 4800×3/5×1/4＝720。也可先求器械区占整个场所的 3/5×1/4＝3/20，再 4800×3/20＝720。",
+  scope:"对应教材第 25–26 页例 5 与反思。P28 做一做、练习五在纸质教材完成。"},
+ {tab:"2 例6 少几分之几",title:"活动 2 · 比一个数少几分之几（教材 P27 例 6）",pill:"线段图",
+  desc:"餐馆原来每天厨余 100 kg，现在比原来减少 1/4。用线段图看现在是多少千克。",
+  tips:"“比原来少 1/4”，减少的部分是原来的 1/4；现在占原来的 1−1/4。",expr:"100 − 100×1/4 = 100×(1−1/4) = 75（kg）",
+  ruleTitle:"例 6 两种方法",rule:"方法一：先求减少多少，100×1/4＝25（kg），再 100−25＝75（kg）。方法二：先求现在占原来的几分之几，1−1/4＝3/4，再 100×3/4＝75（kg）。",
+  scope:"对应教材第 27 页例 6 与回顾反思。练习五在纸质教材完成。"},
+ {tab:"3 方法网络",title:"活动 3 · 两类分数乘法问题对比",pill:"找单位 1",
+  desc:"把“连续求几分之几”和“比一个数少几分之几”连起来。",
+  tips:"先找单位“1”：“的”前面、“比”后面的量通常是单位“1”。",expr:"单位 1 已知用乘法；分清中间量",
+  ruleTitle:"解题要点",rule:"①连续求：单位“1”在变化，前一步的结果是后一步的单位“1”，可连乘或先求总对应率；②少几分之几：可用“总量−减少量”，也可用“总量×(1−分率)”；③画图能清楚表示数量关系。",
+  scope:"小结覆盖例 5、例 6。做一做与练习请在纸质教材完成。"},
+ {tab:"4 小结核对",title:"活动 4 · 随堂核对",pill:"4 题",
+  desc:"完成 4 题核对，答完显示得分，可反复修改。",
+  tips:"先圈出每一步的单位“1”，再决定连乘还是用 1−分率。",expr:"找单位 1 → 画图 → 列式",
+  ruleTitle:"核对建议",rule:"注意题目问的是“减少量”还是“现在量”；连续求时不要把两个分率的单位“1”混为一谈。",
+  scope:"核对题依据例 5、例 6 编制；课本做一做、练习请在纸质教材完成。"}
+];
+
+const state={step:0,score:0,picks:{},s1:0,s2:0};
+
+const QUIZ=[
+ {q:"例 5 中求器械类健身区域面积，正确的综合算式是（ ）。",opts:["4800×3/5×1/4","4800×1/4","4800×3/5+1/4","4800×(3/5−1/4)"],ans:0,why:"先乘 3/5 求运动区，再乘 1/4 求器械区，连乘。"},
+ {q:"例 5 中器械类区域面积占整个休闲场所的（ ）。",opts:["3/5","1/4","3/20","7/20"],ans:2,why:"3/5×1/4＝3/20。"},
+ {q:"例 6 求“现在每天厨余多少千克”，下面列式错误的是（ ）。",opts:["100−100×1/4","100×(1−1/4)","100×3/4","100×1/4"],ans:3,why:"100×1/4 求的是减少的 25 kg，不是现在的 75 kg。"},
+ {q:"一条路长 120 m，第一天修了全长的 1/3，第二天修了余下的 1/2，第二天修了（ ）m。",opts:["40","60","80","20"],ans:0,why:"第一天后余下 120×(1−1/3)=80 m，第二天修 80×1/2=40 m。"}
+];
+
+const tabsEl=document.getElementById("tabs"),panelsEl=document.getElementById("panels");
+STEPS.forEach((s,i)=>{
+ const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.dataset.step=i;
+ b.addEventListener("click",()=>{state.step=i;render();});tabsEl.appendChild(b);
+ const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panelsEl.appendChild(p);
+});
+
+function render(){
+ [...tabsEl.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panelsEl.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);
+ panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const goal=document.createElement("p");goal.className="goal";goal.textContent=s.desc;panel.appendChild(goal);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":s.title});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ drawCanvas(svg,state.step);
+ drawRight(side,state.step);
+ if(state.step===3)drawQuiz(panel);
+}
+
+function drawCanvas(g,i){
+ mrect(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);
+ txt(g,64,202,STEPS[i].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700,fill:"#0f172a"});
+ if(i===0)drawS1(g);
+ if(i===1)drawS2(g);
+ if(i===2)drawS3(g);
+ if(i===3)drawS4(g);
+}
+function stemCard(g,text){mrect(g,60,224,544,42,10,"#ffffff","#99f6e4",1.5);txt(g,78,252,text,{"font-size":17,"font-weight":800,fill:"#0f766e"});}
+function bottomBar(g,text,ok){
+ mrect(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);
+ const lines=wrapLines(text,512,14.5);
+ const ys=lines.length>1?[557,575]:[567];
+ lines.slice(0,2).forEach((ln,i)=>txt(g,76,ys[i],ln,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));
+}
+function ctrlCard(g,title,sub){
+ const kx=628,ky=222,kw=288,kh=358;
+ mrect(g,kx,ky,kw,kh,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,kx+18,ky+32,title,{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ if(sub)wrapText(g,sub,kx+18,ky+54,kw-36,19,13,"#0f766e");
+ return {kx,ky,kw,kh};
+}
+function readCard(g,title,lines,formula,sub2){
+ line(g,392,340,392,512,"#e5e7eb",1.2);
+ txt(g,404,352,title,{"font-size":13.5,"font-weight":800,fill:"#0f766e"});
+ let y=376;
+ lines.forEach(ln=>{y=wrapText(g,ln,404,y,176,19,13.5,"#334155")+2;});
+ mrect(g,400,452,184,56,10,"#f0fdf4","#86efac",1.4);
+ txt(g,492,476,formula,{"font-size":14.5,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ if(sub2)txt(g,492,499,sub2,{"font-size":12.5,"font-weight":700,fill:"#15803d","text-anchor":"middle"});
+}
+function defsPatterns(g){
+ const defs=el("defs",{},g);
+ const p1=el("pattern",{id:"hatchRed",width:8,height:8,patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"},defs);
+ el("rect",{width:8,height:8,fill:"#fee2e2"},p1);
+ el("line",{x1:0,y1:0,x2:0,y2:8,stroke:"#f87171","stroke-width":1.4},p1);
+ const p2=el("pattern",{id:"crossRed",width:8,height:8,patternUnits:"userSpaceOnUse"},defs);
+ el("rect",{width:8,height:8,fill:"#fecaca"},p2);
+ el("path",{d:"M0 0L8 8M8 0L0 8",stroke:"#dc2626","stroke-width":1.1},p2);
+}
+
+/* ============ S1 例5 双阴影网格 ============ */
+function drawS1(g){
+ const s=state.s1;
+ defsPatterns(g);
+ stemCard(g,"4800 m² 中，3/5 是运动区；器械占运动区的 1/4。");
+ mrect(g,60,276,544,252,12,"#ffffff","#cbd5e1",1.4);
+ // 网格 5 列 x 4 行
+ const gx=96,gy=302,cw=42,ch=32,cols=5,rows=4;
+ txt(g,gx+cols*cw/2,294,"整个场所 4800 m²",{"font-size":13.5,"font-weight":800,fill:"#334155","text-anchor":"middle"});
+ if(s>=1) el("rect",{x:gx,y:gy,width:cw*3,height:ch*4,fill:"url(#hatchRed)"},g);
+ if(s>=2) el("rect",{x:gx,y:gy,width:cw*3,height:ch,fill:"url(#crossRed)"},g);
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+   el("rect",{x:gx+c*cw,y:gy+r*ch,width:cw,height:ch,fill:"none",stroke:"#94a3b8","stroke-width":1},g);
+ }
+ // 图例
+ el("rect",{x:96,y:440,width:16,height:12,fill:"url(#hatchRed)",stroke:"#f87171"},g);
+ txt(g,117,451,"运动区 3/5",{"font-size":12,"font-weight":700,fill:"#991b1b"});
+ el("rect",{x:210,y:440,width:16,height:12,fill:"url(#crossRed)",stroke:"#dc2626"},g);
+ txt(g,231,451,"器械占运动区 1/4",{"font-size":12,"font-weight":700,fill:"#991b1b"});
+ const notes=[
+  "先看整个场所：4800 m²，单位“1”是整个休闲场所。",
+  "运动健身区占 3/5：4800×3/5＝2880（m²）。",
+  "器械区占运动区的 1/4：2880×1/4＝720（m²）。",
+  "综合 4800×3/5×1/4＝720；也可先算 3/5×1/4＝3/20，4800×3/20＝720。"
+ ];
+ wrapText(g,notes[s],96,474,286,18,12.8,"#334155");
+ const forms=["4800 m²","= 2880 m²","= 720 m²","720 m²"];
+ const subs=["找单位 1","第一步","第二步","两种方法 ✓"];
+ readCard(g,"当前步骤",[notes[s]],forms[s],subs[s]);
+ bottomBar(g, s===3?"4800×3/5×1/4＝720（m²）；先求总对应率 3/20 也可。":"点“下一步”，先涂运动区，再涂器械区。", s===3);
+ const {kx,ky}=ctrlCard(g,"分步画图","按顺序涂出两层分数。");
+ svgBtn(g,kx+18,ky+86,158,34,s>=3?"已到结论 ✓":"下一步","s1next",null,s>=3,{fs:14});
+ svgBtn(g,kx+184,ky+86,68,34,"重置","s1reset",null,false,{fs:13.5});
+ mrect(g,kx+18,ky+138,252,196,10,"#fffbeb","#fde68a",1.3);
+ txt(g,kx+32,ky+162,"单位“1”在变",{"font-size":13.5,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"第一步把整个场所看作单位“1”；第二步把运动区 2880 m² 看作新的单位“1”。前一步的结果是后一步的标准。",kx+32,ky+184,228,20,12.5,"#78350f");
+}
+
+/* ============ S2 例6 线段图 ============ */
+function drawS2(g){
+ const s=state.s2;
+ stemCard(g,"原来 100 kg，现在比原来减少 1/4。");
+ mrect(g,60,276,544,252,12,"#ffffff","#cbd5e1",1.4);
+ const x0=150,x1=560,seg=(x1-x0)/4;
+ // 原来
+ txt(g,76,320,"原来",{"font-size":14,"font-weight":800,fill:"#334155"});
+ line(g,x0,298,x1,298,"#334155",1.4); line(g,x0,298,x0,304,"#334155",1.4); line(g,x1,298,x1,304,"#334155",1.4);
+ txt(g,(x0+x1)/2,290,"100 kg",{"font-size":13.5,"font-weight":800,fill:"#334155","text-anchor":"middle"});
+ line(g,x0,312,x1,312,"#334155",2);
+ for(let i=0;i<=4;i++) line(g,x0+i*seg,306,x0+i*seg,318,"#334155",1.6);
+ // 现在
+ txt(g,76,402,"现在",{"font-size":14,"font-weight":800,fill:"#0f766e"});
+ line(g,x0,394,x0+3*seg,394,"#0f766e",2.6);
+ line(g,x0+3*seg,394,x1,394,s>=1?"#dc2626":"#94a3b8",2.2,"6 5");
+ for(let i=0;i<=4;i++) line(g,x0+i*seg,388,x0+i*seg,400,i<=3?"#0f766e":"#94a3b8",1.6);
+ // 减少标注
+ line(g,x0+3*seg,372,x1,372,"#dc2626",1.3);
+ line(g,x0+3*seg,372,x0+3*seg,378,"#dc2626",1.3); line(g,x1,372,x1,378,"#dc2626",1.3);
+ txt(g,(x0+3*seg+x1)/2,366,"比原来少 1/4",{"font-size":12.5,"font-weight":800,fill:"#dc2626","text-anchor":"middle"});
+ // 现在问号括号
+ line(g,x0,414,x0+3*seg,414,"#0f766e",1.3);
+ line(g,x0,414,x0,420,"#0f766e",1.3); line(g,x0+3*seg,414,x0+3*seg,420,"#0f766e",1.3);
+ txt(g,x0+1.5*seg,432,"？kg",{"font-size":13.5,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ const notes=[
+  "原来 100 kg，平均分成 4 份，减少这样的 1 份。",
+  "方法一：先求减少 100×1/4＝25（kg），再 100−25＝75（kg）。",
+  "方法二：现在占原来的 1−1/4＝3/4，100×3/4＝75（kg）。",
+  "答：现在这家餐馆每天厨余大约是 75 kg。"
+ ];
+ wrapText(g,notes[s],76,452,512,20,13.5,"#334155");
+ bottomBar(g, s===3?"100−100×1/4 = 100×(1−1/4) = 75（kg）。":"点“下一步”，看两种解法。", s===3);
+ const {kx,ky}=ctrlCard(g,"分步分析","对照线段图看两种方法。");
+ svgBtn(g,kx+18,ky+86,158,34,s>=3?"已到结论 ✓":"下一步","s2next",null,s>=3,{fs:14});
+ svgBtn(g,kx+184,ky+86,68,34,"重置","s2reset",null,false,{fs:13.5});
+ mrect(g,kx+18,ky+138,252,196,10,"#fffbeb","#fde68a",1.3);
+ txt(g,kx+32,ky+162,"找准单位“1”",{"font-size":13.5,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"“比原来减少 1/4”中，单位“1”是原来的 100 kg；减少量是 100 的 1/4，不是现在的 1/4。",kx+32,ky+184,228,20,12.5,"#78350f");
+}
+
+/* ============ S3 方法网络 ============ */
+function drawS3(g){
+ mrect(g,48,222,372,358,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,64,248,"解题三步",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ const nets=[
+  {t:"① 找单位“1”",d:"“的”前面、“比”后面的量通常是单位“1”；连续问题中单位“1”会变化。",c:"#0f766e",bg:"#ffffff",bd:"#99f6e4"},
+  {t:"② 画图示",d:"连续求用双阴影网格；少几分之几用线段图，标出减少的部分。",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"③ 列式检验",d:"连续求可连乘或先求总对应率；少几分之几可用总量减、或乘 (1−分率)。",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"}
+ ];
+ nets.forEach((n,k)=>{
+  const y=260+k*99;
+  mrect(g,64,y,340,93,12,n.bg,n.bd,1.5);
+  txt(g,80,y+28,n.t,{"font-size":15.5,"font-weight":800,fill:n.c});
+  wrapText(g,n.d,80,y+50,308,17.5,12.8,"#374151");
+ });
+ const cards=[
+  {t:"例 5 · 连续求",d:"4800×3/5×1/4＝720；或先求 3/20 再乘 4800。",c:"#0f766e",bg:"#f0fdfa",bd:"#99f6e4"},
+  {t:"例 6 · 少几分之几",d:"100−100×1/4＝75；100×(1−1/4)＝75。",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"回顾反思",d:"画图能清晰表示数量关系，注意分数表示谁的几分之几。",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"}
+ ];
+ cards.forEach((cc2,k)=>{
+  const y=216+k*120;
+  mrect(g,436,y,480,108,14,cc2.bg,cc2.bd,1.6);
+  txt(g,458,y+30,cc2.t,{"font-size":17,"font-weight":800,fill:cc2.c});
+  wrapText(g,cc2.d,458,y+54,440,20,14.5,"#374151");
+ });
+}
+
+/* ============ S4 核对引导 ============ */
+function drawS4(g){
+ mrect(g,60,232,876,120,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,84,266,"做题三步",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ const steps=["1. 圈出每步单位“1”","2. 画图：网格或线段","3. 列式并检查求的是哪部分"];
+ steps.forEach((t,i)=>{
+  const x=84+i*286;
+  mrect(g,x,282,268,52,10,"#ffffff","#99f6e4",1.3);
+  txt(g,x+16,314,t,{"font-size":14,"font-weight":800,fill:"#0f766e"});
+ });
+ mrect(g,60,372,876,150,14,"#fffbeb","#fde68a",1.5);
+ txt(g,84,404,"核对要点",{"font-size":17,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"① 例 5 两个分率的单位“1”不同，不能直接把 3/5 和 1/4 相加；② 例 6 的 1/4 是“原来 100 kg”的 1/4；③ 看清问题问减少量还是现在量；④ 结果带单位。下方 4 题答完显示得分，可反复修改。",84,432,828,24,15,"#78350f");
+}
+
+/* ================= 右栏 HTML ================= */
+function drawRight(side,i){
+ const s=STEPS[i];
+ const rule=document.createElement("div");rule.className="box rule";
+ rule.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";
+ side.appendChild(rule);
+ const scope=document.createElement("div");scope.className="box scope";
+ scope.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";
+ side.appendChild(scope);
+ const tip=document.createElement("div");tip.className="box";
+ tip.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";
+ side.appendChild(tip);
+}
+
+/* ================= 测验 ================= */
+function drawQuiz(panel){
+ const qb=document.createElement("div");qb.className="quiz";
+ const qtitle=document.createElement("div");qtitle.className="q";
+ qtitle.textContent="随堂核对（4 题，答完显示得分；可反复修改）";qb.appendChild(qtitle);
+ QUIZ.forEach((item,qi)=>{
+   const qd=document.createElement("div");qd.style.marginBottom="14px";
+   const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+item.q;qd.appendChild(qq);
+   const opts=document.createElement("div");opts.className="opts";
+   item.opts.forEach((op,oi)=>{
+     const b=document.createElement("button");b.className="opt";b.textContent=op;b.dataset.q=qi;b.dataset.o=oi;
+     b.addEventListener("click",()=>answer(qi,oi,opts,qd));
+     opts.appendChild(b);
+   });
+   qd.appendChild(opts);
+   const fb=document.createElement("div");fb.className="feedback";fb.dataset.fb=qi;qd.appendChild(fb);
+   qb.appendChild(qd);
+ });
+ const score=document.createElement("div");score.className="score";score.id="score";
+ score.textContent="当前得分："+state.score+" / 4（选择答案后即时反馈）";
+ qb.appendChild(score);
+ panel.appendChild(qb);
+}
+function answer(qi,oi,opts,qd){
+ const item=QUIZ[qi];const fb=qd.querySelector("[data-fb]");
+ [...opts.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;
+   if(k===item.ans)b.classList.add("correct");
+   if(k===oi&&oi!==item.ans)b.classList.add("wrong");
+   if(k!==item.ans)b.disabled=true;
+ });
+ if(oi===item.ans){
+   if(state.picks[qi]===undefined)state.score++;
+   state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+item.why;
+ }else{
+   state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+item.why;
+ }
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4（答错可点正确项继续）";
+}
+
+/* ================= 事件委托 ================= */
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");
+ if(!b)return;
+ const a=b.dataset.act;
+ if(a==="s1next"){state.s1=Math.min(3,state.s1+1);render();}
+ else if(a==="s1reset"){state.s1=0;render();}
+ else if(a==="s2next"){state.s2=Math.min(3,state.s2+1);render();}
+ else if(a==="s2reset"){state.s2=0;render();}
+});
+
+render();
+</script>
+</body>
+</html>
