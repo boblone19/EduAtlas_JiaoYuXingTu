@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>常用的面积单位 · 互动课件（三年级下册 4.3）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--orange:#c2410c;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>4.3 常用的面积单位 · 互动课件</h1>
+ <div class="sub">人教版三年级下册 · 第四单元 图形的面积 教材第 54 页 ｜ 认识平方厘米、平方分米、平方米，建立单位大小的表象，区分长度单位与面积单位</div></div>
+ <div class="crumb">配套节页：《4.3 常用的面积单位》（三年级下册） ｜ “做一做”保持纸笔</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 三年级下册 · 4.3 常用的面积单位（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,10,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||15)/2-1,label,{"font-size":o.fs||15,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+const UNITS={
+ cm2:{name:"平方厘米",sym:"cm²",side:"边长 1 厘米的正方形",ref:"手指甲的面积接近 1 平方厘米；纽扣、小橡皮面也很小。",ex:"1 cm²",size:120,color:"#0f766e",fill:"#ccfbf1"},
+ dm2:{name:"平方分米",sym:"dm²",side:"边长 1 分米的正方形",ref:"手掌面、粉笔盒一个面的面积大约是 1 平方分米。",ex:"1 dm²",size:150,color:"#0d9488",fill:"#99f6e4"},
+ m2:{name:"平方米",sym:"m²",side:"边长 1 米的正方形",ref:"用报纸拼出边长 1 米的正方形，大约能站下十几名同学。",ex:"1 m²",size:170,color:"#c2410c",fill:"#fed7aa"}
+};
+const STEPS=[
+ {tab:"1 认识三个单位",title:"活动 1 · 平方厘米、平方分米、平方米",pill:"单位表象",desc:"点一点单位，看边长规定和生活中的大小参照。",tips:"面积单位是边长为 1 的正方形的大小。",expr:"cm² · dm² · m²",ruleTitle:"常用面积单位",rule:"边长 1 厘米的正方形面积是 1 平方厘米；边长 1 分米的是 1 平方分米；边长 1 米的是 1 平方米。",scope:"对应教材第 54 页三个单位及手指甲、报纸拼正方形等参照。"},
+ {tab:"2 生活参照配一配",title:"活动 2 · 哪个面用哪个单位",pill:"建立表象",desc:"先点一个物品，再点它适合的面积单位，把物品送进对应的单位筐。",tips:"很小的面用 cm²，桌面等用 dm²，地面用 m²。",expr:"小→cm²　中→dm²　大→m²",ruleTitle:"选择单位看大小",rule:"测量较小物体表面（邮票、橡皮）用平方厘米；测量桌面、手掌面用平方分米；测量教室、操场等较大面积用平方米。",scope:"对应教材第 54 页“找一找周围物体的面”。"},
+ {tab:"3 长度还是面积",title:"活动 3 · 区分长度单位与面积单位",pill:"易混辨析",desc:"1 厘米是一条线段，1 平方厘米是一个正方形的面；判断下面的量该用长度还是面积。",tips:"量长短用长度单位，量面的大小用面积单位。",expr:"长度→cm/dm/m　面积→cm²/dm²/m²",ruleTitle:"长度与面积不同",rule:"长度单位（厘米、分米、米）量的是线段的长短；面积单位（平方厘米、平方分米、平方米）量的是面的大小。周长是一周的长度，用长度单位。",scope:"对应教材第 54 页概念辨析与第 4.5 节进率铺垫。"},
+ {tab:"4 小结核对",title:"活动 4 · 随堂核对",pill:"4 题",desc:"完成 4 题核对，答完显示得分。",tips:"先看量的是“长短”还是“面的大小”，再选单位。",expr:"边长 1 的正方形 → 1 个面积单位",ruleTitle:"核对建议",rule:"记牢三个单位的边长规定与生活参照；长度单位不带平方，面积单位带平方。",scope:"核对题依据第 54 页编制。"}
+];
+const state={step:0,u:"cm2",sel:null,placed:{},lv:{},score:0,picks:{}};
+const ITEMS=[
+ {id:"nail",label:"手指甲面",u:"cm2",hint:"很小的面，接近 1 平方厘米。"},
+ {id:"stamp",label:"邮票面",u:"cm2",hint:"邮票面积很小，用平方厘米。"},
+ {id:"palm",label:"手掌面",u:"dm2",hint:"手掌面大约 1 平方分米。"},
+ {id:"box",label:"粉笔盒面",u:"dm2",hint:"粉笔盒一个面大约 1 平方分米。"},
+ {id:"desk",label:"课桌面",u:"dm2",hint:"课桌面约二十几平方分米。"},
+ {id:"floor",label:"教室地面",u:"m2",hint:"教室地面很大，用平方米。"}
+];
+const LV=[
+ {t:"课桌的长",k:"len",why:"“长”是一条线段的长短，用长度单位。"},
+ {t:"课桌面的大小",k:"area",why:"“面的大小”是面积，用面积单位。"},
+ {t:"黑板一周的长度（周长）",k:"len",why:"周长是一周的长度，用长度单位。"},
+ {t:"黑板面的大小",k:"area",why:"黑板面的大小是面积，用面积单位。"}
+];
+const QUIZ=[
+ {q:"边长 1 厘米的正方形，面积是（ ）。",opts:["1 平方厘米","1 厘米","1 平方分米","1 米"],ans:0,why:"边长 1 厘米的正方形面积是 1 平方厘米。"},
+ {q:"手指甲的面积大约是 1（ ）。",opts:["平方厘米","平方分米","平方米","厘米"],ans:0,why:"手指甲很小，约 1 平方厘米。"},
+ {q:"测量教室地面的面积，用（ ）作单位最合适。",opts:["平方厘米","平方分米","平方米","厘米"],ans:2,why:"教室地面很大，用平方米。"},
+ {q:"下面说法正确的是（ ）。",opts:["1 厘米和 1 平方厘米一样","1 平方厘米是边长 1 厘米的正方形的大小","面积单位就是长度单位","1 平方米比 1 平方分米小"],ans:1,why:"厘米量长度，平方厘米量面积，二者不同。"}
+];
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,34,10,"#fff","#99f6e4",1.5);tx(g,78,245,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*17:567,l,{"font-size":14,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function draw(g,i){card(g);if(i===0)d1(g);if(i===1)d2(g);if(i===2)d3(g);if(i===3)d4(g);}
+/* 活动1 */
+function d1(g){
+ stem(g,"点一点，认识三个面积单位。");
+ [["cm2","cm²"],["dm2","dm²"],["m2","m²"]].forEach(([v,l],i)=>btn(g,60+i*120,262,110,32,l,"u",v,state.u===v,{fs:14}));
+ const U=UNITS[state.u];
+ /* 正方形（各自示意尺寸，不按同一比例） */
+ const s=U.size,cx=200,cy=400;
+ rc(g,cx-s/2,cy-s/2,s,s,6,U.fill,U.color,3);
+ tx(g,cx,cy-6,U.sym,{"font-size":34,"font-weight":900,"text-anchor":"middle",fill:U.color});
+ tx(g,cx,cy+26,U.name,{"font-size":17,"font-weight":800,"text-anchor":"middle",fill:U.color});
+ tx(g,cx,cy+s/2+24,"示意图，大小不按同一比例",{"font-size":11.5,"text-anchor":"middle",fill:"#94a3b8"});
+ /* 右侧说明卡 */
+ rc(g,330,306,274,190,12,"#fff","#99f6e4",1.4);
+ tx(g,348,334,"规定",{"font-size":15,"font-weight":800,fill:"#0f766e"});
+ wt(g,U.side+"，面积就是 1 "+U.name+"。",348,360,240,21,14,"#1f2937");
+ tx(g,348,420,"生活参照",{"font-size":15,"font-weight":800,fill:"#9a3412"});
+ wt(g,U.ref,348,446,240,21,13.5,"#374151");
+ const {kx,ky}=ctrl(g,"记一记");
+ rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);
+ wt(g,"· 边长 1 厘米 → 1 平方厘米\n· 边长 1 分米 → 1 平方分米\n· 边长 1 米 → 1 平方米\n\n单位前的“平方”表示量的是面。",kx+34,ky+86,224,23,13.5,"#374151");
+ bar(g,U.side+"，面积是 1 "+U.name+"。",true);
+}
+/* 活动2 配对 */
+function d2(g){
+ stem(g,"先点物品，再点下方单位筐。");
+ const pos=[[60,300],[238,300],[416,300],[60,356],[238,356],[416,356]];
+ ITEMS.forEach((it,i)=>{
+  const [x,y]=pos[i],done=state.placed[it.id],sel=state.sel===it.id;
+  rc(g,x,y,168,48,10,done?"#f0fdf4":sel?"#ccfbf1":"#fff",done?"#86efac":sel?"#0d9488":"#cbd5e1",sel?2.4:1.5);
+  tx(g,x+84,y+30,it.label+(done?"  ✓":""),{"font-size":14.5,"font-weight":700,"text-anchor":"middle",fill:done?"#166534":"#1f2937"});
+  const gg=el("g",{"data-act":"item","data-val":it.id,style:"cursor:pointer"},g);
+  rc(gg,x,y,168,48,10,"transparent","transparent",0);
+ });
+ /* 单位筐 */
+ const baskets=[["cm2","平方厘米",60],["dm2","平方分米",246],["m2","平方米",432]];
+ baskets.forEach(([k,n,x])=>{
+  const U=UNITS[k];
+  rc(g,x,420,172,100,12,"#fff",U.color,1.8);
+  tx(g,x+86,444,n,{"font-size":14.5,"font-weight":900,"text-anchor":"middle",fill:U.color});
+  const inside=ITEMS.filter(it=>state.placed[it.id]===k).map(it=>it.label);
+  if(inside.length)wt(g,inside.join("、"),x+12,466,148,18,12.5,"#166534");
+  else tx(g,x+86,486,"（等待放入）",{"font-size":12,"text-anchor":"middle",fill:"#cbd5e1"});
+  const bg=el("g",{"data-act":"basket","data-val":k,style:"cursor:pointer"},g);
+  rc(bg,x,420,172,100,12,"transparent","transparent",0);
+ });
+ const doneN=Object.keys(state.placed).length;
+ let msg;
+ if(doneN===ITEMS.length)msg="全部配好：小面用平方厘米，桌面用平方分米，地面用平方米。";
+ else if(state.flash)msg=state.flash;
+ else if(state.sel){const it=ITEMS.find(x=>x.id===state.sel);msg="已选「"+it.label+"」，点一个单位筐。";}
+ else msg="点一个物品开始配对。";
+ bar(g,msg,doneN===ITEMS.length);
+ const {kx,ky}=ctrl(g,"怎么选");
+ rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);
+ wt(g,"看物体面的大小：\n· 很小（指甲、邮票）→ cm²\n· 中等（手掌、桌面）→ dm²\n· 很大（地面、操场）→ m²",kx+34,ky+86,224,23,13.5,"#374151");
+}
+/* 活动3 长度 vs 面积 */
+function d3(g){
+ stem(g,"比一比：一条线段和一个面。");
+ /* 左：1cm 线段 */
+ rc(g,60,300,250,110,12,"#fff","#99f6e4",1.4);
+ tx(g,185,326,"1 厘米（长度）",{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ el("line",{x1:120,y1:368,x2:250,y2:368,stroke:"#0f766e","stroke-width":4},g);
+ el("line",{x1:120,y1:360,x2:120,y2:376,stroke:"#0f766e","stroke-width":2},g);
+ el("line",{x1:250,y1:360,x2:250,y2:376,stroke:"#0f766e","stroke-width":2},g);
+ tx(g,185,398,"一条线段，量长短",{"font-size":12.5,"text-anchor":"middle",fill:"#64748b"});
+ /* 右：1cm² 正方形 */
+ rc(g,330,300,274,110,12,"#fff","#fed7aa",1.4);
+ tx(g,467,326,"1 平方厘米（面积）",{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:"#9a3412"});
+ rc(g,445,336,44,44,3,"#fed7aa","#c2410c",2.5);
+ tx(g,467,364,"1 cm²",{"font-size":12,"font-weight":900,"text-anchor":"middle",fill:"#9a3412"});
+ tx(g,467,398,"一个正方形的面，量大小",{"font-size":12.5,"text-anchor":"middle",fill:"#64748b"});
+ /* 4 条判断：两行两列 */
+ const pos=[[60,424],[330,424],[60,470],[330,470]];
+ LV.forEach((it,i)=>{
+  const [x,y]=pos[i],res=state.lv[i];
+  rc(g,x,y,274,40,10,"#fff","#e5e7eb",1.3);
+  tx(g,x+12,y+25,it.t,{"font-size":13,"font-weight":700,fill:"#1f2937"});
+  btn(g,x+150,y+7,58,26,"长度","lv",i+":len",res==="len",{fs:12});
+  btn(g,x+214,y+7,52,26,"面积","lv",i+":area",res==="area",{fs:12});
+  if(res!==undefined){const good=res===it.k;tx(g,x+266,y+25,good?"✓":"✗",{"font-size":15,"font-weight":900,"text-anchor":"middle",fill:good?"#166534":"#dc2626"});}
+ });
+ const done=Object.keys(state.lv).length;
+ const last=Object.keys(state.lv).pop();
+ let msg="判断每个量该用长度单位还是面积单位。";
+ if(last!==undefined){const it=LV[+last];const ok=state.lv[last]===it.k;msg=(ok?"正确：":"再想想：")+it.why;}
+ bar(g,done===4?"4 个判断完成：长短和周长用长度，面的大小用面积。":msg,done===4);
+ const {kx,ky}=ctrl(g,"辨析");
+ rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);
+ wt(g,"长度单位：厘米、分米、米（不带平方）。\n面积单位：平方厘米、平方分米、平方米（带平方）。\n周长是“一周的长度”，仍用长度单位。",kx+34,ky+86,224,23,13.5,"#374151");
+}
+/* 活动4 */
+function d4(g){
+ rc(g,60,232,876,120,14,"#f0fdfa","#99f6e4",1.5);tx(g,84,266,"三个单位",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ const cs=[["1 cm²","边长 1 cm"],["1 dm²","边长 1 dm"],["1 m²","边长 1 m"]];
+ cs.forEach((c,i)=>{const x=84+i*280;rc(g,x,282,260,52,10,"#fff","#99f6e4",1.3);tx(g,x+130,305,c[0],{"font-size":16,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});tx(g,x+130,326,c[1],{"font-size":12.5,"text-anchor":"middle",fill:"#374151"});});
+ rc(g,60,372,876,150,14,"#fffbeb","#fde68a",1.5);tx(g,84,404,"选用口诀",{"font-size":17,"font-weight":800,fill:"#92400e"});
+ wt(g,"很小的面用平方厘米，中等的面用平方分米，很大的面用平方米。量线段长短用长度单位，量面的大小用面积单位；周长是一周的长度，用长度单位。",84,432,828,24,15,"#78350f");
+}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="u"){state.u=v;render();}
+ else if(a==="item"){state.sel=v;state.flash=null;render();}
+ else if(a==="basket"){if(state.sel){const it=ITEMS.find(x=>x.id===state.sel);if(it.u===v){state.placed[it.id]=v;state.sel=null;state.flash=null;}else{state.flash="「"+it.label+"」的面用这个单位不合适，再看看它有多大。";}render();}}
+ else if(a==="lv"){const[k,val]=v.split(":");state.lv[k]=val;render();}});
+render();
+</script>
+</body>
+</html>
