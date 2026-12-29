@@ -245,7 +245,7 @@ h4.seg span{font:400 12.5px/1.8 "Microsoft YaHei",sans-serif;color:#9a9aa2;lette
 .tool:hover{border-color:var(--blue-tag);background:#f7fbfe}
 .tool b{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
 .tool span{display:block;font-size:12.5px;line-height:1.75;color:#8a8a92}
-.tool.static{cursor:default}
+.tool.static{cursor:default;grid-column:1/-1}
 .tool.static:hover{border-color:var(--line);background:#fcfcfd}
 footer{max-width:1240px;margin:0 auto;padding:0 28px 64px;font-size:12.5px;line-height:2;color:#9a9aa2}
 footer b{color:#6a6a72;font-weight:600}
@@ -596,6 +596,19 @@ def chn_jr_addl() -> tuple[int, int, int] | None:
             n_topic += 1
             n_q += len(t.get("drills") or []) + len(t.get("quiz") or [])
     return len(books), n_topic, n_q
+
+
+def chn_skill_n(domain: str) -> int:
+    """语文能力点页（prim/chn/skills.html）里某个域的作者条目数。D-705：60 条只补两个空域，
+    单独计数、不并入教材的 686 条；数字从 chn_skill_framework.json 现读，不写死 47 / 13。"""
+    p = DERIVED / "chn" / "chn_skill_framework.json"
+    if not p.exists():
+        return 0
+    try:
+        meta = json.loads(p.read_text(encoding="utf-8")).get("meta") or {}
+    except Exception:
+        return 0
+    return int((meta.get("by_domain_author") or {}).get(domain, 0) or 0)
 
 
 def unit_word(book: str) -> str:
@@ -1299,8 +1312,10 @@ def render(grade_html: str, book_href) -> str:
             notes = ('<ul class="notes">'
                      '<li><b>课时按教材篇目算</b>：一篇课文、一次习作、一个语文园地，各算一课。</li>'
                      '<li><b>会认 / 会写</b>是 %d 册按字去重后的合计数，单册字数在节页生字表和字词索引里。</li>'
-                     '<li>按字查课文：<a class="lk" href="prim/chn/chars.html">字词索引</a>（一字一条，回链到那一课）。</li>'
-                     % n
+                     '<li>按字查课文：<a class="lk" href="prim/chn/chars.html">字词索引</a>（一字一条，回链到那一课）；'
+                     '按能力点查：<a class="lk" href="prim/chn/skills.html">语文能力点</a>'
+                     '（语法与标点 %d 条 + 字形与词语 %d 条，来自课外专项讲义，每条带出处）。</li>'
+                     % (n, chn_skill_n("Grammar & Punctuation"), chn_skill_n("Spelling & Word Study"))
                      + addl_li
                      + '</ul>')
         elif subj == "en":
@@ -1518,6 +1533,8 @@ def render(grade_html: str, book_href) -> str:
         <span>按字、词、句子找课文，从搜到的位置点回原页。</span></a>
       <a class="tool" href="prim/chn/chars.html"><b>字词索引</b>
         <span>小学语文一字一条，按字或拼音查册课。</span></a>
+      <a class="tool" href="prim/chn/skills.html"><b>语文能力点</b>
+        <span>语法与标点 {chn_skill_n("Grammar & Punctuation")} 条 · 字形与词语 {chn_skill_n("Spelling & Word Study")} 条，按册查，每条带讲义出处（D-705）。</span></a>
       <a class="tool" href="curriculum-std.html"><b>课标对照</b>
         <span>义务教育数学课程标准 2022 的内容要求条目。</span></a>
       <a class="tool" href="process.html"><b>过程能力层</b>

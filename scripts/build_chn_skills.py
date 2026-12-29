@@ -1,0 +1,289 @@
+# -*- coding: utf-8 -*-
+"""语文能力点页（课外专项）—— 把 chn_skill_framework.json 的 authored 渲染成静态页
+   `output/web/prim/chn/skills.html`。
+
+   这一页只放「我们补的」条目（src=author，D-705/D-706），不放教材 686 条；
+   教材口径仍在 marble.html「语文」块（D-232/D-704）。分开放，是为了让读者一眼看出
+   「教材本来有多少」与「我们补了多少」，而不是把它们混成一锅。
+
+   数据来源只有两个文件，不抄第二份文案：
+     · data/derived/chn/chn_skill_framework.json  的 authored[]（60 条，带讲义出处与页码）
+     · data/derived/grade_age.json                的 books[]（册名：一年级上…六年级下）
+   判定表（哪一讲挂哪个域）在 data/derived/chn/chn_addl_map.json，改那边即可，本脚本不认域。
+
+   写盘一律 newline="\\n"（与全站 CSS/HTML 口径一致）。
+"""
+import json
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+FW = os.path.join(ROOT, "data", "derived", "chn", "chn_skill_framework.json")
+GA = os.path.join(ROOT, "data", "derived", "grade_age.json")
+OUT = os.path.join(ROOT, "output", "web", "prim", "chn", "skills.html")
+
+# 只排小学 12 册；初中/高中没有 addl 讲义文本层，不硬凑
+PRI = ["chn-g1a", "chn-g1b", "chn-g2a", "chn-g2b", "chn-g3a", "chn-g3b",
+       "chn-g4a", "chn-g4b", "chn-g5a", "chn-g5b", "chn-g6a", "chn-g6b"]
+DOM_ORDER = ["Grammar & Punctuation", "Spelling & Word Study"]
+
+
+def esc(s):
+    return (str(s if s is not None else "")
+            .replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;"))
+
+
+CSS = """
+/* 语文能力点页 · 只写本页独有的清单版式；颜色全部取 _base.css 的变量，不另写色号 */
+.sk-wrap{max-width:1000px;margin:0 auto;padding:0 20px 70px}
+.sk-top{border-bottom:1px solid var(--line);background:#fff}
+.sk-top .in{max-width:1000px;margin:0 auto;padding:13px 20px;display:flex;justify-content:space-between;
+  align-items:center;gap:14px;font-size:13.5px;color:var(--sub)}
+.sk-top b{color:var(--ink);font-size:14px}
+.sk-top a{color:var(--blue);text-decoration:none}
+.sk-head{background:#fff;border:1px solid var(--line);border-radius:3px;padding:34px 42px 30px;margin-top:26px}
+.sk-head h1{margin:0 0 6px;font-size:27px;line-height:1.45;letter-spacing:.01em}
+.sk-head .kick{font-size:12.5px;color:var(--sub);letter-spacing:.06em;margin-bottom:10px}
+.sk-head .lede{margin:10px 0 0;font-size:15.5px;line-height:1.95;color:#3a3a40}
+.sk-chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.sk-chip{font-size:12.5px;padding:5px 12px;border-radius:999px;background:#f2f2f5;color:#4a4a52;border:1px solid #e6e6ec}
+.sk-chip b{color:var(--ink)}
+.sk-chip.warm{background:var(--warm-soft);border-color:var(--warm-tag);color:var(--warm-ink)}
+.sk-chip.sum{background:var(--sum-soft);border-color:var(--sum-tag);color:var(--sum-ink)}
+.sk-scope{margin:20px 0 0;padding:16px 20px;background:var(--tip-soft);border:1px solid var(--tip-line);
+  border-radius:4px;font-size:14px;line-height:1.9;color:#2f3d4a}
+.sk-scope b{color:var(--blue)}
+.sk-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:22px 0 0;font-size:13px}
+.sk-filters .lb{color:var(--sub);margin-right:2px}
+.sk-btn{font:inherit;font-size:13px;padding:6px 13px;border-radius:999px;border:1px solid #dedee6;
+  background:#fff;color:#4a4a52;cursor:pointer}
+.sk-btn:hover{border-color:#b9d3e6;color:var(--blue)}
+.sk-btn.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.sk-sec{margin:30px 0 0}
+.sk-sec>h2{font-size:19px;margin:0 0 4px;display:flex;align-items:baseline;gap:10px}
+.sk-sec>h2 .n{font-size:13px;color:var(--sub);font-weight:400}
+.sk-sec>p.note{margin:0 0 14px;font-size:13.5px;color:var(--sub);line-height:1.85}
+.sk-book{margin:20px 0 0}
+.sk-book>h3{margin:0 0 9px;font-size:15px;color:var(--ink);display:flex;align-items:baseline;gap:9px}
+.sk-book>h3 .cnt{font-size:12.5px;color:var(--sub);font-weight:400}
+.sk-item{display:grid;grid-template-columns:96px 1fr 128px;gap:14px;align-items:start;
+  padding:11px 15px;border:1px solid var(--line);border-radius:3px;background:#fff;margin-bottom:7px}
+.sk-item .lk{font-size:12.5px;color:var(--sub);line-height:1.7;padding-top:1px}
+.sk-item .lk b{display:block;color:var(--ink);font-weight:600;font-size:13px}
+.sk-item .bd .t{font-size:15px;line-height:1.6;color:var(--ink)}
+.sk-item .bd .d{margin-top:3px;font-size:13px;line-height:1.8;color:#585860}
+.sk-item .bd .d em{font-style:normal;color:var(--mute)}
+.sk-item .rt{text-align:right;font-size:12px;color:var(--sub);line-height:1.7}
+.sk-tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;border:1px solid}
+.sk-tag.p{background:var(--blue-soft);border-color:var(--blue-tag);color:#0b4a86}
+.sk-tag.c{background:var(--green-soft);border-color:var(--green-tag);color:var(--green-ink)}
+.sk-item.off{display:none}
+.sk-book.off{display:none}
+.sk-sec.off{display:none}
+.sk-foot{margin:34px 0 0;padding:18px 22px;background:#fff;border:1px solid var(--line);border-radius:3px;
+  font-size:13px;line-height:1.95;color:#55555e}
+.sk-foot b{color:var(--ink)}
+@media (max-width:760px){
+  .sk-item{grid-template-columns:1fr;}
+  .sk-item .rt{text-align:left}
+  .sk-head{padding:24px 20px}
+}
+@media print{
+  .sk-filters{display:none}
+  .sk-top{display:none}
+}
+"""
+
+JS = """
+(function(){
+  var btns = document.querySelectorAll('.sk-btn[data-k]');
+  var st = {book:'all', dom:'all', type:'all'};
+  function apply(){
+    var items = document.querySelectorAll('.sk-item');
+    for (var i=0;i<items.length;i++){
+      var it = items[i];
+      var ok = (st.book==='all' || it.getAttribute('data-book')===st.book)
+            && (st.dom==='all'  || it.getAttribute('data-dom')===st.dom)
+            && (st.type==='all' || it.getAttribute('data-type')===st.type);
+      it.className = 'sk-item' + (ok?'':' off');
+    }
+    // 册标题与域块：块内一条都不显示就整块收起来
+    var books = document.querySelectorAll('.sk-book');
+    for (var j=0;j<books.length;j++){
+      var shown = books[j].querySelectorAll('.sk-item:not(.off)').length;
+      books[j].className = 'sk-book' + (shown?'':' off');
+    }
+    var secs = document.querySelectorAll('.sk-sec');
+    for (var k=0;k<secs.length;k++){
+      var s = secs[k];
+      var any = s.querySelectorAll('.sk-item:not(.off)').length;
+      s.className = 'sk-sec' + (any?'':' off');
+    }
+  }
+  for (var i=0;i<btns.length;i++){
+    btns[i].addEventListener('click', function(){
+      var k = this.getAttribute('data-k'), v = this.getAttribute('data-v');
+      st[k] = v;
+      var same = document.querySelectorAll('.sk-btn[data-k="'+k+'"]');
+      for (var n=0;n<same.length;n++) same[n].className = 'sk-btn' + (same[n]===this?' on':'');
+      apply();
+    });
+  }
+})();
+"""
+
+
+def load():
+    fw = json.load(open(FW, encoding="utf-8"))
+    ga = {b["label"]: b for b in json.load(open(GA, encoding="utf-8"))["books"]}
+    # label 反查：grade_age 里 label 是「一年级上」，册 id 是 chn-g1a → 按 li 对齐
+    ga_books = json.load(open(GA, encoding="utf-8"))["books"]
+    labels = {}
+    for i, b in enumerate(ga_books[:12]):
+        labels[PRI[i]] = b["label"]
+    return fw, labels
+
+
+def main():
+    fw, labels = load()
+    authored = [a for a in fw["authored"] if a["book_id"] in PRI]
+    types_cn = {k: (v.get("cn") or v.get("label") or k) if isinstance(v, dict) else k
+                for k, v in (fw.get("types") or {}).items()}
+    # types 里若是字符串定义，直接用兜底中文
+    fallback = {"PROCEDURAL": "程序性", "CONCEPTUAL": "概念性", "LANGUAGE": "语言性",
+                "META": "元认知", "REPRESENTATIONAL": "表征性"}
+    tcn = lambda t: types_cn.get(t) or fallback.get(t, t)
+
+    per_dom = {}
+    per_book = {}
+    for a in authored:
+        per_dom[a["domain"]] = per_dom.get(a["domain"], 0) + 1
+        per_book[a["book_id"]] = per_book.get(a["book_id"], 0) + 1
+    n = len(authored)
+    n_books = len([b for b in PRI if per_book.get(b)])
+    pending = (fw.get("meta") or {}).get("n_authored_pending") or 0
+
+    # ---- 筛选条 ----
+    f_book = ['<button type="button" class="sk-btn on" data-k="book" data-v="all">全部册</button>']
+    for b in PRI:
+        if not per_book.get(b):
+            continue
+        f_book.append('<button type="button" class="sk-btn" data-k="book" data-v="%s">%s<em style="font-style:normal;'
+                      'color:inherit;opacity:.62"> %d</em></button>' % (b, esc(labels[b]), per_book[b]))
+    f_dom = ['<button type="button" class="sk-btn on" data-k="dom" data-v="all">两个域</button>',
+             '<button type="button" class="sk-btn" data-k="dom" data-v="Grammar &amp; Punctuation">语法与标点</button>',
+             '<button type="button" class="sk-btn" data-k="dom" data-v="Spelling &amp; Word Study">字形与词语</button>']
+    f_type = ['<button type="button" class="sk-btn on" data-k="type" data-v="all">两类</button>',
+              '<button type="button" class="sk-btn" data-k="type" data-v="CONCEPTUAL">概念性</button>',
+              '<button type="button" class="sk-btn" data-k="type" data-v="PROCEDURAL">程序性</button>']
+
+    # ---- 条目列表：域 → 册 → 讲次 ----
+    secs = []
+    for dom in DOM_ORDER:
+        rows = [a for a in authored if a["domain"] == dom]
+        if not rows:
+            continue
+        dom_cn = rows[0]["domain_cn"]
+        note = ("标点、句式、病句、修辞、关联词这些「语文园地 · 词句段运用」里的东西。"
+                if dom == "Grammar & Punctuation" else
+                "形近字、同音字、查字法、量词与词语的用法——教材把它们并进识字与写字，这里单独列成条目。")
+        books_html = []
+        for b in PRI:
+            items = [a for a in rows if a["book_id"] == b]
+            if not items:
+                continue
+            lis = []
+            for a in sorted(items, key=lambda x: x["anchor"]["no"]):
+                d = esc(a.get("desc") or "").replace("；", "<br>")
+                if not d:
+                    d = '<em>（讲义第 1 页无编号目标句，待补）</em>'
+                tag = ('p' if a["type"] == "PROCEDURAL" else "c")
+                ev = a.get("evidence") or {}
+                fname = esc(ev.get("file") or "")   # 全名只进 title，右栏放短标签，长文件名会挤成三行
+                src = esc(ev.get("doc") or "讲义")
+                lis.append(
+                    '<div class="sk-item" data-book="%s" data-dom="%s" data-type="%s">'
+                    '<div class="lk"><b>第 %d 讲</b>p%d</div>'
+                    '<div class="bd"><div class="t">%s</div><div class="d">%s</div></div>'
+                    '<div class="rt" title="%s"><span class="sk-tag %s">%s</span><br>%s</div>'
+                    '</div>' % (b, dom, a["type"], a["anchor"]["no"], ev.get("pdf_page") or 1,
+                                esc(a["text"]), d, fname, tag, esc(tcn(a["type"])), src))
+            books_html.append('<div class="sk-book"><h3>%s<span class="cnt">%d 条</span></h3>%s</div>'
+                              % (esc(labels[b]), len(items), "".join(lis)))
+        secs.append('<div class="sk-sec" data-dom="%s"><h2>%s<span class="n">%d 条</span></h2>'
+                    '<p class="note">%s</p>%s</div>' % (dom, dom_cn, len(rows), note, "".join(books_html)))
+
+    body = """<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>语文能力点 · 课外专项 · 小学 12 册</title>
+<link rel="stylesheet" href="_base.css">
+<style>%s</style>
+</head>
+<body>
+<div class="sk-top"><div class="in"><b>语文 · 能力点（课外专项）</b>
+<span><a href="../../index.html#books-chn">← 返回首页 · 语文册表</a> ｜ <a href="chars.html">字词索引</a></span></div></div>
+<div class="sk-wrap">
+<div class="sk-head">
+<div class="kick">对照 ④ 的补短板 · D-705 / D-706</div>
+<h1>语文能力点 · 课外专项</h1>
+<p class="lede">这 %d 条不是教材条目，是<b>课外专项讲义</b>里的讲次——一讲就是一个能力点。
+它们只补两个教材不单列条目的域：<b>语法与标点</b>、<b>字形与词语</b>。教材口径的 686 条仍在
+<a href="../../../marble.html" style="color:var(--blue)">对照页的语文块</a>，两边分开记，不混成一锅。</p>
+<div class="sk-chips">
+<span class="sk-chip">共 <b>%d</b> 条</span>
+<span class="sk-chip warm">语法与标点 <b>%d</b></span>
+<span class="sk-chip sum">字形与词语 <b>%d</b></span>
+<span class="sk-chip">覆盖 <b>%d</b> 册 / 12</span>
+<span class="sk-chip">出处 <b>课外专项讲义</b></span>
+</div>
+<div class="sk-scope"><b>口径四条</b>：<b>①</b> 教材这两处不单列条目——语法散在「语文园地 · 词句段运用」，
+字形融进识字与写字表，所以教材口径只有 2 条 / 0 条，不是没教。<b>②</b> 这里补的是<b>条目</b>，不是课时：
+一讲配一条，讲次号就是出处。<b>③</b> 标题是讲义原题的清洗版，目标句取自讲义第 1 页的「1. … 2. …」，
+机械抽取、未逐条润色；抽不到的标「待补」。<b>④</b> 每条都带讲义文件名与页号，可回原 PDF 核对。</div>
+<div class="sk-filters"><span class="lb">册</span>%s</div>
+<div class="sk-filters"><span class="lb">域</span>%s <span class="lb" style="margin-left:14px">类型</span>%s</div>
+%s
+<div class="sk-foot"><b>还缺的</b>：五上、五下、六上、六下四册的讲义文本层还没入库，那四册共 13 条（语法 8 / 字形 5）
+本轮未列入，等文本层提交后重跑本页即自动补上。<br>
+<b>数据</b>：<code>data/derived/chn/chn_skill_framework.json</code> 的 <code>authored</code>（%d 条，带讲义出处）＋
+<code>data/derived/grade_age.json</code>（册名）；判定表 <code>data/derived/chn/chn_addl_map.json</code>。
+生成脚本 <code>scripts/build_chn_skills.py</code>。教材 686 条的域对照见 <a href="../../../marble.html" style="color:var(--blue)">marble.html 语文块</a>。</div>
+</div>
+<script>%s</script>
+</body>
+</html>
+""" % (CSS, n, n, per_dom.get("Grammar & Punctuation", 0), per_dom.get("Spelling & Word Study", 0),
+       n_books, "".join(f_book), "".join(f_dom), "".join(f_type), "".join(secs), n, JS)
+
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, "w", encoding="utf-8", newline="\n") as f:
+        f.write(body)
+
+    # ---------------------------- 闸门 ----------------------------
+    errs = []
+    if n != len([a for a in fw["authored"]]):
+        errs.append("条目数与 framework 的 authored 不等：%d" % n)
+    if len(secs) != len([d for d in DOM_ORDER if per_dom.get(d)]):
+        errs.append("域块数不对")
+    for a in authored:
+        if not a.get("text"):
+            errs.append("空标题：%s" % a["id"])
+        if a["book_id"] not in labels:
+            errs.append("册不在小学 12 册里：%s" % a["book_id"])
+    if "<script src" in body or "http://" in body or "https://" in body:
+        errs.append("出现外链")
+    if errs:
+        for e in errs[:10]:
+            print("  ✗", e)
+        raise SystemExit("闸门不过：%d 条" % len(errs))
+
+    print("写出 %s（%.1f KB）" % (OUT.replace(ROOT + os.sep, ""), os.path.getsize(OUT) / 1024.0))
+    print("  条目 %d（语法 %d / 字形 %d）· 覆盖 %d 册 · 待补 %d 条" %
+          (n, per_dom.get("Grammar & Punctuation", 0), per_dom.get("Spelling & Word Study", 0), n_books, pending))
+
+
+if __name__ == "__main__":
+    main()
