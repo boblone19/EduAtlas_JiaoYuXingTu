@@ -45,6 +45,7 @@ CN_NUM = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, 
 H1 = re.compile(r'<h1 class="sec"><span class="num">([^<]+)</span>([^<]+)</h1>')
 META = re.compile(r'<div class="sec-meta">(.*?)</div>', re.S)
 PGS = re.compile(r"第\s*(\d+)\s*[–—-]\s*(\d+)\s*页")
+SECNO = re.compile(r"^\s*(\d+(?:\.\d+)*[a-z]?)")
 
 
 def read(p: Path) -> str:
@@ -95,6 +96,9 @@ def scan_book(book: str):
         if chap not in order:
             order.append(chap)
     secs.sort(key=lambda s: sec_key(s["no"]))
+    # 章序按节号（6.1 → 6）排，不按文件名字典序：g1b 的文件名 `-10-` 会排在 `-6-` 前面，
+    # 曾经把「第十章 概率」当成了 u1。
+    order.sort(key=lambda c: min(sec_key(s["no"]) for s in secs if s["chapter"] == c))
     return secs, order
 
 
@@ -123,19 +127,24 @@ def build(book: str) -> None:
         if goals:
             gids = [g["id"] for g in goals]
             # 章级 topic 点持有全章目标（汇总用）；节级点只认 from 开头那个节号，
-            # 「2.1 正文（p44）」→ 挂 2.1。挂不上的记一笔，别悄悄挂满全节。
+            # 「2.1 正文（p44）」→ 挂 2.1，「9.2.1a 正文」→ 挂 9.2.1a。节号可以有三段、
+            # 也可以带 a/b 后缀（9.2.1a）或 * 号（7.3*），所以不能只抓「\d+\.\d+」。
             points[0]["goals"] = gids
             bysec = {}
             for g in goals:
-                m = re.match(r"\s*(\d+\.\d+)", g.get("from") or "")
+                m = SECNO.match(g.get("from") or "")
                 if m:
                     bysec.setdefault(m.group(1), []).append(g["id"])
             for p in points[1:]:
-                p["goals"] = bysec.get(p["label"].split(" ")[0], [])
-            lost = [g["id"] for g in goals
-                    if not re.match(r"\s*(\d+\.\d+)", g.get("from") or "")]
+                m = SECNO.match(p["label"])
+                p["goals"] = bysec.get(m.group(1), []) if m else []
+            lost = [g["id"] for g in goals if not SECNO.match(g.get("from") or "")]
             if lost:
                 print("  ! 目标 from 里没有节号，只挂在章级：%s" % ", ".join(lost))
+            for p in points[1:]:
+                m = SECNO.match(p["label"])
+                if m and m.group(1) in bysec and not p["goals"]:
+                    print("  ! 节 %s 有目标但没挂上" % p["label"])
         units.append({
             "unit_id": uid, "index": idx, "no_cn": chap.split(" ")[0],
             "kind": "unit", "name": chap, "sections": len(own),

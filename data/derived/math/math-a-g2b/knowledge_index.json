@@ -19,14 +19,115 @@
         "printed_start": 1,
         "printed_end": 52
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-a-g2b:u1:g1",
+          "type": "concept",
+          "text": "理解数列、项、首项与通项公式的含义，会由通项公式求指定项、判断某数是否为数列中的项。",
+          "from": "4.1 正文（p1–3）、例1（p3）"
+        },
+        {
+          "id": "mg:math-a-g2b:u1:g2",
+          "type": "concept",
+          "text": "知道有穷数列与无穷数列、递增数列与递减数列、常数列的区分，会用 aₙ₊₁−aₙ 的符号判断单调性。",
+          "from": "4.1 正文（p4）数列的分类与单调性"
+        },
+        {
+          "id": "mg:math-a-g2b:u1:g3",
+          "type": "skill",
+          "text": "会由前几项归纳出简单数列的一个通项公式，会用递推公式表示数列并求前若干项。",
+          "from": "4.1 例2–例5（p5–9）"
+        },
+        {
+          "id": "mg:math-a-g2b:u1:g4",
+          "type": "concept",
+          "text": "理解等差数列的定义与公差，会用定义判断一个数列是否为等差数列并求出公差。",
+          "from": "4.2.1 正文（p12）、例1（p13）"
+        },
+        {
+          "id": "mg:math-a-g2b:u1:g5",
+          "type": "skill",
+          "text": "理解等差中项，会用 aₙ=a₁+(n−1)d 求通项、项数、首项或公差。",
+          "from": "4.2.1 正文（p13–14）、例2、例3（p13–14）"
+        },
+        {
+          "id": "mg:math-a-g2b:u1:g6",
+          "type": "skill",
+          "text": "会用一次函数的眼光看等差数列（aₙ=pn+q），会用性质「m+n=p+q 则 aₘ+aₙ=aₚ+a_q」解题。",
+          "from": "4.2.1 例4、例5（p15–17）"
+        },
+        {
+          "id": "mg:math-a-g2b:u1:g7",
+          "type": "skill",
+          "text": "会用倒序相加法推导等差数列的前 n 项和公式（Sₙ=n(a₁+aₙ)/2 与 Sₙ=na₁+n(n−1)d/2）。",
+          "from": "4.2.2 正文（p18–20）、例6（p20）"
+        },
+        {
+          "id": "mg:math-a-g2b:u1:g8",
+          "type": "skill",
+          "text": "会用等差数列的 Sₙ 公式求项数、求 Sₙ 的最大（小）值，并解决简单的实际问题。",
+          "from": "4.2.2 例7–例9（p21–26）"
+        },
+        {
+          "id": "mg:math-a-g2b:u1:g9",
+          "type": "concept",
+          "text": "理解等比数列的定义与公比，会用定义判断一个数列是否为等比数列。",
+          "from": "4.3.1 正文（p27）、例1（p28）"
+        },
+        {
+          "id": "mg:math-a-g2b:u1:g10",
+          "type": "skill",
+          "text": "理解等比中项，会用 aₙ=a₁qⁿ⁻¹ 求通项、项数、首项或公比。",
+          "from": "4.3.1 正文（p28–29）、例2、例3（p29）"
+        },
+        {
+          "id": "mg:math-a-g2b:u1:g11",
+          "type": "skill",
+          "text": "会用等比数列的性质（m+n=p+q 则 aₘ·aₙ=aₚ·a_q）与「指数型」的函数眼光解题。",
+          "from": "4.3.1 例4–例6（p30–33）"
+        },
+        {
+          "id": "mg:math-a-g2b:u1:g12",
+          "type": "skill",
+          "text": "会用错位相减法推导等比数列的前 n 项和公式，并注意分 q=1 与 q≠1 两种情形。",
+          "from": "4.3.2 正文（p34–36）、例7（p36）"
+        },
+        {
+          "id": "mg:math-a-g2b:u1:g13",
+          "type": "skill",
+          "text": "会用等比数列的求和公式解决求和、增长率与分期付款等实际问题。",
+          "from": "4.3.2 例8、例9（p37–43）"
+        },
+        {
+          "id": "mg:math-a-g2b:u1:g14",
+          "type": "skill",
+          "text": "理解数学归纳法的两步原理（奠基 + 递推），会用数学归纳法证明与正整数有关的等式与不等式。",
+          "from": "4.4 正文（p44–52）"
+        }
+      ],
       "points": [
         {
           "id": "km:math-a-g2b:ch1:topic",
           "type": "topic",
           "label": "第四章 数列",
           "page": 1,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-a-g2b:u1:g1",
+            "mg:math-a-g2b:u1:g2",
+            "mg:math-a-g2b:u1:g3",
+            "mg:math-a-g2b:u1:g4",
+            "mg:math-a-g2b:u1:g5",
+            "mg:math-a-g2b:u1:g6",
+            "mg:math-a-g2b:u1:g7",
+            "mg:math-a-g2b:u1:g8",
+            "mg:math-a-g2b:u1:g9",
+            "mg:math-a-g2b:u1:g10",
+            "mg:math-a-g2b:u1:g11",
+            "mg:math-a-g2b:u1:g12",
+            "mg:math-a-g2b:u1:g13",
+            "mg:math-a-g2b:u1:g14"
+          ]
         },
         {
           "id": "km:math-a-g2b:ch1:sec:4.1",
@@ -36,7 +137,12 @@
           "page": 1,
           "evidence": "section",
           "file": "math-a-g2b-14-1.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2b:u1:g1",
+            "mg:math-a-g2b:u1:g2",
+            "mg:math-a-g2b:u1:g3"
+          ]
         },
         {
           "id": "km:math-a-g2b:ch1:sec:4.2.1",
@@ -46,7 +152,12 @@
           "page": 12,
           "evidence": "section",
           "file": "math-a-g2b-14-2-1.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2b:u1:g4",
+            "mg:math-a-g2b:u1:g5",
+            "mg:math-a-g2b:u1:g6"
+          ]
         },
         {
           "id": "km:math-a-g2b:ch1:sec:4.2.2",
@@ -56,7 +167,11 @@
           "page": 18,
           "evidence": "section",
           "file": "math-a-g2b-14-2-2.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2b:u1:g7",
+            "mg:math-a-g2b:u1:g8"
+          ]
         },
         {
           "id": "km:math-a-g2b:ch1:sec:4.3.1",
@@ -66,7 +181,12 @@
           "page": 27,
           "evidence": "section",
           "file": "math-a-g2b-14-3-1.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2b:u1:g9",
+            "mg:math-a-g2b:u1:g10",
+            "mg:math-a-g2b:u1:g11"
+          ]
         },
         {
           "id": "km:math-a-g2b:ch1:sec:4.3.2",
@@ -76,7 +196,11 @@
           "page": 34,
           "evidence": "section",
           "file": "math-a-g2b-14-3-2.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2b:u1:g12",
+            "mg:math-a-g2b:u1:g13"
+          ]
         },
         {
           "id": "km:math-a-g2b:ch1:sec:4.4",
@@ -86,7 +210,10 @@
           "page": 44,
           "evidence": "section",
           "file": "math-a-g2b-14-4.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2b:u1:g14"
+          ]
         }
       ],
       "stats": {
@@ -105,14 +232,80 @@
         "printed_start": 59,
         "printed_end": 99
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-a-g2b:u2:g1",
+          "type": "concept",
+          "text": "理解平均变化率与瞬时变化率（瞬时速度）的含义，会求平均变化率并估计瞬时变化率。",
+          "from": "5.1.1 正文（p59–63）"
+        },
+        {
+          "id": "mg:math-a-g2b:u2:g2",
+          "type": "skill",
+          "text": "理解导数的定义 f′(x₀)=lim(Δy/Δx)，知道导数就是瞬时变化率，会按定义求函数在某点处的导数。",
+          "from": "5.1.2 正文（p64–67）、例1（p67）"
+        },
+        {
+          "id": "mg:math-a-g2b:u2:g3",
+          "type": "skill",
+          "text": "理解导数的几何意义（曲线在该点处切线的斜率），会求切线方程。",
+          "from": "5.1.2 正文（p68–70）、例2–例5（p69–71）"
+        },
+        {
+          "id": "mg:math-a-g2b:u2:g4",
+          "type": "skill",
+          "text": "会求常数函数、幂函数（y=x、y=x²、y=1/x、y=√x）的导数，并记住基本初等函数的导数公式表。",
+          "from": "5.2.1 正文（p72–74）、例1、例2（p74–75）"
+        },
+        {
+          "id": "mg:math-a-g2b:u2:g5",
+          "type": "skill",
+          "text": "会用导数的四则运算法则求函数的导数（和差、积、商）。",
+          "from": "5.2.2 正文（p76）、例3–例5（p76–77）"
+        },
+        {
+          "id": "mg:math-a-g2b:u2:g6",
+          "type": "skill",
+          "text": "理解复合函数的概念，会用复合函数的求导法则（链式法则）求导。",
+          "from": "5.2.3 正文（p78–80）、例6、例7（p80–83）"
+        },
+        {
+          "id": "mg:math-a-g2b:u2:g7",
+          "type": "skill",
+          "text": "会用导数判断函数的单调性（f′>0 则增、f′<0 则减），并会求单调区间。",
+          "from": "5.3.1 正文（p84–86）、例1–例4（p86–88）"
+        },
+        {
+          "id": "mg:math-a-g2b:u2:g8",
+          "type": "skill",
+          "text": "理解极大值、极小值与极值点的定义，会用 f′(x)=0 及 f′ 的符号变化求极值。",
+          "from": "5.3.2 正文（p89–92）、例5、例6（p92–93）"
+        },
+        {
+          "id": "mg:math-a-g2b:u2:g9",
+          "type": "skill",
+          "text": "会求闭区间上函数的最大值与最小值，并用它解决用料最省、利润最大等实际最优化问题。",
+          "from": "5.3.2 例7、例8（p94–99）"
+        }
+      ],
       "points": [
         {
           "id": "km:math-a-g2b:ch2:topic",
           "type": "topic",
           "label": "第五章 一元函数的导数及其应用",
           "page": 59,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-a-g2b:u2:g1",
+            "mg:math-a-g2b:u2:g2",
+            "mg:math-a-g2b:u2:g3",
+            "mg:math-a-g2b:u2:g4",
+            "mg:math-a-g2b:u2:g5",
+            "mg:math-a-g2b:u2:g6",
+            "mg:math-a-g2b:u2:g7",
+            "mg:math-a-g2b:u2:g8",
+            "mg:math-a-g2b:u2:g9"
+          ]
         },
         {
           "id": "km:math-a-g2b:ch2:sec:5.1.1",
@@ -122,7 +315,10 @@
           "page": 59,
           "evidence": "section",
           "file": "math-a-g2b-15-1-1.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2b:u2:g1"
+          ]
         },
         {
           "id": "km:math-a-g2b:ch2:sec:5.1.2",
@@ -132,7 +328,11 @@
           "page": 64,
           "evidence": "section",
           "file": "math-a-g2b-15-1-2.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2b:u2:g2",
+            "mg:math-a-g2b:u2:g3"
+          ]
         },
         {
           "id": "km:math-a-g2b:ch2:sec:5.2.1",
@@ -142,7 +342,10 @@
           "page": 72,
           "evidence": "section",
           "file": "math-a-g2b-15-2-1.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2b:u2:g4"
+          ]
         },
         {
           "id": "km:math-a-g2b:ch2:sec:5.2.2",
@@ -152,7 +355,10 @@
           "page": 76,
           "evidence": "section",
           "file": "math-a-g2b-15-2-2.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2b:u2:g5"
+          ]
         },
         {
           "id": "km:math-a-g2b:ch2:sec:5.2.3",
@@ -162,7 +368,10 @@
           "page": 78,
           "evidence": "section",
           "file": "math-a-g2b-15-2-3.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2b:u2:g6"
+          ]
         },
         {
           "id": "km:math-a-g2b:ch2:sec:5.3.1",
@@ -172,7 +381,10 @@
           "page": 84,
           "evidence": "section",
           "file": "math-a-g2b-15-3-1.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2b:u2:g7"
+          ]
         },
         {
           "id": "km:math-a-g2b:ch2:sec:5.3.2",
@@ -182,7 +394,11 @@
           "page": 89,
           "evidence": "section",
           "file": "math-a-g2b-15-3-2.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2b:u2:g8",
+            "mg:math-a-g2b:u2:g9"
+          ]
         }
       ],
       "stats": {
@@ -285,6 +501,6 @@
     "units": 2,
     "numbered_units": 2,
     "sections": 13,
-    "goals": 0
+    "goals": 23
   }
 }

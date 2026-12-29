@@ -11,92 +11,6 @@
     {
       "unit_id": "math-a-g1b:ch1",
       "index": 1,
-      "no_cn": "第十章",
-      "kind": "unit",
-      "name": "第十章 概率",
-      "sections": 6,
-      "pages": {
-        "printed_start": 235,
-        "printed_end": 268
-      },
-      "goals": [],
-      "points": [
-        {
-          "id": "km:math-a-g1b:ch1:topic",
-          "type": "topic",
-          "label": "第十章 概率",
-          "page": 235,
-          "evidence": "toc"
-        },
-        {
-          "id": "km:math-a-g1b:ch1:sec:10.1.1",
-          "type": "section",
-          "label": "10.1.1 有限样本空间与随机事件",
-          "title": "有限样本空间与随机事件",
-          "page": 235,
-          "evidence": "section",
-          "file": "math-a-g1b-10-1-1.html",
-          "opt": ""
-        },
-        {
-          "id": "km:math-a-g1b:ch1:sec:10.1.2",
-          "type": "section",
-          "label": "10.1.2 事件的关系和运算",
-          "title": "事件的关系和运算",
-          "page": 238,
-          "evidence": "section",
-          "file": "math-a-g1b-10-1-2.html",
-          "opt": ""
-        },
-        {
-          "id": "km:math-a-g1b:ch1:sec:10.1.3",
-          "type": "section",
-          "label": "10.1.3 古典概型",
-          "title": "古典概型",
-          "page": 242,
-          "evidence": "section",
-          "file": "math-a-g1b-10-1-3.html",
-          "opt": ""
-        },
-        {
-          "id": "km:math-a-g1b:ch1:sec:10.1.4",
-          "type": "section",
-          "label": "10.1.4 概率的基本性质",
-          "title": "概率的基本性质",
-          "page": 248,
-          "evidence": "section",
-          "file": "math-a-g1b-10-1-4.html",
-          "opt": ""
-        },
-        {
-          "id": "km:math-a-g1b:ch1:sec:10.2",
-          "type": "section",
-          "label": "10.2 事件的相互独立性",
-          "title": "事件的相互独立性",
-          "page": 256,
-          "evidence": "section",
-          "file": "math-a-g1b-10-2.html",
-          "opt": ""
-        },
-        {
-          "id": "km:math-a-g1b:ch1:sec:10.3",
-          "type": "section",
-          "label": "10.3 频率与概率",
-          "title": "频率与概率",
-          "page": 261,
-          "evidence": "section",
-          "file": "math-a-g1b-10-3.html",
-          "opt": ""
-        }
-      ],
-      "stats": {
-        "topic": 1,
-        "section": 6
-      }
-    },
-    {
-      "unit_id": "math-a-g1b:ch2",
-      "index": 2,
       "no_cn": "第六章",
       "kind": "unit",
       "name": "第六章 平面向量及其应用",
@@ -105,54 +19,217 @@
         "printed_start": 9,
         "printed_end": 61
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-a-g1b:u1:g1",
+          "type": "concept",
+          "text": "能说出向量的定义（既有大小又有方向），并把向量与数量区分开。",
+          "from": "6.1 正文（p9）向量与数量的定义"
+        },
+        {
+          "id": "mg:math-a-g1b:u1:g2",
+          "type": "concept",
+          "text": "会用有向线段表示向量，能说出模、零向量、单位向量的含义，并写出 |AB|。",
+          "from": "6.1 正文（p10–11）有向线段、模、零向量、单位向量"
+        },
+        {
+          "id": "mg:math-a-g1b:u1:g3",
+          "type": "skill",
+          "text": "能说出平行（共线）向量与相等向量的定义，会在图形中找出相等向量与共线向量，并说明零向量的特殊性。",
+          "from": "6.1 正文（p11–12）、例2（p12–13）"
+        },
+        {
+          "id": "mg:math-a-g1b:u1:g4",
+          "type": "skill",
+          "text": "会用三角形法则与平行四边形法则作两个向量的和，并会用加法的交换律、结合律化简。",
+          "from": "6.2 正文（p14–17）、例1、例2（p15–17）"
+        },
+        {
+          "id": "mg:math-a-g1b:u1:g5",
+          "type": "skill",
+          "text": "理解相反向量，会作两个向量的差（共起点、连终点、指向被减向量），会用减法把向量用一组基底表示。",
+          "from": "6.2 正文（p18–19）向量减法的定义、例3、例4（p19）"
+        },
+        {
+          "id": "mg:math-a-g1b:u1:g6",
+          "type": "skill",
+          "text": "理解数乘向量的定义与运算律，会化简向量的线性运算式。",
+          "from": "6.2 正文（p20–21）、例5（p22）"
+        },
+        {
+          "id": "mg:math-a-g1b:u1:g7",
+          "type": "skill",
+          "text": "理解平面向量共线定理（b=λa），会用 λ 判断两向量共线、三点共线并求参数。",
+          "from": "6.2 正文（p22–23）共线定理、例7、例8（p23–24）"
+        },
+        {
+          "id": "mg:math-a-g1b:u1:g8",
+          "type": "skill",
+          "text": "理解向量数量积的定义 a·b=|a||b|cos θ，会由已知模与夹角求数量积。",
+          "from": "6.2 正文（p25–26）、例9（p26）"
+        },
+        {
+          "id": "mg:math-a-g1b:u1:g9",
+          "type": "skill",
+          "text": "会用数量积求向量的模、夹角，并用 a·b=0 判断两向量垂直。",
+          "from": "6.2 例10–例13（p27–31）"
+        },
+        {
+          "id": "mg:math-a-g1b:u1:g10",
+          "type": "concept",
+          "text": "理解平面向量基本定理：平面内任一向量都可唯一地表示为两个不共线向量的线性组合，这两个不共线向量构成一组基底。",
+          "from": "6.3 正文（p32–34）平面向量基本定理"
+        },
+        {
+          "id": "mg:math-a-g1b:u1:g11",
+          "type": "skill",
+          "text": "会把向量正交分解，会把向量用坐标 (x，y) 表示，并说出坐标与基底 i、j 的关系。",
+          "from": "6.3 正文（p35–37）正交分解、例3（p37–38）"
+        },
+        {
+          "id": "mg:math-a-g1b:u1:g12",
+          "type": "skill",
+          "text": "会用坐标进行向量的加、减、数乘与数量积运算，并由坐标求模与夹角。",
+          "from": "6.3 例4–例6（p38–40）"
+        },
+        {
+          "id": "mg:math-a-g1b:u1:g13",
+          "type": "skill",
+          "text": "会用坐标判断两向量共线（x₁y₂−x₂y₁=0）与垂直（x₁x₂+y₁y₂=0），并解决三点共线、图形形状判断问题。",
+          "from": "6.3 例7–例11（p40–43）"
+        },
+        {
+          "id": "mg:math-a-g1b:u1:g14",
+          "type": "skill",
+          "text": "会用向量方法证明两角差的余弦公式，体会向量作为证明工具的作用。",
+          "from": "6.3 例12（p43–44）"
+        },
+        {
+          "id": "mg:math-a-g1b:u1:g15",
+          "type": "skill",
+          "text": "会用向量方法证明平面几何中的平行、垂直与线段（长度）关系。",
+          "from": "6.4 例1、例2（p45–47）"
+        },
+        {
+          "id": "mg:math-a-g1b:u1:g16",
+          "type": "skill",
+          "text": "会用向量解决物理中的合力与渡河等实际问题（把力的合成、速度的合成转化为向量加法）。",
+          "from": "6.4 例3、例4（p48–50）"
+        },
+        {
+          "id": "mg:math-a-g1b:u1:g17",
+          "type": "concept",
+          "text": "知道三角形的元素与「解三角形」的含义，理解正弦定理 a/sin A=b/sin B=c/sin C，会解已知两角一边、两边及一边对角的三角形。",
+          "from": "6.4 正文（p51–55）、例5–例7（p53–55）"
+        },
+        {
+          "id": "mg:math-a-g1b:u1:g18",
+          "type": "skill",
+          "text": "理解余弦定理，会解已知三边、已知两边及夹角的三角形，并会在两者之间选用。",
+          "from": "6.4 正文（p56–58）、例8（p58）"
+        },
+        {
+          "id": "mg:math-a-g1b:u1:g19",
+          "type": "skill",
+          "text": "会用正弦定理、余弦定理解决测量中的距离与高度问题（含基线的选取）。",
+          "from": "6.4 例9–例11（p59–61）"
+        }
+      ],
       "points": [
         {
-          "id": "km:math-a-g1b:ch2:topic",
+          "id": "km:math-a-g1b:ch1:topic",
           "type": "topic",
           "label": "第六章 平面向量及其应用",
           "page": 9,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-a-g1b:u1:g1",
+            "mg:math-a-g1b:u1:g2",
+            "mg:math-a-g1b:u1:g3",
+            "mg:math-a-g1b:u1:g4",
+            "mg:math-a-g1b:u1:g5",
+            "mg:math-a-g1b:u1:g6",
+            "mg:math-a-g1b:u1:g7",
+            "mg:math-a-g1b:u1:g8",
+            "mg:math-a-g1b:u1:g9",
+            "mg:math-a-g1b:u1:g10",
+            "mg:math-a-g1b:u1:g11",
+            "mg:math-a-g1b:u1:g12",
+            "mg:math-a-g1b:u1:g13",
+            "mg:math-a-g1b:u1:g14",
+            "mg:math-a-g1b:u1:g15",
+            "mg:math-a-g1b:u1:g16",
+            "mg:math-a-g1b:u1:g17",
+            "mg:math-a-g1b:u1:g18",
+            "mg:math-a-g1b:u1:g19"
+          ]
         },
         {
-          "id": "km:math-a-g1b:ch2:sec:6.1",
+          "id": "km:math-a-g1b:ch1:sec:6.1",
           "type": "section",
           "label": "6.1 平面向量的概念",
           "title": "平面向量的概念",
           "page": 9,
           "evidence": "section",
           "file": "math-a-g1b-6-1.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1b:u1:g1",
+            "mg:math-a-g1b:u1:g2",
+            "mg:math-a-g1b:u1:g3"
+          ]
         },
         {
-          "id": "km:math-a-g1b:ch2:sec:6.2",
+          "id": "km:math-a-g1b:ch1:sec:6.2",
           "type": "section",
           "label": "6.2 平面向量的运算",
           "title": "平面向量的运算",
           "page": 14,
           "evidence": "section",
           "file": "math-a-g1b-6-2.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1b:u1:g4",
+            "mg:math-a-g1b:u1:g5",
+            "mg:math-a-g1b:u1:g6",
+            "mg:math-a-g1b:u1:g7",
+            "mg:math-a-g1b:u1:g8",
+            "mg:math-a-g1b:u1:g9"
+          ]
         },
         {
-          "id": "km:math-a-g1b:ch2:sec:6.3",
+          "id": "km:math-a-g1b:ch1:sec:6.3",
           "type": "section",
           "label": "6.3 平面向量基本定理及坐标表示",
           "title": "平面向量基本定理及坐标表示",
           "page": 32,
           "evidence": "section",
           "file": "math-a-g1b-6-3.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1b:u1:g10",
+            "mg:math-a-g1b:u1:g11",
+            "mg:math-a-g1b:u1:g12",
+            "mg:math-a-g1b:u1:g13",
+            "mg:math-a-g1b:u1:g14"
+          ]
         },
         {
-          "id": "km:math-a-g1b:ch2:sec:6.4",
+          "id": "km:math-a-g1b:ch1:sec:6.4",
           "type": "section",
           "label": "6.4 平面向量的应用",
           "title": "平面向量的应用",
           "page": 45,
           "evidence": "section",
           "file": "math-a-g1b-6-4.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1b:u1:g15",
+            "mg:math-a-g1b:u1:g16",
+            "mg:math-a-g1b:u1:g17",
+            "mg:math-a-g1b:u1:g18",
+            "mg:math-a-g1b:u1:g19"
+          ]
         }
       ],
       "stats": {
@@ -161,8 +238,8 @@
       }
     },
     {
-      "unit_id": "math-a-g1b:ch3",
-      "index": 3,
+      "unit_id": "math-a-g1b:ch2",
+      "index": 2,
       "no_cn": "第七章",
       "kind": "unit",
       "name": "第七章 复数",
@@ -171,44 +248,125 @@
         "printed_start": 75,
         "printed_end": 98
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-a-g1b:u2:g1",
+          "type": "concept",
+          "text": "知道虚数单位 i 与 i²=−1，理解复数的代数形式 a+bi、实部与虚部，会判断一个复数是实数、虚数还是纯虚数。",
+          "from": "7.1 正文（p75–77）、例1（p77）"
+        },
+        {
+          "id": "mg:math-a-g1b:u2:g2",
+          "type": "skill",
+          "text": "理解两个复数相等的条件（实部、虚部分别相等），会用待定系数法求其中的参数。",
+          "from": "7.1 正文（p77）复数相等的定义"
+        },
+        {
+          "id": "mg:math-a-g1b:u2:g3",
+          "type": "skill",
+          "text": "理解复平面的概念，会用点或向量表示复数，会求复数的模。",
+          "from": "7.1 正文（p78–79）复平面、例2（p79）"
+        },
+        {
+          "id": "mg:math-a-g1b:u2:g4",
+          "type": "concept",
+          "text": "知道共轭复数的定义与其几何意义（对应点关于实轴对称）。",
+          "from": "7.1 正文（p80）、例3（p80）"
+        },
+        {
+          "id": "mg:math-a-g1b:u2:g5",
+          "type": "skill",
+          "text": "会进行复数的加、减运算，并能说明其几何意义（对应向量的加减）。",
+          "from": "7.2 正文（p82–83）、例1、例2（p83–84）"
+        },
+        {
+          "id": "mg:math-a-g1b:u2:g6",
+          "type": "skill",
+          "text": "会进行复数的乘、除运算（除法用分母实数化），并会用 i 的幂的周期性化简。",
+          "from": "7.2 正文（p84–87）、例3、例4（p86–87）"
+        },
+        {
+          "id": "mg:math-a-g1b:u2:g7",
+          "type": "skill",
+          "text": "会在复数范围内解实系数一元二次方程，知道判别式小于 0 时有一对共轭虚根。",
+          "from": "7.2 例6（p88–89）"
+        },
+        {
+          "id": "mg:math-a-g1b:u2:g8",
+          "type": "concept",
+          "text": "理解复数的三角形式 r(cos θ+i sin θ)，能说出模与辐角的含义，会在代数形式与三角形式之间互化。",
+          "from": "7.3 正文（p90–92）、例1、例2（p92–93）"
+        },
+        {
+          "id": "mg:math-a-g1b:u2:g9",
+          "type": "skill",
+          "text": "会用三角形式做复数乘法与除法（模相乘除、辐角相加减），并能说明其几何意义（旋转与伸缩）。",
+          "from": "7.3 例4、例5（p94–96）"
+        }
+      ],
       "points": [
         {
-          "id": "km:math-a-g1b:ch3:topic",
+          "id": "km:math-a-g1b:ch2:topic",
           "type": "topic",
           "label": "第七章 复数",
           "page": 75,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-a-g1b:u2:g1",
+            "mg:math-a-g1b:u2:g2",
+            "mg:math-a-g1b:u2:g3",
+            "mg:math-a-g1b:u2:g4",
+            "mg:math-a-g1b:u2:g5",
+            "mg:math-a-g1b:u2:g6",
+            "mg:math-a-g1b:u2:g7",
+            "mg:math-a-g1b:u2:g8",
+            "mg:math-a-g1b:u2:g9"
+          ]
         },
         {
-          "id": "km:math-a-g1b:ch3:sec:7.1",
+          "id": "km:math-a-g1b:ch2:sec:7.1",
           "type": "section",
           "label": "7.1 复数的概念",
           "title": "复数的概念",
           "page": 75,
           "evidence": "section",
           "file": "math-a-g1b-7-1.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1b:u2:g1",
+            "mg:math-a-g1b:u2:g2",
+            "mg:math-a-g1b:u2:g3",
+            "mg:math-a-g1b:u2:g4"
+          ]
         },
         {
-          "id": "km:math-a-g1b:ch3:sec:7.2",
+          "id": "km:math-a-g1b:ch2:sec:7.2",
           "type": "section",
           "label": "7.2 复数的四则运算",
           "title": "复数的四则运算",
           "page": 82,
           "evidence": "section",
           "file": "math-a-g1b-7-2.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1b:u2:g5",
+            "mg:math-a-g1b:u2:g6",
+            "mg:math-a-g1b:u2:g7"
+          ]
         },
         {
-          "id": "km:math-a-g1b:ch3:sec:7.3*",
+          "id": "km:math-a-g1b:ch2:sec:7.3*",
           "type": "section",
           "label": "7.3* 复数的三角表示",
           "title": "复数的三角表示",
           "page": 90,
           "evidence": "section",
           "file": "math-a-g1b-7-3.html",
-          "opt": "选学"
+          "opt": "选学",
+          "goals": [
+            "mg:math-a-g1b:u2:g8",
+            "mg:math-a-g1b:u2:g9"
+          ]
         }
       ],
       "stats": {
@@ -217,8 +375,8 @@
       }
     },
     {
-      "unit_id": "math-a-g1b:ch4",
-      "index": 4,
+      "unit_id": "math-a-g1b:ch3",
+      "index": 3,
       "no_cn": "第八章",
       "kind": "unit",
       "name": "第八章 立体几何初步",
@@ -227,94 +385,398 @@
         "printed_start": 104,
         "printed_end": 172
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-a-g1b:u3:g1",
+          "type": "concept",
+          "text": "能说出空间几何体、多面体与旋转体的组成元素（面、棱、顶点、轴、母线），会把常见几何体归入柱体、锥体、台体、球。",
+          "from": "8.1 正文（p104–105、p110–111）、例1（p108）"
+        },
+        {
+          "id": "mg:math-a-g1b:u3:g2",
+          "type": "concept",
+          "text": "能说出棱柱、棱锥、棱台的结构特征，会按底面形状、侧棱是否垂直于底面给它们分类（直棱柱、正棱锥等）。",
+          "from": "8.1 正文（p105–108）"
+        },
+        {
+          "id": "mg:math-a-g1b:u3:g3",
+          "type": "concept",
+          "text": "能说出圆柱、圆锥、圆台、球的形成过程（平面图形绕轴旋转），并指出它们各自的轴、底面与母线。",
+          "from": "8.1 正文（p109–111）、例2（p111）"
+        },
+        {
+          "id": "mg:math-a-g1b:u3:g4",
+          "type": "skill",
+          "text": "会用斜二测画法画水平放置的平面图形与简单几何体的直观图（横不变、纵减半、45°）。",
+          "from": "8.2 正文与例1–例4（p114–120）"
+        },
+        {
+          "id": "mg:math-a-g1b:u3:g5",
+          "type": "skill",
+          "text": "会求棱柱、棱锥、棱台的表面积（借侧面展开图）与体积（V=Sh、V=⅓Sh）。",
+          "from": "8.3 正文（p121–126）、例1、例2（p122–124）"
+        },
+        {
+          "id": "mg:math-a-g1b:u3:g6",
+          "type": "skill",
+          "text": "会求圆柱、圆锥、圆台、球的表面积与体积，并解决组合体的表面积、体积与实际用料问题。",
+          "from": "8.3 正文（p127–130）、例3、例4（p128–129）"
+        },
+        {
+          "id": "mg:math-a-g1b:u3:g7",
+          "type": "concept",
+          "text": "理解空间点、直线、平面的位置关系，掌握异面直线的定义与判定方法，并知道基本事实 1–4 及三个推论。",
+          "from": "8.4 正文（p131–139）、例1、例2（p137–138）"
+        },
+        {
+          "id": "mg:math-a-g1b:u3:g8",
+          "type": "skill",
+          "text": "会用基本事实 4 与等角定理证明空间两直线平行，会用线面平行、面面平行的判定定理与性质定理做证明。",
+          "from": "8.5 正文（p140–152）、例1–例5（p143–151）"
+        },
+        {
+          "id": "mg:math-a-g1b:u3:g9",
+          "type": "skill",
+          "text": "理解异面直线所成的角与两直线垂直的定义，会在图形中证明线线垂直并求异面直线所成的角。",
+          "from": "8.6.1 正文（p153–155）、例1、例2（p154–155）"
+        },
+        {
+          "id": "mg:math-a-g1b:u3:g10",
+          "type": "skill",
+          "text": "理解直线与平面垂直的定义与判定定理，会求点到平面的距离、直线与平面所成的角（斜线与其射影的夹角）。",
+          "from": "8.6.2 正文（p156–161）、例3–例6（p156–161）"
+        },
+        {
+          "id": "mg:math-a-g1b:u3:g11",
+          "type": "skill",
+          "text": "理解二面角及其平面角，会用面面垂直的判定定理与性质定理做证明，并能求二面角的大小。",
+          "from": "8.6.3 正文（p162–172）、例7–例10（p166–171）"
+        }
+      ],
       "points": [
         {
-          "id": "km:math-a-g1b:ch4:topic",
+          "id": "km:math-a-g1b:ch3:topic",
           "type": "topic",
           "label": "第八章 立体几何初步",
           "page": 104,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-a-g1b:u3:g1",
+            "mg:math-a-g1b:u3:g2",
+            "mg:math-a-g1b:u3:g3",
+            "mg:math-a-g1b:u3:g4",
+            "mg:math-a-g1b:u3:g5",
+            "mg:math-a-g1b:u3:g6",
+            "mg:math-a-g1b:u3:g7",
+            "mg:math-a-g1b:u3:g8",
+            "mg:math-a-g1b:u3:g9",
+            "mg:math-a-g1b:u3:g10",
+            "mg:math-a-g1b:u3:g11"
+          ]
         },
         {
-          "id": "km:math-a-g1b:ch4:sec:8.1",
+          "id": "km:math-a-g1b:ch3:sec:8.1",
           "type": "section",
           "label": "8.1 基本立体图形",
           "title": "基本立体图形",
           "page": 104,
           "evidence": "section",
           "file": "math-a-g1b-8-1.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1b:u3:g1",
+            "mg:math-a-g1b:u3:g2",
+            "mg:math-a-g1b:u3:g3"
+          ]
         },
         {
-          "id": "km:math-a-g1b:ch4:sec:8.2",
+          "id": "km:math-a-g1b:ch3:sec:8.2",
           "type": "section",
           "label": "8.2 立体图形的直观图",
           "title": "立体图形的直观图",
           "page": 114,
           "evidence": "section",
           "file": "math-a-g1b-8-2.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1b:u3:g4"
+          ]
         },
         {
-          "id": "km:math-a-g1b:ch4:sec:8.3",
+          "id": "km:math-a-g1b:ch3:sec:8.3",
           "type": "section",
           "label": "8.3 简单几何体的表面积与体积",
           "title": "简单几何体的表面积与体积",
           "page": 121,
           "evidence": "section",
           "file": "math-a-g1b-8-3.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1b:u3:g5",
+            "mg:math-a-g1b:u3:g6"
+          ]
         },
         {
-          "id": "km:math-a-g1b:ch4:sec:8.4",
+          "id": "km:math-a-g1b:ch3:sec:8.4",
           "type": "section",
           "label": "8.4 空间点、直线、平面之间的位置关系",
           "title": "空间点、直线、平面之间的位置关系",
           "page": 131,
           "evidence": "section",
           "file": "math-a-g1b-8-4.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1b:u3:g7"
+          ]
         },
         {
-          "id": "km:math-a-g1b:ch4:sec:8.5",
+          "id": "km:math-a-g1b:ch3:sec:8.5",
           "type": "section",
           "label": "8.5 空间直线、平面的平行",
           "title": "空间直线、平面的平行",
           "page": 140,
           "evidence": "section",
           "file": "math-a-g1b-8-5.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1b:u3:g8"
+          ]
         },
         {
-          "id": "km:math-a-g1b:ch4:sec:8.6.1",
+          "id": "km:math-a-g1b:ch3:sec:8.6.1",
           "type": "section",
           "label": "8.6.1 直线与直线垂直",
           "title": "直线与直线垂直",
           "page": 153,
           "evidence": "section",
           "file": "math-a-g1b-8-6-1.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1b:u3:g9"
+          ]
         },
         {
-          "id": "km:math-a-g1b:ch4:sec:8.6.2",
+          "id": "km:math-a-g1b:ch3:sec:8.6.2",
           "type": "section",
           "label": "8.6.2 直线与平面垂直",
           "title": "直线与平面垂直",
           "page": 156,
           "evidence": "section",
           "file": "math-a-g1b-8-6-2.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1b:u3:g10"
+          ]
         },
         {
-          "id": "km:math-a-g1b:ch4:sec:8.6.3",
+          "id": "km:math-a-g1b:ch3:sec:8.6.3",
           "type": "section",
           "label": "8.6.3 平面与平面垂直",
           "title": "平面与平面垂直",
           "page": 162,
           "evidence": "section",
           "file": "math-a-g1b-8-6-3.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1b:u3:g11"
+          ]
+        }
+      ],
+      "stats": {
+        "topic": 1,
+        "section": 8
+      }
+    },
+    {
+      "unit_id": "math-a-g1b:ch4",
+      "index": 4,
+      "no_cn": "第九章",
+      "kind": "unit",
+      "name": "第九章 统计",
+      "sections": 8,
+      "pages": {
+        "printed_start": 180,
+        "printed_end": 225
+      },
+      "goals": [
+        {
+          "id": "mg:math-a-g1b:u4:g1",
+          "type": "concept",
+          "text": "知道总体、个体、样本、样本容量的含义，能说出普查与抽样调查各自的适用场合。",
+          "from": "9.1.1 正文（p180–182）"
+        },
+        {
+          "id": "mg:math-a-g1b:u4:g2",
+          "type": "skill",
+          "text": "理解简单随机抽样（放回与不放回）的特点，会用抽签法、随机数法抽取样本。",
+          "from": "9.1.1 正文（p182–187）"
+        },
+        {
+          "id": "mg:math-a-g1b:u4:g3",
+          "type": "skill",
+          "text": "理解分层随机抽样的定义与「按比例分配」的原则，会设计分层抽样方案。",
+          "from": "9.1.2 正文（p188–192）"
+        },
+        {
+          "id": "mg:math-a-g1b:u4:g4",
+          "type": "concept",
+          "text": "知道获取数据的常见途径（调查、试验、观察、查询），会判断数据来源是否可靠。",
+          "from": "9.1.3 正文（p193–199）"
+        },
+        {
+          "id": "mg:math-a-g1b:u4:g5",
+          "type": "skill",
+          "text": "会列频率分布表、画频率分布直方图，并会用「小矩形面积=频率」由直方图估计频数与频率。",
+          "from": "9.2.1a 正文（p200–205）"
+        },
+        {
+          "id": "mg:math-a-g1b:u4:g6",
+          "type": "skill",
+          "text": "会根据问题特点选择合适的统计图（条形图、折线图、扇形图、频率分布直方图）。",
+          "from": "9.2.1b 例1（p206–208）"
+        },
+        {
+          "id": "mg:math-a-g1b:u4:g7",
+          "type": "skill",
+          "text": "理解百分位数与四分位数的定义，会计算一组数据的第 p 百分位数。",
+          "from": "9.2.2 正文（p209–211）、例2、例3（p211）"
+        },
+        {
+          "id": "mg:math-a-g1b:u4:g8",
+          "type": "skill",
+          "text": "会求（或由直方图估计）平均数、众数、中位数，并能说明三者各自适用的场合。",
+          "from": "9.2.3 例4、例5（p212–217）"
+        },
+        {
+          "id": "mg:math-a-g1b:u4:g9",
+          "type": "skill",
+          "text": "会求方差与标准差，并能用它们比较两组数据的离散程度。",
+          "from": "9.2.4 正文（p218–224）、例6（p224）"
+        }
+      ],
+      "points": [
+        {
+          "id": "km:math-a-g1b:ch4:topic",
+          "type": "topic",
+          "label": "第九章 统计",
+          "page": 180,
+          "evidence": "toc",
+          "goals": [
+            "mg:math-a-g1b:u4:g1",
+            "mg:math-a-g1b:u4:g2",
+            "mg:math-a-g1b:u4:g3",
+            "mg:math-a-g1b:u4:g4",
+            "mg:math-a-g1b:u4:g5",
+            "mg:math-a-g1b:u4:g6",
+            "mg:math-a-g1b:u4:g7",
+            "mg:math-a-g1b:u4:g8",
+            "mg:math-a-g1b:u4:g9"
+          ]
+        },
+        {
+          "id": "km:math-a-g1b:ch4:sec:9.1.1",
+          "type": "section",
+          "label": "9.1.1 简单随机抽样",
+          "title": "简单随机抽样",
+          "page": 180,
+          "evidence": "section",
+          "file": "math-a-g1b-9-1-1.html",
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1b:u4:g1",
+            "mg:math-a-g1b:u4:g2"
+          ]
+        },
+        {
+          "id": "km:math-a-g1b:ch4:sec:9.1.2",
+          "type": "section",
+          "label": "9.1.2 分层随机抽样",
+          "title": "分层随机抽样",
+          "page": 188,
+          "evidence": "section",
+          "file": "math-a-g1b-9-1-2.html",
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1b:u4:g3"
+          ]
+        },
+        {
+          "id": "km:math-a-g1b:ch4:sec:9.1.3",
+          "type": "section",
+          "label": "9.1.3 获取数据的途径",
+          "title": "获取数据的途径",
+          "page": 193,
+          "evidence": "section",
+          "file": "math-a-g1b-9-1-3.html",
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1b:u4:g4"
+          ]
+        },
+        {
+          "id": "km:math-a-g1b:ch4:sec:9.2.1a",
+          "type": "section",
+          "label": "9.2.1a 频率分布直方图",
+          "title": "频率分布直方图",
+          "page": 200,
+          "evidence": "section",
+          "file": "math-a-g1b-9-2-1a.html",
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1b:u4:g5"
+          ]
+        },
+        {
+          "id": "km:math-a-g1b:ch4:sec:9.2.1b",
+          "type": "section",
+          "label": "9.2.1b 统计图的选择",
+          "title": "统计图的选择",
+          "page": 206,
+          "evidence": "section",
+          "file": "math-a-g1b-9-2-1b.html",
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1b:u4:g6"
+          ]
+        },
+        {
+          "id": "km:math-a-g1b:ch4:sec:9.2.2",
+          "type": "section",
+          "label": "9.2.2 总体百分位数的估计",
+          "title": "总体百分位数的估计",
+          "page": 209,
+          "evidence": "section",
+          "file": "math-a-g1b-9-2-2.html",
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1b:u4:g7"
+          ]
+        },
+        {
+          "id": "km:math-a-g1b:ch4:sec:9.2.3",
+          "type": "section",
+          "label": "9.2.3 总体集中趋势的估计",
+          "title": "总体集中趋势的估计",
+          "page": 212,
+          "evidence": "section",
+          "file": "math-a-g1b-9-2-3.html",
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1b:u4:g8"
+          ]
+        },
+        {
+          "id": "km:math-a-g1b:ch4:sec:9.2.4",
+          "type": "section",
+          "label": "9.2.4 总体离散程度的估计",
+          "title": "总体离散程度的估计",
+          "page": 218,
+          "evidence": "section",
+          "file": "math-a-g1b-9-2-4.html",
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1b:u4:g9"
+          ]
         }
       ],
       "stats": {
@@ -325,154 +787,164 @@
     {
       "unit_id": "math-a-g1b:ch5",
       "index": 5,
-      "no_cn": "第九章",
+      "no_cn": "第十章",
       "kind": "unit",
-      "name": "第九章 统计",
-      "sections": 8,
+      "name": "第十章 概率",
+      "sections": 6,
       "pages": {
-        "printed_start": 180,
-        "printed_end": 225
+        "printed_start": 235,
+        "printed_end": 268
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-a-g1b:u5:g1",
+          "type": "concept",
+          "text": "理解样本点、样本空间与随机事件的含义，会写出简单随机试验的样本空间。",
+          "from": "10.1.1 正文（p235–236）、例1–例3（p236–237）"
+        },
+        {
+          "id": "mg:math-a-g1b:u5:g2",
+          "type": "skill",
+          "text": "会把随机事件表示为样本空间的子集，并会用集合语言描述「事件发生」。",
+          "from": "10.1.1 正文（p237）、例4（p237）"
+        },
+        {
+          "id": "mg:math-a-g1b:u5:g3",
+          "type": "skill",
+          "text": "理解事件之间的包含、并（和）、交（积）关系，会判断两个事件是互斥还是对立。",
+          "from": "10.1.2 例5、例6（p238–241）"
+        },
+        {
+          "id": "mg:math-a-g1b:u5:g4",
+          "type": "skill",
+          "text": "理解概率的定义与古典概型的两个特征（有限性、等可能性），会用 P(A)=k/n 计算古典概型的概率。",
+          "from": "10.1.3 正文（p242–246）、例7–例10（p244–247）"
+        },
+        {
+          "id": "mg:math-a-g1b:u5:g5",
+          "type": "skill",
+          "text": "会运用概率的基本性质（P(Ω)=1、P(∅)=0、0≤P(A)≤1、互斥事件加法公式、对立事件）求概率。",
+          "from": "10.1.4 例11、例12（p248–255）"
+        },
+        {
+          "id": "mg:math-a-g1b:u5:g6",
+          "type": "skill",
+          "text": "理解事件的相互独立性（P(AB)=P(A)P(B)），会求相互独立事件同时发生的概率。",
+          "from": "10.2 正文（p256–259）、例1–例3（p257–259）"
+        },
+        {
+          "id": "mg:math-a-g1b:u5:g7",
+          "type": "concept",
+          "text": "理解频率的稳定性，知道可以用频率估计概率，并了解随机模拟（用计算器/软件产生随机数）的作用。",
+          "from": "10.3 正文（p261–268）、例1–例4（p262–264）"
+        }
+      ],
       "points": [
         {
           "id": "km:math-a-g1b:ch5:topic",
           "type": "topic",
-          "label": "第九章 统计",
-          "page": 180,
-          "evidence": "toc"
+          "label": "第十章 概率",
+          "page": 235,
+          "evidence": "toc",
+          "goals": [
+            "mg:math-a-g1b:u5:g1",
+            "mg:math-a-g1b:u5:g2",
+            "mg:math-a-g1b:u5:g3",
+            "mg:math-a-g1b:u5:g4",
+            "mg:math-a-g1b:u5:g5",
+            "mg:math-a-g1b:u5:g6",
+            "mg:math-a-g1b:u5:g7"
+          ]
         },
         {
-          "id": "km:math-a-g1b:ch5:sec:9.1.1",
+          "id": "km:math-a-g1b:ch5:sec:10.1.1",
           "type": "section",
-          "label": "9.1.1 简单随机抽样",
-          "title": "简单随机抽样",
-          "page": 180,
+          "label": "10.1.1 有限样本空间与随机事件",
+          "title": "有限样本空间与随机事件",
+          "page": 235,
           "evidence": "section",
-          "file": "math-a-g1b-9-1-1.html",
-          "opt": ""
+          "file": "math-a-g1b-10-1-1.html",
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1b:u5:g1",
+            "mg:math-a-g1b:u5:g2"
+          ]
         },
         {
-          "id": "km:math-a-g1b:ch5:sec:9.1.2",
+          "id": "km:math-a-g1b:ch5:sec:10.1.2",
           "type": "section",
-          "label": "9.1.2 分层随机抽样",
-          "title": "分层随机抽样",
-          "page": 188,
+          "label": "10.1.2 事件的关系和运算",
+          "title": "事件的关系和运算",
+          "page": 238,
           "evidence": "section",
-          "file": "math-a-g1b-9-1-2.html",
-          "opt": ""
+          "file": "math-a-g1b-10-1-2.html",
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1b:u5:g3"
+          ]
         },
         {
-          "id": "km:math-a-g1b:ch5:sec:9.1.3",
+          "id": "km:math-a-g1b:ch5:sec:10.1.3",
           "type": "section",
-          "label": "9.1.3 获取数据的途径",
-          "title": "获取数据的途径",
-          "page": 193,
+          "label": "10.1.3 古典概型",
+          "title": "古典概型",
+          "page": 242,
           "evidence": "section",
-          "file": "math-a-g1b-9-1-3.html",
-          "opt": ""
+          "file": "math-a-g1b-10-1-3.html",
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1b:u5:g4"
+          ]
         },
         {
-          "id": "km:math-a-g1b:ch5:sec:9.2.1a",
+          "id": "km:math-a-g1b:ch5:sec:10.1.4",
           "type": "section",
-          "label": "9.2.1a 频率分布直方图",
-          "title": "频率分布直方图",
-          "page": 200,
+          "label": "10.1.4 概率的基本性质",
+          "title": "概率的基本性质",
+          "page": 248,
           "evidence": "section",
-          "file": "math-a-g1b-9-2-1a.html",
-          "opt": ""
+          "file": "math-a-g1b-10-1-4.html",
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1b:u5:g5"
+          ]
         },
         {
-          "id": "km:math-a-g1b:ch5:sec:9.2.1b",
+          "id": "km:math-a-g1b:ch5:sec:10.2",
           "type": "section",
-          "label": "9.2.1b 统计图的选择",
-          "title": "统计图的选择",
-          "page": 206,
+          "label": "10.2 事件的相互独立性",
+          "title": "事件的相互独立性",
+          "page": 256,
           "evidence": "section",
-          "file": "math-a-g1b-9-2-1b.html",
-          "opt": ""
+          "file": "math-a-g1b-10-2.html",
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1b:u5:g6"
+          ]
         },
         {
-          "id": "km:math-a-g1b:ch5:sec:9.2.2",
+          "id": "km:math-a-g1b:ch5:sec:10.3",
           "type": "section",
-          "label": "9.2.2 总体百分位数的估计",
-          "title": "总体百分位数的估计",
-          "page": 209,
+          "label": "10.3 频率与概率",
+          "title": "频率与概率",
+          "page": 261,
           "evidence": "section",
-          "file": "math-a-g1b-9-2-2.html",
-          "opt": ""
-        },
-        {
-          "id": "km:math-a-g1b:ch5:sec:9.2.3",
-          "type": "section",
-          "label": "9.2.3 总体集中趋势的估计",
-          "title": "总体集中趋势的估计",
-          "page": 212,
-          "evidence": "section",
-          "file": "math-a-g1b-9-2-3.html",
-          "opt": ""
-        },
-        {
-          "id": "km:math-a-g1b:ch5:sec:9.2.4",
-          "type": "section",
-          "label": "9.2.4 总体离散程度的估计",
-          "title": "总体离散程度的估计",
-          "page": 218,
-          "evidence": "section",
-          "file": "math-a-g1b-9-2-4.html",
-          "opt": ""
+          "file": "math-a-g1b-10-3.html",
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1b:u5:g7"
+          ]
         }
       ],
       "stats": {
         "topic": 1,
-        "section": 8
+        "section": 6
       }
     }
   ],
   "units_detail": [
     {
       "unit_id": "math-a-g1b:ch1",
-      "sections": [
-        {
-          "no": "10.1.1",
-          "title": "有限样本空间与随机事件",
-          "page": 235,
-          "file": "math-a-g1b-10-1-1.html"
-        },
-        {
-          "no": "10.1.2",
-          "title": "事件的关系和运算",
-          "page": 238,
-          "file": "math-a-g1b-10-1-2.html"
-        },
-        {
-          "no": "10.1.3",
-          "title": "古典概型",
-          "page": 242,
-          "file": "math-a-g1b-10-1-3.html"
-        },
-        {
-          "no": "10.1.4",
-          "title": "概率的基本性质",
-          "page": 248,
-          "file": "math-a-g1b-10-1-4.html"
-        },
-        {
-          "no": "10.2",
-          "title": "事件的相互独立性",
-          "page": 256,
-          "file": "math-a-g1b-10-2.html"
-        },
-        {
-          "no": "10.3",
-          "title": "频率与概率",
-          "page": 261,
-          "file": "math-a-g1b-10-3.html"
-        }
-      ]
-    },
-    {
-      "unit_id": "math-a-g1b:ch2",
       "sections": [
         {
           "no": "6.1",
@@ -501,7 +973,7 @@
       ]
     },
     {
-      "unit_id": "math-a-g1b:ch3",
+      "unit_id": "math-a-g1b:ch2",
       "sections": [
         {
           "no": "7.1",
@@ -524,7 +996,7 @@
       ]
     },
     {
-      "unit_id": "math-a-g1b:ch4",
+      "unit_id": "math-a-g1b:ch3",
       "sections": [
         {
           "no": "8.1",
@@ -577,7 +1049,7 @@
       ]
     },
     {
-      "unit_id": "math-a-g1b:ch5",
+      "unit_id": "math-a-g1b:ch4",
       "sections": [
         {
           "no": "9.1.1",
@@ -628,12 +1100,53 @@
           "file": "math-a-g1b-9-2-4.html"
         }
       ]
+    },
+    {
+      "unit_id": "math-a-g1b:ch5",
+      "sections": [
+        {
+          "no": "10.1.1",
+          "title": "有限样本空间与随机事件",
+          "page": 235,
+          "file": "math-a-g1b-10-1-1.html"
+        },
+        {
+          "no": "10.1.2",
+          "title": "事件的关系和运算",
+          "page": 238,
+          "file": "math-a-g1b-10-1-2.html"
+        },
+        {
+          "no": "10.1.3",
+          "title": "古典概型",
+          "page": 242,
+          "file": "math-a-g1b-10-1-3.html"
+        },
+        {
+          "no": "10.1.4",
+          "title": "概率的基本性质",
+          "page": 248,
+          "file": "math-a-g1b-10-1-4.html"
+        },
+        {
+          "no": "10.2",
+          "title": "事件的相互独立性",
+          "page": 256,
+          "file": "math-a-g1b-10-2.html"
+        },
+        {
+          "no": "10.3",
+          "title": "频率与概率",
+          "page": 261,
+          "file": "math-a-g1b-10-3.html"
+        }
+      ]
     }
   ],
   "stats": {
     "units": 5,
     "numbered_units": 5,
     "sections": 29,
-    "goals": 0
+    "goals": 55
   }
 }

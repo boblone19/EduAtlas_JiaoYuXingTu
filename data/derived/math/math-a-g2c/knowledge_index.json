@@ -19,14 +19,87 @@
         "printed_start": 1,
         "printed_end": 35
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-a-g2c:u1:g1",
+          "type": "concept",
+          "text": "理解分类加法计数原理与分步乘法计数原理，会分辨一个问题该「分类」还是「分步」。",
+          "from": "6.1 正文（p1–4）、例1–例4（p2–4）"
+        },
+        {
+          "id": "mg:math-a-g2c:u1:g2",
+          "type": "skill",
+          "text": "会用两个计数原理解决实际问题（组数、路线、涂色），并会处理带限制条件的计数。",
+          "from": "6.1 例5–例8（p5–13）"
+        },
+        {
+          "id": "mg:math-a-g2c:u1:g3",
+          "type": "concept",
+          "text": "理解排列的定义（从 n 个不同元素中取出 m 个，按一定顺序排成一列）。",
+          "from": "6.2.1 正文（p14）、例1（p14）"
+        },
+        {
+          "id": "mg:math-a-g2c:u1:g4",
+          "type": "skill",
+          "text": "会判断一个计数问题是不是排列问题，会用树形图列举简单情形下的全部排列。",
+          "from": "6.2.1 例2（p15–16）"
+        },
+        {
+          "id": "mg:math-a-g2c:u1:g5",
+          "type": "skill",
+          "text": "理解排列数 Aₙᵐ 的定义与阶乘，会用 Aₙᵐ=n(n−1)…(n−m+1) 计算排列数。",
+          "from": "6.2.2 正文（p17–18）、例3（p18）"
+        },
+        {
+          "id": "mg:math-a-g2c:u1:g6",
+          "type": "skill",
+          "text": "会用排列数公式解决「特殊元素优先」「相邻与不相邻」这类排列问题。",
+          "from": "6.2.2 例4（p19–20）"
+        },
+        {
+          "id": "mg:math-a-g2c:u1:g7",
+          "type": "concept",
+          "text": "理解组合的定义（取出 m 个作为一组，不计顺序），能说清组合与排列的区别。",
+          "from": "6.2.3 正文（p21）、例5（p21–22）"
+        },
+        {
+          "id": "mg:math-a-g2c:u1:g8",
+          "type": "skill",
+          "text": "理解组合数 Cₙᵐ 与组合数公式及其性质（Cₙᵐ=Cₙⁿ⁻ᵐ），会用它们计算与证明。",
+          "from": "6.2.4 正文（p23–25）、例6、例7（p25–28）"
+        },
+        {
+          "id": "mg:math-a-g2c:u1:g9",
+          "type": "skill",
+          "text": "理解二项式定理与展开式的通项 Tₖ₊₁=Cₙᵏaⁿ⁻ᵏbᵏ，会求指定项、指定项的系数与常数项。",
+          "from": "6.3.1 正文（p29）、例1、例2（p30）"
+        },
+        {
+          "id": "mg:math-a-g2c:u1:g10",
+          "type": "skill",
+          "text": "理解二项式系数的性质（对称性、最值、各系数之和为 2ⁿ），会用它们求和与比较大小。",
+          "from": "6.3.2 正文（p31–33）、例3（p33）"
+        }
+      ],
       "points": [
         {
           "id": "km:math-a-g2c:ch1:topic",
           "type": "topic",
           "label": "第六章 计数原理",
           "page": 1,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-a-g2c:u1:g1",
+            "mg:math-a-g2c:u1:g2",
+            "mg:math-a-g2c:u1:g3",
+            "mg:math-a-g2c:u1:g4",
+            "mg:math-a-g2c:u1:g5",
+            "mg:math-a-g2c:u1:g6",
+            "mg:math-a-g2c:u1:g7",
+            "mg:math-a-g2c:u1:g8",
+            "mg:math-a-g2c:u1:g9",
+            "mg:math-a-g2c:u1:g10"
+          ]
         },
         {
           "id": "km:math-a-g2c:ch1:sec:6.1",
@@ -36,7 +109,11 @@
           "page": 1,
           "evidence": "section",
           "file": "math-a-g2c-16-1.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2c:u1:g1",
+            "mg:math-a-g2c:u1:g2"
+          ]
         },
         {
           "id": "km:math-a-g2c:ch1:sec:6.2.1",
@@ -46,7 +123,11 @@
           "page": 14,
           "evidence": "section",
           "file": "math-a-g2c-16-2-1.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2c:u1:g3",
+            "mg:math-a-g2c:u1:g4"
+          ]
         },
         {
           "id": "km:math-a-g2c:ch1:sec:6.2.2",
@@ -56,7 +137,11 @@
           "page": 17,
           "evidence": "section",
           "file": "math-a-g2c-16-2-2.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2c:u1:g5",
+            "mg:math-a-g2c:u1:g6"
+          ]
         },
         {
           "id": "km:math-a-g2c:ch1:sec:6.2.3",
@@ -66,7 +151,10 @@
           "page": 21,
           "evidence": "section",
           "file": "math-a-g2c-16-2-3.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2c:u1:g7"
+          ]
         },
         {
           "id": "km:math-a-g2c:ch1:sec:6.2.4",
@@ -76,7 +164,10 @@
           "page": 23,
           "evidence": "section",
           "file": "math-a-g2c-16-2-4.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2c:u1:g8"
+          ]
         },
         {
           "id": "km:math-a-g2c:ch1:sec:6.3.1",
@@ -86,7 +177,10 @@
           "page": 29,
           "evidence": "section",
           "file": "math-a-g2c-16-3-1.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2c:u1:g9"
+          ]
         },
         {
           "id": "km:math-a-g2c:ch1:sec:6.3.2",
@@ -96,7 +190,10 @@
           "page": 31,
           "evidence": "section",
           "file": "math-a-g2c-16-3-2.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2c:u1:g10"
+          ]
         }
       ],
       "stats": {
@@ -115,14 +212,73 @@
         "printed_start": 44,
         "printed_end": 87
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-a-g2c:u2:g1",
+          "type": "skill",
+          "text": "理解条件概率的定义 P(B|A)=P(AB)/P(A)，会用「缩小样本空间」与「公式」两种方法求条件概率。",
+          "from": "7.1 正文（p44–46）、例1–例3（p46–48）"
+        },
+        {
+          "id": "mg:math-a-g2c:u2:g2",
+          "type": "skill",
+          "text": "理解全概率公式，会按互斥的情形把复杂事件拆开求概率，并知道先验概率与后验概率的含义。",
+          "from": "7.1.2 正文（p49–52）、例4–例6（p50–55）"
+        },
+        {
+          "id": "mg:math-a-g2c:u2:g3",
+          "type": "skill",
+          "text": "理解离散型随机变量与分布列的含义，会写出简单随机变量的分布列，并会用「概率和为 1」检验。",
+          "from": "7.2 正文（p56–58）、例1–例3（p58–61）"
+        },
+        {
+          "id": "mg:math-a-g2c:u2:g4",
+          "type": "skill",
+          "text": "理解离散型随机变量的均值（数学期望），会用均值比较方案、做出决策。",
+          "from": "7.3.1 正文（p62–63）、例1–例4（p63–66）"
+        },
+        {
+          "id": "mg:math-a-g2c:u2:g5",
+          "type": "skill",
+          "text": "理解方差与标准差的含义，会求离散型随机变量的方差，并用它比较两组结果的稳定性。",
+          "from": "7.3.2 正文（p67–68）、例5、例6（p68–71）"
+        },
+        {
+          "id": "mg:math-a-g2c:u2:g6",
+          "type": "skill",
+          "text": "理解伯努利试验与二项分布 X~B(n，p)，会用二项分布求概率、均值与方差。",
+          "from": "7.4.1 正文（p72–74）、例1–例3（p74–76）"
+        },
+        {
+          "id": "mg:math-a-g2c:u2:g7",
+          "type": "skill",
+          "text": "理解超几何分布（不放回抽样），会判断何时用超几何分布而非二项分布，并求其概率。",
+          "from": "7.4.2 正文（p77–79）、例4–例6（p79–82）"
+        },
+        {
+          "id": "mg:math-a-g2c:u2:g8",
+          "type": "concept",
+          "text": "了解正态分布与正态曲线的特征（均值定位置、标准差定胖瘦），知道 3σ 原则，会用正态分布估计概率。",
+          "from": "7.5 正文（p83–87）正态分布"
+        }
+      ],
       "points": [
         {
           "id": "km:math-a-g2c:ch2:topic",
           "type": "topic",
           "label": "第七章 随机变量及其分布",
           "page": 44,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-a-g2c:u2:g1",
+            "mg:math-a-g2c:u2:g2",
+            "mg:math-a-g2c:u2:g3",
+            "mg:math-a-g2c:u2:g4",
+            "mg:math-a-g2c:u2:g5",
+            "mg:math-a-g2c:u2:g6",
+            "mg:math-a-g2c:u2:g7",
+            "mg:math-a-g2c:u2:g8"
+          ]
         },
         {
           "id": "km:math-a-g2c:ch2:sec:7.1",
@@ -132,7 +288,10 @@
           "page": 44,
           "evidence": "section",
           "file": "math-a-g2c-17-1.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2c:u2:g1"
+          ]
         },
         {
           "id": "km:math-a-g2c:ch2:sec:7.1.2",
@@ -142,7 +301,10 @@
           "page": 49,
           "evidence": "section",
           "file": "math-a-g2c-17-1-2.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2c:u2:g2"
+          ]
         },
         {
           "id": "km:math-a-g2c:ch2:sec:7.2",
@@ -152,7 +314,10 @@
           "page": 56,
           "evidence": "section",
           "file": "math-a-g2c-17-2.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2c:u2:g3"
+          ]
         },
         {
           "id": "km:math-a-g2c:ch2:sec:7.3.1",
@@ -162,7 +327,10 @@
           "page": 62,
           "evidence": "section",
           "file": "math-a-g2c-17-3-1.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2c:u2:g4"
+          ]
         },
         {
           "id": "km:math-a-g2c:ch2:sec:7.3.2",
@@ -172,7 +340,10 @@
           "page": 67,
           "evidence": "section",
           "file": "math-a-g2c-17-3-2.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2c:u2:g5"
+          ]
         },
         {
           "id": "km:math-a-g2c:ch2:sec:7.4.1",
@@ -182,7 +353,10 @@
           "page": 72,
           "evidence": "section",
           "file": "math-a-g2c-17-4-1.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2c:u2:g6"
+          ]
         },
         {
           "id": "km:math-a-g2c:ch2:sec:7.4.2",
@@ -192,7 +366,10 @@
           "page": 77,
           "evidence": "section",
           "file": "math-a-g2c-17-4-2.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2c:u2:g7"
+          ]
         },
         {
           "id": "km:math-a-g2c:ch2:sec:7.5",
@@ -202,7 +379,10 @@
           "page": 83,
           "evidence": "section",
           "file": "math-a-g2c-17-5.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2c:u2:g8"
+          ]
         }
       ],
       "stats": {
@@ -221,14 +401,59 @@
         "printed_start": 93,
         "printed_end": 136
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-a-g2c:u3:g1",
+          "type": "concept",
+          "text": "理解变量之间的相关关系（正相关、负相关、线性与非线性），会画散点图并据此判断相关类型。",
+          "from": "8.1.1 正文（p93–95）"
+        },
+        {
+          "id": "mg:math-a-g2c:u3:g2",
+          "type": "skill",
+          "text": "理解样本相关系数 r（−1≤r≤1），会由 r 判断相关性的强弱与方向，并知道 r 接近 0 的含义。",
+          "from": "8.1.2 正文（p96–99）、例1–例3（p100–104）"
+        },
+        {
+          "id": "mg:math-a-g2c:u3:g3",
+          "type": "concept",
+          "text": "理解一元线性回归模型（y=bx+a+e）与经验回归方程，知道最小二乘估计的思想（使残差平方和最小）。",
+          "from": "8.2.1 正文（p105–106）、8.2.2 正文（p107–110）"
+        },
+        {
+          "id": "mg:math-a-g2c:u3:g4",
+          "type": "skill",
+          "text": "会求经验回归方程并用它做预测，会用残差与残差图判断模型的拟合效果。",
+          "from": "8.2.2 正文（p111–118）残差与残差图、例"
+        },
+        {
+          "id": "mg:math-a-g2c:u3:g5",
+          "type": "skill",
+          "text": "理解分类变量与 2×2 列联表，会由列联表估计比例、比较两个分类变量的关联程度。",
+          "from": "8.3.1 正文（p124–126）、例1（p126–127）"
+        },
+        {
+          "id": "mg:math-a-g2c:u3:g6",
+          "type": "skill",
+          "text": "理解独立性检验的思想与 χ² 统计量，会按小概率值（如 0.05、0.01）判断两个分类变量是否独立。",
+          "from": "8.3.2 正文（p128–131）、例2–例4（p131–136）"
+        }
+      ],
       "points": [
         {
           "id": "km:math-a-g2c:ch3:topic",
           "type": "topic",
           "label": "第八章 成对数据的统计分析",
           "page": 93,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-a-g2c:u3:g1",
+            "mg:math-a-g2c:u3:g2",
+            "mg:math-a-g2c:u3:g3",
+            "mg:math-a-g2c:u3:g4",
+            "mg:math-a-g2c:u3:g5",
+            "mg:math-a-g2c:u3:g6"
+          ]
         },
         {
           "id": "km:math-a-g2c:ch3:sec:8.1.1",
@@ -238,7 +463,10 @@
           "page": 93,
           "evidence": "section",
           "file": "math-a-g2c-18-1-1.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2c:u3:g1"
+          ]
         },
         {
           "id": "km:math-a-g2c:ch3:sec:8.1.2",
@@ -248,7 +476,10 @@
           "page": 96,
           "evidence": "section",
           "file": "math-a-g2c-18-1-2.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2c:u3:g2"
+          ]
         },
         {
           "id": "km:math-a-g2c:ch3:sec:8.2.1",
@@ -258,7 +489,10 @@
           "page": 105,
           "evidence": "section",
           "file": "math-a-g2c-18-2-1.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2c:u3:g3"
+          ]
         },
         {
           "id": "km:math-a-g2c:ch3:sec:8.2.2",
@@ -268,7 +502,10 @@
           "page": 107,
           "evidence": "section",
           "file": "math-a-g2c-18-2-2.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2c:u3:g4"
+          ]
         },
         {
           "id": "km:math-a-g2c:ch3:sec:8.3.1",
@@ -278,7 +515,10 @@
           "page": 124,
           "evidence": "section",
           "file": "math-a-g2c-18-3-1.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2c:u3:g5"
+          ]
         },
         {
           "id": "km:math-a-g2c:ch3:sec:8.3.2",
@@ -288,7 +528,10 @@
           "page": 128,
           "evidence": "section",
           "file": "math-a-g2c-18-3-2.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g2c:u3:g6"
+          ]
         }
       ],
       "stats": {
@@ -444,6 +687,6 @@
     "units": 3,
     "numbered_units": 3,
     "sections": 21,
-    "goals": 0
+    "goals": 24
   }
 }
