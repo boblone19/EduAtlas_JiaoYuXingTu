@@ -293,10 +293,23 @@ def panel_math(s):
                    and x["ageRangeStart"] >= lo and x["ageRangeEnd"] <= hi)
     n_geo_pri, n_geo_jun = _band("Geometry", 5, 13), _band("Geometry", 11, 15)
     # 学段覆盖：Marble 数学到几岁、我们这条线到几岁——页面上要能自证，不能只靠口头。
+    # n_pre6 是「整条落在 6 岁前」（end<6），n_pre6_start 是「从 6 岁前起编」（start<6）。
+    # 两个数差很远（0 对 67），页面上必须分开说，否则同一句话两种读法、和覆盖率页的
+    # 「3–6 岁 · 6 岁前」那些行对不上（D-729 修）。
     n_ge16 = sum(1 for x in M.mall if x["ageRangeEnd"] >= 16)
     n_pre6 = sum(1 for x in M.mall if x["ageRangeEnd"] < 6)
+    n_pre6_start = sum(1 for x in M.mall if x["ageRangeStart"] < 6)
     hi_mar = max(x["ageRangeEnd"] for x in M.mall)
     lo_mar = min(x["ageRangeStart"] for x in M.mall)
+    # 高中扩展（data/marble_hs/topics_hs.json）：104 条 9–12 年级数学。它不在 topics.json 的
+    # 514 条里，本面板的图表也只画 514 条，所以这里只取「几个域、多大年龄、共几条」用于说明，
+    # 绝不并进 s["n_mar"]，否则条数、换算率、图上的行全会跟着动（并入是高中线单独一轮的事）。
+    hs = json.load(open(os.path.join(ROOT, "data", "marble_hs", "topics_hs.json"),
+                        encoding="utf-8"))["topics"]
+    n_hs = len(hs)
+    hs_lo = min(x["ageRangeStart"] for x in hs)
+    hs_hi = max(x["ageRangeEnd"] for x in hs)
+    n_hs_dom = len({x["domain"] for x in hs})
     rows = {r["domain"]: r for r in s["rows"]}
     geo, mea, frac = rows["Geometry"], rows["Measurement"], rows["Fractions"]
     mdiv, cnt = rows["Multiplication & Division"], rows["Counting & Cardinality"]
@@ -307,7 +320,7 @@ def panel_math(s):
     lede = (
         "这一块不再切小学 / 初中。同一套 taxonomy、同一个科目，切两段只是换年龄带，"
         "同一个领域在小学段说「它细」、在初中段说「我细」——那是尺子被截成两段，不是两个结论。"
-        "Marble 数学全量 <b>%d 条</b>，我们人教 %d 册 %d 个单元切出 <b>%d 条</b>"
+        "Marble 数学上游 <b>%d 条</b>（高中扩展另有 %d 条，未并入），我们人教 %d 册 %d 个单元切出 <b>%d 条</b>"
         "（小学 %d 条 / 初中 %d 条，其中活动页补录 %d 条），换算率 <b>%.2f</b>。"
         "两张原表都只有<b>一层</b>：它 %d 个平级 domain、我们 %d 个主题，中间没有父级——"
         "所以加减、乘除、分数会跟几何、代数并排成六格，看着像六个平级学科。"
@@ -316,7 +329,7 @@ def panel_math(s):
         "<b>8 个子分支</b>（算术 / 数论 / 初等代数 / 欧几里得几何 / 解析几何 / 概率论 / 数理统计 / 数学思维与推理）。"
         "子分支里有多个域的（算术 6 格、欧几里得几何 2 格）再展开成<b>域行</b>，一个域一行、各自两条；"
         "本学段确实没有内容的 %d 个分支（线性代数、微积分、拓扑学 …）压成一行结构位小字，不占条数。"
-        % (s["n_mar"], s["n_books"], s["n_units"], s["n_our"], s["n_pri"], s["n_jun"],
+        % (s["n_mar"], n_hs, s["n_books"], s["n_units"], s["n_our"], s["n_pri"], s["n_jun"],
            s["n_sup"], s["rate"], len(rows), 23,
            len(MT.BLOCKS),
            sum(len(b.get("branches") or []) for b in MT.BLOCKS), n_struct))
@@ -367,15 +380,17 @@ def panel_math(s):
              "几乎每册都开一块，合起来就是我们条数多。"
              % (geo["mar"], geo["our"], mea["mar"], mea["our"],
                 geo["mar"], n_geo_pri, n_geo_jun)),
-        note("学段：它到 %d 岁，我们也到 %d 岁" % (hi_mar, hi_mar),
-             "Marble 数学 %d 条全在 %d–%d 岁，上端 ≥16 岁的 <b>%d 条</b>、6 岁前 %d 条——"
-             "它不是一条铺到 18 岁的线。我们这边也到 15 岁：人教小学数学 12 册 + 初中 6 册（七年级到九年级），"
-             "高中数学（人教 A 版 5 册）已经有节页，但<b>还没做概念层</b>，没进这张图。"
-             "它官方的 %s 高中与预科扩展里也没有数学（那批只有英语、物理、化学、生物、地理、历史、计算），"
-             "所以「它覆盖 3–18 岁到预科」在这科不成立；两边都在 15 岁断，这棵树上面那 %d 个结构位"
-             "（线性代数、微积分 …）是<b>双方都空</b>，不是「它有我没有」。"
-             % (s["n_mar"], lo_mar, hi_mar, n_ge16, n_pre6, "<code>data/marble_hs/</code>",
-                n_struct)),
+        note("学段：它铺到 %d 岁，我们到 15 岁" % hs_hi,
+             "Marble 这 %d 条在 %d–%d 岁（整条落在 6 岁前的 %d 条，但从 6 岁前起编的有 %d 条）。"
+             "它能铺到 %d 岁，靠的是官方高中扩展 <code>data/marble_hs/topics_hs.json</code> 里的 "
+             "<b>Mathematics %d 条</b>（9–12 年级、%d–%d 岁、复用 %d 个域，锚点是 ccss-math 高中码"
+             "加 AP 微积分 / AP 预科 / IB 数学 AA HL），所以「它覆盖 3–18 岁到预科」在这科<b>成立</b>。"
+             "我们这边只到 15 岁：人教小学数学 12 册 + 初中 6 册；高中数学（人教 A 版 5 册、131 页）"
+             "已经有节页，但<b>概念层还没做</b>，没进这张图。所以高中这一段是<b>它有我没有</b>，"
+             "不是双方都空——这棵树上面那 %d 个结构位里，微积分、线性代数（矩阵与行列式）、"
+             "组合数学、微分方程它都已经有内容；我们补上高中概念层之后，它们会从结构位升成子分支。"
+             % (s["n_mar"], lo_mar, hi_mar, n_pre6, n_pre6_start, hs_hi, n_hs, hs_lo, hs_hi,
+                n_hs_dom, n_struct)),
         note("结构差异",
              "Marble 的 %d 条之间有 %s 条前置边（hard/soft + 一句理由），同一个概念可以跨年龄反复出现；"
              "我们一条概念绑一册教材的一条目标，没有前置边，先后关系只能从册次读。"
@@ -383,23 +398,25 @@ def panel_math(s):
              % (s["n_all"], "{:,}".format(s["n_edges"]))),
     ])
     return dict(
-        kicker="对照 ① · 人教版数学（小学 + 初中 18 册）× Marble Mathematics（全量 %d 条）" % s["n_mar"],
-        h1="Marble 数学切成 %d 条，我们 18 册切成 %d 条" % (s["n_mar"], s["n_our"]),
+        kicker="对照 ① · 人教版数学（小学 + 初中 18 册）× Marble Mathematics"
+               "（上游 %d 条 + 高中扩展 %d 条）" % (s["n_mar"], n_hs),
+        h1="Marble 数学上游 %d 条，我们 18 册切成 %d 条" % (s["n_mar"], s["n_our"]),
         lede=lede,
         scope=("口径五条，改任何一条结论都会翻：<b>①</b> 每个教材主题只挂一个 Marble 域，"
                "挂法按 Marble 的切法（小数并进 Fractions、百分数并进 Ratio &amp; Proportion、"
                "运算律进 Mathematical Thinking），不按教材的切法；"
-               "<b>②</b> Marble 侧取 Mathematics 全部 %d 条，<b>不切年龄带</b>——"
-               "因为我方是 18 册全域，切年龄就没有可比的一边；"
+               "<b>②</b> Marble 侧取上游 Mathematics 全部 %d 条，<b>不切年龄带</b>——"
+               "因为我方是 18 册全域，切年龄就没有可比的一边；高中扩展那 %d 条不并入（我方高中"
+               "概念层未做，并进来只会变成单向的「它有我没有」），高中段单独一轮做；"
                "<b>③</b> 我方 = 进图 %d 条 + 活动页补录 %d 条 = <b>%d 条</b>，activity / review 不入，"
                "「整理和复习」这类跨主题单元不挂域；<b>④</b> 湘教补充册（hn）不算「人教版数学」，"
                "单列在口径里、不进分母；<b>⑤</b> 块 / 分支 / 子分支三层与那 %d 个结构位是本页加的"
                "<b>展示层</b>，Marble 原表 %d 个 domain 平级无父级——三层只做小计与归位，"
                "条数、换算率、判定阈值一个字没改（唯一一处归位改动：因数与倍数→数论、位置与方向→解析几何）。"
-               % (s["n_mar"], s["n_orig"], s["n_sup"], s["n_our"], n_struct, len(rows))),
-        stats=[("Marble 数学", "%d 条" % s["n_mar"]),
+               % (s["n_mar"], n_hs, s["n_orig"], s["n_sup"], s["n_our"], n_struct, len(rows))),
+        stats=[("Marble 数学", "上游 %d 条 + 高中 %d 条" % (s["n_mar"], n_hs)),
                ("本项目人教", "%d 册 %d 条" % (s["n_books"], s["n_our"])),
-               ("学段", "它 3–15 岁 / 我 6–15 岁"),
+               ("学段", "它 3–18 岁 / 我 6–15 岁"),
                ("树的层级", "3 块 / 8 子分支 / %d 行" % n_leaf),
                ("粒度换算率", "%.2f" % s["rate"])],
         pill=("↗ 数学结构总图", "math-taxonomy.html", "只看分类、不含任何条数的纯结构页"),
