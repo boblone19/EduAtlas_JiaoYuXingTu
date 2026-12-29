@@ -585,6 +585,34 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 @media (max-width:760px){.addl-group .ag-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
   .addl-group .ag-go{margin-left:calc(3.4em + 12px)}}
 @media print{.addl-group{display:none}}
+/* 能力点组卡（语文节页）：与内容拓展卡同一套靛青壳，靠图标与抬头区分；条目只露栏目
+   名与前半句，整卡点开落到 prim/chn/skills.html?b=<册>&owner=<课>。打印时链接行藏掉，
+   正文行仍在（纸件上能力点清单比链接有用）。 */
+.skl-group{margin:20px 0 24px;border:1px solid #dbe1e6;border-left:3px solid #2e4b6b;border-radius:4px;
+  background:#fff;overflow:hidden}
+.skl-group .sg-head{display:flex;align-items:center;gap:9px;padding:9px 15px 9px 14px;
+  background:#f4f7fa;border-bottom:1px solid #e4e9ee}
+.skl-group .sg-ico{flex:none;display:flex;color:#2e4b6b;opacity:.9}
+.skl-group .sg-t{font-family:"Microsoft YaHei",sans-serif;font-size:15px;font-weight:600;color:#2b3a48;
+  letter-spacing:.02em}
+.skl-group .sg-all{margin-left:auto;flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:13px;
+  font-weight:600;color:#2e4b6b;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.skl-group .sg-all:hover{color:#1b3450;text-decoration:underline}
+.skl-group .sg-list{list-style:none;margin:0;padding:0}
+.skl-group .sg-list li+li{border-top:1px dashed #e0e6ec}
+.skl-group .sg-list a{display:flex;align-items:baseline;gap:12px;padding:8px 15px;text-decoration:none;
+  color:#1b1b1f;transition:background .12s ease}
+.skl-group .sg-list a:hover{background:#f4f7fa}
+.skl-group .sg-no{flex:none;min-width:6.4em;font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;
+  font-weight:600;color:#2f5a7a;letter-spacing:.03em}
+.skl-group .sg-tt{flex:1 1 auto;font-size:15px;line-height:1.6}
+.skl-group .sg-tag{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#46667d;
+  opacity:.92}
+.skl-group .sg-more a{font-size:13.5px;color:#2e4b6b}
+@media (max-width:760px){.skl-group .sg-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
+  .skl-group .sg-tag{margin-left:calc(6.4em + 12px)}}
+@media print{.skl-group .sg-all,.skl-group .sg-more{display:none}
+  .skl-group .sg-list a{padding:6px 12px}}
 </style>
 <style>
 .uv-intro{background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -610,8 +638,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 /* 内容拓展（练习纸）入口：与节页 addl_group 同一套靛青 #2e4b6b + 纸灰 #dbe1e6，
    不跟数学那边的金色单讲卡混。打印册桥/单元页时这块不出（纸件用不到入口）。 */
 .uv-addl{margin:26px 0 8px;padding:2px 0 2px 16px;border-left:3px solid #2e4b6b}
-.uv-addl h2{margin:0 0 10px;font-size:16px;color:#2e4b6b}
-.uv-addl .uv-list .n{min-width:3.9em;color:#2e4b6b}
+.uv-addl h2{margin:0 0 10px;color:#2e4b6b}
+.uv-addl .uv-list .n{min-width:3.5em;color:#2e4b6b}
 .uv-addl-top{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;text-decoration:none;
   background:#f6f8fa;border:1px solid #dbe1e6;border-radius:10px;padding:12px 16px;
   margin:0 0 12px;color:var(--ink)}
@@ -621,6 +649,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 .uv-addl-top i{margin-left:auto;font-style:normal;font-size:13px;font-weight:600;color:#2e4b6b}
 .uv-addl-note{margin:8px 0 0;color:var(--sub);font-size:12.5px;line-height:1.8}
 @media (max-width:760px){.uv-addl-top i{margin-left:0}}
+/* 能力点块与练习纸块同一版式，只把左边框换成正文字蓝：两张卡上下挨着时能一眼分开 */
+.uv-skl{border-left-color:var(--blue)}
 @media print{.uv-addl{display:none}}
 </style>
 </head><body>
@@ -633,7 +663,7 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <h1 class="sec"><span class="num"></span>第一单元</h1>
 <div class="sec-meta">人教版 · 八年级上册 · 教材 p2–22</div>
 
-<div class="uv-intro"><p>新闻阅读。阅读消息、特写、通讯、新闻评论等不同体裁的新闻作品，了解新闻内容，把握不同体裁的特点，学习阅读新闻的方法，探究不同媒体是怎样报道新闻的；养成阅读新闻的习惯，关注新闻写法和传播方式的发展。新闻采访。熟悉新闻采访的一般方法和步骤。自主确定报道题材，制订采访方案，草拟采访提纲，分小组进行采访实践，搜集并整理新闻素材。新闻写作。一、必做任务，每位同学写一则消息；二、自选任务，撰写特写、通讯等；三、拓展任务，编辑制作报纸页面、新闻网页、短视频等，选择适合的媒介发布。活动任务单新闻是我们了解世界的窗口。每天都有各种各样的新闻，通过报纸、广播、电视、互联网等媒介传播。它们报道新近发生的事实，记录着历史的进程、社会的发展。本单元，我们将跟随新闻作品重回历史现场，触摸时代脉搏；了解常见的新闻体裁及其特点，关注不同媒介在传播新闻时表达上的差异；还将体验新闻的采访过程，试着撰写新闻稿，编辑制作报纸页面、新闻网页等。</p></div><h2>本单元 9 节</h2><ol class="uv-list"><li><a href="chn-g8a-1-r.html"><span class="n">1.r</span><span class="t">新闻阅读</span><span class="p">教材 p2</span></a></li><li><a href="chn-g8a-1-1.html"><span class="n">1.1</span><span class="t">消息二则</span><span class="p">教材 p3–5</span></a></li><li><a href="chn-g8a-1-2.html"><span class="n">1.2</span><span class="t">中国人首次进入自己的空间站</span><span class="p">教材 p6–7</span></a></li><li><a href="chn-g8a-1-3.html"><span class="n">1.3</span><span class="t">首届诺贝尔奖颁发</span><span class="p">教材 p8–9</span></a></li><li><a href="chn-g8a-1-4.html"><span class="n">1.4</span><span class="t">“飞天”凌空</span><span class="p">教材 p10–11</span></a></li><li><a href="chn-g8a-1-5.html"><span class="n">1.5</span><span class="t">一着惊海天——目击我国航母舰载战斗机首架次</span><span class="p">教材 p12–14</span></a></li><li><a href="chn-g8a-1-6.html"><span class="n">1.6</span><span class="t">国行公祭，为佑世界和平</span><span class="p">教材 p15–16</span></a></li><li><a href="chn-g8a-1-r2.html"><span class="n">1.r2</span><span class="t">新闻采访</span><span class="p">教材 p17–18</span></a></li><li><a href="chn-g8a-1-r3.html"><span class="n">1.r3</span><span class="t">新闻写作</span><span class="p">教材 p19–22</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 2 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g8a-01"><span class="n">第一讲</span><span class="t">新闻的结构：标题、导语、主体各管什么</span><span class="p">练习纸 ↗</span></a></li><li><a href="addl-print.html#addl-g8a-02"><span class="n">第二讲</span><span class="t">特写：把一条新闻写成一个镜头</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 2 讲落在 1.1、1.4；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><p class="sec-meta">全册共 6 单元 · 45 节 · 160 页整页图 · <a href="chn-g8a-unit.html">回全册总览</a></p>
+<div class="uv-intro"><p>新闻阅读。阅读消息、特写、通讯、新闻评论等不同体裁的新闻作品，了解新闻内容，把握不同体裁的特点，学习阅读新闻的方法，探究不同媒体是怎样报道新闻的；养成阅读新闻的习惯，关注新闻写法和传播方式的发展。新闻采访。熟悉新闻采访的一般方法和步骤。自主确定报道题材，制订采访方案，草拟采访提纲，分小组进行采访实践，搜集并整理新闻素材。新闻写作。一、必做任务，每位同学写一则消息；二、自选任务，撰写特写、通讯等；三、拓展任务，编辑制作报纸页面、新闻网页、短视频等，选择适合的媒介发布。活动任务单新闻是我们了解世界的窗口。每天都有各种各样的新闻，通过报纸、广播、电视、互联网等媒介传播。它们报道新近发生的事实，记录着历史的进程、社会的发展。本单元，我们将跟随新闻作品重回历史现场，触摸时代脉搏；了解常见的新闻体裁及其特点，关注不同媒介在传播新闻时表达上的差异；还将体验新闻的采访过程，试着撰写新闻稿，编辑制作报纸页面、新闻网页等。</p></div><h2>本单元 9 节</h2><ol class="uv-list"><li><a href="chn-g8a-1-r.html"><span class="n">1.r</span><span class="t">新闻阅读</span><span class="p">教材 p2</span></a></li><li><a href="chn-g8a-1-1.html"><span class="n">1.1</span><span class="t">消息二则</span><span class="p">教材 p3–5</span></a></li><li><a href="chn-g8a-1-2.html"><span class="n">1.2</span><span class="t">中国人首次进入自己的空间站</span><span class="p">教材 p6–7</span></a></li><li><a href="chn-g8a-1-3.html"><span class="n">1.3</span><span class="t">首届诺贝尔奖颁发</span><span class="p">教材 p8–9</span></a></li><li><a href="chn-g8a-1-4.html"><span class="n">1.4</span><span class="t">“飞天”凌空</span><span class="p">教材 p10–11</span></a></li><li><a href="chn-g8a-1-5.html"><span class="n">1.5</span><span class="t">一着惊海天——目击我国航母舰载战斗机首架次</span><span class="p">教材 p12–14</span></a></li><li><a href="chn-g8a-1-6.html"><span class="n">1.6</span><span class="t">国行公祭，为佑世界和平</span><span class="p">教材 p15–16</span></a></li><li><a href="chn-g8a-1-r2.html"><span class="n">1.r2</span><span class="t">新闻采访</span><span class="p">教材 p17–18</span></a></li><li><a href="chn-g8a-1-r3.html"><span class="n">1.r3</span><span class="t">新闻写作</span><span class="p">教材 p19–22</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 2 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g8a-01"><span class="n">第一讲</span><span class="t">新闻的结构：标题、导语、主体各管什么</span><span class="p">练习纸 ↗</span></a></li><li><a href="addl-print.html#addl-g8a-02"><span class="n">第二讲</span><span class="t">特写：把一条新闻写成一个镜头</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 2 讲落在 1.1、1.4；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><div class="uv-addl uv-skl"><h2>本单元能力点 · 6 条</h2><ul class="uv-list"><li><a href="../../../prim/chn/skills.html?b=chn-g8a&owner=%E6%B6%88%E6%81%AF%E4%BA%8C%E5%88%99"><span class="n">消息二则</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g8a&owner=%E4%B8%AD%E5%9B%BD%E4%BA%BA%E9%A6%96%E6%AC%A1%E8%BF%9B%E5%85%A5%E8%87%AA%E5%B7%B1%E7%9A%84%E7%A9%BA%E9%97%B4%E7%AB%99"><span class="n">中国人首次进入自己的空间站</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g8a&owner=%E9%A6%96%E5%B1%8A%E8%AF%BA%E8%B4%9D%E5%B0%94%E5%A5%96%E9%A2%81%E5%8F%91"><span class="n">首届诺贝尔奖颁发</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g8a&owner=%E2%80%9C%E9%A3%9E%E5%A4%A9%E2%80%9D%E5%87%8C%E7%A9%BA"><span class="n">“飞天”凌空</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g8a&owner=%E4%B8%80%E7%9D%80%E6%83%8A%E6%B5%B7%E5%A4%A9%20%E2%80%94%E2%80%94%E7%9B%AE%E5%87%BB%E6%88%91%E5%9B%BD%E8%88%AA%E6%AF%8D%E8%88%B0%E8%BD%BD%E6%88%98%E6%96%97%E6%9C%BA%E9%A6%96%E6%9E%B6%E6%AC%A1"><span class="n">一着惊海天 ——目击我国航母舰载战斗机首架次</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g8a&owner=%E5%9B%BD%E8%A1%8C%E5%85%AC%E7%A5%AD%EF%BC%8C%E4%B8%BA%E4%BD%91%E4%B8%96%E7%95%8C%E5%92%8C%E5%B9%B3"><span class="n">国行公祭，为佑世界和平</span><span class="t">读读写写</span><span class="p">1 条</span></a></li></ul><p class="uv-addl-note">这一单元各课课后栏目拆出的能力点，跨 6 课 / 栏目；点课名到能力点页只看这一课，节页正文末尾也有本课那一张卡。</p></div><p class="sec-meta">全册共 6 单元 · 45 节 · 160 页整页图 · <a href="chn-g8a-unit.html">回全册总览</a></p>
 
 </article>
 </div>

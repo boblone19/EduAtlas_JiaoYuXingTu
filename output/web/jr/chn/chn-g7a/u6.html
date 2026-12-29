@@ -585,6 +585,34 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 @media (max-width:760px){.addl-group .ag-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
   .addl-group .ag-go{margin-left:calc(3.4em + 12px)}}
 @media print{.addl-group{display:none}}
+/* 能力点组卡（语文节页）：与内容拓展卡同一套靛青壳，靠图标与抬头区分；条目只露栏目
+   名与前半句，整卡点开落到 prim/chn/skills.html?b=<册>&owner=<课>。打印时链接行藏掉，
+   正文行仍在（纸件上能力点清单比链接有用）。 */
+.skl-group{margin:20px 0 24px;border:1px solid #dbe1e6;border-left:3px solid #2e4b6b;border-radius:4px;
+  background:#fff;overflow:hidden}
+.skl-group .sg-head{display:flex;align-items:center;gap:9px;padding:9px 15px 9px 14px;
+  background:#f4f7fa;border-bottom:1px solid #e4e9ee}
+.skl-group .sg-ico{flex:none;display:flex;color:#2e4b6b;opacity:.9}
+.skl-group .sg-t{font-family:"Microsoft YaHei",sans-serif;font-size:15px;font-weight:600;color:#2b3a48;
+  letter-spacing:.02em}
+.skl-group .sg-all{margin-left:auto;flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:13px;
+  font-weight:600;color:#2e4b6b;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.skl-group .sg-all:hover{color:#1b3450;text-decoration:underline}
+.skl-group .sg-list{list-style:none;margin:0;padding:0}
+.skl-group .sg-list li+li{border-top:1px dashed #e0e6ec}
+.skl-group .sg-list a{display:flex;align-items:baseline;gap:12px;padding:8px 15px;text-decoration:none;
+  color:#1b1b1f;transition:background .12s ease}
+.skl-group .sg-list a:hover{background:#f4f7fa}
+.skl-group .sg-no{flex:none;min-width:6.4em;font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;
+  font-weight:600;color:#2f5a7a;letter-spacing:.03em}
+.skl-group .sg-tt{flex:1 1 auto;font-size:15px;line-height:1.6}
+.skl-group .sg-tag{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#46667d;
+  opacity:.92}
+.skl-group .sg-more a{font-size:13.5px;color:#2e4b6b}
+@media (max-width:760px){.skl-group .sg-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
+  .skl-group .sg-tag{margin-left:calc(6.4em + 12px)}}
+@media print{.skl-group .sg-all,.skl-group .sg-more{display:none}
+  .skl-group .sg-list a{padding:6px 12px}}
 </style>
 <style>
 .uv-intro{background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -621,6 +649,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 .uv-addl-top i{margin-left:auto;font-style:normal;font-size:13px;font-weight:600;color:#2e4b6b}
 .uv-addl-note{margin:8px 0 0;color:var(--sub);font-size:12.5px;line-height:1.8}
 @media (max-width:760px){.uv-addl-top i{margin-left:0}}
+/* 能力点块与练习纸块同一版式，只把左边框换成正文字蓝：两张卡上下挨着时能一眼分开 */
+.uv-skl{border-left-color:var(--blue)}
 @media print{.uv-addl{display:none}}
 </style>
 </head><body>
@@ -633,7 +663,7 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <h1 class="sec"><span class="num"></span>第六单元</h1>
 <div class="sec-meta">人教版 · 七年级上册 · 教材 p132–159</div>
 
-<div class="uv-intro"><p>想象是人类与生俱来的一种能力。借着想象的翅膀，我们可以超越自身局限，体验更广大的世界。本单元课文有小说、童话、神话和寓言等，都富于想象力，引人遐思，能引导我们换一种眼光来观看世界。学习本单元，要在默读中把握作者思路，调动自己的体验，发挥联想和想象，感受文学的奇思妙想。默读时，应尽量增加一次性进入视野的文字数量，寻找关键词语以带动整体阅读，提高阅读速度，力争每分钟不少于400字。</p></div><h2>本单元 8 节</h2><ol class="uv-list"><li><a href="chn-g7a-6-1.html"><span class="n">6.1</span><span class="t">小圣施威降大圣</span><span class="p">教材 p132–135</span></a></li><li><a href="chn-g7a-6-2.html"><span class="n">6.2</span><span class="t">皇帝的新装</span><span class="p">教材 p136–141</span></a></li><li><a href="chn-g7a-6-3.html"><span class="n">6.3</span><span class="t">女娲造人</span><span class="p">教材 p142–145</span></a></li><li><a href="chn-g7a-6-4.html"><span class="n">6.4</span><span class="t">寓言四则</span><span class="p">教材 p146–149</span></a></li><li><a href="chn-g7a-6-r.html"><span class="n">6.r</span><span class="t">阅读综合实践</span><span class="p">教材 p150</span></a></li><li><a href="chn-g7a-6-r2.html"><span class="n">6.r2</span><span class="t">发挥联想和想象</span><span class="p">教材 p151–153</span></a></li><li><a href="chn-g7a-6-r3.html"><span class="n">6.r3</span><span class="t">《西游记》</span><span class="p">教材 p154</span></a></li><li><a href="chn-g7a-6-r4.html"><span class="n">6.r4</span><span class="t">课外古诗词诵读</span><span class="p">教材 p155–159</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 1 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g7a-12"><span class="n">第十二讲</span><span class="t">联想与想象：从「相似」到「可能」</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 1 讲落在 6.r2；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><p class="sec-meta">全册共 6 单元 · 43 节 · 153 页整页图 · <a href="chn-g7a-unit.html">回全册总览</a></p>
+<div class="uv-intro"><p>想象是人类与生俱来的一种能力。借着想象的翅膀，我们可以超越自身局限，体验更广大的世界。本单元课文有小说、童话、神话和寓言等，都富于想象力，引人遐思，能引导我们换一种眼光来观看世界。学习本单元，要在默读中把握作者思路，调动自己的体验，发挥联想和想象，感受文学的奇思妙想。默读时，应尽量增加一次性进入视野的文字数量，寻找关键词语以带动整体阅读，提高阅读速度，力争每分钟不少于400字。</p></div><h2>本单元 8 节</h2><ol class="uv-list"><li><a href="chn-g7a-6-1.html"><span class="n">6.1</span><span class="t">小圣施威降大圣</span><span class="p">教材 p132–135</span></a></li><li><a href="chn-g7a-6-2.html"><span class="n">6.2</span><span class="t">皇帝的新装</span><span class="p">教材 p136–141</span></a></li><li><a href="chn-g7a-6-3.html"><span class="n">6.3</span><span class="t">女娲造人</span><span class="p">教材 p142–145</span></a></li><li><a href="chn-g7a-6-4.html"><span class="n">6.4</span><span class="t">寓言四则</span><span class="p">教材 p146–149</span></a></li><li><a href="chn-g7a-6-r.html"><span class="n">6.r</span><span class="t">阅读综合实践</span><span class="p">教材 p150</span></a></li><li><a href="chn-g7a-6-r2.html"><span class="n">6.r2</span><span class="t">发挥联想和想象</span><span class="p">教材 p151–153</span></a></li><li><a href="chn-g7a-6-r3.html"><span class="n">6.r3</span><span class="t">《西游记》</span><span class="p">教材 p154</span></a></li><li><a href="chn-g7a-6-r4.html"><span class="n">6.r4</span><span class="t">课外古诗词诵读</span><span class="p">教材 p155–159</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 1 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g7a-12"><span class="n">第十二讲</span><span class="t">联想与想象：从「相似」到「可能」</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 1 讲落在 6.r2；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><div class="uv-addl uv-skl"><h2>本单元能力点 · 29 条</h2><ul class="uv-list"><li><a href="../../../prim/chn/skills.html?b=chn-g7a&owner=%E5%B0%8F%E5%9C%A3%E6%96%BD%E5%A8%81%E9%99%8D%E5%A4%A7%E5%9C%A3"><span class="n">小圣施威降大圣</span><span class="t">预习 2 · 思考·探究·积累 3 · 读读写写 1</span><span class="p">6 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g7a&owner=%E7%9A%87%E5%B8%9D%E7%9A%84%E6%96%B0%E8%A3%85"><span class="n">皇帝的新装</span><span class="t">预习 2 · 思考·探究·积累 3 · 读读写写 1</span><span class="p">6 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g7a&owner=%E5%A5%B3%E5%A8%B2%E9%80%A0%E4%BA%BA"><span class="n">女娲造人</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g7a&owner=%E5%AF%93%E8%A8%80%E5%9B%9B%E5%88%99"><span class="n">寓言四则</span><span class="t">预习 2 · 思考·探究·积累 5 · 读读写写 1</span><span class="p">8 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g7a&owner=%E9%98%85%E8%AF%BB%E7%BB%BC%E5%90%88%E5%AE%9E%E8%B7%B5"><span class="n">阅读综合实践</span><span class="t">阅读综合实践</span><span class="p">5 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g7a&owner=%E5%86%99%E4%BD%9C"><span class="n">写作</span><span class="t">写作</span><span class="p">3 条</span></a></li></ul><p class="uv-addl-note">这一单元各课课后栏目拆出的能力点，跨 6 课 / 栏目；点课名到能力点页只看这一课，节页正文末尾也有本课那一张卡。</p></div><p class="sec-meta">全册共 6 单元 · 43 节 · 153 页整页图 · <a href="chn-g7a-unit.html">回全册总览</a></p>
 
 </article>
 </div>

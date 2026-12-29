@@ -585,6 +585,34 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 @media (max-width:760px){.addl-group .ag-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
   .addl-group .ag-go{margin-left:calc(3.4em + 12px)}}
 @media print{.addl-group{display:none}}
+/* 能力点组卡（语文节页）：与内容拓展卡同一套靛青壳，靠图标与抬头区分；条目只露栏目
+   名与前半句，整卡点开落到 prim/chn/skills.html?b=<册>&owner=<课>。打印时链接行藏掉，
+   正文行仍在（纸件上能力点清单比链接有用）。 */
+.skl-group{margin:20px 0 24px;border:1px solid #dbe1e6;border-left:3px solid #2e4b6b;border-radius:4px;
+  background:#fff;overflow:hidden}
+.skl-group .sg-head{display:flex;align-items:center;gap:9px;padding:9px 15px 9px 14px;
+  background:#f4f7fa;border-bottom:1px solid #e4e9ee}
+.skl-group .sg-ico{flex:none;display:flex;color:#2e4b6b;opacity:.9}
+.skl-group .sg-t{font-family:"Microsoft YaHei",sans-serif;font-size:15px;font-weight:600;color:#2b3a48;
+  letter-spacing:.02em}
+.skl-group .sg-all{margin-left:auto;flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:13px;
+  font-weight:600;color:#2e4b6b;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.skl-group .sg-all:hover{color:#1b3450;text-decoration:underline}
+.skl-group .sg-list{list-style:none;margin:0;padding:0}
+.skl-group .sg-list li+li{border-top:1px dashed #e0e6ec}
+.skl-group .sg-list a{display:flex;align-items:baseline;gap:12px;padding:8px 15px;text-decoration:none;
+  color:#1b1b1f;transition:background .12s ease}
+.skl-group .sg-list a:hover{background:#f4f7fa}
+.skl-group .sg-no{flex:none;min-width:6.4em;font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;
+  font-weight:600;color:#2f5a7a;letter-spacing:.03em}
+.skl-group .sg-tt{flex:1 1 auto;font-size:15px;line-height:1.6}
+.skl-group .sg-tag{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#46667d;
+  opacity:.92}
+.skl-group .sg-more a{font-size:13.5px;color:#2e4b6b}
+@media (max-width:760px){.skl-group .sg-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
+  .skl-group .sg-tag{margin-left:calc(6.4em + 12px)}}
+@media print{.skl-group .sg-all,.skl-group .sg-more{display:none}
+  .skl-group .sg-list a{padding:6px 12px}}
 </style>
 <style>
 .uv-intro{background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -610,8 +638,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 /* 内容拓展（练习纸）入口：与节页 addl_group 同一套靛青 #2e4b6b + 纸灰 #dbe1e6，
    不跟数学那边的金色单讲卡混。打印册桥/单元页时这块不出（纸件用不到入口）。 */
 .uv-addl{margin:26px 0 8px;padding:2px 0 2px 16px;border-left:3px solid #2e4b6b}
-.uv-addl h2{margin:0 0 10px;font-size:16px;color:#2e4b6b}
-.uv-addl .uv-list .n{min-width:3.9em;color:#2e4b6b}
+.uv-addl h2{margin:0 0 10px;color:#2e4b6b}
+.uv-addl .uv-list .n{min-width:3.5em;color:#2e4b6b}
 .uv-addl-top{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;text-decoration:none;
   background:#f6f8fa;border:1px solid #dbe1e6;border-radius:10px;padding:12px 16px;
   margin:0 0 12px;color:var(--ink)}
@@ -621,6 +649,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 .uv-addl-top i{margin-left:auto;font-style:normal;font-size:13px;font-weight:600;color:#2e4b6b}
 .uv-addl-note{margin:8px 0 0;color:var(--sub);font-size:12.5px;line-height:1.8}
 @media (max-width:760px){.uv-addl-top i{margin-left:0}}
+/* 能力点块与练习纸块同一版式，只把左边框换成正文字蓝：两张卡上下挨着时能一眼分开 */
+.uv-skl{border-left-color:var(--blue)}
 @media print{.uv-addl{display:none}}
 </style>
 </head><body>
@@ -633,7 +663,7 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <h1 class="sec"><span class="num"></span>全册总览</h1>
 <div class="sec-meta">人教版 · 八年级上册 · 6 单元 · 45 节</div>
 
-<div class="uv-intro"><p>人教版 · 八年级上册：6 个单元 · 45 节 · 160 页整页还原。点单元进单元页，再点节名看教材原页。</p></div><div class="uv-grid"><a class="uv-card" href="u1.html"><b>第一单元</b><div class="d">新闻阅读。阅读消息、特写、通讯、新闻评论等不同体裁的新闻作品，了解新闻内容，把握不同体裁的特点，学习阅读新闻的方法，探究不同媒体是怎样报道新闻的；养成阅读新…</div><div class="m">9 节 · 教材 p2–22</div></a><a class="uv-card" href="u2.html"><b>第二单元</b><div class="d">历史不可“穿越”，却能在回忆性散文、传记中得以再现。本单元的课文，或深情回忆，叙述难忘的人与事；或心怀景仰，展现人物的品格与精神。它们是过往生活的记录，又可…</div><div class="m">7 节 · 教材 p24–60</div></a><a class="uv-card" href="u3.html"><b>第三单元</b><div class="d">“山川之美，古来共谈。”自然山水，或清幽，或雄奇，或秀丽，均显造化之妙；深入其中，总能让人流连忘返，引起无限的情思。古代诗文中有很多歌咏山水的优美篇章，阅读…</div><div class="m">8 节 · 教材 p62–82</div></a><a class="uv-card" href="u4.html"><b>第四单元</b><div class="d">散文“表现着，批评着，解释着人生的各面”（朱自清）。本单元所选的散文，或记事写人，或托物言志，或畅谈哲理，或写景抒情，展现了丰富多彩的自然景物和社会生活，表…</div><div class="m">7 节 · 教材 p84–106</div></a><a class="uv-card" href="u5.html"><b>第五单元</b><div class="d">如虹卧波的中国石拱桥，如诗如画的苏州园林，宛如乐章的《清明上河图》，展现了传统文化的无穷魅力；雄伟庄严的人民英雄纪念碑，记录着可歌可泣的革命历程。阅读本单元…</div><div class="m">7 节 · 教材 p108–141</div></a><a class="uv-card" href="u6.html"><b>第六单元</b><div class="d">专题学习活动我们呼吁世界各国政府、机构、团体和协会一起行动：●各国应大力支持世界遗产青年教育，制定本国的行动纲领，提出具体的目标和措施，作为本国世界遗产青少…</div><div class="m">7 节 · 教材 p144–167</div></a></div><div class="uv-addl"><h2>内容拓展 · 整册练习纸</h2><a class="uv-addl-top" href="addl-print.html"><b>12 讲 · 120 题</b><span>每讲 6 道写一写 + 4 道选一选，附答案与理由；A4 双面打印可装订，按讲 / 按课两套目录</span><i>打开练习纸 ↗</i></a><ol class="uv-list"><li><a href="addl-print.html#addl-g8a-01"><span class="n">第一讲</span><span class="t">新闻的结构：标题、导语、主体各管什么</span><span class="p">第一单元 · 落 1.1</span></a></li><li><a href="addl-print.html#addl-g8a-02"><span class="n">第二讲</span><span class="t">特写：把一条新闻写成一个镜头</span><span class="p">第一单元 · 落 1.4</span></a></li><li><a href="addl-print.html#addl-g8a-03"><span class="n">第三讲</span><span class="t">传记：真实的骨，文学的肉</span><span class="p">第二单元 · 落 2.1</span></a></li><li><a href="addl-print.html#addl-g8a-04"><span class="n">第四讲</span><span class="t">学写小传：三百字里排出人的一生</span><span class="p">第二单元 · 落 2.r2</span></a></li><li><a href="addl-print.html#addl-g8a-05"><span class="n">第五讲</span><span class="t">《三峡》：四时之景与文言写景的压缩</span><span class="p">第三单元 · 落 3.1</span></a></li><li><a href="addl-print.html#addl-g8a-06"><span class="n">第六讲</span><span class="t">《唐诗五首》：律诗的对仗与登临、送别、怀古</span><span class="p">第三单元 · 落 3.4</span></a></li><li><a href="addl-print.html#addl-g8a-07"><span class="n">第七讲</span><span class="t">《背影》：一条线索、几处白描</span><span class="p">第四单元 · 落 4.1</span></a></li><li><a href="addl-print.html#addl-g8a-08"><span class="n">第八讲</span><span class="t">《昆明的雨》：平淡的语言怎么写出味</span><span class="p">第四单元 · 落 4.4</span></a></li><li><a href="addl-print.html#addl-g8a-09"><span class="n">第九讲</span><span class="t">说明对象与特征：抓住「这一个」</span><span class="p">第五单元 · 落 5.1</span></a></li><li><a href="addl-print.html#addl-g8a-10"><span class="n">第十讲</span><span class="t">说明方法：举例子、列数字、作比较、打比方</span><span class="p">第五单元 · 落 5.1</span></a></li><li><a href="addl-print.html#addl-g8a-11"><span class="n">第十一讲</span><span class="t">《孟子》三章：排比说理与「大丈夫」</span><span class="p">第六单元 · 落 6.1</span></a></li><li><a href="addl-print.html#addl-g8a-12"><span class="n">第十二讲</span><span class="t">《诗词五首》：五种心境，五种收尾</span><span class="p">第六单元 · 落 6.4</span></a></li></ol><p class="uv-addl-note">12 讲落在 11 节；节页正文末尾也有同一张组卡，读到那一课就能点进来。</p></div>
+<div class="uv-intro"><p>人教版 · 八年级上册：6 个单元 · 45 节 · 160 页整页还原。点单元进单元页，再点节名看教材原页。</p></div><div class="uv-grid"><a class="uv-card" href="u1.html"><b>第一单元</b><div class="d">新闻阅读。阅读消息、特写、通讯、新闻评论等不同体裁的新闻作品，了解新闻内容，把握不同体裁的特点，学习阅读新闻的方法，探究不同媒体是怎样报道新闻的；养成阅读新…</div><div class="m">9 节 · 教材 p2–22</div></a><a class="uv-card" href="u2.html"><b>第二单元</b><div class="d">历史不可“穿越”，却能在回忆性散文、传记中得以再现。本单元的课文，或深情回忆，叙述难忘的人与事；或心怀景仰，展现人物的品格与精神。它们是过往生活的记录，又可…</div><div class="m">7 节 · 教材 p24–60</div></a><a class="uv-card" href="u3.html"><b>第三单元</b><div class="d">“山川之美，古来共谈。”自然山水，或清幽，或雄奇，或秀丽，均显造化之妙；深入其中，总能让人流连忘返，引起无限的情思。古代诗文中有很多歌咏山水的优美篇章，阅读…</div><div class="m">8 节 · 教材 p62–82</div></a><a class="uv-card" href="u4.html"><b>第四单元</b><div class="d">散文“表现着，批评着，解释着人生的各面”（朱自清）。本单元所选的散文，或记事写人，或托物言志，或畅谈哲理，或写景抒情，展现了丰富多彩的自然景物和社会生活，表…</div><div class="m">7 节 · 教材 p84–106</div></a><a class="uv-card" href="u5.html"><b>第五单元</b><div class="d">如虹卧波的中国石拱桥，如诗如画的苏州园林，宛如乐章的《清明上河图》，展现了传统文化的无穷魅力；雄伟庄严的人民英雄纪念碑，记录着可歌可泣的革命历程。阅读本单元…</div><div class="m">7 节 · 教材 p108–141</div></a><a class="uv-card" href="u6.html"><b>第六单元</b><div class="d">专题学习活动我们呼吁世界各国政府、机构、团体和协会一起行动：●各国应大力支持世界遗产青年教育，制定本国的行动纲领，提出具体的目标和措施，作为本国世界遗产青少…</div><div class="m">7 节 · 教材 p144–167</div></a></div><div class="uv-addl"><h2>内容拓展 · 整册练习纸</h2><a class="uv-addl-top" href="addl-print.html"><b>12 讲 · 120 题</b><span>每讲 6 道写一写 + 4 道选一选，附答案与理由；A4 双面打印可装订，按讲 / 按课两套目录</span><i>打开练习纸 ↗</i></a><ol class="uv-list"><li><a href="addl-print.html#addl-g8a-01"><span class="n">第一讲</span><span class="t">新闻的结构：标题、导语、主体各管什么</span><span class="p">第一单元 · 落 1.1</span></a></li><li><a href="addl-print.html#addl-g8a-02"><span class="n">第二讲</span><span class="t">特写：把一条新闻写成一个镜头</span><span class="p">第一单元 · 落 1.4</span></a></li><li><a href="addl-print.html#addl-g8a-03"><span class="n">第三讲</span><span class="t">传记：真实的骨，文学的肉</span><span class="p">第二单元 · 落 2.1</span></a></li><li><a href="addl-print.html#addl-g8a-04"><span class="n">第四讲</span><span class="t">学写小传：三百字里排出人的一生</span><span class="p">第二单元 · 落 2.r2</span></a></li><li><a href="addl-print.html#addl-g8a-05"><span class="n">第五讲</span><span class="t">《三峡》：四时之景与文言写景的压缩</span><span class="p">第三单元 · 落 3.1</span></a></li><li><a href="addl-print.html#addl-g8a-06"><span class="n">第六讲</span><span class="t">《唐诗五首》：律诗的对仗与登临、送别、怀古</span><span class="p">第三单元 · 落 3.4</span></a></li><li><a href="addl-print.html#addl-g8a-07"><span class="n">第七讲</span><span class="t">《背影》：一条线索、几处白描</span><span class="p">第四单元 · 落 4.1</span></a></li><li><a href="addl-print.html#addl-g8a-08"><span class="n">第八讲</span><span class="t">《昆明的雨》：平淡的语言怎么写出味</span><span class="p">第四单元 · 落 4.4</span></a></li><li><a href="addl-print.html#addl-g8a-09"><span class="n">第九讲</span><span class="t">说明对象与特征：抓住「这一个」</span><span class="p">第五单元 · 落 5.1</span></a></li><li><a href="addl-print.html#addl-g8a-10"><span class="n">第十讲</span><span class="t">说明方法：举例子、列数字、作比较、打比方</span><span class="p">第五单元 · 落 5.1</span></a></li><li><a href="addl-print.html#addl-g8a-11"><span class="n">第十一讲</span><span class="t">《孟子》三章：排比说理与「大丈夫」</span><span class="p">第六单元 · 落 6.1</span></a></li><li><a href="addl-print.html#addl-g8a-12"><span class="n">第十二讲</span><span class="t">《诗词五首》：五种心境，五种收尾</span><span class="p">第六单元 · 落 6.4</span></a></li></ol><p class="uv-addl-note">12 讲落在 11 节；节页正文末尾也有同一张组卡，读到那一课就能点进来。</p></div><div class="uv-addl uv-skl"><h2>能力点 · 整册 150 条</h2><a class="uv-addl-top" href="../../../prim/chn/skills.html?b=chn-g8a"><b>150 条 · 38 课 / 栏目</b><span>课后栏目逐题拆开：预习 / 思考·探究·积累 / 读读写写 / 阅读综合实践 / 写作 / 专题学习活动</span><i>打开能力点页 ↗</i></a><p class="uv-addl-note">单元页里按单元列本单元条目，节页正文末尾有本课那一张卡。</p></div>
 
 </article>
 </div>

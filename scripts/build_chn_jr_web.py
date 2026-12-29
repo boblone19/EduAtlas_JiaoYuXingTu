@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import sys
+import urllib.parse
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -63,6 +64,8 @@ CARD_CSS = """
 .uv-addl-top i{margin-left:auto;font-style:normal;font-size:13px;font-weight:600;color:#2e4b6b}
 .uv-addl-note{margin:8px 0 0;color:var(--sub);font-size:12.5px;line-height:1.8}
 @media (max-width:760px){.uv-addl-top i{margin-left:0}}
+/* 能力点块与练习纸块同一版式，只把左边框换成正文字蓝：两张卡上下挨着时能一眼分开 */
+.uv-skl{border-left-color:var(--blue)}
 @media print{.uv-addl{display:none}}
 </style>
 """
@@ -74,6 +77,29 @@ def esc(s) -> str:
 
 def pages_txt(a, b) -> str:
     return f"教材 p{a}" + (f"–{b}" if b and b != a else "")
+
+
+def skl_map(book_id: str):
+    """单元 → [(课/栏目, {栏目: 条数})]：读 chn_skill_framework.json 的初中拆条，按 unit_label 分组。
+
+    与 gen_chn_skill_cards.py 读的是同一份 refined（origin=junior_split），单元页与节页组卡
+    因此永远对得上：单元页给「哪几课、各几条」，节页给「这一课是哪几条」。
+    """
+    fp = DER / "chn_skill_framework.json"
+    if not fp.exists():
+        return {}
+    fw = json.loads(fp.read_text(encoding="utf-8"))
+    rows = [r for r in fw.get("refined") or []
+            if r.get("book_id") == book_id and r.get("origin") == "junior_split"]
+    out = {}
+    # 按教材页序排：id 是字符串（p14 < p2），不按页号排会把「雨的四季」排到「春」前面
+    for r in sorted(rows, key=lambda x: ((x.get("anchor") or {}).get("page") or 0,
+                                         x.get("id") or "")):
+        d = out.setdefault(r.get("unit_name") or "", {})
+        c = d.setdefault(r.get("owner") or "", {})
+        col = r.get("col") or ""
+        c[col] = c.get(col, 0) + 1
+    return {u: list(d.items()) for u, d in out.items()}
 
 
 def addl_map(book_id: str, book: dict, units: dict):
@@ -149,6 +175,7 @@ def build(book_id: str) -> None:
     # 页面与从前逐字一致（小学 12 册不走这个脚本，不受影响）。
     addl_by_uid, addl_sec, addl_all = addl_map(book_id, book, units)
 
+    skl_by_uid = skl_map(book_id)
     stats_secs = len(book["sections"])
     # 只数图块：D-663 起 blocks 末尾还挂 addl_group 组卡，按 len(blocks) 数会把讲点当成整页图
     # （七上曾因此从 153 页涨到 163 页）。
@@ -179,6 +206,22 @@ def build(book_id: str) -> None:
                      + f'<p class="uv-addl-note">这 {len(tps)} 讲落在 {esc(lands)}；'
                        f'<a href="addl-print.html">整册练习纸</a>按讲目次排，'
                        f'每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div>')
+        skl = skl_by_uid.get(u["name"]) or []
+        if skl:
+            n_s = sum(sum(c.values()) for _, c in skl)
+            lis = []
+            for ow, cols in skl:
+                href = (f'../../../prim/chn/skills.html?b={book_id}'
+                        f'&owner={urllib.parse.quote(ow)}')
+                txt = (" · ".join(f"{k} {v}" for k, v in cols.items())
+                       if len(cols) > 1 else next(iter(cols or {"—": 0})))
+                lis.append(f'<li><a href="{href}"><span class="n">{esc(ow)}</span>'
+                           f'<span class="t">{esc(txt)}</span>'
+                           f'<span class="p">{sum(cols.values())} 条</span></a></li>')
+            body += (f'<div class="uv-addl uv-skl"><h2>本单元能力点 · {n_s} 条</h2>'
+                     f'<ul class="uv-list">{"".join(lis)}</ul>'
+                     f'<p class="uv-addl-note">这一单元各课课后栏目拆出的能力点，跨 {len(skl)} 课 / 栏目；'
+                     f'点课名到能力点页只看这一课，节页正文末尾也有本课那一张卡。</p></div>')
         body += (f'<p class="sec-meta">全册共 {len(order)} 单元 · {stats_secs} 节 · '
                  f'{stats_pages} 页整页图 · <a href="{book_id}-unit.html">回全册总览</a></p>')
         page = sp.shell(
@@ -189,7 +232,7 @@ def build(book_id: str) -> None:
             toc=sp.toc_for(book, fname), body=body,
             footer=book.get("footer", ""), nav="", chapter_href="",
         ).replace("@@CSS@@", css)
-        (out_dir / fname).write_text(page, encoding="utf-8")
+        (out_dir / fname).write_text(page, encoding="utf-8", newline="\n")
 
     # 册桥：全册总览
     cards = []
@@ -222,6 +265,15 @@ def build(book_id: str) -> None:
                  + addl_rows(book_id, addl_all, tail_fn=_land)
                  + f'<p class="uv-addl-note">{len(addl_all)} 讲落在 {n_sec} 节；'
                    f'节页正文末尾也有同一张组卡，读到那一课就能点进来。</p></div>')
+    if skl_by_uid:
+        n_all = sum(sum(c.values()) for v in skl_by_uid.values() for _, c in v)
+        n_own = sum(len(v) for v in skl_by_uid.values())
+        body += (f'<div class="uv-addl uv-skl"><h2>能力点 · 整册 {n_all} 条</h2>'
+                 f'<a class="uv-addl-top" href="../../../prim/chn/skills.html?b={book_id}">'
+                 f'<b>{n_all} 条 · {n_own} 课 / 栏目</b>'
+                 f'<span>课后栏目逐题拆开：预习 / 思考·探究·积累 / 读读写写 / 阅读综合实践 / '
+                 f'写作 / 专题学习活动</span><i>打开能力点页 ↗</i></a>'
+                 f'<p class="uv-addl-note">单元页里按单元列本单元条目，节页正文末尾有本课那一张卡。</p></div>')
     fname = f"{book_id}-unit.html"
     page = sp.shell(
         home_href=book.get("home_href", "#"), home_label=book["home_label"],
@@ -231,7 +283,7 @@ def build(book_id: str) -> None:
         toc=sp.toc_for(book, fname), body=body,
         footer=book.get("footer", ""), nav="", chapter_href="",
     ).replace("@@CSS@@", css)
-    (out_dir / fname).write_text(page, encoding="utf-8")
+    (out_dir / fname).write_text(page, encoding="utf-8", newline="\n")
 
     print(f"{book_id}: 单元页 {len(order)} 张 + 册桥 1 张 → {out_dir.relative_to(ROOT)}")
 

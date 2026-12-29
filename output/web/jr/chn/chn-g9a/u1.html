@@ -585,6 +585,34 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 @media (max-width:760px){.addl-group .ag-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
   .addl-group .ag-go{margin-left:calc(3.4em + 12px)}}
 @media print{.addl-group{display:none}}
+/* 能力点组卡（语文节页）：与内容拓展卡同一套靛青壳，靠图标与抬头区分；条目只露栏目
+   名与前半句，整卡点开落到 prim/chn/skills.html?b=<册>&owner=<课>。打印时链接行藏掉，
+   正文行仍在（纸件上能力点清单比链接有用）。 */
+.skl-group{margin:20px 0 24px;border:1px solid #dbe1e6;border-left:3px solid #2e4b6b;border-radius:4px;
+  background:#fff;overflow:hidden}
+.skl-group .sg-head{display:flex;align-items:center;gap:9px;padding:9px 15px 9px 14px;
+  background:#f4f7fa;border-bottom:1px solid #e4e9ee}
+.skl-group .sg-ico{flex:none;display:flex;color:#2e4b6b;opacity:.9}
+.skl-group .sg-t{font-family:"Microsoft YaHei",sans-serif;font-size:15px;font-weight:600;color:#2b3a48;
+  letter-spacing:.02em}
+.skl-group .sg-all{margin-left:auto;flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:13px;
+  font-weight:600;color:#2e4b6b;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.skl-group .sg-all:hover{color:#1b3450;text-decoration:underline}
+.skl-group .sg-list{list-style:none;margin:0;padding:0}
+.skl-group .sg-list li+li{border-top:1px dashed #e0e6ec}
+.skl-group .sg-list a{display:flex;align-items:baseline;gap:12px;padding:8px 15px;text-decoration:none;
+  color:#1b1b1f;transition:background .12s ease}
+.skl-group .sg-list a:hover{background:#f4f7fa}
+.skl-group .sg-no{flex:none;min-width:6.4em;font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;
+  font-weight:600;color:#2f5a7a;letter-spacing:.03em}
+.skl-group .sg-tt{flex:1 1 auto;font-size:15px;line-height:1.6}
+.skl-group .sg-tag{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#46667d;
+  opacity:.92}
+.skl-group .sg-more a{font-size:13.5px;color:#2e4b6b}
+@media (max-width:760px){.skl-group .sg-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
+  .skl-group .sg-tag{margin-left:calc(6.4em + 12px)}}
+@media print{.skl-group .sg-all,.skl-group .sg-more{display:none}
+  .skl-group .sg-list a{padding:6px 12px}}
 </style>
 <style>
 .uv-intro{background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -621,6 +649,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 .uv-addl-top i{margin-left:auto;font-style:normal;font-size:13px;font-weight:600;color:#2e4b6b}
 .uv-addl-note{margin:8px 0 0;color:var(--sub);font-size:12.5px;line-height:1.8}
 @media (max-width:760px){.uv-addl-top i{margin-left:0}}
+/* 能力点块与练习纸块同一版式，只把左边框换成正文字蓝：两张卡上下挨着时能一眼分开 */
+.uv-skl{border-left-color:var(--blue)}
 @media print{.uv-addl{display:none}}
 </style>
 </head><body>
@@ -633,7 +663,7 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <h1 class="sec"><span class="num"></span>第一单元</h1>
 <div class="sec-meta">人教版 · 九年级上册 · 教材 p2–20</div>
 
-<div class="uv-intro"><p>学习鉴赏。独立阅读本单元的诗作，涵泳品味，把握诗歌的意象，体会其中的意蕴，感受诗歌的艺术魅力，提升审美诗歌朗诵。运用朗诵技巧，举行诗歌朗诵比赛。朗诵时，注意重音、停连、节奏等，把握诗歌的感情基调，读出感情，读出韵律。尝试创作。写一首小诗，抒发自己的情感。在写作过程中，注意句式和节奏。活动任务单我们已经学过不少诗歌，有过对黄河“英雄的气魄”的赞颂，对“快乐的日子”的期盼，对“未选择的路”的怅惘；还可能有过写诗的冲动，甚至已经体验过诗歌创作的快乐。在此基础上，这个单元我们继续学习诗歌，完成下列任务。</p></div><h2>本单元 9 节</h2><ol class="uv-list"><li><a href="chn-g9a-1-r.html"><span class="n">1.r</span><span class="t">学习鉴赏</span><span class="p">教材 p2</span></a></li><li><a href="chn-g9a-1-1.html"><span class="n">1.1</span><span class="t">沁园春·雪</span><span class="p">教材 p3–4</span></a></li><li><a href="chn-g9a-1-2.html"><span class="n">1.2</span><span class="t">周总理，你在哪里</span><span class="p">教材 p5–7</span></a></li><li><a href="chn-g9a-1-3.html"><span class="n">1.3</span><span class="t">我爱这土地</span><span class="p">教材 p8</span></a></li><li><a href="chn-g9a-1-4.html"><span class="n">1.4</span><span class="t">乡愁</span><span class="p">教材 p9</span></a></li><li><a href="chn-g9a-1-5.html"><span class="n">1.5</span><span class="t">你是人间的四月天</span><span class="p">教材 p10–11</span></a></li><li><a href="chn-g9a-1-6.html"><span class="n">1.6</span><span class="t">我看</span><span class="p">教材 p12–13</span></a></li><li><a href="chn-g9a-1-r2.html"><span class="n">1.r2</span><span class="t">诗歌朗诵</span><span class="p">教材 p14–17</span></a></li><li><a href="chn-g9a-1-r3.html"><span class="n">1.r3</span><span class="t">尝试创作</span><span class="p">教材 p18–20</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 2 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g9a-01"><span class="n">第一讲</span><span class="t">诗歌的意象与象征：一只鸟、四张邮票</span><span class="p">练习纸 ↗</span></a></li><li><a href="addl-print.html#addl-g9a-02"><span class="n">第二讲</span><span class="t">尝试创作：分行、断句与一首诗的节奏</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 2 讲落在 1.3、1.r3；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><p class="sec-meta">全册共 5 单元 · 37 节 · 127 页整页图 · <a href="chn-g9a-unit.html">回全册总览</a></p>
+<div class="uv-intro"><p>学习鉴赏。独立阅读本单元的诗作，涵泳品味，把握诗歌的意象，体会其中的意蕴，感受诗歌的艺术魅力，提升审美诗歌朗诵。运用朗诵技巧，举行诗歌朗诵比赛。朗诵时，注意重音、停连、节奏等，把握诗歌的感情基调，读出感情，读出韵律。尝试创作。写一首小诗，抒发自己的情感。在写作过程中，注意句式和节奏。活动任务单我们已经学过不少诗歌，有过对黄河“英雄的气魄”的赞颂，对“快乐的日子”的期盼，对“未选择的路”的怅惘；还可能有过写诗的冲动，甚至已经体验过诗歌创作的快乐。在此基础上，这个单元我们继续学习诗歌，完成下列任务。</p></div><h2>本单元 9 节</h2><ol class="uv-list"><li><a href="chn-g9a-1-r.html"><span class="n">1.r</span><span class="t">学习鉴赏</span><span class="p">教材 p2</span></a></li><li><a href="chn-g9a-1-1.html"><span class="n">1.1</span><span class="t">沁园春·雪</span><span class="p">教材 p3–4</span></a></li><li><a href="chn-g9a-1-2.html"><span class="n">1.2</span><span class="t">周总理，你在哪里</span><span class="p">教材 p5–7</span></a></li><li><a href="chn-g9a-1-3.html"><span class="n">1.3</span><span class="t">我爱这土地</span><span class="p">教材 p8</span></a></li><li><a href="chn-g9a-1-4.html"><span class="n">1.4</span><span class="t">乡愁</span><span class="p">教材 p9</span></a></li><li><a href="chn-g9a-1-5.html"><span class="n">1.5</span><span class="t">你是人间的四月天</span><span class="p">教材 p10–11</span></a></li><li><a href="chn-g9a-1-6.html"><span class="n">1.6</span><span class="t">我看</span><span class="p">教材 p12–13</span></a></li><li><a href="chn-g9a-1-r2.html"><span class="n">1.r2</span><span class="t">诗歌朗诵</span><span class="p">教材 p14–17</span></a></li><li><a href="chn-g9a-1-r3.html"><span class="n">1.r3</span><span class="t">尝试创作</span><span class="p">教材 p18–20</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 2 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g9a-01"><span class="n">第一讲</span><span class="t">诗歌的意象与象征：一只鸟、四张邮票</span><span class="p">练习纸 ↗</span></a></li><li><a href="addl-print.html#addl-g9a-02"><span class="n">第二讲</span><span class="t">尝试创作：分行、断句与一首诗的节奏</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 2 讲落在 1.3、1.r3；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><div class="uv-addl uv-skl"><h2>本单元能力点 · 9 条</h2><ul class="uv-list"><li><a href="../../../prim/chn/skills.html?b=chn-g9a&owner=%E6%B2%81%E5%9B%AD%E6%98%A5%C2%B7%E9%9B%AA"><span class="n">沁园春·雪</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g9a&owner=%E5%91%A8%E6%80%BB%E7%90%86%EF%BC%8C%E4%BD%A0%E5%9C%A8%E5%93%AA%E9%87%8C"><span class="n">周总理，你在哪里</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g9a&owner=%E6%88%91%E7%88%B1%E8%BF%99%E5%9C%9F%E5%9C%B0"><span class="n">我爱这土地</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g9a&owner=%E4%BD%A0%E6%98%AF%E4%BA%BA%E9%97%B4%E7%9A%84%E5%9B%9B%E6%9C%88%E5%A4%A9"><span class="n">你是人间的四月天</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g9a&owner=%E6%88%91%E7%9C%8B"><span class="n">我看</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g9a&owner=%E4%BB%BB%E5%8A%A1%E4%B8%89"><span class="n">任务三</span><span class="t">任务三</span><span class="p">4 条</span></a></li></ul><p class="uv-addl-note">这一单元各课课后栏目拆出的能力点，跨 6 课 / 栏目；点课名到能力点页只看这一课，节页正文末尾也有本课那一张卡。</p></div><p class="sec-meta">全册共 5 单元 · 37 节 · 127 页整页图 · <a href="chn-g9a-unit.html">回全册总览</a></p>
 
 </article>
 </div>

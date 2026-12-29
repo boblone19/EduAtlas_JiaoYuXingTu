@@ -299,6 +299,50 @@ def addl_group(d):
     )
 
 
+def skill_group(d):
+    """能力点组卡（语文节页）：把这一课拆出来的教材能力点摊在节页正文末尾。
+
+    与 addl_group 同一套靛青壳，只是图标、抬头与落点不同：条目本身不进节页全文，
+    只给栏目名 + 前半句，点开落到 prim/chn/skills.html?b=<册>&owner=<课>（那边按册与
+    课名定位）。条目超过 8 条时截断，末行给「另 N 条」的整组入口。
+    """
+    src = html.escape(_safe_internal_src(d.get("src") or "../../../prim/chn/skills.html",
+                                         "skill_group"), quote=True)
+    rows = d.get("rows") or []
+    n = d.get("count") or len(rows)
+    owner = (d.get("owner") or "").strip()
+    # 课文级条目写「本课」；单元末栏目（写作/阅读综合实践/专题学习活动）写栏目名
+    head = e(d.get("title") or (
+        f"能力点 · 写作 {n} 条" if owner in ("写作", "阅读综合实践", "专题学习活动")
+        else f"能力点 · 本课 {n} 条"))
+    cta = e(d.get("cta") or f"在能力点页看这 {n} 条")
+    icon = ('<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" '
+            'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+            '<path d="M9 5h10M9 12h10M9 19h10"/><path d="M4 5h.01M4 12h.01M4 19h.01"/></svg>')
+    lis = []
+    for r in rows[:8]:
+        tag = " · ".join(x for x in (r.get("type"), r.get("dom")) if x)
+        lis.append(
+            f'<li><a href="{src}" target="_blank" rel="noopener">'
+            f'<span class="sg-no">{e(r.get("col") or "")}</span>'
+            f'<span class="sg-tt">{e(r.get("text") or "")}</span>'
+            + (f'<span class="sg-tag">{e(tag)}</span>' if tag else "")
+            + "</a></li>"
+        )
+    more = ""
+    if len(rows) > 8:
+        more = (f'<li class="sg-more"><a href="{src}" target="_blank" rel="noopener">'
+                f'还有 {len(rows) - 8} 条，在能力点页看全部<span aria-hidden="true"> ↗</span></a></li>')
+    return (
+        '<div class="skl-group">'
+        f'<div class="sg-head"><span class="sg-ico">{icon}</span>'
+        f'<span class="sg-t">{head}</span>'
+        f'<a class="sg-all" href="{src}" target="_blank" rel="noopener">'
+        f'{cta}<span aria-hidden="true"> ↗</span></a></div>'
+        '<ul class="sg-list">' + "".join(lis) + more + "</ul></div>"
+    )
+
+
 def note(d):
     return f'<aside class="note"><b>{e(d["b"])}</b>{d["html"]}</aside>'
 
@@ -1687,7 +1731,8 @@ loop.addEventListener('click',function(){
 RENDER = {
     "p": p_, "sub": sub, "h2": h2, "side": sg, "box": box, "concl": concl,
     "example": example, "hint": hint, "sol": sol, "fig": fig, "figrow": figrow,
-    "interactive": interactive, "addl": addl, "addl_group": addl_group, "note": note, "raw": raw,
+    "interactive": interactive, "addl": addl, "addl_group": addl_group,
+    "skill_group": skill_group, "note": note, "raw": raw,
 }
 
 
@@ -1710,7 +1755,7 @@ def extra_cards(sec: dict) -> str:
     走 render_blocks(sec["blocks"]) 的原路，这里对它们无效）。
     """
     blks = [b for b in (sec.get("blocks") or [])
-            if b.get("kind") in ("addl", "addl_group", "interactive")]
+            if b.get("kind") in ("addl", "addl_group", "skill_group", "interactive")]
     return render_blocks(blks) if blks else ""
 
 

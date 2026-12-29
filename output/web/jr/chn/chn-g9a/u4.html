@@ -585,6 +585,34 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 @media (max-width:760px){.addl-group .ag-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
   .addl-group .ag-go{margin-left:calc(3.4em + 12px)}}
 @media print{.addl-group{display:none}}
+/* 能力点组卡（语文节页）：与内容拓展卡同一套靛青壳，靠图标与抬头区分；条目只露栏目
+   名与前半句，整卡点开落到 prim/chn/skills.html?b=<册>&owner=<课>。打印时链接行藏掉，
+   正文行仍在（纸件上能力点清单比链接有用）。 */
+.skl-group{margin:20px 0 24px;border:1px solid #dbe1e6;border-left:3px solid #2e4b6b;border-radius:4px;
+  background:#fff;overflow:hidden}
+.skl-group .sg-head{display:flex;align-items:center;gap:9px;padding:9px 15px 9px 14px;
+  background:#f4f7fa;border-bottom:1px solid #e4e9ee}
+.skl-group .sg-ico{flex:none;display:flex;color:#2e4b6b;opacity:.9}
+.skl-group .sg-t{font-family:"Microsoft YaHei",sans-serif;font-size:15px;font-weight:600;color:#2b3a48;
+  letter-spacing:.02em}
+.skl-group .sg-all{margin-left:auto;flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:13px;
+  font-weight:600;color:#2e4b6b;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.skl-group .sg-all:hover{color:#1b3450;text-decoration:underline}
+.skl-group .sg-list{list-style:none;margin:0;padding:0}
+.skl-group .sg-list li+li{border-top:1px dashed #e0e6ec}
+.skl-group .sg-list a{display:flex;align-items:baseline;gap:12px;padding:8px 15px;text-decoration:none;
+  color:#1b1b1f;transition:background .12s ease}
+.skl-group .sg-list a:hover{background:#f4f7fa}
+.skl-group .sg-no{flex:none;min-width:6.4em;font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;
+  font-weight:600;color:#2f5a7a;letter-spacing:.03em}
+.skl-group .sg-tt{flex:1 1 auto;font-size:15px;line-height:1.6}
+.skl-group .sg-tag{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#46667d;
+  opacity:.92}
+.skl-group .sg-more a{font-size:13.5px;color:#2e4b6b}
+@media (max-width:760px){.skl-group .sg-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
+  .skl-group .sg-tag{margin-left:calc(6.4em + 12px)}}
+@media print{.skl-group .sg-all,.skl-group .sg-more{display:none}
+  .skl-group .sg-list a{padding:6px 12px}}
 </style>
 <style>
 .uv-intro{background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -621,6 +649,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 .uv-addl-top i{margin-left:auto;font-style:normal;font-size:13px;font-weight:600;color:#2e4b6b}
 .uv-addl-note{margin:8px 0 0;color:var(--sub);font-size:12.5px;line-height:1.8}
 @media (max-width:760px){.uv-addl-top i{margin-left:0}}
+/* 能力点块与练习纸块同一版式，只把左边框换成正文字蓝：两张卡上下挨着时能一眼分开 */
+.uv-skl{border-left-color:var(--blue)}
 @media print{.uv-addl{display:none}}
 </style>
 </head><body>
@@ -633,7 +663,7 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <h1 class="sec"><span class="num"></span>第四单元</h1>
 <div class="sec-meta">人教版 · 九年级上册 · 教材 p68–109</div>
 
-<div class="uv-intro"><p>少年时代，我们开始关注世界，品尝生活的甘美，也经历着成长的苦涩和无奈。本单元的小说，或涉及少年成长这一话题，或从少年视角观察世间百态，取材独特而广泛。阅读这些作品，可以加深对社会和人生的理解，丰富情感体验，确立自我意识，帮助我们更好地成长。学习本单元，要注意把握人物、情节、环境等要素，了解小说这一文学体裁的特点。学会梳理小说情节，复述故事内容；欣赏小说的艺术形象，尝试从不同角度分析人物性格；赏析作品的语言，体会小说的艺术</p></div><h2>本单元 7 节</h2><ol class="uv-list"><li><a href="chn-g9a-4-1.html"><span class="n">4.1</span><span class="t">故乡</span><span class="p">教材 p68–77</span></a></li><li><a href="chn-g9a-4-2.html"><span class="n">4.2</span><span class="t">我的叔叔于勒</span><span class="p">教材 p78–84</span></a></li><li><a href="chn-g9a-4-3.html"><span class="n">4.3</span><span class="t">孤独之旅</span><span class="p">教材 p85–92</span></a></li><li><a href="chn-g9a-4-4.html"><span class="n">4.4</span><span class="t">蒲柳人家（节选）</span><span class="p">教材 p93–102</span></a></li><li><a href="chn-g9a-4-r.html"><span class="n">4.r</span><span class="t">阅读综合实践</span><span class="p">教材 p103–104</span></a></li><li><a href="chn-g9a-4-r2.html"><span class="n">4.r2</span><span class="t">学写小小说</span><span class="p">教材 p105–107</span></a></li><li><a href="chn-g9a-4-r3.html"><span class="n">4.r3</span><span class="t">《简·爱》·怎样读外国小说</span><span class="p">教材 p108–109</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 2 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g9a-07"><span class="n">第七讲</span><span class="t">《故乡》：两组对比与一个结尾</span><span class="p">练习纸 ↗</span></a></li><li><a href="addl-print.html#addl-g9a-08"><span class="n">第八讲</span><span class="t">学写小小说：一个转折、一个细节、一个结尾</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 2 讲落在 4.1、4.r2；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><p class="sec-meta">全册共 5 单元 · 37 节 · 127 页整页图 · <a href="chn-g9a-unit.html">回全册总览</a></p>
+<div class="uv-intro"><p>少年时代，我们开始关注世界，品尝生活的甘美，也经历着成长的苦涩和无奈。本单元的小说，或涉及少年成长这一话题，或从少年视角观察世间百态，取材独特而广泛。阅读这些作品，可以加深对社会和人生的理解，丰富情感体验，确立自我意识，帮助我们更好地成长。学习本单元，要注意把握人物、情节、环境等要素，了解小说这一文学体裁的特点。学会梳理小说情节，复述故事内容；欣赏小说的艺术形象，尝试从不同角度分析人物性格；赏析作品的语言，体会小说的艺术</p></div><h2>本单元 7 节</h2><ol class="uv-list"><li><a href="chn-g9a-4-1.html"><span class="n">4.1</span><span class="t">故乡</span><span class="p">教材 p68–77</span></a></li><li><a href="chn-g9a-4-2.html"><span class="n">4.2</span><span class="t">我的叔叔于勒</span><span class="p">教材 p78–84</span></a></li><li><a href="chn-g9a-4-3.html"><span class="n">4.3</span><span class="t">孤独之旅</span><span class="p">教材 p85–92</span></a></li><li><a href="chn-g9a-4-4.html"><span class="n">4.4</span><span class="t">蒲柳人家（节选）</span><span class="p">教材 p93–102</span></a></li><li><a href="chn-g9a-4-r.html"><span class="n">4.r</span><span class="t">阅读综合实践</span><span class="p">教材 p103–104</span></a></li><li><a href="chn-g9a-4-r2.html"><span class="n">4.r2</span><span class="t">学写小小说</span><span class="p">教材 p105–107</span></a></li><li><a href="chn-g9a-4-r3.html"><span class="n">4.r3</span><span class="t">《简·爱》·怎样读外国小说</span><span class="p">教材 p108–109</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 2 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g9a-07"><span class="n">第七讲</span><span class="t">《故乡》：两组对比与一个结尾</span><span class="p">练习纸 ↗</span></a></li><li><a href="addl-print.html#addl-g9a-08"><span class="n">第八讲</span><span class="t">学写小小说：一个转折、一个细节、一个结尾</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 2 讲落在 4.1、4.r2；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><div class="uv-addl uv-skl"><h2>本单元能力点 · 24 条</h2><ul class="uv-list"><li><a href="../../../prim/chn/skills.html?b=chn-g9a&owner=%E6%95%85%E4%B9%A1"><span class="n">故乡</span><span class="t">预习 2 · 思考·探究·积累 4 · 读读写写 1</span><span class="p">7 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g9a&owner=%E6%88%91%E7%9A%84%E5%8F%94%E5%8F%94%E4%BA%8E%E5%8B%92"><span class="n">我的叔叔于勒</span><span class="t">预习 2 · 思考·探究·积累 5 · 读读写写 1</span><span class="p">8 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g9a&owner=%E5%AD%A4%E7%8B%AC%E4%B9%8B%E6%97%85"><span class="n">孤独之旅</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g9a&owner=%E8%92%B2%E6%9F%B3%E4%BA%BA%E5%AE%B6%EF%BC%88%E8%8A%82%E9%80%89%EF%BC%89"><span class="n">蒲柳人家（节选）</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g9a&owner=%E9%98%85%E8%AF%BB%E7%BB%BC%E5%90%88%E5%AE%9E%E8%B7%B5"><span class="n">阅读综合实践</span><span class="t">阅读综合实践</span><span class="p">3 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g9a&owner=%E5%86%99%E4%BD%9C"><span class="n">写作</span><span class="t">写作</span><span class="p">4 条</span></a></li></ul><p class="uv-addl-note">这一单元各课课后栏目拆出的能力点，跨 6 课 / 栏目；点课名到能力点页只看这一课，节页正文末尾也有本课那一张卡。</p></div><p class="sec-meta">全册共 5 单元 · 37 节 · 127 页整页图 · <a href="chn-g9a-unit.html">回全册总览</a></p>
 
 </article>
 </div>

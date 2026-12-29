@@ -585,6 +585,34 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 @media (max-width:760px){.addl-group .ag-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
   .addl-group .ag-go{margin-left:calc(3.4em + 12px)}}
 @media print{.addl-group{display:none}}
+/* 能力点组卡（语文节页）：与内容拓展卡同一套靛青壳，靠图标与抬头区分；条目只露栏目
+   名与前半句，整卡点开落到 prim/chn/skills.html?b=<册>&owner=<课>。打印时链接行藏掉，
+   正文行仍在（纸件上能力点清单比链接有用）。 */
+.skl-group{margin:20px 0 24px;border:1px solid #dbe1e6;border-left:3px solid #2e4b6b;border-radius:4px;
+  background:#fff;overflow:hidden}
+.skl-group .sg-head{display:flex;align-items:center;gap:9px;padding:9px 15px 9px 14px;
+  background:#f4f7fa;border-bottom:1px solid #e4e9ee}
+.skl-group .sg-ico{flex:none;display:flex;color:#2e4b6b;opacity:.9}
+.skl-group .sg-t{font-family:"Microsoft YaHei",sans-serif;font-size:15px;font-weight:600;color:#2b3a48;
+  letter-spacing:.02em}
+.skl-group .sg-all{margin-left:auto;flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:13px;
+  font-weight:600;color:#2e4b6b;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.skl-group .sg-all:hover{color:#1b3450;text-decoration:underline}
+.skl-group .sg-list{list-style:none;margin:0;padding:0}
+.skl-group .sg-list li+li{border-top:1px dashed #e0e6ec}
+.skl-group .sg-list a{display:flex;align-items:baseline;gap:12px;padding:8px 15px;text-decoration:none;
+  color:#1b1b1f;transition:background .12s ease}
+.skl-group .sg-list a:hover{background:#f4f7fa}
+.skl-group .sg-no{flex:none;min-width:6.4em;font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;
+  font-weight:600;color:#2f5a7a;letter-spacing:.03em}
+.skl-group .sg-tt{flex:1 1 auto;font-size:15px;line-height:1.6}
+.skl-group .sg-tag{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#46667d;
+  opacity:.92}
+.skl-group .sg-more a{font-size:13.5px;color:#2e4b6b}
+@media (max-width:760px){.skl-group .sg-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
+  .skl-group .sg-tag{margin-left:calc(6.4em + 12px)}}
+@media print{.skl-group .sg-all,.skl-group .sg-more{display:none}
+  .skl-group .sg-list a{padding:6px 12px}}
 </style>
 <style>
 .uv-intro{background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -610,8 +638,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 /* 内容拓展（练习纸）入口：与节页 addl_group 同一套靛青 #2e4b6b + 纸灰 #dbe1e6，
    不跟数学那边的金色单讲卡混。打印册桥/单元页时这块不出（纸件用不到入口）。 */
 .uv-addl{margin:26px 0 8px;padding:2px 0 2px 16px;border-left:3px solid #2e4b6b}
-.uv-addl h2{margin:0 0 10px;font-size:16px;color:#2e4b6b}
-.uv-addl .uv-list .n{min-width:3.9em;color:#2e4b6b}
+.uv-addl h2{margin:0 0 10px;color:#2e4b6b}
+.uv-addl .uv-list .n{min-width:3.5em;color:#2e4b6b}
 .uv-addl-top{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;text-decoration:none;
   background:#f6f8fa;border:1px solid #dbe1e6;border-radius:10px;padding:12px 16px;
   margin:0 0 12px;color:var(--ink)}
@@ -621,6 +649,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 .uv-addl-top i{margin-left:auto;font-style:normal;font-size:13px;font-weight:600;color:#2e4b6b}
 .uv-addl-note{margin:8px 0 0;color:var(--sub);font-size:12.5px;line-height:1.8}
 @media (max-width:760px){.uv-addl-top i{margin-left:0}}
+/* 能力点块与练习纸块同一版式，只把左边框换成正文字蓝：两张卡上下挨着时能一眼分开 */
+.uv-skl{border-left-color:var(--blue)}
 @media print{.uv-addl{display:none}}
 </style>
 </head><body>
@@ -633,7 +663,7 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <h1 class="sec"><span class="num"></span>第六单元</h1>
 <div class="sec-meta">人教版 · 八年级上册 · 教材 p144–167</div>
 
-<div class="uv-intro"><p>专题学习活动我们呼吁世界各国政府、机构、团体和协会一起行动：●各国应大力支持世界遗产青年教育，制定本国的行动纲领，提出具体的目标和措施，作为本国世界遗产青少年教育的行动指南。●鼓励更多的学校将世界遗产教育列入教学计划，设置相关课程，普及遗产知识。●继续举办国际、国家及地区论坛，充分利用广播、电视、书刊、网络等媒体进行遗产教育。●对世界遗产青少年教育进行监测和评估，促进其可持续发展。●国际社会和各国政府应该围绕世界遗产青少年教育加强国际合作，共同开展工作。同时，帮助欠发达地区建立起教育机制，使全世界的青少年都能够接受世界遗产教育。●落实世界遗产青少年教育需要必要的经费，因此，各国政府和国际社会作出具体的财政承诺也十分重要。教科文组织将在协调世界遗产青少年教育合作中继续发挥作用。为此，建议成立专门的教科文组织领导的工作小组，协调和监督世界各国进行世界遗产青少年教育工作，检查各国履行苏州宣言作出的承诺。《世界遗产青少年教育苏州宣言》将激励世界各地的年轻人，积极参与世界遗产的保护工作，并在世界遗产的保护中成为活跃的宣传者。这同时将促进各个文化间的多元对话和全世界的和平与发展。本宣言于2004年7月1日在联合国教科文组织第28届世界遗产委员会会议“世界遗产·中国论坛”上起草、讨论，并递交本届大会审议通过。此后，将制定本宣言的《实施细则》。2004年7月7日中国·苏州——《城市文化遗产保护国际</p></div><h2>本单元 7 节</h2><ol class="uv-list"><li><a href="chn-g8a-6-1.html"><span class="n">6.1</span><span class="t">《孟子》三章</span><span class="p">教材 p144–147</span></a></li><li><a href="chn-g8a-6-2.html"><span class="n">6.2</span><span class="t">愚公移山</span><span class="p">教材 p148–150</span></a></li><li><a href="chn-g8a-6-3.html"><span class="n">6.3</span><span class="t">周亚夫军细柳</span><span class="p">教材 p151–153</span></a></li><li><a href="chn-g8a-6-4.html"><span class="n">6.4</span><span class="t">诗词五首</span><span class="p">教材 p154–157</span></a></li><li><a href="chn-g8a-6-r.html"><span class="n">6.r</span><span class="t">阅读综合实践</span><span class="p">教材 p158–159</span></a></li><li><a href="chn-g8a-6-r2.html"><span class="n">6.r2</span><span class="t">表达要得体</span><span class="p">教材 p160–162</span></a></li><li><a href="chn-g8a-6-r3.html"><span class="n">6.r3</span><span class="t">课外古诗词诵读</span><span class="p">教材 p163–167</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 2 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g8a-11"><span class="n">第十一讲</span><span class="t">《孟子》三章：排比说理与「大丈夫」</span><span class="p">练习纸 ↗</span></a></li><li><a href="addl-print.html#addl-g8a-12"><span class="n">第十二讲</span><span class="t">《诗词五首》：五种心境，五种收尾</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 2 讲落在 6.1、6.4；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><p class="sec-meta">全册共 6 单元 · 45 节 · 160 页整页图 · <a href="chn-g8a-unit.html">回全册总览</a></p>
+<div class="uv-intro"><p>专题学习活动我们呼吁世界各国政府、机构、团体和协会一起行动：●各国应大力支持世界遗产青年教育，制定本国的行动纲领，提出具体的目标和措施，作为本国世界遗产青少年教育的行动指南。●鼓励更多的学校将世界遗产教育列入教学计划，设置相关课程，普及遗产知识。●继续举办国际、国家及地区论坛，充分利用广播、电视、书刊、网络等媒体进行遗产教育。●对世界遗产青少年教育进行监测和评估，促进其可持续发展。●国际社会和各国政府应该围绕世界遗产青少年教育加强国际合作，共同开展工作。同时，帮助欠发达地区建立起教育机制，使全世界的青少年都能够接受世界遗产教育。●落实世界遗产青少年教育需要必要的经费，因此，各国政府和国际社会作出具体的财政承诺也十分重要。教科文组织将在协调世界遗产青少年教育合作中继续发挥作用。为此，建议成立专门的教科文组织领导的工作小组，协调和监督世界各国进行世界遗产青少年教育工作，检查各国履行苏州宣言作出的承诺。《世界遗产青少年教育苏州宣言》将激励世界各地的年轻人，积极参与世界遗产的保护工作，并在世界遗产的保护中成为活跃的宣传者。这同时将促进各个文化间的多元对话和全世界的和平与发展。本宣言于2004年7月1日在联合国教科文组织第28届世界遗产委员会会议“世界遗产·中国论坛”上起草、讨论，并递交本届大会审议通过。此后，将制定本宣言的《实施细则》。2004年7月7日中国·苏州——《城市文化遗产保护国际</p></div><h2>本单元 7 节</h2><ol class="uv-list"><li><a href="chn-g8a-6-1.html"><span class="n">6.1</span><span class="t">《孟子》三章</span><span class="p">教材 p144–147</span></a></li><li><a href="chn-g8a-6-2.html"><span class="n">6.2</span><span class="t">愚公移山</span><span class="p">教材 p148–150</span></a></li><li><a href="chn-g8a-6-3.html"><span class="n">6.3</span><span class="t">周亚夫军细柳</span><span class="p">教材 p151–153</span></a></li><li><a href="chn-g8a-6-4.html"><span class="n">6.4</span><span class="t">诗词五首</span><span class="p">教材 p154–157</span></a></li><li><a href="chn-g8a-6-r.html"><span class="n">6.r</span><span class="t">阅读综合实践</span><span class="p">教材 p158–159</span></a></li><li><a href="chn-g8a-6-r2.html"><span class="n">6.r2</span><span class="t">表达要得体</span><span class="p">教材 p160–162</span></a></li><li><a href="chn-g8a-6-r3.html"><span class="n">6.r3</span><span class="t">课外古诗词诵读</span><span class="p">教材 p163–167</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 2 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g8a-11"><span class="n">第十一讲</span><span class="t">《孟子》三章：排比说理与「大丈夫」</span><span class="p">练习纸 ↗</span></a></li><li><a href="addl-print.html#addl-g8a-12"><span class="n">第十二讲</span><span class="t">《诗词五首》：五种心境，五种收尾</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 2 讲落在 6.1、6.4；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><div class="uv-addl uv-skl"><h2>本单元能力点 · 31 条</h2><ul class="uv-list"><li><a href="../../../prim/chn/skills.html?b=chn-g8a&owner=%E3%80%8A%E5%AD%9F%E5%AD%90%E3%80%8B%E4%B8%89%E7%AB%A0"><span class="n">《孟子》三章</span><span class="t">预习 2 · 思考·探究·积累 5</span><span class="p">7 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g8a&owner=%E6%84%9A%E5%85%AC%E7%A7%BB%E5%B1%B1"><span class="n">愚公移山</span><span class="t">预习 2 · 思考·探究·积累 5</span><span class="p">7 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g8a&owner=%E5%91%A8%E4%BA%9A%E5%A4%AB%E5%86%9B%E7%BB%86%E6%9F%B3"><span class="n">周亚夫军细柳</span><span class="t">思考·探究·积累</span><span class="p">4 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g8a&owner=%E8%AF%97%E8%AF%8D%E4%BA%94%E9%A6%96"><span class="n">诗词五首</span><span class="t">预习 2 · 思考·探究·积累 5</span><span class="p">7 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g8a&owner=%E9%98%85%E8%AF%BB%E7%BB%BC%E5%90%88%E5%AE%9E%E8%B7%B5"><span class="n">阅读综合实践</span><span class="t">阅读综合实践</span><span class="p">3 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g8a&owner=%E5%86%99%E4%BD%9C"><span class="n">写作</span><span class="t">写作</span><span class="p">3 条</span></a></li></ul><p class="uv-addl-note">这一单元各课课后栏目拆出的能力点，跨 6 课 / 栏目；点课名到能力点页只看这一课，节页正文末尾也有本课那一张卡。</p></div><p class="sec-meta">全册共 6 单元 · 45 节 · 160 页整页图 · <a href="chn-g8a-unit.html">回全册总览</a></p>
 
 </article>
 </div>

@@ -585,6 +585,34 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 @media (max-width:760px){.addl-group .ag-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
   .addl-group .ag-go{margin-left:calc(3.4em + 12px)}}
 @media print{.addl-group{display:none}}
+/* 能力点组卡（语文节页）：与内容拓展卡同一套靛青壳，靠图标与抬头区分；条目只露栏目
+   名与前半句，整卡点开落到 prim/chn/skills.html?b=<册>&owner=<课>。打印时链接行藏掉，
+   正文行仍在（纸件上能力点清单比链接有用）。 */
+.skl-group{margin:20px 0 24px;border:1px solid #dbe1e6;border-left:3px solid #2e4b6b;border-radius:4px;
+  background:#fff;overflow:hidden}
+.skl-group .sg-head{display:flex;align-items:center;gap:9px;padding:9px 15px 9px 14px;
+  background:#f4f7fa;border-bottom:1px solid #e4e9ee}
+.skl-group .sg-ico{flex:none;display:flex;color:#2e4b6b;opacity:.9}
+.skl-group .sg-t{font-family:"Microsoft YaHei",sans-serif;font-size:15px;font-weight:600;color:#2b3a48;
+  letter-spacing:.02em}
+.skl-group .sg-all{margin-left:auto;flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:13px;
+  font-weight:600;color:#2e4b6b;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.skl-group .sg-all:hover{color:#1b3450;text-decoration:underline}
+.skl-group .sg-list{list-style:none;margin:0;padding:0}
+.skl-group .sg-list li+li{border-top:1px dashed #e0e6ec}
+.skl-group .sg-list a{display:flex;align-items:baseline;gap:12px;padding:8px 15px;text-decoration:none;
+  color:#1b1b1f;transition:background .12s ease}
+.skl-group .sg-list a:hover{background:#f4f7fa}
+.skl-group .sg-no{flex:none;min-width:6.4em;font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;
+  font-weight:600;color:#2f5a7a;letter-spacing:.03em}
+.skl-group .sg-tt{flex:1 1 auto;font-size:15px;line-height:1.6}
+.skl-group .sg-tag{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#46667d;
+  opacity:.92}
+.skl-group .sg-more a{font-size:13.5px;color:#2e4b6b}
+@media (max-width:760px){.skl-group .sg-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
+  .skl-group .sg-tag{margin-left:calc(6.4em + 12px)}}
+@media print{.skl-group .sg-all,.skl-group .sg-more{display:none}
+  .skl-group .sg-list a{padding:6px 12px}}
 </style>
 <style>
 .uv-intro{background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -621,6 +649,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 .uv-addl-top i{margin-left:auto;font-style:normal;font-size:13px;font-weight:600;color:#2e4b6b}
 .uv-addl-note{margin:8px 0 0;color:var(--sub);font-size:12.5px;line-height:1.8}
 @media (max-width:760px){.uv-addl-top i{margin-left:0}}
+/* 能力点块与练习纸块同一版式，只把左边框换成正文字蓝：两张卡上下挨着时能一眼分开 */
+.uv-skl{border-left-color:var(--blue)}
 @media print{.uv-addl{display:none}}
 </style>
 </head><body>
@@ -633,7 +663,7 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <h1 class="sec"><span class="num"></span>第二单元</h1>
 <div class="sec-meta">人教版 · 九年级上册 · 教材 p22–48</div>
 
-<div class="uv-intro"><p>习近平总书记强调，“新时代的中国青年要以实现中华民族伟大复兴为己任，增强做中国人的志气、骨气、底气”。本单元所选议论性文章，或阐述时代新人应具备的“基本素质和精神状态”，或驳斥“中国人失掉自信力”的错误言论，或论证“中国人是有骨气的”，或呼唤“向着创造之路迈进”，都赞颂了中华民族的精神品格。深入体会这些文章的重要价值和思想内涵，可以发展思辨能力，增进对国家、社会的认识，砥砺自信自立自强的优秀品质。学习本单元，要注意体会议论性文章的特点，把握文章发现、思考、探究问题的思路和方法。要联系文章的时代背景，理解文章的主要观点，领会其现实意义；梳理文章的论述思路，区分观点与材料，发现二者之间的联系；体会立论与驳论的不同。</p></div><h2>本单元 7 节</h2><ol class="uv-list"><li><a href="chn-g9a-2-1.html"><span class="n">2.1</span><span class="t">培养德智体美劳全面发展的社会主义</span><span class="p">教材 p22–29</span></a></li><li><a href="chn-g9a-2-2.html"><span class="n">2.2</span><span class="t">中国人失掉自信力了吗</span><span class="p">教材 p30–32</span></a></li><li><a href="chn-g9a-2-3.html"><span class="n">2.3</span><span class="t">谈骨气</span><span class="p">教材 p33–35</span></a></li><li><a href="chn-g9a-2-4.html"><span class="n">2.4</span><span class="t">创造宣言</span><span class="p">教材 p36–40</span></a></li><li><a href="chn-g9a-2-r.html"><span class="n">2.r</span><span class="t">阅读综合实践</span><span class="p">教材 p41–42</span></a></li><li><a href="chn-g9a-2-r2.html"><span class="n">2.r2</span><span class="t">观点要明确</span><span class="p">教材 p43–45</span></a></li><li><a href="chn-g9a-2-r3.html"><span class="n">2.r3</span><span class="t">君子自强不息</span><span class="p">教材 p46–48</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 2 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g9a-03"><span class="n">第三讲</span><span class="t">驳论：先破后立，把对方的话摆到台面上</span><span class="p">练习纸 ↗</span></a></li><li><a href="addl-print.html#addl-g9a-04"><span class="n">第四讲</span><span class="t">观点要明确：一句话立论，全文围着它转</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 2 讲落在 2.2、2.r2；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><p class="sec-meta">全册共 5 单元 · 37 节 · 127 页整页图 · <a href="chn-g9a-unit.html">回全册总览</a></p>
+<div class="uv-intro"><p>习近平总书记强调，“新时代的中国青年要以实现中华民族伟大复兴为己任，增强做中国人的志气、骨气、底气”。本单元所选议论性文章，或阐述时代新人应具备的“基本素质和精神状态”，或驳斥“中国人失掉自信力”的错误言论，或论证“中国人是有骨气的”，或呼唤“向着创造之路迈进”，都赞颂了中华民族的精神品格。深入体会这些文章的重要价值和思想内涵，可以发展思辨能力，增进对国家、社会的认识，砥砺自信自立自强的优秀品质。学习本单元，要注意体会议论性文章的特点，把握文章发现、思考、探究问题的思路和方法。要联系文章的时代背景，理解文章的主要观点，领会其现实意义；梳理文章的论述思路，区分观点与材料，发现二者之间的联系；体会立论与驳论的不同。</p></div><h2>本单元 7 节</h2><ol class="uv-list"><li><a href="chn-g9a-2-1.html"><span class="n">2.1</span><span class="t">培养德智体美劳全面发展的社会主义</span><span class="p">教材 p22–29</span></a></li><li><a href="chn-g9a-2-2.html"><span class="n">2.2</span><span class="t">中国人失掉自信力了吗</span><span class="p">教材 p30–32</span></a></li><li><a href="chn-g9a-2-3.html"><span class="n">2.3</span><span class="t">谈骨气</span><span class="p">教材 p33–35</span></a></li><li><a href="chn-g9a-2-4.html"><span class="n">2.4</span><span class="t">创造宣言</span><span class="p">教材 p36–40</span></a></li><li><a href="chn-g9a-2-r.html"><span class="n">2.r</span><span class="t">阅读综合实践</span><span class="p">教材 p41–42</span></a></li><li><a href="chn-g9a-2-r2.html"><span class="n">2.r2</span><span class="t">观点要明确</span><span class="p">教材 p43–45</span></a></li><li><a href="chn-g9a-2-r3.html"><span class="n">2.r3</span><span class="t">君子自强不息</span><span class="p">教材 p46–48</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 2 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g9a-03"><span class="n">第三讲</span><span class="t">驳论：先破后立，把对方的话摆到台面上</span><span class="p">练习纸 ↗</span></a></li><li><a href="addl-print.html#addl-g9a-04"><span class="n">第四讲</span><span class="t">观点要明确：一句话立论，全文围着它转</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 2 讲落在 2.2、2.r2；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><div class="uv-addl uv-skl"><h2>本单元能力点 · 25 条</h2><ul class="uv-list"><li><a href="../../../prim/chn/skills.html?b=chn-g9a&owner=%E5%9F%B9%E5%85%BB%E5%BE%B7%E6%99%BA%E4%BD%93%E7%BE%8E%E5%8A%B3%E5%85%A8%E9%9D%A2%E5%8F%91%E5%B1%95%E7%9A%84%E7%A4%BE%E4%BC%9A%E4%B8%BB%E4%B9%89"><span class="n">培养德智体美劳全面发展的社会主义</span><span class="t">预习 2 · 思考·探究·积累 4 · 读读写写 1</span><span class="p">7 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g9a&owner=%E4%B8%AD%E5%9B%BD%E4%BA%BA%E5%A4%B1%E6%8E%89%E8%87%AA%E4%BF%A1%E5%8A%9B%E4%BA%86%E5%90%97"><span class="n">中国人失掉自信力了吗</span><span class="t">预习 2 · 思考·探究·积累 4 · 读读写写 1</span><span class="p">7 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g9a&owner=%E8%B0%88%E9%AA%A8%E6%B0%94"><span class="n">谈骨气</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g9a&owner=%E5%88%9B%E9%80%A0%E5%AE%A3%E8%A8%80"><span class="n">创造宣言</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g9a&owner=%E9%98%85%E8%AF%BB%E7%BB%BC%E5%90%88%E5%AE%9E%E8%B7%B5"><span class="n">阅读综合实践</span><span class="t">阅读综合实践</span><span class="p">3 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g9a&owner=%E5%86%99%E4%BD%9C"><span class="n">写作</span><span class="t">写作</span><span class="p">3 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g9a&owner=%E4%B8%93%E9%A2%98%E5%AD%A6%E4%B9%A0%E6%B4%BB%E5%8A%A8"><span class="n">专题学习活动</span><span class="t">专题学习活动</span><span class="p">3 条</span></a></li></ul><p class="uv-addl-note">这一单元各课课后栏目拆出的能力点，跨 7 课 / 栏目；点课名到能力点页只看这一课，节页正文末尾也有本课那一张卡。</p></div><p class="sec-meta">全册共 5 单元 · 37 节 · 127 页整页图 · <a href="chn-g9a-unit.html">回全册总览</a></p>
 
 </article>
 </div>

@@ -585,6 +585,34 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 @media (max-width:760px){.addl-group .ag-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
   .addl-group .ag-go{margin-left:calc(3.4em + 12px)}}
 @media print{.addl-group{display:none}}
+/* 能力点组卡（语文节页）：与内容拓展卡同一套靛青壳，靠图标与抬头区分；条目只露栏目
+   名与前半句，整卡点开落到 prim/chn/skills.html?b=<册>&owner=<课>。打印时链接行藏掉，
+   正文行仍在（纸件上能力点清单比链接有用）。 */
+.skl-group{margin:20px 0 24px;border:1px solid #dbe1e6;border-left:3px solid #2e4b6b;border-radius:4px;
+  background:#fff;overflow:hidden}
+.skl-group .sg-head{display:flex;align-items:center;gap:9px;padding:9px 15px 9px 14px;
+  background:#f4f7fa;border-bottom:1px solid #e4e9ee}
+.skl-group .sg-ico{flex:none;display:flex;color:#2e4b6b;opacity:.9}
+.skl-group .sg-t{font-family:"Microsoft YaHei",sans-serif;font-size:15px;font-weight:600;color:#2b3a48;
+  letter-spacing:.02em}
+.skl-group .sg-all{margin-left:auto;flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:13px;
+  font-weight:600;color:#2e4b6b;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.skl-group .sg-all:hover{color:#1b3450;text-decoration:underline}
+.skl-group .sg-list{list-style:none;margin:0;padding:0}
+.skl-group .sg-list li+li{border-top:1px dashed #e0e6ec}
+.skl-group .sg-list a{display:flex;align-items:baseline;gap:12px;padding:8px 15px;text-decoration:none;
+  color:#1b1b1f;transition:background .12s ease}
+.skl-group .sg-list a:hover{background:#f4f7fa}
+.skl-group .sg-no{flex:none;min-width:6.4em;font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;
+  font-weight:600;color:#2f5a7a;letter-spacing:.03em}
+.skl-group .sg-tt{flex:1 1 auto;font-size:15px;line-height:1.6}
+.skl-group .sg-tag{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#46667d;
+  opacity:.92}
+.skl-group .sg-more a{font-size:13.5px;color:#2e4b6b}
+@media (max-width:760px){.skl-group .sg-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
+  .skl-group .sg-tag{margin-left:calc(6.4em + 12px)}}
+@media print{.skl-group .sg-all,.skl-group .sg-more{display:none}
+  .skl-group .sg-list a{padding:6px 12px}}
 </style>
 <style>
 .uv-intro{background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -621,6 +649,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 .uv-addl-top i{margin-left:auto;font-style:normal;font-size:13px;font-weight:600;color:#2e4b6b}
 .uv-addl-note{margin:8px 0 0;color:var(--sub);font-size:12.5px;line-height:1.8}
 @media (max-width:760px){.uv-addl-top i{margin-left:0}}
+/* 能力点块与练习纸块同一版式，只把左边框换成正文字蓝：两张卡上下挨着时能一眼分开 */
+.uv-skl{border-left-color:var(--blue)}
 @media print{.uv-addl{display:none}}
 </style>
 </head><body>
@@ -633,7 +663,7 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <h1 class="sec"><span class="num"></span>第三单元</h1>
 <div class="sec-meta">人教版 · 七年级上册 · 教材 p46–76</div>
 
-<div class="uv-intro"><p>本单元选取了一组与学习生活相关的作品。透过课文，我们可以了解不同时代少年儿童的学习状况和成长经历，感受到求知的快乐、成长的欣喜，还有永恒的童真童趣。回望即将告别的童年，这一切都值得好好体会、领悟。学习本单元，要在默读中把握文章中心和主要内容。默读时要做到集中注意力，一口气读完全文，保证阅读感知的完整性和一定的阅读速度；要通过标题、开头、结尾及文中的关键语句等，梳理文章内容，了解文章大意，概括文章中心。</p></div><h2>本单元 8 节</h2><ol class="uv-list"><li><a href="chn-g7a-3-1.html"><span class="n">3.1</span><span class="t">从百草园到三味书屋</span><span class="p">教材 p46–52</span></a></li><li><a href="chn-g7a-3-2.html"><span class="n">3.2</span><span class="t">往事依依</span><span class="p">教材 p53–56</span></a></li><li><a href="chn-g7a-3-3.html"><span class="n">3.3</span><span class="t">再塑生命的人</span><span class="p">教材 p57–61</span></a></li><li><a href="chn-g7a-3-4.html"><span class="n">3.4</span><span class="t">《论语》十二章</span><span class="p">教材 p62–65</span></a></li><li><a href="chn-g7a-3-r.html"><span class="n">3.r</span><span class="t">阅读综合实践</span><span class="p">教材 p66–67</span></a></li><li><a href="chn-g7a-3-r2.html"><span class="n">3.r2</span><span class="t">如何突出中心</span><span class="p">教材 p68–70</span></a></li><li><a href="chn-g7a-3-r3.html"><span class="n">3.r3</span><span class="t">《朝花夕拾》·精读、略读、浏览</span><span class="p">教材 p71–74</span></a></li><li><a href="chn-g7a-3-r4.html"><span class="n">3.r4</span><span class="t">课外古诗词诵读</span><span class="p">教材 p75–76</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 2 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g7a-07"><span class="n">第七讲</span><span class="t">过渡与对照：读《从百草园到三味书屋》</span><span class="p">练习纸 ↗</span></a></li><li><a href="addl-print.html#addl-g7a-08"><span class="n">第八讲</span><span class="t">《论语》十二章：通假字、成语与「君子」的标准</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 2 讲落在 3.1、3.4；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><p class="sec-meta">全册共 6 单元 · 43 节 · 153 页整页图 · <a href="chn-g7a-unit.html">回全册总览</a></p>
+<div class="uv-intro"><p>本单元选取了一组与学习生活相关的作品。透过课文，我们可以了解不同时代少年儿童的学习状况和成长经历，感受到求知的快乐、成长的欣喜，还有永恒的童真童趣。回望即将告别的童年，这一切都值得好好体会、领悟。学习本单元，要在默读中把握文章中心和主要内容。默读时要做到集中注意力，一口气读完全文，保证阅读感知的完整性和一定的阅读速度；要通过标题、开头、结尾及文中的关键语句等，梳理文章内容，了解文章大意，概括文章中心。</p></div><h2>本单元 8 节</h2><ol class="uv-list"><li><a href="chn-g7a-3-1.html"><span class="n">3.1</span><span class="t">从百草园到三味书屋</span><span class="p">教材 p46–52</span></a></li><li><a href="chn-g7a-3-2.html"><span class="n">3.2</span><span class="t">往事依依</span><span class="p">教材 p53–56</span></a></li><li><a href="chn-g7a-3-3.html"><span class="n">3.3</span><span class="t">再塑生命的人</span><span class="p">教材 p57–61</span></a></li><li><a href="chn-g7a-3-4.html"><span class="n">3.4</span><span class="t">《论语》十二章</span><span class="p">教材 p62–65</span></a></li><li><a href="chn-g7a-3-r.html"><span class="n">3.r</span><span class="t">阅读综合实践</span><span class="p">教材 p66–67</span></a></li><li><a href="chn-g7a-3-r2.html"><span class="n">3.r2</span><span class="t">如何突出中心</span><span class="p">教材 p68–70</span></a></li><li><a href="chn-g7a-3-r3.html"><span class="n">3.r3</span><span class="t">《朝花夕拾》·精读、略读、浏览</span><span class="p">教材 p71–74</span></a></li><li><a href="chn-g7a-3-r4.html"><span class="n">3.r4</span><span class="t">课外古诗词诵读</span><span class="p">教材 p75–76</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 2 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g7a-07"><span class="n">第七讲</span><span class="t">过渡与对照：读《从百草园到三味书屋》</span><span class="p">练习纸 ↗</span></a></li><li><a href="addl-print.html#addl-g7a-08"><span class="n">第八讲</span><span class="t">《论语》十二章：通假字、成语与「君子」的标准</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 2 讲落在 3.1、3.4；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><div class="uv-addl uv-skl"><h2>本单元能力点 · 28 条</h2><ul class="uv-list"><li><a href="../../../prim/chn/skills.html?b=chn-g7a&owner=%E4%BB%8E%E7%99%BE%E8%8D%89%E5%9B%AD%E5%88%B0%E4%B8%89%E5%91%B3%E4%B9%A6%E5%B1%8B"><span class="n">从百草园到三味书屋</span><span class="t">预习 2 · 思考·探究·积累 5 · 读读写写 1</span><span class="p">8 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g7a&owner=%E5%BE%80%E4%BA%8B%E4%BE%9D%E4%BE%9D"><span class="n">往事依依</span><span class="t">预习 2 · 思考·探究·积累 4 · 读读写写 1</span><span class="p">7 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g7a&owner=%E5%86%8D%E5%A1%91%E7%94%9F%E5%91%BD%E7%9A%84%E4%BA%BA"><span class="n">再塑生命的人</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g7a&owner=%E3%80%8A%E8%AE%BA%E8%AF%AD%E3%80%8B%E5%8D%81%E4%BA%8C%E7%AB%A0"><span class="n">《论语》十二章</span><span class="t">预习 2 · 思考·探究·积累 4</span><span class="p">6 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g7a&owner=%E9%98%85%E8%AF%BB%E7%BB%BC%E5%90%88%E5%AE%9E%E8%B7%B5"><span class="n">阅读综合实践</span><span class="t">阅读综合实践</span><span class="p">3 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g7a&owner=%E5%86%99%E4%BD%9C"><span class="n">写作</span><span class="t">写作</span><span class="p">3 条</span></a></li></ul><p class="uv-addl-note">这一单元各课课后栏目拆出的能力点，跨 6 课 / 栏目；点课名到能力点页只看这一课，节页正文末尾也有本课那一张卡。</p></div><p class="sec-meta">全册共 6 单元 · 43 节 · 153 页整页图 · <a href="chn-g7a-unit.html">回全册总览</a></p>
 
 </article>
 </div>

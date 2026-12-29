@@ -585,6 +585,34 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 @media (max-width:760px){.addl-group .ag-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
   .addl-group .ag-go{margin-left:calc(3.4em + 12px)}}
 @media print{.addl-group{display:none}}
+/* 能力点组卡（语文节页）：与内容拓展卡同一套靛青壳，靠图标与抬头区分；条目只露栏目
+   名与前半句，整卡点开落到 prim/chn/skills.html?b=<册>&owner=<课>。打印时链接行藏掉，
+   正文行仍在（纸件上能力点清单比链接有用）。 */
+.skl-group{margin:20px 0 24px;border:1px solid #dbe1e6;border-left:3px solid #2e4b6b;border-radius:4px;
+  background:#fff;overflow:hidden}
+.skl-group .sg-head{display:flex;align-items:center;gap:9px;padding:9px 15px 9px 14px;
+  background:#f4f7fa;border-bottom:1px solid #e4e9ee}
+.skl-group .sg-ico{flex:none;display:flex;color:#2e4b6b;opacity:.9}
+.skl-group .sg-t{font-family:"Microsoft YaHei",sans-serif;font-size:15px;font-weight:600;color:#2b3a48;
+  letter-spacing:.02em}
+.skl-group .sg-all{margin-left:auto;flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:13px;
+  font-weight:600;color:#2e4b6b;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.skl-group .sg-all:hover{color:#1b3450;text-decoration:underline}
+.skl-group .sg-list{list-style:none;margin:0;padding:0}
+.skl-group .sg-list li+li{border-top:1px dashed #e0e6ec}
+.skl-group .sg-list a{display:flex;align-items:baseline;gap:12px;padding:8px 15px;text-decoration:none;
+  color:#1b1b1f;transition:background .12s ease}
+.skl-group .sg-list a:hover{background:#f4f7fa}
+.skl-group .sg-no{flex:none;min-width:6.4em;font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;
+  font-weight:600;color:#2f5a7a;letter-spacing:.03em}
+.skl-group .sg-tt{flex:1 1 auto;font-size:15px;line-height:1.6}
+.skl-group .sg-tag{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#46667d;
+  opacity:.92}
+.skl-group .sg-more a{font-size:13.5px;color:#2e4b6b}
+@media (max-width:760px){.skl-group .sg-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
+  .skl-group .sg-tag{margin-left:calc(6.4em + 12px)}}
+@media print{.skl-group .sg-all,.skl-group .sg-more{display:none}
+  .skl-group .sg-list a{padding:6px 12px}}
 </style>
 <style>
 .uv-intro{background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -610,8 +638,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 /* 内容拓展（练习纸）入口：与节页 addl_group 同一套靛青 #2e4b6b + 纸灰 #dbe1e6，
    不跟数学那边的金色单讲卡混。打印册桥/单元页时这块不出（纸件用不到入口）。 */
 .uv-addl{margin:26px 0 8px;padding:2px 0 2px 16px;border-left:3px solid #2e4b6b}
-.uv-addl h2{margin:0 0 10px;font-size:16px;color:#2e4b6b}
-.uv-addl .uv-list .n{min-width:3.9em;color:#2e4b6b}
+.uv-addl h2{margin:0 0 10px;color:#2e4b6b}
+.uv-addl .uv-list .n{min-width:3.5em;color:#2e4b6b}
 .uv-addl-top{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;text-decoration:none;
   background:#f6f8fa;border:1px solid #dbe1e6;border-radius:10px;padding:12px 16px;
   margin:0 0 12px;color:var(--ink)}
@@ -621,6 +649,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 .uv-addl-top i{margin-left:auto;font-style:normal;font-size:13px;font-weight:600;color:#2e4b6b}
 .uv-addl-note{margin:8px 0 0;color:var(--sub);font-size:12.5px;line-height:1.8}
 @media (max-width:760px){.uv-addl-top i{margin-left:0}}
+/* 能力点块与练习纸块同一版式，只把左边框换成正文字蓝：两张卡上下挨着时能一眼分开 */
+.uv-skl{border-left-color:var(--blue)}
 @media print{.uv-addl{display:none}}
 </style>
 </head><body>
@@ -633,7 +663,7 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <h1 class="sec"><span class="num"></span>第二单元</h1>
 <div class="sec-meta">人教版 · 九年级下册 · 教材 p18–46</div>
 
-<div class="uv-intro"><p>小说往往通过塑造人物形象来表现社会生活。小说中人物的喜怒哀乐、悲欢离合，常常能折射出世态人情和时代风貌。这个单元的小说题材多样，意蕴丰富，人物形象鲜明，读来令人难忘。学习本单元，要在梳理情节、分析人物形象的基础上，对作品的内容、主题有自己的看法，理解小说的社会意义。还要学习欣赏小说语言，了解小说多样化的风格。</p></div><h2>本单元 6 节</h2><ol class="uv-list"><li><a href="chn-g9b-2-1.html"><span class="n">2.1</span><span class="t">孔乙己</span><span class="p">教材 p18–22</span></a></li><li><a href="chn-g9b-2-2.html"><span class="n">2.2</span><span class="t">变色龙</span><span class="p">教材 p23–27</span></a></li><li><a href="chn-g9b-2-3.html"><span class="n">2.3</span><span class="t">溜索</span><span class="p">教材 p28–32</span></a></li><li><a href="chn-g9b-2-4.html"><span class="n">2.4</span><span class="t">蒲柳人家（节选）</span><span class="p">教材 p33–41</span></a></li><li><a href="chn-g9b-2-r.html"><span class="n">2.r</span><span class="t">审题立意</span><span class="p">教材 p42–43</span></a></li><li><a href="chn-g9b-2-r2.html"><span class="n">2.r2</span><span class="t">岁月如歌——我们的初中生活</span><span class="p">教材 p44–46</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 2 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g9b-03"><span class="n">第三讲</span><span class="t">《孔乙己》：一个「笑」字撑起的悲剧</span><span class="p">练习纸 ↗</span></a></li><li><a href="addl-print.html#addl-g9b-04"><span class="n">第四讲</span><span class="t">审题立意：从题目里读出限制与可能</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 2 讲落在 2.1、2.r；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><p class="sec-meta">全册共 6 单元 · 38 节 · 146 页整页图 · <a href="chn-g9b-unit.html">回全册总览</a></p>
+<div class="uv-intro"><p>小说往往通过塑造人物形象来表现社会生活。小说中人物的喜怒哀乐、悲欢离合，常常能折射出世态人情和时代风貌。这个单元的小说题材多样，意蕴丰富，人物形象鲜明，读来令人难忘。学习本单元，要在梳理情节、分析人物形象的基础上，对作品的内容、主题有自己的看法，理解小说的社会意义。还要学习欣赏小说语言，了解小说多样化的风格。</p></div><h2>本单元 6 节</h2><ol class="uv-list"><li><a href="chn-g9b-2-1.html"><span class="n">2.1</span><span class="t">孔乙己</span><span class="p">教材 p18–22</span></a></li><li><a href="chn-g9b-2-2.html"><span class="n">2.2</span><span class="t">变色龙</span><span class="p">教材 p23–27</span></a></li><li><a href="chn-g9b-2-3.html"><span class="n">2.3</span><span class="t">溜索</span><span class="p">教材 p28–32</span></a></li><li><a href="chn-g9b-2-4.html"><span class="n">2.4</span><span class="t">蒲柳人家（节选）</span><span class="p">教材 p33–41</span></a></li><li><a href="chn-g9b-2-r.html"><span class="n">2.r</span><span class="t">审题立意</span><span class="p">教材 p42–43</span></a></li><li><a href="chn-g9b-2-r2.html"><span class="n">2.r2</span><span class="t">岁月如歌——我们的初中生活</span><span class="p">教材 p44–46</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 2 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g9b-03"><span class="n">第三讲</span><span class="t">《孔乙己》：一个「笑」字撑起的悲剧</span><span class="p">练习纸 ↗</span></a></li><li><a href="addl-print.html#addl-g9b-04"><span class="n">第四讲</span><span class="t">审题立意：从题目里读出限制与可能</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 2 讲落在 2.1、2.r；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><div class="uv-addl uv-skl"><h2>本单元能力点 · 23 条</h2><ul class="uv-list"><li><a href="../../../prim/chn/skills.html?b=chn-g9b&owner=%E5%AD%94%E4%B9%99%E5%B7%B1"><span class="n">孔乙己</span><span class="t">预习 2 · 思考探究 3 · 积累拓展 2 · 读读写写 1</span><span class="p">8 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g9b&owner=%E5%8F%98%E8%89%B2%E9%BE%99"><span class="n">变色龙</span><span class="t">预习 2 · 思考探究 3 · 积累拓展 1 · 读读写写 1</span><span class="p">7 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g9b&owner=%E6%BA%9C%E7%B4%A2"><span class="n">溜索</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g9b&owner=%E8%92%B2%E6%9F%B3%E4%BA%BA%E5%AE%B6%EF%BC%88%E8%8A%82%E9%80%89%EF%BC%89"><span class="n">蒲柳人家（节选）</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g9b&owner=%E5%86%99%E4%BD%9C"><span class="n">写作</span><span class="t">写作</span><span class="p">4 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g9b&owner=%E7%BB%BC%E5%90%88%E6%80%A7%E5%AD%A6%E4%B9%A0"><span class="n">综合性学习</span><span class="t">综合性学习</span><span class="p">2 条</span></a></li></ul><p class="uv-addl-note">这一单元各课课后栏目拆出的能力点，跨 6 课 / 栏目；点课名到能力点页只看这一课，节页正文末尾也有本课那一张卡。</p></div><p class="sec-meta">全册共 6 单元 · 38 节 · 146 页整页图 · <a href="chn-g9b-unit.html">回全册总览</a></p>
 
 </article>
 </div>

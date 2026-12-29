@@ -585,6 +585,34 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 @media (max-width:760px){.addl-group .ag-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
   .addl-group .ag-go{margin-left:calc(3.4em + 12px)}}
 @media print{.addl-group{display:none}}
+/* 能力点组卡（语文节页）：与内容拓展卡同一套靛青壳，靠图标与抬头区分；条目只露栏目
+   名与前半句，整卡点开落到 prim/chn/skills.html?b=<册>&owner=<课>。打印时链接行藏掉，
+   正文行仍在（纸件上能力点清单比链接有用）。 */
+.skl-group{margin:20px 0 24px;border:1px solid #dbe1e6;border-left:3px solid #2e4b6b;border-radius:4px;
+  background:#fff;overflow:hidden}
+.skl-group .sg-head{display:flex;align-items:center;gap:9px;padding:9px 15px 9px 14px;
+  background:#f4f7fa;border-bottom:1px solid #e4e9ee}
+.skl-group .sg-ico{flex:none;display:flex;color:#2e4b6b;opacity:.9}
+.skl-group .sg-t{font-family:"Microsoft YaHei",sans-serif;font-size:15px;font-weight:600;color:#2b3a48;
+  letter-spacing:.02em}
+.skl-group .sg-all{margin-left:auto;flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:13px;
+  font-weight:600;color:#2e4b6b;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.skl-group .sg-all:hover{color:#1b3450;text-decoration:underline}
+.skl-group .sg-list{list-style:none;margin:0;padding:0}
+.skl-group .sg-list li+li{border-top:1px dashed #e0e6ec}
+.skl-group .sg-list a{display:flex;align-items:baseline;gap:12px;padding:8px 15px;text-decoration:none;
+  color:#1b1b1f;transition:background .12s ease}
+.skl-group .sg-list a:hover{background:#f4f7fa}
+.skl-group .sg-no{flex:none;min-width:6.4em;font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;
+  font-weight:600;color:#2f5a7a;letter-spacing:.03em}
+.skl-group .sg-tt{flex:1 1 auto;font-size:15px;line-height:1.6}
+.skl-group .sg-tag{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#46667d;
+  opacity:.92}
+.skl-group .sg-more a{font-size:13.5px;color:#2e4b6b}
+@media (max-width:760px){.skl-group .sg-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
+  .skl-group .sg-tag{margin-left:calc(6.4em + 12px)}}
+@media print{.skl-group .sg-all,.skl-group .sg-more{display:none}
+  .skl-group .sg-list a{padding:6px 12px}}
 </style>
 <style>
 .uv-intro{background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -610,8 +638,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 /* 内容拓展（练习纸）入口：与节页 addl_group 同一套靛青 #2e4b6b + 纸灰 #dbe1e6，
    不跟数学那边的金色单讲卡混。打印册桥/单元页时这块不出（纸件用不到入口）。 */
 .uv-addl{margin:26px 0 8px;padding:2px 0 2px 16px;border-left:3px solid #2e4b6b}
-.uv-addl h2{margin:0 0 10px;font-size:16px;color:#2e4b6b}
-.uv-addl .uv-list .n{min-width:3.9em;color:#2e4b6b}
+.uv-addl h2{margin:0 0 10px;color:#2e4b6b}
+.uv-addl .uv-list .n{min-width:3.5em;color:#2e4b6b}
 .uv-addl-top{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;text-decoration:none;
   background:#f6f8fa;border:1px solid #dbe1e6;border-radius:10px;padding:12px 16px;
   margin:0 0 12px;color:var(--ink)}
@@ -621,6 +649,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 .uv-addl-top i{margin-left:auto;font-style:normal;font-size:13px;font-weight:600;color:#2e4b6b}
 .uv-addl-note{margin:8px 0 0;color:var(--sub);font-size:12.5px;line-height:1.8}
 @media (max-width:760px){.uv-addl-top i{margin-left:0}}
+/* 能力点块与练习纸块同一版式，只把左边框换成正文字蓝：两张卡上下挨着时能一眼分开 */
+.uv-skl{border-left-color:var(--blue)}
 @media print{.uv-addl{display:none}}
 </style>
 </head><body>
@@ -633,7 +663,7 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <h1 class="sec"><span class="num"></span>第三单元</h1>
 <div class="sec-meta">人教版 · 九年级下册 · 教材 p48–70</div>
 
-<div class="uv-intro"><p>本单元课文都是传统名篇，内涵丰富而深刻：有的论述人生的理性抉择，有的叙述不畏强暴的故事，有的描述少年时求学的艰辛，有的则是不同时代词人们抒发的壮志豪情。阅读这些经典作品，要善于汲取思想精华，获得情感的激励，在自己的人生旅途中，学会选择和坚守。学习本单元，要注意把握古诗文的意蕴，领悟作者的思想感情，并能够运用历史眼光审视作品的当代意义。还要注意在诵读中增强文言语感，积累常见文言词语。</p></div><h2>本单元 7 节</h2><ol class="uv-list"><li><a href="chn-g9b-3-1.html"><span class="n">3.1</span><span class="t">鱼我所欲也</span><span class="p">教材 p48–50</span></a></li><li><a href="chn-g9b-3-2.html"><span class="n">3.2</span><span class="t">唐雎不辱使命</span><span class="p">教材 p51–53</span></a></li><li><a href="chn-g9b-3-3.html"><span class="n">3.3</span><span class="t">送东阳马生序</span><span class="p">教材 p54–56</span></a></li><li><a href="chn-g9b-3-4.html"><span class="n">3.4</span><span class="t">词四首</span><span class="p">教材 p57–61</span></a></li><li><a href="chn-g9b-3-r.html"><span class="n">3.r</span><span class="t">布局谋篇</span><span class="p">教材 p62–63</span></a></li><li><a href="chn-g9b-3-r2.html"><span class="n">3.r2</span><span class="t">《儒林外史》·讽刺作品的阅读</span><span class="p">教材 p64–68</span></a></li><li><a href="chn-g9b-3-r3.html"><span class="n">3.r3</span><span class="t">课外古诗词诵读</span><span class="p">教材 p69–70</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 2 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g9b-05"><span class="n">第五讲</span><span class="t">《鱼我所欲也》：比喻与对比的论证</span><span class="p">练习纸 ↗</span></a></li><li><a href="addl-print.html#addl-g9b-06"><span class="n">第六讲</span><span class="t">《送东阳马生序》：用「对比」写求学之难</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 2 讲落在 3.1、3.3；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><p class="sec-meta">全册共 6 单元 · 38 节 · 146 页整页图 · <a href="chn-g9b-unit.html">回全册总览</a></p>
+<div class="uv-intro"><p>本单元课文都是传统名篇，内涵丰富而深刻：有的论述人生的理性抉择，有的叙述不畏强暴的故事，有的描述少年时求学的艰辛，有的则是不同时代词人们抒发的壮志豪情。阅读这些经典作品，要善于汲取思想精华，获得情感的激励，在自己的人生旅途中，学会选择和坚守。学习本单元，要注意把握古诗文的意蕴，领悟作者的思想感情，并能够运用历史眼光审视作品的当代意义。还要注意在诵读中增强文言语感，积累常见文言词语。</p></div><h2>本单元 7 节</h2><ol class="uv-list"><li><a href="chn-g9b-3-1.html"><span class="n">3.1</span><span class="t">鱼我所欲也</span><span class="p">教材 p48–50</span></a></li><li><a href="chn-g9b-3-2.html"><span class="n">3.2</span><span class="t">唐雎不辱使命</span><span class="p">教材 p51–53</span></a></li><li><a href="chn-g9b-3-3.html"><span class="n">3.3</span><span class="t">送东阳马生序</span><span class="p">教材 p54–56</span></a></li><li><a href="chn-g9b-3-4.html"><span class="n">3.4</span><span class="t">词四首</span><span class="p">教材 p57–61</span></a></li><li><a href="chn-g9b-3-r.html"><span class="n">3.r</span><span class="t">布局谋篇</span><span class="p">教材 p62–63</span></a></li><li><a href="chn-g9b-3-r2.html"><span class="n">3.r2</span><span class="t">《儒林外史》·讽刺作品的阅读</span><span class="p">教材 p64–68</span></a></li><li><a href="chn-g9b-3-r3.html"><span class="n">3.r3</span><span class="t">课外古诗词诵读</span><span class="p">教材 p69–70</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 2 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g9b-05"><span class="n">第五讲</span><span class="t">《鱼我所欲也》：比喻与对比的论证</span><span class="p">练习纸 ↗</span></a></li><li><a href="addl-print.html#addl-g9b-06"><span class="n">第六讲</span><span class="t">《送东阳马生序》：用「对比」写求学之难</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 2 讲落在 3.1、3.3；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><div class="uv-addl uv-skl"><h2>本单元能力点 · 38 条</h2><ul class="uv-list"><li><a href="../../../prim/chn/skills.html?b=chn-g9b&owner=%E9%B1%BC%E6%88%91%E6%89%80%E6%AC%B2%E4%B9%9F"><span class="n">鱼我所欲也</span><span class="t">预习 2 · 思考探究 6 · 积累拓展 4</span><span class="p">12 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g9b&owner=%E5%94%90%E9%9B%8E%E4%B8%8D%E8%BE%B1%E4%BD%BF%E5%91%BD"><span class="n">唐雎不辱使命</span><span class="t">思考探究</span><span class="p">4 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g9b&owner=%E9%80%81%E4%B8%9C%E9%98%B3%E9%A9%AC%E7%94%9F%E5%BA%8F"><span class="n">送东阳马生序</span><span class="t">预习 2 · 思考探究 5 · 积累拓展 2</span><span class="p">9 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g9b&owner=%E8%AF%8D%E5%9B%9B%E9%A6%96"><span class="n">词四首</span><span class="t">预习 2 · 思考探究 6 · 积累拓展 2</span><span class="p">10 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g9b&owner=%E5%86%99%E4%BD%9C"><span class="n">写作</span><span class="t">写作</span><span class="p">3 条</span></a></li></ul><p class="uv-addl-note">这一单元各课课后栏目拆出的能力点，跨 5 课 / 栏目；点课名到能力点页只看这一课，节页正文末尾也有本课那一张卡。</p></div><p class="sec-meta">全册共 6 单元 · 38 节 · 146 页整页图 · <a href="chn-g9b-unit.html">回全册总览</a></p>
 
 </article>
 </div>

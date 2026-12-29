@@ -585,6 +585,34 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 @media (max-width:760px){.addl-group .ag-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
   .addl-group .ag-go{margin-left:calc(3.4em + 12px)}}
 @media print{.addl-group{display:none}}
+/* 能力点组卡（语文节页）：与内容拓展卡同一套靛青壳，靠图标与抬头区分；条目只露栏目
+   名与前半句，整卡点开落到 prim/chn/skills.html?b=<册>&owner=<课>。打印时链接行藏掉，
+   正文行仍在（纸件上能力点清单比链接有用）。 */
+.skl-group{margin:20px 0 24px;border:1px solid #dbe1e6;border-left:3px solid #2e4b6b;border-radius:4px;
+  background:#fff;overflow:hidden}
+.skl-group .sg-head{display:flex;align-items:center;gap:9px;padding:9px 15px 9px 14px;
+  background:#f4f7fa;border-bottom:1px solid #e4e9ee}
+.skl-group .sg-ico{flex:none;display:flex;color:#2e4b6b;opacity:.9}
+.skl-group .sg-t{font-family:"Microsoft YaHei",sans-serif;font-size:15px;font-weight:600;color:#2b3a48;
+  letter-spacing:.02em}
+.skl-group .sg-all{margin-left:auto;flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:13px;
+  font-weight:600;color:#2e4b6b;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.skl-group .sg-all:hover{color:#1b3450;text-decoration:underline}
+.skl-group .sg-list{list-style:none;margin:0;padding:0}
+.skl-group .sg-list li+li{border-top:1px dashed #e0e6ec}
+.skl-group .sg-list a{display:flex;align-items:baseline;gap:12px;padding:8px 15px;text-decoration:none;
+  color:#1b1b1f;transition:background .12s ease}
+.skl-group .sg-list a:hover{background:#f4f7fa}
+.skl-group .sg-no{flex:none;min-width:6.4em;font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;
+  font-weight:600;color:#2f5a7a;letter-spacing:.03em}
+.skl-group .sg-tt{flex:1 1 auto;font-size:15px;line-height:1.6}
+.skl-group .sg-tag{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#46667d;
+  opacity:.92}
+.skl-group .sg-more a{font-size:13.5px;color:#2e4b6b}
+@media (max-width:760px){.skl-group .sg-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
+  .skl-group .sg-tag{margin-left:calc(6.4em + 12px)}}
+@media print{.skl-group .sg-all,.skl-group .sg-more{display:none}
+  .skl-group .sg-list a{padding:6px 12px}}
 </style>
 <style>
 .uv-intro{background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -610,8 +638,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 /* 内容拓展（练习纸）入口：与节页 addl_group 同一套靛青 #2e4b6b + 纸灰 #dbe1e6，
    不跟数学那边的金色单讲卡混。打印册桥/单元页时这块不出（纸件用不到入口）。 */
 .uv-addl{margin:26px 0 8px;padding:2px 0 2px 16px;border-left:3px solid #2e4b6b}
-.uv-addl h2{margin:0 0 10px;font-size:16px;color:#2e4b6b}
-.uv-addl .uv-list .n{min-width:3.9em;color:#2e4b6b}
+.uv-addl h2{margin:0 0 10px;color:#2e4b6b}
+.uv-addl .uv-list .n{min-width:3.5em;color:#2e4b6b}
 .uv-addl-top{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;text-decoration:none;
   background:#f6f8fa;border:1px solid #dbe1e6;border-radius:10px;padding:12px 16px;
   margin:0 0 12px;color:var(--ink)}
@@ -621,6 +649,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 .uv-addl-top i{margin-left:auto;font-style:normal;font-size:13px;font-weight:600;color:#2e4b6b}
 .uv-addl-note{margin:8px 0 0;color:var(--sub);font-size:12.5px;line-height:1.8}
 @media (max-width:760px){.uv-addl-top i{margin-left:0}}
+/* 能力点块与练习纸块同一版式，只把左边框换成正文字蓝：两张卡上下挨着时能一眼分开 */
+.uv-skl{border-left-color:var(--blue)}
 @media print{.uv-addl{display:none}}
 </style>
 </head><body>
@@ -633,7 +663,7 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <h1 class="sec"><span class="num"></span>第五单元</h1>
 <div class="sec-meta">人教版 · 八年级上册 · 教材 p108–141</div>
 
-<div class="uv-intro"><p>如虹卧波的中国石拱桥，如诗如画的苏州园林，宛如乐章的《清明上河图》，展现了传统文化的无穷魅力；雄伟庄严的人民英雄纪念碑，记录着可歌可泣的革命历程。阅读本单元的说明性文章，可以了解我国人民在建筑、绘画艺术方面的卓越成就，感受中华民族的非凡智慧与杰出创造力。学习本单元，要提取、整合有价值的信息，准确理解文章的内容与思路，把握说明对象的特征。阅读时，要注意了解文章是如何使用恰当的方法来说明的；还要体会说明性文章语言准确、严谨的特点，增强思维的条理性和严密性。</p></div><h2>本单元 7 节</h2><ol class="uv-list"><li><a href="chn-g8a-5-1.html"><span class="n">5.1</span><span class="t">中国石拱桥</span><span class="p">教材 p108–112</span></a></li><li><a href="chn-g8a-5-2.html"><span class="n">5.2</span><span class="t">苏州园林</span><span class="p">教材 p113–116</span></a></li><li><a href="chn-g8a-5-3.html"><span class="n">5.3</span><span class="t">人民英雄永垂不朽</span><span class="p">教材 p117–124</span></a></li><li><a href="chn-g8a-5-4.html"><span class="n">5.4</span><span class="t">梦回繁华</span><span class="p">教材 p125–128</span></a></li><li><a href="chn-g8a-5-r.html"><span class="n">5.r</span><span class="t">阅读综合实践</span><span class="p">教材 p129–130</span></a></li><li><a href="chn-g8a-5-r2.html"><span class="n">5.r2</span><span class="t">说明事物要抓住特征</span><span class="p">教材 p131–134</span></a></li><li><a href="chn-g8a-5-r3.html"><span class="n">5.r3</span><span class="t">身边的文化遗产</span><span class="p">教材 p135–141</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 2 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g8a-09"><span class="n">第九讲</span><span class="t">说明对象与特征：抓住「这一个」</span><span class="p">练习纸 ↗</span></a></li><li><a href="addl-print.html#addl-g8a-10"><span class="n">第十讲</span><span class="t">说明方法：举例子、列数字、作比较、打比方</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 2 讲落在 5.1、5.1；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><p class="sec-meta">全册共 6 单元 · 45 节 · 160 页整页图 · <a href="chn-g8a-unit.html">回全册总览</a></p>
+<div class="uv-intro"><p>如虹卧波的中国石拱桥，如诗如画的苏州园林，宛如乐章的《清明上河图》，展现了传统文化的无穷魅力；雄伟庄严的人民英雄纪念碑，记录着可歌可泣的革命历程。阅读本单元的说明性文章，可以了解我国人民在建筑、绘画艺术方面的卓越成就，感受中华民族的非凡智慧与杰出创造力。学习本单元，要提取、整合有价值的信息，准确理解文章的内容与思路，把握说明对象的特征。阅读时，要注意了解文章是如何使用恰当的方法来说明的；还要体会说明性文章语言准确、严谨的特点，增强思维的条理性和严密性。</p></div><h2>本单元 7 节</h2><ol class="uv-list"><li><a href="chn-g8a-5-1.html"><span class="n">5.1</span><span class="t">中国石拱桥</span><span class="p">教材 p108–112</span></a></li><li><a href="chn-g8a-5-2.html"><span class="n">5.2</span><span class="t">苏州园林</span><span class="p">教材 p113–116</span></a></li><li><a href="chn-g8a-5-3.html"><span class="n">5.3</span><span class="t">人民英雄永垂不朽</span><span class="p">教材 p117–124</span></a></li><li><a href="chn-g8a-5-4.html"><span class="n">5.4</span><span class="t">梦回繁华</span><span class="p">教材 p125–128</span></a></li><li><a href="chn-g8a-5-r.html"><span class="n">5.r</span><span class="t">阅读综合实践</span><span class="p">教材 p129–130</span></a></li><li><a href="chn-g8a-5-r2.html"><span class="n">5.r2</span><span class="t">说明事物要抓住特征</span><span class="p">教材 p131–134</span></a></li><li><a href="chn-g8a-5-r3.html"><span class="n">5.r3</span><span class="t">身边的文化遗产</span><span class="p">教材 p135–141</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 2 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g8a-09"><span class="n">第九讲</span><span class="t">说明对象与特征：抓住「这一个」</span><span class="p">练习纸 ↗</span></a></li><li><a href="addl-print.html#addl-g8a-10"><span class="n">第十讲</span><span class="t">说明方法：举例子、列数字、作比较、打比方</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 2 讲落在 5.1、5.1；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><div class="uv-addl uv-skl"><h2>本单元能力点 · 26 条</h2><ul class="uv-list"><li><a href="../../../prim/chn/skills.html?b=chn-g8a&owner=%E4%B8%AD%E5%9B%BD%E7%9F%B3%E6%8B%B1%E6%A1%A5"><span class="n">中国石拱桥</span><span class="t">预习 2 · 思考·探究·积累 5 · 读读写写 1</span><span class="p">8 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g8a&owner=%E8%8B%8F%E5%B7%9E%E5%9B%AD%E6%9E%97"><span class="n">苏州园林</span><span class="t">预习 2 · 思考·探究·积累 4 · 读读写写 1</span><span class="p">7 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g8a&owner=%E4%BA%BA%E6%B0%91%E8%8B%B1%E9%9B%84%E6%B0%B8%E5%9E%82%E4%B8%8D%E6%9C%BD"><span class="n">人民英雄永垂不朽</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g8a&owner=%E6%A2%A6%E5%9B%9E%E7%B9%81%E5%8D%8E"><span class="n">梦回繁华</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g8a&owner=%E9%98%85%E8%AF%BB%E7%BB%BC%E5%90%88%E5%AE%9E%E8%B7%B5"><span class="n">阅读综合实践</span><span class="t">阅读综合实践</span><span class="p">3 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g8a&owner=%E5%86%99%E4%BD%9C"><span class="n">写作</span><span class="t">写作</span><span class="p">3 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g8a&owner=%E4%B8%93%E9%A2%98%E5%AD%A6%E4%B9%A0%E6%B4%BB%E5%8A%A8"><span class="n">专题学习活动</span><span class="t">专题学习活动</span><span class="p">3 条</span></a></li></ul><p class="uv-addl-note">这一单元各课课后栏目拆出的能力点，跨 7 课 / 栏目；点课名到能力点页只看这一课，节页正文末尾也有本课那一张卡。</p></div><p class="sec-meta">全册共 6 单元 · 45 节 · 160 页整页图 · <a href="chn-g8a-unit.html">回全册总览</a></p>
 
 </article>
 </div>

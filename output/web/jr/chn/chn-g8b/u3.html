@@ -585,6 +585,34 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 @media (max-width:760px){.addl-group .ag-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
   .addl-group .ag-go{margin-left:calc(3.4em + 12px)}}
 @media print{.addl-group{display:none}}
+/* 能力点组卡（语文节页）：与内容拓展卡同一套靛青壳，靠图标与抬头区分；条目只露栏目
+   名与前半句，整卡点开落到 prim/chn/skills.html?b=<册>&owner=<课>。打印时链接行藏掉，
+   正文行仍在（纸件上能力点清单比链接有用）。 */
+.skl-group{margin:20px 0 24px;border:1px solid #dbe1e6;border-left:3px solid #2e4b6b;border-radius:4px;
+  background:#fff;overflow:hidden}
+.skl-group .sg-head{display:flex;align-items:center;gap:9px;padding:9px 15px 9px 14px;
+  background:#f4f7fa;border-bottom:1px solid #e4e9ee}
+.skl-group .sg-ico{flex:none;display:flex;color:#2e4b6b;opacity:.9}
+.skl-group .sg-t{font-family:"Microsoft YaHei",sans-serif;font-size:15px;font-weight:600;color:#2b3a48;
+  letter-spacing:.02em}
+.skl-group .sg-all{margin-left:auto;flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:13px;
+  font-weight:600;color:#2e4b6b;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.skl-group .sg-all:hover{color:#1b3450;text-decoration:underline}
+.skl-group .sg-list{list-style:none;margin:0;padding:0}
+.skl-group .sg-list li+li{border-top:1px dashed #e0e6ec}
+.skl-group .sg-list a{display:flex;align-items:baseline;gap:12px;padding:8px 15px;text-decoration:none;
+  color:#1b1b1f;transition:background .12s ease}
+.skl-group .sg-list a:hover{background:#f4f7fa}
+.skl-group .sg-no{flex:none;min-width:6.4em;font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;
+  font-weight:600;color:#2f5a7a;letter-spacing:.03em}
+.skl-group .sg-tt{flex:1 1 auto;font-size:15px;line-height:1.6}
+.skl-group .sg-tag{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#46667d;
+  opacity:.92}
+.skl-group .sg-more a{font-size:13.5px;color:#2e4b6b}
+@media (max-width:760px){.skl-group .sg-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
+  .skl-group .sg-tag{margin-left:calc(6.4em + 12px)}}
+@media print{.skl-group .sg-all,.skl-group .sg-more{display:none}
+  .skl-group .sg-list a{padding:6px 12px}}
 </style>
 <style>
 .uv-intro{background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -610,8 +638,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 /* 内容拓展（练习纸）入口：与节页 addl_group 同一套靛青 #2e4b6b + 纸灰 #dbe1e6，
    不跟数学那边的金色单讲卡混。打印册桥/单元页时这块不出（纸件用不到入口）。 */
 .uv-addl{margin:26px 0 8px;padding:2px 0 2px 16px;border-left:3px solid #2e4b6b}
-.uv-addl h2{margin:0 0 10px;font-size:16px;color:#2e4b6b}
-.uv-addl .uv-list .n{min-width:3.9em;color:#2e4b6b}
+.uv-addl h2{margin:0 0 10px;color:#2e4b6b}
+.uv-addl .uv-list .n{min-width:3.5em;color:#2e4b6b}
 .uv-addl-top{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;text-decoration:none;
   background:#f6f8fa;border:1px solid #dbe1e6;border-radius:10px;padding:12px 16px;
   margin:0 0 12px;color:var(--ink)}
@@ -621,6 +649,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 .uv-addl-top i{margin-left:auto;font-style:normal;font-size:13px;font-weight:600;color:#2e4b6b}
 .uv-addl-note{margin:8px 0 0;color:var(--sub);font-size:12.5px;line-height:1.8}
 @media (max-width:760px){.uv-addl-top i{margin-left:0}}
+/* 能力点块与练习纸块同一版式，只把左边框换成正文字蓝：两张卡上下挨着时能一眼分开 */
+.uv-skl{border-left-color:var(--blue)}
 @media print{.uv-addl{display:none}}
 </style>
 </head><body>
@@ -633,7 +663,7 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <h1 class="sec"><span class="num"></span>第三单元</h1>
 <div class="sec-meta">人教版 · 八年级下册 · 教材 p62–82</div>
 
-<div class="uv-intro"><p>欣赏美好事物，畅想理想境界，往往能够陶冶情操，净化心灵。本单元所选古代诗文，有的描绘理想社会，有的寄情山水胜境，有的描摹微雕奇艺，有的抒写美好情感，都表现了古人对美的追求。阅读这些诗文，能够让我们了解古人的思想、情趣，感受他们的智慧，受到美的熏陶和感染。学习本单元，要领会诗文的丰富内涵，理解古人对美的认识和追求。要借助注释和工具书，读懂课文大意；反复诵读，进入诗文的情境；品味精美的语言，并注意积累一些常用的文言词语，关注文言文中的一词多义现象。</p></div><h2>本单元 8 节</h2><ol class="uv-list"><li><a href="chn-g8b-3-1.html"><span class="n">3.1</span><span class="t">桃花源记</span><span class="p">教材 p62–65</span></a></li><li><a href="chn-g8b-3-2.html"><span class="n">3.2</span><span class="t">小石潭记</span><span class="p">教材 p66–67</span></a></li><li><a href="chn-g8b-3-3.html"><span class="n">3.3</span><span class="t">核舟记</span><span class="p">教材 p68–70</span></a></li><li><a href="chn-g8b-3-4.html"><span class="n">3.4</span><span class="t">《诗经》二首</span><span class="p">教材 p71–73</span></a></li><li><a href="chn-g8b-3-r.html"><span class="n">3.r</span><span class="t">阅读综合实践</span><span class="p">教材 p74</span></a></li><li><a href="chn-g8b-3-r2.html"><span class="n">3.r2</span><span class="t">学写读后感</span><span class="p">教材 p75–76</span></a></li><li><a href="chn-g8b-3-r3.html"><span class="n">3.r3</span><span class="t">《经典常谈》·怎样读知识性作品</span><span class="p">教材 p77–80</span></a></li><li><a href="chn-g8b-3-r4.html"><span class="n">3.r4</span><span class="t">课外古诗词诵读</span><span class="p">教材 p81–82</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 2 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g8b-05"><span class="n">第五讲</span><span class="t">《桃花源记》：一条线走到底，最后把路封住</span><span class="p">练习纸 ↗</span></a></li><li><a href="addl-print.html#addl-g8b-06"><span class="n">第六讲</span><span class="t">《核舟记》：空间顺序怎么写到「奇巧」</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 2 讲落在 3.1、3.3；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><p class="sec-meta">全册共 6 单元 · 43 节 · 154 页整页图 · <a href="chn-g8b-unit.html">回全册总览</a></p>
+<div class="uv-intro"><p>欣赏美好事物，畅想理想境界，往往能够陶冶情操，净化心灵。本单元所选古代诗文，有的描绘理想社会，有的寄情山水胜境，有的描摹微雕奇艺，有的抒写美好情感，都表现了古人对美的追求。阅读这些诗文，能够让我们了解古人的思想、情趣，感受他们的智慧，受到美的熏陶和感染。学习本单元，要领会诗文的丰富内涵，理解古人对美的认识和追求。要借助注释和工具书，读懂课文大意；反复诵读，进入诗文的情境；品味精美的语言，并注意积累一些常用的文言词语，关注文言文中的一词多义现象。</p></div><h2>本单元 8 节</h2><ol class="uv-list"><li><a href="chn-g8b-3-1.html"><span class="n">3.1</span><span class="t">桃花源记</span><span class="p">教材 p62–65</span></a></li><li><a href="chn-g8b-3-2.html"><span class="n">3.2</span><span class="t">小石潭记</span><span class="p">教材 p66–67</span></a></li><li><a href="chn-g8b-3-3.html"><span class="n">3.3</span><span class="t">核舟记</span><span class="p">教材 p68–70</span></a></li><li><a href="chn-g8b-3-4.html"><span class="n">3.4</span><span class="t">《诗经》二首</span><span class="p">教材 p71–73</span></a></li><li><a href="chn-g8b-3-r.html"><span class="n">3.r</span><span class="t">阅读综合实践</span><span class="p">教材 p74</span></a></li><li><a href="chn-g8b-3-r2.html"><span class="n">3.r2</span><span class="t">学写读后感</span><span class="p">教材 p75–76</span></a></li><li><a href="chn-g8b-3-r3.html"><span class="n">3.r3</span><span class="t">《经典常谈》·怎样读知识性作品</span><span class="p">教材 p77–80</span></a></li><li><a href="chn-g8b-3-r4.html"><span class="n">3.r4</span><span class="t">课外古诗词诵读</span><span class="p">教材 p81–82</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 2 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g8b-05"><span class="n">第五讲</span><span class="t">《桃花源记》：一条线走到底，最后把路封住</span><span class="p">练习纸 ↗</span></a></li><li><a href="addl-print.html#addl-g8b-06"><span class="n">第六讲</span><span class="t">《核舟记》：空间顺序怎么写到「奇巧」</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 2 讲落在 3.1、3.3；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><div class="uv-addl uv-skl"><h2>本单元能力点 · 33 条</h2><ul class="uv-list"><li><a href="../../../prim/chn/skills.html?b=chn-g8b&owner=%E6%A1%83%E8%8A%B1%E6%BA%90%E8%AE%B0"><span class="n">桃花源记</span><span class="t">预习 2 · 思考·探究·积累 5</span><span class="p">7 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g8b&owner=%E5%B0%8F%E7%9F%B3%E6%BD%AD%E8%AE%B0"><span class="n">小石潭记</span><span class="t">预习 2 · 思考·探究·积累 5</span><span class="p">7 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g8b&owner=%E6%A0%B8%E8%88%9F%E8%AE%B0"><span class="n">核舟记</span><span class="t">思考·探究·积累</span><span class="p">4 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g8b&owner=%E3%80%8A%E8%AF%97%E7%BB%8F%E3%80%8B%E4%BA%8C%E9%A6%96"><span class="n">《诗经》二首</span><span class="t">预习 2 · 思考·探究·积累 4</span><span class="p">6 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g8b&owner=%E9%98%85%E8%AF%BB%E7%BB%BC%E5%90%88%E5%AE%9E%E8%B7%B5"><span class="n">阅读综合实践</span><span class="t">阅读综合实践</span><span class="p">6 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g8b&owner=%E5%86%99%E4%BD%9C"><span class="n">写作</span><span class="t">写作</span><span class="p">3 条</span></a></li></ul><p class="uv-addl-note">这一单元各课课后栏目拆出的能力点，跨 6 课 / 栏目；点课名到能力点页只看这一课，节页正文末尾也有本课那一张卡。</p></div><p class="sec-meta">全册共 6 单元 · 43 节 · 154 页整页图 · <a href="chn-g8b-unit.html">回全册总览</a></p>
 
 </article>
 </div>

@@ -585,6 +585,34 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 @media (max-width:760px){.addl-group .ag-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
   .addl-group .ag-go{margin-left:calc(3.4em + 12px)}}
 @media print{.addl-group{display:none}}
+/* 能力点组卡（语文节页）：与内容拓展卡同一套靛青壳，靠图标与抬头区分；条目只露栏目
+   名与前半句，整卡点开落到 prim/chn/skills.html?b=<册>&owner=<课>。打印时链接行藏掉，
+   正文行仍在（纸件上能力点清单比链接有用）。 */
+.skl-group{margin:20px 0 24px;border:1px solid #dbe1e6;border-left:3px solid #2e4b6b;border-radius:4px;
+  background:#fff;overflow:hidden}
+.skl-group .sg-head{display:flex;align-items:center;gap:9px;padding:9px 15px 9px 14px;
+  background:#f4f7fa;border-bottom:1px solid #e4e9ee}
+.skl-group .sg-ico{flex:none;display:flex;color:#2e4b6b;opacity:.9}
+.skl-group .sg-t{font-family:"Microsoft YaHei",sans-serif;font-size:15px;font-weight:600;color:#2b3a48;
+  letter-spacing:.02em}
+.skl-group .sg-all{margin-left:auto;flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:13px;
+  font-weight:600;color:#2e4b6b;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.skl-group .sg-all:hover{color:#1b3450;text-decoration:underline}
+.skl-group .sg-list{list-style:none;margin:0;padding:0}
+.skl-group .sg-list li+li{border-top:1px dashed #e0e6ec}
+.skl-group .sg-list a{display:flex;align-items:baseline;gap:12px;padding:8px 15px;text-decoration:none;
+  color:#1b1b1f;transition:background .12s ease}
+.skl-group .sg-list a:hover{background:#f4f7fa}
+.skl-group .sg-no{flex:none;min-width:6.4em;font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;
+  font-weight:600;color:#2f5a7a;letter-spacing:.03em}
+.skl-group .sg-tt{flex:1 1 auto;font-size:15px;line-height:1.6}
+.skl-group .sg-tag{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#46667d;
+  opacity:.92}
+.skl-group .sg-more a{font-size:13.5px;color:#2e4b6b}
+@media (max-width:760px){.skl-group .sg-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
+  .skl-group .sg-tag{margin-left:calc(6.4em + 12px)}}
+@media print{.skl-group .sg-all,.skl-group .sg-more{display:none}
+  .skl-group .sg-list a{padding:6px 12px}}
 </style>
 <style>
 .uv-intro{background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -610,8 +638,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 /* 内容拓展（练习纸）入口：与节页 addl_group 同一套靛青 #2e4b6b + 纸灰 #dbe1e6，
    不跟数学那边的金色单讲卡混。打印册桥/单元页时这块不出（纸件用不到入口）。 */
 .uv-addl{margin:26px 0 8px;padding:2px 0 2px 16px;border-left:3px solid #2e4b6b}
-.uv-addl h2{margin:0 0 10px;font-size:16px;color:#2e4b6b}
-.uv-addl .uv-list .n{min-width:3.9em;color:#2e4b6b}
+.uv-addl h2{margin:0 0 10px;color:#2e4b6b}
+.uv-addl .uv-list .n{min-width:3.5em;color:#2e4b6b}
 .uv-addl-top{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;text-decoration:none;
   background:#f6f8fa;border:1px solid #dbe1e6;border-radius:10px;padding:12px 16px;
   margin:0 0 12px;color:var(--ink)}
@@ -621,6 +649,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 .uv-addl-top i{margin-left:auto;font-style:normal;font-size:13px;font-weight:600;color:#2e4b6b}
 .uv-addl-note{margin:8px 0 0;color:var(--sub);font-size:12.5px;line-height:1.8}
 @media (max-width:760px){.uv-addl-top i{margin-left:0}}
+/* 能力点块与练习纸块同一版式，只把左边框换成正文字蓝：两张卡上下挨着时能一眼分开 */
+.uv-skl{border-left-color:var(--blue)}
 @media print{.uv-addl{display:none}}
 </style>
 </head><body>
@@ -633,7 +663,7 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <h1 class="sec"><span class="num"></span>第二单元</h1>
 <div class="sec-meta">人教版 · 八年级上册 · 教材 p24–60</div>
 
-<div class="uv-intro"><p>历史不可“穿越”，却能在回忆性散文、传记中得以再现。本单元的课文，或深情回忆，叙述难忘的人与事；或心怀景仰，展现人物的品格与精神。它们是过往生活的记录，又可成为我们未来人生旅途中的宝贵财富。学习本单元，要了解文中人物的经历与品格，丰富自己的生活体验，提升精神境界。阅读时，要把握文章内容真实、事件典型等特点，理解作者是怎样选择和组织材料，多角度、多层次地展现人物精神风貌的；还要学习用细节描写刻画人物的方法，品味风格多样的语言。</p></div><h2>本单元 7 节</h2><ol class="uv-list"><li><a href="chn-g8a-2-1.html"><span class="n">2.1</span><span class="t">藤野先生</span><span class="p">教材 p24–31</span></a></li><li><a href="chn-g8a-2-2.html"><span class="n">2.2</span><span class="t">回忆鲁迅先生（节选）</span><span class="p">教材 p32–39</span></a></li><li><a href="chn-g8a-2-3.html"><span class="n">2.3</span><span class="t">天上有颗“南仁东星”</span><span class="p">教材 p40–47</span></a></li><li><a href="chn-g8a-2-4.html"><span class="n">2.4</span><span class="t">美丽的颜色</span><span class="p">教材 p48–52</span></a></li><li><a href="chn-g8a-2-r.html"><span class="n">2.r</span><span class="t">阅读综合实践</span><span class="p">教材 p53</span></a></li><li><a href="chn-g8a-2-r2.html"><span class="n">2.r2</span><span class="t">学写传记</span><span class="p">教材 p54–56</span></a></li><li><a href="chn-g8a-2-r3.html"><span class="n">2.r3</span><span class="t">《红星照耀中国》 怎样读红色经典作品</span><span class="p">教材 p57–60</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 2 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g8a-03"><span class="n">第三讲</span><span class="t">传记：真实的骨，文学的肉</span><span class="p">练习纸 ↗</span></a></li><li><a href="addl-print.html#addl-g8a-04"><span class="n">第四讲</span><span class="t">学写小传：三百字里排出人的一生</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 2 讲落在 2.1、2.r2；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><p class="sec-meta">全册共 6 单元 · 45 节 · 160 页整页图 · <a href="chn-g8a-unit.html">回全册总览</a></p>
+<div class="uv-intro"><p>历史不可“穿越”，却能在回忆性散文、传记中得以再现。本单元的课文，或深情回忆，叙述难忘的人与事；或心怀景仰，展现人物的品格与精神。它们是过往生活的记录，又可成为我们未来人生旅途中的宝贵财富。学习本单元，要了解文中人物的经历与品格，丰富自己的生活体验，提升精神境界。阅读时，要把握文章内容真实、事件典型等特点，理解作者是怎样选择和组织材料，多角度、多层次地展现人物精神风貌的；还要学习用细节描写刻画人物的方法，品味风格多样的语言。</p></div><h2>本单元 7 节</h2><ol class="uv-list"><li><a href="chn-g8a-2-1.html"><span class="n">2.1</span><span class="t">藤野先生</span><span class="p">教材 p24–31</span></a></li><li><a href="chn-g8a-2-2.html"><span class="n">2.2</span><span class="t">回忆鲁迅先生（节选）</span><span class="p">教材 p32–39</span></a></li><li><a href="chn-g8a-2-3.html"><span class="n">2.3</span><span class="t">天上有颗“南仁东星”</span><span class="p">教材 p40–47</span></a></li><li><a href="chn-g8a-2-4.html"><span class="n">2.4</span><span class="t">美丽的颜色</span><span class="p">教材 p48–52</span></a></li><li><a href="chn-g8a-2-r.html"><span class="n">2.r</span><span class="t">阅读综合实践</span><span class="p">教材 p53</span></a></li><li><a href="chn-g8a-2-r2.html"><span class="n">2.r2</span><span class="t">学写传记</span><span class="p">教材 p54–56</span></a></li><li><a href="chn-g8a-2-r3.html"><span class="n">2.r3</span><span class="t">《红星照耀中国》 怎样读红色经典作品</span><span class="p">教材 p57–60</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 2 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g8a-03"><span class="n">第三讲</span><span class="t">传记：真实的骨，文学的肉</span><span class="p">练习纸 ↗</span></a></li><li><a href="addl-print.html#addl-g8a-04"><span class="n">第四讲</span><span class="t">学写小传：三百字里排出人的一生</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 2 讲落在 2.1、2.r2；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><div class="uv-addl uv-skl"><h2>本单元能力点 · 26 条</h2><ul class="uv-list"><li><a href="../../../prim/chn/skills.html?b=chn-g8a&owner=%E8%97%A4%E9%87%8E%E5%85%88%E7%94%9F"><span class="n">藤野先生</span><span class="t">预习 2 · 思考·探究·积累 5 · 读读写写 1</span><span class="p">8 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g8a&owner=%E5%9B%9E%E5%BF%86%E9%B2%81%E8%BF%85%E5%85%88%E7%94%9F%EF%BC%88%E8%8A%82%E9%80%89%EF%BC%89"><span class="n">回忆鲁迅先生（节选）</span><span class="t">预习 2 · 思考·探究·积累 4 · 读读写写 1</span><span class="p">7 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g8a&owner=%E5%A4%A9%E4%B8%8A%E6%9C%89%E9%A2%97%E2%80%9C%E5%8D%97%E4%BB%81%E4%B8%9C%E6%98%9F%E2%80%9D"><span class="n">天上有颗“南仁东星”</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g8a&owner=%E7%BE%8E%E4%B8%BD%E7%9A%84%E9%A2%9C%E8%89%B2"><span class="n">美丽的颜色</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g8a&owner=%E9%98%85%E8%AF%BB%E7%BB%BC%E5%90%88%E5%AE%9E%E8%B7%B5"><span class="n">阅读综合实践</span><span class="t">阅读综合实践</span><span class="p">6 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g8a&owner=%E5%86%99%E4%BD%9C"><span class="n">写作</span><span class="t">写作</span><span class="p">3 条</span></a></li></ul><p class="uv-addl-note">这一单元各课课后栏目拆出的能力点，跨 6 课 / 栏目；点课名到能力点页只看这一课，节页正文末尾也有本课那一张卡。</p></div><p class="sec-meta">全册共 6 单元 · 45 节 · 160 页整页图 · <a href="chn-g8a-unit.html">回全册总览</a></p>
 
 </article>
 </div>

@@ -585,6 +585,34 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 @media (max-width:760px){.addl-group .ag-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
   .addl-group .ag-go{margin-left:calc(3.4em + 12px)}}
 @media print{.addl-group{display:none}}
+/* 能力点组卡（语文节页）：与内容拓展卡同一套靛青壳，靠图标与抬头区分；条目只露栏目
+   名与前半句，整卡点开落到 prim/chn/skills.html?b=<册>&owner=<课>。打印时链接行藏掉，
+   正文行仍在（纸件上能力点清单比链接有用）。 */
+.skl-group{margin:20px 0 24px;border:1px solid #dbe1e6;border-left:3px solid #2e4b6b;border-radius:4px;
+  background:#fff;overflow:hidden}
+.skl-group .sg-head{display:flex;align-items:center;gap:9px;padding:9px 15px 9px 14px;
+  background:#f4f7fa;border-bottom:1px solid #e4e9ee}
+.skl-group .sg-ico{flex:none;display:flex;color:#2e4b6b;opacity:.9}
+.skl-group .sg-t{font-family:"Microsoft YaHei",sans-serif;font-size:15px;font-weight:600;color:#2b3a48;
+  letter-spacing:.02em}
+.skl-group .sg-all{margin-left:auto;flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:13px;
+  font-weight:600;color:#2e4b6b;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.skl-group .sg-all:hover{color:#1b3450;text-decoration:underline}
+.skl-group .sg-list{list-style:none;margin:0;padding:0}
+.skl-group .sg-list li+li{border-top:1px dashed #e0e6ec}
+.skl-group .sg-list a{display:flex;align-items:baseline;gap:12px;padding:8px 15px;text-decoration:none;
+  color:#1b1b1f;transition:background .12s ease}
+.skl-group .sg-list a:hover{background:#f4f7fa}
+.skl-group .sg-no{flex:none;min-width:6.4em;font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;
+  font-weight:600;color:#2f5a7a;letter-spacing:.03em}
+.skl-group .sg-tt{flex:1 1 auto;font-size:15px;line-height:1.6}
+.skl-group .sg-tag{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#46667d;
+  opacity:.92}
+.skl-group .sg-more a{font-size:13.5px;color:#2e4b6b}
+@media (max-width:760px){.skl-group .sg-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
+  .skl-group .sg-tag{margin-left:calc(6.4em + 12px)}}
+@media print{.skl-group .sg-all,.skl-group .sg-more{display:none}
+  .skl-group .sg-list a{padding:6px 12px}}
 </style>
 <style>
 .uv-intro{background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -621,6 +649,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 .uv-addl-top i{margin-left:auto;font-style:normal;font-size:13px;font-weight:600;color:#2e4b6b}
 .uv-addl-note{margin:8px 0 0;color:var(--sub);font-size:12.5px;line-height:1.8}
 @media (max-width:760px){.uv-addl-top i{margin-left:0}}
+/* 能力点块与练习纸块同一版式，只把左边框换成正文字蓝：两张卡上下挨着时能一眼分开 */
+.uv-skl{border-left-color:var(--blue)}
 @media print{.uv-addl{display:none}}
 </style>
 </head><body>
@@ -633,7 +663,7 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <h1 class="sec"><span class="num"></span>第五单元</h1>
 <div class="sec-meta">人教版 · 七年级上册 · 教材 p106–130</div>
 
-<div class="uv-intro"><p>体会人与动物的关系。阅读四篇课文，边默读边勾画重要语句并作摘录，把握文章的基本立场和态度，了解人与动物相处的各种方式，深化对动物和人类自身的理解。亲近动物，丰富生命体验。选择一种动物进行观察和记录，总结并思考自己的观察所得，增进对这种动物的认识，养成亲近自然、尊重生命的意识。记叙与动物的相处。学习本单元课文的写作手法，记叙自己与动物相处中发生的故事，适当运用细节写出对象的特点，表达自己的情感态度。活动任务单人与动物都是大自然的成员，共存于地球家园，命运息息相关。本单元的一组文章，既表现了人对动物的欣赏与尊重、对其命运的关注，也展现了人与动物的矛盾冲突。阅读这些文章，完成本单元的活动，相信你对于人类如何与动物相处共存，与自然和谐共生的问题会有更深的认识。</p></div><h2>本单元 7 节</h2><ol class="uv-list"><li><a href="chn-g7a-5-r.html"><span class="n">5.r</span><span class="t">体会人与动物的关系</span><span class="p">教材 p106–107</span></a></li><li><a href="chn-g7a-5-1.html"><span class="n">5.1</span><span class="t">猫</span><span class="p">教材 p108–112</span></a></li><li><a href="chn-g7a-5-2.html"><span class="n">5.2</span><span class="t">我的白鸽</span><span class="p">教材 p113–119</span></a></li><li><a href="chn-g7a-5-3.html"><span class="n">5.3</span><span class="t">大雁归来</span><span class="p">教材 p120–124</span></a></li><li><a href="chn-g7a-5-4.html"><span class="n">5.4</span><span class="t">狼</span><span class="p">教材 p125–126</span></a></li><li><a href="chn-g7a-5-r2.html"><span class="n">5.r2</span><span class="t">亲近动物，丰富生命体验</span><span class="p">教材 p127–128</span></a></li><li><a href="chn-g7a-5-r3.html"><span class="n">5.r3</span><span class="t">记叙与动物的相处</span><span class="p">教材 p129–130</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 1 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g7a-11"><span class="n">第十一讲</span><span class="t">伏笔与照应：读《猫》</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 1 讲落在 5.1；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><p class="sec-meta">全册共 6 单元 · 43 节 · 153 页整页图 · <a href="chn-g7a-unit.html">回全册总览</a></p>
+<div class="uv-intro"><p>体会人与动物的关系。阅读四篇课文，边默读边勾画重要语句并作摘录，把握文章的基本立场和态度，了解人与动物相处的各种方式，深化对动物和人类自身的理解。亲近动物，丰富生命体验。选择一种动物进行观察和记录，总结并思考自己的观察所得，增进对这种动物的认识，养成亲近自然、尊重生命的意识。记叙与动物的相处。学习本单元课文的写作手法，记叙自己与动物相处中发生的故事，适当运用细节写出对象的特点，表达自己的情感态度。活动任务单人与动物都是大自然的成员，共存于地球家园，命运息息相关。本单元的一组文章，既表现了人对动物的欣赏与尊重、对其命运的关注，也展现了人与动物的矛盾冲突。阅读这些文章，完成本单元的活动，相信你对于人类如何与动物相处共存，与自然和谐共生的问题会有更深的认识。</p></div><h2>本单元 7 节</h2><ol class="uv-list"><li><a href="chn-g7a-5-r.html"><span class="n">5.r</span><span class="t">体会人与动物的关系</span><span class="p">教材 p106–107</span></a></li><li><a href="chn-g7a-5-1.html"><span class="n">5.1</span><span class="t">猫</span><span class="p">教材 p108–112</span></a></li><li><a href="chn-g7a-5-2.html"><span class="n">5.2</span><span class="t">我的白鸽</span><span class="p">教材 p113–119</span></a></li><li><a href="chn-g7a-5-3.html"><span class="n">5.3</span><span class="t">大雁归来</span><span class="p">教材 p120–124</span></a></li><li><a href="chn-g7a-5-4.html"><span class="n">5.4</span><span class="t">狼</span><span class="p">教材 p125–126</span></a></li><li><a href="chn-g7a-5-r2.html"><span class="n">5.r2</span><span class="t">亲近动物，丰富生命体验</span><span class="p">教材 p127–128</span></a></li><li><a href="chn-g7a-5-r3.html"><span class="n">5.r3</span><span class="t">记叙与动物的相处</span><span class="p">教材 p129–130</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 1 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g7a-11"><span class="n">第十一讲</span><span class="t">伏笔与照应：读《猫》</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 1 讲落在 5.1；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><div class="uv-addl uv-skl"><h2>本单元能力点 · 11 条</h2><ul class="uv-list"><li><a href="../../../prim/chn/skills.html?b=chn-g7a&owner=%E7%8C%AB"><span class="n">猫</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g7a&owner=%E6%88%91%E7%9A%84%E7%99%BD%E9%B8%BD"><span class="n">我的白鸽</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g7a&owner=%E5%A4%A7%E9%9B%81%E5%BD%92%E6%9D%A5"><span class="n">大雁归来</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g7a&owner=%E7%8B%BC"><span class="n">狼</span><span class="t">思考·探究·积累</span><span class="p">6 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g7a&owner=%E4%BB%BB%E5%8A%A1%E4%B8%89"><span class="n">任务三</span><span class="t">任务三</span><span class="p">2 条</span></a></li></ul><p class="uv-addl-note">这一单元各课课后栏目拆出的能力点，跨 5 课 / 栏目；点课名到能力点页只看这一课，节页正文末尾也有本课那一张卡。</p></div><p class="sec-meta">全册共 6 单元 · 43 节 · 153 页整页图 · <a href="chn-g7a-unit.html">回全册总览</a></p>
 
 </article>
 </div>

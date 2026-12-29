@@ -585,6 +585,34 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 @media (max-width:760px){.addl-group .ag-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
   .addl-group .ag-go{margin-left:calc(3.4em + 12px)}}
 @media print{.addl-group{display:none}}
+/* 能力点组卡（语文节页）：与内容拓展卡同一套靛青壳，靠图标与抬头区分；条目只露栏目
+   名与前半句，整卡点开落到 prim/chn/skills.html?b=<册>&owner=<课>。打印时链接行藏掉，
+   正文行仍在（纸件上能力点清单比链接有用）。 */
+.skl-group{margin:20px 0 24px;border:1px solid #dbe1e6;border-left:3px solid #2e4b6b;border-radius:4px;
+  background:#fff;overflow:hidden}
+.skl-group .sg-head{display:flex;align-items:center;gap:9px;padding:9px 15px 9px 14px;
+  background:#f4f7fa;border-bottom:1px solid #e4e9ee}
+.skl-group .sg-ico{flex:none;display:flex;color:#2e4b6b;opacity:.9}
+.skl-group .sg-t{font-family:"Microsoft YaHei",sans-serif;font-size:15px;font-weight:600;color:#2b3a48;
+  letter-spacing:.02em}
+.skl-group .sg-all{margin-left:auto;flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:13px;
+  font-weight:600;color:#2e4b6b;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.skl-group .sg-all:hover{color:#1b3450;text-decoration:underline}
+.skl-group .sg-list{list-style:none;margin:0;padding:0}
+.skl-group .sg-list li+li{border-top:1px dashed #e0e6ec}
+.skl-group .sg-list a{display:flex;align-items:baseline;gap:12px;padding:8px 15px;text-decoration:none;
+  color:#1b1b1f;transition:background .12s ease}
+.skl-group .sg-list a:hover{background:#f4f7fa}
+.skl-group .sg-no{flex:none;min-width:6.4em;font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;
+  font-weight:600;color:#2f5a7a;letter-spacing:.03em}
+.skl-group .sg-tt{flex:1 1 auto;font-size:15px;line-height:1.6}
+.skl-group .sg-tag{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#46667d;
+  opacity:.92}
+.skl-group .sg-more a{font-size:13.5px;color:#2e4b6b}
+@media (max-width:760px){.skl-group .sg-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
+  .skl-group .sg-tag{margin-left:calc(6.4em + 12px)}}
+@media print{.skl-group .sg-all,.skl-group .sg-more{display:none}
+  .skl-group .sg-list a{padding:6px 12px}}
 </style>
 <style>
 .uv-intro{background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -610,8 +638,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 /* 内容拓展（练习纸）入口：与节页 addl_group 同一套靛青 #2e4b6b + 纸灰 #dbe1e6，
    不跟数学那边的金色单讲卡混。打印册桥/单元页时这块不出（纸件用不到入口）。 */
 .uv-addl{margin:26px 0 8px;padding:2px 0 2px 16px;border-left:3px solid #2e4b6b}
-.uv-addl h2{margin:0 0 10px;font-size:16px;color:#2e4b6b}
-.uv-addl .uv-list .n{min-width:3.9em;color:#2e4b6b}
+.uv-addl h2{margin:0 0 10px;color:#2e4b6b}
+.uv-addl .uv-list .n{min-width:3.5em;color:#2e4b6b}
 .uv-addl-top{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;text-decoration:none;
   background:#f6f8fa;border:1px solid #dbe1e6;border-radius:10px;padding:12px 16px;
   margin:0 0 12px;color:var(--ink)}
@@ -621,6 +649,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 .uv-addl-top i{margin-left:auto;font-style:normal;font-size:13px;font-weight:600;color:#2e4b6b}
 .uv-addl-note{margin:8px 0 0;color:var(--sub);font-size:12.5px;line-height:1.8}
 @media (max-width:760px){.uv-addl-top i{margin-left:0}}
+/* 能力点块与练习纸块同一版式，只把左边框换成正文字蓝：两张卡上下挨着时能一眼分开 */
+.uv-skl{border-left-color:var(--blue)}
 @media print{.uv-addl{display:none}}
 </style>
 </head><body>
@@ -633,7 +663,7 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <h1 class="sec"><span class="num"></span>全册总览</h1>
 <div class="sec-meta">人教版 · 七年级下册 · 6 单元 · 44 节</div>
 
-<div class="uv-intro"><p>人教版 · 七年级下册：6 个单元 · 44 节 · 173 页整页还原。点单元进单元页，再点节名看教材原页。</p></div><div class="uv-grid"><a class="uv-card" href="u1.html"><b>第一单元</b><div class="d">历史的星空，因为有众多杰出人物而更加光辉灿烂。他们中有矢志报国的“两弹”元勋，有英勇无畏的民主战士，有才略非凡的英雄豪杰，还有与人民同呼吸共命运的文学巨匠……</div><div class="m">6 节 · 教材 p2–26</div></a><a class="uv-card" href="u2.html"><b>第二单元</b><div class="d">家国情怀，是刻在中国人骨子里的一种深沉而持久的情感，是一种强大的精神力量。它意味着热爱祖国的大好河山，热爱家乡的土地人民，愿意为祖国和人民奉献自己的一切。这…</div><div class="m">8 节 · 教材 p28–58</div></a><a class="uv-card" href="u3.html"><b>第三单元</b><div class="d">丰富多彩的社会是由许许多多普通人构成的，平凡的生活中也有很多令人感动或启人深思的故事。本单元课文中的人物虽然平凡，也可能有缺点，但他们身上又常常闪耀着优秀品…</div><div class="m">8 节 · 教材 p60–94</div></a><a class="uv-card" href="u4.html"><b>第四单元</b><div class="d">中华美德是中华文化的精髓，源远流长，代代相传，其内涵随着时代的发展不断丰富。本单元所选的文章，从不同角度展现了中华美德，以及时代对这些美德的呼唤。阅读这些课…</div><div class="m">7 节 · 教材 p96–120</div></a><a class="uv-card" href="u5.html"><b>第五单元</b><div class="d">王国维在《人间词话》中说：“以我观物，故物皆著我之色彩。”诗文中描写的景物往往浸透着作者的情感、抱负和志趣。这个单元的课文托物言志，咏物抒怀，让我们在山川林…</div><div class="m">7 节 · 教材 p122–142</div></a><a class="uv-card" href="u6.html"><b>第六单元</b><div class="d">阅读与探讨。浏览课文，提取重要信息，把握主要内容；查阅相关资料，更加全面而深入地认识课文所写的事件。在此基础上探讨课文体现了哪些科学精神，解读其内涵。搜集与…</div><div class="m">8 节 · 教材 p144–179</div></a></div><div class="uv-addl"><h2>内容拓展 · 整册练习纸</h2><a class="uv-addl-top" href="addl-print.html"><b>12 讲 · 120 题</b><span>每讲 6 道写一写 + 4 道选一选，附答案与理由；A4 双面打印可装订，按讲 / 按课两套目录</span><i>打开练习纸 ↗</i></a><ol class="uv-list"><li><a href="addl-print.html#addl-g7b-01"><span class="n">第一讲</span><span class="t">用细节写人：一个动作胜过十句评价</span><span class="p">第一单元 · 落 1.1</span></a></li><li><a href="addl-print.html#addl-g7b-02"><span class="n">第二讲</span><span class="t">《孙权劝学》：称谓、实词与劝说的三层话</span><span class="p">第一单元 · 落 1.4</span></a></li><li><a href="addl-print.html#addl-g7b-03"><span class="n">第三讲</span><span class="t">直接抒情与间接抒情：喊出来，还是藏在景里</span><span class="p">第二单元 · 落 2.1</span></a></li><li><a href="addl-print.html#addl-g7b-04"><span class="n">第四讲</span><span class="t">《木兰诗》：铺陈、互文与民歌的收尾</span><span class="p">第二单元 · 落 2.5</span></a></li><li><a href="addl-print.html#addl-g7b-05"><span class="n">第五讲</span><span class="t">欲扬先抑：先把人写得不太可爱</span><span class="p">第三单元 · 落 3.1</span></a></li><li><a href="addl-print.html#addl-g7b-06"><span class="n">第六讲</span><span class="t">《卖油翁》：一字见态度，六个字说道理</span><span class="p">第三单元 · 落 3.4</span></a></li><li><a href="addl-print.html#addl-g7b-07"><span class="n">第七讲</span><span class="t">悬念与插叙：一件事怎么讲得抓人</span><span class="p">第四单元 · 落 4.1</span></a></li><li><a href="addl-print.html#addl-g7b-08"><span class="n">第八讲</span><span class="t">选材：一件写透，胜过十件写遍</span><span class="p">第四单元 · 落 4.r2</span></a></li><li><a href="addl-print.html#addl-g7b-09"><span class="n">第九讲</span><span class="t">托物言志：物是壳，志是核</span><span class="p">第五单元 · 落 5.1</span></a></li><li><a href="addl-print.html#addl-g7b-10"><span class="n">第十讲</span><span class="t">古代诗歌五首：登临、理趣与意象</span><span class="p">第五单元 · 落 5.4</span></a></li><li><a href="addl-print.html#addl-g7b-11"><span class="n">第十一讲</span><span class="t">科学小品与科幻：把知识写成经历，把设定写成世界</span><span class="p">第六单元 · 落 6.1</span></a></li><li><a href="addl-print.html#addl-g7b-12"><span class="n">第十二讲</span><span class="t">《活板》：按工序说明，把话说准</span><span class="p">第六单元 · 落 6.4</span></a></li></ol><p class="uv-addl-note">12 讲落在 12 节；节页正文末尾也有同一张组卡，读到那一课就能点进来。</p></div>
+<div class="uv-intro"><p>人教版 · 七年级下册：6 个单元 · 44 节 · 173 页整页还原。点单元进单元页，再点节名看教材原页。</p></div><div class="uv-grid"><a class="uv-card" href="u1.html"><b>第一单元</b><div class="d">历史的星空，因为有众多杰出人物而更加光辉灿烂。他们中有矢志报国的“两弹”元勋，有英勇无畏的民主战士，有才略非凡的英雄豪杰，还有与人民同呼吸共命运的文学巨匠……</div><div class="m">6 节 · 教材 p2–26</div></a><a class="uv-card" href="u2.html"><b>第二单元</b><div class="d">家国情怀，是刻在中国人骨子里的一种深沉而持久的情感，是一种强大的精神力量。它意味着热爱祖国的大好河山，热爱家乡的土地人民，愿意为祖国和人民奉献自己的一切。这…</div><div class="m">8 节 · 教材 p28–58</div></a><a class="uv-card" href="u3.html"><b>第三单元</b><div class="d">丰富多彩的社会是由许许多多普通人构成的，平凡的生活中也有很多令人感动或启人深思的故事。本单元课文中的人物虽然平凡，也可能有缺点，但他们身上又常常闪耀着优秀品…</div><div class="m">8 节 · 教材 p60–94</div></a><a class="uv-card" href="u4.html"><b>第四单元</b><div class="d">中华美德是中华文化的精髓，源远流长，代代相传，其内涵随着时代的发展不断丰富。本单元所选的文章，从不同角度展现了中华美德，以及时代对这些美德的呼唤。阅读这些课…</div><div class="m">7 节 · 教材 p96–120</div></a><a class="uv-card" href="u5.html"><b>第五单元</b><div class="d">王国维在《人间词话》中说：“以我观物，故物皆著我之色彩。”诗文中描写的景物往往浸透着作者的情感、抱负和志趣。这个单元的课文托物言志，咏物抒怀，让我们在山川林…</div><div class="m">7 节 · 教材 p122–142</div></a><a class="uv-card" href="u6.html"><b>第六单元</b><div class="d">阅读与探讨。浏览课文，提取重要信息，把握主要内容；查阅相关资料，更加全面而深入地认识课文所写的事件。在此基础上探讨课文体现了哪些科学精神，解读其内涵。搜集与…</div><div class="m">8 节 · 教材 p144–179</div></a></div><div class="uv-addl"><h2>内容拓展 · 整册练习纸</h2><a class="uv-addl-top" href="addl-print.html"><b>12 讲 · 120 题</b><span>每讲 6 道写一写 + 4 道选一选，附答案与理由；A4 双面打印可装订，按讲 / 按课两套目录</span><i>打开练习纸 ↗</i></a><ol class="uv-list"><li><a href="addl-print.html#addl-g7b-01"><span class="n">第一讲</span><span class="t">用细节写人：一个动作胜过十句评价</span><span class="p">第一单元 · 落 1.1</span></a></li><li><a href="addl-print.html#addl-g7b-02"><span class="n">第二讲</span><span class="t">《孙权劝学》：称谓、实词与劝说的三层话</span><span class="p">第一单元 · 落 1.4</span></a></li><li><a href="addl-print.html#addl-g7b-03"><span class="n">第三讲</span><span class="t">直接抒情与间接抒情：喊出来，还是藏在景里</span><span class="p">第二单元 · 落 2.1</span></a></li><li><a href="addl-print.html#addl-g7b-04"><span class="n">第四讲</span><span class="t">《木兰诗》：铺陈、互文与民歌的收尾</span><span class="p">第二单元 · 落 2.5</span></a></li><li><a href="addl-print.html#addl-g7b-05"><span class="n">第五讲</span><span class="t">欲扬先抑：先把人写得不太可爱</span><span class="p">第三单元 · 落 3.1</span></a></li><li><a href="addl-print.html#addl-g7b-06"><span class="n">第六讲</span><span class="t">《卖油翁》：一字见态度，六个字说道理</span><span class="p">第三单元 · 落 3.4</span></a></li><li><a href="addl-print.html#addl-g7b-07"><span class="n">第七讲</span><span class="t">悬念与插叙：一件事怎么讲得抓人</span><span class="p">第四单元 · 落 4.1</span></a></li><li><a href="addl-print.html#addl-g7b-08"><span class="n">第八讲</span><span class="t">选材：一件写透，胜过十件写遍</span><span class="p">第四单元 · 落 4.r2</span></a></li><li><a href="addl-print.html#addl-g7b-09"><span class="n">第九讲</span><span class="t">托物言志：物是壳，志是核</span><span class="p">第五单元 · 落 5.1</span></a></li><li><a href="addl-print.html#addl-g7b-10"><span class="n">第十讲</span><span class="t">古代诗歌五首：登临、理趣与意象</span><span class="p">第五单元 · 落 5.4</span></a></li><li><a href="addl-print.html#addl-g7b-11"><span class="n">第十一讲</span><span class="t">科学小品与科幻：把知识写成经历，把设定写成世界</span><span class="p">第六单元 · 落 6.1</span></a></li><li><a href="addl-print.html#addl-g7b-12"><span class="n">第十二讲</span><span class="t">《活板》：按工序说明，把话说准</span><span class="p">第六单元 · 落 6.4</span></a></li></ol><p class="uv-addl-note">12 讲落在 12 节；节页正文末尾也有同一张组卡，读到那一课就能点进来。</p></div><div class="uv-addl uv-skl"><h2>能力点 · 整册 159 条</h2><a class="uv-addl-top" href="../../../prim/chn/skills.html?b=chn-g7b"><b>159 条 · 37 课 / 栏目</b><span>课后栏目逐题拆开：预习 / 思考·探究·积累 / 读读写写 / 阅读综合实践 / 写作 / 专题学习活动</span><i>打开能力点页 ↗</i></a><p class="uv-addl-note">单元页里按单元列本单元条目，节页正文末尾有本课那一张卡。</p></div>
 
 </article>
 </div>

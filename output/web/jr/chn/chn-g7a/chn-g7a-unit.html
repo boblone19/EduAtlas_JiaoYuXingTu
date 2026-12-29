@@ -585,6 +585,34 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 @media (max-width:760px){.addl-group .ag-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
   .addl-group .ag-go{margin-left:calc(3.4em + 12px)}}
 @media print{.addl-group{display:none}}
+/* 能力点组卡（语文节页）：与内容拓展卡同一套靛青壳，靠图标与抬头区分；条目只露栏目
+   名与前半句，整卡点开落到 prim/chn/skills.html?b=<册>&owner=<课>。打印时链接行藏掉，
+   正文行仍在（纸件上能力点清单比链接有用）。 */
+.skl-group{margin:20px 0 24px;border:1px solid #dbe1e6;border-left:3px solid #2e4b6b;border-radius:4px;
+  background:#fff;overflow:hidden}
+.skl-group .sg-head{display:flex;align-items:center;gap:9px;padding:9px 15px 9px 14px;
+  background:#f4f7fa;border-bottom:1px solid #e4e9ee}
+.skl-group .sg-ico{flex:none;display:flex;color:#2e4b6b;opacity:.9}
+.skl-group .sg-t{font-family:"Microsoft YaHei",sans-serif;font-size:15px;font-weight:600;color:#2b3a48;
+  letter-spacing:.02em}
+.skl-group .sg-all{margin-left:auto;flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:13px;
+  font-weight:600;color:#2e4b6b;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.skl-group .sg-all:hover{color:#1b3450;text-decoration:underline}
+.skl-group .sg-list{list-style:none;margin:0;padding:0}
+.skl-group .sg-list li+li{border-top:1px dashed #e0e6ec}
+.skl-group .sg-list a{display:flex;align-items:baseline;gap:12px;padding:8px 15px;text-decoration:none;
+  color:#1b1b1f;transition:background .12s ease}
+.skl-group .sg-list a:hover{background:#f4f7fa}
+.skl-group .sg-no{flex:none;min-width:6.4em;font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;
+  font-weight:600;color:#2f5a7a;letter-spacing:.03em}
+.skl-group .sg-tt{flex:1 1 auto;font-size:15px;line-height:1.6}
+.skl-group .sg-tag{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#46667d;
+  opacity:.92}
+.skl-group .sg-more a{font-size:13.5px;color:#2e4b6b}
+@media (max-width:760px){.skl-group .sg-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
+  .skl-group .sg-tag{margin-left:calc(6.4em + 12px)}}
+@media print{.skl-group .sg-all,.skl-group .sg-more{display:none}
+  .skl-group .sg-list a{padding:6px 12px}}
 </style>
 <style>
 .uv-intro{background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -621,6 +649,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 .uv-addl-top i{margin-left:auto;font-style:normal;font-size:13px;font-weight:600;color:#2e4b6b}
 .uv-addl-note{margin:8px 0 0;color:var(--sub);font-size:12.5px;line-height:1.8}
 @media (max-width:760px){.uv-addl-top i{margin-left:0}}
+/* 能力点块与练习纸块同一版式，只把左边框换成正文字蓝：两张卡上下挨着时能一眼分开 */
+.uv-skl{border-left-color:var(--blue)}
 @media print{.uv-addl{display:none}}
 </style>
 </head><body>
@@ -633,7 +663,7 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <h1 class="sec"><span class="num"></span>全册总览</h1>
 <div class="sec-meta">人教版 · 七年级上册 · 6 单元 · 43 节</div>
 
-<div class="uv-intro"><p>人教版 · 七年级上册：6 个单元 · 43 节 · 153 页整页还原。点单元进单元页，再点节名看教材原页。</p></div><div class="uv-grid"><a class="uv-card" href="u1.html"><b>第一单元</b><div class="d">日月经天，江河行地，春风夏雨，秋霜冬雪，大自然生生不息，四时景物美不胜收。本单元课文描绘了多姿多彩的四季美景，用文学语言营造了富有诗意的情境，抒发了古往今来…</div><div class="m">6 节 · 教材 p2–22</div></a><a class="uv-card" href="u2.html"><b>第二单元</b><div class="d">亲情是人世间最普遍、最美好的情感之一。本单元课文从不同角度记叙了家人之间动人的故事，抒写了亲人之间真挚的感情。阅读这些课文，可以加深我们对亲情的感受和理解，…</div><div class="m">7 节 · 教材 p24–44</div></a><a class="uv-card" href="u3.html"><b>第三单元</b><div class="d">本单元选取了一组与学习生活相关的作品。透过课文，我们可以了解不同时代少年儿童的学习状况和成长经历，感受到求知的快乐、成长的欣喜，还有永恒的童真童趣。回望即将…</div><div class="m">8 节 · 教材 p46–76</div></a><a class="uv-card" href="u4.html"><b>第四单元</b><div class="d">人的一生如何过得充实而有意义？每一代人都有自己的回答。但总有一些精神，代代传承，历久弥新，永远鼓舞和激励人们奋勇前行。本单元课文，有对崇高精神的庄严颂扬，有…</div><div class="m">7 节 · 教材 p78–104</div></a><a class="uv-card" href="u5.html"><b>第五单元</b><div class="d">体会人与动物的关系。阅读四篇课文，边默读边勾画重要语句并作摘录，把握文章的基本立场和态度，了解人与动物相处的各种方式，深化对动物和人类自身的理解。亲近动物，…</div><div class="m">7 节 · 教材 p106–130</div></a><a class="uv-card" href="u6.html"><b>第六单元</b><div class="d">想象是人类与生俱来的一种能力。借着想象的翅膀，我们可以超越自身局限，体验更广大的世界。本单元课文有小说、童话、神话和寓言等，都富于想象力，引人遐思，能引导我…</div><div class="m">8 节 · 教材 p132–159</div></a></div><div class="uv-addl"><h2>内容拓展 · 整册练习纸</h2><a class="uv-addl-top" href="addl-print.html"><b>12 讲 · 120 题</b><span>每讲 6 道写一写 + 4 道选一选，附答案与理由；A4 双面打印可装订，按讲 / 按课两套目录</span><i>打开练习纸 ↗</i></a><ol class="uv-list"><li><a href="addl-print.html#addl-g7a-01"><span class="n">第一讲</span><span class="t">比喻和拟人：认得出，也仿得像</span><span class="p">第一单元 · 落 1.1</span></a></li><li><a href="addl-print.html#addl-g7a-02"><span class="n">第二讲</span><span class="t">朗读的停连与重音：把标点读成语气</span><span class="p">第一单元 · 落 1.1</span></a></li><li><a href="addl-print.html#addl-g7a-03"><span class="n">第三讲</span><span class="t">写景要有顺序：从《春》到《济南的冬天》</span><span class="p">第一单元 · 落 1.1</span></a></li><li><a href="addl-print.html#addl-g7a-04"><span class="n">第四讲</span><span class="t">古诗四首：抓住意象读出心情</span><span class="p">第一单元 · 落 1.4</span></a></li><li><a href="addl-print.html#addl-g7a-05"><span class="n">第五讲</span><span class="t">细节里的情感：读《秋天的怀念》《散步》</span><span class="p">第二单元 · 落 2.1</span></a></li><li><a href="addl-print.html#addl-g7a-06"><span class="n">第六讲</span><span class="t">《世说新语》二则：文言实词与省略句入门</span><span class="p">第二单元 · 落 2.4</span></a></li><li><a href="addl-print.html#addl-g7a-07"><span class="n">第七讲</span><span class="t">过渡与对照：读《从百草园到三味书屋》</span><span class="p">第三单元 · 落 3.1</span></a></li><li><a href="addl-print.html#addl-g7a-08"><span class="n">第八讲</span><span class="t">《论语》十二章：通假字、成语与「君子」的标准</span><span class="p">第三单元 · 落 3.4</span></a></li><li><a href="addl-print.html#addl-g7a-09"><span class="n">第九讲</span><span class="t">叙议结合与对比论证：读《纪念白求恩》</span><span class="p">第四单元 · 落 4.1</span></a></li><li><a href="addl-print.html#addl-g7a-10"><span class="n">第十讲</span><span class="t">《诫子书》：古今异义与「静」「俭」两条线</span><span class="p">第四单元 · 落 4.4</span></a></li><li><a href="addl-print.html#addl-g7a-11"><span class="n">第十一讲</span><span class="t">伏笔与照应：读《猫》</span><span class="p">第五单元 · 落 5.1</span></a></li><li><a href="addl-print.html#addl-g7a-12"><span class="n">第十二讲</span><span class="t">联想与想象：从「相似」到「可能」</span><span class="p">第六单元 · 落 6.r2</span></a></li></ol><p class="uv-addl-note">12 讲落在 10 节；节页正文末尾也有同一张组卡，读到那一课就能点进来。</p></div>
+<div class="uv-intro"><p>人教版 · 七年级上册：6 个单元 · 43 节 · 153 页整页还原。点单元进单元页，再点节名看教材原页。</p></div><div class="uv-grid"><a class="uv-card" href="u1.html"><b>第一单元</b><div class="d">日月经天，江河行地，春风夏雨，秋霜冬雪，大自然生生不息，四时景物美不胜收。本单元课文描绘了多姿多彩的四季美景，用文学语言营造了富有诗意的情境，抒发了古往今来…</div><div class="m">6 节 · 教材 p2–22</div></a><a class="uv-card" href="u2.html"><b>第二单元</b><div class="d">亲情是人世间最普遍、最美好的情感之一。本单元课文从不同角度记叙了家人之间动人的故事，抒写了亲人之间真挚的感情。阅读这些课文，可以加深我们对亲情的感受和理解，…</div><div class="m">7 节 · 教材 p24–44</div></a><a class="uv-card" href="u3.html"><b>第三单元</b><div class="d">本单元选取了一组与学习生活相关的作品。透过课文，我们可以了解不同时代少年儿童的学习状况和成长经历，感受到求知的快乐、成长的欣喜，还有永恒的童真童趣。回望即将…</div><div class="m">8 节 · 教材 p46–76</div></a><a class="uv-card" href="u4.html"><b>第四单元</b><div class="d">人的一生如何过得充实而有意义？每一代人都有自己的回答。但总有一些精神，代代传承，历久弥新，永远鼓舞和激励人们奋勇前行。本单元课文，有对崇高精神的庄严颂扬，有…</div><div class="m">7 节 · 教材 p78–104</div></a><a class="uv-card" href="u5.html"><b>第五单元</b><div class="d">体会人与动物的关系。阅读四篇课文，边默读边勾画重要语句并作摘录，把握文章的基本立场和态度，了解人与动物相处的各种方式，深化对动物和人类自身的理解。亲近动物，…</div><div class="m">7 节 · 教材 p106–130</div></a><a class="uv-card" href="u6.html"><b>第六单元</b><div class="d">想象是人类与生俱来的一种能力。借着想象的翅膀，我们可以超越自身局限，体验更广大的世界。本单元课文有小说、童话、神话和寓言等，都富于想象力，引人遐思，能引导我…</div><div class="m">8 节 · 教材 p132–159</div></a></div><div class="uv-addl"><h2>内容拓展 · 整册练习纸</h2><a class="uv-addl-top" href="addl-print.html"><b>12 讲 · 120 题</b><span>每讲 6 道写一写 + 4 道选一选，附答案与理由；A4 双面打印可装订，按讲 / 按课两套目录</span><i>打开练习纸 ↗</i></a><ol class="uv-list"><li><a href="addl-print.html#addl-g7a-01"><span class="n">第一讲</span><span class="t">比喻和拟人：认得出，也仿得像</span><span class="p">第一单元 · 落 1.1</span></a></li><li><a href="addl-print.html#addl-g7a-02"><span class="n">第二讲</span><span class="t">朗读的停连与重音：把标点读成语气</span><span class="p">第一单元 · 落 1.1</span></a></li><li><a href="addl-print.html#addl-g7a-03"><span class="n">第三讲</span><span class="t">写景要有顺序：从《春》到《济南的冬天》</span><span class="p">第一单元 · 落 1.1</span></a></li><li><a href="addl-print.html#addl-g7a-04"><span class="n">第四讲</span><span class="t">古诗四首：抓住意象读出心情</span><span class="p">第一单元 · 落 1.4</span></a></li><li><a href="addl-print.html#addl-g7a-05"><span class="n">第五讲</span><span class="t">细节里的情感：读《秋天的怀念》《散步》</span><span class="p">第二单元 · 落 2.1</span></a></li><li><a href="addl-print.html#addl-g7a-06"><span class="n">第六讲</span><span class="t">《世说新语》二则：文言实词与省略句入门</span><span class="p">第二单元 · 落 2.4</span></a></li><li><a href="addl-print.html#addl-g7a-07"><span class="n">第七讲</span><span class="t">过渡与对照：读《从百草园到三味书屋》</span><span class="p">第三单元 · 落 3.1</span></a></li><li><a href="addl-print.html#addl-g7a-08"><span class="n">第八讲</span><span class="t">《论语》十二章：通假字、成语与「君子」的标准</span><span class="p">第三单元 · 落 3.4</span></a></li><li><a href="addl-print.html#addl-g7a-09"><span class="n">第九讲</span><span class="t">叙议结合与对比论证：读《纪念白求恩》</span><span class="p">第四单元 · 落 4.1</span></a></li><li><a href="addl-print.html#addl-g7a-10"><span class="n">第十讲</span><span class="t">《诫子书》：古今异义与「静」「俭」两条线</span><span class="p">第四单元 · 落 4.4</span></a></li><li><a href="addl-print.html#addl-g7a-11"><span class="n">第十一讲</span><span class="t">伏笔与照应：读《猫》</span><span class="p">第五单元 · 落 5.1</span></a></li><li><a href="addl-print.html#addl-g7a-12"><span class="n">第十二讲</span><span class="t">联想与想象：从「相似」到「可能」</span><span class="p">第六单元 · 落 6.r2</span></a></li></ol><p class="uv-addl-note">12 讲落在 10 节；节页正文末尾也有同一张组卡，读到那一课就能点进来。</p></div><div class="uv-addl uv-skl"><h2>能力点 · 整册 162 条</h2><a class="uv-addl-top" href="../../../prim/chn/skills.html?b=chn-g7a"><b>162 条 · 37 课 / 栏目</b><span>课后栏目逐题拆开：预习 / 思考·探究·积累 / 读读写写 / 阅读综合实践 / 写作 / 专题学习活动</span><i>打开能力点页 ↗</i></a><p class="uv-addl-note">单元页里按单元列本单元条目，节页正文末尾有本课那一张卡。</p></div>
 
 </article>
 </div>

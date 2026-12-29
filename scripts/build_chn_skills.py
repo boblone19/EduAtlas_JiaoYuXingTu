@@ -82,6 +82,17 @@ CSS = """
 .sk-tag.c{background:var(--green-soft);border-color:var(--green-tag);color:var(--green-ink)}
 .sk-tag.l{background:#f2f2f5;border-color:#e0e0e8;color:#4a4a52}
 .sk-item.off{display:none}
+/* 从节页「能力点 · 本课 N 条」跳进来时的聚焦条：说清现在只看哪一课，并给一键回全量 */
+.sk-focus{display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:10px 14px;
+  border:1px solid #dbe1e6;border-left:3px solid #2e4b6b;border-radius:4px;background:#f4f7fa;
+  font-family:"Microsoft YaHei",sans-serif;font-size:13.5px;color:#2b3a48;line-height:1.6}
+.sk-focus b{font-weight:600}
+.sk-focus .n{color:#46667d}
+.sk-focus button{margin-left:auto;flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:13px;
+  font-weight:600;color:#2e4b6b;background:#fff;border:1px solid #cfd9e2;border-radius:3px;
+  padding:4px 10px;cursor:pointer}
+.sk-focus button:hover{border-color:#2e4b6b}
+.sk-focus[hidden]{display:none}
 .sk-book.off{display:none}
 .sk-sec.off{display:none}
 /* 初中六册一册一段、默认只展开七上：1116 条一屏读不完，先看册名与条数，要读再点开 */
@@ -103,20 +114,27 @@ CSS = """
   .sk-filters{display:none}
   .sk-top{display:none}
   .sk-body>summary{display:none}
+  .sk-focus{display:none}
 }
 """
 
 JS = """
 (function(){
   var btns = document.querySelectorAll('.sk-btn[data-k]');
-  var st = {book:'all', dom:'all', type:'all'};
+  // 从节页「能力点 · 本课 N 条」跳进来时带 ?b=<册>&owner=<课/栏目>：只显示这一处，
+  // 并在筛选区上方给一条聚焦说明（说清现在只看了哪一课，一键回全量）。
+  var qp = typeof URLSearchParams === 'function' ? new URLSearchParams(location.search) : null;
+  var st = {book:(qp && qp.get('b')) || 'all', dom:'all', type:'all',
+            owner:(qp && qp.get('owner')) || 'all'};
+  var focus = document.getElementById('skFocus');
   function apply(){
     var items = document.querySelectorAll('.sk-item');
     for (var i=0;i<items.length;i++){
       var it = items[i];
       var ok = (st.book==='all' || it.getAttribute('data-book')===st.book)
             && (st.dom==='all'  || it.getAttribute('data-dom')===st.dom)
-            && (st.type==='all' || it.getAttribute('data-type')===st.type);
+            && (st.type==='all' || it.getAttribute('data-type')===st.type)
+            && (st.owner==='all'|| it.getAttribute('data-owner')===st.owner);
       it.className = 'sk-item' + (ok?'':' off');
     }
     // 册标题与域块：块内一条都不显示就整块收起来
@@ -132,7 +150,16 @@ JS = """
       s.className = 'sk-sec' + (any?'':' off');
     }
     // 折起的册：只要在筛就在该册范围内全部打开，筛回「全部」时恢复默认（只开 data-default 那册）
-    setFolds(st.book!=='all' || st.dom!=='all' || st.type!=='all');
+    setFolds(st.book!=='all' || st.dom!=='all' || st.type!=='all' || st.owner!=='all');
+    if (focus){
+      if (st.owner==='all'){ focus.hidden = true; }
+      else {
+        focus.hidden = false;
+        document.getElementById('skFocusT').textContent = st.owner;
+        document.getElementById('skFocusN').textContent =
+          document.querySelectorAll('.sk-item:not(.off)').length + ' 条';
+      }
+    }
   }
   var folds = document.querySelectorAll('.sk-body');
   function setFolds(openAll){
@@ -153,11 +180,33 @@ JS = """
     btns[i].addEventListener('click', function(){
       var k = this.getAttribute('data-k'), v = this.getAttribute('data-v');
       st[k] = v;
+      // 手动点册/域/类型就退出「本课聚焦」，否则条目被 owner 卡住看起来像筛选失效
+      if (k === 'book') st.owner = 'all';
       var same = document.querySelectorAll('.sk-btn[data-k="'+k+'"]');
       for (var n=0;n<same.length;n++) same[n].className = 'sk-btn' + (same[n]===this?' on':'');
       apply();
     });
   }
+  function markBook(v){
+    var bs = document.querySelectorAll('.sk-btn[data-k="book"]');
+    for (var i=0;i<bs.length;i++){
+      bs[i].className = 'sk-btn' + (bs[i].getAttribute('data-v')===v?' on':'');
+    }
+  }
+  if (st.book !== 'all') markBook(st.book);
+  apply();
+  if (st.owner !== 'all'){
+    // 落点直接给到这一课的第一条，不然跳过来还停在页首的册按钮区
+    var first = document.querySelector('.sk-item:not(.off)');
+    if (first) first.scrollIntoView({block:'center'});
+  }
+  var allBtn = document.getElementById('skFocusAll');
+  if (allBtn) allBtn.addEventListener('click', function(){
+    st.book = 'all'; st.owner = 'all';
+    markBook('all');
+    apply();
+    window.scrollTo({top:0});
+  });
 })();
 """
 
@@ -317,7 +366,7 @@ def main():
                     tag = {"PROCEDURAL": "p", "CONCEPTUAL": "c", "LANGUAGE": "l",
                            "META": "m", "REPRESENTATIONAL": "r"}.get(r["type"], "c")
                     lis.append(
-                        '<div class="sk-item" data-book="%(b)s" data-dom="%(d)s" data-type="%(t)s">'
+                        '<div class="sk-item" data-book="%(b)s" data-dom="%(d)s" data-type="%(t)s" ''data-owner="%(ow)s">'
                         '<div class="lk" title="%(ow)s"><b>%(own)s</b>%(col)s</div>'
                         '<div class="bd"><div class="t">%(txt)s</div></div>'
                         '<div class="rt" title="教材第 %(pg)d 页"><span class="sk-tag %(tg)s">%(tc)s</span>'
@@ -391,6 +440,9 @@ def main():
 <b>⑤</b> 拆条只把教材把原句读细，不新增教材没有的要求；原句仍按 686 条口径计，所以拆条单独列、不并入教材数。
 <b>⑥</b> 初中拆条的文本是版面行机械抽取，个别条目（提示语被版面切成两段、注释栏混进正文）还带毛刺，
 按「教材第 N 页」可回原页核对；半句被版面切断的已在末尾标「…」。</div>
+<div class="sk-focus" id="skFocus" hidden>
+<b>正在看：<span id="skFocusT"></span></b><span class="n">（<span id="skFocusN"></span> · 只显示这一处）</span>
+<button type="button" id="skFocusAll">看全部 %(n_total)d 条</button></div>
 <div class="sk-filters"><span class="lb">册</span>%(f_book)s</div>
 <div class="sk-filters"><span class="lb">域</span>%(f_dom)s <span class="lb" style="margin-left:14px">类型</span>%(f_type)s</div>
 %(secs)s

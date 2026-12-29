@@ -585,6 +585,34 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 @media (max-width:760px){.addl-group .ag-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
   .addl-group .ag-go{margin-left:calc(3.4em + 12px)}}
 @media print{.addl-group{display:none}}
+/* 能力点组卡（语文节页）：与内容拓展卡同一套靛青壳，靠图标与抬头区分；条目只露栏目
+   名与前半句，整卡点开落到 prim/chn/skills.html?b=<册>&owner=<课>。打印时链接行藏掉，
+   正文行仍在（纸件上能力点清单比链接有用）。 */
+.skl-group{margin:20px 0 24px;border:1px solid #dbe1e6;border-left:3px solid #2e4b6b;border-radius:4px;
+  background:#fff;overflow:hidden}
+.skl-group .sg-head{display:flex;align-items:center;gap:9px;padding:9px 15px 9px 14px;
+  background:#f4f7fa;border-bottom:1px solid #e4e9ee}
+.skl-group .sg-ico{flex:none;display:flex;color:#2e4b6b;opacity:.9}
+.skl-group .sg-t{font-family:"Microsoft YaHei",sans-serif;font-size:15px;font-weight:600;color:#2b3a48;
+  letter-spacing:.02em}
+.skl-group .sg-all{margin-left:auto;flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:13px;
+  font-weight:600;color:#2e4b6b;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.skl-group .sg-all:hover{color:#1b3450;text-decoration:underline}
+.skl-group .sg-list{list-style:none;margin:0;padding:0}
+.skl-group .sg-list li+li{border-top:1px dashed #e0e6ec}
+.skl-group .sg-list a{display:flex;align-items:baseline;gap:12px;padding:8px 15px;text-decoration:none;
+  color:#1b1b1f;transition:background .12s ease}
+.skl-group .sg-list a:hover{background:#f4f7fa}
+.skl-group .sg-no{flex:none;min-width:6.4em;font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;
+  font-weight:600;color:#2f5a7a;letter-spacing:.03em}
+.skl-group .sg-tt{flex:1 1 auto;font-size:15px;line-height:1.6}
+.skl-group .sg-tag{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#46667d;
+  opacity:.92}
+.skl-group .sg-more a{font-size:13.5px;color:#2e4b6b}
+@media (max-width:760px){.skl-group .sg-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
+  .skl-group .sg-tag{margin-left:calc(6.4em + 12px)}}
+@media print{.skl-group .sg-all,.skl-group .sg-more{display:none}
+  .skl-group .sg-list a{padding:6px 12px}}
 </style>
 <style>
 .uv-intro{background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -610,8 +638,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 /* 内容拓展（练习纸）入口：与节页 addl_group 同一套靛青 #2e4b6b + 纸灰 #dbe1e6，
    不跟数学那边的金色单讲卡混。打印册桥/单元页时这块不出（纸件用不到入口）。 */
 .uv-addl{margin:26px 0 8px;padding:2px 0 2px 16px;border-left:3px solid #2e4b6b}
-.uv-addl h2{margin:0 0 10px;font-size:16px;color:#2e4b6b}
-.uv-addl .uv-list .n{min-width:3.9em;color:#2e4b6b}
+.uv-addl h2{margin:0 0 10px;color:#2e4b6b}
+.uv-addl .uv-list .n{min-width:3.5em;color:#2e4b6b}
 .uv-addl-top{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;text-decoration:none;
   background:#f6f8fa;border:1px solid #dbe1e6;border-radius:10px;padding:12px 16px;
   margin:0 0 12px;color:var(--ink)}
@@ -621,6 +649,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 .uv-addl-top i{margin-left:auto;font-style:normal;font-size:13px;font-weight:600;color:#2e4b6b}
 .uv-addl-note{margin:8px 0 0;color:var(--sub);font-size:12.5px;line-height:1.8}
 @media (max-width:760px){.uv-addl-top i{margin-left:0}}
+/* 能力点块与练习纸块同一版式，只把左边框换成正文字蓝：两张卡上下挨着时能一眼分开 */
+.uv-skl{border-left-color:var(--blue)}
 @media print{.uv-addl{display:none}}
 </style>
 </head><body>
@@ -633,7 +663,7 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <h1 class="sec"><span class="num"></span>第六单元</h1>
 <div class="sec-meta">人教版 · 七年级下册 · 教材 p144–179</div>
 
-<div class="uv-intro"><p>阅读与探讨。浏览课文，提取重要信息，把握主要内容；查阅相关资料，更加全面而深入地认识课文所写的事件。在此基础上探讨课文体现了哪些科学精神，解读其内涵。搜集与整理。围绕“中国的科技成就”主题，选择某一领域中最具代表性的成就，搜集并整合与之相关的信息，编制一份表格。表达与呈现。在“任务二”的基础上，从为探索者“画像”、介绍科技影视作品、创作科幻故事等活动中任选其一完成，深化对科学技术的认识。活动任务单科学探索是人类对未知世界的探寻，是对自身的挑战，体现了人类对真理和理想的执着追求。科学幻想则依据科学的原理、假说和发展趋势，展现人类对未来的大胆想象。本单元，我们将追寻探索者的足迹，领会创新的价值，理解科学精神的内涵；广泛搜集资料，了解我国的科技成就；以多样的形式表达对科学技术的理解，向科技事业和科技工作者</p></div><h2>本单元 8 节</h2><ol class="uv-list"><li><a href="chn-g7b-6-r.html"><span class="n">6.r</span><span class="t">阅读与探讨</span><span class="p">教材 p144</span></a></li><li><a href="chn-g7b-6-1.html"><span class="n">6.1</span><span class="t">太空一日</span><span class="p">教材 p145–155</span></a></li><li><a href="chn-g7b-6-2.html"><span class="n">6.2</span><span class="t">“蛟龙”探海</span><span class="p">教材 p156–160</span></a></li><li><a href="chn-g7b-6-3.html"><span class="n">6.3</span><span class="t">带上她的眼睛</span><span class="p">教材 p161–168</span></a></li><li><a href="chn-g7b-6-4.html"><span class="n">6.4</span><span class="t">活板</span><span class="p">教材 p169–171</span></a></li><li><a href="chn-g7b-6-r2.html"><span class="n">6.r2</span><span class="t">搜集与整理</span><span class="p">教材 p172</span></a></li><li><a href="chn-g7b-6-r3.html"><span class="n">6.r3</span><span class="t">表达与呈现</span><span class="p">教材 p173</span></a></li><li><a href="chn-g7b-6-r4.html"><span class="n">6.r4</span><span class="t">课外古诗词诵读</span><span class="p">教材 p174–179</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 2 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g7b-11"><span class="n">第十一讲</span><span class="t">科学小品与科幻：把知识写成经历，把设定写成世界</span><span class="p">练习纸 ↗</span></a></li><li><a href="addl-print.html#addl-g7b-12"><span class="n">第十二讲</span><span class="t">《活板》：按工序说明，把话说准</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 2 讲落在 6.1、6.4；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><p class="sec-meta">全册共 6 单元 · 44 节 · 173 页整页图 · <a href="chn-g7b-unit.html">回全册总览</a></p>
+<div class="uv-intro"><p>阅读与探讨。浏览课文，提取重要信息，把握主要内容；查阅相关资料，更加全面而深入地认识课文所写的事件。在此基础上探讨课文体现了哪些科学精神，解读其内涵。搜集与整理。围绕“中国的科技成就”主题，选择某一领域中最具代表性的成就，搜集并整合与之相关的信息，编制一份表格。表达与呈现。在“任务二”的基础上，从为探索者“画像”、介绍科技影视作品、创作科幻故事等活动中任选其一完成，深化对科学技术的认识。活动任务单科学探索是人类对未知世界的探寻，是对自身的挑战，体现了人类对真理和理想的执着追求。科学幻想则依据科学的原理、假说和发展趋势，展现人类对未来的大胆想象。本单元，我们将追寻探索者的足迹，领会创新的价值，理解科学精神的内涵；广泛搜集资料，了解我国的科技成就；以多样的形式表达对科学技术的理解，向科技事业和科技工作者</p></div><h2>本单元 8 节</h2><ol class="uv-list"><li><a href="chn-g7b-6-r.html"><span class="n">6.r</span><span class="t">阅读与探讨</span><span class="p">教材 p144</span></a></li><li><a href="chn-g7b-6-1.html"><span class="n">6.1</span><span class="t">太空一日</span><span class="p">教材 p145–155</span></a></li><li><a href="chn-g7b-6-2.html"><span class="n">6.2</span><span class="t">“蛟龙”探海</span><span class="p">教材 p156–160</span></a></li><li><a href="chn-g7b-6-3.html"><span class="n">6.3</span><span class="t">带上她的眼睛</span><span class="p">教材 p161–168</span></a></li><li><a href="chn-g7b-6-4.html"><span class="n">6.4</span><span class="t">活板</span><span class="p">教材 p169–171</span></a></li><li><a href="chn-g7b-6-r2.html"><span class="n">6.r2</span><span class="t">搜集与整理</span><span class="p">教材 p172</span></a></li><li><a href="chn-g7b-6-r3.html"><span class="n">6.r3</span><span class="t">表达与呈现</span><span class="p">教材 p173</span></a></li><li><a href="chn-g7b-6-r4.html"><span class="n">6.r4</span><span class="t">课外古诗词诵读</span><span class="p">教材 p174–179</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 2 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g7b-11"><span class="n">第十一讲</span><span class="t">科学小品与科幻：把知识写成经历，把设定写成世界</span><span class="p">练习纸 ↗</span></a></li><li><a href="addl-print.html#addl-g7b-12"><span class="n">第十二讲</span><span class="t">《活板》：按工序说明，把话说准</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 2 讲落在 6.1、6.4；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><div class="uv-addl uv-skl"><h2>本单元能力点 · 7 条</h2><ul class="uv-list"><li><a href="../../../prim/chn/skills.html?b=chn-g7b&owner=%E5%A4%AA%E7%A9%BA%E4%B8%80%E6%97%A5"><span class="n">太空一日</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g7b&owner=%E2%80%9C%E8%9B%9F%E9%BE%99%E2%80%9D%E6%8E%A2%E6%B5%B7"><span class="n">“蛟龙”探海</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g7b&owner=%E5%B8%A6%E4%B8%8A%E5%A5%B9%E7%9A%84%E7%9C%BC%E7%9D%9B"><span class="n">带上她的眼睛</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g7b&owner=%E6%B4%BB%E6%9D%BF"><span class="n">活板</span><span class="t">思考·探究·积累</span><span class="p">4 条</span></a></li></ul><p class="uv-addl-note">这一单元各课课后栏目拆出的能力点，跨 4 课 / 栏目；点课名到能力点页只看这一课，节页正文末尾也有本课那一张卡。</p></div><p class="sec-meta">全册共 6 单元 · 44 节 · 173 页整页图 · <a href="chn-g7b-unit.html">回全册总览</a></p>
 
 </article>
 </div>

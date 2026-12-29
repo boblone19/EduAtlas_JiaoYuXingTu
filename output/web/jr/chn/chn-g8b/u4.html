@@ -585,6 +585,34 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 @media (max-width:760px){.addl-group .ag-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
   .addl-group .ag-go{margin-left:calc(3.4em + 12px)}}
 @media print{.addl-group{display:none}}
+/* 能力点组卡（语文节页）：与内容拓展卡同一套靛青壳，靠图标与抬头区分；条目只露栏目
+   名与前半句，整卡点开落到 prim/chn/skills.html?b=<册>&owner=<课>。打印时链接行藏掉，
+   正文行仍在（纸件上能力点清单比链接有用）。 */
+.skl-group{margin:20px 0 24px;border:1px solid #dbe1e6;border-left:3px solid #2e4b6b;border-radius:4px;
+  background:#fff;overflow:hidden}
+.skl-group .sg-head{display:flex;align-items:center;gap:9px;padding:9px 15px 9px 14px;
+  background:#f4f7fa;border-bottom:1px solid #e4e9ee}
+.skl-group .sg-ico{flex:none;display:flex;color:#2e4b6b;opacity:.9}
+.skl-group .sg-t{font-family:"Microsoft YaHei",sans-serif;font-size:15px;font-weight:600;color:#2b3a48;
+  letter-spacing:.02em}
+.skl-group .sg-all{margin-left:auto;flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:13px;
+  font-weight:600;color:#2e4b6b;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.skl-group .sg-all:hover{color:#1b3450;text-decoration:underline}
+.skl-group .sg-list{list-style:none;margin:0;padding:0}
+.skl-group .sg-list li+li{border-top:1px dashed #e0e6ec}
+.skl-group .sg-list a{display:flex;align-items:baseline;gap:12px;padding:8px 15px;text-decoration:none;
+  color:#1b1b1f;transition:background .12s ease}
+.skl-group .sg-list a:hover{background:#f4f7fa}
+.skl-group .sg-no{flex:none;min-width:6.4em;font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;
+  font-weight:600;color:#2f5a7a;letter-spacing:.03em}
+.skl-group .sg-tt{flex:1 1 auto;font-size:15px;line-height:1.6}
+.skl-group .sg-tag{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#46667d;
+  opacity:.92}
+.skl-group .sg-more a{font-size:13.5px;color:#2e4b6b}
+@media (max-width:760px){.skl-group .sg-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
+  .skl-group .sg-tag{margin-left:calc(6.4em + 12px)}}
+@media print{.skl-group .sg-all,.skl-group .sg-more{display:none}
+  .skl-group .sg-list a{padding:6px 12px}}
 </style>
 <style>
 .uv-intro{background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -610,8 +638,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 /* 内容拓展（练习纸）入口：与节页 addl_group 同一套靛青 #2e4b6b + 纸灰 #dbe1e6，
    不跟数学那边的金色单讲卡混。打印册桥/单元页时这块不出（纸件用不到入口）。 */
 .uv-addl{margin:26px 0 8px;padding:2px 0 2px 16px;border-left:3px solid #2e4b6b}
-.uv-addl h2{margin:0 0 10px;font-size:16px;color:#2e4b6b}
-.uv-addl .uv-list .n{min-width:3.9em;color:#2e4b6b}
+.uv-addl h2{margin:0 0 10px;color:#2e4b6b}
+.uv-addl .uv-list .n{min-width:3.5em;color:#2e4b6b}
 .uv-addl-top{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;text-decoration:none;
   background:#f6f8fa;border:1px solid #dbe1e6;border-radius:10px;padding:12px 16px;
   margin:0 0 12px;color:var(--ink)}
@@ -621,6 +649,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 .uv-addl-top i{margin-left:auto;font-style:normal;font-size:13px;font-weight:600;color:#2e4b6b}
 .uv-addl-note{margin:8px 0 0;color:var(--sub);font-size:12.5px;line-height:1.8}
 @media (max-width:760px){.uv-addl-top i{margin-left:0}}
+/* 能力点块与练习纸块同一版式，只把左边框换成正文字蓝：两张卡上下挨着时能一眼分开 */
+.uv-skl{border-left-color:var(--blue)}
 @media print{.uv-addl{display:none}}
 </style>
 </head><body>
@@ -633,7 +663,7 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <h1 class="sec"><span class="num"></span>第四单元</h1>
 <div class="sec-meta">人教版 · 八年级下册 · 教材 p84–108</div>
 
-<div class="uv-intro"><p>学习演讲词。阅读本单元的四篇演讲词，理解作者的思想观点，把握演讲词的特点；在了解作者和演讲背景的基础上进行模拟演讲。撰写演讲稿。在把握演讲词特点的基础上，学习演讲稿的写法，自己撰写一篇演讲稿。举办演讲比赛。课外搜集视频或音频资料，了解演讲的基本技巧。以“任务二”撰写的演讲稿为基础，举办一次班级演讲比赛。第四单元活动·探究活动任务单面向公众讲话，有的人气势充沛，慷慨激昂；有的人旁征博引，循循善诱；有的人幽默风趣，魅力四射……无论是哪种风格，他们的讲话都能够牢牢地抓住听众的注意力，给人以鼓舞和启迪。你是否也希望自己具有这样的能力？在本单元的学习中，我们将跟随演讲者走进演讲现场，感受他们不同的风格，汲取自己需要的营养；在此基础上，学习撰写演讲稿，参加班级演讲比赛，提升自己当众讲话的能力。</p></div><h2>本单元 7 节</h2><ol class="uv-list"><li><a href="chn-g8b-4-r.html"><span class="n">4.r</span><span class="t">学习演讲词</span><span class="p">教材 p84</span></a></li><li><a href="chn-g8b-4-1.html"><span class="n">4.1</span><span class="t">最后一次讲演</span><span class="p">教材 p85–88</span></a></li><li><a href="chn-g8b-4-2.html"><span class="n">4.2</span><span class="t">敬业与乐业</span><span class="p">教材 p89–94</span></a></li><li><a href="chn-g8b-4-3.html"><span class="n">4.3</span><span class="t">应有格物致知精神</span><span class="p">教材 p95–98</span></a></li><li><a href="chn-g8b-4-4.html"><span class="n">4.4</span><span class="t">我一生中的重要抉择</span><span class="p">教材 p99–103</span></a></li><li><a href="chn-g8b-4-r2.html"><span class="n">4.r2</span><span class="t">撰写演讲稿</span><span class="p">教材 p104–105</span></a></li><li><a href="chn-g8b-4-r3.html"><span class="n">4.r3</span><span class="t">举办演讲比赛</span><span class="p">教材 p106–108</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 2 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g8b-07"><span class="n">第七讲</span><span class="t">演讲词：用称呼、反问、呼告把人拉进来</span><span class="p">练习纸 ↗</span></a></li><li><a href="addl-print.html#addl-g8b-08"><span class="n">第八讲</span><span class="t">撰写演讲稿：一个观点、三个支点、一个号召</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 2 讲落在 4.1、4.r2；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><p class="sec-meta">全册共 6 单元 · 43 节 · 154 页整页图 · <a href="chn-g8b-unit.html">回全册总览</a></p>
+<div class="uv-intro"><p>学习演讲词。阅读本单元的四篇演讲词，理解作者的思想观点，把握演讲词的特点；在了解作者和演讲背景的基础上进行模拟演讲。撰写演讲稿。在把握演讲词特点的基础上，学习演讲稿的写法，自己撰写一篇演讲稿。举办演讲比赛。课外搜集视频或音频资料，了解演讲的基本技巧。以“任务二”撰写的演讲稿为基础，举办一次班级演讲比赛。第四单元活动·探究活动任务单面向公众讲话，有的人气势充沛，慷慨激昂；有的人旁征博引，循循善诱；有的人幽默风趣，魅力四射……无论是哪种风格，他们的讲话都能够牢牢地抓住听众的注意力，给人以鼓舞和启迪。你是否也希望自己具有这样的能力？在本单元的学习中，我们将跟随演讲者走进演讲现场，感受他们不同的风格，汲取自己需要的营养；在此基础上，学习撰写演讲稿，参加班级演讲比赛，提升自己当众讲话的能力。</p></div><h2>本单元 7 节</h2><ol class="uv-list"><li><a href="chn-g8b-4-r.html"><span class="n">4.r</span><span class="t">学习演讲词</span><span class="p">教材 p84</span></a></li><li><a href="chn-g8b-4-1.html"><span class="n">4.1</span><span class="t">最后一次讲演</span><span class="p">教材 p85–88</span></a></li><li><a href="chn-g8b-4-2.html"><span class="n">4.2</span><span class="t">敬业与乐业</span><span class="p">教材 p89–94</span></a></li><li><a href="chn-g8b-4-3.html"><span class="n">4.3</span><span class="t">应有格物致知精神</span><span class="p">教材 p95–98</span></a></li><li><a href="chn-g8b-4-4.html"><span class="n">4.4</span><span class="t">我一生中的重要抉择</span><span class="p">教材 p99–103</span></a></li><li><a href="chn-g8b-4-r2.html"><span class="n">4.r2</span><span class="t">撰写演讲稿</span><span class="p">教材 p104–105</span></a></li><li><a href="chn-g8b-4-r3.html"><span class="n">4.r3</span><span class="t">举办演讲比赛</span><span class="p">教材 p106–108</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 2 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g8b-07"><span class="n">第七讲</span><span class="t">演讲词：用称呼、反问、呼告把人拉进来</span><span class="p">练习纸 ↗</span></a></li><li><a href="addl-print.html#addl-g8b-08"><span class="n">第八讲</span><span class="t">撰写演讲稿：一个观点、三个支点、一个号召</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 2 讲落在 4.1、4.r2；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><div class="uv-addl uv-skl"><h2>本单元能力点 · 4 条</h2><ul class="uv-list"><li><a href="../../../prim/chn/skills.html?b=chn-g8b&owner=%E6%9C%80%E5%90%8E%E4%B8%80%E6%AC%A1%E8%AE%B2%E6%BC%94"><span class="n">最后一次讲演</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g8b&owner=%E6%95%AC%E4%B8%9A%E4%B8%8E%E4%B9%90%E4%B8%9A"><span class="n">敬业与乐业</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g8b&owner=%E5%BA%94%E6%9C%89%E6%A0%BC%E7%89%A9%E8%87%B4%E7%9F%A5%E7%B2%BE%E7%A5%9E"><span class="n">应有格物致知精神</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g8b&owner=%E6%88%91%E4%B8%80%E7%94%9F%E4%B8%AD%E7%9A%84%E9%87%8D%E8%A6%81%E6%8A%89%E6%8B%A9"><span class="n">我一生中的重要抉择</span><span class="t">读读写写</span><span class="p">1 条</span></a></li></ul><p class="uv-addl-note">这一单元各课课后栏目拆出的能力点，跨 4 课 / 栏目；点课名到能力点页只看这一课，节页正文末尾也有本课那一张卡。</p></div><p class="sec-meta">全册共 6 单元 · 43 节 · 154 页整页图 · <a href="chn-g8b-unit.html">回全册总览</a></p>
 
 </article>
 </div>

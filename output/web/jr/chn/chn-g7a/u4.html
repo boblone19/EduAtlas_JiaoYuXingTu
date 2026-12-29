@@ -585,6 +585,34 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 @media (max-width:760px){.addl-group .ag-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
   .addl-group .ag-go{margin-left:calc(3.4em + 12px)}}
 @media print{.addl-group{display:none}}
+/* 能力点组卡（语文节页）：与内容拓展卡同一套靛青壳，靠图标与抬头区分；条目只露栏目
+   名与前半句，整卡点开落到 prim/chn/skills.html?b=<册>&owner=<课>。打印时链接行藏掉，
+   正文行仍在（纸件上能力点清单比链接有用）。 */
+.skl-group{margin:20px 0 24px;border:1px solid #dbe1e6;border-left:3px solid #2e4b6b;border-radius:4px;
+  background:#fff;overflow:hidden}
+.skl-group .sg-head{display:flex;align-items:center;gap:9px;padding:9px 15px 9px 14px;
+  background:#f4f7fa;border-bottom:1px solid #e4e9ee}
+.skl-group .sg-ico{flex:none;display:flex;color:#2e4b6b;opacity:.9}
+.skl-group .sg-t{font-family:"Microsoft YaHei",sans-serif;font-size:15px;font-weight:600;color:#2b3a48;
+  letter-spacing:.02em}
+.skl-group .sg-all{margin-left:auto;flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:13px;
+  font-weight:600;color:#2e4b6b;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.skl-group .sg-all:hover{color:#1b3450;text-decoration:underline}
+.skl-group .sg-list{list-style:none;margin:0;padding:0}
+.skl-group .sg-list li+li{border-top:1px dashed #e0e6ec}
+.skl-group .sg-list a{display:flex;align-items:baseline;gap:12px;padding:8px 15px;text-decoration:none;
+  color:#1b1b1f;transition:background .12s ease}
+.skl-group .sg-list a:hover{background:#f4f7fa}
+.skl-group .sg-no{flex:none;min-width:6.4em;font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;
+  font-weight:600;color:#2f5a7a;letter-spacing:.03em}
+.skl-group .sg-tt{flex:1 1 auto;font-size:15px;line-height:1.6}
+.skl-group .sg-tag{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#46667d;
+  opacity:.92}
+.skl-group .sg-more a{font-size:13.5px;color:#2e4b6b}
+@media (max-width:760px){.skl-group .sg-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
+  .skl-group .sg-tag{margin-left:calc(6.4em + 12px)}}
+@media print{.skl-group .sg-all,.skl-group .sg-more{display:none}
+  .skl-group .sg-list a{padding:6px 12px}}
 </style>
 <style>
 .uv-intro{background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -621,6 +649,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 .uv-addl-top i{margin-left:auto;font-style:normal;font-size:13px;font-weight:600;color:#2e4b6b}
 .uv-addl-note{margin:8px 0 0;color:var(--sub);font-size:12.5px;line-height:1.8}
 @media (max-width:760px){.uv-addl-top i{margin-left:0}}
+/* 能力点块与练习纸块同一版式，只把左边框换成正文字蓝：两张卡上下挨着时能一眼分开 */
+.uv-skl{border-left-color:var(--blue)}
 @media print{.uv-addl{display:none}}
 </style>
 </head><body>
@@ -633,7 +663,7 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <h1 class="sec"><span class="num"></span>第四单元</h1>
 <div class="sec-meta">人教版 · 七年级上册 · 教材 p78–104</div>
 
-<div class="uv-intro"><p>人的一生如何过得充实而有意义？每一代人都有自己的回答。但总有一些精神，代代传承，历久弥新，永远鼓舞和激励人们奋勇前行。本单元课文，有对崇高精神的庄严颂扬，有对嘉德懿行的至诚礼赞，有对革命壮志的激昂宣告，还有关于修身养德的谆谆教诲，都彰显着理想的光辉和人格的力量。学习本单元，要在默读中领会作品诠释的人生意义和价值，获得思想启迪。默读时，可以在课本上勾画关键语句，并在你感兴趣或有疑惑的地方作标注；要在整体把握文意的基础上，学会通过划分段落层次、抓关键语句等方法，理清作者思路。</p></div><h2>本单元 7 节</h2><ol class="uv-list"><li><a href="chn-g7a-4-1.html"><span class="n">4.1</span><span class="t">纪念白求恩</span><span class="p">教材 p78–81</span></a></li><li><a href="chn-g7a-4-2.html"><span class="n">4.2</span><span class="t">回忆我的母亲</span><span class="p">教材 p82–87</span></a></li><li><a href="chn-g7a-4-3.html"><span class="n">4.3</span><span class="t">梅岭三章</span><span class="p">教材 p88–90</span></a></li><li><a href="chn-g7a-4-4.html"><span class="n">4.4</span><span class="t">诫子书</span><span class="p">教材 p91–92</span></a></li><li><a href="chn-g7a-4-r.html"><span class="n">4.r</span><span class="t">阅读综合实践</span><span class="p">教材 p93–94</span></a></li><li><a href="chn-g7a-4-r2.html"><span class="n">4.r2</span><span class="t">思路要清晰</span><span class="p">教材 p95–97</span></a></li><li><a href="chn-g7a-4-r3.html"><span class="n">4.r3</span><span class="t">少年正是读书时</span><span class="p">教材 p98–104</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 2 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g7a-09"><span class="n">第九讲</span><span class="t">叙议结合与对比论证：读《纪念白求恩》</span><span class="p">练习纸 ↗</span></a></li><li><a href="addl-print.html#addl-g7a-10"><span class="n">第十讲</span><span class="t">《诫子书》：古今异义与「静」「俭」两条线</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 2 讲落在 4.1、4.4；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><p class="sec-meta">全册共 6 单元 · 43 节 · 153 页整页图 · <a href="chn-g7a-unit.html">回全册总览</a></p>
+<div class="uv-intro"><p>人的一生如何过得充实而有意义？每一代人都有自己的回答。但总有一些精神，代代传承，历久弥新，永远鼓舞和激励人们奋勇前行。本单元课文，有对崇高精神的庄严颂扬，有对嘉德懿行的至诚礼赞，有对革命壮志的激昂宣告，还有关于修身养德的谆谆教诲，都彰显着理想的光辉和人格的力量。学习本单元，要在默读中领会作品诠释的人生意义和价值，获得思想启迪。默读时，可以在课本上勾画关键语句，并在你感兴趣或有疑惑的地方作标注；要在整体把握文意的基础上，学会通过划分段落层次、抓关键语句等方法，理清作者思路。</p></div><h2>本单元 7 节</h2><ol class="uv-list"><li><a href="chn-g7a-4-1.html"><span class="n">4.1</span><span class="t">纪念白求恩</span><span class="p">教材 p78–81</span></a></li><li><a href="chn-g7a-4-2.html"><span class="n">4.2</span><span class="t">回忆我的母亲</span><span class="p">教材 p82–87</span></a></li><li><a href="chn-g7a-4-3.html"><span class="n">4.3</span><span class="t">梅岭三章</span><span class="p">教材 p88–90</span></a></li><li><a href="chn-g7a-4-4.html"><span class="n">4.4</span><span class="t">诫子书</span><span class="p">教材 p91–92</span></a></li><li><a href="chn-g7a-4-r.html"><span class="n">4.r</span><span class="t">阅读综合实践</span><span class="p">教材 p93–94</span></a></li><li><a href="chn-g7a-4-r2.html"><span class="n">4.r2</span><span class="t">思路要清晰</span><span class="p">教材 p95–97</span></a></li><li><a href="chn-g7a-4-r3.html"><span class="n">4.r3</span><span class="t">少年正是读书时</span><span class="p">教材 p98–104</span></a></li></ol><div class="uv-addl"><h2>本单元练习纸 · 2 讲</h2><ol class="uv-list"><li><a href="addl-print.html#addl-g7a-09"><span class="n">第九讲</span><span class="t">叙议结合与对比论证：读《纪念白求恩》</span><span class="p">练习纸 ↗</span></a></li><li><a href="addl-print.html#addl-g7a-10"><span class="n">第十讲</span><span class="t">《诫子书》：古今异义与「静」「俭」两条线</span><span class="p">练习纸 ↗</span></a></li></ol><p class="uv-addl-note">这 2 讲落在 4.1、4.4；<a href="addl-print.html">整册练习纸</a>按讲目次排，每讲 6 道写一写 + 4 道选一选，附答案与理由。</p></div><div class="uv-addl uv-skl"><h2>本单元能力点 · 31 条</h2><ul class="uv-list"><li><a href="../../../prim/chn/skills.html?b=chn-g7a&owner=%E7%BA%AA%E5%BF%B5%E7%99%BD%E6%B1%82%E6%81%A9"><span class="n">纪念白求恩</span><span class="t">预习 2 · 思考·探究·积累 5 · 读读写写 1</span><span class="p">8 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g7a&owner=%E5%9B%9E%E5%BF%86%E6%88%91%E7%9A%84%E6%AF%8D%E4%BA%B2"><span class="n">回忆我的母亲</span><span class="t">预习 2 · 思考·探究·积累 5 · 读读写写 1</span><span class="p">8 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g7a&owner=%E6%A2%85%E5%B2%AD%E4%B8%89%E7%AB%A0"><span class="n">梅岭三章</span><span class="t">读读写写</span><span class="p">1 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g7a&owner=%E8%AF%AB%E5%AD%90%E4%B9%A6"><span class="n">诫子书</span><span class="t">预习 2 · 思考·探究·积累 3</span><span class="p">5 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g7a&owner=%E9%98%85%E8%AF%BB%E7%BB%BC%E5%90%88%E5%AE%9E%E8%B7%B5"><span class="n">阅读综合实践</span><span class="t">阅读综合实践</span><span class="p">3 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g7a&owner=%E5%86%99%E4%BD%9C"><span class="n">写作</span><span class="t">写作</span><span class="p">3 条</span></a></li><li><a href="../../../prim/chn/skills.html?b=chn-g7a&owner=%E4%B8%93%E9%A2%98%E5%AD%A6%E4%B9%A0%E6%B4%BB%E5%8A%A8"><span class="n">专题学习活动</span><span class="t">专题学习活动</span><span class="p">3 条</span></a></li></ul><p class="uv-addl-note">这一单元各课课后栏目拆出的能力点，跨 7 课 / 栏目；点课名到能力点页只看这一课，节页正文末尾也有本课那一张卡。</p></div><p class="sec-meta">全册共 6 单元 · 43 节 · 153 页整页图 · <a href="chn-g7a-unit.html">回全册总览</a></p>
 
 </article>
 </div>
