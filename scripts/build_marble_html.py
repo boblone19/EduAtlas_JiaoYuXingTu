@@ -6,7 +6,12 @@ D-232：四块是 数学 / 科学 / 历史 / 语文（D-239 加第五块 英语�
 数学不再切小学 / 初中（D-227 那版切成两块，同一领域在两块里会得出相反结论）。
 语文对的是 Marble English：两边都是母语课程，切的是同一种东西。
 
-复用全站 tokens.css（纸色底 + 数学蓝），双击即用、不联网。
+复用首页那份节页皮 web/templates/guide.css（冷纸 #f6f6f8 + 蓝 #0b63b6），
+页面自己的规则写在它后面覆盖；双击即用、不联网。
+
+D-718：本页从暖纸 tokens.css 换到首页皮。两页原本是两套视觉体系
+（首页冷纸白卡小圆角、本页暖纸大圆角胶囊签），换完只剩一套。
+只换皮不碰数据与判定——五块的口径、换算率、徽章阈值一字未动。
 """
 import os
 import sys
@@ -17,7 +22,7 @@ sys.path.insert(0, HERE)
 
 import marble_scopes as S  # noqa: E402
 
-TOKENS = os.path.join(ROOT, "web", "templates", "tokens.css")
+GUIDE_CSS_PATH = os.path.join(ROOT, "web", "templates", "guide.css")
 OUT = os.path.join(ROOT, "output", "web", "marble.html")
 
 W = 1120
@@ -29,11 +34,11 @@ BADGE_W = 96
 ROW_H = 58
 TOP = 22
 
-M_LIGHT = "#b9cde5"
-M_DARK = "#1e63b0"
-INK = "#2e2a26"
-SUB = "#4a453d"
-LINE = "#ecdfca"
+M_LIGHT = "#bfe0f4"   # 它那条：浅蓝，取首页 --blue-tag
+M_DARK = "#0b63b6"    # 我那条：首页主蓝
+INK = "#1b1b1f"       # 首页正文墨色
+SUB = "#4a4a52"       # 首页次级墨色
+LINE = "#e4e5e9"       # 首页分隔线
 
 
 def esc(s):
@@ -68,7 +73,7 @@ def chart(rows):
     A = out.append
     A('<defs><pattern id="hsup" width="8" height="8" patternUnits="userSpaceOnUse" '
       'patternTransform="rotate(45)">'
-      '<line x1="0" y1="0" x2="0" y2="8" stroke="#fff8ee" stroke-width="2.4" opacity=".75"/>'
+      '<line x1="0" y1="0" x2="0" y2="8" stroke="#f6f6f8" stroke-width="2.4" opacity=".75"/>'
       '</pattern></defs>')
     for i, r in enumerate(rows):
         y = TOP + i * ROW_H
@@ -98,36 +103,36 @@ def chart(rows):
             if r["sup"]:
                 A('<rect x="%.1f" y="%d" width="%.1f" height="11" rx="3" fill="url(#hsup)"/>'
                   % (BAR_X + o_in, y + 23, max(o_sup, 2)))
-                A('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="#fff8ee" stroke-width="1.5"/>'
+                A('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="#f6f6f8" stroke-width="1.5"/>'
                   % (BAR_X + o_in, y + 23, BAR_X + o_in, y + 34))
         A('<text x="%.0f" y="%d" font-size="11.5" fill="%s">%d</text>'
-          % (BAR_X + ml + 6, y + 17, "#9a9284", r["mar"]))
+          % (BAR_X + ml + 6, y + 17, "#9a9aa2", r["mar"]))
         if r["our"]:
             A('<text x="%.0f" y="%d" font-size="11.5" fill="%s">%d</text>'
-              % (BAR_X + ol + 6, y + 32, "#6f89ab", r["our"]))
+              % (BAR_X + ol + 6, y + 32, "#0a4f92", r["our"]))
         v = r["verdict"] if "verdict" in r else None
         if "gran" in r:
             # 英语块专用：只给两侧条数比，不出「缺」。它一条 = 一个能力点，我一条 = 一个单元目标，
             # 125 : 2 读成「缺 123 条」会变成假缺口——真判定在逐条迁移三类里。
-            bg, bd, fg = "#f4ebdc", "#ecdfca", "#7a7168"
+            bg, bd, fg = "#fafbfc", "#e4e5e9", "#8a8a92"
             txt = ("%d : %d" % (r["mar"], r["our"])) if r["our"] else "仅它有"
         elif v in ("它细得多", "它略细"):
-            bg, bd, fg = "#fdf3e4", "#f0dcc0", "#8a4d12"
+            bg, bd, fg = "#fdf8ee", "#e3c489", "#8a5a12"
             txt = "缺 %+d" % round(r["gap"])
         elif v in ("我细得多", "我略细"):
-            bg, bd, fg = "#eaf1fa", "#c9dcf2", "#154a86"
+            bg, bd, fg = "#eaf4fb", "#bfe0f4", "#0a4f92"
             txt = "更细 %d" % round(-r["gap"])
         elif v == "相当":
-            bg, bd, fg = "#f4ebdc", "#ecdfca", "#7a7168"
+            bg, bd, fg = "#fafbfc", "#e4e5e9", "#8a8a92"
             txt = "相当"
         elif v == "只有我有":
-            bg, bd, fg = "#eaf1fa", "#c9dcf2", "#154a86"
+            bg, bd, fg = "#eaf4fb", "#bfe0f4", "#0a4f92"
             txt = "只有我有"
         elif v == "同名异实":
-            bg, bd, fg = "#f4ebdc", "#ecdfca", "#7a7168"
+            bg, bd, fg = "#fafbfc", "#e4e5e9", "#8a8a92"
             txt = "同名异实"
         else:
-            bg, bd, fg = "#fdf3e4", "#f0dcc0", "#8a4d12"
+            bg, bd, fg = "#fdf8ee", "#e3c489", "#8a5a12"
             txt = "只有它有"
         A('<rect x="%d" y="%d" width="%d" height="22" rx="11" fill="%s" stroke="%s"/>'
           % (BADGE_X, y + 6, BADGE_W, bg, bd))
@@ -138,13 +143,13 @@ def chart(rows):
               % (y - 6, W, y - 6, LINE))
     ay = TOP + ROW_H * len(rows) - 6
     A('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s"/>'
-      % (BAR_X, ay, BAR_X + BAR_W, ay, "#d9cdb8"))
+      % (BAR_X, ay, BAR_X + BAR_W, ay, LINE))
     st = ticks(rows)
     t = 0
     while t * unit <= BAR_W:
         x = BAR_X + t * unit
-        A('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="#d9cdb8"/>' % (x, ay, x, ay + 5))
-        A('<text x="%.1f" y="%d" text-anchor="middle" font-size="11" fill="#b3a893">%d</text>'
+        A('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="#e4e5e9"/>' % (x, ay, x, ay + 5))
+        A('<text x="%.1f" y="%d" text-anchor="middle" font-size="11" fill="#9a9aa2">%d</text>'
           % (x, ay + 19, t))
         t += st
     return h, "\n".join(out)
@@ -496,7 +501,8 @@ def panel_eng(s):
         notes=notes)
 
 
-TOKENS_CSS = open(TOKENS, encoding="utf-8").read() if os.path.exists(TOKENS) else ""
+GUIDE_CSS = (open(GUIDE_CSS_PATH, encoding="utf-8").read()
+             if os.path.exists(GUIDE_CSS_PATH) else "")
 
 TABS = [("math", "数学"), ("sci", "科学"), ("hist", "历史"), ("chn", "语文"), ("eng", "英语")]
 
@@ -515,9 +521,9 @@ for i, s in enumerate(S.SCOPES):
         for k, t in p["legend"]))
     stat_html = "".join('<li>%s <b>%s</b></li>' % (k, v) for k, v in p["stats"])
     panels.append("""
-  <section class="panel%(on)s" id="p-%(id)s">
-  <p class="kicker">%(kicker)s</p>
-  <h1>%(h1)s</h1>
+  <div class="panel" role="tabpanel" id="pn-%(id)s" aria-labelledby="tb-%(id)s"%(on)s>
+  <p class="eyebrow">%(kicker)s</p>
+  <h3>%(h1)s</h3>
   <p class="lede">%(lede)s</p>
   <p class="scope">%(scope)s</p>
   <ul class="stats">%(stats)s</ul>
@@ -527,12 +533,16 @@ for i, s in enumerate(S.SCOPES):
     <p class="noteshead">图上看不出来的几件事</p>
 %(notes)s
   </div>
-  </section>""" % dict(on="" if i == 0 else " hide", id=s["id"], kicker=p["kicker"], h1=p["h1"],
-                       lede=p["lede"], scope=p["scope"], stats=stat_html,
-                       chartbox=chartbox, legend=legend_html, notes=p["notes"]))
+  </div>""" % dict(on="" if i == 0 else " hidden", id=s["id"], kicker=p["kicker"], h1=p["h1"],
+                    lede=p["lede"], scope=p["scope"], stats=stat_html,
+                    chartbox=chartbox, legend=legend_html, notes=p["notes"]))
 
+# 页签照首页那副骨架：role=tab + aria-selected，右上角一枚 <em> 记 Marble 侧条数
 tab_html = "".join(
-    '<button class="tab%s" data-p="%s">%s</button>' % (" on" if i == 0 else "", pid, name)
+    '<button type="button" role="tab" id="tb-%s" aria-controls="pn-%s" aria-selected="%s"'
+    ' data-p="%s" tabindex="%s">%s<em>%d</em></button>'
+    % (pid, pid, "true" if i == 0 else "false", pid, "0" if i == 0 else "-1",
+       name, S.BY_ID[pid]["n_mar"])
     for i, (pid, name) in enumerate(TABS))
 
 HTML = """<!DOCTYPE html>
@@ -542,86 +552,128 @@ HTML = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Marble × 本项目各科教材：按领域对照（数学 · 科学 · 历史 · 语文 · 英语）</title>
 <style>
-%(tokens)s
-  *{box-sizing:border-box}
-  .wrap{max-width:1180px;margin:0 auto;padding:34px 20px 70px}
-  .topline{margin:0 0 14px;font-size:12.5px;letter-spacing:.06em;color:var(--muted)}
-  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px;padding:0 0 14px;border-bottom:1px solid var(--line)}
-  .tab{padding:8px 15px;border:1px solid var(--line);border-radius:999px;background:var(--card);
-       font:inherit;font-size:13px;color:#57534c;cursor:pointer}
-  .tab:hover{border-color:var(--brand-line);color:var(--brand)}
-  .tab.on{background:var(--brand);border-color:var(--brand);color:#fff}
-  .panel.hide{display:none}
-  .kicker{margin:0 0 6px;font-size:12px;letter-spacing:.14em;color:var(--brand);text-transform:uppercase}
-  h1{margin:0 0 10px;font-size:30px;line-height:1.3;letter-spacing:-.01em}
-  .lede{margin:0 0 20px;max-width:66ch;font-size:15px;color:#57534c}
-  .scope{margin:0 0 22px;max-width:66ch;padding-left:13px;border-left:2px solid var(--brand);
-         font-size:13.5px;line-height:1.8;color:#6d675b}
-  .scope b{color:#3f3b35;font-weight:600}
-  .stats{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px;padding:0;list-style:none}
-  .stats li{padding:7px 13px;border:1px solid var(--brand-line);border-radius:999px;
-            background:var(--card);font-size:13px;color:#3f3b35}
-  .stats b{color:var(--brand);font-weight:650}
-  .chart{margin:0 0 8px;overflow-x:auto;overflow-y:hidden}
-  .chart svg{display:block;width:100%%;min-width:1000px;height:auto}
-  .legend{display:flex;flex-wrap:wrap;gap:18px;margin:12px 0 30px;font-size:12.5px;color:#57534c}
-  .legend i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:2px;vertical-align:1px}
-  .legend i.hatch{width:12px;height:12px;border-radius:2px;vertical-align:0;
-                  background:repeating-linear-gradient(45deg,#fff8ee 0 2px,transparent 2px 5px),%(dark)s}
-  .notes{margin:0 0 30px;padding:16px 18px 10px;border:1px solid var(--line);border-radius:var(--radius-sm);
-         background:var(--card)}
-  .noteshead{margin:0 0 8px;font-size:12px;letter-spacing:.06em;color:var(--muted)}
-  .note{display:grid;grid-template-columns:118px 1fr;gap:14px;padding:8px 0;font-size:13px;
-        line-height:1.7;border-top:1px solid rgba(0,0,0,.055)}
-  .note:first-of-type{border-top:none}
-  .note b{font-weight:600;color:var(--brand)}
-  .note span{color:#5f5a51}
-  footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);
-         font-size:12px;line-height:1.8;color:#8a8275}
-  footer a{color:var(--brand)}
-  @media (max-width:820px){.note{grid-template-columns:1fr;gap:2px}}
+%(guide)s
+/* ==========================================================================
+   本页自己的规则：一律按首页节页皮的口径写，写在 guide.css 后面覆盖。
+   骨架同首页（吸顶栏 + 扉页带 + 白卡 + 下划线页签），但只有一栏——
+   图表 min-width 1000，单栏卡片内宽 1092 才装得下；走两栏只剩 840，
+   图要重新缩、徽章与长域名折行全得重算，不值当。
+   ========================================================================== */
+.layout{grid-template-columns:minmax(0,1fr);gap:0}
+/* 扉页左侧：标题与那行竖线说明并排，与首页「课本指南 | 一册一页总览…」同一副排法 */
+.hero-title{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.panel[hidden]{display:none}
+.card .eyebrow{margin:0 0 8px;font:400 11.5px/1.8 "Microsoft YaHei",sans-serif;
+  letter-spacing:.12em;color:#9a9aa2}
+.card h3{margin:0 0 12px;font-size:19px;line-height:1.55;font-weight:600;letter-spacing:.01em}
+.card .lede{font-size:17px;line-height:2.02;margin:0 0 16px;text-indent:2em;text-align:justify}
+.card .lede b{font-weight:600;color:#1b1b1f;white-space:nowrap}
+/* 口径段：不用读本那套首行缩进，缩进会把「① ② ③ ④」四条挤成一段 */
+.card .scope{margin:0 0 18px;padding:12px 15px;border-left:2px solid var(--blue-tag);
+  background:#fbfdff;text-indent:0;text-align:left;
+  font:400 13px/1.9 "Songti SC","Source Han Serif SC",SimSun,serif;color:#5f5f67}
+.card .scope b{color:#1b1b1f;font-weight:600}
+/* 计数：小胶囊，取首页 .tg 的口径，不用品牌色填充 */
+.stats{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 20px;padding:0;list-style:none}
+.stats li{padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:#fafbfc;
+  font:400 12.5px/1.7 "Microsoft YaHei",sans-serif;color:#8a8a92;white-space:nowrap}
+.stats b{color:var(--blue-deep);font-weight:600}
+.chart{margin:4px 0 4px;overflow-x:auto;overflow-y:hidden}
+.chart svg{display:block;width:100%%;min-width:1000px;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:18px;margin:12px 0 26px;
+  font:400 12.5px/1.7 "Microsoft YaHei",sans-serif;color:#8a8a92}
+.legend i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:2px;vertical-align:1px}
+.legend i.hatch{width:12px;height:12px;border-radius:2px;vertical-align:0;
+  background:repeating-linear-gradient(45deg,#f6f6f8 0 2px,transparent 2px 5px),%(dark)s}
+/* 「图上看不出来的几件事」：卡内再嵌一层浅底盒，沿用首页 .inst 的写法 */
+.notes{margin:0;padding:15px 18px 6px;border:1px solid var(--line);border-radius:8px;background:#fcfdff}
+.card .noteshead{margin:0 0 8px;font:600 11.5px/1.8 "Microsoft YaHei",sans-serif;
+  letter-spacing:.14em;color:#9a9aa2;text-indent:0;text-align:left}
+.note{display:grid;grid-template-columns:118px 1fr;gap:14px;padding:9px 0;
+  font:400 13px/1.9 "Microsoft YaHei",sans-serif;color:#5c5c64;
+  border-top:1px solid var(--line-soft)}
+.note:first-of-type{border-top:none}
+.note b{font-weight:600;color:var(--blue-deep)}
+footer code{font-size:11.5px;color:#6a6a72}
+footer a{border-bottom:1px solid var(--blue-tag)}
+@media (max-width:1080px){
+  .hero .in{padding:28px 20px 18px}
+  .layout{padding:0 20px 60px}
+}
+@media (max-width:820px){.note{grid-template-columns:1fr;gap:2px}}
+@media print{
+  .tabs{display:none}
+  .panel[hidden]{display:block}
+  .panel+.panel{margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}
+}
 </style>
 </head>
-<body class="subj-math">
-<div class="wrap">
-  <p class="topline">对照 · Marble os-taxonomy v1 × 本项目各科教材——按 Marble 的 domain 维度，五块各用各的尺子（数学 / 科学 / 历史 / 语文 / 英语）</p>
-  <nav class="tabs">%(tabs)s</nav>
+<body class="guide">
+<header class="gbar"><div class="in">
+  <b class="home"><a href="index.html">课本学习工具</a></b>
+  <span class="book">对照层</span>
+  <span class="sep">/</span><span class="cur">Marble 覆盖条</span>
+  <div class="right">Marble os-taxonomy v1 × 本项目各科教材　·　五块各用各的尺子<span class="wide-only">　·　双击打开，不联网</span></div>
+</div></header>
+
+<div class="hero"><div class="in">
+  <div class="hero-top">
+    <div class="hero-title">
+      <h1>Marble<span>对照</span></h1>
+      <p class="kick"><span class="nw">① 数学</span>　·　<span class="nw">② 科学</span>　·　<span class="nw">③ 历史</span>　·　<span class="nw">④ 语文</span>　·　<span class="nw">⑤ 英语</span></p>
+    </div>
+    <p class="hero-act"><a href="index.html">← 回课本指南</a></p>
+  </div>
+  <p class="lead">Marble 按 domain 切知识点，我们的教材按单元切课时，两边「一条」不是同一个东西。这一页按 Marble 的 domain 维度做五块对照：<b>每块自己的 Marble 分母、自己「我方」的分母、自己的换算率</b>，判定阈值共用一条，所以五块之间可以互相读。</p>
+</div></div>
+
+<main class="layout">
+<div class="col">
+  <section class="card" id="compare">
+    <h2>五块对照</h2>
+    <p class="sub">一个页签一块：同一个 domain 上下两条，<b>浅蓝 = Marble 条数</b>、<b>深蓝 = 我方条数</b>，条尾数字即条数，右侧徽章是判定</p>
+    <div class="tabs" role="tablist" aria-label="按对照块切换">%(tabs)s</div>
 %(panels)s
-  <footer>
-    数据：Marble <a href="https://github.com/withmarbleapp/os-taxonomy">os-taxonomy</a> v1 的
-    <code>data/topics.json</code>（1810 条，ODbL-1.0 / CC-BY-SA-4.0）与 <code>dependencies.json</code>；
-    本项目 <code>data/derived/concepts.json</code>（数学 / 英语）、<code>data/derived/phy|chem/*/knowledge_index.json</code>
-    （物理 / 化学单元目标）、<code>data/derived/hist/*/outline.json</code>（历史六册）、
-    <code>data/derived/chn/*</code>（语文 18 册）、<code>data/derived/concepts_supplement.json</code>（活动页补录）。
-    映射表 <code>marble_map.json</code>（数学主题→域）、<code>marble_sci_map.json</code>（物理化学单元→域）、
-    <code>marble_scopes.py</code> 内 <code>HIST_UNITS</code>（历史单元→域）与
-    <code>cls_goal / cls_item</code>（语文条目→域）与 <code>cls_en</code>（英语目标→域）。
-    生成脚本 <code>scripts/marble_scopes.py</code> + <code>scripts/build_marble_html.py</code>。
-    五块都只做领域级对照，不做逐条匹配——两边的「一条」不是同一个东西。
-  </footer>
+  </section>
 </div>
+</main>
+
+<footer>
+  数据：Marble <a href="https://github.com/withmarbleapp/os-taxonomy">os-taxonomy</a> v1 的
+  <code>data/topics.json</code>（1810 条，ODbL-1.0 / CC-BY-SA-4.0）与 <code>dependencies.json</code>；
+  本项目 <code>data/derived/concepts.json</code>（数学 / 英语）、<code>data/derived/phy|chem/*/knowledge_index.json</code>
+  （物理 / 化学单元目标）、<code>data/derived/hist/*/outline.json</code>（历史六册）、
+  <code>data/derived/chn/*</code>（语文 18 册）、<code>data/derived/concepts_supplement.json</code>（活动页补录）。
+  映射表 <code>marble_map.json</code>（数学主题→域）、<code>marble_sci_map.json</code>（物理化学单元→域）、
+  <code>marble_scopes.py</code> 内 <code>HIST_UNITS</code>（历史单元→域）与
+  <code>cls_goal / cls_item</code>（语文条目→域）与 <code>cls_en</code>（英语目标→域）。
+  生成脚本 <code>scripts/marble_scopes.py</code> + <code>scripts/build_marble_html.py</code>。
+  五块都只做领域级对照，不做逐条匹配——两边的「一条」不是同一个东西。
+</footer>
 <script>
 (function(){
-  var tabs=document.querySelectorAll('.tab');
+  var tabs=[].slice.call(document.querySelectorAll('.tabs [role=tab]'));
   function show(id){
-    for(var i=0;i<tabs.length;i++){
-      var on=tabs[i].getAttribute('data-p')===id;
-      tabs[i].className='tab'+(on?' on':'');
-      document.getElementById('p-'+tabs[i].getAttribute('data-p')).className='panel'+(on?'':' hide');
-    }
+    tabs.forEach(function(t){
+      var on=t.getAttribute('data-p')===id;
+      t.setAttribute('aria-selected',on?'true':'false');
+      t.tabIndex=on?0:-1;
+      var pn=document.getElementById(t.getAttribute('aria-controls'));
+      if(pn) pn.hidden=!on;
+    });
   }
-  for(var i=0;i<tabs.length;i++){
-    tabs[i].addEventListener('click',function(){show(this.getAttribute('data-p'));});
-  }
+  tabs.forEach(function(t){
+    t.addEventListener('click',function(){show(t.getAttribute('data-p'));});
+  });
   var want=(location.search.match(/[?&]s=([a-z-]+)/)||[])[1];
-  if(want&&document.getElementById('p-'+want)) show(want);
+  if(want&&document.getElementById('pn-'+want)) show(want);
 })();
 </script>
 </body>
 </html>
 """
 
-html = HTML % {"tokens": TOKENS_CSS, "tabs": tab_html, "panels": "".join(panels), "dark": M_DARK}
+html = HTML % {"guide": GUIDE_CSS, "tabs": tab_html, "panels": "".join(panels), "dark": M_DARK}
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 open(OUT, "w", encoding="utf-8").write(html)
 print("写出 %s（%d 字节）" % (OUT, len(html.encode("utf-8"))))

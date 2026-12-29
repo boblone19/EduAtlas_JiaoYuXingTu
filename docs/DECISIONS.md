@@ -17333,3 +17333,12 @@ p128 是《梦回繁华》末页（节 5.4，p125–128 四张整页图），那
 - **接入与验收**：`data/sections/math-g6a.json` 3.1 主段（`"no":"3.1"` 在 550 行；68 行目录索引勿改）在唯一 fig 后纯增 1 个 interactive block（blocks＝2：fig+interactive，索引 1）；节页 `math-g6a-3-1.html` 课件卡插在 P32 figcap 后、`unit-nav` 前（上下翻转箭头图标，区别于 2.3 水平交换），未跑整页重建。通用 `verify_g6a.py` 19/19（含全局回归与 HEAD 对比、HTTP 200）。feat 提交 `626dfb86b`（4 文件 +748，隔离索引 index-g6a31 白名单，未 push）。
 - **编号说明**：D-715 已由并发语文能力点独立页占用（其 docs 提交 c7d50acbe 已记录改号），本节顺延 D-717（数学 2.4 为 D-716）。
 - **待拍板**：第二梯队推荐 A 推进中（下一节 3.3 工程问题）；范围 A/B/C 超时按 best judgment 取 A，批末说明，用户可否决。
+
+## D-718 marble.html 换成首页那套节页皮：guide.css 共用 + 同骨架单栏（2026-12-29）
+
+- **决定**：`output/web/marble.html` 从暖纸 `tokens.css` 换到首页皮，并改成同骨架：吸顶 `.gbar` + 扉页带（标题 | 竖线说明 | 「回课本指南」次按钮）+ 一张 `.card` 载下划线页签 / 图表 / notes。取 B 档：换皮 + 换骨架，**不加左栏目录**（单栏）。
+- **理由**：两页原本是两套视觉体系（首页 `#f6f6f8` 冷纸 + 白卡 3px + 下划线签；本页 `#fff8ee` 暖纸 + 橙色圆点栅格 + 18px 圆角硬阴影 + 胶囊签），从首页点进对照页像换了个站。单栏是硬约束：图表 `min-width:1000px`，单栏卡片内宽 1184−92=**1092** 装得下；走两栏只剩 840，图要缩、徽章与长域名折行全得重算，不值当。
+- **落地四点**：①首页那段 CSS 从 `scripts/home_guide.py` 抽成 `web/templates/guide.css`，两个构建脚本都内联读它（沿用 `tokens.css` 的既有读法）；重跑首页 **index.html 逐字节相同**。②`build_marble_html.py` 的 `M_LIGHT/M_DARK/INK/SUB/LINE` 与图内零散 `fill` 换成冷色一组（`#bfe0f4 / #0b63b6 / #1b1b1f / #4a4a52 / #e4e5e9 / #f6f6f8`），徽章三色改取 `--line / --gold / --blue` 那三组；顺带把「图是数学蓝、页签却是各科品牌色」这处自相矛盾统一成一种蓝。③页签改 `role=tab` + `aria-selected` + `hidden`，右上角 `<em>` 记 Marble 侧条数（同首页「数学 23 册」那一枚）。④面板 id `p-x` → `pn-x`，仓库内无 `#p-*` 锚点引用；`marble.html?s=sci` 这类入口照旧可用。
+- **未做与已知限制**：其余 10 个对照/星图页（chnmap、enmap、phymap、chemmap、histmap、mathematics、marble-cover、marble-curriculum、marble-hs、curriculum-std）仍暖纸，它们与 `today/process` 共用 `tokens.css`，整族迁移要连那份 tokens 一起动，等本页成品看过再定。≤820 窄屏图表仍靠横向滑动看右侧徽章，与改前一致，未新增退化。
+- **该推翻的情形**：若以后要让对照页保留「按科目分品牌色」（本页已统一成一种蓝），或整族迁进 `guide.css`，按新决策覆盖本条。
+

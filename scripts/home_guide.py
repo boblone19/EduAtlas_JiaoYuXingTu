@@ -41,339 +41,11 @@ TAB_LABEL = dict(TAB_ORDER)
 # 剩下的按册排成表（D-599）。所以哪一册迁完，它自己从旧表里消失、出现在学段册表里。
 STAGE_CN = {"primary": "小学", "junior": "初中", "senior": "高中"}
 
-CSS = """
-/* 首页 = 节页体系里的一页。配色/字形/圆角全部沿用 prim 节页：
-   冷纸 #f6f6f8、白卡 3px、内盒 8px、雅黑标题 + 宋体正文、蓝 #0b63b6、
-   金色 #c98a2b 只留给「内容拓展」。 */
-*{box-sizing:border-box}
-html,body{margin:0;padding:0}
-body.guide{
-  --paper:#f6f6f8;--card:#fff;--ink:#1b1b1f;--sub:#5f5f67;--mute:#9a9aa2;
-  --line:#e4e5e9;--line-soft:#eff0f3;
-  --blue:#0b63b6;--blue-soft:#eaf4fb;--blue-tag:#bfe0f4;--blue-deep:#0a4f92;
-  --gold:#c98a2b;--gold-soft:#fdf8ee;--gold-line:#e3c489;--gold-ink:#8a5a12;
-  --warm-soft:#fbf4e4;--green-soft:#e8f2f0;--sum-soft:#eae8f2;
-  background:var(--paper);color:var(--ink);
-  font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
-  font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;
-}
-a{color:inherit;text-decoration:none}
-.serif,p{font-family:"Songti SC","Source Han Serif SC",SimSun,serif}
-
-/* ── 顶栏：与节页 .topbar 同一副骨架 ───────────────────────────────── */
-.gbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
-.gbar .in{max-width:1240px;margin:0 auto;padding:12px 28px;display:flex;align-items:baseline;
-  gap:14px;flex-wrap:wrap}
-.gbar .home{font-size:15px;font-weight:600;color:#1b1b1f}
-.gbar .home a:hover{color:var(--blue)}
-.gbar .book,.gbar .cur{font-size:13px;color:#6a6a72}
-.gbar .sep{font-size:13px;color:#c9c9d0}
-.gbar .right{margin-left:14px;font-size:12.5px;color:#9a9aa2}
-.gbar .right b{color:var(--blue);font-weight:600}
-
-/* ── 扉页 ──────────────────────────────────────────────────────────── */
-.hero{background:#fff;border-bottom:1px solid var(--line)}
-/* 扉页排成一条信息带：标题 | 三层体系 | 四个总数 + 星图入口（D-568） */
-.hero .in{max-width:1240px;margin:0 auto;padding:24px 28px 16px}
-.hero-top{display:flex;align-items:flex-end;justify-content:space-between;
-  gap:20px;flex-wrap:wrap}
-.kick{margin:0 0 10px 4px;padding-left:18px;border-left:1px solid var(--line);
-  font-size:12px;letter-spacing:.14em;color:#9a9aa2;white-space:nowrap}
-.hero h1{margin:0 0 2px;font-size:34px;line-height:1.2;font-weight:600;letter-spacing:.04em}
-.hero h1 span{color:var(--blue)}
-.hero .lead{margin:10px 0 0;max-width:1140px;font-size:15px;
-  line-height:1.95;color:#4a4a52;text-wrap:pretty}
-.hero .lead b{color:#1b1b1f;font-weight:600;white-space:nowrap}
-/* 统计与「看星图」按钮同一行：按钮靠右、与统计底线齐，省掉独占的一行 */
-.stats-row{display:flex;align-items:flex-end;justify-content:flex-end;gap:20px;
-  flex-wrap:nowrap;margin:0 0 2px}
-.stats{display:flex;gap:34px;flex-wrap:wrap}
-.stat b{display:block;font-size:24px;line-height:1.2;font-weight:600;letter-spacing:.01em}
-.stat span{font-size:12.5px;color:#8a8a92}
-.stat+.stat{padding-left:34px;border-left:1px solid var(--line)}
-
-/* ── 骨架：左栏目录 + 右栏白卡 ─────────────────────────────────────── */
-.layout{max-width:1240px;margin:0 auto;padding:0 28px 76px;
-  display:grid;grid-template-columns:206px minmax(0,1fr);gap:46px;align-items:start}
-.layout>.col{min-width:0}
-.toc{position:sticky;top:64px;padding-top:34px;font-size:14px}
-.toc .toc-h{margin:0 0 8px;padding-left:12px;font-size:11.5px;letter-spacing:.16em;color:#b0b0b8}
-.toc .toc-h+.toc-h,.toc a+a.second{margin-top:0}
-.toc a{display:block;padding:7px 10px 7px 12px;border-left:2px solid transparent;border-radius:6px;
-  color:#4a4a52;line-height:1.5;transition:background .12s,color .12s}
-.toc a:hover{background:#eeeef2;color:var(--ink)}
-.toc a.on{background:#fff;color:var(--blue);border-left-color:var(--blue);font-weight:600;
-  box-shadow:0 1px 3px rgba(0,0,0,.05)}
-.toc a .n{font-family:"Times New Roman",serif;font-size:12.5px;color:#b3b3bb;margin-right:8px}
-.toc a.on .n{color:var(--blue)}
-.toc .gap{height:18px}
-
-.card{background:var(--card);border:1px solid var(--line);border-radius:3px;
-  padding:38px 46px 40px;margin-top:24px}
-.col>.card:first-child{margin-top:30px}
-.card h2{margin:0 0 6px;font-size:22px;line-height:1.4;font-weight:600;letter-spacing:.01em}
-.card h2 .no{font-family:"Times New Roman",serif;font-size:15px;color:var(--blue);
-  letter-spacing:.08em;margin-right:12px;vertical-align:3px}
-.card .sub{margin:0 0 24px;font-size:12.5px;line-height:1.95;color:#a0a0a8}
-.card .sub b{color:#7a7a82;font-weight:600}
-.card p{font-size:17px;line-height:2.02;margin:0 0 14px;text-indent:2em;text-align:justify}
-.card p.ni{text-indent:0}
-.card p:last-child{margin-bottom:0}
-.card h3{margin:26px 0 10px;font-size:15.5px;font-weight:600}
-.card h3:first-child{margin-top:0}
-.card b.hl{font-weight:600}
-.card a.lk{color:var(--blue-deep);border-bottom:1px solid var(--blue-tag)}
-.card a.lk:hover{border-bottom-color:var(--blue)}
-
-
-/* 版式示意 */
-.anat{margin:6px 0 0}
-.anat svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
-.legend{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;margin:20px 0 0;padding:0}
-.legend li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.85;color:#4a4a52}
-.legend .ln{flex:none;width:19px;height:19px;margin-top:3px;border-radius:50%;background:var(--blue);
-  color:#fff;font:600 11.5px/19px "Times New Roman",serif;text-align:center}
-.legend b{color:#1b1b1f;font-weight:600}
-
-/* 册表 */
-table.books{width:100%;border-collapse:collapse;margin:2px 0 6px;font-size:14px}
-table.books th,table.books td{text-align:left;vertical-align:top;padding:14px 12px;
-  border-bottom:1px solid var(--line-soft)}
-table.books thead th{padding:0 12px 9px;font-size:11.5px;font-weight:600;letter-spacing:.14em;
-  color:#9a9aa2;border-bottom:1px solid var(--line)}
-table.books th.g{width:74px;padding-top:17px;font-size:13px;font-weight:600;color:#6a6a72;white-space:nowrap}
-table.books tbody tr:hover{background:#fafbfd}
-table.books td.na{color:#c9c9d1;padding-top:16px}
-table.books.hs thead th.g{padding-top:0;font-size:11.5px;letter-spacing:.14em;color:#a8a8b0}
-.bk{display:flex;flex-direction:column;gap:6px}
-.bk-t{font-size:14.5px;font-weight:600;color:#1b1b1f;transition:color .12s}
-.bk-t::after{content:"↗";margin-left:6px;font-size:10.5px;color:#c9c9d1;vertical-align:1px}
-.bk:hover .bk-t{color:var(--blue)}
-.bk:hover .bk-t::after{color:var(--blue)}
-.bk-m{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:12.5px;color:#8a8a92}
-.bk-m .num{white-space:nowrap}
-.tg{font-style:normal;padding:0 7px;border:1px solid var(--line);border-radius:999px;
-  background:#fafbfc;font-size:11.5px;line-height:1.65;color:#8a8a92;white-space:nowrap}
-.tg.w{border-color:var(--blue-tag);background:var(--blue-soft);color:var(--blue-deep)}
-.tg.a{border-color:var(--gold-line);background:var(--gold-soft);color:var(--gold-ink)}
-.notes{list-style:none;margin:18px 0 0;padding:18px 0 0;border-top:1px dashed var(--line);
-  font-size:13px;line-height:2;color:#6a6a72}
-.notes li{padding-left:16px;position:relative}
-.notes li::before{content:"·";position:absolute;left:4px;color:#b9b9c1}
-.notes b{color:#4a4a52;font-weight:600}
-.notes a{color:var(--blue-deep);border-bottom:1px solid var(--blue-tag)}
-
-/* 课本：一科一个页签；页签里先是小学册表，再是还没换新版的学段（一行一段） */
-.tabs{display:flex;gap:4px;margin:18px 0 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.tabs button{appearance:none;-webkit-appearance:none;border:0;background:none;cursor:pointer;
-  padding:9px 15px 11px;margin-bottom:-1px;border-bottom:2px solid transparent;border-radius:3px 3px 0 0;
-  font:600 14.5px/1.4 "Microsoft YaHei",sans-serif;color:#8a8a92;
-  transition:color .12s,background .12s}
-.tabs button:hover{color:var(--blue-deep);background:#f6fafd}
-.tabs button[aria-selected="true"]{color:var(--blue-deep);border-bottom-color:var(--blue)}
-.tabs button em{font:400 11.5px/1 "Microsoft YaHei",sans-serif;font-style:normal;color:#a8a8b0;margin-left:7px}
-.tabs button[aria-selected="true"] em{color:var(--blue)}
-.tabs button:focus-visible{outline:2px solid var(--blue-tag);outline-offset:-2px}
-.panel[hidden]{display:none}
-.card .panel .psub{margin:0 0 18px;font-size:12.5px;line-height:1.95;color:#a0a0a8;
-  text-indent:0;text-align:left}
-.card .panel .psub b{color:#7a7a82;font-weight:600}
-
-/* 页签里的学段：段头 + 册表；旧段坠在册表说明下面，一行一段 */
-h4.seg{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 12px;
-  font-size:15px;font-weight:600;color:#1b1b1f;letter-spacing:.02em}
-h4.seg b{font-weight:600}
-h4.seg span{font:400 12.5px/1.8 "Microsoft YaHei",sans-serif;color:#9a9aa2;letter-spacing:0}
-/* .olds / .old 一整族随「一行旧段 + 二段入口」退役（D-599）：旧册一律排成册表 */
-.nw{white-space:nowrap}
-.s-chn{--sc:#c2701c;--sc-soft:#fcf2e4}
-.s-math{--sc:#1e63b0;--sc-soft:#eaf2fb}
-.s-en{--sc:#0f766e;--sc-soft:#e7f3f1}
-.s-phy{--sc:#6d28d9;--sc-soft:#f1ecfb}
-.s-chem{--sc:#15803d;--sc-soft:#e8f5ec}
-.s-bio{--sc:#6b7f19;--sc-soft:#f1f4e2}
-.s-hist{--sc:#a16207;--sc-soft:#fbf2e0}
-.s-other{--sc:#8a8a92;--sc-soft:#f3f4f6}
-
-/* 看体系：星图入口卡（封面 + 一句话 + 按钮），下面是六张分科图 */
-.star{display:grid;grid-template-columns:300px 1fr;gap:26px;align-items:center;
-  margin:4px 0 6px;padding:18px 20px;border:1px solid var(--line);border-radius:8px;
-  background:linear-gradient(180deg,#fbfdff,#f6fafd);text-decoration:none;color:inherit;
-  transition:border-color .14s,box-shadow .14s}
-.star:hover{border-color:#cddced;box-shadow:0 1px 8px rgba(11,99,182,.07)}
-.star svg{display:block;width:100%;height:auto}
-.star-tx{min-width:0}
-.star-tx b{display:block;font:600 17px/1.5 "Microsoft YaHei",sans-serif;color:#1b1b1f}
-.star-tx b span{margin-left:9px;font-size:12.5px;font-weight:400;color:#9a9aa2;letter-spacing:.02em}
-.star-tx em{display:block;margin:7px 0 12px;font:400 13px/1.9 "Microsoft YaHei",sans-serif;
-  font-style:normal;color:#7a7a82}
-.star-go{display:inline-block;padding:6px 15px;border-radius:999px;background:var(--blue-deep);
-  color:#fff;font:600 12.5px/1.6 "Microsoft YaHei",sans-serif}
-.star:hover .star-go{background:#0a559c}
-.maps-h{margin:26px 0 12px;font-size:11.5px;letter-spacing:.14em;color:#9a9aa2;font-weight:600}
-/* 扉页那枚次按钮：只开星图，弱样式，不抢「找册」 */
-.hero-act{margin:0 0 3px}
-.hero-act a{display:inline-block;padding:7px 15px;border:1px solid var(--line);border-radius:999px;
-  background:#fff;color:#5f6b78;font:400 13px/1.6 "Microsoft YaHei",sans-serif;text-decoration:none;
-  transition:color .12s,border-color .12s}
-.hero-act a:hover{color:var(--blue-deep);border-color:#cddced}
-
-/* 六张图 / 工具 */
-.mapl{list-style:none;margin:2px 0 0;padding:0}
-.mapl li{display:grid;grid-template-columns:158px minmax(0,1fr);gap:18px;padding:14px 2px;
-  border-bottom:1px solid var(--line-soft)}
-.mapl li:last-child{border-bottom:0}
-.mapl .mh{font-size:14.5px;font-weight:600;line-height:1.5}
-.mapl .mh em{display:block;margin-top:3px;font-style:normal;font-size:11.5px;
-  font-weight:400;color:#a0a0a8;letter-spacing:.02em}
-.mapl .md{font-size:13.5px;line-height:1.9;color:#5c5c64}
-.mapl a:hover .mh{color:var(--blue)}
-.tools{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:2px 0 0}
-/* 能动手的器材：原旧册架底部那几张卡，现在收成 05 卡底一行胶囊（D-548） */
-.inst{margin:20px 0 0;padding:15px 16px 13px;border:1px solid var(--line);border-radius:8px;background:#fcfdff}
-.inst-h{margin:0 0 10px;line-height:1.8}
-.inst-h b{display:block;margin-bottom:3px;font-size:13.5px;color:var(--ink)}
-.inst-h span{font-size:12.5px;color:#8a8a92}
-.inst-l{display:flex;flex-wrap:wrap;gap:7px;margin:0;padding:0;list-style:none}
-.inst-l a{display:inline-block;padding:3px 10px;border-radius:999px;background:#fff;border:1px solid #dde5ee;
-  color:#41505f;font-size:12.5px;line-height:1.7;text-decoration:none;transition:color .12s,border-color .12s}
-.inst-l a:hover{color:#0b63b6;border-color:#b9cfe4}
-.inst-l a i{margin-left:6px;font-style:normal;color:#a8a8b0;font-size:11.5px}
-
-.tool{display:block;padding:14px 16px 12px;border:1px solid var(--line);border-radius:8px;
-  background:#fcfcfd;transition:border-color .12s,background .12s}
-.tool:hover{border-color:var(--blue-tag);background:#f7fbfe}
-.tool b{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
-.tool span{display:block;font-size:12.5px;line-height:1.75;color:#8a8a92}
-.tool.static{cursor:default;grid-column:1/-1}
-.tool.static:hover{border-color:var(--line);background:#fcfcfd}
-footer{max-width:1240px;margin:0 auto;padding:0 28px 64px;font-size:12.5px;line-height:2;color:#9a9aa2}
-footer b{color:#6a6a72;font-weight:600}
-
-/* ── 错题本（共用 web/templates/wrongbook.js，样式按新皮肤重画一版）─────
-   老门户是暖色一套；这里只换色与圆角：徽标虚线描边、弹窗 6px、蓝为主色。 */
-body.guide{--berry:#b0243a;--grass:#16794f;--sky:#0b63b6;--paper-2:#f0f1f4;
-  --kai:"Songti SC","Source Han Serif SC",SimSun,serif}
-.wb-slot{display:flex;align-items:center;margin-left:auto}
-.wb-badge{border:1px dashed #cfd0d6;background:#fff;color:#6a6a72;font-size:12px;
-  padding:4px 11px;border-radius:999px;white-space:nowrap;cursor:pointer;font-family:inherit}
-.wb-badge.on{border-style:solid;border-color:var(--berry);color:var(--berry)}
-.wb-badge:hover{border-color:var(--berry);color:var(--berry)}
-.wb-mask{position:fixed;inset:0;z-index:60;background:rgba(27,27,31,.42);display:flex;
-  align-items:center;justify-content:center;padding:20px}
-.wb-box{background:#fff;border:1px solid var(--line);border-radius:6px;width:min(680px,100%);
-  max-height:86vh;display:flex;flex-direction:column;box-shadow:0 18px 48px rgba(27,27,31,.22)}
-.wb-head{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line)}
-.wb-head h3{margin:0;font-size:16px;font-family:var(--kai)}
-.wb-x{margin-left:auto;border:none;width:28px;height:28px;border-radius:50%;background:var(--paper-2);
-  color:#6a6a72;font-size:17px;line-height:1;cursor:pointer}
-.wb-body{padding:14px 20px 18px;overflow:auto}
-.wb-tip{font-size:12.5px;color:#8a8a92;margin-bottom:10px}
-.wb-list{display:flex;flex-direction:column;gap:8px}
-.wb-row{display:flex;align-items:center;gap:10px;background:#fbfbfc;border:1px solid var(--line);
-  border-radius:8px;padding:8px 12px}
-.wb-main{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-width:0}
-.wb-main b{font-size:18px;font-family:var(--kai)}
-.wb-ans{color:var(--grass);font-size:13.5px}
-.wb-mine{color:var(--berry);font-size:12.5px;text-decoration:line-through}
-.wb-meta{color:#9a9aa2;font-size:11.5px}
-.wb-right{margin-left:auto;display:flex;align-items:center;gap:8px}
-.wb-n{font-size:12px;color:var(--berry);background:#fdeef0;border-radius:999px;padding:1px 8px}
-.wb-go{font-size:12px;color:var(--sky);white-space:nowrap}
-.wb-acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
-.wb-btn{border:1px solid var(--sky);background:var(--sky);color:#fff;font-size:13.5px;
-  padding:8px 16px;border-radius:999px;cursor:pointer;font-family:inherit}
-.wb-btn.ghost{background:transparent;color:#6a6a72;border-color:var(--line)}
-.wb-empty{color:#8a8a92;font-size:13px;line-height:1.8;padding:14px 4px}
-.wb-bar{font-size:12.5px;color:#8a8a92;margin-bottom:8px}
-.wb-q{font-size:50px;line-height:1.2;font-family:var(--kai);text-align:center;margin:6px 0 2px;letter-spacing:4px}
-.wb-q.big{font-size:58px}
-.wb-ask{text-align:center;color:#8a8a92;font-size:13px;margin-bottom:14px}
-.wb-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
-.wb-opt{border:1px solid var(--line);background:#fff;border-radius:8px;padding:11px 6px;
-  font-size:20px;letter-spacing:.5px;cursor:pointer;font-family:inherit}
-.wb-opt:hover:not(:disabled){border-color:var(--sky)}
-.wb-opt.ok{background:#e8f6f0;border-color:var(--grass);color:#2f6f5b}
-.wb-opt.bad{background:#fdeef0;border-color:var(--berry);color:#a2333f}
-.wb-opt:disabled{cursor:default;opacity:.9}
-.wb-done{text-align:center;font-size:14.5px;padding:12px 0}
-
-@media (max-width:1080px){
-  .gbar .in{padding:12px 20px}
-  .hero .in{padding:34px 20px 26px}
-  .hero-top{display:block}
-  .hero h1{font-size:34px;margin:10px 0 12px}
-  .kick{margin:0 0 8px;padding-left:0;border-left:0}
-  .stats-row{justify-content:flex-start;margin:18px 0 0;flex-wrap:wrap}
-  .layout{grid-template-columns:1fr;gap:0;padding:0 20px 60px}
-  .toc{position:static;display:flex;flex-wrap:wrap;gap:6px;padding:16px 0 14px;
-    border-bottom:1px solid var(--line)}
-  .toc .toc-h{display:none}
-  .toc .gap{display:none}
-  .toc a{border:1px solid var(--line);border-radius:999px;background:#fff;font-size:13px;
-    padding:5px 12px}
-  .toc a .n{display:none}
-  .toc a.on{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:none}
-  .col>.card:first-child{margin-top:20px}
-  .card{padding:28px 22px 30px}
-}
-@media (max-width:900px){
-  .card p{text-align:left}
-  .stats-row{display:block}
-  .hero-act{margin:18px 0 0}
-}
-@media (max-width:720px){
-  .gbar .right{margin-left:0;width:100%}
-  .hero h1{font-size:30px}
-  .hero .lead{font-size:14.5px}
-  .kick{font-size:11.5px;letter-spacing:.14em}
-  .stats{gap:22px}
-  .stat+.stat{padding-left:22px}
-  .stat b{font-size:22px}
-  .legend{grid-template-columns:1fr}
-  .tools{grid-template-columns:1fr}
-  .tabs button{padding:8px 11px 10px;font-size:13.5px}
-  table.books th.g{width:52px;padding-top:16px}
-  .bk-m{flex-direction:column;align-items:flex-start;gap:5px}
-  .mapl li{grid-template-columns:1fr;gap:5px}
-  .star{grid-template-columns:1fr;gap:14px;padding:16px}
-  .star svg{max-width:340px}
-}
-@media (max-width:640px){.right .wide-only{display:none}
-  /* 七科页签在手机上一行放不下，改成横向滚动的胶囊，不折行、不换行占两排 */
-  .tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;
-    scrollbar-width:none;border-bottom:1px solid var(--line)}
-  .tabs::-webkit-scrollbar{display:none}
-  .tabs button{flex:0 0 auto;background:#f7f8fa;border-radius:999px;margin-bottom:10px;
-    border-bottom:2px solid transparent}
-  .tabs button[aria-selected="true"]{background:var(--blue-deep);color:#fff}
-  .tabs button[aria-selected="true"] em{color:#d6e8f8}
-  .tabs button:hover{background:#eef4fa}
-  /* 册表在窄屏改成「一年级」一行两格：三列表最小宽度会把页面顶宽 */
-  table.books thead{display:none}
-  table.books tbody{display:block}
-  table.books tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;
-    padding:13px 0 11px;border-bottom:1px solid var(--line-soft)}
-  table.books tbody tr:hover{background:none}
-  table.books th.g{grid-column:1 / -1;width:auto;padding:0 0 6px;font-size:12px;
-    letter-spacing:.1em;color:#9a9aa2}
-  table.books td{padding:0;border:0}
-  table.books.hs tbody tr{grid-template-columns:1fr}
-  table.books.hs tbody th.g{display:none}
-  .bk-t::after{display:none}
-  .bk-t{font-size:14px}
-  .bk-m{gap:4px}
-}
-@media print{
-  .gbar,.toc{display:none}
-  .layout{display:block;padding:0}
-  .card{break-inside:avoid;border-color:#ddd}
-  /* 页签在纸上点不动：印的时候把每一科都摊开，一科一表 */
-  .tabs{display:none}
-  .panel[hidden]{display:block}
-  .panel+.panel{margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}
-}
-"""
+# 全站「节页皮」一份：冷纸 #f6f6f8、白卡 3px、雅黑标题 + 宋体正文、蓝 #0b63b6。
+# 抽到 web/templates/guide.css，首页与 marble.html 对照页共用一份，避免两处各写一套。
+# 页面自己的样式写在它后面覆盖（见各构建脚本的 <style> 后半段）。
+GUIDE_CSS = ROOT / "web" / "templates" / "guide.css"
+CSS = GUIDE_CSS.read_text(encoding="utf-8")
 
 # 教育星图的封面：两朵盘并排、星点按域撒开。不写数字、不引外部图，跟着首页一起双击就能看。
 STAR_SVG = """<svg viewBox="0 12 400 146" role="img" aria-label="教育星图 · 星系群示意：两朵盘并排">
@@ -609,6 +281,19 @@ def chn_skill_n(domain: str) -> int:
     except Exception:
         return 0
     return int((meta.get("by_domain_author") or {}).get(domain, 0) or 0)
+
+
+def chn_refined_n() -> int:
+    """语文能力点页里的「教材拆条」条数（D-716）：把单元目标那句朗读 + 读准生字新词拆成两个动作，
+    单独计数、不并入 686 条教材口径。数字从 chn_skill_framework.json 的 meta 现读。"""
+    p = DERIVED / "chn" / "chn_skill_framework.json"
+    if not p.exists():
+        return 0
+    try:
+        meta = json.loads(p.read_text(encoding="utf-8")).get("meta") or {}
+    except Exception:
+        return 0
+    return int(meta.get("n_refined") or 0)
 
 
 def unit_word(book: str) -> str:
@@ -1314,8 +999,9 @@ def render(grade_html: str, book_href) -> str:
                      '<li><b>会认 / 会写</b>是 %d 册按字去重后的合计数，单册字数在节页生字表和字词索引里。</li>'
                      '<li>按字查课文：<a class="lk" href="prim/chn/chars.html">字词索引</a>（一字一条，回链到那一课）；'
                      '按能力点查：<a class="lk" href="prim/chn/skills.html">语文能力点</a>'
-                     '（语法与标点 %d 条 + 字形与词语 %d 条，来自课外专项讲义，每条带出处）。</li>'
-                     % (n, chn_skill_n("Grammar & Punctuation"), chn_skill_n("Spelling & Word Study"))
+                     '（教材目标拆条 %d 条 + 课外专项 语法与标点 %d 条、字形与词语 %d 条，每条带出处）。</li>'
+                     % (n, chn_refined_n(), chn_skill_n("Grammar & Punctuation"),
+                        chn_skill_n("Spelling & Word Study"))
                      + addl_li
                      + '</ul>')
         elif subj == "en":
