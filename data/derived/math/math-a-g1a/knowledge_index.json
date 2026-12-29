@@ -420,14 +420,101 @@
         "printed_start": 44,
         "printed_end": 62
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-a-g1a:u2:g1",
+          "type": "skill",
+          "text": "会用不等式（组）表示实际问题中的不等关系。",
+          "from": "2.1 正文（p44–45）用不等式表示不等关系"
+        },
+        {
+          "id": "mg:math-a-g1a:u2:g2",
+          "type": "skill",
+          "text": "会用「作差法」比较两个代数式的大小（作差 → 变形 → 定号 → 结论）。",
+          "from": "2.1 例1（p45）比较（x+2）（x+3）与（x+1）（x+4）的大小"
+        },
+        {
+          "id": "mg:math-a-g1a:u2:g3",
+          "type": "concept",
+          "text": "能说出等式的基本性质，并类比出不等式的对称性、传递性、可加性与可乘性。",
+          "from": "2.1 正文（p46–48）等式性质与不等式性质"
+        },
+        {
+          "id": "mg:math-a-g1a:u2:g4",
+          "type": "concept",
+          "text": "知道不等式两边同乘（除）一个数时，c>0 不等号方向不变、c<0 方向改变。",
+          "from": "2.1 性质 4–6（p47–48）"
+        },
+        {
+          "id": "mg:math-a-g1a:u2:g5",
+          "type": "skill",
+          "text": "会用不等式的性质证明简单的不等式。",
+          "from": "2.1 例2（p49）已知 a>b>0，c<0，求证"
+        },
+        {
+          "id": "mg:math-a-g1a:u2:g6",
+          "type": "concept",
+          "text": "知道基本不等式 √(ab) ≤ (a+b)/2（a>0，b>0），能说出算术平均数、几何平均数以及等号成立的条件 a=b。",
+          "from": "2.2 正文（p51–52）基本不等式的定义与几何解释"
+        },
+        {
+          "id": "mg:math-a-g1a:u2:g7",
+          "type": "skill",
+          "text": "会用基本不等式求最值：积为定值时和最小、和为定值时积最大，并能说明「一正、二定、三相等」。",
+          "from": "2.2 例1、例2（p53–54）"
+        },
+        {
+          "id": "mg:math-a-g1a:u2:g8",
+          "type": "skill",
+          "text": "会用基本不等式解决实际最优化问题（矩形菜园、无盖贮水池造价）。",
+          "from": "2.2 例3、例4（p55–56）"
+        },
+        {
+          "id": "mg:math-a-g1a:u2:g9",
+          "type": "concept",
+          "text": "能说出一元二次不等式的定义与一般形式 ax²+bx+c>0（a≠0）。",
+          "from": "2.3 正文（p57）一元二次不等式的定义"
+        },
+        {
+          "id": "mg:math-a-g1a:u2:g10",
+          "type": "concept",
+          "text": "知道二次函数的零点就是对应一元二次方程的根，能把二次函数、一元二次方程、一元二次不等式三者对应起来。",
+          "from": "2.3 正文（p58）零点与「三个二次」的对应"
+        },
+        {
+          "id": "mg:math-a-g1a:u2:g11",
+          "type": "skill",
+          "text": "会用图象法求一元二次不等式的解集，并能按 Δ>0、Δ=0、Δ<0 三种情形分别处理。",
+          "from": "2.3 例1–例3（p59–60）"
+        },
+        {
+          "id": "mg:math-a-g1a:u2:g12",
+          "type": "skill",
+          "text": "会用一元二次不等式解决实际问题（流水线创收、刹车距离）。",
+          "from": "2.3 例4、例5（p61–62）"
+        }
+      ],
       "points": [
         {
           "id": "km:math-a-g1a:ch2:topic",
           "type": "topic",
           "label": "第二章 一元二次函数、方程和不等式",
           "page": 44,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-a-g1a:u2:g1",
+            "mg:math-a-g1a:u2:g2",
+            "mg:math-a-g1a:u2:g3",
+            "mg:math-a-g1a:u2:g4",
+            "mg:math-a-g1a:u2:g5",
+            "mg:math-a-g1a:u2:g6",
+            "mg:math-a-g1a:u2:g7",
+            "mg:math-a-g1a:u2:g8",
+            "mg:math-a-g1a:u2:g9",
+            "mg:math-a-g1a:u2:g10",
+            "mg:math-a-g1a:u2:g11",
+            "mg:math-a-g1a:u2:g12"
+          ]
         },
         {
           "id": "km:math-a-g1a:ch2:sec:2.1",
@@ -437,7 +524,21 @@
           "page": 44,
           "evidence": "section",
           "file": "math-a-g1a-2-1.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1a:u2:g1",
+            "mg:math-a-g1a:u2:g2",
+            "mg:math-a-g1a:u2:g3",
+            "mg:math-a-g1a:u2:g4",
+            "mg:math-a-g1a:u2:g5",
+            "mg:math-a-g1a:u2:g6",
+            "mg:math-a-g1a:u2:g7",
+            "mg:math-a-g1a:u2:g8",
+            "mg:math-a-g1a:u2:g9",
+            "mg:math-a-g1a:u2:g10",
+            "mg:math-a-g1a:u2:g11",
+            "mg:math-a-g1a:u2:g12"
+          ]
         },
         {
           "id": "km:math-a-g1a:ch2:sec:2.2",
@@ -447,7 +548,21 @@
           "page": 51,
           "evidence": "section",
           "file": "math-a-g1a-2-2.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1a:u2:g1",
+            "mg:math-a-g1a:u2:g2",
+            "mg:math-a-g1a:u2:g3",
+            "mg:math-a-g1a:u2:g4",
+            "mg:math-a-g1a:u2:g5",
+            "mg:math-a-g1a:u2:g6",
+            "mg:math-a-g1a:u2:g7",
+            "mg:math-a-g1a:u2:g8",
+            "mg:math-a-g1a:u2:g9",
+            "mg:math-a-g1a:u2:g10",
+            "mg:math-a-g1a:u2:g11",
+            "mg:math-a-g1a:u2:g12"
+          ]
         },
         {
           "id": "km:math-a-g1a:ch2:sec:2.3",
@@ -457,7 +572,21 @@
           "page": 57,
           "evidence": "section",
           "file": "math-a-g1a-2-3.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1a:u2:g1",
+            "mg:math-a-g1a:u2:g2",
+            "mg:math-a-g1a:u2:g3",
+            "mg:math-a-g1a:u2:g4",
+            "mg:math-a-g1a:u2:g5",
+            "mg:math-a-g1a:u2:g6",
+            "mg:math-a-g1a:u2:g7",
+            "mg:math-a-g1a:u2:g8",
+            "mg:math-a-g1a:u2:g9",
+            "mg:math-a-g1a:u2:g10",
+            "mg:math-a-g1a:u2:g11",
+            "mg:math-a-g1a:u2:g12"
+          ]
         }
       ],
       "stats": {
@@ -476,14 +605,94 @@
         "printed_start": 67,
         "printed_end": 103
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-a-g1a:u3:g1",
+          "type": "concept",
+          "text": "能说出函数的概念（定义域、值域、对应关系三要素），会判断两个函数是否为同一个函数。",
+          "from": "3.1 正文（p67–68）、例3（p70）"
+        },
+        {
+          "id": "mg:math-a-g1a:u3:g2",
+          "type": "skill",
+          "text": "会求简单函数的定义域（含分式、根式与实际背景的限制）。",
+          "from": "3.1 例2（p69）"
+        },
+        {
+          "id": "mg:math-a-g1a:u3:g3",
+          "type": "skill",
+          "text": "会用区间记号（闭区间、开区间、半开半闭区间）表示函数的定义域与值域。",
+          "from": "3.1 正文（p68–69）区间的定义"
+        },
+        {
+          "id": "mg:math-a-g1a:u3:g4",
+          "type": "skill",
+          "text": "会用解析法、图象法、列表法三种表示法表示同一个函数，并说出各自的适用场合。",
+          "from": "3.1 例4（p71）笔记本单价问题"
+        },
+        {
+          "id": "mg:math-a-g1a:u3:g5",
+          "type": "skill",
+          "text": "会画分段函数的图象，会用分段函数刻画实际问题（出租车计费、个人所得税）。",
+          "from": "3.1 例5（p72）、例8（p80–81）"
+        },
+        {
+          "id": "mg:math-a-g1a:u3:g6",
+          "type": "skill",
+          "text": "会用 max、min 记号把两个函数写成分段函数（如 M(x)=max{f(x)，g(x)}）并画出图象。",
+          "from": "3.1 例6（p73）给定 f(x)=x+1、g(x)=(x+1)²，作 max 分段函数"
+        },
+        {
+          "id": "mg:math-a-g1a:u3:g7",
+          "type": "skill",
+          "text": "理解增函数、减函数的定义，会用定义证明函数在给定区间上的单调性（取值 → 作差 → 变形定号 → 结论）。",
+          "from": "3.2 正文（p84–86）、例1–例3（p86–88）"
+        },
+        {
+          "id": "mg:math-a-g1a:u3:g8",
+          "type": "skill",
+          "text": "会求函数的最大值、最小值（由图象读最值、二次函数最值、实际情境最值）。",
+          "from": "3.2 例4（p89）、例5（p91）"
+        },
+        {
+          "id": "mg:math-a-g1a:u3:g9",
+          "type": "skill",
+          "text": "理解奇函数、偶函数的定义，会判断函数的奇偶性并说明图象的对称性。",
+          "from": "3.2 正文（p93–94）、例6（p94）"
+        },
+        {
+          "id": "mg:math-a-g1a:u3:g10",
+          "type": "concept",
+          "text": "知道五个常见幂函数 y=x、y=x²、y=x³、y=x^(1/2)、y=x^(−1) 的图象与性质（定义域、奇偶性、单调性）。",
+          "from": "3.3 正文（p96–98）幂函数的图象与性质"
+        },
+        {
+          "id": "mg:math-a-g1a:u3:g11",
+          "type": "skill",
+          "text": "会用一次函数、二次函数与分段函数模型解决实际问题（个税计算、平均速率）。",
+          "from": "3.4 例1、例2（p100–103）"
+        }
+      ],
       "points": [
         {
           "id": "km:math-a-g1a:ch3:topic",
           "type": "topic",
           "label": "第三章 函数的概念与性质",
           "page": 67,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-a-g1a:u3:g1",
+            "mg:math-a-g1a:u3:g2",
+            "mg:math-a-g1a:u3:g3",
+            "mg:math-a-g1a:u3:g4",
+            "mg:math-a-g1a:u3:g5",
+            "mg:math-a-g1a:u3:g6",
+            "mg:math-a-g1a:u3:g7",
+            "mg:math-a-g1a:u3:g8",
+            "mg:math-a-g1a:u3:g9",
+            "mg:math-a-g1a:u3:g10",
+            "mg:math-a-g1a:u3:g11"
+          ]
         },
         {
           "id": "km:math-a-g1a:ch3:sec:3.1",
@@ -493,7 +702,20 @@
           "page": 67,
           "evidence": "section",
           "file": "math-a-g1a-3-1.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1a:u3:g1",
+            "mg:math-a-g1a:u3:g2",
+            "mg:math-a-g1a:u3:g3",
+            "mg:math-a-g1a:u3:g4",
+            "mg:math-a-g1a:u3:g5",
+            "mg:math-a-g1a:u3:g6",
+            "mg:math-a-g1a:u3:g7",
+            "mg:math-a-g1a:u3:g8",
+            "mg:math-a-g1a:u3:g9",
+            "mg:math-a-g1a:u3:g10",
+            "mg:math-a-g1a:u3:g11"
+          ]
         },
         {
           "id": "km:math-a-g1a:ch3:sec:3.2",
@@ -503,7 +725,20 @@
           "page": 83,
           "evidence": "section",
           "file": "math-a-g1a-3-2.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1a:u3:g1",
+            "mg:math-a-g1a:u3:g2",
+            "mg:math-a-g1a:u3:g3",
+            "mg:math-a-g1a:u3:g4",
+            "mg:math-a-g1a:u3:g5",
+            "mg:math-a-g1a:u3:g6",
+            "mg:math-a-g1a:u3:g7",
+            "mg:math-a-g1a:u3:g8",
+            "mg:math-a-g1a:u3:g9",
+            "mg:math-a-g1a:u3:g10",
+            "mg:math-a-g1a:u3:g11"
+          ]
         },
         {
           "id": "km:math-a-g1a:ch3:sec:3.3",
@@ -513,7 +748,20 @@
           "page": 96,
           "evidence": "section",
           "file": "math-a-g1a-3-3.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1a:u3:g1",
+            "mg:math-a-g1a:u3:g2",
+            "mg:math-a-g1a:u3:g3",
+            "mg:math-a-g1a:u3:g4",
+            "mg:math-a-g1a:u3:g5",
+            "mg:math-a-g1a:u3:g6",
+            "mg:math-a-g1a:u3:g7",
+            "mg:math-a-g1a:u3:g8",
+            "mg:math-a-g1a:u3:g9",
+            "mg:math-a-g1a:u3:g10",
+            "mg:math-a-g1a:u3:g11"
+          ]
         },
         {
           "id": "km:math-a-g1a:ch3:sec:3.4",
@@ -523,7 +771,20 @@
           "page": 100,
           "evidence": "section",
           "file": "math-a-g1a-3-4.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1a:u3:g1",
+            "mg:math-a-g1a:u3:g2",
+            "mg:math-a-g1a:u3:g3",
+            "mg:math-a-g1a:u3:g4",
+            "mg:math-a-g1a:u3:g5",
+            "mg:math-a-g1a:u3:g6",
+            "mg:math-a-g1a:u3:g7",
+            "mg:math-a-g1a:u3:g8",
+            "mg:math-a-g1a:u3:g9",
+            "mg:math-a-g1a:u3:g10",
+            "mg:math-a-g1a:u3:g11"
+          ]
         }
       ],
       "stats": {
@@ -542,14 +803,115 @@
         "printed_start": 111,
         "printed_end": 163
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-a-g1a:u4:g1",
+          "type": "concept",
+          "text": "理解 n 次方根与根式的含义，会用根式的性质化简（n 为奇数、偶数时符号的处理）。",
+          "from": "4.1 正文（p111–112）、例1（p112）"
+        },
+        {
+          "id": "mg:math-a-g1a:u4:g2",
+          "type": "skill",
+          "text": "理解分数指数幂的意义 a^(m/n)=ⁿ√(a^m)（a>0），会把根式与分数指数幂互化。",
+          "from": "4.1 正文（p113–114）、例2、例3（p114–115）"
+        },
+        {
+          "id": "mg:math-a-g1a:u4:g3",
+          "type": "skill",
+          "text": "会用有理数指数幂的运算性质化简与计算（同底数幂相乘除、幂的乘方、积的乘方）。",
+          "from": "4.1 例4（p116）"
+        },
+        {
+          "id": "mg:math-a-g1a:u4:g4",
+          "type": "concept",
+          "text": "理解指数函数 y=a^x（a>0 且 a≠1）的概念，会画图象并说出 a>1 与 0<a<1 两类时的单调性与过定点。",
+          "from": "4.2 正文（p118–120）、例1（p122）"
+        },
+        {
+          "id": "mg:math-a-g1a:u4:g5",
+          "type": "skill",
+          "text": "会比较两个指数式的大小（同底用单调性、不同底借中间量或图象）。",
+          "from": "4.2 例3（p124）"
+        },
+        {
+          "id": "mg:math-a-g1a:u4:g6",
+          "type": "skill",
+          "text": "会用指数函数模型刻画指数增长与指数衰减（景区游客人次、碳14 半衰期、人口倍增期）。",
+          "from": "4.2 正文（p118–121）、例2（p123）、例4（p125–127）"
+        },
+        {
+          "id": "mg:math-a-g1a:u4:g7",
+          "type": "concept",
+          "text": "理解对数的概念 a^b=N ⇔ b=log_a N（a>0 且 a≠1，N>0），会把指数式与对数式互化。",
+          "from": "4.3 正文（p129–130）、例1（p131）"
+        },
+        {
+          "id": "mg:math-a-g1a:u4:g8",
+          "type": "concept",
+          "text": "知道常用对数 lg 与自然对数 ln 的记法，会求简单对数式的值。",
+          "from": "4.3 正文（p130）、例3（p133）"
+        },
+        {
+          "id": "mg:math-a-g1a:u4:g9",
+          "type": "skill",
+          "text": "会用对数的运算性质（积、商、幂的对数）与换底公式化简、计算。",
+          "from": "4.3 正文（p132–134）、例4（p134）"
+        },
+        {
+          "id": "mg:math-a-g1a:u4:g10",
+          "type": "concept",
+          "text": "理解对数函数 y=log_a x（a>0 且 a≠1）的概念，会画图象并说出定义域、单调性。",
+          "from": "4.4 正文（p137–139）、例1（p140）"
+        },
+        {
+          "id": "mg:math-a-g1a:u4:g11",
+          "type": "skill",
+          "text": "会比较两个对数值的大小，会用对数函数解决实际问题（物价增长、溶液 pH）。",
+          "from": "4.4 例2–例4（p141–148）"
+        },
+        {
+          "id": "mg:math-a-g1a:u4:g12",
+          "type": "concept",
+          "text": "知道函数零点就是对应方程的根，会用图象判断零点所在的区间。",
+          "from": "4.5 正文（p149–151）、例1（p151）"
+        },
+        {
+          "id": "mg:math-a-g1a:u4:g13",
+          "type": "skill",
+          "text": "会用二分法求方程近似解，能说明「区间一分为二、逐步逼近零点」的道理。",
+          "from": "4.5 正文（p152）、例2（p153）"
+        },
+        {
+          "id": "mg:math-a-g1a:u4:g14",
+          "type": "skill",
+          "text": "会用指数、对数、幂函数模型解决实际问题，并比较三类模型的增长差异（人口模型、碳14 测年、投资方案、奖金方案）。",
+          "from": "4.5 例3–例6（p154–163）"
+        }
+      ],
       "points": [
         {
           "id": "km:math-a-g1a:ch4:topic",
           "type": "topic",
           "label": "第四章 指数函数与对数函数",
           "page": 111,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-a-g1a:u4:g1",
+            "mg:math-a-g1a:u4:g2",
+            "mg:math-a-g1a:u4:g3",
+            "mg:math-a-g1a:u4:g4",
+            "mg:math-a-g1a:u4:g5",
+            "mg:math-a-g1a:u4:g6",
+            "mg:math-a-g1a:u4:g7",
+            "mg:math-a-g1a:u4:g8",
+            "mg:math-a-g1a:u4:g9",
+            "mg:math-a-g1a:u4:g10",
+            "mg:math-a-g1a:u4:g11",
+            "mg:math-a-g1a:u4:g12",
+            "mg:math-a-g1a:u4:g13",
+            "mg:math-a-g1a:u4:g14"
+          ]
         },
         {
           "id": "km:math-a-g1a:ch4:sec:4.1",
@@ -559,7 +921,23 @@
           "page": 111,
           "evidence": "section",
           "file": "math-a-g1a-4-1.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1a:u4:g1",
+            "mg:math-a-g1a:u4:g2",
+            "mg:math-a-g1a:u4:g3",
+            "mg:math-a-g1a:u4:g4",
+            "mg:math-a-g1a:u4:g5",
+            "mg:math-a-g1a:u4:g6",
+            "mg:math-a-g1a:u4:g7",
+            "mg:math-a-g1a:u4:g8",
+            "mg:math-a-g1a:u4:g9",
+            "mg:math-a-g1a:u4:g10",
+            "mg:math-a-g1a:u4:g11",
+            "mg:math-a-g1a:u4:g12",
+            "mg:math-a-g1a:u4:g13",
+            "mg:math-a-g1a:u4:g14"
+          ]
         },
         {
           "id": "km:math-a-g1a:ch4:sec:4.2",
@@ -569,7 +947,23 @@
           "page": 118,
           "evidence": "section",
           "file": "math-a-g1a-4-2.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1a:u4:g1",
+            "mg:math-a-g1a:u4:g2",
+            "mg:math-a-g1a:u4:g3",
+            "mg:math-a-g1a:u4:g4",
+            "mg:math-a-g1a:u4:g5",
+            "mg:math-a-g1a:u4:g6",
+            "mg:math-a-g1a:u4:g7",
+            "mg:math-a-g1a:u4:g8",
+            "mg:math-a-g1a:u4:g9",
+            "mg:math-a-g1a:u4:g10",
+            "mg:math-a-g1a:u4:g11",
+            "mg:math-a-g1a:u4:g12",
+            "mg:math-a-g1a:u4:g13",
+            "mg:math-a-g1a:u4:g14"
+          ]
         },
         {
           "id": "km:math-a-g1a:ch4:sec:4.3",
@@ -579,7 +973,23 @@
           "page": 129,
           "evidence": "section",
           "file": "math-a-g1a-4-3.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1a:u4:g1",
+            "mg:math-a-g1a:u4:g2",
+            "mg:math-a-g1a:u4:g3",
+            "mg:math-a-g1a:u4:g4",
+            "mg:math-a-g1a:u4:g5",
+            "mg:math-a-g1a:u4:g6",
+            "mg:math-a-g1a:u4:g7",
+            "mg:math-a-g1a:u4:g8",
+            "mg:math-a-g1a:u4:g9",
+            "mg:math-a-g1a:u4:g10",
+            "mg:math-a-g1a:u4:g11",
+            "mg:math-a-g1a:u4:g12",
+            "mg:math-a-g1a:u4:g13",
+            "mg:math-a-g1a:u4:g14"
+          ]
         },
         {
           "id": "km:math-a-g1a:ch4:sec:4.4",
@@ -589,7 +999,23 @@
           "page": 137,
           "evidence": "section",
           "file": "math-a-g1a-4-4.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1a:u4:g1",
+            "mg:math-a-g1a:u4:g2",
+            "mg:math-a-g1a:u4:g3",
+            "mg:math-a-g1a:u4:g4",
+            "mg:math-a-g1a:u4:g5",
+            "mg:math-a-g1a:u4:g6",
+            "mg:math-a-g1a:u4:g7",
+            "mg:math-a-g1a:u4:g8",
+            "mg:math-a-g1a:u4:g9",
+            "mg:math-a-g1a:u4:g10",
+            "mg:math-a-g1a:u4:g11",
+            "mg:math-a-g1a:u4:g12",
+            "mg:math-a-g1a:u4:g13",
+            "mg:math-a-g1a:u4:g14"
+          ]
         },
         {
           "id": "km:math-a-g1a:ch4:sec:4.5",
@@ -599,7 +1025,23 @@
           "page": 149,
           "evidence": "section",
           "file": "math-a-g1a-4-5.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1a:u4:g1",
+            "mg:math-a-g1a:u4:g2",
+            "mg:math-a-g1a:u4:g3",
+            "mg:math-a-g1a:u4:g4",
+            "mg:math-a-g1a:u4:g5",
+            "mg:math-a-g1a:u4:g6",
+            "mg:math-a-g1a:u4:g7",
+            "mg:math-a-g1a:u4:g8",
+            "mg:math-a-g1a:u4:g9",
+            "mg:math-a-g1a:u4:g10",
+            "mg:math-a-g1a:u4:g11",
+            "mg:math-a-g1a:u4:g12",
+            "mg:math-a-g1a:u4:g13",
+            "mg:math-a-g1a:u4:g14"
+          ]
         }
       ],
       "stats": {
@@ -618,14 +1060,122 @@
         "printed_start": 175,
         "printed_end": 256
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-a-g1a:u5:g1",
+          "type": "concept",
+          "text": "理解正角、负角、零角与象限角，会写出与给定角终边相同的角的集合（S={β|β=α+k·360°，k∈Z}）。",
+          "from": "5.1 正文（p175–178）、例1–例3（p179–180）"
+        },
+        {
+          "id": "mg:math-a-g1a:u5:g2",
+          "type": "skill",
+          "text": "理解弧度制（1 rad = 半径长的弧所对的圆心角），会做角度与弧度的互化（180°=π rad）。",
+          "from": "5.1 正文（p180–182）、例4、例5（p182）"
+        },
+        {
+          "id": "mg:math-a-g1a:u5:g3",
+          "type": "skill",
+          "text": "会用弧度制下的弧长公式 l=|α|r 与扇形面积公式 S=½lr=½|α|r² 计算。",
+          "from": "5.1 例6（p183）"
+        },
+        {
+          "id": "mg:math-a-g1a:u5:g4",
+          "type": "skill",
+          "text": "理解任意角三角函数的定义（单位圆上点的坐标与坐标之比），会由终边上一点求 sinα、cosα、tanα。",
+          "from": "5.2 正文（p184–186）、例2（p187）"
+        },
+        {
+          "id": "mg:math-a-g1a:u5:g5",
+          "type": "skill",
+          "text": "会确定三角函数值在各象限的正负（由「角所在象限的充要条件」判断），并会求特殊角的三角函数值。",
+          "from": "5.2 例1（p186）、例3、例4、例5（p187–189）"
+        },
+        {
+          "id": "mg:math-a-g1a:u5:g6",
+          "type": "skill",
+          "text": "知道同角三角函数的基本关系 sin²α+cos²α=1 与 tanα=sinα/cosα，会用它们求值、化简与证明恒等式。",
+          "from": "5.2 正文与例6、例7（p190–193）"
+        },
+        {
+          "id": "mg:math-a-g1a:u5:g7",
+          "type": "skill",
+          "text": "会运用诱导公式一至六把任意角的三角函数值化为锐角三角函数值（含 π±α、−α、π/2±α 的情形）。",
+          "from": "5.3 正文（p195–202）"
+        },
+        {
+          "id": "mg:math-a-g1a:u5:g8",
+          "type": "skill",
+          "text": "会用「五点法」画正弦、余弦函数的简图，知道周期函数与最小正周期的含义，会求 y=Asin(ωx+φ) 的周期。",
+          "from": "5.4 正文（p203–206）、例1、例2（p206–207）"
+        },
+        {
+          "id": "mg:math-a-g1a:u5:g9",
+          "type": "skill",
+          "text": "会求三角函数的最大值、最小值，以及取到最值时自变量 x 的取值集合。",
+          "from": "5.4 例3（p208）"
+        },
+        {
+          "id": "mg:math-a-g1a:u5:g10",
+          "type": "concept",
+          "text": "会说出正切函数的定义域、周期与单调区间，能画出正切函数的图象。",
+          "from": "5.4 正文（p213–218）正切函数的图象与性质、例6"
+        },
+        {
+          "id": "mg:math-a-g1a:u5:g11",
+          "type": "skill",
+          "text": "会用两角和与差的余弦、正弦、正切公式求值、化简与证明。",
+          "from": "5.5 正文（p222–230）、例1–例4（p224–229）"
+        },
+        {
+          "id": "mg:math-a-g1a:u5:g12",
+          "type": "skill",
+          "text": "会用二倍角公式与降幂（半角）公式求值、化简。",
+          "from": "5.5 例5–例7（p231–235）"
+        },
+        {
+          "id": "mg:math-a-g1a:u5:g13",
+          "type": "skill",
+          "text": "会用辅助角公式 asin x+bcos x=√(a²+b²)·sin(x+φ) 化简三角函数式并求周期与最值。",
+          "from": "5.5 例9、例10（p236–237）"
+        },
+        {
+          "id": "mg:math-a-g1a:u5:g14",
+          "type": "skill",
+          "text": "理解 A、ω、φ 对 y=Asin(ωx+φ) 图象的影响（振幅、周期、初相），会做平移与伸缩变换。",
+          "from": "5.6 正文与例1（p238–248）"
+        },
+        {
+          "id": "mg:math-a-g1a:u5:g15",
+          "type": "skill",
+          "text": "会用三角函数模型刻画简谐运动、潮汐等周期现象，并由图象读出 A、ω、φ。",
+          "from": "5.7 正文（p249–256）"
+        }
+      ],
       "points": [
         {
           "id": "km:math-a-g1a:ch5:topic",
           "type": "topic",
           "label": "第五章 三角函数",
           "page": 175,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-a-g1a:u5:g1",
+            "mg:math-a-g1a:u5:g2",
+            "mg:math-a-g1a:u5:g3",
+            "mg:math-a-g1a:u5:g4",
+            "mg:math-a-g1a:u5:g5",
+            "mg:math-a-g1a:u5:g6",
+            "mg:math-a-g1a:u5:g7",
+            "mg:math-a-g1a:u5:g8",
+            "mg:math-a-g1a:u5:g9",
+            "mg:math-a-g1a:u5:g10",
+            "mg:math-a-g1a:u5:g11",
+            "mg:math-a-g1a:u5:g12",
+            "mg:math-a-g1a:u5:g13",
+            "mg:math-a-g1a:u5:g14",
+            "mg:math-a-g1a:u5:g15"
+          ]
         },
         {
           "id": "km:math-a-g1a:ch5:sec:5.1",
@@ -635,7 +1185,24 @@
           "page": 175,
           "evidence": "section",
           "file": "math-a-g1a-5-1.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1a:u5:g1",
+            "mg:math-a-g1a:u5:g2",
+            "mg:math-a-g1a:u5:g3",
+            "mg:math-a-g1a:u5:g4",
+            "mg:math-a-g1a:u5:g5",
+            "mg:math-a-g1a:u5:g6",
+            "mg:math-a-g1a:u5:g7",
+            "mg:math-a-g1a:u5:g8",
+            "mg:math-a-g1a:u5:g9",
+            "mg:math-a-g1a:u5:g10",
+            "mg:math-a-g1a:u5:g11",
+            "mg:math-a-g1a:u5:g12",
+            "mg:math-a-g1a:u5:g13",
+            "mg:math-a-g1a:u5:g14",
+            "mg:math-a-g1a:u5:g15"
+          ]
         },
         {
           "id": "km:math-a-g1a:ch5:sec:5.2",
@@ -645,7 +1212,24 @@
           "page": 184,
           "evidence": "section",
           "file": "math-a-g1a-5-2.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1a:u5:g1",
+            "mg:math-a-g1a:u5:g2",
+            "mg:math-a-g1a:u5:g3",
+            "mg:math-a-g1a:u5:g4",
+            "mg:math-a-g1a:u5:g5",
+            "mg:math-a-g1a:u5:g6",
+            "mg:math-a-g1a:u5:g7",
+            "mg:math-a-g1a:u5:g8",
+            "mg:math-a-g1a:u5:g9",
+            "mg:math-a-g1a:u5:g10",
+            "mg:math-a-g1a:u5:g11",
+            "mg:math-a-g1a:u5:g12",
+            "mg:math-a-g1a:u5:g13",
+            "mg:math-a-g1a:u5:g14",
+            "mg:math-a-g1a:u5:g15"
+          ]
         },
         {
           "id": "km:math-a-g1a:ch5:sec:5.3",
@@ -655,7 +1239,24 @@
           "page": 195,
           "evidence": "section",
           "file": "math-a-g1a-5-3.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1a:u5:g1",
+            "mg:math-a-g1a:u5:g2",
+            "mg:math-a-g1a:u5:g3",
+            "mg:math-a-g1a:u5:g4",
+            "mg:math-a-g1a:u5:g5",
+            "mg:math-a-g1a:u5:g6",
+            "mg:math-a-g1a:u5:g7",
+            "mg:math-a-g1a:u5:g8",
+            "mg:math-a-g1a:u5:g9",
+            "mg:math-a-g1a:u5:g10",
+            "mg:math-a-g1a:u5:g11",
+            "mg:math-a-g1a:u5:g12",
+            "mg:math-a-g1a:u5:g13",
+            "mg:math-a-g1a:u5:g14",
+            "mg:math-a-g1a:u5:g15"
+          ]
         },
         {
           "id": "km:math-a-g1a:ch5:sec:5.4",
@@ -665,7 +1266,24 @@
           "page": 203,
           "evidence": "section",
           "file": "math-a-g1a-5-4.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1a:u5:g1",
+            "mg:math-a-g1a:u5:g2",
+            "mg:math-a-g1a:u5:g3",
+            "mg:math-a-g1a:u5:g4",
+            "mg:math-a-g1a:u5:g5",
+            "mg:math-a-g1a:u5:g6",
+            "mg:math-a-g1a:u5:g7",
+            "mg:math-a-g1a:u5:g8",
+            "mg:math-a-g1a:u5:g9",
+            "mg:math-a-g1a:u5:g10",
+            "mg:math-a-g1a:u5:g11",
+            "mg:math-a-g1a:u5:g12",
+            "mg:math-a-g1a:u5:g13",
+            "mg:math-a-g1a:u5:g14",
+            "mg:math-a-g1a:u5:g15"
+          ]
         },
         {
           "id": "km:math-a-g1a:ch5:sec:5.5",
@@ -675,7 +1293,24 @@
           "page": 222,
           "evidence": "section",
           "file": "math-a-g1a-5-5.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1a:u5:g1",
+            "mg:math-a-g1a:u5:g2",
+            "mg:math-a-g1a:u5:g3",
+            "mg:math-a-g1a:u5:g4",
+            "mg:math-a-g1a:u5:g5",
+            "mg:math-a-g1a:u5:g6",
+            "mg:math-a-g1a:u5:g7",
+            "mg:math-a-g1a:u5:g8",
+            "mg:math-a-g1a:u5:g9",
+            "mg:math-a-g1a:u5:g10",
+            "mg:math-a-g1a:u5:g11",
+            "mg:math-a-g1a:u5:g12",
+            "mg:math-a-g1a:u5:g13",
+            "mg:math-a-g1a:u5:g14",
+            "mg:math-a-g1a:u5:g15"
+          ]
         },
         {
           "id": "km:math-a-g1a:ch5:sec:5.6",
@@ -685,7 +1320,24 @@
           "page": 238,
           "evidence": "section",
           "file": "math-a-g1a-5-6.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1a:u5:g1",
+            "mg:math-a-g1a:u5:g2",
+            "mg:math-a-g1a:u5:g3",
+            "mg:math-a-g1a:u5:g4",
+            "mg:math-a-g1a:u5:g5",
+            "mg:math-a-g1a:u5:g6",
+            "mg:math-a-g1a:u5:g7",
+            "mg:math-a-g1a:u5:g8",
+            "mg:math-a-g1a:u5:g9",
+            "mg:math-a-g1a:u5:g10",
+            "mg:math-a-g1a:u5:g11",
+            "mg:math-a-g1a:u5:g12",
+            "mg:math-a-g1a:u5:g13",
+            "mg:math-a-g1a:u5:g14",
+            "mg:math-a-g1a:u5:g15"
+          ]
         },
         {
           "id": "km:math-a-g1a:ch5:sec:5.7",
@@ -695,7 +1347,24 @@
           "page": 249,
           "evidence": "section",
           "file": "math-a-g1a-5-7.html",
-          "opt": ""
+          "opt": "",
+          "goals": [
+            "mg:math-a-g1a:u5:g1",
+            "mg:math-a-g1a:u5:g2",
+            "mg:math-a-g1a:u5:g3",
+            "mg:math-a-g1a:u5:g4",
+            "mg:math-a-g1a:u5:g5",
+            "mg:math-a-g1a:u5:g6",
+            "mg:math-a-g1a:u5:g7",
+            "mg:math-a-g1a:u5:g8",
+            "mg:math-a-g1a:u5:g9",
+            "mg:math-a-g1a:u5:g10",
+            "mg:math-a-g1a:u5:g11",
+            "mg:math-a-g1a:u5:g12",
+            "mg:math-a-g1a:u5:g13",
+            "mg:math-a-g1a:u5:g14",
+            "mg:math-a-g1a:u5:g15"
+          ]
         }
       ],
       "stats": {
@@ -879,6 +1548,6 @@
     "units": 5,
     "numbered_units": 5,
     "sections": 24,
-    "goals": 26
+    "goals": 78
   }
 }

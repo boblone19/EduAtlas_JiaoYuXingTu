@@ -154,7 +154,9 @@ Marble 原表（`data/cache/marble/topics.json`）只有一层：12 个平级 do
    `.sec-meta` 反推「章 → 节 → 印刷页」，产出 `data/derived/math/math-a-*/knowledge_index.json`，
    与 `build_math_knowledge.py` 同构。章 = 单元（u1…un），节 = 课时点。一轮跑完 18 章 113 节。
 2. **写目标**：`data/knowledge/math-a-<code>/unit_goals.json`，按章编号 `u1/u2/…`，一条一句
-   「会 / 能 / 知道 / 理解」，`from` 写「节号 + 正文/例N（印刷页）」。样板 = 必修一第一章 26 条。
+   「会 / 能 / 知道 / 理解」，`from` 写「节号 + 正文/例N（印刷页）」。**必修一已写完 5 章 78 条**
+   （u1 26 / u2 12 / u3 11 / u4 14 / u5 15），写量的口径：一节 2–4 条，重节（含多个新定义 + 多个
+   应用例）3–5 条；同一条目标里「会用 … 解决实际问题（例A、例B）」算一条，不拆成两条。
 3. **进总表**：`build_concepts.collect_math()` 认 `stage="hs"`，默认**跳过**（跑一次会把星图、链、
    判域、三份 Marble 报告全带歪）；验链路时用 `$env:MATH_HS=1; python scripts/build_concepts.py`。
    正式接入时删掉这条闸、同时重建全部下游页面，一次做完。
