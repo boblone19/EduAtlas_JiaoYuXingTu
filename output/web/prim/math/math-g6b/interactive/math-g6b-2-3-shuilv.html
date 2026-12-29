@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>税率 · 互动课件（六年级下册 2.3）</title>
+<style>
+:root{--teal:#0f766e;--red:#dc2626;--green:#15803d;--blue:#2563eb;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}
+body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;box-shadow:0 8px 24px rgba(13,148,136,.18);}
+.head h1{margin:0 0 6px;font-size:23px;letter-spacing:.5px;}
+.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s;}
+.tab:hover{background:#f0fdfa;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 4px 12px rgba(15,118,110,.3);}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;box-shadow:0 4px 18px rgba(15,23,42,.05);}
+.panel.active{display:block;}
+.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:stretch;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px 8px 4px;min-width:0;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;transition:.12s;line-height:1.5;}
+.opt:hover{border-color:var(--teal);background:#f0fdfa;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}
+.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:var(--muted);margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;line-height:1.7;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;break-inside:avoid;border:none;box-shadow:none;}.head{box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>2.3 税率 · 互动课件</h1>
+    <div class="sub">人教版六年级下册 · 百分数（二）教材第 10 页 ｜ 应纳税额＝应纳税部分×税率；增值税与个人所得税</div>
+  </div>
+  <div class="crumb">配套节页：《2.3 税率》（六年级下册） ｜ 税收是国家财政收入的主要来源，每个公民都有依法纳税的义务</div>
+  <div class="tabs" id="tabs"></div>
+  <div id="panels"></div>
+  <div class="foot-note">EduAtlas 小学数学 · 六年级下册 · 2.3 税率（自包含，无外部资源）<br>建议配合教材第 10 页使用；做一做请在课本上完成。</div>
+</div>
+<script>
+"use strict";
+const SVGNS="http://www.w3.org/2000/svg";
+const VB="32 160 936 440";
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},attrs||{}),parent);t.textContent=s;return t;}
+function mrect(parent,x,y,w,h,rx,fill,stroke,sw){return el("rect",{x,y,width:w,height:h,rx:rx||14,fill:fill||"#fbfcfe",stroke:stroke||"#e5e7eb","stroke-width":sw||1.5},parent);}
+function estimateW(s,size){let w=0;for(const ch of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%℃]/.test(ch)?size:size*0.56;return w;}
+function wrapLines(s,maxW,size){const tokens=s.match(/[0-9A-Za-z]+(?:[.．\-+×÷=^°′%/……()（）]+[0-9A-Za-z°′%/……()（）℃]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const noHead="，。、；：）】」’”";const out=[];let l="";for(const tk of tokens){if(/^\s+$/.test(tk)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estimateW(l+tk,size)>maxW&&l.trim()!==""){if(noHead.includes(tk)){l+=tk;continue;}out.push(l.replace(/\s+$/,""));l=tk;}else l+=tk;}if(l.trim())out.push(l.replace(/\s+$/,""));return out;}
+function wrapText(parent,s,x,y,maxW,lh,size,fill){let yy=y;wrapLines(s,maxW,size).forEach(ln=>{txt(parent,x,yy,ln,{"font-size":size,fill});yy+=lh;});return yy;}
+function svgBtn(g,x,y,w,h,label,act,val,on,opts){opts=opts||{};const gg=el("g",{"data-act":act,style:"cursor:pointer"},g);if(val!==undefined&&val!==null)gg.setAttribute("data-val",val);const main=opts.main||"#0d9488",bd=opts.bd||"#5eead4",fg=opts.fg||"#0f766e";mrect(gg,x,y,w,h,10,on?main:"#fff",on?main:bd,1.6);txt(gg,x+w/2,y+h/2+(opts.fs||15.5)/2-1,label,{"font-size":opts.fs||15.5,"font-weight":700,fill:on?"#fff":fg,"text-anchor":"middle"});return gg;}
+
+const STEPS=[
+ {tab:"1 认识税率",title:"活动 1 · 应纳税额、税率与税种（P10）",pill:"概念",
+  desc:"点选税种，认识应纳税部分、税率、应纳税额三者关系。",tips:"应纳税额＝应纳税部分 × 税率。",expr:"应纳税额 ＝ 应纳税部分 × 税率",
+  ruleTitle:"什么是税率",rule:"应缴纳的税款叫作应纳税额；应纳税额与各种收入（销售额、营业额……）中应纳税部分的比率叫作税率。税收用于发展科学、技术、教育、文化、卫生、环保、社会保障和国防等事业。",
+  scope:"只做 P10 概念与税种介绍。消费税、增值税、个人所得税是生活中常见的几类。"},
+ {tab:"2 增值税",title:"活动 2 · 例 3：按销售额 3% 缴增值税（P10）",pill:"例3",
+  desc:"某企业 10 月应纳税销售额 30 万元，按 3% 缴纳增值税，应缴多少万元？分步看。",tips:"30×3%＝30×0.03＝0.9（万元）。",expr:"30×3%＝0.9（万元）",
+  ruleTitle:"求应纳税额",rule:"已知应纳税部分（销售额）和税率，用乘法：应纳税额＝应纳税部分×税率。注意单位是“万元”。",
+  scope:"只做 P10 例 3。"},
+ {tab:"3 个税计算器",title:"活动 3 · 做一做：工资薪金个人所得税（P10）",pill:"计算器",
+  desc:"李阿姨工资中应纳税部分为 2500 元，按 3% 缴纳个税。点选不同金额，看应纳税额怎样变化。",tips:"2500×3%＝75（元）。",expr:"税额随应纳税部分同比例变化",
+  ruleTitle:"做一做与迁移",rule:"应纳税部分×税率＝应纳税额。税率不变时，应纳税部分扩大几倍，应纳税额也扩大几倍。",
+  scope:"P10 做一做原题 2500 元；另两档金额仅用于体会数量关系。"},
+ {tab:"4 小结核对",title:"活动 4 · 随堂核对",pill:"4 题",
+  desc:"完成 4 题核对，答完显示得分，可反复修改。",tips:"先找应纳税部分和税率，再用乘法。",expr:"应纳税额＝应纳税部分×税率",
+  ruleTitle:"核对建议",rule:"税率是应纳税额与应纳税部分的比率；求税额用乘法，注意万元与元的单位；依法纳税是每个公民的义务。",
+  scope:"核对题依据 P10 编制；课本练习请在纸质教材完成。"}
+];
+
+const TAXES=[
+ {k:"vat",name:"增值税",desc:"对销售货物、提供服务等过程中增值的部分征收。例 3 的小规模纳税企业按应纳税销售额的 3% 缴纳增值税。"},
+ {k:"consume",name:"消费税",desc:"对特定消费品（如烟、酒、成品油、小汽车等）征收的一种税，引导合理消费、调节生产。"},
+ {k:"income",name:"个人所得税",desc:"对个人取得的工资薪金、劳务报酬等所得征收。做一做中李阿姨按应纳税部分的 3% 缴纳工资薪金个人所得税。"}
+];
+const AMTS=[2500,3000,5000];
+const state={step:0,tax:"vat",s2:0,amt:0,score:0,picks:{}};
+const QUIZ=[
+ {q:"应纳税额与各种收入中应纳税部分的比率叫作（ ）。",opts:["利率","税率","成数","折扣"],ans:1,why:"这个比率叫作税率；利率是利息与本金的比率。"},
+ {q:"某企业应纳税销售额是 30 万元，按 3% 缴纳增值税，应缴纳增值税（ ）。",opts:["9 万元","0.9 万元","0.09 万元","90 万元"],ans:1,why:"30×3%＝30×0.03＝0.9（万元）。"},
+ {q:"李阿姨工资中应纳税部分为 2500 元，按 3% 缴纳个人所得税，应缴（ ）。",opts:["750 元","7.5 元","75 元","2500 元"],ans:2,why:"2500×3%＝75（元）。"},
+ {q:"下面关于税收的说法，正确的是（ ）。",opts:["税收只用于国防","纳税是公民义务，税收用于公共事业","个人不需要纳税","应纳税额＝收入×利率"],ans:1,why:"税收用于科教文卫、环保、社保、国防等，依法纳税是公民义务；公式是×税率。"}
+];
+
+const tabsEl=document.getElementById("tabs"),panelsEl=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.dataset.step=i;b.addEventListener("click",()=>{state.step=i;render();});tabsEl.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panelsEl.appendChild(p);});
+
+function render(){
+ [...tabsEl.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panelsEl.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const goal=document.createElement("p");goal.className="goal";goal.textContent=s.desc;panel.appendChild(goal);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":s.title});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ drawCanvas(svg,state.step);drawRight(side,state.step);
+ if(state.step===3)drawQuiz(panel);
+}
+function drawCanvas(g,i){mrect(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);txt(g,64,202,STEPS[i].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700,fill:"#0f172a"});if(i===0)drawConcept(g);if(i===1)drawVat(g);if(i===2)drawCalc(g);if(i===3)drawS4(g);}
+function stemCard(g,text){mrect(g,60,222,544,36,10,"#ffffff","#99f6e4",1.5);txt(g,78,246,text,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bottomBar(g,text,ok){mrect(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const lines=wrapLines(text,512,14.5);const ys=lines.length>1?[557,575]:[567];lines.slice(0,2).forEach((ln,i)=>txt(g,76,ys[i],ln,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrlCard(g,title,sub){const kx=628,ky=222,kw=288,kh=358;mrect(g,kx,ky,kw,kh,14,"#f0fdfa","#99f6e4",1.5);txt(g,kx+18,ky+32,title,{"font-size":17,"font-weight":800,fill:"#0f766e"});if(sub)wrapText(g,sub,kx+18,ky+54,kw-36,19,13,"#0f766e");return {kx,ky,kw,kh};}
+
+function drawConcept(g){
+ // 公式关系：部分 × 税率 = 税额，手动布局
+ const y=286;
+ mrect(g,60,y,176,86,12,"#eff6ff","#93c5fd",1.6);txt(g,148,y+36,"应纳税部分",{"font-size":17,"font-weight":800,fill:"#1e40af","text-anchor":"middle"});txt(g,148,y+62,"收入中应税的部分",{"font-size":12.5,fill:"#3b82f6","text-anchor":"middle"});
+ txt(g,256,y+52,"×",{"font-size":30,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ mrect(g,286,y,120,86,12,"#f0fdfa","#5eead4",1.6);txt(g,346,y+36,"税率",{"font-size":17,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});txt(g,346,y+62,"如 3%",{"font-size":12.5,fill:"#0d9488","text-anchor":"middle"});
+ txt(g,424,y+52,"＝",{"font-size":30,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ mrect(g,452,y,152,86,12,"#fef2f2","#fca5a5",1.6);txt(g,528,y+36,"应纳税额",{"font-size":17,"font-weight":800,fill:"#991b1b","text-anchor":"middle"});txt(g,528,y+62,"应缴纳的税款",{"font-size":12.5,fill:"#dc2626","text-anchor":"middle"});
+ // 税种说明卡
+ const t=TAXES.find(x=>x.k===state.tax);
+ mrect(g,60,398,544,120,14,"#ffffff","#cbd5e1",1.6);
+ txt(g,82,432,t.name,{"font-size":19,"font-weight":800,fill:"#0f172a"});
+ wrapText(g,t.desc,82,460,500,22,14.5,"#374151");
+ bottomBar(g,"税率是应纳税额与应纳税部分的比率；依法纳税是每个公民的义务。",true);
+ const {kx,ky}=ctrlCard(g,"常见税种","点选查看说明。");
+ TAXES.forEach((it,i)=>svgBtn(g,kx+18,ky+82+i*56,252,44,it.name,"tax",it.k,state.tax===it.k,{fs:15}));
+ mrect(g,kx+18,ky+262,252,74,10,"#fffbeb","#fde68a",1.3);txt(g,kx+32,ky+286,"提示",{"font-size":13.5,"font-weight":800,fill:"#92400e"});wrapText(g,"税收取之于民、用之于民。",kx+32,ky+308,228,19,12.5,"#78350f");
+}
+
+function drawVat(g){
+ stemCard(g,"应纳税销售额 30 万元，税率 3%，求增值税。");
+ const steps=[
+  {big:"30 万元",sub:"应纳税销售额（应纳税部分）"},
+  {big:"3% ＝ 0.03",sub:"把百分数化成小数"},
+  {big:"30 × 3% ＝ 0.9（万元）",sub:"应纳税额＝应纳税部分×税率"},
+  {big:"答：应缴纳增值税 0.9 万元。",sub:"单位是万元"}
+ ];
+ const cur=state.s2;
+ mrect(g,96,296,468,150,16,"#ffffff","#5eead4",1.8);
+ const st=steps[cur];
+ txt(g,330,360,st.big,{"font-size":cur===3?22:26,"font-weight":800,fill:"#0f172a","text-anchor":"middle"});
+ txt(g,330,404,st.sub,{"font-size":14.5,fill:"#64748b","text-anchor":"middle"});
+ // 步骤点
+ for(let i=0;i<4;i++){el("circle",{cx:270+i*40,cy:470,r:7,fill:i<=cur?"#0d9488":"#cbd5e1"},g);if(i<3)el("line",{x1:277+i*40,y1:470,x2:303+i*40,y2:470,stroke:i<cur?"#0d9488":"#cbd5e1","stroke-width":3},g);}
+ bottomBar(g,cur>=3?"例 3 完成：10 月应缴增值税 0.9 万元。":"点右侧“下一步”，逐步列式计算。",cur>=3);
+ const {kx,ky}=ctrlCard(g,"分步探究","用乘法求应纳税额。");
+ svgBtn(g,kx+18,ky+86,252,38,state.s2>=3?"已完成 ✓":"下一步","vatnext",null,state.s2>=3,{fs:15});
+ svgBtn(g,kx+18,ky+134,252,34,"重置","vatreset",null,false,{fs:13.5});
+ mrect(g,kx+18,ky+186,252,150,10,"#f0fdf4","#86efac",1.3);txt(g,kx+32,ky+210,"方法",{"font-size":13.5,"font-weight":800,fill:"#166534"});
+ const tip=state.s2>=2?"应纳税额＝应纳税部分×税率。30×3%＝30×0.03＝0.9（万元）。":"先确认应纳税部分是 30 万元、税率是 3%，再列式。";
+ wrapText(g,tip,kx+32,ky+232,228,20,12.5,"#14532d");
+}
+
+function drawCalc(g){
+ stemCard(g,"工资中应纳税部分按 3% 缴纳个人所得税，点金额试一试。");
+ const amt=AMTS[state.amt],tax=Math.round(amt*0.03*100)/100;
+ // 金额选择
+ AMTS.forEach((a,i)=>{const x=96+i*156;svgBtn(g,x,282,140,46,a+" 元","amt",String(i),state.amt===i,{fs:16});});
+ // 计算卡
+ mrect(g,96,352,468,128,16,"#ffffff","#5eead4",1.8);
+ txt(g,330,398,amt+" × 3% ＝ "+tax+"（元）",{"font-size":26,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ txt(g,330,440,"应缴纳个人所得税 "+tax+" 元",{"font-size":16,"font-weight":700,fill:"#166534","text-anchor":"middle"});
+ bottomBar(g,state.amt===0?"原题：2500×3%＝75（元）。":"税率不变，金额扩大几倍，税额也扩大几倍。",true);
+ const {kx,ky}=ctrlCard(g,"计算器","税率固定 3%。");
+ mrect(g,kx+18,ky+82,252,120,10,"#f0fdfa","#99f6e4",1.3);txt(g,kx+32,ky+108,"数量关系",{"font-size":13.5,"font-weight":800,fill:"#0f766e"});wrapText(g,"应纳税额＝应纳税部分×税率。",kx+32,ky+132,228,20,13,"#0f766e");
+ mrect(g,kx+18,ky+218,252,118,10,"#fffbeb","#fde68a",1.3);txt(g,kx+32,ky+244,"做一做",{"font-size":13.5,"font-weight":800,fill:"#92400e"});wrapText(g,"李阿姨应纳税部分 2500 元，2500×3%＝75 元。",kx+32,ky+268,228,20,12.5,"#78350f");
+}
+
+function drawS4(g){mrect(g,60,232,876,120,14,"#f0fdfa","#99f6e4",1.5);txt(g,84,266,"求税额，先找两个量",{"font-size":17,"font-weight":800,fill:"#0f766e"});["1. 应纳税部分","2. 税率（如 3%）","3. 相乘得应纳税额"].forEach((t,i)=>{const x=84+i*286;mrect(g,x,282,268,52,10,"#fff","#99f6e4",1.3);txt(g,x+16,314,t,{"font-size":13.5,"font-weight":800,fill:"#0f766e"});});mrect(g,60,372,876,150,14,"#fffbeb","#fde68a",1.5);txt(g,84,404,"核对要点",{"font-size":17,"font-weight":800,fill:"#92400e"});wrapText(g,"① 税率是应纳税额与应纳税部分的比率；② 增值税 30×3%＝0.9 万元；③ 个人所得税 2500×3%＝75 元；④ 注意“万元”和“元”的单位，依法纳税是公民义务。",84,432,828,24,15,"#78350f");}
+
+function drawRight(side,i){const s=STEPS[i];const rule=document.createElement("div");rule.className="box rule";rule.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(rule);const scope=document.createElement("div");scope.className="box scope";scope.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(scope);const tip=document.createElement("div");tip.className="box";tip.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";side.appendChild(tip);}
+
+function drawQuiz(panel){const qb=document.createElement("div");qb.className="quiz";const qtitle=document.createElement("div");qtitle.className="q";qtitle.textContent="随堂核对（4 题，答完显示得分；可反复修改）";qb.appendChild(qtitle);QUIZ.forEach((item,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+item.q;qd.appendChild(qq);const opts=document.createElement("div");opts.className="opts";item.opts.forEach((op,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=op;b.dataset.q=qi;b.dataset.o=oi;b.addEventListener("click",()=>answer(qi,oi,opts,qd));opts.appendChild(b);});qd.appendChild(opts);const fb=document.createElement("div");fb.className="feedback";fb.dataset.fb=qi;qd.appendChild(fb);qb.appendChild(qd);});const score=document.createElement("div");score.className="score";score.id="score";score.textContent="当前得分："+state.score+" / 4（选择答案后即时反馈）";qb.appendChild(score);panel.appendChild(qb);}
+function answer(qi,oi,opts,qd){const item=QUIZ[qi];const fb=qd.querySelector("[data-fb]");[...opts.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===item.ans)b.classList.add("correct");if(k===oi&&oi!==item.ans)b.classList.add("wrong");if(k!==item.ans)b.disabled=true;});if(oi===item.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+item.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+item.why;}const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4（答错可点正确项继续）";}
+
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;if(a==="tax"){state.tax=v;render();}else if(a==="vatnext"){if(state.s2<3)state.s2++;render();}else if(a==="vatreset"){state.s2=0;render();}else if(a==="amt"){state.amt=+v;render();}});
+render();
+</script>
+</body>
+</html>
