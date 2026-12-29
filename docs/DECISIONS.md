@@ -18036,3 +18036,37 @@ concepts.json 一律未碰；`marble-cover.html` 原有 12 域区块的 CSS/JS �
 `scripts/build_marble_curriculum_map.py` 读 `cn_hs_map.json` 并替换 D-738 的直连区块、
 `docs/marble-curriculum-map.md` 换成课标口径、`marble-cover.html` 的高中带加一句指回课标页。
 `build_all --only=marble_coverage,marble_curriculum` 通过，`scripts/math_taxonomy.py` 六道闸门仍通过。
+
+## D-740 溯源再铺两张表：初等代数 8 行、几何 9 行都标出处，挂不上的 Marble 就留空（2026-12-29）
+
+**范围**：按 D-739 的 schema 给「初等代数」「几何」两张表补第 4 格。加算术那张，三张表 25 行带溯源；
+其余 9 张表仍是三格。
+
+**出处**（全部来自 `data/sections/math-*.json` 的 `meta` 原文，按册序合并小节）：
+初等代数——五上 5.1（p55–67）｜七上 4.1（p88–94）＋4.2（p95–109）｜七上 5.2（p120–132）｜
+七下 10.1（p87–90）＋10.2（p91–100）｜七下 11.1（p120–130）＋11.2（p131–137）｜
+八上 17.1（p123–127）＋17.2（p128–136）｜八下 23.1–23.3（p113–130）｜九上 25.2（p5–19）＋25.3（p20–28）。
+几何——二上 5.4（p63–64）＋三下 4.5（p58–59）＋五下 3.4（p33–36）｜三下 3.4（p44）＋4.4（p56–57）＋
+五上 6.1（p73–78）＋6.2（p79–82）｜六上 4.2（p55–59）＋4.3（p60–69）｜五下 3.3（p26–32）＋
+六下 3.3（p24–29）＋3.5（p32–35）｜八上 14.2（p32–47）｜五上 4.1–4.3（p39–50）｜
+八下 20.1（p22–33）＋20.2（p34–44）｜九上 29.2（p123–133）＋30.1（p147–157）｜
+九下 27.1（p24–29）＋27.2（p30–47）。
+
+**Marble 挂法**：14 行挂上、6 行只留出处。挂上的：Algebraic Notation／Collecting Like Terms／
+Solving Linear Equations／Simultaneous Equations／Factorising Expressions／Linear Function Graphs；
+Converting metric units with decimals／Area of Triangles & Parallelograms／Circles: Circumference & Area／
+Volume of cuboids／Congruent triangles／Translating and reflecting shapes／Applying Pythagoras' theorem／
+Similarity and enlargement。**留空的 6 行**：不等式、一元二次方程（它这一层没有不等式主题，
+二次只有 U 形图象的解释，没有求根与判别式）、圆的性质（只有 Parts of a circle 的认名，没有垂径与圆周角）、
+长方体/圆柱/圆锥的体积只挂到长方体那半（圆锥三分之一它对不上，已在 `ev` 里写明）、
+二元一次方程组挂的是「两直线交点＝解」的图象说法（消元那套它没有）。
+
+**两处口径差、值得记住**：全等判定人教写 AAS、它写 RHS；方程人教五步（去分母→去括号→移项→
+合并→系数化 1）、它只到两步。标在 `ev` 里当对照，不改做法列。
+
+**产物**：`scripts/math_taxonomy.py`（两张表 17 行加第 4 格）、`output/web/math-taxonomy.html`
+（78 KB、A4 仍 14 页——新增 17 行小字被原有留白吃掉，没有挤页）、`docs/math-taxonomy.md`（八节现状）。
+`check()` 未改，六道闸门自检通过。
+
+**编号撞车**：`docs/DECISIONS.md` 里已有两条 D-739（本条的前一笔「概念表溯源」与并发线「高中课标层」）。
+提交历史不追溯改号，本笔用 D-740；读的时候按标题区分。
