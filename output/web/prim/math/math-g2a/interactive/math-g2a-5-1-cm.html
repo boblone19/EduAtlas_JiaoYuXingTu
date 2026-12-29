@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>认识厘米· 互动课件（二年级上册 5.1）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>5.1 认识厘米 · 互动课件</h1>
+ <div class="sub">人教版二年级上册 · 第四单元 厘米和米（教材第 56–57 页）｜ 尺子上一大格是 1 厘米（cm）；量物体把刻度 0 对准左端，右端对几就是几厘米；从别的刻度量起要减去起点刻度</div></div>
+ <div class="crumb">配套节页：《5.1 认识厘米》（二年级上册） ｜ 动手量一量的纸笔操作保留在课堂，本课件只做读数与方法探究</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 二年级上册 · 5.1 认识厘米（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,9,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||14)/2-1,label,{"font-size":o.fs||14,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+const X0=80,RW=480,MAX=10,CW=RW/MAX;
+function ruler(g,y,h,hl){
+ rc(g,X0,y,RW,h,6,"#ffffff","#94a3b8",1.6);
+ if(hl){rc(g,X0+hl[0]*CW,y,(hl[1]-hl[0])*CW,h,4,"#ccfbf1","none",0);}
+ for(let i=0;i<=MAX;i++){const x=X0+i*CW;const big=i%5===0;
+  el("line",{x1:x,y1:y,x2:x,y2:y+(big?22:14),stroke:"#475569","stroke-width":big?1.7:1.1},g);
+  tx(g,x,y+h-8,String(i),{"font-size":13,"text-anchor":"middle",fill:i===0?"#0f766e":"#334155","font-weight":i===0?900:500});
+ }
+}
+function vline(g,x,y1,y2,color){el("line",{x1:x,y1,x2:x,y2,stroke:color,"stroke-width":2,"stroke-dasharray":"5 4"},g);}
+const STEPS=[
+ {tab:"1 1 厘米有多长",title:"尺子上的 1 厘米",pill:"建立表象",desc:"尺子上每一大格是 1 厘米，厘米用字母 cm 表示；点一点看 1、5、10 厘米有多长。",tips:"食指宽、田字格宽、图钉长，大约都是 1 厘米。",ruleTitle:"认识厘米",rule:"量比较短的物体，用厘米作单位，厘米可以写成 cm。尺子上从刻度 0 到 1 的一大格就是 1 厘米。",scope:"对应教材第 56 页（g2a-5-1-p56）。",cap:["一大格 1 厘米。","cm 表示厘米。","食指宽约 1 厘米。"]},
+ {tab:"2 从 0 量起",title:"把刻度 0 对准左端",pill:"正确测量",desc:"选一件物体，看它的左端对齐刻度 0、右端对着几，就是几厘米。",tips:"尺子放平，0 刻度对准物体左端。",ruleTitle:"测量方法",rule:"量物体时，把尺子的刻度 0 对准物体的左端，再看右端对着刻度几，物体就是几厘米。",scope:"对应教材第 57 页（g2a-5-1-p57）。",cap:["0 对齐左端。","右端读刻度。","几厘米。"]},
+ {tab:"3 从别的刻度量",title:"起点不是 0 怎么办",pill:"减去起点",desc:"物体从刻度 2 开始量，右端到 7，长度要用末端刻度减去起点刻度。",tips:"从几开始，就用末端刻度减去几。",ruleTitle:"非 0 起点",rule:"若从别的刻度量起，物体长度＝末端刻度－起点刻度。例如从 2 量到 7：7－2＝5（厘米）。",scope:"对应教材第 57 页测量提示。",cap:["找准起点。","读末端刻度。","末端减起点。"]},
+ {tab:"4 随堂核对",title:"活动 4 · 随堂核对",pill:"4 题",desc:"完成 4 题核对，答完显示得分。",tips:"先看起点是不是 0，再决定要不要减。",ruleTitle:"核对建议",rule:"短物体用厘米；0 刻度对齐一端，右端读数；非 0 起点用末端减起点。",scope:"核对题依据第 56–57 页编制。"}
+];
+const QUIZ=[
+ {q:"量比较短的物体，通常用（ ）作单位。",opts:["米","厘米","千克","元"],ans:1,why:"量较短的物体用厘米（cm）作单位。"},
+ {q:"用尺子量物体时，物体的左端一般要对准刻度（ ）。",opts:["1","0","5","随便哪一刻度"],ans:1,why:"把刻度 0 对准物体左端，右端对着几就是几厘米。"},
+ {q:"物体左端对准刻度 0，右端对着刻度 6，长（ ）厘米。",opts:["5","6","7","0"],ans:1,why:"从 0 量到 6，长 6 厘米。"},
+ {q:"物体从刻度 2 量到刻度 7，它长（ ）厘米。",opts:["7","9","5","2"],ans:2,why:"起点不是 0：7－2＝5（厘米）。"}
+];
+const state={step:0,seg:1,obj:1,case:0,score:0,picks:{}};
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title,{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,34,10,"#fff","#99f6e4",1.5);tx(g,78,245,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*17:567,l,{"font-size":14,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function capList(g,kx,ky,caps,on){rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);caps.forEach((c,i)=>{const y=ky+92+i*72;const active=i===on;el("circle",{cx:kx+38,cy:y-5,r:11,fill:active?"#0d9488":"#ccfbf1"},g);tx(g,kx+38,y,String(i+1),{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:active?"#fff":"#0f766e"});wt(g,c,kx+58,y-12,196,18,12.5,active?"#0f766e":"#64748b");});}
+function d1(g){
+ stem(g,"尺子上每一大格是 1 厘米，1 厘米写作 1 cm");
+ btn(g,60,262,150,30,"1 厘米","seg",1,state.seg===1,{fs:14});
+ btn(g,222,262,150,30,"5 厘米","seg",5,state.seg===5,{fs:14});
+ btn(g,384,262,150,30,"10 厘米","seg",10,state.seg===10,{fs:14});
+ /* 三个 1cm 表象卡 */
+ const cards=[{x:60,k:"finger",t:"食指宽约 1 厘米"},{x:247,k:"grid",t:"田字格宽约 1 厘米"},{x:434,k:"pin",t:"图钉长约 1 厘米"}];
+ cards.forEach(c=>{rc(g,c.x,302,170,82,12,"#fff","#99f6e4",1.4);
+  const cx=c.x+85;
+  if(c.k==="finger"){rc(g,cx-12,312,24,42,12,"#fde68a","#d97706",1.5);el("path",{d:`M${cx-8} 322 q8 -8 16 0`,fill:"none",stroke:"#d97706","stroke-width":1.3},g);}
+  else if(c.k==="grid"){rc(g,cx-21,310,42,42,4,"#fff","#0f766e",1.6);el("line",{x1:cx,y1:310,x2:cx,y2:352,stroke:"#5eead4","stroke-width":1.2,"stroke-dasharray":"3 3"},g);el("line",{x1:cx-21,y1:331,x2:cx+21,y2:331,stroke:"#5eead4","stroke-width":1.2,"stroke-dasharray":"3 3"},g);}
+  else{el("circle",{cx,cy:324,r:12,fill:"#f87171",stroke:"#b91c1c","stroke-width":1.4},g);el("line",{x1:cx,y1:336,x2:cx,y2:352,stroke:"#64748b","stroke-width":2.4},g);}
+  tx(g,cx,374,c.t,{"font-size":12.5,"font-weight":700,"text-anchor":"middle",fill:"#374151"});
+ });
+ ruler(g,404,46,[0,state.seg]);
+ rc(g,60,462,544,40,10,"#f0fdf4","#86efac",1.4);
+ tx(g,332,488,"从刻度 0 到刻度 "+state.seg+"，长 "+state.seg+" 厘米（"+state.seg+" cm）。",{"font-size":15.5,"font-weight":900,"text-anchor":"middle",fill:"#166534"});
+ const {kx,ky}=ctrl(g,"单位表象");capList(g,kx,ky,STEPS[0].cap,state.seg===1?0:2);
+ bar(g,"量较短物体用厘米；尺子上相邻两个数字间的一大格是 1 厘米。",true);
+}
+const OBJS=[{len:3,name:"小棒",c:"#0d9488"},{len:5,name:"橡皮",c:"#0891b2"},{len:7,name:"铅笔",c:"#7c3aed"}];
+function d2(g){
+ stem(g,"左端对齐刻度 0，右端对着几就是几厘米");
+ OBJS.forEach((o,i)=>btn(g,60+i*182,262,170,30,o.name+" "+o.len+" 厘米","obj",i,state.obj===i,{fs:14}));
+ const o=OBJS[state.obj];
+ const y=344;
+ rc(g,X0,y,o.len*CW,28,8,o.c,"none",0);
+ tx(g,X0+o.len*CW/2,y+19,o.name+" "+o.len+" cm",{"font-size":13.5,"font-weight":900,"text-anchor":"middle",fill:"#fff"});
+ vline(g,X0,y-6,436,"#0f766e");
+ vline(g,X0+o.len*CW,y-6,436,"#166534");
+ ruler(g,388,48);
+ el("circle",{cx:X0+o.len*CW,cy:388,r:5,fill:"#166534"},g);
+ rc(g,60,448,544,42,10,"#f0fdf4","#86efac",1.4);
+ tx(g,332,475,o.name+"左端对准 0，右端对着 "+o.len+"，长 "+o.len+" 厘米。",{"font-size":15,"font-weight":900,"text-anchor":"middle",fill:"#166534"});
+ const {kx,ky}=ctrl(g,"正确测量");capList(g,kx,ky,STEPS[1].cap,2);
+ bar(g,"尺子放平、0 刻度对齐一端；右端刻度就是长度。",true);
+}
+const CASES=[{s:2,e:7,name:"小棒"},{s:1,e:4,name:"橡皮"},{s:3,e:10,name:"铅笔"}];
+function d3(g){
+ stem(g,"起点不是 0：末端刻度 － 起点刻度");
+ CASES.forEach((c,i)=>btn(g,60+i*182,262,170,30,c.name+" "+c.s+"→"+c.e,"case",i,state.case===i,{fs:14}));
+ const c=CASES[state.case],len=c.e-c.s;
+ const y=344,x=X0+c.s*CW,w=len*CW;
+ rc(g,x,y,w,28,8,"#c2410c","none",0);
+ tx(g,x+w/2,y+19,c.name+" "+len+" cm",{"font-size":13.5,"font-weight":900,"text-anchor":"middle",fill:"#fff"});
+ vline(g,x,y-6,436,"#c2410c");
+ vline(g,X0+c.e*CW,y-6,436,"#166534");
+ tx(g,x,336,"起点 "+c.s,{"font-size":12,"font-weight":800,"text-anchor":"middle",fill:"#c2410c"});
+ tx(g,X0+c.e*CW,336,"末端 "+c.e,{"font-size":12,"font-weight":800,"text-anchor":"middle",fill:"#166534"});
+ ruler(g,388,48);
+ rc(g,60,448,544,42,10,"#fff7ed","#fdba74",1.4);
+ tx(g,332,475,"从刻度 "+c.s+" 量到 "+c.e+"："+c.e+"－"+c.s+"＝"+len+"（厘米）",{"font-size":16,"font-weight":900,"text-anchor":"middle",fill:"#9a3412","font-family":"Consolas,Microsoft YaHei,monospace"});
+ const {kx,ky}=ctrl(g,"减去起点");capList(g,kx,ky,STEPS[2].cap,2);
+ bar(g,"若从别的刻度量起，长度＝末端刻度－起点刻度。",true);
+}
+function d4(g){rc(g,60,232,876,290,14,"#f0fdfa","#99f6e4",1.5);tx(g,84,266,"认识厘米 · 四句话",{"font-size":18,"font-weight":800,fill:"#0f766e"});
+ const cs=[["① 单位","量短物体用厘米（cm）"],["② 表象","尺子一大格是 1 厘米"],["③ 从 0 量","0 对准左端，右端读几就是几"],["④ 非 0 起点","末端刻度减起点刻度"]];
+ cs.forEach((c,i)=>{const y=286+i*56;rc(g,84,y,828,46,10,"#fff","#99f6e4",1.3);tx(g,104,y+30,c[0],{"font-size":16,"font-weight":900,fill:"#0f766e"});tx(g,230,y+30,c[1],{"font-size":15,fill:"#374151"});});
+ bar(g,"先看起点是不是 0，再读数或做减法。",true);
+}
+function draw(g,i){card(g);if(i===0)d1(g);else if(i===1)d2(g);else if(i===2)d3(g);else d4(g);}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="seg"){state.seg=+v;render();}
+ else if(a==="obj"){state.obj=+v;render();}
+ else if(a==="case"){state.case=+v;render();}});
+render();
+</script>
+</body>
+</html>
