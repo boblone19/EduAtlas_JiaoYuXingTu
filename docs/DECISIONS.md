@@ -18070,3 +18070,29 @@ Similarity and enlargement。**留空的 6 行**：不等式、一元二次方�
 
 **编号撞车**：`docs/DECISIONS.md` 里已有两条 D-739（本条的前一笔「概念表溯源」与并发线「高中课标层」）。
 提交历史不追溯改号，本笔用 D-740；读的时候按标题区分。
+## D-741 溯源铺到高中：解析几何 8 行、微积分 4 行，出处第一次带「高中数学 选必一/选必二」前缀（2026-12-29）
+
+**范围**：按 D-739 的 schema 再补两张表。五张表合计 37 行带溯源（算术 8、初等代数 8、几何 9、
+解析几何 8、微积分 4），剩 7 张表仍是三格。
+
+**出处**：前四批的出处全部来自 `data/sections/math-*.json` 的 `meta`；这两张第一次动高中线，
+真值在 `data/derived/marble_map_hs.json`（`books → units → sections`，每节带 `title` 与起始页码）。
+格式统一成「高中数学 选必一 2.2.1 点斜式（p59）」，与小学初中的「册 节 名（p页码）」同构。
+解析几何——六上 1.1（p1–4）｜六上 1.2（p5–9）｜七下 9.1（p63–71）｜八下 23.2（p117–126）｜
+九下 26.1（p2–12）｜七下 9.2（p72–86）＋选必一 2.3.2（p72）/2.3.3（p74）｜选必一 2.1.1（p51）＋
+2.1.2（p55）＋2.2.1（p59）＋2.2.2（p62）＋2.2.3（p64）｜选必一 2.4.1（p82）＋3.1.1（p105）＋
+3.2.1（p118）＋3.3.1（p130）。微积分——选必二 5.1.1（p59）／5.1.2（p64）｜5.1.2（p64）｜
+5.2.1（p72）／5.2.2（p76）／5.2.3（p78）｜5.3.1（p84）／5.3.2（p89）。
+
+**Marble 挂法**：9 行挂上、4 行留空。挂上的全在高中扩展（`data/marble_hs/topics_hs.json`）：
+The Equation of a Circle／Lines and Their Equations／Coordinate Proof and Segment Partitioning／
+The Derivative as an Instantaneous Rate／Differentiation Rules／Derivatives and the Shape of a Graph；
+K-9 那三行用 514 条里的 Coordinates (age 8+)／Coordinates in All Four Quadrants／Plotting Linear Graphs。
+留空：方向与距离（它没有方向角＋比例尺这类题）、反比例函数图象（没有双曲线条目）、导数的几何意义
+（与前一行同一主题，不重复挂）、定积分与累积（**我方没有正式节，连出处都不写，保持三格**）。
+
+**一处口径差**：圆锥曲线它拆成三条（圆／抛物线轨迹／椭圆与双曲线），人教是「标准方程 + 几何性质」
+两段；圆那行只能挂一条，故在 `ev` 里注「椭圆/双曲线另有 Ellipses and Hyperbolas」，不硬塞进同一条。
+
+**产物**：`scripts/math_taxonomy.py`、`output/web/math-taxonomy.html`（84 KB、A4 15 页）、
+`docs/math-taxonomy.md`（八节现状）。`check()` 未改，六道闸门通过。
