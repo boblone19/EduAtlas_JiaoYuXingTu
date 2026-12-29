@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>分数混合运算与运算律 · 互动课件（六年级上册 2.3）</title>
+<style>
+:root{--blue:#4f46e5;--teal:#0f766e;--amber:#b45309;--red:#dc2626;--green:#15803d;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}
+body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;box-shadow:0 8px 24px rgba(13,148,136,.18);}
+.head h1{margin:0 0 6px;font-size:23px;letter-spacing:.5px;}
+.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s;}
+.tab:hover{background:#f0fdfa;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 4px 12px rgba(15,118,110,.3);}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;box-shadow:0 4px 18px rgba(15,23,42,.05);}
+.panel.active{display:block;}
+.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:stretch;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px 8px 4px;min-width:0;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}
+.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}
+.scope .bt{color:#92400e;}
+.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;transition:.12s;line-height:1.5;}
+.opt:hover{border-color:var(--teal);background:#f0fdfa;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}
+.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:var(--muted);margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;line-height:1.7;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;break-inside:avoid;border:none;box-shadow:none;}.head{box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>2.3 分数混合运算与运算律 · 互动课件</h1>
+    <div class="sub">人教版六年级上册 · 教材第 22 页 ｜ 运算顺序 · 交换/结合/分配律推广 · 例 4 简便计算</div>
+  </div>
+  <div class="crumb">配套节页：《2.3 分数、小数混合运算及运算律》教材页（六年级上册） ｜ 本课件做 P22 运算律探究与例 4；P21 分数小数乘法计算、做一做与练习在纸质教材完成</div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="panels"></div>
+  <div class="foot-note">EduAtlas 小学数学 · 六年级上册 · 2.3 分数混合运算及运算律互动课件（自包含，无外部资源）<br>建议配合教材第 22 页使用；做一做与练习请在课本上完成。</div>
+</div>
+
+<script>
+"use strict";
+const SVGNS="http://www.w3.org/2000/svg";
+const VB="32 160 936 440";
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},attrs||{}),parent);t.textContent=s;return t;}
+function mrect(parent,x,y,w,h,rx,fill,stroke,sw){return el("rect",{x,y,width:w,height:h,rx:rx||14,fill:fill||"#fbfcfe",stroke:stroke||"#e5e7eb","stroke-width":sw||1.5},parent);}
+function line(parent,x1,y1,x2,y2,stroke,sw,dash){return el("line",{x1,y1,x2,y2,stroke:stroke||"#94a3b8","stroke-width":sw||2,"stroke-dasharray":dash||""},parent);}
+function estimateW(s,size){let w=0;for(const ch of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……]/.test(ch)?size:size*0.56;return w;}
+function wrapLines(s,maxW,size){
+  const tokens=s.match(/[0-9A-Za-z]+(?:[.．\-+×÷=^°′%/……][0-9A-Za-z°′%/……]+)*|[^\s0-9A-Za-z]|\s+/g)||[];
+  const noHead="，。、；：）】」’”";
+  const out=[];let l="";
+  for(const tk of tokens){
+    if(/^\s+$/.test(tk)){if(l&&!l.endsWith(" "))l+=" ";continue;}
+    if(estimateW(l+tk,size)>maxW&&l.trim()!==""){
+      if(noHead.includes(tk)){l+=tk;continue;}
+      out.push(l.replace(/\s+$/,""));l=tk;
+    }else l+=tk;
+  }
+  if(l.trim())out.push(l.replace(/\s+$/,""));
+  return out;
+}
+function wrapText(parent,s,x,y,maxW,lh,size,fill){let yy=y;wrapLines(s,maxW,size).forEach(ln=>{txt(parent,x,yy,ln,{"font-size":size,fill});yy+=lh;});return yy;}
+function svgBtn(g,x,y,w,h,label,act,val,on,opts){
+  opts=opts||{};
+  const gg=el("g",{"data-act":act,style:"cursor:pointer"},g);
+  if(val!==undefined&&val!==null)gg.setAttribute("data-val",val);
+  const main=opts.main||"#0d9488",bd=opts.bd||"#5eead4",fg=opts.fg||"#0f766e";
+  mrect(gg,x,y,w,h,10,on?main:"#fff",on?main:bd,1.6);
+  txt(gg,x+w/2,y+h/2+(opts.fs||15.5)/2-1,label,{"font-size":opts.fs||15.5,"font-weight":700,fill:on?"#fff":fg,"text-anchor":"middle"});
+  return gg;
+}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a||1;}
+function frac(num,den){const g=gcd(num,den);num/=g;den/=g;return {n:num,d:den,text:den===1?String(num):num+"/"+den};}
+
+const STEPS=[
+ {tab:"1 顺序对比",title:"活动 1 · 混合运算顺序（教材 P22）",pill:"顺序相同",
+  desc:"分数混合运算的顺序和整数相同。同一道题，先算括号与用分配律展开，结果一样吗？",
+  tips:"分数混合运算顺序与整数相同：有括号先算括号里；没有括号先乘除后加减。",expr:"(4/5+1/2)×2 = 4/5×2+1/2×2 = 13/5",
+  ruleTitle:"两种写法",rule:"左式先算括号：4/5+1/2＝8/10+5/10＝13/10，再乘 2 得 13/5。右式用乘法分配律展开：4/5×2+1/2×2＝8/5+1＝13/5。两式相等，正是分配律的体现。",
+  scope:"对应教材第 22 页顶部两式。P21 例 3（2.1×3/4、2.4×3/4 等分数小数乘法）属计算技能，在纸质教材完成。"},
+ {tab:"2 三律验证",title:"活动 2 · 运算律在分数中依然适用",pill:"交换·结合·分配",
+  desc:"点每行“验证”，计算两边，看三组算式是否相等。",
+  tips:"整数乘法的交换律、结合律、分配律，对分数乘法同样适用。",expr:"交换律 · 结合律 · 分配律",
+  ruleTitle:"三组验证",rule:"交换：1/2×1/3＝1/3×1/2＝1/6；结合：(1/4×2/3)×3/5＝1/4×(2/3×3/5)＝1/10；分配：(1/2+1/3)×1/5＝1/2×1/5+1/3×1/5＝1/6。",
+  scope:"覆盖 P22 三组运算律验证。练习四（P23–24）在纸质教材完成。"},
+ {tab:"3 简便计算",title:"活动 3 · 应用运算律简便计算（例 4）",pill:"例 4",
+  desc:"切换三道例题，逐步看怎样交换、结合、分配与连乘约分。",
+  tips:"先观察能否凑整、约分，再选择运算律；几个数连乘时可以直接交叉约分。",expr:"凑整 · 约分 · 分配",
+  ruleTitle:"例 4 三题",rule:"①3/5×1/6×5 用交换律与结合律，先算 3/5×5＝3，得 1/2；②(5/6+1/4)×12 用分配律，5/6×12＝10、1/4×12＝3，得 13；③连乘 2/3×8/7×14×9/4 交叉约分后得 24。",
+  scope:"覆盖 P22 例 4 与连乘约分。页底“做一做”（2/3×1/7×3、(8/9+4/27)×27、87×3/86）保持纸笔。"},
+ {tab:"4 小结核对",title:"活动 4 · 随堂核对",pill:"4 题",
+  desc:"完成 4 题核对，答完显示得分，可反复修改。",
+  tips:"先判断用了哪条运算律，再看能否凑整或约分，最后检查结果。",expr:"辨律 → 变形 → 计算",
+  ruleTitle:"核对建议",rule:"每题先说出运算律名称，再写简便变形；注意分配律要把括号外的数分别乘括号里的每一项，不能漏乘。",
+  scope:"核对题依据 P22 运算律与例 4 编制；课本做一做、练习请在纸质教材完成。"}
+];
+
+const state={step:0,score:0,picks:{},s1:0,law:[false,false,false],ex3:0,s3:0};
+
+const QUIZ=[
+ {q:"1/2 × 1/3 = 1/3 × 1/2，这运用了乘法（ ）。",opts:["交换律","结合律","分配律","都不是"],ans:0,why:"两个因数交换位置、积不变，是乘法交换律。"},
+ {q:"计算 (5/6 + 1/4) × 12 时，最简便的方法是用（ ）。",opts:["交换律","结合律","分配律","加法结合律"],ans:2,why:"括号外的 12 分别乘 5/6 和 1/4，可直接约分凑整，是乘法分配律。"},
+ {q:"计算 3/5 × 1/6 × 5 时，先算 3/5 × 5，主要运用了（ ）。",opts:["只用交换律","只用结合律","交换律和结合律","乘法分配律"],ans:2,why:"先用交换律把 3/5 换到前面，再用结合律先算 3/5×5。"},
+ {q:"2/3 × 8/7 × 14 × 9/4 的结果是（ ）。",opts:["6","24","12","48"],ans:1,why:"交叉约分后 2/3×8/7×14×9/4＝24。"}
+];
+
+const tabsEl=document.getElementById("tabs"),panelsEl=document.getElementById("panels");
+STEPS.forEach((s,i)=>{
+ const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.dataset.step=i;
+ b.addEventListener("click",()=>{state.step=i;render();});tabsEl.appendChild(b);
+ const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panelsEl.appendChild(p);
+});
+
+function render(){
+ [...tabsEl.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panelsEl.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);
+ panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const goal=document.createElement("p");goal.className="goal";goal.textContent=s.desc;panel.appendChild(goal);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":s.title});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ drawCanvas(svg,state.step);
+ drawRight(side,state.step);
+ if(state.step===3)drawQuiz(panel);
+}
+
+function drawCanvas(g,i){
+ mrect(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);
+ txt(g,64,202,STEPS[i].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700,fill:"#0f172a"});
+ if(i===0)drawS1(g);
+ if(i===1)drawS2(g);
+ if(i===2)drawS3(g);
+ if(i===3)drawS4(g);
+}
+function stemCard(g,text){mrect(g,60,224,544,42,10,"#ffffff","#99f6e4",1.5);txt(g,78,252,text,{"font-size":17,"font-weight":800,fill:"#0f766e"});}
+function bottomBar(g,text,ok){
+ mrect(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);
+ const lines=wrapLines(text,512,14.5);
+ const ys=lines.length>1?[557,575]:[567];
+ lines.slice(0,2).forEach((ln,i)=>txt(g,76,ys[i],ln,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));
+}
+function ctrlCard(g,title,sub){
+ const kx=628,ky=222,kw=288,kh=358;
+ mrect(g,kx,ky,kw,kh,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,kx+18,ky+32,title,{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ if(sub)wrapText(g,sub,kx+18,ky+54,kw-36,19,13,"#0f766e");
+ return {kx,ky,kw,kh};
+}
+function readCard(g,title,lines,formula,sub2){
+ line(g,392,340,392,512,"#e5e7eb",1.2);
+ txt(g,404,352,title,{"font-size":13.5,"font-weight":800,fill:"#0f766e"});
+ let y=376;
+ lines.forEach(ln=>{y=wrapText(g,ln,404,y,176,19,13.5,"#334155")+2;});
+ mrect(g,400,452,184,56,10,"#f0fdf4","#86efac",1.4);
+ txt(g,492,476,formula,{"font-size":15,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ if(sub2)txt(g,492,499,sub2,{"font-size":12.5,"font-weight":700,fill:"#15803d","text-anchor":"middle"});
+}
+
+/* ============ S1 顺序两式 ============ */
+function drawS1(g){
+ const s=state.s1;
+ stemCard(g,"同一道题：先算括号，或用分配律展开。");
+ mrect(g,60,276,544,252,12,"#ffffff","#cbd5e1",1.4);
+ // 左：两式卡
+ mrect(g,76,290,300,106,10,"#f8fafc","#e2e8f0",1.3);
+ txt(g,90,312,"① 先算括号里",{"font-size":13.5,"font-weight":800,fill:"#0f766e"});
+ const aRows=[
+  "(4/5 + 1/2) × 2",
+  "= (8/10 + 5/10) × 2",
+  "= 13/10 × 2 = 13/5"
+ ];
+ for(let k=0;k<=s;k++) txt(g,90,336+k*22,aRows[k],{"font-size":14,"font-weight":k===2?800:700,fill:k===2?"#15803d":"#1f2937"});
+ mrect(g,76,406,300,108,10,"#fffbeb","#fde68a",1.3);
+ txt(g,90,428,"② 用分配律展开",{"font-size":13.5,"font-weight":800,fill:"#92400e"});
+ const bRows=[
+  "4/5 × 2 + 1/2 × 2",
+  "= 8/5 + 1",
+  "= 13/5"
+ ];
+ for(let k=0;k<=s;k++) txt(g,90,452+k*22,bRows[k],{"font-size":14,"font-weight":k===2?800:700,fill:k===2?"#15803d":"#1f2937"});
+ const notes=[
+  "先看题目，两种写法都能算。",
+  "左式先通分算括号；右式把 2 分别乘进括号。",
+  "两式都得 13/5，说明分配律在分数中成立。"
+ ];
+ readCard(g,"当前步骤",[notes[s]], "= 13/5", s===2?"两式相等 ✓":"逐步展开");
+ bottomBar(g, s===2?"(4/5+1/2)×2 = 4/5×2+1/2×2 = 13/5。":"点“下一步”，比较两种算法。", s===2);
+ const {kx,ky}=ctrlCard(g,"步骤","同步展开两种写法。");
+ svgBtn(g,kx+18,ky+86,158,34,s>=2?"已到结论 ✓":"下一步","s1next",null,s>=2,{fs:14});
+ svgBtn(g,kx+184,ky+86,68,34,"重置","s1reset",null,false,{fs:13.5});
+ mrect(g,kx+18,ky+138,252,196,10,"#fffbeb","#fde68a",1.3);
+ txt(g,kx+32,ky+162,"运算顺序",{"font-size":13.5,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"有括号先算括号里；没有括号时先乘除后加减。分配律可以把括号外的数分别乘进去。",kx+32,ky+184,228,20,12.5,"#78350f");
+}
+
+/* ============ S2 三律验证 ============ */
+const LAWS=[
+ {name:"交换律",eq:"1/2 × 1/3  ○  1/3 × 1/2",res:"两边都 = 1/6，相等",c:"#0f766e",bg:"#f0fdfa",bd:"#99f6e4"},
+ {name:"结合律",eq:"(1/4×2/3)×3/5  ○  1/4×(2/3×3/5)",res:"两边都 = 1/10，相等",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+ {name:"分配律",eq:"(1/2+1/3)×1/5  ○  1/2×1/5 + 1/3×1/5",res:"两边都 = 1/6，相等",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"}
+];
+function drawS2(g){
+ stemCard(g,"计算每组两个算式，判断 ○ 里填什么。");
+ const y0=276,h=72,gap=9;
+ LAWS.forEach((L,k)=>{
+  const y=y0+k*(h+gap);
+  mrect(g,60,y,544,h,12,L.bg,L.bd,1.5);
+  txt(g,78,y+23,L.name,{"font-size":15,"font-weight":800,fill:L.c});
+  txt(g,78,y+44,L.eq,{"font-size":13.5,"font-weight":700,fill:"#1f2937"});
+  if(state.law[k]) txt(g,78,y+62,L.res,{"font-size":12.5,"font-weight":800,fill:"#15803d"});
+  svgBtn(g,500,y+20,92,32,state.law[k]?"已验证 ✓":"验证","law",k,state.law[k],{fs:13});
+ });
+ const done=state.law.filter(Boolean).length;
+ bottomBar(g, done===3?"三组都相等：整数乘法运算律对分数同样适用。":"逐行点“验证”，或在右侧一次验证全部。", done===3);
+ const {kx,ky}=ctrlCard(g,"验证进度",done+" / 3 组已验证。");
+ svgBtn(g,kx+18,ky+86,252,36,done===3?"全部验证完成 ✓":"一键验证全部","lawall",null,done===3,{fs:14});
+ svgBtn(g,kx+18,ky+134,252,34,"重置验证","lawreset",null,false,{fs:13.5});
+ mrect(g,kx+18,ky+186,252,148,10,"#f0fdfa","#99f6e4",1.3);
+ txt(g,kx+32,ky+210,"为什么适用",{"font-size":13.5,"font-weight":800,fill:"#0f766e"});
+ wrapText(g,"分数乘法和整数乘法的意义、算理一致，所以交换、结合、分配三条运算律都能直接使用。",kx+32,ky+232,228,20,12.5,"#0f766e");
+}
+
+/* ============ S3 例4 简便计算 ============ */
+const EX3=[
+ {title:"① 3/5 × 1/6 × 5",law:"交换律 + 结合律",ans:"1/2",
+  steps:["原式：3/5 × 1/6 × 5","交换：= 1/6 × 3/5 × 5","结合：= 1/6 × (3/5 × 5)","= 1/6 × 3 = 1/2"]},
+ {title:"② (5/6 + 1/4) × 12",law:"乘法分配律",ans:"13",
+  steps:["原式：(5/6 + 1/4) × 12","分配：= 5/6×12 + 1/4×12","= 10 + 3","= 13"]},
+ {title:"③ 2/3 × 8/7 × 14 × 9/4",law:"连乘直接约分",ans:"24",
+  steps:["原式：2/3 × 8/7 × 14 × 9/4","交叉约分：2 与 4、9 与 3、14 与 7 分别约","约分后连乘：8 × 2 × 3","= 24"]}
+];
+function drawS3(g){
+ const ex=EX3[state.ex3],s=state.s3;
+ stemCard(g,"先观察，再选运算律，分步完成简便计算。");
+ mrect(g,60,276,544,252,12,"#ffffff","#cbd5e1",1.4);
+ mrect(g,76,290,300,224,10,"#f8fafc","#e2e8f0",1.3);
+ txt(g,90,314,ex.title,{"font-size":15,"font-weight":800,fill:"#0f766e"});
+ let y=342;
+ for(let k=0;k<=s;k++){
+  const last=k===ex.steps.length-1;
+  y=wrapText(g,ex.steps[k],90,y,272,21,13.8,last?"#15803d":"#1f2937")+4;
+ }
+ readCard(g,"所用运算律",[ex.law], "= "+ex.ans, s===ex.steps.length-1?"完成 ✓":"分步进行");
+ bottomBar(g, s===ex.steps.length-1?("本题结果 "+ex.ans+"；注意每一步变形的依据。"):"点“下一步”看变形，右侧可切换例题。", s===ex.steps.length-1);
+ const {kx,ky}=ctrlCard(g,"例题与步骤","切换三道例 4 例题。");
+ const bw=76;
+ svgBtn(g,kx+18,ky+80,bw,32,"题 ①","ex3set",0,state.ex3===0,{fs:13});
+ svgBtn(g,kx+106,ky+80,bw,32,"题 ②","ex3set",1,state.ex3===1,{fs:13});
+ svgBtn(g,kx+194,ky+80,bw,32,"题 ③","ex3set",2,state.ex3===2,{fs:13});
+ svgBtn(g,kx+18,ky+126,158,34,s>=3?"已到结论 ✓":"下一步","s3next",null,s>=3,{fs:14});
+ svgBtn(g,kx+184,ky+126,68,34,"重置","s3reset",null,false,{fs:13.5});
+ mrect(g,kx+18,ky+174,252,158,10,"#fffbeb","#fde68a",1.3);
+ txt(g,kx+32,ky+198,"简便计算口诀",{"font-size":13.5,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"一看能否凑整，二看能否约分，三看括号外的数能否分别乘进括号；连乘时先交叉约分再相乘。",kx+32,ky+220,228,20,12.5,"#78350f");
+}
+
+/* ============ S4 核对引导 ============ */
+function drawS4(g){
+ mrect(g,60,232,876,120,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,84,266,"做题三步",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ const steps=["1. 辨运算律：交换/结合/分配","2. 做简便变形：凑整、约分","3. 计算并检查是否最简"];
+ steps.forEach((t,i)=>{
+  const x=84+i*286;
+  mrect(g,x,282,268,52,10,"#ffffff","#99f6e4",1.3);
+  txt(g,x+16,314,t,{"font-size":14,"font-weight":800,fill:"#0f766e"});
+ });
+ mrect(g,60,372,876,150,14,"#fffbeb","#fde68a",1.5);
+ txt(g,84,404,"核对要点",{"font-size":17,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"① 分配律不能漏乘括号里的任何一项；② 结合律常用于“凑整”，如 3/5×5；③ 连乘约分要把分子分母的公因数全部约掉；④ 结果化成最简分数或整数。下方 4 题答完显示得分，可反复修改。",84,432,828,24,15,"#78350f");
+}
+
+/* ================= 右栏 HTML ================= */
+function drawRight(side,i){
+ const s=STEPS[i];
+ const rule=document.createElement("div");rule.className="box rule";
+ rule.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";
+ side.appendChild(rule);
+ const scope=document.createElement("div");scope.className="box scope";
+ scope.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";
+ side.appendChild(scope);
+ const tip=document.createElement("div");tip.className="box";
+ tip.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";
+ side.appendChild(tip);
+}
+
+/* ================= 测验 ================= */
+function drawQuiz(panel){
+ const qb=document.createElement("div");qb.className="quiz";
+ const qtitle=document.createElement("div");qtitle.className="q";
+ qtitle.textContent="随堂核对（4 题，答完显示得分；可反复修改）";qb.appendChild(qtitle);
+ QUIZ.forEach((item,qi)=>{
+   const qd=document.createElement("div");qd.style.marginBottom="14px";
+   const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+item.q;qd.appendChild(qq);
+   const opts=document.createElement("div");opts.className="opts";
+   item.opts.forEach((op,oi)=>{
+     const b=document.createElement("button");b.className="opt";b.textContent=op;b.dataset.q=qi;b.dataset.o=oi;
+     b.addEventListener("click",()=>answer(qi,oi,opts,qd));
+     opts.appendChild(b);
+   });
+   qd.appendChild(opts);
+   const fb=document.createElement("div");fb.className="feedback";fb.dataset.fb=qi;qd.appendChild(fb);
+   qb.appendChild(qd);
+ });
+ const score=document.createElement("div");score.className="score";score.id="score";
+ score.textContent="当前得分："+state.score+" / 4（选择答案后即时反馈）";
+ qb.appendChild(score);
+ panel.appendChild(qb);
+}
+function answer(qi,oi,opts,qd){
+ const item=QUIZ[qi];const fb=qd.querySelector("[data-fb]");
+ [...opts.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;
+   if(k===item.ans)b.classList.add("correct");
+   if(k===oi&&oi!==item.ans)b.classList.add("wrong");
+   if(k!==item.ans)b.disabled=true;
+ });
+ if(oi===item.ans){
+   if(state.picks[qi]===undefined)state.score++;
+   state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+item.why;
+ }else{
+   state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+item.why;
+ }
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4（答错可点正确项继续）";
+}
+
+/* ================= 事件委托 ================= */
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");
+ if(!b)return;
+ const a=b.dataset.act,v=b.dataset.val;
+ if(a==="s1next"){state.s1=Math.min(2,state.s1+1);render();}
+ else if(a==="s1reset"){state.s1=0;render();}
+ else if(a==="law"){state.law[+v]=!state.law[+v];render();}
+ else if(a==="lawall"){state.law=[true,true,true];render();}
+ else if(a==="lawreset"){state.law=[false,false,false];render();}
+ else if(a==="ex3set"){state.ex3=+v;state.s3=0;render();}
+ else if(a==="s3next"){state.s3=Math.min(3,state.s3+1);render();}
+ else if(a==="s3reset"){state.s3=0;render();}
+});
+
+render();
+</script>
+</body>
+</html>
