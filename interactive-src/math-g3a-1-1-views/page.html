@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>观察物体· 互动课件（三年级上册 1.1）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--orange:#c2410c;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>1.1 观察物体 · 互动课件</h1>
+ <div class="sub">人教版三年级上册 · 第一单元 观察物体（教材第 1–4 页）｜ 从前面、后面、左面、右面、上面观察同一物体，看到的形状可能不同；只凭一个面不能确定是什么立体图形</div></div>
+ <div class="crumb">配套节页：《1.1 观察物体》（三年级上册） ｜ 例 3 剪开长方体纸盒属动手实践，不在课件内操作</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 三年级上册 · 1.1 观察物体（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,9,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||14)/2-1,label,{"font-size":o.fs||14,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+const STEPS=[
+ {tab:"1 熊猫四方向",title:"活动 1 · 四个方向看熊猫",pill:"前 / 后 / 左 / 右",desc:"小明、小红、小丽、小亮围在桌旁看熊猫玩具。点一点同学的名字，看看他看到的是哪一幅。",tips:"面对面时左右相反：小明在画面左侧，看到的是熊猫的右侧面。",ruleTitle:"不同方向，形状不同",rule:"从前面、后面、左面、右面观察同一个物体，看到的形状可能不同。判断左右时，要站在观察者的位置、面朝物体去想；与物体面对面时，观察者的左就是物体的右。",scope:"对应教材第 1 页熊猫情境与四幅视图（p1-scene、p1-panda）。",cap:["小亮在熊猫正前方 → 正面。","小红在正后方 → 背面。","小明在画面左（熊猫右侧）→ 右侧面。","小丽在画面右（熊猫左侧）→ 左侧面。"]},
+ {tab:"2 长方体的面",title:"活动 2 · 观察长方体",pill:"前 / 后 / 左 / 上",desc:"桌上横放一个长方体，点方向按钮，观察从前面、后面、左面和上面看到的长方形。",tips:"前面和后面看到的形状相同；左面和右面相同；上面是长 × 宽。",ruleTitle:"长方体的三视图",rule:"长方体的六个面都是长方形（特殊情况有两个相对的面是正方形）。从前面、后面看到的是“长 × 高”，从左面、右面看到的是“宽 × 高”，从上面看到的是“长 × 宽”。相对的两个面形状、大小相同。",scope:"对应教材第 2 页例 1（p1-q1b）。",cap:["前面：长 × 高（长横条）。","后面：与前面形状相同。","左面：宽 × 高（短横条）。","上面：长 × 宽（较大的长方形）。"]},
+ {tab:"3 一个面猜立体",title:"活动 3 · 只看一个面",pill:"可能是什么",desc:"如果观察一个立体图形，看到的一个面是正方形，它可能是什么？点一点下面的立体。",tips:"只凭一个面不能确定是什么立体；要从多个方向观察。",ruleTitle:"一个面不能确定",rule:"看到一个正方形面，可能是正方体（每个面都是正方形），也可能是有两个相对面是正方形的特殊长方体；底面直径与高相等的圆柱，从正面看也可能是正方形。球从任何方向看都是圆。",scope:"对应教材第 2 页例 2「说一说，猜一猜」（p2-q2）。",cap:["正方体：每个面都是正方形。","长方体：可能有两个正方形面。","圆柱：上面是圆，正面可能是正方形。","球：无论从哪看都是圆。"]},
+ {tab:"4 随堂核对",title:"活动 4 · 随堂核对",pill:"4 题",desc:"完成 4 题核对，答完显示得分。",tips:"先确定观察者站在物体的哪一侧。",ruleTitle:"核对建议",rule:"判断左右视图时，把自己放到观察者的位置；面对面时左右相反。只看一个面时，要想到多种可能。",scope:"核对题依据第 1–2 页编制。"}
+];
+const WHO=[
+ {name:"小亮",pos:"前",view:"front",label:"正面（脸）",desc:"小亮在熊猫正前方，看到熊猫的脸——正面。"},
+ {name:"小红",pos:"后",view:"back",label:"背面（后背）",desc:"小红在熊猫正后方，看到熊猫的后背——背面。"},
+ {name:"小明",pos:"画面左 · 熊猫右侧",view:"right",label:"右侧面（脸朝右）",desc:"小明在画面左侧，看到熊猫的右侧面，脸朝右。"},
+ {name:"小丽",pos:"画面右 · 熊猫左侧",view:"left",label:"左侧面（脸朝左）",desc:"小丽在画面右侧，看到熊猫的左侧面，脸朝左。"}
+];
+const DIR=[
+ {k:"front",name:"前面",w:150,h:42,label:"长 × 高",note:"前面：长 × 高，是较长的横长方形。"},
+ {k:"back",name:"后面",w:150,h:42,label:"长 × 高",note:"后面：与前面形状、大小相同，只是左右方向相反。"},
+ {k:"left",name:"左面",w:92,h:42,label:"宽 × 高",note:"左面：宽 × 高，是较短的横长方形。"},
+ {k:"top",name:"上面",w:150,h:92,label:"长 × 宽",note:"上面：长 × 宽，是较大的长方形。"}
+];
+const SOLID=[
+ {k:"cube",name:"正方体",face:"正方形",note:"正方体的 6 个面都是正方形，从任何方向看都是同样大的正方形。"},
+ {k:"cuboid",name:"长方体",face:"长方形 / 可能正方形",note:"一般长方体的面是长方形；特殊长方体有两个相对的面是正方形。"},
+ {k:"cyl",name:"圆柱",face:"圆 / 长方形",note:"从上面看是圆；从正面、侧面看是长方形，当底面直径等于高时是正方形。"},
+ {k:"ball",name:"球",face:"圆",note:"球无论从前面、上面还是侧面看，都是圆。"}
+];
+const QUIZ=[
+ {q:"小亮站在熊猫正前方，他看到的是熊猫的（ ）。",opts:["正面（脸）","背面（后背）","右侧面","左侧面"],ans:0,why:"正前方看到脸，是正面。"},
+ {q:"小红站在熊猫正后方，她看到的是熊猫的（ ）。",opts:["正面","背面","左侧面","右侧面"],ans:1,why:"正后方看到后背，是背面。"},
+ {q:"小明在画面左侧（熊猫的右边），他看到的熊猫（ ）。",opts:["右侧面，脸朝右","左侧面，脸朝左","正面","背面"],ans:0,why:"画面左侧对应熊猫的右侧；右侧面中熊猫脸朝向画面右。"},
+ {q:"只看到一个正方形的面，能确定它一定是正方体吗？（ ）",opts:["不能，还可能是特殊长方体等","能，一定是正方体","能，只有正方体有正方形面","不能，因为所有立体都有正方形面"],ans:0,why:"特殊长方体、满足条件的圆柱也可能看到正方形，需多个方向观察。"}
+];
+const state={step:0,who:0,dir:0,solid:0,score:0,picks:{}};
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title.replace(/^活动 \d+ · /,""),{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,34,10,"#fff","#99f6e4",1.5);tx(g,78,245,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*17:567,l,{"font-size":14,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function capList(g,kx,ky,caps,on){rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);caps.forEach((c,i)=>{const y=ky+92+i*72;const active=i===on;el("circle",{cx:kx+38,cy:y-5,r:11,fill:active?"#0d9488":"#ccfbf1"},g);tx(g,kx+38,y,String(i+1),{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:active?"#fff":"#0f766e"});wt(g,c,kx+58,y-12,196,18,12.5,active?"#0f766e":"#64748b");});}
+/* 熊猫简笔：dir front/back/right/left，中心 cx,cy，缩放 s */
+function panda(g,cx,cy,s,dir){
+ const P=el("g",{transform:`translate(${cx} ${cy}) scale(${s})`},g);
+ const black="#1f2937",white="#ffffff",pink="#f9a8d4",red="#dc2626";
+ if(dir==="front"){
+  el("ellipse",{cx:0,cy:36,rx:33,ry:28,fill:black},P);
+  el("ellipse",{cx:0,cy:42,rx:21,ry:19,fill:white},P);
+  el("ellipse",{cx:-19,cy:58,rx:12,ry:8,fill:black},P);el("ellipse",{cx:19,cy:58,rx:12,ry:8,fill:black},P);
+  el("circle",{cx:-25,cy:-33,r:12,fill:black},P);el("circle",{cx:25,cy:-33,r:12,fill:black},P);
+  el("circle",{cx:0,cy:-17,r:33,fill:white,stroke:"#e5e7eb","stroke-width":1.5},P);
+  el("ellipse",{cx:-13,cy:-19,rx:8.5,ry:11.5,fill:black,transform:"rotate(-18 -13 -19)"},P);
+  el("ellipse",{cx:13,cy:-19,rx:8.5,ry:11.5,fill:black,transform:"rotate(18 13 -19)"},P);
+  el("circle",{cx:-11,cy:-22,r:2.6,fill:white},P);el("circle",{cx:15,cy:-22,r:2.6,fill:white},P);
+  el("ellipse",{cx:0,cy:-7,rx:5,ry:3.6,fill:black},P);
+  el("path",{d:"M0 -3 q-4 5 -8 2 M0 -3 q4 5 8 2",stroke:black,"stroke-width":1.8,fill:"none","stroke-linecap":"round"},P);
+  el("path",{d:"M-30 -44 l-9 -5 2 10 z M-30 -44 l9 -5 -2 10 z",fill:pink},P);el("circle",{cx:-30,cy:-44,r:3.4,fill:"#ec4899"},P);
+  rc(P,-20,6,40,8,4,red);el("path",{d:"M-6 12 l6 8 6 -8 z",fill:red},P);
+ }else if(dir==="back"){
+  el("ellipse",{cx:0,cy:36,rx:33,ry:28,fill:black},P);
+  el("ellipse",{cx:-19,cy:58,rx:12,ry:8,fill:black},P);el("ellipse",{cx:19,cy:58,rx:12,ry:8,fill:black},P);
+  el("circle",{cx:-25,cy:-33,r:12,fill:black},P);el("circle",{cx:25,cy:-33,r:12,fill:black},P);
+  el("circle",{cx:0,cy:-17,r:33,fill:white,stroke:"#e5e7eb","stroke-width":1.5},P);
+  el("path",{d:"M-20 4 q20 10 40 0 l0 7 q-20 9 -40 0 z",fill:red},P);
+  el("path",{d:"M24 -46 l-9 -5 2 10 z M24 -46 l9 -5 -2 10 z",fill:pink},P);el("circle",{cx:24,cy:-46,r:3.4,fill:"#ec4899"},P);
+ }else{
+  const M=el("g",{transform:dir==="left"?"scale(-1,1)":""},P);
+  el("ellipse",{cx:-2,cy:36,rx:29,ry:27,fill:black},M);
+  el("ellipse",{cx:8,cy:42,rx:17,ry:18,fill:white},M);
+  el("ellipse",{cx:16,cy:58,rx:14,ry:8,fill:black},M);
+  el("circle",{cx:-13,cy:-37,r:11,fill:black},M);
+  el("circle",{cx:6,cy:-17,r:31,fill:white,stroke:"#e5e7eb","stroke-width":1.5},M);
+  el("ellipse",{cx:15,cy:-19,rx:8,ry:11,fill:black,transform:"rotate(12 15 -19)"},M);
+  el("circle",{cx:17,cy:-22,r:2.4,fill:white},M);
+  el("ellipse",{cx:29,cy:-9,rx:11,ry:8,fill:white,stroke:"#e5e7eb","stroke-width":1},M);
+  el("circle",{cx:37,cy:-12,r:3.8,fill:black},M);
+  el("path",{d:"M33 -5 q-3 4 -7 2",stroke:black,"stroke-width":1.6,fill:"none","stroke-linecap":"round"},M);
+  el("path",{d:"M-16 -47 l-9 -5 2 10 z M-16 -47 l9 -5 -2 10 z",fill:pink},M);el("circle",{cx:-16,cy:-47,r:3.2,fill:"#ec4899"},M);
+  rc(M,-6,5,28,8,4,red);
+ }
+}
+/* 俯视方位盘 */
+function dial(g){
+ const cx=170,cy=352,r=58;
+ el("circle",{cx,cy,r,fill:"#fdecc8",stroke:"#e7c878","stroke-width":1.6},g);
+ el("circle",{cx,cy,r:24,fill:"#fff",stroke:"#d6b86a","stroke-width":1.4},g);
+ el("circle",{cx:cx-15,cy:cy-15,r:7,fill:"#1f2937"},g);el("circle",{cx:cx+15,cy:cy-15,r:7,fill:"#1f2937"},g);
+ el("circle",{cx,cy,r:15,fill:"#fff"},g);
+ el("circle",{cx:cx-5,cy:cy-2,r:2.6,fill:"#1f2937"},g);el("circle",{cx:cx+5,cy:cy-2,r:2.6,fill:"#1f2937"},g);
+ el("path",{d:`M${cx} ${cy+12} l-5 8 h10 z`,fill:"#dc2626"},g);
+ tx(g,cx,cy+40,"前",{"font-size":12,"font-weight":800,"text-anchor":"middle",fill:"#92400e"});
+ const W=[{x:126,y:262,w:88,t:"小红 · 后",v:1},{x:126,y:418,w:88,t:"小亮 · 前",v:0},{x:44,y:340,w:66,t:"小明",v:2},{x:230,y:340,w:66,t:"小丽",v:3}];
+ W.forEach(b=>btn(g,b.x,b.y,b.w,24,b.t,"who",b.v,state.who===b.v,{fs:12.5}));
+}
+function d1(g){
+ stem(g,"点一点同学的名字，看他看到熊猫的哪一面。");
+ dial(g);
+ const w=WHO[state.who];
+ rc(g,312,262,292,178,14,"#fff","#99f6e4",1.5);
+ tx(g,458,288,w.name+"看到的："+w.label,{"font-size":16,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+ panda(g,458,360,1.14,w.view);
+ rc(g,60,446,544,42,10,"#f0fdfa","#99f6e4",1.4);
+ tx(g,332,473,w.desc,{"font-size":13.5,"font-weight":700,"text-anchor":"middle",fill:"#0f766e"});
+ const {kx,ky}=ctrl(g,"四方向要点");capList(g,kx,ky,STEPS[0].cap,state.who);
+ bar(g,"从不同方向看同一物体，形状可能不同；面对面时左右相反。",true);
+}
+/* 等距长方体 */
+function cuboid(g,ox,oy){
+ const A=[ox,oy],B=[ox+150,oy],C=[ox+196,oy-34],D=[ox+46,oy-34],E=[ox,oy+46],F=[ox+150,oy+46],G=[ox+196,oy+12],H=[ox+46,oy+12];
+ const poly=(pts,fill,st)=>el("polygon",{points:pts.map(p=>p.join(",")).join(" "),fill,stroke:"#b45309","stroke-width":1.6},g);
+ poly([D,C,G,H],"#fcd9b6");poly([A,B,F,E],"#f6c19a");poly([B,C,G,F],"#e8a87c");
+ tx(g,ox+75,oy+72,"长方体",{"font-size":14,"font-weight":800,"text-anchor":"middle",fill:"#92400e"});
+}
+function d2(g){
+ stem(g,"点方向，观察长方体对应的面。");
+ const ds=DIR[state.dir];
+ [["前面",0],["后面",1],["左面",2],["上面",3]].forEach((b,i)=>btn(g,60+i*136,262,128,30,b[0],"dir",b[1],state.dir===b[1],{fs:14}));
+ cuboid(g,96,340);
+ rc(g,330,306,274,130,14,"#fff","#99f6e4",1.5);
+ tx(g,467,332,ds.name+"看到的形状",{"font-size":15,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+ const rx=467-ds.w/2,ry=350+(60-ds.h)/2;
+ rc(g,rx,ry,ds.w,ds.h,4,"#f6c19a","#b45309",2);
+ tx(g,467,ry+ds.h/2+5,ds.label,{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:"#7c2d12"});
+ rc(g,60,446,544,42,10,"#f0fdfa","#99f6e4",1.4);
+ tx(g,332,473,ds.note,{"font-size":13.5,"font-weight":700,"text-anchor":"middle",fill:"#0f766e"});
+ const {kx,ky}=ctrl(g,"长方体要点");capList(g,kx,ky,STEPS[1].cap,state.dir);
+ bar(g,"相对的两个面形状、大小相同；上面是长 × 宽。",true);
+}
+/* 猜立体 */
+function solidShape(g,k,x,y){
+ if(k==="cube"){rc(g,x-34,y-34,68,68,6,"#bfdbfe","#2563eb",2);tx(g,x,y+6,"正",{"font-size":26,"font-weight":900,"text-anchor":"middle",fill:"#1d4ed8"});}
+ else if(k==="cuboid"){rc(g,x-46,y-28,92,56,6,"#fcd9b6","#b45309",2);tx(g,x,y+6,"长",{"font-size":24,"font-weight":900,"text-anchor":"middle",fill:"#92400e"});}
+ else if(k==="cyl"){el("ellipse",{cx:x,cy:y-28,rx:34,ry:12,fill:"#bbf7d0",stroke:"#16a34a","stroke-width":2},g);rc(g,x-34,y-28,68,56,0,"#dcfce7","#16a34a",2);el("ellipse",{cx:x,cy:y+28,rx:34,ry:12,fill:"#bbf7d0",stroke:"#16a34a","stroke-width":2},g);}
+ else{el("circle",{cx:x,cy:y,r:34,fill:"#fbcfe8",stroke:"#db2777","stroke-width":2},g);}
+}
+function d3(g){
+ stem(g,"看到一个正方形面，可能是什么立体？点一点。");
+ SOLID.forEach((s,i)=>btn(g,60+i*136,262,128,30,s.name,"solid",i,state.solid===i,{fs:14}));
+ const s=SOLID[state.solid];
+ rc(g,60,306,250,130,14,"#fff","#99f6e4",1.5);
+ solidShape(g,s.k,185,371);
+ rc(g,330,306,274,130,14,"#fff","#99f6e4",1.5);
+ tx(g,467,334,s.name+"：看到的面",{"font-size":15,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+ wt(g,s.note,348,362,240,20,13.5,"#374151");
+ rc(g,60,446,544,42,10,"#fffbeb","#fde68a",1.4);
+ tx(g,332,473,"看到正方形面，不能只凭一个面确定立体。",{"font-size":14,"font-weight":800,"text-anchor":"middle",fill:"#92400e"});
+ const {kx,ky}=ctrl(g,"想一想");capList(g,kx,ky,STEPS[2].cap,state.solid);
+ bar(g,"要从前面、上面、侧面等多个方向观察，才能确定立体图形。",true);
+}
+function d4(g){rc(g,60,232,876,290,14,"#f0fdfa","#99f6e4",1.5);tx(g,84,266,"观察物体三句话",{"font-size":18,"font-weight":800,fill:"#0f766e"});
+ const cs=[["① 定位置","先确定观察者站在物体的哪一侧"],["② 想形状","前、后、左、右、上看到的形状可能不同"],["③ 辨左右","面对面时，观察者的左是物体的右"],["④ 多观察","只看一个面不能确定是什么立体"]];
+ cs.forEach((c,i)=>{const y=286+i*56;rc(g,84,y,828,46,10,"#fff","#99f6e4",1.3);tx(g,104,y+30,c[0],{"font-size":16,"font-weight":900,fill:"#0f766e"});tx(g,200,y+30,c[1],{"font-size":15,fill:"#374151"});});
+ bar(g,"先定观察位置，再想看到的形状；左右相反要特别留意。",true);
+}
+function draw(g,i){card(g);if(i===0)d1(g);else if(i===1)d2(g);else if(i===2)d3(g);else d4(g);}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="who"){state.who=+v;render();}
+ else if(a==="dir"){state.dir=+v;render();}
+ else if(a==="solid"){state.solid=+v;render();}});
+render();
+</script>
+</body>
+</html>
