@@ -29,6 +29,7 @@ POSITIONS = MT.POSITIONS
 N_BRANCH = sum(len(b.get("branches") or []) for b in BLOCKS)
 N_SUB = sum(1 for _b, _br, _s in MT.iter_subs())
 N_POS = len(MT.collect_positions())
+HS = MT.hs_sub_counts()
 
 
 def esc(s):
@@ -57,6 +58,15 @@ def covers_list(items):
             % "".join("<li>%s</li>" % esc(x) for x in items))
 
 
+def steps(text):
+    """做法列：按「；」分步，一副（一条动作）一 li；行内顿号仍是同一动作里的并列。"""
+    parts = [p.strip() for p in (text or "").split("；") if p.strip()]
+    if len(parts) <= 1:
+        return esc(text or "")
+    return ('<ol class="st">%s</ol>'
+            % "".join("<li>%s</li>" % esc(p) for p in parts))
+
+
 def concept_table(rows):
     if not rows:
         return ""
@@ -65,7 +75,7 @@ def concept_table(rows):
          '<thead><tr><th>概念</th><th>归属</th><th>做法</th></tr></thead><tbody>']
     for r in rows:
         h.append('<tr><td class="c1">%s</td><td class="c2">%s</td><td class="c3">%s</td></tr>'
-                 % (esc(r[0]), esc(r[1]), esc(r[2])))
+                 % (esc(r[0]), esc(r[1]), steps(r[2])))
     h.append("</tbody></table></div>")
     return "".join(h)
 
@@ -81,10 +91,17 @@ def sub_body(s):
 
 def sub_card(s, i):
     tag = '<span class="filltag">补位</span>' if s.get("fill") else ""
+    hs = HS.get(s["cn"])
+    band = ""
+    if hs:
+        band = '<div class="hsband"><span>高中 我 %d 节 %d 条</span>' % (hs[0], hs[1])
+        if s.get("marble_hs"):
+            band += '<span class="its">它侧高中 %d 条</span>' % len(s["marble_hs"])
+        band += "</div>"
     return ('<div class="card subc" id="%s">'
             '<span class="lvl">子分支</span>'
-            '<h4><span class="dot fill"></span>%s<i>%s</i>%s</h4>%s</div>'
-            % (slug("s", i), esc(s["cn"]), esc(s.get("en", "")), tag, sub_body(s)))
+            '<h4><span class="dot fill"></span>%s<i>%s</i>%s</h4>%s%s</div>'
+            % (slug("s", i), esc(s["cn"]), esc(s.get("en", "")), tag, band, sub_body(s)))
 
 
 def void_box(names, label, tag):
@@ -254,6 +271,10 @@ CSS = """
     border:1px solid #ecd9b4;border-radius:999px;padding:0 6px;line-height:1.6}
   .subc p.sb{margin:0 0 5px;font-size:12.2px;color:#4a4a52;font-family:var(--kai);line-height:1.72}
   .subc p.sd{margin:0;font-size:11.9px;color:#6a6a72;font-family:var(--kai);line-height:1.74}
+  .hsband{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+  .hsband span{font-size:10.6px;color:#2c5d63;background:#eef5f4;border:1px solid #d3e4e1;
+    border-radius:999px;padding:1px 7px;line-height:1.7;letter-spacing:.02em}
+  .hsband span.its{color:#7a4a2e;background:#fbf1ea;border-color:#ecd8cb}
 
   .covers{margin:7px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px}
   .covers .lbl{margin:0 4px 0 0;display:inline}
@@ -272,9 +293,15 @@ CSS = """
     padding:3px 8px;border-bottom:1px solid var(--line);background:#fafafb}
   .cx td{vertical-align:top;padding:5px 8px;border-bottom:1px solid var(--line-soft)}
   .cx tr:last-child td{border-bottom:none}
-  .cx td.c1{width:23%;font-weight:600;color:var(--ink)}
-  .cx td.c2{width:26%;color:#5f5f67}
-  .cx td.c3{width:51%;color:#4a4a52}
+  .cx td.c1{width:21%;font-weight:600;color:var(--ink)}
+  .cx td.c2{width:24%;color:#5f5f67}
+  .cx td.c3{width:55%;color:#4a4a52}
+  .st{margin:0;padding:0;list-style:none}
+  .st li{position:relative;padding-left:13px;text-indent:0}
+  .st li+li{margin-top:3px}
+  .st li::before{content:"›";position:absolute;left:1px;top:-1px;color:#8b8b95;
+    font-size:13px;line-height:inherit}
+  .st li::marker{content:""}
 
   .voidbox{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line-soft)}
   .voidbox .lbl{display:block;margin-bottom:3px}

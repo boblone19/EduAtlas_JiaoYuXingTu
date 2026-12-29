@@ -186,7 +186,8 @@ def main() -> None:
                 dom, why = rule_for(b, no)
                 if dom is None:
                     unknown.append(no)
-                secs.append({"no": no, "title": p.get("title", ""), "page": p["page"],
+                secs.append({"key": "%s:%s" % (b.replace("math-a-", ""), no),
+                             "no": no, "title": p.get("title", ""), "page": p["page"],
                              "domain": dom, "why": why,
                              "goals": len(p.get("goals") or [])})
                 total["sections"] += 1

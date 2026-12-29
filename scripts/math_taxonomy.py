@@ -3,8 +3,9 @@
 
 Marble 原表（topics.json）只有 12 个平级 domain，人教只有 23 个主题，缺的是上面两级。
 这一层由本项目按数学学科体系补：块（基础与逻辑 / 纯数学 / 应用与交叉）→ 分支（代数学 /
-几何学与拓扑学 / 分析学 / 离散数学 …）→ 子分支（算术 / 数论 / 初等代数 / 欧几里得几何 /
-解析几何 / 概率论 / 数理统计 / 数学思维与推理 …）。
+几何学与拓扑学 / 分析学 / 离散数学 …）→ 子分支（算术 / 数论 / 初等代数 / 几何 /
+解析几何 / 概率论 / 数理统计 / 数学思维与推理 …）。「几何」这一格在课标里叫「图形与几何」，
+学名是欧几里得几何（`en` 仍写 Euclidean Geometry），与后面的解析几何、微分几何区分。
 
 子分支是「有内容」的那一层：挂 Marble 域（它那侧条数由此来）与人教主题（我这侧条数由此来）。
 本学段（K-12，人教 18 册）没有内容的分支只写名字、进 `empty`，页面上压成结构位，
@@ -78,6 +79,7 @@ BLOCKS = [
              ],
              "marble": ["Mathematical Thinking"],
              "themes": ["运算与数量关系"],
+             "hs_sections": ["g1a:1.1", "g1a:1.2", "g1a:1.3", "g1a:1.4", "g1a:1.5", "g2b:4.4"],
              "note": "它这一格是过程性的（写过程、选策略、找规律）；我们这 23 条里 21 条是"
                      "运算律、四则混合运算与数量关系——严格说属算术，见下方补位说明。"},
         ],
@@ -133,6 +135,7 @@ BLOCKS = [
                              "Addition & Subtraction", "Multiplication & Division",
                              "Fractions", "Ratio & Proportion"],
                   "themes": ["数的认识", "加减法", "乘除法", "分数", "小数", "比和比例", "百分数"],
+                  "hs_sections": ["g1a:4.1", "g1b:7.1", "g1b:7.2", "g1b:7.3"],
                   "note": "按你的口径，分数、小数、比与比例都并进算术：算术 = 数、四则、分数小数、比。"},
                  {"cn": "数论", "en": "Number Theory",
                  "brief": "整数的性质：整除、因数与倍数、质数与合数、同余。",
@@ -185,9 +188,37 @@ BLOCKS = [
                        "两点定线；k 管倾斜与增减、b 管截距；图象交点＝对应方程组的解"],
                   ],
                   "marble": ["Algebra"], "themes": ["式与方程"],
+                  "hs_sections": ["g1a:2.1", "g1a:2.2", "g1a:2.3", "g1a:3.1", "g1a:3.2",
+                                  "g1a:3.3", "g1a:3.4", "g1a:4.2", "g1a:4.3", "g1a:4.4", "g1a:4.5",
+                                  "g2b:4.1", "g2b:4.2.1", "g2b:4.2.2", "g2b:4.3.1", "g2b:4.3.2"],
                   "note": "它 31 条集中在 11–16 岁；教材从七上整式、一元一次方程贯到九上二次函数。"},
-             ],
-             "empty": ["线性代数", "抽象代数"]},
+                 {"cn": "线性代数", "en": "Linear Algebra",
+                 "brief": "向量、矩阵与线性变换：把「一组数」当对象来算，是人工智能与图形学的通用语言。",
+                 "desc": "线性代数把「一排数」当成一个东西来运算：矩阵乘矩阵、矩阵乘向量、行列式。"
+                         "它的核心问题是「线性方程组有多少解、解长什么样」，答案用秩与行列式给出。"
+                         "它在高中以两条线出现——平面向量与空间向量（必修二、选必一）给了向量与坐标，"
+                         "矩阵与行列式只在 Marble 的高中扩展里（16 岁以上），人教 A 版正文没有。",
+                  "covers": ["必修二 第六章 平面向量及其应用（向量运算、坐标表示）",
+                             "选必一 第一章 空间向量与立体几何（空间向量、坐标、法向量）"],
+                  "concepts": [
+                      ["向量与坐标", "线性代数入口（一维数组）",
+                       "把向量写成坐标 (x, y) 或 (x, y, z)；加法按分量加、数乘按分量乘，几何上就是平移与伸缩"],
+                      ["基与坐标变换", "线性代数核心（基底）",
+                       "平面向量基本定理＝「任一组不共线的两向量都能当基底」；换基底就是换一组坐标数字"],
+                      ["矩阵与线性方程组", "线性代数核心（矩阵）",
+                       "把方程组写成 Ax=b；矩阵的每行是一个方程的系数，矩阵乘向量＝各行与 x 做数量积"],
+                      ["行列式与线性变换", "线性代数（结构量）",
+                       "二阶行列式＝两向量张成的平行四边形面积（带符号）；行列式为 0 表示两向量共线、方程组无唯一解"],
+                  ],
+                  "marble": [], "marble_hs": ["Matrices and Linear Systems",
+                                              "Matrices and Their Operations",
+                                              "Determinants and Linear Transformations"],
+                  "hs_sections": ["g1b:6.1", "g1b:6.2", "g1b:6.3",
+                                  "g2a:1.1.1", "g2a:1.1.2", "g2a:1.2", "g2a:1.3.1", "g2a:1.3.2"],
+                  "note": "它侧 3 条全在高中扩展（16–17 岁）；我方把它落在必修二、选必一的向量与坐标上——"
+                          "人教 A 版不教矩阵，这一步是「最近入口」，不是等价。"},
+                ],
+             "empty": ["抽象代数"]},
             {"cn": "几何学与拓扑学", "en": "Geometry & Topology",
             "brief": "研究空间与形状：图形是什么、怎么动、怎么量、连续变形下什么不变。",
             "desc": "这一支问三种问题：形状是什么、能不能变过去（变换）、连续变形时什么一定不变"
@@ -195,9 +226,10 @@ BLOCKS = [
                     "也可以是「中间有一个洞」——几何学与拓扑学就是把这几种看法分开讲清楚。"
                     "K-12 走的是最前面的两段：欧几里得的度量与证明、解析几何的坐标。",
              "subs": [
-                 {"cn": "欧几里得几何", "en": "Euclidean Geometry",
+                 {"cn": "几何", "en": "Euclidean Geometry",
                  "brief": "点线面、平面与立体图形、图形的运动与位置，以及周长、面积、体积的度量。",
-                 "desc": "这是 K-12 几何的主干，也是唯一一条从一年级讲到九年级都没断过的线：先认识"
+                 "desc": "就是欧几里得几何（课标里叫「图形与几何」），K-12 几何的主干，也是唯一一条"
+                         "从一年级讲到九年级都没断过的线：先认识"
                          "图形（立体、平面）、再量长度与角、再算周长面积体积、最后用「全等」与"
                          "「相似」把图形之间的关系写成证明。它的方法是「动手割补 + 一步一步讲道理」，"
                          "度量与推理在这里第一次合流。",
@@ -233,16 +265,24 @@ BLOCKS = [
                   "marble": ["Geometry", "Measurement"],
                   "themes": ["平面图形", "立体图形", "线与角", "观察物体", "图形的运动", "圆",
                              "常见的量", "周长", "面积", "体积与容积"],
-                  "note": "测量并入欧几里得几何的度量部分（周长、面积、体积、单位换算）。"},
+                  "hs_sections": ["g1a:5.1", "g1a:5.2", "g1a:5.3", "g1a:5.4", "g1a:5.5",
+                                  "g1a:5.6", "g1a:5.7", "g1b:6.4",
+                                  "g1b:8.1", "g1b:8.2", "g1b:8.3", "g1b:8.4", "g1b:8.5",
+                                  "g1b:8.6.1", "g1b:8.6.2", "g1b:8.6.3",
+                                  "g2a:1.4.1", "g2a:1.4.2"],
+                  "note": "测量并入几何的度量部分（周长、面积、体积、单位换算）。"},
                  {"cn": "解析几何", "en": "Analytic Geometry",
-                 "brief": "用坐标把图形写成方程：数对、直角坐标系、方向与距离。", "fill": True,
+                 "brief": "用坐标把图形写成方程：数对、直角坐标系、直线的方程、圆与圆锥曲线。",
                  "desc": "解析几何做了一件革命性的事：给每个点配一对数。于是「图形」可以写成方程、"
-                         "「相交」可以写成解方程组、几何题可以当计算题做。K-12 只到它的门口——"
-                         "数对、坐标系、一次与反比例函数的图象；笛卡尔的「用代数研究几何」要等高中。",
+                         "「相交」可以写成解方程组、几何题可以当计算题做。K-12 走完两段：小学的数对与"
+                         "方向距离、初中的坐标系与函数图象是入口；高中的直线方程、圆的方程、椭圆双曲线"
+                         "抛物线是正式内容——笛卡尔的「用代数研究几何」到这里才真正落地。",
                  "covers": ["六上 一 确定位置（数对）",
                             "七下 三 平面直角坐标系",
                             "八下 五 一次函数（图象）",
-                            "九上 三 反比例函数（双曲线）"],
+                            "九上 三 反比例函数（双曲线）",
+                            "选必一 第二章 直线和圆的方程（2.1–2.5）",
+                            "选必一 第三章 圆锥曲线的方程（3.1 椭圆、3.2 双曲线、3.3 抛物线）"],
                  "concepts": [
                      ["数对确定位置", "解析几何入口",
                       "先看列再看行，写成 (列, 行)；同一个数对只能对应一个点，位置从此可以被「算」"],
@@ -256,10 +296,27 @@ BLOCKS = [
                       "列表—描点—连线得双曲线；k>0 在一三象限，k<0 在二四象限，两支永不相交"],
                      ["设点坐标解几何题", "解析几何（过渡）",
                       "把「距离、垂直、共线、中点」翻译成坐标式（如中点 ((x₁+x₂)/2,(y₁+y₂)/2)）再解"],
+                     ["直线的方程", "解析几何（高中主体）",
+                      "点斜式→斜截式→两点式→一般式；斜率 k=tanα，垂直看 k₁k₂=−1 或 A₁A₂+B₁B₂=0"],
+                     ["圆与圆锥曲线的标准方程", "解析几何（高中主体）",
+                      "圆 (x−a)²+(y−b)²=r²；椭圆/双曲线看 a、b、c 的关系与焦点位置；抛物线由焦点与准线定 p"],
                  ],
                   "marble": [], "themes": ["位置与方向"],
-                  "note": "教材「位置与方向」（数对、方向与距离、平面直角坐标系）是坐标思想，"
-                          "属解析几何的入口；它那侧没有单列的域，相近条目在几何 74 条里。"},
+                  "marble_hs": ["Lines and Their Equations",
+                                "The Equation of a Circle",
+                                "Coordinate Proof and Segment Partitioning",
+                                "A Parabola as a Locus",
+                                "Ellipses and Hyperbolas",
+                                "Parametric Equations and Curves",
+                                "Polar Coordinates and Polar Curves"],
+                  "hs_sections": ["g2a:2.1.1", "g2a:2.1.2", "g2a:2.2.1", "g2a:2.2.2", "g2a:2.2.3",
+                                  "g2a:2.3.1", "g2a:2.3.2", "g2a:2.3.3", "g2a:2.3.4",
+                                  "g2a:2.4.1", "g2a:2.4.2", "g2a:2.5.1", "g2a:2.5.2",
+                                  "g2a:3.1.1", "g2a:3.1.2", "g2a:3.2.1", "g2a:3.2.2",
+                                  "g2a:3.3.1", "g2a:3.3.2"],
+                  "note": "它那侧不单列解析几何域（都算在几何 141 条里），单列出来的 7 条在高中扩展"
+                          "（直线方程、圆的方程、坐标证明、抛物线的轨迹、椭圆与双曲线、参数方程、极坐标）；"
+                          "我方 K-9 只有「位置与方向」一个主题（6 条），高中 19 节 21 条在选必一第二、三章。"},
              ],
              "empty": ["微分几何", "代数几何", "拓扑学"]},
             {"cn": "分析学", "en": "Analysis",
@@ -267,15 +324,96 @@ BLOCKS = [
             "desc": "分析学研究的不是「某一刻的值」，而是「越来越接近」这件事本身。它把「无限」"
                     "变成可以用不等式说清楚的工具，于是才有导数、积分、级数、微分方程。"
                     "K-12 只在门口摸到它的直觉（割圆、极值、变化率），正式的极限与 ε-δ 要等高中后期。",
-             "subs": [],
-             "empty": ["微积分", "实分析与复分析", "微分方程", "泛函分析", "调和分析"]},
+             "subs": [
+                 {"cn": "微积分", "en": "Calculus",
+                 "brief": "导数（瞬时变化率）与积分（累积），以及把两者接起来的微积分基本定理。",
+                 "desc": "微积分只问两件事：此刻变化得多快（导数），一段过程累积了多少（积分）。"
+                         "它的门槛是「无限接近」——Δx 一直变小，商最终停在一个数上，那个数就是导数。"
+                         "人教 A 版在选必二把它讲成一条完整的链：平均变化率 → 导数 → 求导法则 → "
+                         "用导数看单调与极值；极限的语言、定积分与级数只在 Marble 的高中扩展里。",
+                  "covers": ["选必二 第五章 一元函数的导数及其应用（5.1 变化率与导数、5.2 求导、5.3 单调与极值）",
+                             "必修一 4.5 函数的应用（二）（二分法：用逼近求方程的解）"],
+                  "concepts": [
+                      ["平均变化率与瞬时变化率", "微积分入口（逼近）",
+                       "先算 Δy/Δx 的平均值，再让 Δx→0 看它趋向哪个数；那个数就是瞬时变化率（导数）"],
+                      ["导数的几何意义", "微积分核心（切线）",
+                       "f′(x₀) 就是曲线在 x₀ 处切线的斜率；切线方程用点斜式写，切点坐标先求出来"],
+                      ["求导法则", "微积分核心（运算）",
+                       "基本公式表 + 和差积商法则 + 复合函数链式法则；先拆结构再套法则，别硬展开"],
+                      ["用导数看单调与极值", "微积分应用（最值）",
+                       "f′>0 增、f′<0 减；f′ 由正转负是极大、由负转正是极小；闭区间最值再比两端点"],
+                      ["定积分与累积", "微积分（它侧）",
+                       "把区间切成很多小条、每条的「高×宽」加起来取极限；面积、总量、净变化都是它"],
+                  ],
+                  "marble": [], "marble_hs": ["Limits and How to Estimate Them",
+                                              "Continuity and the Intermediate Value Theorem",
+                                              "The Derivative as an Instantaneous Rate",
+                                              "Differentiation Rules",
+                                              "Derivatives and the Shape of a Graph",
+                                              "Antiderivatives and Indefinite Integrals",
+                                              "Accumulation and the Definite Integral",
+                                              "The Fundamental Theorem of Calculus",
+                                              "Average Value and Net Change",
+                                              "Infinite Series and Convergence Tests",
+                                              "Power Series and Taylor Polynomials",
+                                              "Exponential and Logistic Growth Models"],
+                  "hs_sections": ["g2b:5.1.1", "g2b:5.1.2", "g2b:5.2.1", "g2b:5.2.2",
+                                  "g2b:5.2.3", "g2b:5.3.1", "g2b:5.3.2"],
+                  "note": "它侧 12 条全在 Marble 高中扩展（15–18 岁，域仍是 Algebra）；我方 9 条在选必二第五章。"
+                          "「Constant Rate of Change」与「Key Features, Domain and Average Rate of Change」这两条"
+                          "（14–15 岁）留在初等代数，因为它们讲的是函数的平均变化率，还没进极限。"},
+                 {"cn": "微分方程", "en": "Differential Equations",
+                 "brief": "含未知函数及其导数的方程：由「变化率怎么变」反推「状态怎么走」。",
+                 "desc": "微分方程不问「现在是几」，问「变化率由现在的状态决定什么」。给一个斜率场，"
+                         "每个点上画一小段切线，解曲线就是顺着这些切线走出来的那条线；"
+                         "分离变量是最朴素的一种解法。人教 A 版没有这一章，Marble 的高中扩展也只有一条，"
+                         "这一格目前是「它有一点点、我没有」。",
+                  "covers": ["（我方无正式课）最近落点：选必二 5.1 变化率问题、5.3.2 极值"],
+                  "concepts": [
+                      ["斜率场", "微分方程入口（图形解）",
+                       "在网格每点按 y′=f(x,y) 画一小段斜线；解曲线处处与这些斜线相切，从初值点顺着走"],
+                      ["可分离变量方程", "微分方程（解法）",
+                       "把 y′ 写成 g(x)h(y)，两边分别对 x、对 y 积分，再代入初值定常数"],
+                      ["初值问题", "微分方程（定解）",
+                       "通解带一个任意常数；给一组 (x₀, y₀) 就把常数定死，得到唯一的那条解曲线"],
+                  ],
+                  "marble": [], "marble_hs": ["Slope Fields and Separable Equations"],
+                  "hs_sections": [],
+                  "note": "它 1 条（17–18 岁，域 Algebra）；我方 0 条，最近的入口是导数与变化率那两节。"},
+             ],
+             "empty": ["实分析与复分析", "泛函分析", "调和分析"]},
             {"cn": "离散数学", "en": "Discrete Mathematics",
             "brief": "研究离散对象：计数与排列、由节点与边组成的网络。",
             "desc": "离散数学的对象「一个一个数得清」：多少种排法、几点之间怎么连最近、"
                     "一张图能不能一笔画完。它跟分析学正好互补——那边讲连续与极限，这边讲"
                     "有限与计数。教材里它以「数学广角」的形式出现，看着像游戏，其实是最正经的入口。",
-             "subs": [],
-             "empty": ["组合数学", "图论"]},
+             "subs": [
+                 {"cn": "组合数学", "en": "Combinatorics",
+                 "brief": "数「有多少种」：加法与乘法原理、排列与组合、二项式定理。",
+                 "desc": "组合数学处理的都是「一个一个数得清」的对象：几个里挑几个有几种挑法、"
+                         "一排东西有几种排法、若干项相加时某一项前面的系数是多少。"
+                         "它最容易出的错是「重了或漏了」，所以两条原理（分类用加法、分步用乘法）"
+                         "要先分清，再谈公式。人教 A 版在选必三第六章把它讲成一条完整链条。",
+                  "covers": ["选必三 第六章 计数原理（6.1 两个原理、6.2 排列与组合、6.3 二项式定理）",
+                             "三上 数学广角——搭配问题（不重不漏地列举）",
+                             "六上 数学广角——鸽巢问题（抽屉原理）"],
+                  "concepts": [
+                      ["分类加法与分步乘法计数原理", "组合数学入口（两条原理）",
+                       "一件事能分成互不重叠的几类完成用加法；要分几步才完成、每步几种选法用乘法"],
+                      ["排列与组合", "组合数学核心（有没有顺序）",
+                       "先问「换个顺序算不算另一种」：算，就是排列 Aₙᵐ；不算，就是组合 Cₙᵐ"],
+                      ["二项式定理", "组合数学（系数）",
+                       "(a+b)ⁿ 的展开项按 a 的降幂排；第 k+1 项系数是 Cₙᵏ，常数项令指数为 0 去解"],
+                      ["不重不漏地列举", "组合数学（小学落点）",
+                       "先定一个顺序（按第一个的取值从小到大），固定前几位再换最后一位，才敢报「一共几种」"],
+                  ],
+                  "marble": [], "marble_hs": ["Permutations and Combinations"],
+                  "hs_sections": ["g2c:6.1", "g2c:6.2.1", "g2c:6.2.2", "g2c:6.2.3",
+                                  "g2c:6.2.4", "g2c:6.3.1", "g2c:6.3.2"],
+                  "note": "它侧 1 条（16–17 岁，Marble 把它放在 Probability 域里）；我方 10 条在选必三第六章，"
+                          "小学的「搭配」「鸽巢」算它的入口。"},
+             ],
+             "empty": ["图论"]},
         ],
     },
     {
@@ -305,6 +443,10 @@ BLOCKS = [
                   "分别算出双方获胜概率，相等才公平；不等就改规则，而不是改运气"],
              ],
              "marble": ["Probability"], "themes": ["可能性"],
+             "hs_sections": ["g1b:10.1.1", "g1b:10.1.2", "g1b:10.1.3", "g1b:10.1.4",
+                             "g1b:10.2", "g1b:10.3",
+                             "g2c:7.1", "g2c:7.1.2", "g2c:7.2", "g2c:7.3.1", "g2c:7.3.2",
+                             "g2c:7.4.1", "g2c:7.4.2", "g2c:7.5"],
              "note": "教材只有「可能性」一小块（2 条），它 14 条。"},
             {"cn": "数理统计", "en": "Mathematical Statistics",
             "brief": "收集、整理、描述数据，并从样本推断总体。",
@@ -333,6 +475,10 @@ BLOCKS = [
                   "样本必须随机抽取、覆盖各类；用样本里的比例或平均数去估总体，并说明误差"],
              ],
              "marble": ["Data & Statistics"], "themes": ["统计"],
+             "hs_sections": ["g1b:9.1.1", "g1b:9.1.2", "g1b:9.1.3", "g1b:9.2.1a",
+                             "g1b:9.2.1b", "g1b:9.2.2", "g1b:9.2.3", "g1b:9.2.4",
+                             "g2c:8.1.1", "g2c:8.1.2", "g2c:8.2.1", "g2c:8.2.2",
+                             "g2c:8.3.1", "g2c:8.3.2"],
              "note": "它把数据与统计合成一格；教材的统计是逐册铺的（条形图、折线图、平均数、扇形图）。"},
         ],
         "empty": ["运筹学与最优化", "计算数学与数值分析", "博弈论",
@@ -497,6 +643,55 @@ def collect_positions():
     return out
 
 
+def _hs_topic_names():
+    """Marble 高中扩展（data/marble_hs/topics_hs.json）里数学主题的名字集合。"""
+    p = os.path.join(ROOT, "data", "marble_hs", "topics_hs.json")
+    if not os.path.exists(p):
+        return set()
+    doc = json.load(open(p, encoding="utf-8"))
+    tops = doc["topics"] if isinstance(doc, dict) and "topics" in doc else doc
+    out = set()
+    for t in tops:
+        sub = t.get("subject") or t.get("subjects") or ""
+        if isinstance(sub, list):
+            sub = " ".join(sub)
+        if "ath" in sub:
+            out.add(t.get("name") or t.get("title") or "")
+    return out
+
+
+def _hs_sections():
+    """data/derived/marble_map_hs.json 里的全部节（键形如 g1b:6.1，113 个）。"""
+    p = os.path.join(ROOT, "data", "derived", "marble_map_hs.json")
+    if not os.path.exists(p):
+        return set()
+    doc = json.load(open(p, encoding="utf-8"))
+    out = set()
+    for b in doc.get("books", {}).values():
+        for u in b.get("units", []):
+            for s in u.get("sections", []):
+                out.add(s.get("key") or s["no"])
+    return out
+
+
+def hs_sub_counts():
+    """子分支 → 我方高中（节数 / 目标数），按 hs_sections 从判域表里取。"""
+    p = os.path.join(ROOT, "data", "derived", "marble_map_hs.json")
+    per = {}
+    if os.path.exists(p):
+        doc = json.load(open(p, encoding="utf-8"))
+        for b in doc.get("books", {}).values():
+            for u in b.get("units", []):
+                for s in u.get("sections", []):
+                    per[s.get("key") or s["no"]] = s.get("goals") or 0
+    out = {}
+    for _b, _br, s in iter_subs():
+        nums = s.get("hs_sections") or []
+        if nums:
+            out[s["cn"]] = (len(nums), sum(per.get(n, 0) for n in nums))
+    return out
+
+
 def check(verbose=False):
     """结构校验，返回错误列表（空列表 = 通过）。四类问题各一条：
 
@@ -523,8 +718,9 @@ def check(verbose=False):
             errs.append("子分支缺中/英文名：%s" % (s.get("cn") or s))
         bag = s.get("marble", [])
         if not bag:
-            if not s.get("fill"):
-                errs.append("子分支「%s」没有 Marble 域却没标 fill=True" % s["cn"])
+            # 只挂高中扩展主题的子分支（marble_hs）也算「有它侧内容」，不能要求 fill。
+            if not s.get("fill") and not s.get("marble_hs"):
+                errs.append("子分支「%s」没有 Marble 域、也没有 marble_hs，却没标 fill=True" % s["cn"])
             continue
         out = [t for t in s.get("themes", []) if tdom.get(t) and tdom[t] not in bag]
         if out:
@@ -552,6 +748,34 @@ def check(verbose=False):
         for i, r in enumerate(rows, 1):
             if len(r) != 3 or not all((c or "").strip() for c in r):
                 errs.append("子分支「%s」第 %d 行概念表缺格（要 概念/归属/做法 三格）" % (s["cn"], i))
+    # ⑦ D-734 起：子分支可以挂「高中扩展里的主题」（marble_hs）与「我方高中节号」（hs_sections）。
+    # 这两样都是给高中段看的，不进 12 域合计、不改 514 / 423 / 1.22；但名字与节号必须真存在，
+    # 否则页面上会静默少一块。
+    hs_names = _hs_topic_names()
+    hs_secs = _hs_sections()
+    for b, br, s in iter_subs():
+        for t in s.get("marble_hs") or []:
+            if t not in hs_names:
+                errs.append("子分支「%s」的 marble_hs 里有 Marble 高中扩展里没有的主题：%s" % (s["cn"], t))
+        for no in s.get("hs_sections") or []:
+            if no not in hs_secs:
+                errs.append("子分支「%s」的 hs_sections 里有不存在的节号：%s" % (s["cn"], no))
+        if s.get("hs_sections") and not (s.get("marble_hs") or s.get("marble")):
+            errs.append("子分支「%s」有我方高中节号却没挂任何它侧主题或域（会画成「我有一整片、它什么都没有」）" % s["cn"])
+    # ⑧ D-734 起：高中 113 节必须一节不落地分给某个子分支，且不许重复。
+    all_hs = _hs_sections()
+    if all_hs:
+        seen = {}
+        for _b, _br, s in iter_subs():
+            for no in s.get("hs_sections") or []:
+                seen.setdefault(no, []).append(s["cn"])
+        dup = {k: v for k, v in seen.items() if len(v) > 1}
+        if dup:
+            errs.append("高中节被两个子分支同时领走：%s"
+                        % "、".join("%s（%s）" % (k, "/".join(v)) for k, v in dup.items()))
+        miss = sorted(all_hs - set(seen))
+        if miss:
+            errs.append("高中节没有归到任何子分支：%s" % "、".join(miss))
     if verbose:
         n_sub = len(list(iter_subs()))
         n_empty = len(pos)
