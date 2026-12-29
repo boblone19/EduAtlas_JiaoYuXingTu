@@ -17770,3 +17770,43 @@ h1 改「上游 514 条」；stats「Marble 数学」格改「上游 514 + 高�
 **没做**：判域（`marble_map_hs.json`）、树的 4 个结构位升子分支、面板学段两带、`concepts.json` 正式接高中。
 `marble.html` 的 514 / 423 / 1.22 与三份报告判定一个字没动。
 
+
+## D-733 高中数学判域落盘：按节判、只取 Marble 六个域，214 条分完（2026-12-29）
+
+`scripts/build_marble_map_hs.py` → `data/derived/marble_map_hs.json`：把五册 113 节 214 条目标逐节判到
+Marble 高中在用的**六个域**上，不新造域（新造域没有对照对象，换算率也没法算）。每条都带一句依据，
+写明「对得上 Marble 哪条主题」。
+
+**为什么按节判，不按章判**（三处一章跨域，章级会判错）：
+1. 必修一第四章：4.1（n 次方根、分数指数幂）对 Marble 的 Rational Exponents and Radicals，
+   在 Number Representation & Place Value；4.2 起的指数函数、对数、二分法在 Algebra。
+2. 必修二第七章：7.1/7.2/7.3（复数、复平面、三角表示）在 Number（Arithmetic with Complex Numbers、
+   The Complex Plane and Modulus）；同册第八章整章在 Geometry。
+3. 选必二第四章：4.1–4.3.2 数列在 Algebra（Arithmetic Sequences / Sequences as Functions /
+   Summing Geometric Series），4.4 数学归纳法在 Mathematical Thinking（Marble 高中该域只有这一条）。
+4. 选必三三章三域：计数原理与随机变量在 Probability，成对数据在 Data & Statistics。
+
+**判完的数（节 / 条目标）**：
+| 域 | 我·节 | 我·条 | Marble 高中 104 条 |
+|---|---|---|---|
+| Geometry | 46 | 84 | 33 |
+| Algebra | 22 | 54 | 51 |
+| Probability | 21 | 25 | 7 |
+| Data & Statistics | 14 | 15 | 6 |
+| Mathematical Thinking | 6 | 24 | 1 |
+| Number Representation & Place Value | 4 | 12 | 6 |
+
+读法：**Algebra 双边持平（54 对 51）**，其余五个域我方都「更粗」——几何多 2.5 倍、概率多 3.5 倍、
+统计多 2.5 倍，数学思维多 24 倍（我方第一章集合与逻辑 5 节 26 条，Marble 高中只有数学归纳法一条）。
+这不是数据错，是两套课程的取向差：人教 A 版把集合、逻辑、向量、三角、立体几何都做成了必修骨架，
+Marble 的高中扩展更贴着 CCSS 的高年级主线（函数、微积分、统计推断）。
+
+**踩到并修掉的坑**：判域表原是一张「节号 → 域」的平表，五册节号有重名（必修一 4.1 与选必二 4.1；
+必修二 6.1/7.1/7.2 与选必三同名），Python 字典后写覆盖先写，结果「4.1 根式」「6.1 平面向量」
+「7.1/7.2 复数」都被判到了别的册的域上。加 `OVERRIDE`（册级同名节指定）+ `rule_for(book, no)`
+逐册取值修正；现在 113 节全部判到，六个域的节数/条数合计都对得上 113 / 214。
+
+**没做**：树的 4 个结构位升子分支（微积分 / 线性代数 / 组合数学 / 微分方程）、解析几何转双边、
+面板学段两带、`concepts.json` 正式接高中（`stage="hs"` 闸还在）、三份报告与 `marble.html` 重建。
+这些要一起动，等这一笔的判域数被认了再动。
+

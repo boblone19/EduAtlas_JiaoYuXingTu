@@ -1,0 +1,1101 @@
+{
+  "stage": "hs",
+  "source": "人教 A 版 2019 五册 · 节页 h1/节页目标（data/derived/math/*/knowledge_index.json）",
+  "domains": [
+    "Algebra",
+    "Geometry",
+    "Probability",
+    "Number Representation & Place Value",
+    "Data & Statistics",
+    "Mathematical Thinking"
+  ],
+  "rule": "按节判域：一章跨域时必须拆节（必修一 4.1 与 4.2 起、选必二 4.1–4.3.2 与 4.4）",
+  "books": {
+    "math-a-g1a": {
+      "title": "必修第一册",
+      "units": [
+        {
+          "unit_id": "math-a-g1a:ch1",
+          "name": "第一章 集合与常用逻辑用语",
+          "goals": 26,
+          "sections": [
+            {
+              "no": "1.1",
+              "title": "集合的概念",
+              "page": 9,
+              "domain": "Mathematical Thinking",
+              "why": "集合：上游无对应主题，属数学的语言与推理（Marble 该域高中仅数学归纳法）",
+              "goals": 6
+            },
+            {
+              "no": "1.2",
+              "title": "集合间的基本关系",
+              "page": 14,
+              "domain": "Geometry",
+              "why": "空间向量基本定理：对 Bases and Coordinates for Plane Vectors 的空间版",
+              "goals": 5
+            },
+            {
+              "no": "1.3",
+              "title": "集合的基本运算",
+              "page": 17,
+              "domain": "Mathematical Thinking",
+              "why": "交并补运算：同上，集合语言",
+              "goals": 5
+            },
+            {
+              "no": "1.4",
+              "title": "充分条件与必要条件",
+              "page": 24,
+              "domain": "Mathematical Thinking",
+              "why": "充分条件与必要条件：逻辑推理，对 Solving Equations as Reasoning 的推理侧",
+              "goals": 6
+            },
+            {
+              "no": "1.5",
+              "title": "全称量词与存在量词",
+              "page": 33,
+              "domain": "Mathematical Thinking",
+              "why": "全称量词与存在量词：逻辑，同上",
+              "goals": 4
+            }
+          ]
+        },
+        {
+          "unit_id": "math-a-g1a:ch2",
+          "name": "第二章 一元二次函数、方程和不等式",
+          "goals": 12,
+          "sections": [
+            {
+              "no": "2.1",
+              "title": "等式性质与不等式性质",
+              "page": 44,
+              "domain": "Algebra",
+              "why": "不等式性质：对 Inequalities in Two Variables / Solving Equations as Reasoning",
+              "goals": 5
+            },
+            {
+              "no": "2.2",
+              "title": "基本不等式",
+              "page": 51,
+              "domain": "Algebra",
+              "why": "基本不等式：代数变形与最值，属 Algebra",
+              "goals": 3
+            },
+            {
+              "no": "2.3",
+              "title": "二次函数与一元二次方程、不等式",
+              "page": 57,
+              "domain": "Algebra",
+              "why": "一元二次不等式：对 Quadratic Functions in Vertex Form、Zeros 与因式定理",
+              "goals": 4
+            }
+          ]
+        },
+        {
+          "unit_id": "math-a-g1a:ch3",
+          "name": "第三章 函数的概念与性质",
+          "goals": 11,
+          "sections": [
+            {
+              "no": "3.1",
+              "title": "函数的概念及其表示",
+              "page": 67,
+              "domain": "Algebra",
+              "why": "函数概念与表示：对 Function Definition and Notation",
+              "goals": 6
+            },
+            {
+              "no": "3.2",
+              "title": "函数的基本性质",
+              "page": 83,
+              "domain": "Algebra",
+              "why": "函数性质（单调/最值/奇偶）：对 Key Features, Domain and Average Rate of Change",
+              "goals": 3
+            },
+            {
+              "no": "3.3",
+              "title": "幂函数",
+              "page": 96,
+              "domain": "Algebra",
+              "why": "幂函数：对 Polynomial and Piecewise Function Graphs",
+              "goals": 1
+            },
+            {
+              "no": "3.4",
+              "title": "函数的应用（一）",
+              "page": 100,
+              "domain": "Algebra",
+              "why": "函数模型应用：对 Creating Equations from Context",
+              "goals": 1
+            }
+          ]
+        },
+        {
+          "unit_id": "math-a-g1a:ch4",
+          "name": "第四章 指数函数与对数函数",
+          "goals": 14,
+          "sections": [
+            {
+              "no": "4.1",
+              "title": "指数",
+              "page": 111,
+              "domain": "Number Representation & Place Value",
+              "why": "n 次方根与分数指数幂：对 Rational Exponents and Radicals（Number 域）",
+              "goals": 3
+            },
+            {
+              "no": "4.2",
+              "title": "指数函数",
+              "page": 118,
+              "domain": "Algebra",
+              "why": "指数函数：对 Exponential Growth and Decay Models",
+              "goals": 3
+            },
+            {
+              "no": "4.3",
+              "title": "对数",
+              "page": 129,
+              "domain": "Algebra",
+              "why": "对数运算：对 Logarithms as Inverses of Exponentials",
+              "goals": 3
+            },
+            {
+              "no": "4.4",
+              "title": "对数函数",
+              "page": 137,
+              "domain": "Mathematical Thinking",
+              "why": "数学归纳法：对 Mathematical Induction（Marble 高中该域唯一一条）",
+              "goals": 2
+            },
+            {
+              "no": "4.5",
+              "title": "函数的应用（二）",
+              "page": 149,
+              "domain": "Algebra",
+              "why": "函数的应用与二分法：对 Solving Equations Graphically",
+              "goals": 3
+            }
+          ]
+        },
+        {
+          "unit_id": "math-a-g1a:ch5",
+          "name": "第五章 三角函数",
+          "goals": 15,
+          "sections": [
+            {
+              "no": "5.1",
+              "title": "任意角和弧度制",
+              "page": 175,
+              "domain": "Geometry",
+              "why": "任意角与弧度制：对 Radians and the Unit Circle / Arc Length and Sector Area（Marble 在 Geometry）",
+              "goals": 3
+            },
+            {
+              "no": "5.2",
+              "title": "三角函数的概念",
+              "page": 184,
+              "domain": "Geometry",
+              "why": "三角函数定义：对 Defining Trigonometric Ratios",
+              "goals": 3
+            },
+            {
+              "no": "5.3",
+              "title": "诱导公式",
+              "page": 195,
+              "domain": "Geometry",
+              "why": "诱导公式：三角恒等变形，Marble 的 Trigonometric Identities 在 Geometry",
+              "goals": 1
+            },
+            {
+              "no": "5.4",
+              "title": "三角函数的图象与性质",
+              "page": 203,
+              "domain": "Geometry",
+              "why": "三角图象与性质：对 Modelling Periodic Phenomena",
+              "goals": 3
+            },
+            {
+              "no": "5.5",
+              "title": "三角恒等变换",
+              "page": 222,
+              "domain": "Geometry",
+              "why": "三角恒等变换：对 Trigonometric Identities",
+              "goals": 3
+            },
+            {
+              "no": "5.6",
+              "title": "函数 y=Asin（ωx＋φ）",
+              "page": 238,
+              "domain": "Geometry",
+              "why": "y=Asin(ωx+φ)：对 Modelling Periodic Phenomena 的参数",
+              "goals": 1
+            },
+            {
+              "no": "5.7",
+              "title": "三角函数的应用",
+              "page": 249,
+              "domain": "Geometry",
+              "why": "三角函数应用：同上，周期现象建模",
+              "goals": 1
+            }
+          ]
+        }
+      ]
+    },
+    "math-a-g1b": {
+      "title": "必修第二册",
+      "units": [
+        {
+          "unit_id": "math-a-g1b:ch1",
+          "name": "第六章 平面向量及其应用",
+          "goals": 19,
+          "sections": [
+            {
+              "no": "6.1",
+              "title": "平面向量的概念",
+              "page": 9,
+              "domain": "Geometry",
+              "why": "平面向量概念：对 Vectors: Representation and Operations",
+              "goals": 3
+            },
+            {
+              "no": "6.2",
+              "title": "平面向量的运算",
+              "page": 14,
+              "domain": "Geometry",
+              "why": "向量运算与数量积：对 The Dot Product, Projection and Angle",
+              "goals": 6
+            },
+            {
+              "no": "6.3",
+              "title": "平面向量基本定理及坐标表示",
+              "page": 32,
+              "domain": "Geometry",
+              "why": "基本定理与坐标表示：对 Bases and Coordinates for Plane Vectors",
+              "goals": 5
+            },
+            {
+              "no": "6.4",
+              "title": "平面向量的应用",
+              "page": 45,
+              "domain": "Geometry",
+              "why": "向量应用与正余弦定理：对 Laws of Sines and Cosines / Solving Right Triangles",
+              "goals": 5
+            }
+          ]
+        },
+        {
+          "unit_id": "math-a-g1b:ch2",
+          "name": "第七章 复数",
+          "goals": 9,
+          "sections": [
+            {
+              "no": "7.1",
+              "title": "复数的概念",
+              "page": 75,
+              "domain": "Number Representation & Place Value",
+              "why": "复数概念与复平面：对 The Complex Plane and Modulus（Number 域）",
+              "goals": 4
+            },
+            {
+              "no": "7.2",
+              "title": "复数的四则运算",
+              "page": 82,
+              "domain": "Number Representation & Place Value",
+              "why": "复数四则运算：对 Arithmetic with Complex Numbers",
+              "goals": 3
+            },
+            {
+              "no": "7.3",
+              "title": "复数的三角表示",
+              "page": 90,
+              "domain": "Number Representation & Place Value",
+              "why": "复数三角表示：复数运算的极坐标写法，仍归 Number（Marble 的 Polar Coordinates 是曲线，不是复数）",
+              "goals": 2
+            }
+          ]
+        },
+        {
+          "unit_id": "math-a-g1b:ch3",
+          "name": "第八章 立体几何初步",
+          "goals": 11,
+          "sections": [
+            {
+              "no": "8.1",
+              "title": "基本立体图形",
+              "page": 104,
+              "domain": "Geometry",
+              "why": "基本立体图形：对 Cross-Sections and Solids of Revolution 一类空间图形",
+              "goals": 3
+            },
+            {
+              "no": "8.2",
+              "title": "立体图形的直观图",
+              "page": 114,
+              "domain": "Geometry",
+              "why": "直观图（斜二测）：空间图形的表示",
+              "goals": 1
+            },
+            {
+              "no": "8.3",
+              "title": "简单几何体的表面积与体积",
+              "page": 121,
+              "domain": "Geometry",
+              "why": "表面积与体积：对 Reasoning about Area and Volume Formulas",
+              "goals": 2
+            },
+            {
+              "no": "8.4",
+              "title": "空间点、直线、平面之间的位置关系",
+              "page": 131,
+              "domain": "Geometry",
+              "why": "点线面位置关系：对 Precise Geometric Definitions",
+              "goals": 1
+            },
+            {
+              "no": "8.5",
+              "title": "空间直线、平面的平行",
+              "page": 140,
+              "domain": "Geometry",
+              "why": "平行关系：对 Proving Theorems about Lines, Angles and Triangles",
+              "goals": 1
+            },
+            {
+              "no": "8.6.1",
+              "title": "直线与直线垂直",
+              "page": 153,
+              "domain": "Geometry",
+              "why": "线线垂直与异面直线所成角：同上",
+              "goals": 1
+            },
+            {
+              "no": "8.6.2",
+              "title": "直线与平面垂直",
+              "page": 156,
+              "domain": "Geometry",
+              "why": "线面垂直、线面角与点面距：同上",
+              "goals": 1
+            },
+            {
+              "no": "8.6.3",
+              "title": "平面与平面垂直",
+              "page": 162,
+              "domain": "Geometry",
+              "why": "二面角与面面垂直：同上",
+              "goals": 1
+            }
+          ]
+        },
+        {
+          "unit_id": "math-a-g1b:ch4",
+          "name": "第九章 统计",
+          "goals": 9,
+          "sections": [
+            {
+              "no": "9.1.1",
+              "title": "简单随机抽样",
+              "page": 180,
+              "domain": "Data & Statistics",
+              "why": "简单随机抽样：对 Statistics as a Process of Inference 的抽样环节",
+              "goals": 2
+            },
+            {
+              "no": "9.1.2",
+              "title": "分层随机抽样",
+              "page": 188,
+              "domain": "Data & Statistics",
+              "why": "分层随机抽样：同上",
+              "goals": 1
+            },
+            {
+              "no": "9.1.3",
+              "title": "获取数据的途径",
+              "page": 193,
+              "domain": "Data & Statistics",
+              "why": "获取数据的途径：同上，数据来源",
+              "goals": 1
+            },
+            {
+              "no": "9.2.1a",
+              "title": "频率分布直方图",
+              "page": 200,
+              "domain": "Data & Statistics",
+              "why": "频率分布直方图：对 Distributions, Centre, Spread and Standard Deviation",
+              "goals": 1
+            },
+            {
+              "no": "9.2.1b",
+              "title": "统计图的选择",
+              "page": 206,
+              "domain": "Data & Statistics",
+              "why": "统计图的选择：同上",
+              "goals": 1
+            },
+            {
+              "no": "9.2.2",
+              "title": "总体百分位数的估计",
+              "page": 209,
+              "domain": "Data & Statistics",
+              "why": "百分位数：对 Distributions… 的分位数",
+              "goals": 1
+            },
+            {
+              "no": "9.2.3",
+              "title": "总体集中趋势的估计",
+              "page": 212,
+              "domain": "Data & Statistics",
+              "why": "集中趋势：同上，centre",
+              "goals": 1
+            },
+            {
+              "no": "9.2.4",
+              "title": "总体离散程度的估计",
+              "page": 218,
+              "domain": "Data & Statistics",
+              "why": "离散程度：同上，spread 与标准差",
+              "goals": 1
+            }
+          ]
+        },
+        {
+          "unit_id": "math-a-g1b:ch5",
+          "name": "第十章 概率",
+          "goals": 7,
+          "sections": [
+            {
+              "no": "10.1.1",
+              "title": "有限样本空间与随机事件",
+              "page": 235,
+              "domain": "Probability",
+              "why": "样本空间与随机事件：对 Events as Subsets of a Sample Space",
+              "goals": 2
+            },
+            {
+              "no": "10.1.2",
+              "title": "事件的关系和运算",
+              "page": 238,
+              "domain": "Probability",
+              "why": "事件的关系和运算：对 The Addition and Multiplication Rules 的集合侧",
+              "goals": 1
+            },
+            {
+              "no": "10.1.3",
+              "title": "古典概型",
+              "page": 242,
+              "domain": "Probability",
+              "why": "古典概型：概率的度量",
+              "goals": 1
+            },
+            {
+              "no": "10.1.4",
+              "title": "概率的基本性质",
+              "page": 248,
+              "domain": "Probability",
+              "why": "概率的基本性质：对 The Addition and Multiplication Rules",
+              "goals": 1
+            },
+            {
+              "no": "10.2",
+              "title": "事件的相互独立性",
+              "page": 256,
+              "domain": "Probability",
+              "why": "事件的独立性：对 Conditional Probability and Independence",
+              "goals": 1
+            },
+            {
+              "no": "10.3",
+              "title": "频率与概率",
+              "page": 261,
+              "domain": "Probability",
+              "why": "频率与概率：用频率估计概率",
+              "goals": 1
+            }
+          ]
+        }
+      ]
+    },
+    "math-a-g2a": {
+      "title": "选择性必修第一册",
+      "units": [
+        {
+          "unit_id": "math-a-g2a:ch1",
+          "name": "第一章 空间向量与立体几何",
+          "goals": 13,
+          "sections": [
+            {
+              "no": "1.1.1",
+              "title": "空间向量及其线性运算",
+              "page": 2,
+              "domain": "Geometry",
+              "why": "空间向量及线性运算：对 Space Vectors / Vectors in Space",
+              "goals": 3
+            },
+            {
+              "no": "1.1.2",
+              "title": "空间向量的数量积运算",
+              "page": 6,
+              "domain": "Geometry",
+              "why": "空间向量数量积：对 The Dot Product…",
+              "goals": 2
+            },
+            {
+              "no": "1.2",
+              "title": "空间向量基本定理",
+              "page": 11,
+              "domain": "Geometry",
+              "why": "空间向量基本定理：对 Bases and Coordinates for Plane Vectors 的空间版",
+              "goals": 2
+            },
+            {
+              "no": "1.3.1",
+              "title": "空间向量及其运算的坐标表示",
+              "page": 16,
+              "domain": "Geometry",
+              "why": "空间直角坐标系：对 Coordinates in Space",
+              "goals": 1
+            },
+            {
+              "no": "1.3.2",
+              "title": "空间向量运算的坐标表示",
+              "page": 19,
+              "domain": "Geometry",
+              "why": "空间向量坐标运算：同上",
+              "goals": 1
+            },
+            {
+              "no": "1.4.1",
+              "title": "用空间向量研究直线、平面的位置关系",
+              "page": 26,
+              "domain": "Geometry",
+              "why": "用向量证位置关系：对 Space Vectors Applied to Solids",
+              "goals": 2
+            },
+            {
+              "no": "1.4.2",
+              "title": "用空间向量研究距离、夹角问题",
+              "page": 33,
+              "domain": "Geometry",
+              "why": "用向量求距离与夹角：同上",
+              "goals": 2
+            }
+          ]
+        },
+        {
+          "unit_id": "math-a-g2a:ch2",
+          "name": "第二章 直线和圆的方程",
+          "goals": 13,
+          "sections": [
+            {
+              "no": "2.1.1",
+              "title": "倾斜角与斜率",
+              "page": 51,
+              "domain": "Geometry",
+              "why": "倾斜角与斜率：对 Lines and Their Equations",
+              "goals": 1
+            },
+            {
+              "no": "2.1.2",
+              "title": "两条直线平行和垂直的判定",
+              "page": 55,
+              "domain": "Geometry",
+              "why": "平行与垂直的判定：同上",
+              "goals": 1
+            },
+            {
+              "no": "2.2.1",
+              "title": "直线的点斜式方程",
+              "page": 59,
+              "domain": "Geometry",
+              "why": "点斜式与斜截式：同上",
+              "goals": 1
+            },
+            {
+              "no": "2.2.2",
+              "title": "直线的两点式方程",
+              "page": 62,
+              "domain": "Geometry",
+              "why": "两点式：同上",
+              "goals": 1
+            },
+            {
+              "no": "2.2.3",
+              "title": "直线的一般式方程",
+              "page": 64,
+              "domain": "Geometry",
+              "why": "一般式：同上",
+              "goals": 1
+            },
+            {
+              "no": "2.3.1",
+              "title": "两条直线的交点坐标",
+              "page": 70,
+              "domain": "Geometry",
+              "why": "两直线交点：对 Coordinate Proof and Segment Partitioning",
+              "goals": 1
+            },
+            {
+              "no": "2.3.2",
+              "title": "两点间的距离公式",
+              "page": 72,
+              "domain": "Geometry",
+              "why": "两点间距离：同上",
+              "goals": 1
+            },
+            {
+              "no": "2.3.3",
+              "title": "点到直线的距离公式",
+              "page": 74,
+              "domain": "Geometry",
+              "why": "点到直线距离：同上",
+              "goals": 1
+            },
+            {
+              "no": "2.3.4",
+              "title": "两条平行直线间的距离",
+              "page": 78,
+              "domain": "Geometry",
+              "why": "平行线间距离：同上",
+              "goals": 1
+            },
+            {
+              "no": "2.4.1",
+              "title": "圆的标准方程",
+              "page": 82,
+              "domain": "Geometry",
+              "why": "圆的标准方程：对 The Equation of a Circle",
+              "goals": 1
+            },
+            {
+              "no": "2.4.2",
+              "title": "圆的一般方程",
+              "page": 85,
+              "domain": "Geometry",
+              "why": "圆的一般方程：同上",
+              "goals": 1
+            },
+            {
+              "no": "2.5.1",
+              "title": "直线与圆的位置关系",
+              "page": 91,
+              "domain": "Geometry",
+              "why": "直线与圆的位置关系：对 Inscribed, Circumscribed and Tangent Circles",
+              "goals": 1
+            },
+            {
+              "no": "2.5.2",
+              "title": "圆与圆的位置关系",
+              "page": 96,
+              "domain": "Geometry",
+              "why": "圆与圆的位置关系：同上",
+              "goals": 1
+            }
+          ]
+        },
+        {
+          "unit_id": "math-a-g2a:ch3",
+          "name": "第三章 圆锥曲线的方程",
+          "goals": 8,
+          "sections": [
+            {
+              "no": "3.1.1",
+              "title": "椭圆及其标准方程",
+              "page": 105,
+              "domain": "Geometry",
+              "why": "椭圆定义与标准方程：对 A Parabola as a Locus 的轨迹视角、Ellipses and Hyperbolas",
+              "goals": 1
+            },
+            {
+              "no": "3.1.2",
+              "title": "椭圆的简单几何性质",
+              "page": 109,
+              "domain": "Geometry",
+              "why": "椭圆的几何性质：对 Ellipses and Hyperbolas",
+              "goals": 2
+            },
+            {
+              "no": "3.2.1",
+              "title": "双曲线的标准方程",
+              "page": 118,
+              "domain": "Geometry",
+              "why": "双曲线标准方程：同上",
+              "goals": 1
+            },
+            {
+              "no": "3.2.2",
+              "title": "双曲线的简单几何性质",
+              "page": 121,
+              "domain": "Geometry",
+              "why": "双曲线的几何性质与渐近线：同上",
+              "goals": 2
+            },
+            {
+              "no": "3.3.1",
+              "title": "抛物线及其标准方程",
+              "page": 130,
+              "domain": "Geometry",
+              "why": "抛物线定义与方程：对 A Parabola as a Locus",
+              "goals": 1
+            },
+            {
+              "no": "3.3.2",
+              "title": "抛物线的简单几何性质",
+              "page": 134,
+              "domain": "Geometry",
+              "why": "抛物线的几何性质：同上",
+              "goals": 1
+            }
+          ]
+        }
+      ]
+    },
+    "math-a-g2b": {
+      "title": "选择性必修第二册",
+      "units": [
+        {
+          "unit_id": "math-a-g2b:ch1",
+          "name": "第四章 数列",
+          "goals": 14,
+          "sections": [
+            {
+              "no": "4.1",
+              "title": "数列的概念",
+              "page": 1,
+              "domain": "Algebra",
+              "why": "数列概念与通项：对 Sequences as Functions",
+              "goals": 3
+            },
+            {
+              "no": "4.2.1",
+              "title": "等差数列的概念",
+              "page": 12,
+              "domain": "Algebra",
+              "why": "等差数列概念：对 Arithmetic Sequences",
+              "goals": 3
+            },
+            {
+              "no": "4.2.2",
+              "title": "等差数列的前 n 项和公式",
+              "page": 18,
+              "domain": "Algebra",
+              "why": "等差数列前 n 项和：同上",
+              "goals": 2
+            },
+            {
+              "no": "4.3.1",
+              "title": "等比数列的概念",
+              "page": 27,
+              "domain": "Algebra",
+              "why": "等比数列概念：对 Summing Geometric Series 的数列侧",
+              "goals": 3
+            },
+            {
+              "no": "4.3.2",
+              "title": "等比数列的前 n 项和公式",
+              "page": 34,
+              "domain": "Algebra",
+              "why": "等比数列前 n 项和：对 Summing Geometric Series",
+              "goals": 2
+            },
+            {
+              "no": "4.4",
+              "title": "数学归纳法",
+              "page": 44,
+              "domain": "Mathematical Thinking",
+              "why": "数学归纳法：对 Mathematical Induction（Marble 高中该域唯一一条）",
+              "goals": 1
+            }
+          ]
+        },
+        {
+          "unit_id": "math-a-g2b:ch2",
+          "name": "第五章 一元函数的导数及其应用",
+          "goals": 9,
+          "sections": [
+            {
+              "no": "5.1.1",
+              "title": "变化率问题",
+              "page": 59,
+              "domain": "Algebra",
+              "why": "变化率问题：对 Constant Rate of Change 与 The Derivative as an Instantaneous Rate",
+              "goals": 1
+            },
+            {
+              "no": "5.1.2",
+              "title": "导数的概念及其几何意义",
+              "page": 64,
+              "domain": "Algebra",
+              "why": "导数概念与几何意义：对 The Derivative as an Instantaneous Rate",
+              "goals": 2
+            },
+            {
+              "no": "5.2.1",
+              "title": "基本初等函数的导数",
+              "page": 72,
+              "domain": "Algebra",
+              "why": "基本初等函数导数：对 Differentiation Rules",
+              "goals": 1
+            },
+            {
+              "no": "5.2.2",
+              "title": "导数的四则运算法则",
+              "page": 76,
+              "domain": "Algebra",
+              "why": "导数四则运算：同上",
+              "goals": 1
+            },
+            {
+              "no": "5.2.3",
+              "title": "简单复合函数的导数",
+              "page": 78,
+              "domain": "Algebra",
+              "why": "复合函数求导：同上",
+              "goals": 1
+            },
+            {
+              "no": "5.3.1",
+              "title": "函数的单调性",
+              "page": 84,
+              "domain": "Algebra",
+              "why": "用导数研究单调性：对 Derivatives and the Shape of a Graph",
+              "goals": 1
+            },
+            {
+              "no": "5.3.2",
+              "title": "函数的极值与最大（小）值",
+              "page": 89,
+              "domain": "Algebra",
+              "why": "极值与最值：同上",
+              "goals": 2
+            }
+          ]
+        }
+      ]
+    },
+    "math-a-g2c": {
+      "title": "选择性必修第三册",
+      "units": [
+        {
+          "unit_id": "math-a-g2c:ch1",
+          "name": "第六章 计数原理",
+          "goals": 10,
+          "sections": [
+            {
+              "no": "6.1",
+              "title": "分类加法计数原理与分步乘法计数原理",
+              "page": 1,
+              "domain": "Probability",
+              "why": "两个计数原理：对 Permutations and Combinations（Marble 在 Probability 域）",
+              "goals": 2
+            },
+            {
+              "no": "6.2.1",
+              "title": "排列",
+              "page": 14,
+              "domain": "Probability",
+              "why": "排列：同上",
+              "goals": 2
+            },
+            {
+              "no": "6.2.2",
+              "title": "排列数",
+              "page": 17,
+              "domain": "Probability",
+              "why": "排列数：同上",
+              "goals": 2
+            },
+            {
+              "no": "6.2.3",
+              "title": "组合",
+              "page": 21,
+              "domain": "Probability",
+              "why": "组合：同上",
+              "goals": 1
+            },
+            {
+              "no": "6.2.4",
+              "title": "组合数",
+              "page": 23,
+              "domain": "Probability",
+              "why": "组合数：同上",
+              "goals": 1
+            },
+            {
+              "no": "6.3.1",
+              "title": "二项式定理",
+              "page": 29,
+              "domain": "Probability",
+              "why": "二项式定理：计数工具，Marble 无独立主题，挂 Probability 的计数",
+              "goals": 1
+            },
+            {
+              "no": "6.3.2",
+              "title": "二项式系数的性质",
+              "page": 31,
+              "domain": "Probability",
+              "why": "二项式系数性质：同上",
+              "goals": 1
+            }
+          ]
+        },
+        {
+          "unit_id": "math-a-g2c:ch2",
+          "name": "第七章 随机变量及其分布",
+          "goals": 8,
+          "sections": [
+            {
+              "no": "7.1",
+              "title": "条件概率",
+              "page": 44,
+              "domain": "Probability",
+              "why": "条件概率：对 Conditional Probability and Independence",
+              "goals": 1
+            },
+            {
+              "no": "7.1.2",
+              "title": "全概率公式",
+              "page": 49,
+              "domain": "Probability",
+              "why": "全概率公式：同上，先验/后验",
+              "goals": 1
+            },
+            {
+              "no": "7.2",
+              "title": "离散型随机变量及其分布列",
+              "page": 56,
+              "domain": "Probability",
+              "why": "离散型随机变量与分布列：对 Random Variables and Expected Value",
+              "goals": 1
+            },
+            {
+              "no": "7.3.1",
+              "title": "离散型随机变量的均值",
+              "page": 62,
+              "domain": "Probability",
+              "why": "均值：同上，expected value",
+              "goals": 1
+            },
+            {
+              "no": "7.3.2",
+              "title": "离散型随机变量的方差",
+              "page": 67,
+              "domain": "Probability",
+              "why": "方差：同上，variances",
+              "goals": 1
+            },
+            {
+              "no": "7.4.1",
+              "title": "二项分布",
+              "page": 72,
+              "domain": "Probability",
+              "why": "二项分布：随机变量的分布族",
+              "goals": 1
+            },
+            {
+              "no": "7.4.2",
+              "title": "超几何分布",
+              "page": 77,
+              "domain": "Probability",
+              "why": "超几何分布：同上",
+              "goals": 1
+            },
+            {
+              "no": "7.5",
+              "title": "正态分布",
+              "page": 83,
+              "domain": "Probability",
+              "why": "正态分布：对 The Normal Distribution",
+              "goals": 1
+            }
+          ]
+        },
+        {
+          "unit_id": "math-a-g2c:ch3",
+          "name": "第八章 成对数据的统计分析",
+          "goals": 6,
+          "sections": [
+            {
+              "no": "8.1.1",
+              "title": "变量的相关关系",
+              "page": 93,
+              "domain": "Data & Statistics",
+              "why": "相关关系与散点图：对 Scatter Plots and Fitting Functions",
+              "goals": 1
+            },
+            {
+              "no": "8.1.2",
+              "title": "样本相关系数",
+              "page": 96,
+              "domain": "Data & Statistics",
+              "why": "样本相关系数：对 Interpreting Linear Models",
+              "goals": 1
+            },
+            {
+              "no": "8.2.1",
+              "title": "一元线性回归模型",
+              "page": 105,
+              "domain": "Data & Statistics",
+              "why": "一元线性回归模型：同上",
+              "goals": 1
+            },
+            {
+              "no": "8.2.2",
+              "title": "一元线性回归模型参数的最小二乘估计",
+              "page": 107,
+              "domain": "Data & Statistics",
+              "why": "最小二乘估计与残差：对 Scatter Plots and Fitting Functions",
+              "goals": 1
+            },
+            {
+              "no": "8.3.1",
+              "title": "分类变量与列联表",
+              "page": 124,
+              "domain": "Data & Statistics",
+              "why": "分类变量与列联表：对 Two-Way Frequency Tables",
+              "goals": 1
+            },
+            {
+              "no": "8.3.2",
+              "title": "独立性检验",
+              "page": 128,
+              "domain": "Data & Statistics",
+              "why": "独立性检验：对 Estimating from Samples and Comparing Treatments",
+              "goals": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "stats": {
+    "books": 5,
+    "sections": 113,
+    "goals": 214,
+    "by_domain": {
+      "Geometry": {
+        "sections": 46,
+        "goals": 84
+      },
+      "Algebra": {
+        "sections": 22,
+        "goals": 54
+      },
+      "Probability": {
+        "sections": 21,
+        "goals": 25
+      },
+      "Data & Statistics": {
+        "sections": 14,
+        "goals": 15
+      },
+      "Mathematical Thinking": {
+        "sections": 6,
+        "goals": 24
+      },
+      "Number Representation & Place Value": {
+        "sections": 4,
+        "goals": 12
+      }
+    }
+  }
+}

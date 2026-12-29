@@ -207,8 +207,14 @@ Marble 原表（`data/cache/marble/topics.json`）只有一层：12 个平级 do
 3. **进总表**：`build_concepts.collect_math()` 认 `stage="hs"`，默认**跳过**（跑一次会把星图、链、
    判域、三份 Marble 报告全带歪）；验链路时用 `$env:MATH_HS=1; python scripts/build_concepts.py`。
    正式接入时删掉这条闸、同时重建全部下游页面，一次做完。
-4. **判域**：高中概念挂 Marble 域不能沿用 `unit_theme.UNIT_THEME`（那是 23 个小学 / 初中主题）。
-   新建 `data/derived/marble_map_hs.json`：章 / 节 → 6 个域之一（先章级别，再按节细化）。
+4. **判域**（已做）：高中概念挂 Marble 域不能沿用 `unit_theme.UNIT_THEME`（那是 23 个小学 / 初中主题）。
+   `scripts/build_marble_map_hs.py` → `data/derived/marble_map_hs.json`：**按节**判到 Marble 高中在用的
+   六个域之一，每条带依据（对得上哪条 Marble 主题）。**必须按节**，因为一章会跨域：必修一 4.1（根式、
+   分数指数幂）在 Number，4.2 起在 Algebra；必修二 7.1–7.3（复数）在 Number；选必二 4.4（数学归纳法）
+   在 Mathematical Thinking；选必三三章三域。五册节号有重名（4.1、6.1、7.1、7.2），平表会被后写的
+   覆盖，同名节要在 `OVERRIDE` 里按册指定。
+   现状：113 节 214 条 → Geometry 46/84、Algebra 22/54、Probability 21/25、Data & Statistics 14/15、
+   Mathematical Thinking 6/24、Number 4/12。
 5. **改树**：20 个结构位里有 4 个该升成子分支——微积分（导数 / 极限 / 定积分 / 级数 13 条）、
    线性代数（矩阵 / 行列式 / 线性变换 3 条）、组合数学（排列组合 / 二项式）、微分方程（斜率场与
    可分离方程）。解析几何从「补位」变成双边都有（直线 / 圆 / 圆锥曲线 / 参数方程 / 极坐标）。
