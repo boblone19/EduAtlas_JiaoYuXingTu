@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>最大公因数 · 互动课件（五年级下册 4.5）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>4.5 最大公因数 · 互动课件</h1>
+ <div class="sub">人教版五年级下册 · 分数的意义和性质 教材第 60–62 页 ｜ 公因数与最大公因数、筛选法、铺地砖中的公因数应用</div></div>
+ <div class="crumb">配套节页：《4.5 最大公因数》（五年级下册） ｜ 做一做与练习十五保持纸笔</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 五年级下册 · 4.5 最大公因数（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²]+[0-9A-Za-z°′%/……()（）℃³²]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,10,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||15)/2-1,label,{"font-size":o.fs||15,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+function chip(g,cx,cy,w,h,num,opt){opt=opt||{};const fill=opt.fill||"#fff",stroke=opt.stroke||"#94a3b8",col=opt.col||"#1f2937",sw=opt.sw||1.4,op=opt.op==null?1:opt.op;
+ const r=rc(g,cx-w/2,cy-h/2,w,h,8,fill,stroke,sw);r.setAttribute("opacity",op);
+ const t=tx(g,cx,cy+h/2-7,String(num),{"font-size":opt.fs||15,"font-weight":800,"text-anchor":"middle",fill:col});t.setAttribute("opacity",op);return r;}
+const STEPS=[
+ {tab:"1 公因数",title:"活动 1 · 8 和 12 的公因数（例 1）",pill:"概念",desc:"先分别找因数，再看公有的因数；用韦恩图表示。",tips:"公因数中最大的一个叫最大公因数。",expr:"（8，12）＝4",ruleTitle:"公因数与最大公因数",rule:"1，2，4 是 8 和 12 公有的因数，叫作它们的公因数；其中 4 是最大的公因数，叫作最大公因数。可记作（8，12）＝4。",scope:"对应教材第 60 页例 1；做一做第 1 题（16 和 24）保持纸笔。"},
+ {tab:"2 求法与规律",title:"活动 2 · 求 18 和 27 的最大公因数（例 2）",pill:"方法",desc:"从较小数 18 的因数中，找哪些也是 27 的因数。",tips:"倍数关系取较小数；互质取 1。",expr:"（18，27）＝9",ruleTitle:"筛选法与规律",rule:"先写较小数 18 的因数 1，2，3，6，9，18，再逐个看哪些也是 27 的因数：1，3，9，最大是 9。若两数成倍数关系，最大公因数是较小数；若公因数只有 1（互质），最大公因数是 1。",scope:"对应教材第 60 页例 2 与第 61 页做一做第 3 题；短除法见“你知道吗”。"},
+ {tab:"3 铺地砖",title:"活动 3 · 储藏室铺地砖（例 3）",pill:"应用",desc:"边长为整分米的正方形地砖整块铺满 16 dm×12 dm 地面，边长必须是 16 和 12 的公因数。",tips:"可选 1、2、4 dm，最大 4 dm。",expr:"（16，12）＝4",ruleTitle:"公因数的应用",rule:"要使地砖都是整块，地砖边长必须同时整除长和宽，即边长是 16 和 12 的公因数。12 和 16 的公因数有 1，2，4，最大公因数是 4，所以可选边长 1 dm、2 dm、4 dm，最大是 4 dm。边长 3 dm 时 16÷3 有余数，不能整块铺满。",scope:"对应教材第 62 页例 3；练习十五保持纸笔。"},
+ {tab:"4 小结核对",title:"活动 4 · 随堂核对",pill:"4 题",desc:"完成 4 题核对，答完显示得分。",tips:"先找公因数，再取最大。",expr:"（16，12）＝4",ruleTitle:"核对建议",rule:"公因数是两个数公有的因数，最大公因数是其中最大的一个；成倍数关系取较小数，互质取 1。铺砖、剪正方形、排队等“正好分完、没有剩余”的问题，常常用最大公因数。",scope:"核对题依据 P60–62 编制。"}
+];
+const PAIRS={
+ p812:{a:8,b:12,A:[1,2,4,8],B:[1,2,3,4,6,12],common:[1,2,4],onlyA:[8],onlyB:[3,6,12]},
+ p1827:{a:18,b:27,A:[1,2,3,6,9,18],B:[1,3,9,27],common:[1,3,9],onlyA:[2,6,18],onlyB:[27]}
+};
+const RULES=[["4","8",4,"倍数关系 → 较小数"],["12","36",12,"倍数关系 → 较小数"],["1","7",1,"1 与任何数互质"],["8","9",1,"相邻自然数互质"],["5","11",1,"不同质数互质"],["12","35",1,"公因数只有 1"]];
+const state={step:0,pair:"p812",vstep:0,mode:"method",mstep:0,rules:{},tile:1,score:0,picks:{}};
+const QUIZ=[
+ {q:"8 和 12 的最大公因数是（ ）。",opts:["1","2","4","8"],ans:2,why:"公因数有 1、2、4，最大是 4。"},
+ {q:"18 和 27 的最大公因数是（ ）。",opts:["3","6","9","18"],ans:2,why:"公因数有 1、3、9，最大是 9。"},
+ {q:"16 和 12 的公因数有（ ）。",opts:["1、2、4","1、2、3","2、4、8","1、3、4"],ans:0,why:"16 的因数含 1、2、4、8、16；12 的因数含 1、2、3、4、6、12。"},
+ {q:"用整分米正方形地砖整块铺满长 16 dm、宽 12 dm 的地面，地砖边长最大是（ ）。",opts:["2 dm","3 dm","4 dm","6 dm"],ans:2,why:"边长必须是 16 和 12 的公因数，最大公因数是 4。"}
+];
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,36,10,"#fff","#99f6e4",1.5);tx(g,78,246,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14.5);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*18:567,l,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function draw(g,i){card(g);if(i===0)d1(g);if(i===1)d2(g);if(i===2)d3(g);if(i===3)d4(g);}
+function chipCol(g,arr,cx,cy,opts){opts=opts||{};const w=opts.w||46,h=opts.h||27,gap=opts.gap||7;const n=arr.length;const y0=cy-(n*(h+gap)-gap)/2;arr.forEach((v,i)=>{const y=y0+i*(h+gap)+h/2;chip(g,cx,y,w,h,v,opts);});}
+function d1(g){
+ stem(g,"先分别找因数，再找公有的因数。");
+ btn(g,60,268,150,34,"8 和 12","pair","p812",state.pair==="p812",{fs:13.5});
+ btn(g,222,268,150,34,"18 和 27","pair","p1827",state.pair==="p1827",{fs:13.5});
+ const D=PAIRS[state.pair];
+ const cx1=286,cx2=430,cy=402,rx=140,ry=96;
+ el("ellipse",{cx:cx1,cy,rx,ry,fill:"#e0f2fe","fill-opacity":.55,stroke:"#0284c7","stroke-width":2},g);
+ el("ellipse",{cx:cx2,cy,rx,ry,fill:"#ccfbf1","fill-opacity":.55,stroke:"#0d9488","stroke-width":2},g);
+ tx(g,cx1-58,cy-ry+26,D.a+" 的因数",{"font-size":13.5,"font-weight":800,"text-anchor":"middle",fill:"#0369a1"});
+ tx(g,cx2+58,cy-ry+26,D.b+" 的因数",{"font-size":13.5,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ const hi=state.vstep>=1,maxV=D.common[D.common.length-1];
+ // 独占
+ chipCol(g,D.onlyA,208,cy,{w:44,h:26,fill:"#fff",stroke:"#7dd3fc",op:hi?.35:1});
+ chipCol(g,D.onlyB,512,cy,{w:44,h:26,fill:"#fff",stroke:"#5eead4",op:hi?.35:1});
+ // 交集
+ chipCol(g,D.common,358,cy,{w:48,h:27,fill:hi?"#bbf7d0":"#fff",stroke:hi?"#16a34a":"#94a3b8",col:hi?"#166534":"#1f2937",sw:hi?2:1.4});
+ // 最大标记（单独重绘最末芯片描边）
+ if(state.vstep>=2){const n=D.common.length,h=27,gap=7,y0=cy-(n*(h+gap)-gap)/2;const my=y0+(n-1)*(h+gap)+h/2;
+  el("rect",{x:358-27,y:my-16,width:54,height:32,rx:9,fill:"none",stroke:"#dc2626","stroke-width":2.4},g);
+  tx(g,358,my+36,"最大公因数",{"font-size":12.5,"font-weight":800,"text-anchor":"middle",fill:"#dc2626"});}
+ const {kx,ky}=ctrl(g,"探究步骤");
+ btn(g,kx+18,ky+58,252,38,"下一步 →","vnext",null,state.vstep>=2,{fs:14});
+ btn(g,kx+18,ky+104,252,34,"重置","vreset",null,false,{fs:13});
+ rc(g,kx+18,ky+150,252,190,10,"#fff","#99f6e4",1.3);
+ let yy=ky+178;
+ const msgs=[`${D.a} 的因数：${D.A.join("，")}`,`${D.b} 的因数：${D.B.join("，")}`,`公有的因数：${D.common.join("，")}`,`最大公因数是 ${maxV}`];
+ msgs.forEach((m,i)=>{if(i<=state.vstep+1){yy=wt(g,m,kx+34,yy,224,20,13.5,i===3&&state.vstep>=2?"#dc2626":"#374151")+8;}});
+ const barTxt=state.vstep===0?`先分别找出 ${D.a} 和 ${D.b} 的因数。`:state.vstep===1?`公有的因数是 ${D.common.join("、")}。`:`${D.common.join("、")} 是公因数，其中最大的 ${maxV} 是最大公因数。`;
+ bar(g,barTxt,state.vstep>=2);
+}
+function d2(g){
+ btn(g,60,268,160,34,"例2 筛选法","mode","method",state.mode==="method",{fs:13.5});
+ btn(g,232,268,160,34,"特殊数组规律","mode","rule",state.mode==="rule",{fs:13.5});
+ if(state.mode==="method"){
+  stem(g,"从 18 的因数中，找哪些也是 27 的因数。");
+  const A=[1,2,3,6,9,18],common=[1,3,9];
+  tx(g,70,330,"18 的因数：",{"font-size":15,"font-weight":800,fill:"#0f766e"});
+  const x0=176,y=318,w=60,h=40,gap=8;
+  A.forEach((v,i)=>{const x=x0+i*(w+gap);const isC=common.includes(v);const on=state.mstep>=1&&isC;const dim=state.mstep>=1&&!isC;
+   const r=rc(g,x,y,w,h,9,on?"#bbf7d0":"#fff",on?"#16a34a":"#94a3b8",on?2.2:1.4);if(dim)r.setAttribute("opacity",.35);
+   const t=tx(g,x+w/2,y+27,String(v),{"font-size":18,"font-weight":800,"text-anchor":"middle",fill:on?"#166534":"#1f2937"});if(dim)t.setAttribute("opacity",.35);
+   if(state.mstep>=2&&v===9){el("rect",{x:x-3,y:y-3,width:w+6,height:h+6,rx:11,fill:"none",stroke:"#dc2626","stroke-width":2.4},g);}});
+  tx(g,70,392,"27 的因数：1，3，9，27",{"font-size":14.5,fill:"#374151"});
+  rc(g,60,414,544,96,12,"#f8fafc","#e2e8f0",1.4);
+  let yy=442;
+  if(state.mstep===0){yy=wt(g,"先写出较小数 18 的全部因数，再逐个判断它是不是 27 的因数。",76,yy,512,22,14,"#374151");}
+  else if(state.mstep===1){yy=wt(g,"圈出同时也是 27 的因数的数：1、3、9，它们就是 18 和 27 的公因数。",76,yy,512,22,14,"#166534");}
+  else{yy=wt(g,"公因数 1、3、9 中最大的是 9，所以（18，27）＝9。",76,yy,512,22,15,"#dc2626");}
+  const {kx,ky}=ctrl(g,"分步");
+  btn(g,kx+18,ky+58,252,38,"下一步 →","mnext",null,state.mstep>=2,{fs:14});
+  btn(g,kx+18,ky+104,252,34,"重置","mreset",null,false,{fs:13});
+  rc(g,kx+18,ky+150,252,190,10,"#fff","#99f6e4",1.3);
+  let yyM=ky+180;
+  ["筛选法：","① 写较小数的因数；","② 逐个找另一数的因数；","③ 取其中最大的。"].forEach((t,i)=>{yyM=wt(g,t,kx+34,yyM,224,21,13.5,i===0?"#0f766e":"#374151")+4;});
+  bar(g,state.mstep>=2?"（18，27）＝9。":"从较小数的因数入手，逐个筛选。",state.mstep>=2);
+ }else{
+  stem(g,"点一点每组数，看最大公因数有什么规律。");
+  RULES.forEach((r,i)=>{const col=i%3,row=Math.floor(i/3);const x=60+col*180,y=272+row*128,w=168,h=112;const shown=state.rules[i];
+   const g2=el("g",{"data-act":"rule","data-i":String(i),style:"cursor:pointer"},g);
+   rc(g2,x,y,w,h,12,shown?"#f0fdf4":"#fff",shown?"#86efac":"#cbd5e1",1.5);
+   tx(g2,x+w/2,y+32,r[0]+" 和 "+r[1],{"font-size":17,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+   if(shown){tx(g2,x+w/2,y+64,"最大公因数 "+r[2],{"font-size":16,"font-weight":900,"text-anchor":"middle",fill:"#166534"});tx(g2,x+w/2,y+90,r[3],{"font-size":11.5,"text-anchor":"middle",fill:"#92400e"});}
+   else{tx(g2,x+w/2,y+70,"点击查看",{"font-size":13.5,"text-anchor":"middle",fill:"#94a3b8"});}
+  });
+  const {kx,ky}=ctrl(g,"规律小结");
+  rc(g,kx+18,ky+60,252,250,12,"#fff","#99f6e4",1.3);
+  let yy=ky+90;
+  ["成倍数关系：最大公因数是较小数。","如 4 和 8 → 4，12 和 36 → 12。","公因数只有 1（互质）：最大公因数是 1。","如 8 和 9、5 和 11。","1 和任何非零自然数互质。"].forEach(t=>{yy=wt(g,t,kx+34,yy,224,21,13.5,"#374151")+8;});
+  bar(g,"倍数关系取较小数；互质取 1。",true);
+ }
+}
+function d3(g){
+ stem(g,"选择地砖边长（整分米），看能否整块铺满。");
+ [1,2,3,4].forEach((s,i)=>btn(g,60+i*132,268,120,34,s+" dm","tile",String(s),state.tile===s,{fs:14}));
+ const s=state.tile,sc=16,gx=100,gy=318,W=16*sc,H=12*sc;
+ const ok=16%s===0&&12%s===0;
+ // 底格
+ rc(g,gx,gy,W,H,0,"#f8fafc","#0f766e",2);
+ // 1dm 淡网格
+ for(let i=1;i<16;i++)el("line",{x1:gx+i*sc,y1:gy,x2:gx+i*sc,y2:gy+H,stroke:"#e2e8f0","stroke-width":1},g);
+ for(let j=1;j<12;j++)el("line",{x1:gx,y1:gy+j*sc,x2:gx+W,y2:gy+j*sc,stroke:"#e2e8f0","stroke-width":1},g);
+ // 剩余条
+ const rw=16%s,rh=12%s;
+ if(rw>0)el("rect",{x:gx+Math.floor(16/s)*s*sc,y:gy,width:rw*sc,height:H,fill:"#fecaca",opacity:.8},g);
+ if(rh>0)el("rect",{x:gx,y:gy+Math.floor(12/s)*s*sc,width:W,height:rh*sc,fill:"#fecaca",opacity:.8},g);
+ // 砖缝
+ const cols=Math.floor(16/s),rows=Math.floor(12/s);
+ for(let i=1;i<=cols;i++)el("line",{x1:gx+i*s*sc,y1:gy,x2:gx+i*s*sc,y2:gy+H,stroke:ok?"#16a34a":"#ea580c","stroke-width":1.8},g);
+ for(let j=1;j<=rows;j++)el("line",{x1:gx,y1:gy+j*s*sc,x2:gx+W,y2:gy+j*s*sc,stroke:ok?"#16a34a":"#ea580c","stroke-width":1.8},g);
+ el("rect",{x:gx,y:gy,width:W,height:H,fill:"none",stroke:ok?"#16a34a":"#dc2626","stroke-width":2.4},g);
+ // 尺寸
+ tx(g,gx+W/2,gy-10,"16 dm",{"font-size":13.5,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ tx(g,gx-10,gy+H/2+5,"12 dm",{"font-size":13.5,"font-weight":800,"text-anchor":"end",fill:"#0f766e"});
+ // 数据卡
+ const dx=388,dy=318;
+ rc(g,dx,dy,200,192,12,"#fff","#99f6e4",1.4);
+ tx(g,dx+16,dy+30,"边长 "+s+" dm",{"font-size":17,"font-weight":900,fill:"#0f766e"});
+ const info=[["每行块数",cols+" 块"],["每列块数",rows+" 块"],["长剩余",rw+" dm"],["宽剩余",rh+" dm"]];
+ info.forEach((it,i)=>{const y=dy+58+i*32;tx(g,dx+16,y,it[0],{"font-size":13.5,fill:"#64748b"});tx(g,dx+184,y,it[1],{"font-size":14.5,"font-weight":800,"text-anchor":"end",fill:(it[0].includes("剩余")&&it[1]!=="0 dm")?"#dc2626":"#1f2937"});});
+ const {kx,ky}=ctrl(g,"结论");
+ rc(g,kx+18,ky+60,252,250,12,ok?"#f0fdf4":"#fef2f2",ok?"#86efac":"#fecaca",1.3);
+ let yy=ky+90;
+ if(ok){yy=wt(g,`16÷${s}＝${cols}，12÷${s}＝${rows}，都没有剩余，可以整块铺满。`,kx+34,yy,224,22,14,"#166534")+10;
+  wt(g,s===4?"4 是 16 和 12 的最大公因数，所以最大边长是 4 dm。":"边长 "+s+" dm 是 16 和 12 的公因数。",kx+34,yy,224,22,13.5,"#166534");}
+ else{yy=wt(g,`16÷${s} 有余数（剩 ${rw} dm）或 12÷${s} 有余数（剩 ${rh} dm），不能整块铺满。`,kx+34,yy,224,22,14,"#991b1b")+10;
+  wt(g,"地砖边长必须同时是 16 和 12 的因数。",kx+34,yy,224,22,13.5,"#991b1b");}
+ bar(g,ok?(s===4?"最大可选边长 4 dm（最大公因数）。":`边长 ${s} dm 可以铺满。`):`边长 ${s} dm 不能整块铺满（红色为剩余）。`,ok);
+}
+function d4(g){rc(g,60,232,876,120,14,"#f0fdfa","#99f6e4",1.5);tx(g,84,266,"要点",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ ["公因数：两个数公有的因数","最大公因数：公因数中最大的一个","倍数关系取较小数，互质取 1"].forEach((t,i)=>{const x=84+i*286;rc(g,x,282,268,52,10,"#fff","#99f6e4",1.3);tx(g,x+14,313,t,{"font-size":13.5,"font-weight":800,fill:"#0f766e"});});
+ rc(g,60,372,876,150,14,"#fffbeb","#fde68a",1.5);tx(g,84,404,"应用模型",{"font-size":17,"font-weight":800,fill:"#92400e"});
+ wt(g,"“正好分完、没有剩余”的问题，常常用最大公因数：铺正方形地砖（边长最大是长宽的最大公因数）、长方形纸剪同样大的正方形、男女生分别排队且每排人数相同等。求两个数的最大公因数可用列举法、筛选法、分解质因数或短除法。",84,432,828,24,15,"#78350f");}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="pair"){state.pair=v;state.vstep=0;render();}
+ else if(a==="vnext"){if(state.vstep<2){state.vstep++;render();}}
+ else if(a==="vreset"){state.vstep=0;render();}
+ else if(a==="mode"){state.mode=v;render();}
+ else if(a==="mnext"){if(state.mstep<2){state.mstep=(state.mstep||0)+1;render();}}
+ else if(a==="mreset"){state.mstep=0;render();}
+ else if(a==="rule"){state.rules[Number(b.dataset.i)]=true;render();}
+ else if(a==="tile"){state.tile=Number(v);render();}});
+render();
+</script>
+</body>
+</html>
