@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>因数和倍数 · 互动课件（五年级下册 2.1）</title>
+<style>
+:root{--teal:#0f766e;--red:#dc2626;--green:#15803d;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}
+body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;box-shadow:0 8px 24px rgba(13,148,136,.18);}
+.head h1{margin:0 0 6px;font-size:23px;}
+.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;box-shadow:0 4px 18px rgba(15,23,42,.05);}
+.panel.active{display:block;}
+.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:stretch;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;min-width:0;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}
+.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>2.1 因数和倍数 · 互动课件</h1>
+ <div class="sub">人教版五年级下册 · 因数与倍数 教材第 5–6 页 ｜ 整除与因数倍数的依存关系；成对找因数、用乘法找倍数；因数有限、倍数无限</div></div>
+ <div class="crumb">配套节页：《2.1 因数和倍数的认识》（五年级下册） ｜ 练习二保持纸笔（本课件作概念与方法范例）</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 五年级下册 · 2.1 因数和倍数（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶]+[0-9A-Za-z°′%/……()（）℃]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,10,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||15.5)/2-1,label,{"font-size":o.fs||15.5,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+const STEPS=[
+ {tab:"1 认识因数倍数",title:"活动 1 · 整除与因数、倍数（例 1）",pill:"概念",desc:"先判断算式是不是整除，再看 12 的因数与倍数。",tips:"因数和倍数相互依存，不能单独说。",expr:"2 和 6 是 12 的因数",ruleTitle:"因数与倍数",rule:"整数除法中商是整数且没有余数（余数为 0）时，除数是被除数的因数（约数），被除数是除数的倍数。如 12÷2=6，则 2 是 12 的因数，12 是 2 的倍数。研究的数一般是非 0 自然数。",scope:"例 1 与“做一做”范例；练习二保持纸笔。"},
+ {tab:"2 找因数",title:"活动 2 · 18 的因数有哪些（例 2）",pill:"方法",desc:"从 1 开始成对地找，做到不重不漏。",tips:"成对找：1↔18、2↔9、3↔6。",expr:"18 的因数：1,2,3,6,9,18",ruleTitle:"怎样找因数",rule:"用这个数分别除以 1,2,3,…，商是整数且没有余数时，除数和商都是它的因数；成对记录，直到两个因数接近为止。一个数的因数个数有限，最小是 1，最大是它本身。",scope:"例 2 范例；30、36 的因数在右侧拓展。"},
+ {tab:"3 找倍数与规律",title:"活动 3 · 2 的倍数与因数倍数规律（例 3）",pill:"规律",desc:"用乘法依次找一个数的倍数，比较因数与倍数。",tips:"倍数用乘法找，个数无限。",expr:"最小倍数是它本身，无最大倍数",ruleTitle:"因数与倍数的规律",rule:"一个数的倍数可以用它乘 1,2,3,… 得到，个数无限，最小倍数是它本身，没有最大倍数。因数个数有限，最小因数是 1，最大因数是它本身。",scope:"例 3 范例；3、5 的倍数可切换生成。"},
+ {tab:"4 小结核对",title:"活动 4 · 随堂核对",pill:"4 题",desc:"完成 4 题核对，答完显示得分。",tips:"整除、依存、有限无限。",expr:"非 0 自然数",ruleTitle:"核对建议",rule:"因数倍数只在非 0 自然数的整除关系中讨论；因数有限且含 1 与本身，倍数无限且最小为本身；5.7 不是整数，不谈倍数。",scope:"核对题依据 P5–6 与练习二编制。"}
+];
+const state={step:0,cls:{},k:0,m:2,n:0,ext:false,score:0,picks:{}};
+const QUIZ=[
+ {q:"因为 12÷2=6，所以下面说法正确的是（ ）。",opts:["2 是 12 的因数，12 是 2 的倍数","12 是 2 的因数","2 是 12 的倍数","2 和 12 没有关系"],ans:0,why:"整除关系中除数是因数、被除数是倍数，二者相互依存。"},
+ {q:"一个数的因数个数是（ ），最小因数是（ ）。",opts:["有限的；1","无限的；1","有限的；它本身","无限的；它本身"],ans:0,why:"因数个数有限，最小因数是 1，最大是它本身。"},
+ {q:"关于一个数的倍数，下面正确的是（ ）。",opts:["个数无限，最小倍数是它本身","个数有限，最小是 1","没有最小的倍数","最大倍数是它本身"],ans:0,why:"倍数有无限个，最小倍数是它本身，没有最大倍数。"},
+ {q:"下面说法正确的是（ ）。",opts:["5.7 是 3 的倍数","1 是所有非 0 自然数的因数","8 的倍数只有 16、24、32、40、48","一个数的因数都比它本身小"],ans:1,why:"1 是所有非 0 自然数的因数；5.7 不是自然数，8 的倍数还包括 8 本身，最大因数等于它本身。"}
+];
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,36,10,"#fff","#99f6e4",1.5);tx(g,78,246,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14.5);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*18:567,l,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function chip(g,x,y,w,h,t,fill,stroke,color,fs){rc(g,x,y,w,h,10,fill,stroke,1.5);tx(g,x+w/2,y+h/2+(fs||15)/2-1,t,{"font-size":fs||15,"font-weight":800,fill:color||"#0f766e","text-anchor":"middle"});}
+function draw(g,i){card(g);if(i===0)d1(g);if(i===1)d2(g);if(i===2)d3(g);if(i===3)d4(g);}
+function d1(g){
+ stem(g,"先判断：下面算式哪些是整除（商是整数且无余数）？");
+ const items=[{e:"12÷2=6",ok:1},{e:"8÷3=2……2",ok:0},{e:"21÷21=1",ok:1},{e:"9÷5=1……4",ok:0}];
+ items.forEach((it,i)=>{const y=272+i*52;
+  rc(g,60,y,196,42,10,"#fff","#cbd5e1",1.4);tx(g,76,y+28,it.e,{"font-size":16.5,"font-weight":700,fill:"#1f2937"});
+  const st=state.cls[i];
+  btn(g,266,y+4,108,34,"整除","c"+i,"1",st===1,{fs:14});
+  btn(g,382,y+4,118,34,"有余数","c"+i,"0",st===0,{fs:14});
+  if(st!==undefined){tx(g,540,y+28,st===it.ok?"✓":"✗",{"font-size":18,"font-weight":900,"text-anchor":"middle",fill:st===it.ok?"#15803d":"#dc2626"});}
+ });
+ const done=items.every((_,i)=>state.cls[i]===items[i].ok);
+ // 12 关系卡
+ rc(g,60,486,544,44,10,done?"#f0fdf4":"#f8fafc",done?"#86efac":"#cbd5e1",1.4);
+ if(done){tx(g,78,506,"12÷2=6，12÷6=2，2×6=12",{"font-size":15.5,"font-weight":800,fill:"#166534"});
+  tx(g,78,525,"2 和 6 是 12 的因数；12 是 2 和 6 的倍数（相互依存）。",{"font-size":13.5,"font-weight":700,fill:"#166534"});}
+ else tx(g,78,514,"先把 4 个算式分类，再看 12 的因数与倍数。",{"font-size":14,"font-weight":700,fill:"#64748b"});
+ bar(g,done?"整除时，除数是被除数的因数，被除数是除数的倍数。":"逐个判断：没有余数、商是整数才算整除。",done);
+ const {kx,ky}=ctrl(g,"注意","");
+ rc(g,kx+18,ky+78,252,150,10,"#fffbeb","#fde68a",1.3);tx(g,kx+32,ky+102,"两点注意",{"font-size":13.5,"font-weight":800,fill:"#92400e"});
+ wt(g,"① 因数和倍数相互依存，不能说“2 是因数”，要说“2 是 12 的因数”。② 研究范围是一般不包括 0 的自然数。",kx+32,ky+124,228,19,12.5,"#78350f");
+ rc(g,kx+18,ky+244,252,112,10,"#f0fdfa","#99f6e4",1.3);tx(g,kx+32,ky+268,"做一做",{"font-size":13.5,"font-weight":800,fill:"#0f766e"});
+ wt(g,"4 和 24、26 和 13、75 和 25、81 和 9：大数是小数的倍数，小数是大数的因数。",kx+32,ky+290,228,19,12.5,"#134e4a");
+}
+function d2(g){
+ stem(g,"例 2：从 1 开始成对找 18 的因数。");
+ const pairs=[["18÷1=18","18÷18=1","1","18"],["18÷2=9","18÷9=2","2","9"],["18÷3=6","18÷6=3","3","6"]];
+ const k=state.k;
+ for(let i=0;i<3;i++){const y=272+i*58;const on=k>=i+1;
+  rc(g,60,y,300,48,10,on?"#f0fdfa":"#f8fafc",on?"#5eead4":"#e5e7eb",1.4);
+  tx(g,76,y+30,on?pairs[i][0]:"18÷?=?",{"font-size":16,"font-weight":800,fill:on?"#0f766e":"#94a3b8"});
+  tx(g,300,y+30,on?pairs[i][1]:"",{"font-size":15,"font-weight":700,fill:"#0f766e"});
+  if(on){chip(g,372,y+8,92,32,"因数 "+pairs[i][2]+"、"+pairs[i][3],"#fff","#5eead4","#0f766e",13.5);}
+ }
+ // 因数集合椭圆
+ rc(g,60,452,544,58,14,"#fff","#99f6e4",1.6);
+ tx(g,78,476,"18 的因数：",{"font-size":15,"font-weight":800,fill:"#0f766e"});
+ const got=[];for(let i=0;i<k;i++)got.push(Number(pairs[i][2]),Number(pairs[i][3]));
+ got.sort((a,b)=>a-b);
+ tx(g,180,478,got.length?got.join("，"):"（成对找出后填这里）",{"font-size":17,"font-weight":800,fill:got.length?"#166534":"#94a3b8"});
+ tx(g,78,499,k>=3?"共 6 个，最小 1、最大 18。":"每找到一对，因数就多两个。",{"font-size":12.5,fill:"#6b7280"});
+ bar(g,k>=3?"18 的因数是 1,2,3,6,9,18；成对找，不重不漏。":"点右侧“找下一对”，按 1、2、3… 顺序找。",k>=3);
+ const {kx,ky}=ctrl(g,"成对找因数","");
+ for(let i=0;i<4;i++){el("circle",{cx:kx+24+i*30,cy:ky+80,r:9,fill:i<=k?"#0d9488":"#fff",stroke:"#0d9488"},g);tx(g,kx+24+i*30,ky+84.5,String(i),{"font-size":11.5,"font-weight":800,"text-anchor":"middle",fill:i<=k?"#fff":"#0f766e"});}
+ btn(g,kx+18,ky+104,252,44,k>=3?"已找全 ✓":"找下一对","k",null,k>=3,{fs:15});
+ btn(g,kx+18,ky+158,252,36,"重置","k0",null,false,{fs:13.5});
+ btn(g,kx+18,ky+206,252,36,state.ext?"收起 30、36":"拓展：30、36 的因数","ext",null,state.ext,{fs:13});
+ if(state.ext){rc(g,kx+18,ky+252,252,104,10,"#fffbeb","#fde68a",1.3);
+  tx(g,kx+32,ky+278,"30：1,2,3,5,6,10,15,30",{"font-size":12.5,"font-weight":700,fill:"#78350f"});
+  tx(g,kx+32,ky+302,"36：1,2,3,4,6,9,12,18,36",{"font-size":12.5,"font-weight":700,fill:"#78350f"});
+  wt(g,"成对找，不重不漏。",kx+32,ky+326,228,18,12,"#92400e");}
+ else{rc(g,kx+18,ky+252,252,104,10,"#f0fdfa","#99f6e4",1.3);
+  wt(g,"方法：用这个数依次除以 1、2、3…，商是整数且无余数时，除数和商都是因数。",kx+32,ky+274,228,20,12.5,"#134e4a");}
+}
+function d3(g){
+ stem(g,"例 3：用乘法找 "+state.m+" 的倍数（点“下一个”）。");
+ // 数字切换
+ [2,3,5].forEach((m,i)=>btn(g,60+i*86,268,76,34,String(m)+" 的倍数","m",String(m),state.m===m,{fs:14}));
+ const mults=[];for(let i=1;i<=state.n;i++)mults.push(state.m*i);
+ rc(g,60,316,544,120,12,"#fff","#99f6e4",1.5);
+ if(state.n===0)tx(g,80,378,"点“下一个”，用 "+state.m+"×1、"+state.m+"×2 … 找倍数。",{"font-size":15,fill:"#94a3b8","font-weight":700});
+ else{
+  tx(g,80,348,state.m+"×1="+state.m+"，"+state.m+"×2="+(state.m*2)+"，……",{"font-size":14,fill:"#6b7280"});
+  mults.forEach((v,i)=>{const col=i%6,row=Math.floor(i/6);chip(g,80+col*86,360+row*34,74,28,String(v),"#f0fdfa","#5eead4","#0f766e",14);});
+ }
+ btn(g,60,450,170,40,"下一个倍数","n",null,false,{fs:14.5});
+ btn(g,244,450,120,40,"重置","n0",null,false,{fs:14});
+ tx(g,384,476,"已生成 "+state.n+" 个（可无限继续）",{"font-size":13.5,"font-weight":700,fill:"#0f766e"});
+ // 对比表
+ rc(g,60,498,544,32,8,"#f8fafc","#e5e7eb",1.2);
+ tx(g,76,519,"因数：个数有限，最小 1、最大本身　｜　倍数：个数无限，最小本身、无最大",{"font-size":12.5,"font-weight":700,fill:"#334155"});
+ bar(g,"倍数用乘法找，能一直写下去；因数个数有限。",false);
+ const {kx,ky}=ctrl(g,"规律对比","");
+ const rows=[["","因数","倍数"],["最小","1","它本身"],["最大","它本身","没有"],["个数","有限","无限"]];
+ rows.forEach((r,i)=>{const y=ky+78+i*52;
+  rc(g,kx+18,y,252,44,8,i===0?"#0f766e":"#fff",i===0?"#0f766e":"#99f6e4",1.2);
+  if(i===0){tx(g,kx+70,y+28,r[1],{"font-size":14,"font-weight":800,fill:"#fff","text-anchor":"middle"});tx(g,kx+190,y+28,r[2],{"font-size":14,"font-weight":800,fill:"#fff","text-anchor":"middle"});tx(g,kx+34,y+28,r[0],{"font-size":13,fill:"#ccfbf1","text-anchor":"middle"});}
+  else{tx(g,kx+34,y+28,r[0],{"font-size":13.5,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});tx(g,kx+120,y+28,r[1],{"font-size":13.5,"font-weight":700,fill:"#1f2937","text-anchor":"middle"});tx(g,kx+210,y+28,r[2],{"font-size":13.5,"font-weight":700,fill:"#1f2937","text-anchor":"middle"});}
+ });
+}
+function d4(g){rc(g,60,232,876,120,14,"#f0fdfa","#99f6e4",1.5);tx(g,84,266,"因数与倍数要点",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ ["1. 整除才有因数倍数","2. 因数有限：1 到本身","3. 倍数无限：从本身起"].forEach((t,i)=>{const x=84+i*286;rc(g,x,282,268,52,10,"#fff","#99f6e4",1.3);tx(g,x+16,314,t,{"font-size":13.5,"font-weight":800,fill:"#0f766e"});});
+ rc(g,60,372,876,150,14,"#fffbeb","#fde68a",1.5);tx(g,84,404,"核对要点",{"font-size":17,"font-weight":800,fill:"#92400e"});
+ wt(g,"① 12÷2=6 中，2 和 6 是 12 的因数，12 是 2 和 6 的倍数，二者依存；② 18 的因数成对找：1,2,3,6,9,18；③ 2 的倍数 2,4,6,… 无限，最小是 2；④ 5.7 不是自然数，不能说它是 3 的倍数。",84,432,828,24,15,"#78350f");}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+ if(a&&a[0]==="c"){state.cls[Number(a.slice(1))]=Number(v);render();}
+ else if(a==="k"){if(state.k<3)state.k++;render();}else if(a==="k0"){state.k=0;render();}
+ else if(a==="ext"){state.ext=!state.ext;render();}
+ else if(a==="m"){state.m=Number(v);state.n=0;render();}
+ else if(a==="n"){if(state.n<12)state.n++;render();}else if(a==="n0"){state.n=0;render();}});
+render();
+</script>
+</body>
+</html>
