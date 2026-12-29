@@ -170,6 +170,237 @@ def goal_split(text):
     return out
 
 
+# ---------------- 初中教材目标拆条（P1-B 第二批，D-719） ----------------
+# 七上（2024 统编版）的课后栏目是「预习 / 思考·探究·积累 / 读读写写」，单元末还有
+# 「阅读综合实践 / 写作 / 专题学习活动 / 整本书阅读 / 课外古诗词诵读」，第五单元是活动·探究
+# （任务一/二/三）。逐栏从 pages_text.json 的版面行里切题，一篇课文能切出 5–8 条，比
+# outline.json 里「一条栏目一个锚点」细。口径 A：只进 n_refined，不动 grid.n。
+JUN_SPLIT_BOOKS = ("chn-g7a",)
+_SEC = ("预习", "思考·探究·积累", "思考探究", "积累拓展", "读读写写",
+        "阅读综合实践", "写作", "专题学习活动", "整本书阅读",
+        "课外古诗词诵读", "活动·探究", "任务一", "任务二", "任务三")
+_SPAN = {"预习": 0, "思考·探究·积累": 1, "思考探究": 1, "积累拓展": 1, "读读写写": 0,
+         "阅读综合实践": 2, "写作": 2, "专题学习活动": 3, "整本书阅读": 3,
+         "课外古诗词诵读": 1, "活动·探究": 2, "任务一": 2, "任务二": 1, "任务三": 1}
+_ITEM_NO = re.compile(r"^([一二三四五六七八九十])[\s　]*")
+_BAD_NO = ("是", "并", "般", "些", "切", "律", "致", "则", "来", "旦", "向", "直", "定",
+           "共", "起", "方", "块", "幕", "种", "条", "季")
+_SPLIT_MAX = 130
+_GAP = 0.06
+_REP4 = re.compile(r"4{2,}")
+# 切出来的条目里，段落被版面切断（从书名中间 / 从句子中间起头）的那些，按「页 + 前 6 字」拉黑
+# 栏目 → id 里的短码（同一页可能有两个栏目，如「思考·探究·积累」与「读读写写」）
+_JSEC = {"预习": "pre", "思考·探究·积累": "con", "思考探究": "con", "积累拓展": "con",
+         "读读写写": "rw", "阅读综合实践": "pra", "写作": "wri", "专题学习活动": "top",
+         "整本书阅读": "book", "课外古诗词诵读": "poem", "活动·探究": "act",
+         "任务一": "t1", "任务二": "t2", "任务三": "t3"}
+_SPLIT_BAD = (("P68", "季》一文"), ("P95", "条路。思想"), ("P151", "幕的发生"),
+              ("P98", "种值得提倡"), ("P155", "一月四日风"), ("P126", "任务二亲近动物"))
+
+
+def _jn(s):
+    return re.sub(r"\s+", "", s)
+
+
+def _jline(ln):
+    """行文本：行内的短 note run 是版心旁的作者名/注号，丢掉。"""
+    txt = [r for r in ln["runs"] if r.get("k") != "note"]
+    if not txt:
+        txt = ln["runs"]
+    out = "".join(r["t"] for r in txt)
+    if not out.strip():
+        out = "".join(r["t"] for r in ln["runs"])
+    return _REP4.sub("", out)
+
+
+def _jpages(book_dir):
+    """按印刷页整理版面行，顺手截掉页底脚注。"""
+    d = json.load(open(os.path.join(book_dir, "pages_text.json"), encoding="utf-8"))
+    out = {}
+    for p in d["pages"].values():
+        rows = []
+        for i, ln in enumerate(p["lines"]):
+            t = _jline(ln)
+            if not t.strip() or re.match(r"^(.)\1{2,}$", _jn(t)):
+                continue
+            if "〔" in t or "〕" in t:
+                continue
+            rows.append({"pr": p["printed"], "i": i, "y": ln["y"], "x": ln["x"],
+                         "note": any(r.get("k") == "note" for r in ln["runs"]),
+                         "t": t.strip()})
+        cut = len(rows)
+        j = len(rows) - 1
+        while j >= 0 and rows[j]["note"] and rows[j]["x"] <= 0.15 and rows[j]["y"] > 0.62:
+            cut = j
+            j -= 1
+        out[p["printed"]] = rows[:cut]
+    return out
+
+
+def _jtrim(t):
+    if len(t) <= _SPLIT_MAX:
+        return t
+    head = t[:_SPLIT_MAX]
+    k = max(head.rfind("。"), head.rfind("？"), head.rfind("！"), head.rfind("；"))
+    return head[:k + 1] if k > 40 else head + "…"
+
+
+def _jclean(t):
+    """落库前的收尾：剔版面旁注（句号后跟 1–3 字的作者名，如「……体会。老　舍」），
+    半句被版面切断的补「…」，让读者知道这不是完整句、要按教材页回核（页面口径第 ⑥ 条）。"""
+    m = re.search(r"[。？！；][\s\u3000]*([\u4e00-\u9fa5][\s\u3000]*){1,3}$", t)
+    if m and len(re.sub(r"[\s\u3000]", "", m.group(0)[1:])) <= 3:
+        t = t[:m.start() + 1]
+    t = t.strip()
+    if len(t) >= 20 and not re.search(r"[。？！…”）】]$", t):
+        t += "…"
+    return t
+
+
+def _jparas(rows):
+    ps, cur = [], []
+    for r in rows:
+        if cur and (r["pr"] != cur[-1]["pr"] or r["y"] - cur[-1]["y"] > _GAP
+                    or _jn(r["t"]).startswith("◎")):
+            ps.append(cur)
+            cur = []
+        cur.append(r)
+    if cur:
+        ps.append(cur)
+    return ps
+
+
+def _jpre(rows):
+    out = []
+    for p in _jparas(rows):
+        if not _jn(p[0]["t"]).startswith("◎"):
+            continue
+        txt = re.sub(r"\s{2,}", " ", "".join(r["t"] for r in p)).replace("　", " ").strip().lstrip("◎")
+        if len(txt) >= 8:
+            out.append(("", _jtrim(txt)))
+    return out
+
+
+def _jno(rows):
+    items, cur = [], None
+    for r in rows:
+        if r["x"] > 0.20:
+            continue
+        n = _jn(r["t"])
+        mm = _ITEM_NO.match(n)
+        hit = bool(mm) and r["x"] <= 0.12 and len(n) > 5 and n[mm.end():mm.end() + 1] not in _BAD_NO
+        if n.startswith(("活动一", "活动二", "活动三", "任务1", "任务2", "任务3",
+                         "任务一", "任务二", "任务三")):
+            hit = True
+        if hit:
+            if cur:
+                items.append(cur)
+            cur = [n[mm.end():] if mm else n]
+        elif cur is not None:
+            cur.append(r["t"])
+    if cur:
+        items.append(cur)
+    return [("", _jtrim(re.sub(r"\s{2,}", " ", "".join(c)).strip())) for c in items
+            if len("".join(c)) >= 6]
+
+
+def _jkilo(rows):
+    t = None
+    for r in rows:
+        n = _jn(r["t"])
+        if 2 <= len(n) <= 10 and 0.28 <= r["x"] <= 0.62 and 0.05 < r["y"] < 0.45 and not n.isdigit():
+            t = n
+    return t
+
+
+def junior_cols(book_dir):
+    """按栏目切题：返回 [{col, page, owner_no, owner_title, unit_no, items:[(no, text)]}]"""
+    pages = _jpages(book_dir)
+    o = json.load(open(os.path.join(book_dir, "outline.json"), encoding="utf-8"))
+    seq = []
+    for u in o["units"]:
+        for it in u["items"]:
+            seq.append({"unit": unit_no(u.get("no")), "kind": it.get("kind"),
+                        "no": it.get("no"), "title": it.get("title") or "", "page": it["page"]})
+    seq.append({"unit": 0, "kind": "end", "no": None, "title": "", "page": 10 ** 6})
+    for a, b in zip(seq, seq[1:]):
+        a["end"] = b["page"] - 1
+
+    def owner(pr):
+        for it in seq[:-1]:
+            if it["page"] <= pr <= it["end"]:
+                return it
+        return seq[-1]
+
+    anc = []
+    for pr in sorted(pages):
+        for r in pages[pr]:
+            if _jn(r["t"]) in _SEC:
+                anc.append((pr, r["i"], _jn(r["t"])))
+    out = []
+    for pr, idx, name in anc:
+        rows = [r for r in pages[pr] if r["i"] > idx]
+        for extra in range(1, _SPAN.get(name, 1) + 1):
+            pg = pr + extra
+            if pg not in pages:
+                break
+            blk = []
+            for r in pages[pg]:
+                if _jn(r["t"]) in _SEC:
+                    break
+                blk.append(r)
+            rows += blk
+        if name == "预习":
+            items = _jpre(rows)
+        elif name == "读读写写":
+            kt = _jkilo(rows)
+            items = [("", "读读写写：" + (kt if kt else "本课词语认读与书写"))]
+        else:
+            items = _jno(rows)
+        ow = owner(pr)
+        out.append({"col": name, "page": pr, "owner_no": ow["no"],
+                    "owner_title": ow["title"], "owner_kind": ow["kind"],
+                    "unit_no": ow["unit"], "items": items})
+    return out
+
+
+_SPLIT_WORDS = (
+    ("Representational", ("填表", "表格", "结构图", "示意图", "思维导图", "名片", "剧本",
+                          "壁报", "海报", "图表", "提纲")),
+    ("Write", ("写一篇", "写一段", "仿写", "续写", "改写", "作文", "习作", "练笔",
+               "撰写", "拟写", "扩写", "缩写")),
+    ("Gram", ("比喻", "拟人", "排比", "对偶", "夸张", "修辞", "标点", "词类", "名词",
+              "动词", "代词", "量词", "介词", "句式", "病句", "词性", "意义和用法")),
+    ("Vocab", ("解释下列加点的词", "加点的词的意思", "成语", "词义", "多义词", "同义词",
+               "下列词语", "词语的意思")),
+)
+_SPLIT_PROC = ("朗读", "诵读", "默读", "背诵", "分角色", "复述")
+_SPLIT_SPEAK = ("讲述", "讲给", "交流", "讨论", "分享", "表演", "自我介绍", "汇报",
+                "发言", "访问", "采访", "辩论", "朗诵会")
+_SPLIT_META = ("反思", "联系自己的生活", "结合自己的生活", "体会自己", "回顾自己")
+
+
+def cls_split(t):
+    """一条拆条文本 → (域, type)。顺序即优先级：先看靠版面和活动形式的词，再看语文知识词。"""
+    for key, words in _SPLIT_WORDS:
+        if any(w in t for w in words):
+            if key == "Representational":
+                return MS.READ, "REPRESENTATIONAL"
+            if key == "Write":
+                return MS.WRITE, "CONCEPTUAL"
+            if key == "Gram":
+                return MS.GRAM, "LANGUAGE"
+            if key == "Vocab":
+                return MS.VOCAB, "LANGUAGE"
+    if any(w in t for w in _SPLIT_PROC):
+        return MS.READ, "PROCEDURAL"
+    if any(w in t for w in _SPLIT_SPEAK):
+        return MS.SPEAK, "LANGUAGE"
+    if any(w in t for w in _SPLIT_META):
+        return MS.READ, "META"
+    return MS.READ, "CONCEPTUAL"
+
+
 def main():
     ax = book_axis()
     units = {}
@@ -315,6 +546,62 @@ def main():
                     "text": txt, "titles": titles,
                     "anchor": {"kind": "unit_goal"},
                 })
+    # ---- 初中拆条（P1-B 第二批，D-719）：七上 66 处栏目切出逐题条目 ----
+    junior = []
+    junior_cols_n = 0
+    junior_empty = []
+    for b in JUN_SPLIT_BOOKS:
+        bd = os.path.join(ROOT, "data", "derived", "chn", b)
+        for blk in junior_cols(bd):
+            junior_cols_n += 1
+            uid = "%s-u%d" % (b, blk["unit_no"])
+            u = units.get(uid)
+            if u is None:
+                junior_empty.append({"book": b, "page": blk["page"], "col": blk["col"],
+                                     "why": "单元 %s 不在 units 里" % uid})
+                continue
+            # 整本书阅读 / 课外古诗词诵读：栏目页是导读与诗词原文，没有可拆的目标句，本轮不产条目
+            if blk["col"] in ("整本书阅读", "课外古诗词诵读"):
+                junior_empty.append({"book": b, "page": blk["page"], "col": blk["col"],
+                                     "why": "导读/诗词原文栏，不含可拆的目标句"})
+                continue
+            if not blk["items"]:
+                junior_empty.append({"book": b, "page": blk["page"], "col": blk["col"],
+                                     "why": "栏目页无可切文本"})
+                continue
+            # 找这条栏目挂在哪一册条目上：同一单元内 anchor.page 最大的那条（≤ 栏目页）
+            cand = [e for e in u["entries"]
+                    if (e.get("anchor") or {}).get("page") is not None
+                    and e["anchor"]["page"] <= blk["page"]]
+            src = max(cand, key=lambda e: e["anchor"]["page"])["id"] if cand else u["entries"][0]["id"]
+            for k, (no, txt) in enumerate(blk["items"], 1):
+                if not txt or len(txt) < 6:
+                    continue
+                if ("P%d" % blk["page"], txt[:6]) in _SPLIT_BAD:
+                    junior_empty.append({"book": b, "page": blk["page"], "col": blk["col"],
+                                         "why": "版面切断的坏条（%s）" % txt[:12]})
+                    continue
+                # 读读写写栏本身就是「认读并书写本课词语」的要求，词表在 PDF 里是楷体图（无文字层），
+                # 所以整栏固定落「字形与词语」，知识卡标题（比喻/名词/词义和语境……）写进文本里
+                dom, ty = ((MS.SPELL, "LANGUAGE") if blk["col"] == "读读写写"
+                           else cls_split(txt))
+                junior.append({
+                    "id": "uj.%s.p%d.%s%d" % (b, blk["page"], _JSEC.get(blk["col"], "x"), k),
+                    "from": src,
+                    "book_id": b, "grade": u["grade"], "age": u["age"],
+                    "unit": uid, "unit_label": u["label"], "unit_name": u["name"],
+                    "owner": blk["owner_title"] or blk["owner_kind"],
+                    "owner_kind": blk["owner_kind"], "col": blk["col"],
+                    "no": no,
+                    "domain": dom, "domain_cn": MS.CHN_CN[dom],
+                    "type": ty, "type_src": "manual",
+                    "src": "split", "origin": "junior_split",
+                    "text": _jclean(txt),
+                    "anchor": {"kind": "page", "page": blk["page"], "col": blk["col"]},
+                })
+    refined.extend(junior)
+    n_junior = len(junior)
+
     n_refined = len(refined)
     per_r = {}
     by_type_r = {}
@@ -351,6 +638,9 @@ def main():
             "n_books": len(BOOKS), "n_units": len(units), "n_entries": n_entries,
             "n_authored": n_authored, "n_author_no_desc": n_no_desc,
             "n_refined": n_refined, "n_refined_from": len({r["from"] for r in refined}),
+            "n_refined_pri": n_refined - n_junior, "n_refined_junior": n_junior,
+            "n_junior_cols": junior_cols_n, "junior_dropped": junior_empty,
+            "junior_books": list(JUN_SPLIT_BOOKS),
             "n_refined_no_titles": len(refined_no_titles),
             "refined_no_titles": refined_no_titles,
             "n_authored_pending": len(pend),
@@ -424,8 +714,13 @@ def main():
             errs.append("拆条 from 指向不存在的条目：%s" % r["id"])
         if not r["text"] or r["domain"] not in MS.CHN_CN or r["type"] not in TYPES:
             errs.append("拆条字段不全：%s" % r["id"])
-        if r["domain"] not in SPLIT_DOMAINS:
-            errs.append("拆条越界到非本轮域：%s %s" % (r["id"], r["domain"]))
+        if r.get("origin") == "goal_split" and r["domain"] not in SPLIT_DOMAINS:
+            errs.append("小学拆条越界到非本轮域：%s %s" % (r["id"], r["domain"]))
+        if r.get("origin") == "junior_split":
+            if r["domain"] not in MS.CHN_CN or r["type"] not in TYPES:
+                errs.append("初中拆条域或型非法：%s" % r["id"])
+            if r["col"] not in _SEC:
+                errs.append("初中拆条栏目名不在白名单：%s %s" % (r["id"], r["col"]))
     if len({r["id"] for r in refined}) != n_refined:
         errs.append("拆条 id 有重复")
     if sum(g["n_refined"] for g in grid.values()) != n_refined:
