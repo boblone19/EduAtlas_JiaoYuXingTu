@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>平均分· 互动课件（二年级上册 3.1）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>3.1 平均分 · 互动课件</h1>
+ <div class="sub">人教版二年级上册 · 第三单元 1～6 的表内除法（教材第 31–34 页）｜ 每份分得同样多叫平均分；知道份数求每份几个、知道每份几个求份数，两种分法都动手分一分</div></div>
+ <div class="crumb">配套节页：《3.1 平均分》（二年级上册） ｜ 除法算式在 3.2 正式学习，本课件先把「平均分」分明白</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 二年级上册 · 3.1 平均分（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,9,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||14)/2-1,label,{"font-size":o.fs||14,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+const STEPS=[
+ {tab:"1 什么是平均分",title:"6 颗糖分给 3 份，哪种公平？",pill:"同样多",desc:"点三种分法比一比：每份分得同样多，才叫平均分。",tips:"平均分的关键：每一份的数量都相同。",ruleTitle:"平均分的含义",rule:"把一些物品分成几份，每份分得同样多，叫平均分。2、2、2 每份都是 2 颗，是平均分；1、2、3 或 3、3、0 每份不一样多，不是平均分。",scope:"对应教材第 31 页分糖情境（g2a-3-1-p31）。",cap:["每份同样多。","2·2·2 是平均分。","1·2·3 不是。"]},
+ {tab:"2 知份数求每份",title:"18 个橘子平均分成 6 份",pill:"分一分",desc:"6 个盘子，每一轮给每个盘子各放 1 个橘子，分 3 轮正好分完。",tips:"知道分成几份，就一份一份轮流分，保证每份同样多。",ruleTitle:"知道份数，求每份几个",rule:"18 个橘子平均分成 6 份：每份先放 1 个，一轮分掉 6 个；这样分 3 轮，每份有 3 个。6＋6＋6＝18，每份 3 个。",scope:"对应教材第 33 页（g2a-3-1-p33）。",cap:["6 个盘子。","每轮每盘 1 个。","3 轮后每盘 3 个。"]},
+ {tab:"3 知每份求份数",title:"8 袋饼干，每 2 袋一份",pill:"圈一圈",desc:"按「每几个一份」圈一圈：每 2 袋圈成一份，看能圈出几份；也可换成每 4 袋一份。",tips:"知道每份几个，就按这个数量圈，圈出几份就是能分成几份。",ruleTitle:"知道每份，求份数",rule:"8 袋饼干每 2 袋一份，圈出 4 份（2＋2＋2＋2＝8）；改成每 4 袋一份，只能圈出 2 份。每份的数量变了，份数也跟着变。",scope:"对应教材第 32、34 页（g2a-3-1-p32/p34）。",cap:["每 2 袋圈一份。","8 袋圈成 4 份。","每 4 袋就成 2 份。"]},
+ {tab:"4 随堂核对",title:"活动 4 · 随堂核对",pill:"4 题",desc:"完成 4 题核对，答完显示得分。",tips:"先判断每份是不是同样多，再想是「求每份几个」还是「求份数」。",ruleTitle:"核对建议",rule:"平均分两种问法：知道份数，用轮流分求每份几个；知道每份几个，用圈一圈求份数。",scope:"核对题依据第 31–34 页编制。"}
+];
+const QUIZ=[
+ {q:"下面三种分糖方法，属于平均分的是（ ）。",opts:["2 颗、2 颗、2 颗","1 颗、2 颗、3 颗","3 颗、2 颗、1 颗","4 颗、1 颗、1 颗"],ans:0,why:"每份都是 2 颗，同样多，才是平均分。"},
+ {q:"把 18 个橘子平均分成 6 份，每份有（ ）个。",opts:["2","3","6","4"],ans:1,why:"每轮每盘放 1 个，分 3 轮，每份 3 个。"},
+ {q:"8 袋饼干，每 2 袋分成一份，可以分成（ ）份。",opts:["2","4","6","8"],ans:1,why:"8 里面有 4 个 2，每 2 袋一份，分成 4 份。"},
+ {q:"「平均分」的意思是（ ）。",opts:["每份分得同样多","分成几份就可以","每份尽量不一样多","随便怎么分都行"],ans:0,why:"平均分的核心是每份同样多。"}
+];
+const state={step:0,plan:0,round:0,per:2,g:0,score:0,picks:{}};
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title,{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,34,10,"#fff","#99f6e4",1.5);tx(g,78,245,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*17:567,l,{"font-size":14,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function capList(g,kx,ky,caps,on){rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);caps.forEach((c,i)=>{const y=ky+92+i*72;const active=i===on;el("circle",{cx:kx+38,cy:y-5,r:11,fill:active?"#0d9488":"#ccfbf1"},g);tx(g,kx+38,y,String(i+1),{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:active?"#fff":"#0f766e"});wt(g,c,kx+58,y-12,196,18,12.5,active?"#0f766e":"#64748b");});}
+function d1(g){
+ stem(g,"6 颗糖分给 3 个小朋友，选一种分法");
+ const plans=[[2,2,2],[1,2,3],[3,3,0]],labels=["分法一：2·2·2","分法二：1·2·3","分法三：3·3·0"];
+ labels.forEach((l,i)=>btn(g,60+i*182,262,170,30,l,"plan",i,state.plan===i,{fs:13.5}));
+ const plan=plans[state.plan],avg=plan.every(v=>v===plan[0]);
+ for(let i=0;i<3;i++){const x=85+i*172,n=plan[i];
+  rc(g,x,298,150,140,14,avg?"#f0fdfa":"#f8fafc",avg?"#5eead4":"#e2e8f0",1.6);
+  tx(g,x+75,322,"第 "+(i+1)+" 份",{"font-size":13,"text-anchor":"middle",fill:"#64748b","font-weight":700});
+  for(let k=0;k<n;k++){const cx=x+75+(k-(n-1)/2)*30;el("circle",{cx,cy:360,r:14,fill:avg?"#0d9488":"#f59e0b",stroke:"#fff","stroke-width":2},g);tx(g,cx,365,String(k+1),{"font-size":13,"font-weight":900,"text-anchor":"middle",fill:"#fff"});}
+  if(n===0)tx(g,x+75,366,"（没有）",{"font-size":14,"text-anchor":"middle",fill:"#94a3b8"});
+  tx(g,x+75,420,n+" 颗",{"font-size":22,"font-weight":900,"text-anchor":"middle",fill:avg?"#0f766e":"#b45309"});
+ }
+ rc(g,60,452,544,40,10,avg?"#f0fdf4":"#fef2f2",avg?"#86efac":"#fecaca",1.4);
+ tx(g,332,478,avg?"每份都是 2 颗，同样多 —— 是平均分":"每份不一样多 —— 不是平均分",{"font-size":16,"font-weight":900,"text-anchor":"middle",fill:avg?"#166534":"#991b1b"});
+ tx(g,60,514,"点上面的三种分法比一比：怎样分才公平？",{"font-size":13.5,fill:"#64748b"});
+ const {kx,ky}=ctrl(g,"判断要点");capList(g,kx,ky,STEPS[0].cap,avg?1:2);
+ bar(g,avg?"每份分得同样多，就是平均分。":"平均分要求每一份同样多，再换一种分法看看。",avg);
+}
+function d2(g){
+ stem(g,"18 个橘子，平均放进 6 个盘子");
+ const r=state.round;
+ for(let i=0;i<6;i++){const x=60+i*90;
+  rc(g,x,270,82,152,12,"#f8fafc","#cbd5e1",1.4);
+  tx(g,x+41,292,"第"+(i+1)+"盘",{"font-size":12.5,"text-anchor":"middle",fill:"#64748b","font-weight":700});
+  for(let k=0;k<r;k++){const cy=318+k*26;el("circle",{cx:x+41,cy,r:11,fill:"#f59e0b",stroke:"#fff","stroke-width":2},g);tx(g,x+41,cy+4.5,"橘",{"font-size":10,"font-weight":900,"text-anchor":"middle",fill:"#7c2d12"});}
+  if(r===0)tx(g,x+41,350,"空盘",{"font-size":12.5,"text-anchor":"middle",fill:"#94a3b8"});
+  tx(g,x+41,408,r+" 个",{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ }
+ rc(g,60,430,544,42,10,"#fff","#99f6e4",1.5);
+ let msg;
+ if(r===0)msg="6 个盘子，18 个橘子，准备开始平均分。";
+ else if(r<3)msg="第 "+r+" 轮：每盘放 1 个，已经分掉 "+(6*r)+" 个橘子。";
+ else msg="分完啦：18 个平均分成 6 份，每份 3 个。";
+ tx(g,332,457,msg,{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:r===3?"#166534":"#0f766e"});
+ btn(g,60,486,110,30,"上一轮","rprev",null,false,{fs:13.5});
+ btn(g,180,486,130,30,r===3?"再分一遍":"分下一轮","rnext",null,r===3,{fs:14});
+ btn(g,320,486,96,30,"重置","rreset",null,false,{fs:13.5});
+ tx(g,432,506,"第 "+r+" / 3 轮",{"font-size":13,"font-weight":700,fill:"#64748b"});
+ const {kx,ky}=ctrl(g,"轮流分");capList(g,kx,ky,STEPS[1].cap,Math.min(r,2));
+ bar(g,r===3?"6＋6＋6＝18，每份同样多，每份 3 个。":"每一轮都给每个盘子放同样多的 1 个，才能保证平均分。",r===3);
+}
+function d3(g){
+ stem(g,"8 袋饼干，按每几份圈成一份");
+ const per=state.per,groups=8/per,gn=state.g;
+ btn(g,60,260,170,28,"每 2 袋一份","per",2,per===2,{fs:13.5});
+ btn(g,240,260,170,28,"每 4 袋一份","per",4,per===4,{fs:13.5});
+ const bw=56,gap=13,step=bw+gap;
+ const bagX=i=>60+i*step;
+ /* 分组框 */
+ for(let k=0;k<groups;k++){const first=k*per;const x=bagX(first)-7;const w=per*bw+(per-1)*gap+14;const done=k<gn;
+  tx(g,x+4,302,"第"+(k+1)+"份",{"font-size":12,"font-weight":800,fill:done?"#0f766e":"#94a3b8"});
+  const box=rc(g,x,308,w,96,10,done?"#ccfbf1":"none",done?"#0d9488":"#cbd5e1",done?2:1.5);
+  if(!done)box.setAttribute("stroke-dasharray","5 4");
+ }
+ /* 袋子 */
+ for(let i=0;i<8;i++){const x=bagX(i);
+  rc(g,x,318,bw,76,9,"#fff","#5eead4",1.6);
+  el("circle",{cx:x+bw/2,cy:348,r:12,fill:"#fde68a",stroke:"#d97706","stroke-width":1.6},g);
+  tx(g,x+bw/2,352,"饼",{"font-size":11,"font-weight":900,"text-anchor":"middle",fill:"#92400e"});
+  tx(g,x+bw/2,382,"第"+(i+1)+"袋",{"font-size":11,"text-anchor":"middle",fill:"#64748b"});
+ }
+ rc(g,60,416,544,44,10,"#fff","#99f6e4",1.5);
+ let msg;
+ if(gn===0)msg="每 "+per+" 袋一份，点「圈一份」开始。";
+ else if(gn<groups)msg="已圈出 "+gn+" 份，每份 "+per+" 袋；继续圈，看一共分成几份。";
+ else msg="8 袋，每 "+per+" 袋一份，分成 "+groups+" 份（8 里面有 "+groups+" 个 "+per+"）。";
+ tx(g,332,444,msg,{"font-size":14.5,"font-weight":800,"text-anchor":"middle",fill:gn===groups?"#166534":"#0f766e"});
+ btn(g,60,472,130,30,gn===groups?"重新圈":"圈一份","gnext",null,gn===groups,{fs:14});
+ btn(g,200,472,96,30,"重置","greset",null,false,{fs:13.5});
+ tx(g,312,492,"已圈 "+gn+" / "+groups+" 份",{"font-size":13,"font-weight":700,fill:"#64748b"});
+ const {kx,ky}=ctrl(g,"圈一圈");capList(g,kx,ky,STEPS[2].cap,per===4?2:Math.min(gn,2));
+ bar(g,gn===groups?"每一份同样多，都是平均分；每份几个变了，份数也变。":"按「每几个一份」圈，圈出几份就是能分成几份。",gn===groups);
+}
+function d4(g){rc(g,60,232,876,290,14,"#f0fdfa","#99f6e4",1.5);tx(g,84,266,"平均分 · 四句话",{"font-size":18,"font-weight":800,fill:"#0f766e"});
+ const cs=[["① 含义","每份分得同样多，叫平均分"],["② 知份数","18 个分 6 份，每份 3 个：轮流分"],["③ 知每份","每 2 袋一份，8 袋分成 4 份：圈一圈"],["④ 两种问法","求每份几个，或求能分成几份"]];
+ cs.forEach((c,i)=>{const y=286+i*56;rc(g,84,y,828,46,10,"#fff","#99f6e4",1.3);tx(g,104,y+30,c[0],{"font-size":16,"font-weight":900,fill:"#0f766e"});tx(g,230,y+30,c[1],{"font-size":15,fill:"#374151"});});
+ bar(g,"先判断是不是「同样多」，再选轮流分或圈一圈。",true);
+}
+function draw(g,i){card(g);if(i===0)d1(g);else if(i===1)d2(g);else if(i===2)d3(g);else d4(g);}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="plan"){state.plan=+v;render();}
+ else if(a==="rnext"){state.round=Math.min(3,state.round+1);render();}
+ else if(a==="rprev"){state.round=Math.max(0,state.round-1);render();}
+ else if(a==="rreset"){state.round=0;render();}
+ else if(a==="per"){state.per=+v;state.g=0;render();}
+ else if(a==="gnext"){state.g=Math.min(8/state.per,state.g+1);render();}
+ else if(a==="greset"){state.g=0;render();}});
+render();
+</script>
+</body>
+</html>
