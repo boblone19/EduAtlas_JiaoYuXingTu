@@ -17810,3 +17810,39 @@ Marble 的高中扩展更贴着 CCSS 的高年级主线（函数、微积分、�
 面板学段两带、`concepts.json` 正式接高中（`stage="hs"` 闸还在）、三份报告与 `marble.html` 重建。
 这些要一起动，等这一笔的判域数被认了再动。
 
+
+## D-734 数学结构树接高中：4 个结构位升子分支、解析几何转双边、113 节 214 条一节不落地归位（2026-12-29）
+
+**为什么改树**：D-733 判域把 214 条判到 Marble 六个域后就露馅了——Marble 的 12 域是粗粒度，
+微积分、线性代数、组合数学全塞在 Algebra 里，解析几何塞在 Geometry 里，而结构树里它们还是
+「本学段没有内容、位置先留着」的结构位。高中一开，这些位就有了正文，必须从结构位升成真子分支。
+
+**改了什么**（`scripts/math_taxonomy.py`）
+1. 代数学下新增**线性代数**（8 节 23 条；它侧 `marble_hs` 3 条：Matrices and Linear Systems /
+   Matrices and Their Operations / Determinants and Linear Transformations）。
+2. 分析学下新增**微积分**（7 节 9 条；`marble_hs` 12 条，Limits 到 Exponential and Logistic Growth Models）
+   与**微分方程**（0 节；`marble_hs` 1 条 Slope Fields and Separable Equations——我方教材确实没有）。
+3. 离散数学下新增**组合数学**（7 节 10 条；`marble_hs` 1 条 Permutations and Combinations）。
+4. **解析几何**去掉 `fill=True` 转双边（19 节 21 条；`marble_hs` 7 条，从 Lines and Their Equations
+   到 Polar Coordinates and Polar Curves）。
+5. 原有 6 个子分支补 `hs_sections`，把剩下 72 节分完：数学思维与推理 6 节 27 条、算术 4 节 12 条
+   （4.1 根式与分数指数幂 + 复数三节）、初等代数 16 节 47 条（含数列五节）、欧几里得几何 18 节 35 条
+   （三角七节 + 解三角形 + 立体几何八节 + 空间向量应用）、概率论 14 节 15 条、数理统计 14 节 15 条。
+6. 新增辅助 `_hs_topic_names()` / `_hs_sections()` / `hs_sub_counts()`；`build_marble_map_hs.py` 的节记录
+   补 `key`（形如 `g1b:6.1`）——五册节号重名（4.1、6.1、7.1、7.2），只用节号做键会互相覆盖。
+7. `check()` 加第 ⑧ 条硬闸：**高中 113 节必须一节不落地分给某个子分支，且不许被两个子分支同时领走**；
+   第 ⑦ 条放宽为「挂 hs_sections 时至少有 marble_hs 或 marble 其中之一」。
+
+**关键判断**：新子分支一律 `marble: []` + `marble_hs: [...]`。12 域是它的口径，一个域只能落一个子分支
+（① 条），所以域合计一个字不动（514 / 423 / 1.22 三条读数不受影响），高中它侧条数只落在子分支行上。
+
+**页面**（`scripts/build_math_taxonomy_page.py` → `output/web/math-taxonomy.html`，69,359 字节）
+子分支卡片的标题行下加一排药丸：`高中 我 n 节 m 条`，挂 `marble_hs` 的再加一枚赭色 `它侧高中 k 条`。
+这份页仍然只读结构、不读判定与条数合计，药丸读的是判域表，不是 concepts。
+
+**自检输出**：块 3 / 分支 4 / 子分支 12 / 结构位 16 / 域 12 个 / 主题 23 个 / 概念行 69；`check()` 空。
+高中归位合计 113 节 214 条，与 `marble_map_hs.json` 一节一条不差。
+
+**这一笔没做**（下一轮一起动，工作区里有别人在改同名产物，通跑 `build_all.py` 会覆盖）：
+面板学段两带（它 3–15 + 14–18 / 我 6–15 + 15–18）、`concepts.json` 关掉 `stage="hs"` 闸后全量重建
+30 个下游、三份 Marble 报告与 `marble.html` 按新树重建。
