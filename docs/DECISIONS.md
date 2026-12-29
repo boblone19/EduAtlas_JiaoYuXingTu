@@ -17890,3 +17890,32 @@ Marble 的高中扩展更贴着 CCSS 的高年级主线（函数、微积分、�
   重建时，改 `build_marble_html.py`（125/329/330/377 行）与 `build_marble_compare.py`（227 行）四处
   文案，子分支数一并从 8 改 12。
 
+
+## D-736 高中数学正式进 concepts.json，一次重建全部下游（2026-12-29）
+
+**做了什么**：`scripts/build_concepts.py` 拆掉 `stage="hs"` 闸（要临时退回只看 K-9 就设 `$env:MATH_HS=0`），
+高中 5 册 214 条与 K-9 一起进总表：**concepts.json 1008 → 1222 条，math 426 → 640 条**。
+然后按依赖顺序跑数据链条与全部吃 concepts 的页面：chains / unlock / struct / gate / l2 / unit_graph /
+mathematics / galaxy / pair / marble-cover / marble.html / marble-curriculum / search / today / shelf /
+manifest / pre6 / curriculum-std。
+
+**顺带修掉五个「一接高中就崩」的地方**（都是数据形状问题，不是逻辑问题）：
+1. `build_concepts.py` 打印与 stats 里的 `by_grade` 排序遇到 grade=None 会 TypeError（高中册 grade 可能缺省），
+   排序键改成 `(kv[0] is None, kv[0] or 0)`。
+2. `build_chains.py`：高中 unit_id 形如 `math-a-g1a:ch1`，不在 18 册 LAYERS 里，主题表也查不到 →
+   **高中不进跨册链条**（它的「前后」由判域表按节给），另外主题表未登记的单元改成跳过并打印清单，不再 KeyError。
+3. `gate_unlock_graph.py` / `build_l2_candidates.py` 的 `okey()`：grade=None 会在排序里减 1 崩掉 → `grade or 10` 兜底。
+4. `build_unit_graph_block.py` 的 `book_label()`：grade=None 崩、且 10–12 年级写「10 年级」不合站上叫法 →
+   缺省按高一算，10/11/12 写「高一/高二/高三」。
+5. `build_map.py`（主题网格）：这张网格的口径是「23 个教材主题 × 18 册」，高中没有这套主题 →
+   **高中不进主题网格**，页面上打一行「另见 math-taxonomy.html / marble.html」；原来「有单元没指定主题」是硬退，
+   改成打印警告并跳过（别人新加的单元在登记主题前不再把整站重建挡死）；两处写死读数的 assert 也改成按算出的值写。
+6. `build_marble_compare.py`：「同样六年」那张同尺对照改成卡 `1 ≤ grade ≤ 6`——只写 `grade <= 6` 时，
+   grade 缺省的行会被当成 0 混进小学段，那个数就假了。
+
+**结果读数**：concepts 1222（math 640 / en 454 / chn 128）；判域表与结构树不变（113 节 214 条、12 子分支）；
+marble.html 数学面板仍是「同样六年」的 K-9 口径（我 18 册 422 条），高中数学还没有进那一块面板。
+
+**已知遗留**：① 面板学段两带（它 3–15 + 14–18 / 我 6–15 + 15–18）仍未做，`marble_scopes.build_math`
+还是单带——这是把 214 条摆进对照页的最后一步。② `math-g6b-u8` 在 `unit_theme` 里没登记主题，
+所以它不进跨册链条与主题网格（构建输出有警告），要等 g6b 那一笔补登记。
