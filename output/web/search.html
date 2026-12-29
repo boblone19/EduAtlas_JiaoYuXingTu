@@ -196,7 +196,7 @@ button { font-family: inherit; cursor: pointer; }
   text-align: left;
   cursor: pointer;
 }
-.units .uhead:hover { background: #f2ebde; color: var(--ink); }
+.units .uhead:hover { background: #f0f1f4; color: var(--ink); }
 .units .uhead .utitle { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .units .uhead .ucount { flex: 0 0 auto; opacity: .8; }
 .units .uhead .cv { flex: 0 0 auto; width: 10px; font-style: normal; opacity: .75; }
@@ -1320,7 +1320,7 @@ body.unit-mode .lesson-stage > #lesson { margin-top: 10px; }
 <body>
 <div class="wrap">
   <div class="hint" style="padding-top:14px">
-    <a href="index.html" style="color:#9a9188">← 全部科目</a> ·
+    <a href="index.html" style="color:#8f939c">← 全部科目</a> ·
     <span id="subj-links"></span>
   </div>
 
@@ -1644,7 +1644,7 @@ body.unit-mode .lesson-stage > #lesson { margin-top: 10px; }
       if (i) box.appendChild(document.createTextNode(" · "));
       var a = document.createElement("a");
       a.href = g.href;
-      a.style.color = "#9a9188";
+      a.style.color = "#8f939c";
       a.textContent = g.label + " " + g.books.length + " 册";
       box.appendChild(a);
     });
