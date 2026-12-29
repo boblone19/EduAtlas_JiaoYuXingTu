@@ -17295,3 +17295,24 @@ p128 是《梦回繁华》末页（节 5.4，p125–128 四张整页图），那
 - **实现要点**：复用 2.1 外壳/helper/readCard 单条模式。首轮 CDP 21/21 但目检发现 Tab2 第三张律卡（h80、末行 y542）与 y538 底部结论条重叠，压缩为 y0=276/h72/gap9、卡内基线 23/44/62 后修复，复跑 21/21 并复核 s2-laws 无重叠。纯原生 SVG+JS，0 位图 0 外链，inline 成品 22 KB。
 - **接入与验收**：`data/sections/math-g6a.json` 2.3 主段（`"no":"2.3"` 在 416 行；47 行目录索引勿改）在第 4 个 fig（P24）后、addl 前纯增 1 个 interactive block（blocks＝6：fig×4+interactive+addl，索引 4，addl 索引 5 不变）；节页 `math-g6a-2-3.html` 课件卡插在 P24 figcap 后、`addl-card` 前（双向交换箭头线性图标，区别此前各节），未跑整页重建（build_math_web.py 属并发禁区）。`verify23.py` 16/16（kinds/索引、卡片顺序 P24cap<课件卡<addl<unit-nav、HEAD 对比原 blocks=5 无 interactive 与卡片、成品与节页 HTTP 200、回归 2.1=2/6.3=3/3.2=8）。feat 提交 `076238309`（4 文件 +756，隔离索引 index-g6a23 白名单，未 push）。
 - **待拍板**：第二梯队推荐 A 推进中（下一节 2.4 解决问题：连续求几分之几+减少几分之几线段图）；范围 A/B/C 超时按 best judgment 取 A，批末说明，用户可否决。
+
+
+## D-715 语文能力点独立页：把 A 阶段 60 条作者条目接到页面（2026-12-29）
+
+用户选「1｜接页面」。目标是把 A 阶段那 60 条作者条目（语法与标点 47 / 字形与词语 13）做成能被读者点到的页面，而不是只躺在 JSON 里。
+
+**为什么做独立跨册页，不改既有页**：小学语文 12 册的节页是纯页图（blocks 全是 `kind:"fig"`，语文园地节 `no_figs/no_read=True`），教材原文抽不出文字；课外专项讲义落在各册 `addl-print.html` 里，那份页是「JSON + JS 渲染」，锚点由 JS 生成，外链深链不稳。所以按「字词索引」（`prim/chn/chars.html`）的跨册先例，新建一个独立跨册页 `output/web/prim/chn/skills.html`，一页看全 60 条。不碰 `addl-print.html`，也不碰 553 KB 的大册页。
+
+**脚本**：新增 `scripts/build_chn_skills.py`。读 `data/derived/chn/chn_skill_framework.json` 的 `authored`（60 条，字段 id/book_id/grade/age/domain/domain_cn/type/type_src/src/origin/text/desc/desc_src/evidence/anchor）+ `grade_age.json` 的 `books[0..11].label`，按「册 → 域」两级分组输出。链接 `_base.css` 复用语文色彩变量，本页只内联清单版式 CSS。纯原生 JS 三维筛选（册 / 域 / 类型），`@media print` 隐藏筛选条与 topbar。页头四统计胶囊 + 「口径四条」，页尾「还缺的」写明四册 13 条。闸门校验条目数、域块数、空标题、外链（外链必须为 0）。
+
+**版式取舍**：首版右栏把讲义文件名整条铺出来，挤成三行；改为右栏只放「类型标签 + 讲义栏目名（随堂笔记）」，全名进 `title`。
+
+**首页接入**：`scripts/home_guide.py` 加 ①「语文能力点」工具卡（插在字词索引卡后），②`.tool.static{cursor:default;grid-column:1/-1}` 让「错题本」跨两列把 7 项摆平，③新增 `chn_skill_n(domain)` 现读 `meta.by_domain_author`（缺文件返回 0），语文页签 notes 在「按字查课文」那条后补「按能力点查」链接带 47 / 13。
+
+**没重跑 build_shelf**：工作区此时有他人未提交的互动课件产物，重跑 `build_shelf.py` 会把「互动课件 81 个、六上」这类他人数字写进首页，与已提交的 64 不一致（首页与产物同源，但这次提交只该带本人的改动）。改为在 HEAD 版 `index.html` 上精确插三处，`git diff` 为 4 增 2 减，`check_home_stats.py` 报「首页与数据一致」。等他人互动产物入库后重跑一次 `build_shelf.py`，数字会自动跟上。
+
+**作者条目不并入 `our`**：`n_author` 单独计，`grid.n` 与 `MS.chn` 的 `our` 仍逐域相等，`marble.html` / `chnmap.html` / `map3d-pair.html` 三处数字不动，仍显示「教材 2 对 83」「我们 0」这类诚实读数，注记里说明「另备 47 / 13 条可接入」。若要并入，代价是这三页都要重算并改口径（D-706 已记）。
+
+**验收**：CDP 走三维筛选（60 → 域=字形与词语 13 → 再加一年级下 4 → 再加概念性 3 → 复位 60），可见域块 2 / 册块 12，print 下筛选条 `display:none`，无 JS 报错；首页语文页签 innerText 含「语文能力点」「47 条」「13 条」。首页内部链接体检 111 条，坏链 1 条 `en/prep.html`——该页在他人未提交的删除里，非本轮引入，不处理。
+
+**待办**：`pending_addl` 那 13 条（g5a 3 / g5b 3 / g6a 2 / g6b 5）卡在四册 `addl/source_text.json` 未入库；入库后把 `chn_addl_map.json` 里这段挪进 `items`，重跑 `build_chn_framework.py` 与 `build_chn_skills.py`，本页与首页数字自动补上。
