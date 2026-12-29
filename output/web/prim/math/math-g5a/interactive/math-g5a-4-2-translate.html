@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>平移 · 互动课件（五年级上册 4.2）</title>
+<style>
+:root{--teal:#0f766e;--red:#dc2626;--green:#15803d;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}
+body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;box-shadow:0 8px 24px rgba(13,148,136,.18);}
+.head h1{margin:0 0 6px;font-size:23px;}
+.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;box-shadow:0 4px 18px rgba(15,23,42,.05);}
+.panel.active{display:block;}
+.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:stretch;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;min-width:0;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}
+.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:var(--muted);margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>4.2 平移 · 互动课件</h1>
+ <div class="sub">人教版五年级上册 · 图形的运动 教材第 41–43 页 ｜ 对应点平移的方向与距离相等、形状大小不变；选关键点→数格→画对应点→连线，画出平移后的图形</div></div>
+ <div class="crumb">配套节页：《4.2 平移》（五年级上册） ｜ 方格纸作图与练习保持纸笔（本课件作范例演示）</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 五年级上册 · 4.2 平移（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶]+[0-9A-Za-z°′%/……()（）℃]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,10,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||15.5)/2-1,label,{"font-size":o.fs||15.5,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+const STEPS=[
+ {tab:"1 平移特征",title:"活动 1 · 房子向右平移（例 3）",pill:"特征",desc:"点选 A/A′、B/B′、C/C′，比较每组对应点移动的格数。",tips:"对应点移动的方向相同、距离相等。",expr:"都向右平移 8 格",ruleTitle:"平移的特征",rule:"图形平移后形状、大小不变，只是位置改变；每组对应点移动的方向相同、距离相等。数格数要数一组对应点之间的格数，不是数两个图形之间的空格。",scope:"例 3 特征探究；作图在活动 2。"},
+ {tab:"2 画平移图形",title:"活动 2 · 向右平移 8 格（例 4）",pill:"作图",desc:"按“选关键点 → 找对应点 → 连线”三步画出平移后的五边形。",tips:"每个关键点都向右移 8 格。",expr:"关键点 → 对应点 → 连线",ruleTitle:"画平移图形",rule:"先在原图上选几个关键点（顶点、端点），把每个点按要求的方向和格数平移，得到对应点，再按原图顺序把对应点连起来。",scope:"例 4 范例演示；方格纸动手画在课本完成。"},
+ {tab:"3 两次平移",title:"活动 3 · 先右移再下移（做一做 2）",pill:"两次平移",desc:"三角形先向右平移 10 格，再向下平移 5 格，分步看两次平移。",tips:"两次平移分别数格，再画最终图形。",expr:"右 10 格 → 下 5 格",ruleTitle:"连续平移",rule:"一个图形可以连续平移：先按第一个方向和格数平移得到中间图形，再按第二个方向和格数平移得到最终图形；每次都数对应点。",scope:"做一做 2 范例；其余练习保持纸笔。"},
+ {tab:"4 小结核对",title:"活动 4 · 随堂核对",pill:"4 题",desc:"完成 4 题核对，答完显示得分。",tips:"形状大小不变、对应点等距。",expr:"数对应点",ruleTitle:"核对建议",rule:"平移不改变形状和大小；数格数对应点；房子右移 8 格则每个点都右移 8 格；连续平移按方向分步完成。",scope:"核对题依据 P41–43 编制。"}
+];
+const state={step:0,a:false,b:false,c:false,k:0,k3:0,score:0,picks:{}};
+const QUIZ=[
+ {q:"图形平移后，它的形状和大小（ ）。",opts:["都不变","形状改变、大小不变","大小改变、形状不变","都改变"],ans:0,why:"平移只改变位置，形状和大小都不变。"},
+ {q:"数图形平移了几格，应该数（ ）。",opts:["两个图形之间空了几格","图形的边有多长","一组对应点移动的格数","方格一共有多少个"],ans:2,why:"要数一组对应点之间的格数，不能数两图之间的空格。"},
+ {q:"房子向右平移 8 格，点 B 向右移动（ ）格。",opts:["4","8","16","无法确定"],ans:1,why:"平移时每个点移动的距离都相同，都是 8 格。"},
+ {q:"三角形先向右平移 10 格，再向下平移 5 格，最终位置是（ ）。",opts:["向右 10 格、向下 5 格","向右 5 格、向下 10 格","向右 15 格、向下 5 格","向右 10 格、向下 15 格"],ans:0,why:"两次平移分别进行，方向和格数不变。"}
+];
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,36,10,"#fff","#99f6e4",1.5);tx(g,78,246,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14.5);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*18:567,l,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function grid(g,x,y,cols,rows,c){for(let i=0;i<=cols;i++)el("line",{x1:x+i*c,y1:y,x2:x+i*c,y2:y+rows*c,stroke:"#dbeafe","stroke-width":1},g);for(let j=0;j<=rows;j++)el("line",{x1:x,y1:y+j*c,x2:x+cols*c,y2:y+j*c,stroke:"#dbeafe","stroke-width":1},g);}
+function arrow(g,x1,y1,x2,y2,color,w){el("line",{x1,y1,x2,y2,stroke:color||"#0d9488","stroke-width":w||2.6,"marker-end":"url(#ah)"},g);}
+function defs(g){const d=el("defs",{},g);const m=el("marker",{id:"ah",viewBox:"0 0 10 10",refX:8,refY:5,markerWidth:7,markerHeight:7,orient:"auto-start-reverse"},d);el("path",{d:"M0,0 L10,5 L0,10 z",fill:"context-stroke"},m);}
+function draw(g,i){card(g);defs(g);if(i===0)d1(g);if(i===1)d2(g);if(i===2)d3(g);if(i===3)d4(g);}
+function d1(g){
+ stem(g,"例 3：左图房子向右平移得到右图，比一比对应点。");
+ rc(g,60,270,544,252,12,"#fff","#99f6e4",1.5);
+ grid(g,90,288,23,10,20);
+ const P=(c,r)=>[90+c*20,288+r*20];
+ const A=P(6,2),B=P(4,4),E=P(8,4),C=P(4,8),D=P(8,8);
+ const A2=P(14,2),B2=P(12,4),E2=P(16,4),C2=P(12,8),D2=P(16,8);
+ el("polygon",{points:[A,B,C,D,E].map(p=>p.join(",")).join(" "),fill:"rgba(15,118,110,.05)",stroke:"#0f766e","stroke-width":2.2,"stroke-dasharray":"6 4"},g);
+ el("polygon",{points:[A2,B2,C2,D2,E2].map(p=>p.join(",")).join(" "),fill:"rgba(13,148,136,.10)",stroke:"#0f766e","stroke-width":2.4},g);
+ if(state.a){el("line",{x1:A[0],y1:A[1],x2:A2[0],y2:A2[1],stroke:"#dc2626","stroke-width":1.8,"stroke-dasharray":"5 4"},g);
+  [ [A,"A"],[A2,"A′"]].forEach(([p,n])=>{el("circle",{cx:p[0],cy:p[1],r:5,fill:"#dc2626",stroke:"#fff","stroke-width":1.2},g);tx(g,p[0]-14,p[1]-8,n,{"font-size":15,"font-weight":800,fill:"#b91c1c"});});
+  tx(g,(A[0]+A2[0])/2,A[1]-10,"8 格",{"font-size":14.5,"font-weight":800,"text-anchor":"middle",fill:"#b91c1c"});}
+ if(state.b){el("line",{x1:B[0],y1:B[1],x2:B2[0],y2:B2[1],stroke:"#15803d","stroke-width":1.6,"stroke-dasharray":"4 4"},g);
+  [[B,"B"],[B2,"B′"]].forEach(([p,n])=>{el("circle",{cx:p[0],cy:p[1],r:4.6,fill:"#15803d"},g);tx(g,p[0]-14,p[1]-8,n,{"font-size":14.5,"font-weight":800,fill:"#166534"});});}
+ if(state.c){el("line",{x1:C[0],y1:C[1],x2:C2[0],y2:C2[1],stroke:"#b45309","stroke-width":1.6,"stroke-dasharray":"4 4"},g);
+  [[C,"C"],[C2,"C′"]].forEach(([p,n])=>{el("circle",{cx:p[0],cy:p[1],r:4.6,fill:"#b45309"},g);tx(g,p[0]-14,p[1]+18,n,{"font-size":14.5,"font-weight":800,fill:"#92400e"});});}
+ arrow(g,276,392,312,392,"#0d9488",3);
+ bar(g,(state.a&&state.b&&state.c)?"每组对应点都向右移动 8 格：方向相同、距离相等，形状大小不变。":"点右侧按钮，依次比较 A/A′、B/B′、C/C′。",state.a&&state.b&&state.c);
+ const {kx,ky}=ctrl(g,"对应点","");
+ btn(g,kx+18,ky+78,252,40,state.a?"隐藏 A / A′":"显示 A / A′（8 格）","a",null,state.a,{fs:14});
+ btn(g,kx+18,ky+128,252,40,state.b?"隐藏 B / B′":"显示 B / B′","b",null,state.b,{fs:14});
+ btn(g,kx+18,ky+178,252,40,state.c?"隐藏 C / C′":"显示 C / C′","c",null,state.c,{fs:14});
+ rc(g,kx+18,ky+234,252,122,10,"#fffbeb","#fde68a",1.3);tx(g,kx+32,ky+258,"发现",{"font-size":13.5,"font-weight":800,fill:"#92400e"});
+ wt(g,"平移后图形的形状、大小没有变化；点 B 和点 C 移动的距离与点 A 相等。",kx+32,ky+280,228,19,12.5,"#78350f");
+}
+function d2(g){
+ stem(g,"例 4：画出五边形向右平移 8 格后的图形。");
+ rc(g,60,270,544,252,12,"#fff","#99f6e4",1.5);
+ grid(g,96,290,22,10,22);
+ const P=(c,r)=>[96+c*22,290+r*22];
+ const V=[P(2,1),P(6,4),P(5,7),P(1,7),P(0,4)];
+ const V2=V.map(p=>[p[0]+176,p[1]]);
+ el("polygon",{points:V.map(p=>p.join(",")).join(" "),fill:"rgba(244,114,182,.35)",stroke:"#be185d","stroke-width":2.2},g);
+ if(state.k>=1)V.forEach(p=>el("circle",{cx:p[0],cy:p[1],r:5,fill:"#0f766e",stroke:"#fff","stroke-width":1.2},g));
+ if(state.k>=2){V.forEach((p,i)=>{el("line",{x1:p[0],y1:p[1],x2:V2[i][0],y2:V2[i][1],stroke:"#fca5a5","stroke-width":1.3,"stroke-dasharray":"3 3"},g);el("circle",{cx:V2[i][0],cy:V2[i][1],r:5.5,fill:"#dc2626",stroke:"#fff","stroke-width":1.2},g);});}
+ if(state.k>=3)el("polygon",{points:V2.map(p=>p.join(",")).join(" "),fill:"rgba(13,148,136,.10)",stroke:"#0f766e","stroke-width":2.4,"stroke-dasharray":"7 4"},g);
+ if(state.k===0)arrow(g,240,378,276,378,"#0d9488",3);
+ bar(g,["先在原图上选几个关键点（顶点、端点）。","① 已标出 5 个关键点。","② 每个点向右数 8 格，画出对应点。","③ 按原顺序连接对应点，得到平移后的图形。"][state.k],state.k>=3);
+ const {kx,ky}=ctrl(g,"分步作图","");
+ for(let i=0;i<4;i++){el("circle",{cx:kx+24+i*30,cy:ky+80,r:9,fill:i<=state.k?"#0d9488":"#fff",stroke:"#0d9488"},g);tx(g,kx+24+i*30,ky+84.5,String(i+1),{"font-size":11.5,"font-weight":800,"text-anchor":"middle",fill:i<=state.k?"#fff":"#0f766e"});}
+ btn(g,kx+18,ky+104,252,44,state.k>=3?"已完成 ✓":"下一步","k",null,state.k>=3,{fs:15});
+ btn(g,kx+18,ky+158,252,36,"重置","k0",null,false,{fs:13.5});
+ rc(g,kx+18,ky+210,252,146,10,"#f0fdfa","#99f6e4",1.3);tx(g,kx+32,ky+234,"方法",{"font-size":13.5,"font-weight":800,fill:"#0f766e"});
+ wt(g,"选关键点 → 各点平移相同格数 → 按顺序连线。也可只选一个点，对照原图画出整个图形。",kx+32,ky+256,228,20,12.5,"#134e4a");
+}
+function d3(g){
+ stem(g,"做一做 2：三角形先向右平移 10 格，再向下平移 5 格。");
+ rc(g,60,270,544,252,12,"#fff","#99f6e4",1.5);
+ grid(g,96,296,24,11,16);
+ const P=(c,r)=>[96+c*16,296+r*16];
+ const O=P(3,5),T=P(3,3),R=P(5,5);
+ const O1=[O[0]+160,O[1]],T1=[T[0]+160,T[1]],R1=[R[0]+160,R[1]];
+ const O2=[O1[0],O1[1]+80],T2=[T1[0],T1[1]+80],R2=[R1[0],R1[1]+80];
+ el("polygon",{points:[O,T,R].map(p=>p.join(",")).join(" "),fill:"rgba(15,118,110,.10)",stroke:"#0f766e","stroke-width":2.3},g);
+ if(state.k3>=1){
+  [ [O,O1],[T,T1],[R,R1] ].forEach(([a,b])=>el("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:"#fca5a5","stroke-width":1.3,"stroke-dasharray":"3 3"},g));
+  el("polygon",{points:[O1,T1,R1].map(p=>p.join(",")).join(" "),fill:"rgba(220,38,38,.05)",stroke:"#dc2626","stroke-width":2.2,"stroke-dasharray":"6 4"},g);
+  tx(g,(O[0]+O1[0])/2,O[1]-12,"向右 10 格",{"font-size":13.5,"font-weight":800,"text-anchor":"middle",fill:"#b91c1c"});
+ }
+ if(state.k3>=2){
+  arrow(g,O1[0]+34,O1[1]+6,O1[0]+34,O2[1]-6,"#b45309",2.6);
+  tx(g,O1[0]+44,(O1[1]+O2[1])/2+4,"向下 5 格",{"font-size":13.5,"font-weight":800,fill:"#92400e"});
+  el("polygon",{points:[O2,T2,R2].map(p=>p.join(",")).join(" "),fill:"rgba(180,83,9,.10)",stroke:"#b45309","stroke-width":2.4},g);
+ }
+ bar(g,["先数出向右平移的格数：10 格，画出中间图形。","① 向右平移 10 格（虚线）。","② 再向下平移 5 格，得到最终图形。"][state.k3],state.k3>=2);
+ const {kx,ky}=ctrl(g,"连续平移","");
+ for(let i=0;i<3;i++){el("circle",{cx:kx+24+i*30,cy:ky+80,r:9,fill:i<=state.k3?"#0d9488":"#fff",stroke:"#0d9488"},g);tx(g,kx+24+i*30,ky+84.5,String(i+1),{"font-size":11.5,"font-weight":800,"text-anchor":"middle",fill:i<=state.k3?"#fff":"#0f766e"});}
+ btn(g,kx+18,ky+104,252,44,state.k3>=2?"已完成 ✓":"下一步","k3",null,state.k3>=2,{fs:15});
+ btn(g,kx+18,ky+158,252,36,"重置","k30",null,false,{fs:13.5});
+ rc(g,kx+18,ky+210,252,146,10,"#fffbeb","#fde68a",1.3);tx(g,kx+32,ky+234,"易错提醒",{"font-size":13.5,"font-weight":800,fill:"#92400e"});
+ wt(g,"数格要数对应点，不能数两个图形之间的空格；连续平移分两步，每步都重新数对应点。",kx+32,ky+256,228,20,12.5,"#78350f");
+}
+function d4(g){rc(g,60,232,876,120,14,"#f0fdfa","#99f6e4",1.5);tx(g,84,266,"平移三要点",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ ["1. 形状、大小不变","2. 对应点同向、等距","3. 关键点→对应点→连线"].forEach((t,i)=>{const x=84+i*286;rc(g,x,282,268,52,10,"#fff","#99f6e4",1.3);tx(g,x+16,314,t,{"font-size":13.5,"font-weight":800,fill:"#0f766e"});});
+ rc(g,60,372,876,150,14,"#fffbeb","#fde68a",1.5);tx(g,84,404,"核对要点",{"font-size":17,"font-weight":800,fill:"#92400e"});
+ wt(g,"① 房子向右平移 8 格，A/A′、B/B′、C/C′ 都移动 8 格；② 画平移图形先选关键点，各点平移相同格数后连线；③ 做一做 2 先右移 10 格、再下移 5 格；④ 数格数对应点，不数两图之间的空格。",84,432,828,24,15,"#78350f");}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
+ if(a==="a"){state.a=!state.a;render();}else if(a==="b"){state.b=!state.b;render();}else if(a==="c"){state.c=!state.c;render();}
+ else if(a==="k"){if(state.k<3)state.k++;render();}else if(a==="k0"){state.k=0;render();}
+ else if(a==="k3"){if(state.k3<2)state.k3++;render();}else if(a==="k30"){state.k3=0;render();}});
+render();
+</script>
+</body>
+</html>
