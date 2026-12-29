@@ -83,7 +83,7 @@ def concept_meta(m):
     return "".join(bits)
 
 
-def concept_table(rows):
+def concept_table(rows, theorems=None):
     if not rows:
         return ""
     h = ['<div class="tbl"><table class="cx">',
@@ -95,6 +95,13 @@ def concept_table(rows):
                  % (" hasmeta" if meta else "", esc(r[0]), esc(r[1]), steps(r[2])))
         if meta:
             h.append('<tr class="cxm"><td colspan="3"><span class="cmeta">%s</span></td></tr>' % meta)
+    th = [t for t in (theorems or []) if isinstance(t, dict)]
+    if th:
+        items = "".join('<span class="cthrow"><b>%s</b> —— %s<i>（%s）</i></span>'
+                        % (esc(t.get("n", "")), esc(t.get("say", "")), esc(t.get("src", "")))
+                        for t in th)
+        h.append('<tr class="cth"><td colspan="3"><span class="cthx">这格能算出什么 %s</span></td></tr>'
+                 % items)
     h.append("</tbody></table></div>")
     return "".join(h)
 
@@ -104,7 +111,7 @@ def sub_body(s):
     if s.get("desc"):
         h.append('<p class="sd">%s</p>' % esc(s["desc"]))
     h.append(covers_list(s.get("covers")))
-    h.append(concept_table(s.get("concepts")))
+    h.append(concept_table(s.get("concepts"), s.get("theorems")))
     return "".join(h)
 
 
@@ -318,6 +325,11 @@ CSS = """
   .cx tr.cxr.hasmeta td{border-bottom:none}
   .cx tr.cxm td{padding:0 8px 7px;border-bottom:1px solid var(--line-soft);background:#fcfcfd}
   .cx tr.cxm:last-child td{border-bottom:none}
+  .cx tr.cth td{padding:7px 8px 8px;border-top:1px dashed var(--line);background:#fafafb}
+  .cthx{display:block;font-size:10.7px;line-height:1.7;color:#8a8a92}
+  .cthx .cthrow{display:block;color:#61616a}
+  .cthx b{font-weight:600;color:#47474f}
+  .cthx i{font-style:normal;color:#8a8a92}
   .cmeta{display:block;font-size:10.7px;line-height:1.7;color:#8a8a92}
   .cmeta span{display:block}
   .cmeta .csrc{color:#6f6f77}
@@ -365,6 +377,8 @@ CSS = """
     .cx thead{display:table-header-group}
     .cx tr{break-inside:avoid}
     .cx tr.cxm{break-before:avoid;background:#fff}
+.cx tr.cth{break-before:avoid;background:#fff}
+.cthx{font-size:9.6px;line-height:1.55;color:#6f6f77}
     .cmeta{font-size:9.6px;line-height:1.55;color:#6f6f77}
     .px{break-inside:avoid}
     .notes,footer{break-inside:avoid}
