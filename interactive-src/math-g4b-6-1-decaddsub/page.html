@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小数加减法 · 互动课件（四年级下册 6.1）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--orange:#c2410c;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>6.1 小数加减法 · 互动课件</h1>
+ <div class="sub">人教版四年级下册 · 第六单元 教材第 69–71 页 ｜ 小数点对齐（相同数位对齐）、位数不同补 0、进位退位与计数单位</div></div>
+ <div class="crumb">配套节页：《6.1 小数加减法》（四年级下册） ｜ 练习十七保持纸笔</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 四年级下册 · 6.1 小数加减法（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,10,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||15)/2-1,label,{"font-size":o.fs||15,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+const SLOTS=[["t",246],["o",296],["dot",322],["tent",348],["hund",400]];
+const SX={t:246,o:296,dot:322,tent:348,hund:400};
+function numMap(s){const parts=s.split("."),int=parts[0],dec=parts[1]||"";const m={t:"",o:"",dot:".",tent:"",hund:""};
+ if(int.length>=2){m.t=int[0];m.o=int[1];}else m.o=int[0];
+ m.tent=dec[0]||"";m.hund=dec[1]||"";return m;}
+const STEPS=[
+ {tab:"1 加法竖式",title:"活动 1 · 16.45＋14.29（例 1）",pill:"对齐",desc:"小数点对齐，也就是相同数位对齐，再从低位加起。",tips:"小数点一定要对齐。",expr:"16.45＋14.29＝30.74",ruleTitle:"小数加法",rule:"先把各数的小数点对齐（相同数位对齐），再按整数加法法则计算，哪一位满十向前一位进 1，最后在得数里点上小数点。",scope:"对应教材第 69 页例 1（1）。"},
+ {tab:"2 减法与补 0",title:"活动 2 · 位数不同怎么办（例 1（2）、例 2）",pill:"补 0",desc:"小数位数不同时，可根据小数的性质在末尾补 0，再对齐相减。",tips:"位数不同，末尾补 0。",expr:"18.3−16.45＝1.85",ruleTitle:"小数减法",rule:"小数点对齐后按整数减法计算；被减数位数不够时，可在小数末尾补 0。哪一位不够减，就向前一位借 1 当 10。",scope:"对应教材第 69–70 页例 1（2）、例 2。"},
+ {tab:"3 计数单位",title:"活动 3 · 为什么要对齐（元、角、分）",pill:"算理",desc:"用元、角、分理解：元加元、角加角、分加分，相同计数单位才能直接相加减。",tips:"相同单位的数才能相加减。",expr:"30 元 7 角 4 分＝30.74 元",ruleTitle:"算理与方法",rule:"小数点对齐的本质是相同计数单位对齐。计算后在得数里点上小数点；得数小数部分末尾有 0，一般可以把 0 去掉。",scope:"对应教材第 70 页计算方法总结。"},
+ {tab:"4 小结核对",title:"活动 4 · 随堂核对",pill:"4 题",desc:"完成 4 题核对，答完显示得分。",tips:"先对齐，再计算，后点小数点。",expr:"对齐 → 计算 → 点小数点",ruleTitle:"核对建议",rule:"小数加减法先对齐小数点，位数不同补 0；按整数法则计算，进位、退位别遗漏；得数点上小数点，末尾的 0 可化简。",scope:"核对题依据第 69–70 页编制。"}
+];
+const ADD1={op:"+",a:"16.45",b:"14.29",res:"30.74",padA:[],padB:[],carry:{tent:"1",t:"1"},
+ low:"百分位：5＋9＝14，写 4，向十分位进 1。",
+ mid:"十分位 4＋2＋1＝7；个位 6＋4＝10，写 0 向十位进 1；十位 1＋1＋1＝3。",eq:"16.45＋14.29＝30.74"};
+const SUB1={op:"−",a:"16.45",b:"14.29",res:"2.16",padA:[],padB:[],borrow:{tent:"1"},
+ low:"百分位 5−9 不够减，向十分位借 1 当 10，15−9＝6。",
+ mid:"十分位 4 被借走 1 剩 3，3−2＝1；个位 6−4＝2；十位 1−1＝0，最高位的 0 省略。",eq:"16.45−14.29＝2.16"};
+const ADD2={op:"+",a:"16.45",b:"18.30",res:"34.75",padA:[],padB:["hund"],carry:{tent:"1",o:"1"},
+ low:"18.3 末尾补 0 写成 18.30，百分位 5＋0＝5。",
+ mid:"十分位 4＋3＝7；个位 6＋8＝14，写 4 向十位进 1；十位 1＋1＋1＝3。",eq:"16.45＋18.3＝34.75"};
+const SUB2={op:"−",a:"18.30",b:"16.45",res:"1.85",padA:["hund"],padB:[],borrow:{tent:"1",o:"1"},
+ low:"18.3 补 0 成 18.30；百分位 0−5 不够减，向十分位借 1 当 10，10−5＝5。",
+ mid:"十分位 3 被借走 1 剩 2，再向个位借 1 当 10，12−4＝8；个位 8 被借走 1 剩 7，7−6＝1；十位 1−1＝0 省略。",eq:"18.3−16.45＝1.85"};
+const CASES={add1:ADD1,sub1:SUB1,add2:ADD2,sub2:SUB2};
+const YUAN={
+ add1:{a:[16,4,5],b:[14,2,9],res:[30,7,4],step:["分：5＋9＝14 分＝1 角 4 分，写 4 进 1。","角：4＋2＋1＝7 角。","元：16＋14＝30 元。"],eq:"16 元 4 角 5 分 ＋ 14 元 2 角 9 分 ＝ 30 元 7 角 4 分 ＝ 30.74 元"},
+ add2:{a:[16,4,5],b:[18,3,0],res:[34,7,5],step:["分：5＋0＝5 分。","角：4＋3＝7 角。","元：16＋18＝34 元。"],eq:"16 元 4 角 5 分 ＋ 18 元 3 角 ＝ 34 元 7 角 5 分 ＝ 34.75 元"}
+};
+const state={step:0,case:"add1",vs:0,ycase:"add1",ms:0,score:0,picks:{}};
+const QUIZ=[
+ {q:"计算小数加减法时，关键是把（ ）对齐。",opts:["末位","小数点","最高位","数字随意"],ans:1,why:"小数点对齐就是相同数位对齐。"},
+ {q:"16.45＋18.3＝（ ）。",opts:["34.85","34.75","34.72","35.75"],ans:1,why:"把 18.3 写成 18.30，对齐后相加得 34.75。"},
+ {q:"18.3−16.45＝（ ）。",opts:["2.15","1.95","1.85","2.85"],ans:2,why:"18.30−16.45，百分位借位后得 1.85。"},
+ {q:"计算 5−1.26 时，整数 5 应看作（ ）。",opts:["5.0","50.00","5.00","50"],ans:2,why:"补成 5.00 才能与 1.26 的百分位对齐相减。"}
+];
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;state.vs=0;if(i===1&&!["add2","sub2"].includes(state.case))state.case="add2";if(i===0&&!["add1","sub1"].includes(state.case))state.case="add1";render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,36,10,"#fff","#99f6e4",1.5);tx(g,78,246,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14.5);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*18:567,l,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function draw(g,i){card(g);if(i===0)dV(g,state.case,0);if(i===1)dV(g,state.case,1);if(i===2)dY(g);if(i===3)d4(g);}
+function drawNum(g,m,y,padSet,color){
+ SLOTS.forEach(([k,x])=>{const ch=m[k];if(!ch)return;const isPad=padSet.includes(k);
+  tx(g,x,y,ch,{"font-size":30,"font-weight":900,"text-anchor":"middle",fill:isPad?"#94a3b8":color});});
+}
+function dV(g,caseKey,tabIdx){
+ const C=CASES[caseKey],s=state.vs;
+ stem(g,tabIdx===0?"小数点对齐，相同数位对齐，从低位算起。":"位数不同时，先在小数末尾补 0，再对齐。");
+ if(tabIdx===0){
+  btn(g,60,264,170,32,"16.45＋14.29","case","add1",state.case==="add1",{fs:13});
+  btn(g,242,264,170,32,"16.45−14.29","case","sub1",state.case==="sub1",{fs:13});
+ }else{
+  btn(g,60,264,180,32,"16.45＋18.3","case","add2",state.case==="add2",{fs:13});
+  btn(g,252,264,180,32,"18.3−16.45","case","sub2",state.case==="sub2",{fs:13});
+ }
+ /* 列名 */
+ [["十位",SX.t],["个位",SX.o],["十分位",SX.tent],["百分位",SX.hund]].forEach(([n,x])=>tx(g,x,312,n,{"font-size":12.5,"font-weight":700,"text-anchor":"middle",fill:"#64748b"}));
+ /* 高亮列 */
+ if(s>=1)rc(g,SX.hund-22,318,44,150,8,"#fff7ed","#fdba74",1.4);
+ if(s>=2)["tent","o","t"].forEach(k=>rc(g,SX[k]-22,318,44,150,8,"#f0fdfa","#99f6e4",1.2));
+ /* 进位/借位小标记 */
+ Object.entries(C.carry||{}).forEach(([k,v])=>tx(g,SX[k],332,v,{"font-size":15,"font-weight":900,"text-anchor":"middle",fill:"#dc2626"}));
+ Object.entries(C.borrow||{}).forEach(([k,v])=>tx(g,SX[k],332,"·",{"font-size":20,"font-weight":900,"text-anchor":"middle",fill:"#dc2626"}));
+ /* 竖式 */
+ drawNum(g,numMap(C.a),360,C.padA,"#0f766e");
+ tx(g,196,404,C.op,{"font-size":28,"font-weight":900,"text-anchor":"middle",fill:"#334155"});
+ drawNum(g,numMap(C.b),404,C.padB,"#0f766e");
+ el("line",{x1:214,y1:420,x2:432,y2:420,stroke:"#334155","stroke-width":2},g);
+ if(s>=3)drawNum(g,numMap(C.res),458,[],"#166534");
+ else{tx(g,322,458,"？",{"font-size":28,"font-weight":900,"text-anchor":"middle",fill:"#cbd5e1"});}
+ /* 说明卡 */
+ rc(g,60,470,544,54,12,"#fff","#99f6e4",1.4);
+ if(s===0)tx(g,332,503,"先把小数点对齐（灰色 0 是补上的）。",{"font-size":14.5,"font-weight":700,"text-anchor":"middle",fill:"#64748b"});
+ else if(s===3)tx(g,332,503,C.eq,{"font-size":19,"font-weight":900,"text-anchor":"middle",fill:"#166534"});
+ else wt(g,s===1?C.low:C.mid,76,492,512,19,13.5,s===1?"#9a3412":"#0f766e");
+ /* 右卡 */
+ const {kx,ky}=ctrl(g,"分步");
+ btn(g,kx+18,ky+58,252,40,s>=3?"已完成":"下一步 →","vnext",null,s>=3,{fs:14});
+ btn(g,kx+18,ky+108,252,34,"重置","vreset",null,false,{fs:13});
+ rc(g,kx+18,ky+156,252,184,10,"#fff","#99f6e4",1.3);
+ let yy=ky+184;
+ ["① 小数点对齐。","② 从最低位算起，处理进位/借位。","③ 点上小数点，写出结果。"].forEach((t,i)=>{if(i<=Math.min(s,2))yy=wt(g,t,kx+34,yy,224,21,13.5,"#374151")+8;});
+ bar(g,s>=3?"小数点对齐，按整数法则计算。":"相同数位对齐，才能相加减。",s>=3);
+}
+function dY(g){
+ stem(g,"用元、角、分理解：相同单位才能直接相加。");
+ btn(g,60,264,180,32,"16.45＋14.29","ycase","add1",state.ycase==="add1",{fs:13});
+ btn(g,252,264,180,32,"16.45＋18.3","ycase","add2",state.ycase==="add2",{fs:13});
+ const D=YUAN[state.ycase],s=state.ms;
+ const cols=[["元",185],["角",345],["分",505]];
+ cols.forEach(([n,x])=>{rc(g,x-65,304,130,30,9,"#f0fdfa","#99f6e4",1.3);tx(g,x,325,n,{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});});
+ const rows=[[D.a,366,"#0f766e"],[D.b,406,"#0f766e"]];
+ rows.forEach(([arr,y,c])=>arr.forEach((v,i)=>tx(g,cols[i][1],y,String(v),{"font-size":26,"font-weight":900,"text-anchor":"middle",fill:c})));
+ tx(g,96,406,"+",{"font-size":26,"font-weight":900,"text-anchor":"middle",fill:"#334155"});
+ el("line",{x1:120,y1:422,x2:570,y2:422,stroke:"#334155","stroke-width":2},g);
+ if(s>=2)D.res.forEach((v,i)=>tx(g,cols[i][1],456,String(v),{"font-size":27,"font-weight":900,"text-anchor":"middle",fill:"#166534"}));
+ else tx(g,345,456,"？",{"font-size":26,"font-weight":900,"text-anchor":"middle",fill:"#cbd5e1"});
+ rc(g,60,468,544,56,12,"#fff","#99f6e4",1.4);
+ if(s===0)tx(g,332,502,"元加元、角加角、分加分。",{"font-size":15,"font-weight":700,"text-anchor":"middle",fill:"#64748b"});
+ else wt(g,s===1?D.step[0]:D.eq,76,490,512,19,13.5,s===1?"#9a3412":"#166534");
+ const {kx,ky}=ctrl(g,"分步");
+ btn(g,kx+18,ky+58,252,40,s>=2?"已完成":"下一步 →","ynext",null,s>=2,{fs:14});
+ btn(g,kx+18,ky+108,252,34,"重置","yreset",null,false,{fs:13});
+ rc(g,kx+18,ky+156,252,184,10,"#fff","#99f6e4",1.3);
+ let yy=ky+184;
+ ["① 分与分相加，满 10 进 1 角。","② 角与角相加，满 10 进 1 元。","③ 元与元相加，写成小数。"].forEach((t,i)=>{if(i<=s)yy=wt(g,t,kx+34,yy,224,21,13.5,"#374151")+8;});
+ bar(g,"小数点对齐的本质是相同计数单位对齐。",s>=2);
+}
+function d4(g){rc(g,60,232,876,120,14,"#f0fdfa","#99f6e4",1.5);tx(g,84,266,"三步法",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ rc(g,84,282,270,52,10,"#fff","#99f6e4",1.3);tx(g,100,305,"① 小数点对齐",{"font-size":14.5,"font-weight":800,fill:"#0f766e"});tx(g,100,326,"相同数位对齐，位数不同补 0",{"font-size":12.5,fill:"#374151"});
+ rc(g,365,282,270,52,10,"#fff","#99f6e4",1.3);tx(g,381,305,"② 按整数法则计算",{"font-size":14.5,"font-weight":800,fill:"#0f766e"});tx(g,381,326,"进位、退位别遗漏",{"font-size":12.5,fill:"#374151"});
+ rc(g,646,282,270,52,10,"#fff","#fed7aa",1.3);tx(g,662,305,"③ 点小数点并化简",{"font-size":14.5,"font-weight":800,fill:"#9a3412"});tx(g,662,326,"末尾的 0 一般去掉",{"font-size":12.5,fill:"#374151"});
+ rc(g,60,372,876,150,14,"#fffbeb","#fde68a",1.5);tx(g,84,404,"算理",{"font-size":17,"font-weight":800,fill:"#92400e"});
+ wt(g,"只有相同计数单位的数才能直接相加减：元与元、角与角、分与分，对应竖式中相同数位上的数。小数加减法与整数加减法的算理一致，只是要先对齐小数点。",84,432,828,24,15,"#78350f");}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="case"){state.case=v;state.vs=0;render();}
+ else if(a==="vnext"){if(state.vs<3){state.vs++;render();}}
+ else if(a==="vreset"){state.vs=0;render();}
+ else if(a==="ycase"){state.ycase=v;state.ms=0;render();}
+ else if(a==="ynext"){if(state.ms<2){state.ms++;render();}}
+ else if(a==="yreset"){state.ms=0;render();}});
+render();
+</script>
+</body>
+</html>
