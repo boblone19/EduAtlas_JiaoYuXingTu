@@ -84,6 +84,13 @@ CSS = """
 .sk-item.off{display:none}
 .sk-book.off{display:none}
 .sk-sec.off{display:none}
+/* 初中六册一册一段、默认只展开七上：1116 条一屏读不完，先看册名与条数，要读再点开 */
+.sk-body{margin:8px 0 0}
+.sk-body>summary{cursor:pointer;list-style:none;font-size:13px;color:var(--blue);
+  padding:3px 0 8px;user-select:none}
+.sk-body>summary::-webkit-details-marker{display:none}
+.sk-body>summary::before{content:"▸ ";font-size:11px}
+.sk-body[open]>summary::before{content:"▾ "}
 .sk-foot{margin:34px 0 0;padding:18px 22px;background:#fff;border:1px solid var(--line);border-radius:3px;
   font-size:13px;line-height:1.95;color:#55555e}
 .sk-foot b{color:var(--ink)}
@@ -95,6 +102,7 @@ CSS = """
 @media print{
   .sk-filters{display:none}
   .sk-top{display:none}
+  .sk-body>summary{display:none}
 }
 """
 
@@ -123,7 +131,24 @@ JS = """
       var any = s.querySelectorAll('.sk-item:not(.off)').length;
       s.className = 'sk-sec' + (any?'':' off');
     }
+    // 折起的册：只要在筛就在该册范围内全部打开，筛回「全部」时恢复默认（只开 data-default 那册）
+    setFolds(st.book!=='all' || st.dom!=='all' || st.type!=='all');
   }
+  var folds = document.querySelectorAll('.sk-body');
+  function setFolds(openAll){
+    for (var f=0;f<folds.length;f++){
+      folds[f].open = openAll || folds[f].getAttribute('data-default')==='1';
+    }
+  }
+  // 打印时全部展开（summary 在打印样式里也藏掉），读完再恢复
+  var keep = [];
+  window.addEventListener('beforeprint', function(){
+    keep = [];
+    for (var f=0;f<folds.length;f++){ keep.push(folds[f].open); folds[f].open = true; }
+  });
+  window.addEventListener('afterprint', function(){
+    for (var f=0;f<folds.length && f<keep.length;f++){ folds[f].open = keep[f]; }
+  });
   for (var i=0;i<btns.length;i++){
     btns[i].addEventListener('click', function(){
       var k = this.getAttribute('data-k'), v = this.getAttribute('data-v');
@@ -305,17 +330,29 @@ def main():
             units_html.append('<div class="sk-book"><h3>%s<span class="cnt">%d 条 · %d 课 / 栏目</span></h3>%s</div>'
                               % (esc(rows_u[0]["unit_name"]), len(rows_u), len(seen), "".join(lis)))
         n_cols = len({(r["anchor"].get("page"), r["col"]) for r in rows_b})
-        secs.append('<div class="sk-sec" data-book="%s"><h2>教材拆条 · %s'
-                    '<span class="n">%d 条 · 教材拆条</span></h2>'
-                    '<p class="note">%s（2024 统编版）的课后栏目逐题切开：<b>预习</b>按 ◎ 分条，'
+        first = (bj == JUN_SPLIT[0])
+        # 首册写全套说明；其余册同一套口径，只留一句，免得五段同样的长注释把屏占满
+        if first:
+            note = ('%s（2024 统编版）的课后栏目逐题切开：<b>预习</b>按 ◎ 分条，'
                     '<b>思考·探究·积累</b>（九年级起分「思考探究 / 积累拓展」两栏）按一、二、三……分条，'
                     '<b>读读写写</b>是一栏一条（词表在 PDF 里是楷体图、没有文字层，整栏落「字形与词语」，'
                     '知识卡标题写进文本），单元末的<b>阅读综合实践 / 写作 / 专题学习活动 / 综合性学习</b>'
                     '按活动分条；活动·探究单元按任务一 / 二 / 三分条。合起来 %d 条，跨 %d 个单元、%d 处栏目，'
                     '与同一册「一条栏目一个锚点」的读法互为粗细两种。整本书阅读、名著导读、课外古诗词诵读'
-                    '三栏是导读与诗词原文，不产条目。</p>%s</div>'
-                    % (bj, esc(labels[bj]), len(rows_b), esc(labels[bj]), len(rows_b),
-                       len({r["unit"] for r in rows_b}), n_cols, "".join(units_html)))
+                    '三栏是导读与诗词原文，不产条目。'
+                    % (esc(labels[bj]), len(rows_b), len({r["unit"] for r in rows_b}), n_cols))
+        else:
+            note = ('%s同一套口径（预习按 ◎ 分条、思考·探究·积累与「思考探究 / 积累拓展」按序分条、'
+                    '读读写写一栏一条、单元末活动按活动分条、活动·探究单元按任务分条）：合起来 %d 条，'
+                    '跨 %d 个单元、%d 处栏目；导读与诗词原文三栏不产条目。'
+                    % (esc(labels[bj]), len(rows_b), len({r["unit"] for r in rows_b}), n_cols))
+        secs.append('<div class="sk-sec" data-book="%s"><h2>教材拆条 · %s'
+                    '<span class="n">%d 条 · 教材拆条</span></h2>'
+                    '<p class="note">%s</p>'
+                    '<details class="sk-body"%s><summary>展开本册 %d 条</summary>%s</details></div>'
+                    % (bj, esc(labels[bj]), len(rows_b), note,
+                       (' open data-default="1"' if first else ''), len(rows_b),
+                       "".join(units_html)))
 
     body = """<!doctype html>
 <html lang="zh-CN">
