@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>认识质量单位· 互动课件（三年级上册 4.1）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--orange:#c2410c;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>4.1 认识质量单位 · 互动课件</h1>
+ <div class="sub">人教版三年级上册 · 第四单元 曹冲称象的故事 教材第 32–33 页 ｜ 认识克（g）、千克（kg）、吨（t），建立轻重表象，理清 1 千克＝1000 克、1 吨＝1000 千克</div></div>
+ <div class="crumb">配套节页：《4.1 认识质量单位》（三年级上册） ｜ 纸笔练习与调查不在课件内作答</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 三年级上册 · 4.1 认识质量单位（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,9,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||14)/2-1,label,{"font-size":o.fs||14,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+const STEPS=[
+ {tab:"1 克和千克",title:"活动 1 · 哪些用克，哪些用千克",pill:"单位表象",desc:"计量比较轻的物品常用克（g），比较重的物品常用千克（kg）；给教材里的物品选择合适的单位。",tips:"一头蒜、几颗坚果很轻，用克；茄子、西瓜、体重等用千克。",expr:"1 kg ＝ 1000 g",ruleTitle:"克与千克",rule:"克（g）、千克（kg）是生活中常用的质量单位。计量比较轻的物品常用克作单位，计量比较重的物品常用千克作单位；1 千克＝1000 克，千克在日常生活中也叫公斤。",scope:"对应教材第 32 页盘秤、天平、电子秤与第 33 页称重图。"},
+ {tab:"2 吨",title:"活动 2 · 很重的大宗物品用吨",pill:"单位表象",desc:"计量较重的或大宗物品的质量，通常用吨（t）作单位；理清吨与千克的关系。",tips:"大象、卡车装载的货物很重，用吨；1 吨＝1000 千克。",expr:"1 t ＝ 1000 kg",ruleTitle:"吨 t",rule:"计量较重的或大宗物品的质量，通常用吨（t）作单位。1 吨＝1000 千克；3 吨是 3 个 1000 千克，等于 3000 千克，4000 千克里有 4 个 1000 千克，等于 4 吨。",scope:"对应教材第 33 页大象与汽车衡图。"},
+ {tab:"3 选合适单位",title:"活动 3 · 克、千克、吨综合选择",pill:"概念辨析",desc:"根据物品的轻重，在克、千克、吨中选出合适的质量单位。",tips:"很轻用克，一般物品用千克，很重或大宗用吨。",expr:"轻 → 克　一般 → 千克　很重 → 吨",ruleTitle:"怎样选单位",rule:"先判断物品是很轻、一般还是很重：很轻的小物品用克，日常物品和人的体重用千克，大象等很重的动物、卡车的载质量等大宗物品用吨。",scope:"依据教材第 32–33 页物品与动物情境编制。"},
+ {tab:"4 小结核对",title:"活动 4 · 随堂核对",pill:"4 题",desc:"完成 4 题核对，答完显示得分。",tips:"记清两个进率都是 1000。",expr:"1 kg ＝ 1000 g，1 t ＝ 1000 kg",ruleTitle:"核对建议",rule:"建立克、千克、吨的质量表象，记住克与千克、千克与吨之间的进率都是 1000，选择单位时先比较物品的轻重。",scope:"核对题依据第 32–33 页编制。"}
+];
+const state={step:0,gk:{},ton:0,unit:{},score:0,picks:{}};
+const GK=[
+ {n:"一头蒜",a:0},{n:"几颗坚果",a:0},{n:"两个茄子",a:1},
+ {n:"一个西瓜（约 2.3 kg）",a:1},{n:"女孩体重（25 kg）",a:1},{n:"一袋苹果",a:1}
+];
+const TON=[
+ {n:"3 吨 ＝（　）千克",a:3000,why:"1 吨是 1000 千克，3 吨是 3 个 1000 千克。",f:"3 × 1000 ＝ 3000 千克"},
+ {n:"4000 千克 ＝（　）吨",a:4,why:"1000 千克是 1 吨，4000 千克里有 4 个 1000 千克。",f:"4000 ÷ 1000 ＝ 4 吨"}
+];
+const UNIT=[
+ {n:"一颗蒜",a:0},{n:"几颗坚果",a:0},{n:"一袋苹果",a:1},
+ {n:"一个西瓜",a:1},{n:"一头大象",a:2},{n:"一辆卡车的载质量",a:2}
+];
+const ULAB=["克","千克","吨"];
+const QUIZ=[
+ {q:"计量比较轻的物品，通常用（ ）作单位。",opts:["克","千克","吨","米"],ans:0,why:"比较轻的物品用克（g）作单位。"},
+ {q:"1 千克＝（ ）克。",opts:["100","1000","10","10000"],ans:1,why:"千克和克之间的进率是 1000，1 千克＝1000 克。"},
+ {q:"计量较重的或大宗物品的质量，通常用（ ）作单位。",opts:["克","千克","吨","厘米"],ans:2,why:"很重或大宗物品用吨（t）作单位。"},
+ {q:"1 吨＝（ ）千克。",opts:["100","1000","10","10000"],ans:1,why:"吨和千克之间的进率是 1000，1 吨＝1000 千克。"}
+];
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,34,10,"#fff","#99f6e4",1.5);tx(g,78,245,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*17:567,l,{"font-size":14,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function capList(g,kx,ky,caps,on){
+ rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);
+ caps.forEach((c,i)=>{const y=ky+92+i*72;const active=i===on;el("circle",{cx:kx+38,cy:y-5,r:11,fill:active?"#0d9488":"#ccfbf1"},g);tx(g,kx+38,y,String(i+1),{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:active?"#fff":"#0f766e"});wt(g,c,kx+58,y-12,196,18,12.5,active?"#0f766e":"#64748b");});
+}
+function rowCheck(g,y,name,pick,ans,act,idx,labels,startX){
+ rc(g,60,y,544,30,9,"#fff","#e5e7eb",1.3);
+ tx(g,78,y+20,name,{"font-size":14.5,"font-weight":700,fill:"#1f2937"});
+ if(pick!==undefined){const ok=pick===ans;tx(g,startX-22,y+20,ok?"✓":"✗",{"font-size":16,"font-weight":900,"text-anchor":"middle",fill:ok?"#166534":"#dc2626"});}
+ const gap=8,right=588,w=(right-startX-gap*(labels.length-1))/labels.length;
+ labels.forEach((lb,k)=>{
+  const on=pick===k;
+  btn(g,startX+k*(w+gap),y+3,w,24,lb,act,idx+":"+k,on,{fs:13});
+ });
+}
+function draw(g,i){card(g);if(i===0)d1(g);if(i===1)d2(g);if(i===2)d3(g);if(i===3)d4(g);}
+/* 活动1 克/千克归类 */
+function d1(g){
+ stem(g,"给下面的物品选择合适的质量单位。");
+ GK.forEach((it,i)=>{const y=264+i*34;rowCheck(g,y,it.n,state.gk[i],it.a,"gk",i,["克 g","千克 kg"],372);});
+ const done=GK.every((it,i)=>state.gk[i]===it.a);
+ const answered=Object.keys(state.gk).length;
+ btn(g,60,494,96,30,"重置","gkReset",null,false,{fs:13.5});
+ tx(g,172,514,"已判断 "+answered+" / 6",{"font-size":13,fill:"#64748b"});
+ const {kx,ky}=ctrl(g,"克与千克");
+ capList(g,kx,ky,[
+  "很轻的物品用克（g），如蒜、坚果。",
+  "较重的物品用千克（kg），如茄子、西瓜、体重。",
+  "1 千克＝1000 克；千克也叫公斤。"
+ ],done?2:(answered>0?1:0));
+ bar(g,done?"6 个物品都选对了：1 千克＝1000 克。":"先判断物品是轻还是重，再选克或千克。",done);
+}
+/* 活动2 吨 */
+function d2(g){
+ stem(g,"大象很重，卡车装运大宗货物，常用吨（t）作单位。");
+ /* 情境卡 + 卡车简笔 */
+ rc(g,60,262,544,78,12,"#f8fafc","#cbd5e1",1.4);
+ /* 卡车 */
+ rc(g,84,288,86,34,4,"#0d9488","#0f766e",1.4);
+ rc(g,170,298,34,24,4,"#14b8a6","#0f766e",1.4);
+ el("circle",{cx:106,cy:326,r:9,fill:"#334155"},g);el("circle",{cx:106,cy:326,r:3.5,fill:"#e2e8f0"},g);
+ el("circle",{cx:186,cy:326,r:9,fill:"#334155"},g);el("circle",{cx:186,cy:326,r:3.5,fill:"#e2e8f0"},g);
+ tx(g,232,294,"计量较重的或大宗物品的质量，",{"font-size":14,fill:"#374151"});
+ tx(g,232,318,"通常用吨（t）作单位。",{"font-size":14.5,"font-weight":800,fill:"#0f766e"});
+ /* 关系条 */
+ rc(g,60,350,544,40,10,"#f0fdfa","#5eead4",1.5);
+ tx(g,332,377,"1 吨 ＝ 1000 千克",{"font-size":20,"font-weight":900,"text-anchor":"middle",fill:"#0f766e","font-family":"Consolas,monospace"});
+ /* 推导卡 */
+ const ex=state.ton,T=TON[ex];
+ rc(g,60,398,544,86,12,"#ffffff","#99f6e4",1.5);
+ tx(g,84,428,T.n,{"font-size":17,"font-weight":900,fill:"#1f2937"});
+ tx(g,84,456,T.f,{"font-size":18,"font-weight":900,fill:"#0f766e","font-family":"Consolas,monospace"});
+ tx(g,84,477,T.why,{"font-size":12.5,fill:"#64748b"});
+ btn(g,60,494,264,30,"3 吨 → 千克","ton",0,ex===0,{fs:13.5});
+ btn(g,340,494,264,30,"4000 千克 → 吨","ton",1,ex===1,{fs:13.5});
+ const {kx,ky}=ctrl(g,"吨的要点");
+ capList(g,kx,ky,[
+  "吨（t）用来计量很重或大宗物品。",
+  "1 吨＝1000 千克。",
+  "换算时想有几个 1000 千克。"
+ ],ex);
+ bar(g,ex===0?"3 吨＝3000 千克：3 个 1000。":"4000 千克＝4 吨：4000 里有 4 个 1000。",true);
+}
+/* 活动3 综合选择 */
+function d3(g){
+ stem(g,"根据轻重，在克、千克、吨中选一个合适的单位。");
+ UNIT.forEach((it,i)=>{const y=264+i*34;rowCheck(g,y,it.n,state.unit[i],it.a,"unit",i,ULAB,296);});
+ const done=UNIT.every((it,i)=>state.unit[i]===it.a);
+ const answered=Object.keys(state.unit).length;
+ btn(g,60,494,96,30,"重置","unitReset",null,false,{fs:13.5});
+ tx(g,172,514,"已判断 "+answered+" / 6",{"font-size":13,fill:"#64748b"});
+ const {kx,ky}=ctrl(g,"选择方法");
+ capList(g,kx,ky,[
+  "很轻的小物品用克。",
+  "日常物品和人的体重用千克。",
+  "很重的动物、大宗货物用吨。"
+ ],done?2:(answered>0?1:0));
+ bar(g,done?"全部选对：先比轻重，再选单位。":"想一想物品有多重，再选择单位。",done);
+}
+/* 活动4 小结 */
+function d4(g){
+ rc(g,60,232,876,118,14,"#f0fdfa","#99f6e4",1.5);tx(g,84,264,"三个质量单位",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ const cs=[["克 g","很轻的物品"],["千克 kg","一般物品 / 体重"],["吨 t","很重 / 大宗物品"],["进率","相邻都是 1000"]];
+ cs.forEach((c,i)=>{const x=84+i*212;rc(g,x,280,196,54,10,"#fff","#99f6e4",1.3);tx(g,x+98,304,c[0],{"font-size":15.5,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});tx(g,x+98,326,c[1],{"font-size":12,"text-anchor":"middle",fill:"#374151"});});
+ rc(g,60,368,876,154,14,"#fffbeb","#fde68a",1.5);tx(g,84,400,"记忆小口诀",{"font-size":17,"font-weight":800,fill:"#92400e"});
+ wt(g,"质量单位克、千克、吨，相邻进率都是千；很轻用克，一般用千克，很重大宗用吨；选单位，先比轻重再下手。",84,430,828,25,15,"#78350f");
+}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="gk"){const[i,k]=v.split(":");state.gk[i]=+k;render();}
+ else if(a==="gkReset"){state.gk={};render();}
+ else if(a==="ton"){state.ton=+v;render();}
+ else if(a==="unit"){const[i,k]=v.split(":");state.unit[i]=+k;render();}
+ else if(a==="unitReset"){state.unit={};render();}});
+render();
+</script>
+</body>
+</html>
