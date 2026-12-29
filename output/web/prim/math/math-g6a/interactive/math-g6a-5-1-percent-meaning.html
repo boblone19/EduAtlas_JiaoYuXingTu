@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>百分数的意义 · 互动课件（六年级上册 5.1）</title>
+<style>
+:root{--teal:#0f766e;--amber:#b45309;--red:#dc2626;--green:#15803d;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}
+body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;box-shadow:0 8px 24px rgba(13,148,136,.18);}
+.head h1{margin:0 0 6px;font-size:23px;letter-spacing:.5px;}
+.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s;}
+.tab:hover{background:#f0fdfa;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 4px 12px rgba(15,118,110,.3);}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;box-shadow:0 4px 18px rgba(15,23,42,.05);}
+.panel.active{display:block;}
+.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:stretch;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px 8px 4px;min-width:0;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}
+.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}
+.scope .bt{color:#92400e;}
+.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;transition:.12s;line-height:1.5;}
+.opt:hover{border-color:var(--teal);background:#f0fdfa;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}
+.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:var(--muted);margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;line-height:1.7;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;break-inside:avoid;border:none;box-shadow:none;}.head{box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>5.1 百分数的意义 · 互动课件</h1>
+    <div class="sub">人教版六年级上册 · 教材第 79–82 页 ｜ 通分 100 比较命中率 · 小数分数化百分数 · 求一个数的百分之几</div>
+  </div>
+  <div class="crumb">配套节页：《5.1 百分数的意义》教材页（六年级上册） ｜ 本课件做例 1–例 3 正文探究；P82 发芽率做一做、P83–84 练习十四在纸质教材完成</div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="panels"></div>
+  <div class="foot-note">EduAtlas 小学数学 · 六年级上册 · 5.1 百分数的意义互动课件（自包含，无外部资源）<br>建议配合教材第 79–82 页使用；做一做与练习请在课本上完成。</div>
+</div>
+
+<script>
+"use strict";
+const SVGNS="http://www.w3.org/2000/svg";
+const VB="32 160 936 440";
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},attrs||{}),parent);t.textContent=s;return t;}
+function mrect(parent,x,y,w,h,rx,fill,stroke,sw){return el("rect",{x,y,width:w,height:h,rx:rx||14,fill:fill||"#fbfcfe",stroke:stroke||"#e5e7eb","stroke-width":sw||1.5},parent);}
+function estimateW(s,size){let w=0;for(const ch of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%]/.test(ch)?size:size*0.56;return w;}
+function wrapLines(s,maxW,size){
+  const tokens=s.match(/[0-9A-Za-z]+(?:[.．\-+×÷=^°′%/……()（）]+[0-9A-Za-z°′%/……()（）]+)*|[^\s0-9A-Za-z]|\s+/g)||[];
+  const noHead="，。、；：）】」’”";
+  const out=[];let l="";
+  for(const tk of tokens){
+    if(/^\s+$/.test(tk)){if(l&&!l.endsWith(" "))l+=" ";continue;}
+    if(estimateW(l+tk,size)>maxW&&l.trim()!==""){
+      if(noHead.includes(tk)){l+=tk;continue;}
+      out.push(l.replace(/\s+$/,""));l=tk;
+    }else l+=tk;
+  }
+  if(l.trim())out.push(l.replace(/\s+$/,""));
+  return out;
+}
+function wrapText(parent,s,x,y,maxW,lh,size,fill){let yy=y;wrapLines(s,maxW,size).forEach(ln=>{txt(parent,x,yy,ln,{"font-size":size,fill});yy+=lh;});return yy;}
+function svgBtn(g,x,y,w,h,label,act,val,on,opts){
+  opts=opts||{};
+  const gg=el("g",{"data-act":act,style:"cursor:pointer"},g);
+  if(val!==undefined&&val!==null)gg.setAttribute("data-val",val);
+  const main=opts.main||"#0d9488",bd=opts.bd||"#5eead4",fg=opts.fg||"#0f766e";
+  mrect(gg,x,y,w,h,10,on?main:"#fff",on?main:bd,1.6);
+  txt(gg,x+w/2,y+h/2+(opts.fs||15.5)/2-1,label,{"font-size":opts.fs||15.5,"font-weight":700,fill:on?"#fff":fg,"text-anchor":"middle"});
+  return gg;
+}
+
+const STEPS=[
+ {tab:"1 选队员",title:"活动 1 · 例 1：通分成分母 100 比较命中率（P79）",pill:"通分100",
+  desc:"三名选手出手数不同，只比命中数不合理；要比命中数占出手数的几分之几。",
+  tips:"把三个分数都化成分母是 100 的分数，就容易比较大小，再写成百分数。",expr:"9/20=45/100=45%",
+  ruleTitle:"为什么用百分数",rule:"命中率越高投篮水平越高。出手数不同时，先求命中数占出手数的几分之几，再通分成分母 100，写成百分之几。",
+  scope:"只做 P79 例 1。P80 生活百分数与定义、P81 例 2、P82 例 3 在后续活动；P82 发芽率做一做与 P83–84 练习十四保持纸笔。"},
+ {tab:"2 命中率",title:"活动 2 · 例 2：小数、分数化成百分数（P81）",pill:"互化",
+  desc:"小力两节比赛分别 5 投 3 中、6 投 4 中，哪节命中率高？",
+  tips:"求命中率用命中数÷出手数，结果化成百分数；除不尽时通常保留三位小数。",expr:"4÷6≈0.667=66.7%",
+  ruleTitle:"命中率公式",rule:"命中率＝投篮命中数÷投篮出手数×100%。×100% 表示结果要用百分数表示；小数化百分数把小数点右移两位并加%。",
+  scope:"覆盖 P81 例 2 与命中率公式；出勤、合格、出粉、成活等百分率在活动 3 汇总。"},
+ {tab:"3 意义与例3",title:"活动 3 · 百分数的意义、常见百分率与例 3（P80、P82）",pill:"意义·应用",
+  desc:"理解百分数表示两个量的关系，并用它求一个数的百分之几。",
+  tips:"百分数也叫百分率或百分比，只表示关系、不带单位；求一个数的百分之几用乘法。",expr:"20×25%=5（个）",
+  ruleTitle:"意义与算法",rule:"百分数表示一个数是另一个数的百分之几。求一个数的百分之几是多少，把百分数化成小数或分数再乘：25%=0.25=1/4。",
+  scope:"覆盖 P80 定义与 P82 例 3；P82 绿豆发芽率表（做一做）与练习十四在课本完成。"},
+ {tab:"4 小结核对",title:"活动 4 · 随堂核对",pill:"4 题",
+  desc:"完成 4 题核对，答完显示得分，可反复修改。",
+  tips:"先想“谁占谁的百分之几”，再决定通分、互化还是乘法。",expr:"比较 · 互化 · 求部分",
+  ruleTitle:"核对建议",rule:"百分数不带单位；除不尽保留三位小数再化百分数；求一个数的百分之几用乘法。",
+  scope:"核对题依据 P79–82 例 1–例 3 编制；课本做一做与练习请在纸质教材完成。"}
+];
+
+const state={step:0,calc:[false,false,false],sec:1,ex3:false,score:0,picks:{}};
+const PLAYERS=[
+ {n:"1 号",m:9,a:20,f:"9/20",p:"45/100",pc:"45%"},
+ {n:"2 号",m:4,a:10,f:"4/10",p:"40/100",pc:"40%"},
+ {n:"3 号",m:11,a:25,f:"11/25",p:"44/100",pc:"44%"}
+];
+const SEC={
+ 1:{title:"第 1 节 · 5 投 3 中",lines:["3÷5＝3/5＝0.6","＝60/100＝60%"],note:"3/5 可直接通分成 60/100。"},
+ 2:{title:"第 2 节 · 6 投 4 中",lines:["4÷6＝4/6≈0.667","＝667/1000＝66.7%"],note:"除不尽时通常保留三位小数，再化成百分数。"}
+};
+const RATES=[
+ ["命中率","命中数 ÷ 出手数 ×100%"],
+ ["出勤率","出勤人数 ÷ 总人数 ×100%"],
+ ["合格率","合格产品数 ÷ 产品总数 ×100%"],
+ ["成活率","成活棵数 ÷ 种植总棵数 ×100%"]
+];
+
+const QUIZ=[
+ {q:"9/20 化成百分数是（ ）。",opts:["9%","45%","20%","92%"],ans:1,why:"9/20＝45/100＝45%。"},
+ {q:"4÷6 除不尽，通常保留三位小数，化成百分数约是（ ）。",opts:["66%","66.7%","67%","0.667%"],ans:1,why:"4÷6≈0.667＝66.7%。"},
+ {q:"求投篮命中率，正确的列式是（ ）。",opts:["命中数÷出手数×100%","出手数÷命中数×100%","命中数×出手数","命中数÷100%"],ans:0,why:"命中率＝命中数÷出手数×100%。"},
+ {q:"乐乐投篮 20 次，命中率 25%，他投中了（ ）个。",opts:["5","25","4","0.25"],ans:0,why:"20×25%＝20×0.25＝5（个）。"}
+];
+
+const tabsEl=document.getElementById("tabs"),panelsEl=document.getElementById("panels");
+STEPS.forEach((s,i)=>{
+ const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.dataset.step=i;
+ b.addEventListener("click",()=>{state.step=i;render();});tabsEl.appendChild(b);
+ const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panelsEl.appendChild(p);
+});
+
+function render(){
+ [...tabsEl.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panelsEl.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);
+ panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const goal=document.createElement("p");goal.className="goal";goal.textContent=s.desc;panel.appendChild(goal);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":s.title});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ drawCanvas(svg,state.step);
+ drawRight(side,state.step);
+ if(state.step===3)drawQuiz(panel);
+}
+
+function drawCanvas(g,i){
+ mrect(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);
+ txt(g,64,202,STEPS[i].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700,fill:"#0f172a"});
+ if(i===0)drawS1(g);
+ if(i===1)drawS2(g);
+ if(i===2)drawS3(g);
+ if(i===3)drawS4(g);
+}
+function stemCard(g,text){mrect(g,60,224,544,42,10,"#ffffff","#99f6e4",1.5);txt(g,78,252,text,{"font-size":16,"font-weight":800,fill:"#0f766e"});}
+function bottomBar(g,text,ok){
+ mrect(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);
+ const lines=wrapLines(text,512,14.5);
+ const ys=lines.length>1?[557,575]:[567];
+ lines.slice(0,2).forEach((ln,i)=>txt(g,76,ys[i],ln,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));
+}
+function ctrlCard(g,title,sub){
+ const kx=628,ky=222,kw=288,kh=358;
+ mrect(g,kx,ky,kw,kh,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,kx+18,ky+32,title,{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ if(sub)wrapText(g,sub,kx+18,ky+54,kw-36,19,13,"#0f766e");
+ return {kx,ky,kw,kh};
+}
+
+/* ============ S1 选队员 ============ */
+function drawS1(g){
+ stemCard(g,"出手数不同，比命中数不合理；比命中数占出手数的几分之几。");
+ PLAYERS.forEach((p,i)=>{
+  const y=278+i*72,done=state.calc[i],best=done&&i===0;
+  mrect(g,76,y,528,62,12,best?"#f0fdf4":(done?"#ffffff":"#f8fafc"),best?"#86efac":(done?"#99f6e4":"#e2e8f0"),best?2.2:1.5);
+  txt(g,96,y+27,p.n,{"font-size":16,"font-weight":800,fill:"#0f766e"});
+  txt(g,96,y+49,p.m+" 中 / "+p.a+" 投",{"font-size":13,fill:"#6b7280"});
+  txt(g,232,y+38,p.f,{"font-size":20,"font-weight":800,fill:"#1f2937"});
+  txt(g,296,y+38,"→",{"font-size":20,fill:"#94a3b8"});
+  if(done){
+   txt(g,322,y+30,p.p,{"font-size":15,"font-weight":700,fill:"#334155"});
+   txt(g,430,y+40,p.pc,{"font-size":24,"font-weight":800,fill:best?"#15803d":"#0f766e"});
+   if(best)txt(g,498,y+38,"最高 ✓",{"font-size":13.5,"font-weight":800,fill:"#15803d"});
+  }else{
+   svgBtn(g,330,y+15,120,32,"化百分数","calc",i,false,{fs:13.5});
+  }
+ });
+ const all=state.calc.every(Boolean);
+ bottomBar(g, all?"1 号 45% ＞ 3 号 44% ＞ 2 号 40%，选 1 号；命中率是当时数据，后续比赛会变化。":"逐行点“化百分数”，或在右侧一次全部化完。", all);
+ const {kx,ky}=ctrlCard(g,"操作","把分数通分成分母 100。");
+ svgBtn(g,kx+18,ky+86,252,36,all?"已全部化完 ✓":"全部化百分数","calcall",null,all,{fs:14});
+ svgBtn(g,kx+18,ky+134,252,34,"重置","calcreset",null,false,{fs:13.5});
+ mrect(g,kx+18,ky+186,252,148,10,"#fffbeb","#fde68a",1.3);
+ txt(g,kx+32,ky+210,"通分小技巧",{"font-size":13.5,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"20×5=100、10×10=100、25×4=100，分别把分子分母同时乘 5、10、4。",kx+32,ky+232,228,20,12.5,"#78350f");
+}
+
+/* ============ S2 命中率 ============ */
+function drawS2(g){
+ stemCard(g,"小力两节比赛：5 投 3 中、6 投 4 中，哪节命中率高？");
+ svgBtn(g,76,278,256,40,SEC[1].title,"sec",1,state.sec===1,{fs:14});
+ svgBtn(g,348,278,256,40,SEC[2].title,"sec",2,state.sec===2,{fs:14});
+ const d=SEC[state.sec];
+ mrect(g,76,332,528,118,14,"#ffffff","#99f6e4",1.6);
+ txt(g,98,366,d.title,{"font-size":16,"font-weight":800,fill:"#0f766e"});
+ d.lines.forEach((ln,i)=>txt(g,98,398+i*30,ln,{"font-size":19,"font-weight":700,fill:i===1?"#15803d":"#1f2937"}));
+ txt(g,360,432,d.note,{"font-size":12.5,fill:"#b45309"});
+ mrect(g,76,462,528,64,12,"#f0fdfa","#99f6e4",1.4);
+ txt(g,94,488,"命中率 ＝ 命中数 ÷ 出手数 × 100%",{"font-size":16.5,"font-weight":800,fill:"#0f766e"});
+ txt(g,94,512,"“×100%”表示结果用百分数表示。",{"font-size":12.5,fill:"#0f766e"});
+ bottomBar(g,"第 1 节 60%，第 2 节 66.7%，第 2 节命中率高。",true);
+ const {kx,ky}=ctrlCard(g,"互化要点","分数、小数化成百分数。");
+ mrect(g,kx+18,ky+84,252,120,10,"#f0fdf4","#86efac",1.4);
+ txt(g,kx+32,ky+110,"小数 → 百分数",{"font-size":14,"font-weight":800,fill:"#166534"});
+ wrapText(g,"小数点向右移动两位，再添上 %；如 0.6→60%。",kx+32,ky+132,228,20,13,"#166534");
+ mrect(g,kx+18,ky+220,252,116,10,"#fffbeb","#fde68a",1.3);
+ txt(g,kx+32,ky+246,"除不尽时",{"font-size":14,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"通常保留三位小数（百分号前保留一位小数），如 4÷6≈0.667→66.7%。",kx+32,ky+268,228,19,12.5,"#78350f");
+}
+
+/* ============ S3 意义 + 百分率 + 例3 ============ */
+function drawS3(g){
+ mrect(g,60,224,544,48,10,"#f0fdfa","#99f6e4",1.5);
+ wrapText(g,"百分数表示一个数是另一个数的百分之几，又叫百分率或百分比，只表示两个量的关系，不带单位。",76,244,512,18,13.5,"#0f766e");
+ // 左卡 例3
+ mrect(g,60,284,262,240,14,"#ffffff","#99f6e4",1.6);
+ txt(g,76,312,"例 3 · 20 投命中率 25%",{"font-size":14.5,"font-weight":800,fill:"#0f766e"});
+ if(!state.ex3){
+  txt(g,76,344,"乐乐投中多少个？",{"font-size":14,fill:"#374151"});
+  svgBtn(g,76,366,230,38,"计算 20×25%","ex3",null,false,{fs:14.5});
+  wrapText(g,"求一个数的百分之几是多少，用乘法；把 25% 化成小数或分数。",76,430,230,19,12.5,"#6b7280");
+ }else{
+  txt(g,76,340,"25%＝0.25",{"font-size":14.5,"font-weight":700,fill:"#334155"});
+  txt(g,76,364,"20×0.25＝5（个）",{"font-size":15,"font-weight":800,fill:"#1f2937"});
+  txt(g,76,394,"25%＝1/4",{"font-size":14.5,"font-weight":700,fill:"#334155"});
+  txt(g,76,418,"20×1/4＝5（个）",{"font-size":15,"font-weight":800,fill:"#1f2937"});
+  mrect(g,76,438,230,36,9,"#f0fdf4","#86efac",1.3);
+  txt(g,191,462,"答：投中 5 个",{"font-size":15,"font-weight":800,fill:"#166534","text-anchor":"middle"});
+  svgBtn(g,76,484,230,30,"重置","ex3reset",null,false,{fs:12.5});
+ }
+ // 右卡 百分率族
+ mrect(g,336,284,268,240,14,"#fffbeb","#fde68a",1.6);
+ txt(g,352,312,"常见百分率（×100%）",{"font-size":14.5,"font-weight":800,fill:"#92400e"});
+ RATES.forEach((r,i)=>{
+  const y=332+i*46;
+  txt(g,352,y,r[0],{"font-size":13.5,"font-weight":800,fill:"#78350f"});
+  txt(g,352,y+20,r[1],{"font-size":12.5,fill:"#374151"});
+ });
+ bottomBar(g,"生活中还有 83%、197.45% 等；百分数可以大于 100%（如增长），但不带单位。",true);
+ const {kx,ky}=ctrlCard(g,"读写与范围","百分数的读法与写法。");
+ mrect(g,kx+18,ky+84,252,120,10,"#f0fdfa","#99f6e4",1.4);
+ txt(g,kx+32,ky+110,"读写",{"font-size":14,"font-weight":800,fill:"#0f766e"});
+ wrapText(g,"先写分子再写 %，如 45%；读作“百分之四十五”。",kx+32,ky+132,228,20,13,"#0f766e");
+ mrect(g,kx+18,ky+220,252,116,10,"#fffbeb","#fde68a",1.3);
+ txt(g,kx+32,ky+246,"注意",{"font-size":14,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"百分数只表示两个量的倍比关系，不能带单位名称；百分率的结果常用百分数表示。",kx+32,ky+268,228,19,12.5,"#78350f");
+}
+
+/* ============ S4 引导 ============ */
+function drawS4(g){
+ mrect(g,60,232,876,120,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,84,266,"三类问题",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ const steps=["1. 比较：通分 100 比大小","2. 互化：小数/分数 → 百分数","3. 求部分：一个数×百分之几"];
+ steps.forEach((t,i)=>{
+  const x=84+i*286;
+  mrect(g,x,282,268,52,10,"#ffffff","#99f6e4",1.3);
+  txt(g,x+16,314,t,{"font-size":14,"font-weight":800,fill:"#0f766e"});
+ });
+ mrect(g,60,372,876,150,14,"#fffbeb","#fde68a",1.5);
+ txt(g,84,404,"核对要点",{"font-size":17,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"① 百分数表示关系，不带单位；② 分数化百分数可先通分分母 100，或先化成小数再移小数点；③ 除不尽时通常保留三位小数；④ 求一个数的百分之几用乘法，把百分数化成小数或分数。下方 4 题答完显示得分。",84,432,828,24,15,"#78350f");
+}
+
+/* ================= 右栏 ================= */
+function drawRight(side,i){
+ const s=STEPS[i];
+ const rule=document.createElement("div");rule.className="box rule";
+ rule.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";
+ side.appendChild(rule);
+ const scope=document.createElement("div");scope.className="box scope";
+ scope.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";
+ side.appendChild(scope);
+ const tip=document.createElement("div");tip.className="box";
+ tip.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";
+ side.appendChild(tip);
+}
+
+/* ================= 测验 ================= */
+function drawQuiz(panel){
+ const qb=document.createElement("div");qb.className="quiz";
+ const qtitle=document.createElement("div");qtitle.className="q";
+ qtitle.textContent="随堂核对（4 题，答完显示得分；可反复修改）";qb.appendChild(qtitle);
+ QUIZ.forEach((item,qi)=>{
+   const qd=document.createElement("div");qd.style.marginBottom="14px";
+   const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+item.q;qd.appendChild(qq);
+   const opts=document.createElement("div");opts.className="opts";
+   item.opts.forEach((op,oi)=>{
+     const b=document.createElement("button");b.className="opt";b.textContent=op;b.dataset.q=qi;b.dataset.o=oi;
+     b.addEventListener("click",()=>answer(qi,oi,opts,qd));
+     opts.appendChild(b);
+   });
+   qd.appendChild(opts);
+   const fb=document.createElement("div");fb.className="feedback";fb.dataset.fb=qi;qd.appendChild(fb);
+   qb.appendChild(qd);
+ });
+ const score=document.createElement("div");score.className="score";score.id="score";
+ score.textContent="当前得分："+state.score+" / 4（选择答案后即时反馈）";
+ qb.appendChild(score);
+ panel.appendChild(qb);
+}
+function answer(qi,oi,opts,qd){
+ const item=QUIZ[qi];const fb=qd.querySelector("[data-fb]");
+ [...opts.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;
+   if(k===item.ans)b.classList.add("correct");
+   if(k===oi&&oi!==item.ans)b.classList.add("wrong");
+   if(k!==item.ans)b.disabled=true;
+ });
+ if(oi===item.ans){
+   if(state.picks[qi]===undefined)state.score++;
+   state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+item.why;
+ }else{
+   state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+item.why;
+ }
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4（答错可点正确项继续）";
+}
+
+/* ================= 事件 ================= */
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");
+ if(!b)return;
+ const a=b.dataset.act,v=b.dataset.val;
+ if(a==="calc"){state.calc[+v]=true;render();}
+ else if(a==="calcall"){state.calc=[true,true,true];render();}
+ else if(a==="calcreset"){state.calc=[false,false,false];render();}
+ else if(a==="sec"){state.sec=+v;render();}
+ else if(a==="ex3"){state.ex3=true;render();}
+ else if(a==="ex3reset"){state.ex3=false;render();}
+});
+
+render();
+</script>
+</body>
+</html>
