@@ -549,3 +549,20 @@
 - **Data Display Vocabulary**（形有）→ **Line graphs**（有）
 - **Data Display Vocabulary**（形有）→ **Scaled picture and bar graphs**（有）
 
+
+## 高中带 · 9–12 年级 / 预科（Marble 104 条）
+
+Marble 的高中段（14–18 岁，9–12 年级含预科）单列一带，不与上面 514 条合并，也不参与 1.22 那类换算率。四态里「学前有」换成 **初中已编**（Marble 9 年级＝我方初三，七–九年级已编、高中不复编）。
+
+| 域 | 它（条） | 我（节） | 我（条） | 有 | 形有 | 初中已编 | 无 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 代数（Algebra） | 51 | 22 | 54 | 25 | 5 | 7 | 14 |
+| 几何（Geometry） | 33 | 46 | 84 | 23 | 2 | 5 | 3 |
+| 概率论（Probability） | 7 | 21 | 25 | 7 | 0 | 0 | 0 |
+| 数的表示与位值（Number Representation & Place Value） | 6 | 4 | 12 | 4 | 1 | 1 | 0 |
+| 数据与统计（Data & Statistics） | 6 | 14 | 15 | 6 | 0 | 0 | 0 |
+| 数学思维（Mathematical Thinking） | 1 | 6 | 24 | 1 | 0 | 0 | 0 |
+| **合计** | 104 | 113 | 214 | 66 | 8 | 13 | 17 |
+
+判定来源：**判域点名**（`marble_map_hs.json` 某节 why 点到它）与 **人工对位**（判域未点到、按教材实况补判）。逐条判定表 `data/derived/marble_coverage_hs.json`，生成脚本 `scripts/marble_hs_view.py`。
+

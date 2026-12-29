@@ -17942,3 +17942,36 @@ marble.html 数学面板仍是「同样六年」的 K-9 口径（我 18 册 422 
 **样式**：`.hstb` 一张窄表，白底细线、右下对齐、合计行加粗，跟面板既有排版同一套字。
 
 **这一笔之后**：高中数学线六步（目标 → 判域 → 改树 → 面板两带 → concepts 接高中 → 全量重建）全部走完。
+
+## D-738 覆盖率页与课标对位页都接上高中带：Marble 9–12 年级 104 条 ↔ 我 113 节 214 条（2026-12-29）
+
+**为什么单列一带、不并进 514 条**：Marble 的高中扩展层（`data/marble_hs/topics_hs.json`，数学 104 条，
+14–18 岁 / 9–12 年级含预科）和 3–15 岁那 514 条不是一个池子——年级制出来的 104 条颗粒度、深浅都不同，
+并进覆盖率表会把「覆盖率」「概念化」「换算率 1.22」三个读数一起搅乱。所以新增第四态口径 **初中已编**，
+单列一带，不参与任何换算率。
+
+**判定四态**：`has` 我方高中教材有对应节（可一条对多节）／`form` 教材有、概念层空（我方自己的洞）／
+`junior` 初中已编、高中不复编（Marble 9 年级＝我方初三，不算缺口也不算高中教材的活）／`none` 教材不列。
+
+**判定来源两条、逐条可核**：① 判域点名——`data/derived/marble_map_hs.json` 每节 why 里点到哪条 Marble 主题，
+就把那条记 `has` 并回填领走它的节（点中 56 条）；② 人工对位——判域是「每节挑一条最像的」，天然漏 48 条，
+按人教A版 2019 实况人工补判，写在 `scripts/marble_hs_view.py` 的 `MANUAL` 里。
+
+**读数**：104 条 = 有 66 / 形有 8 / 初中已编 13 / 无 17。分域（它 ↔ 我节/我条）：代数 51 ↔ 22/54
+（25·5·7·14）、几何 33 ↔ 46/84（23·2·5·3）、概率论 7 ↔ 21/25、数的表示与位值 6 ↔ 4/12、数据与统计
+6 ↔ 14/15、数学思维 1 ↔ 6/24。我方合计 113 节 214 条，是五册判域表的同一批，不另算。
+
+**两个页面怎么接**：
+- `output/web/marble-cover.html`：12 域 tab 之后追加第 13 个 tab「高中 9–12 年级 / 预科」，`<section id="hs">`
+  复用一个 `.dom` 区块，内部自带 `.hsb` 样式，与 514 条那套视觉同源；页眉 kicker 改成「一–九年级 ＋ 高中五册」。
+- `output/web/marble-curriculum.html`：**课标数据只有义务教育 205 条（`curriculum_std.json`），没有普通高中
+  课标这一层**，所以「课标 → 教材 → Marble」这条桥在高中接不上。这一段改成 **教材 ↔ Marble 直连**，常显区块
+  放在 Marble 514 表之后、数据说明之前，并把这条缺口写进页内和 `docs/marble-curriculum-map.md`：要真接上课标，
+  得先补一份《普通高中数学课程标准》的内容要求。
+
+**产物**：`scripts/marble_hs_view.py`（判定表 + 两个页面区块 + md 段落，唯一实现）、
+`data/derived/marble_coverage_hs.json`（104 行，逐条含状态/领节/来源）、`docs/marble-coverage.md` 与
+`docs/marble-curriculum-map.md` 各增「高中带」一节、两个页面重建（`build_all --only=marble_coverage,marble_curriculum` 通过）。
+
+**没动的东西**：514 条的判定表 `marble_coverage.json`、`marble.html` 的面板两带表、`math-taxonomy.html`、
+concepts.json 一律未碰；`marble-cover.html` 原有 12 域区块的 CSS/JS 未改，只加了 tab 与区块。

@@ -19,6 +19,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
+# D-738：高中带（Marble 9–12 年级 / 预科 104 条 ↔ 高中数学五册）单列一带，
+# 不并进下面 514 条那张表，也不参与换算率。判定表与区块都在 marble_hs_view.py。
+import marble_hs_view as hsv  # noqa: E402
+
+HS = hsv.write_json()
+
 MARBLE = os.path.join(ROOT, "data", "cache", "marble", "topics.json")
 DEPS = os.path.join(ROOT, "data", "cache", "marble", "dependencies.json")
 COV = os.path.join(ROOT, "data", "derived", "marble_coverage.json")
@@ -366,6 +372,7 @@ for r in res:
         A("- **%s**（形有）→ **%s**（有）" % (r["nm"][e["prerequisiteId"]], r["nm"][e["topicId"]]))
     A("")
 
+L.append(hsv.md_section(HS))
 open(OUT_MD, "w", encoding="utf-8").write("\n".join(L) + "\n")
 print("写出 %s（%d 行）" % (OUT_MD, len(L)))
 for r in res:
@@ -483,11 +490,13 @@ tabs = "".join('<button class="tab%s" data-t="d-%s">%s<i class="en">%s</i><i>%d�
                % (" on" if i == 0 else "", r["domain"].replace(" ", "-").replace("&", ""),
                   r["cn"], esc(r["domain"]), r["alo"], r["ahi"], r["n"])
                for i, r in enumerate(res))
+tabs += hsv.tab_button(HS)
 # D-215：删掉「6 岁前 ×《指南》概念」那个 tab。用户判定：《3—6岁指南》的 12 条是领域素养目标，
 # 不是 Marble 的 Mathematics domain 分类，摆在这一页等于把两套东西混在一起看。
 
 
 secs = "\n".join(section(r, i == 0) for i, r in enumerate(res))
+secs += "\n" + hsv.section(HS)
 BD = ' style="background:var(--paper-2);font-weight:600"'
 
 
@@ -646,7 +655,7 @@ __TOKENS__
 </head>
 <body class="subj-math">
 <div class="wrap">
-  <p class="kicker">对照 · 人教版数学（一–九年级）× Marble taxonomy · 第二层</p>
+  <p class="kicker">对照 · 人教版数学（一–九年级 ＋ 高中五册）× Marble taxonomy · 第二层</p>
   <h1>以 Marble 的概念为基准，不按年龄：__H1__</h1>
   <p class="lede">年龄只说明「什么时候教」，概念才说明「教没教」。基准是 Marble 每个领域里的
   <b>全部条目</b>，一条不切；然后逐条问我方：有没有？</p>
