@@ -18096,3 +18096,28 @@ K-9 那三行用 514 条里的 Coordinates (age 8+)／Coordinates in All Four Qu
 
 **产物**：`scripts/math_taxonomy.py`、`output/web/math-taxonomy.html`（84 KB、A4 15 页）、
 `docs/math-taxonomy.md`（八节现状）。`check()` 未改，六道闸门通过。
+
+## D-742 课标条目 ↔ 节 做直接对位账本，对位页表 A 的「我方节」从合成改实测（2026-12-29）
+
+**背景**：D-739 把高中课标层（157 条内容要求）接进 `marble-curriculum.html` 时，表 A 的「我方节」是合成出来的——课标条目 → 它认领的 Marble 主题 → 判域表（`marble_map_hs.json`）里点名领走该主题的节。链路绕一圈，落到哪节既可能空、也可能串到别的节，页内只能老实写明「是合成的」。这一步补上缺的那一跳。
+
+**做法**：新增 `scripts/author_cn_hs_sections.py`，产出 `data/derived/cn_hs_sections.json`。
+
+1. **单元结构对位**（`UNIT_MAP`，20 个课标单元 → 节 key）：先按课标「主题 · 单元」把条目落到教材的章，判据是课标单元的学习内容与教材章的一一对应（如「预备知识·集合」→ 必修第一册 1.1/1.2/1.3）。
+2. **逐条收窄**（`OVERRIDE`，122 条）：单元对位给的节太粗，逐条按内容文本收窄到节号；多节共享一条要求、一条要求落多节都允许。
+3. **落空写明原因**（`EMPTY`，8 条）：课标是过程性要求、教材以活动呈现的（建模活动 4 条：M五-U-01/02/03、X四-U-01），标 `activity`；课标作阅读材料的（阅读与思考 4 条：M二-U1-07、M三-U3-08、X一-U2-09、X二-U2-15），标 `reading`。不给假的节号。
+4. **自检闸**：`stats.sectionsUnclaimed` 必须为空——113 节要全部被课标条目认领，有漏就退出非零。首跑暴露 6 节无人认领（`g1b:7.3` 复数三角表示、`g2b:4.4` 数学归纳法、`g2c:6.2.2/6.2.4` 排列数/组合数、`g2c:7.4.1/7.4.2` 二项分布/超几何分布），都是 `OVERRIDE` 写漏，补上后归零。
+
+**读数**：157 条 = 落到节 149（单元对位 27 · 逐条 122）/ 落空 8（活动 4 · 阅读 4）；113 节全部被认领，`sectionsUnclaimed` 空。
+
+**页面改动**（`scripts/marble_hs_view.py::section_curric`）：
+
+- 表 A「我方节」列改读账本（`secs_cell()`），表头改「我方节（课标↔节 账本）」，不再用 `by_name` 反查；`by_name` 只留在文件里作旁证，不再参与取数。
+- 表 B（Marble 没认领的 44 条）**加「我方节」列**：这 44 条课标有要求、Marble 没主题，但教材编没编是另一回事——现在照给节，页内写「Marble 断在这里，不等于教材没编」。
+- 落空条目给灰药丸 + 原因前 26 字（全文在账本里），不给空「—」。
+- lead 段与 `md_section_curric()` 的「我方节是合成的」改成「是直接对位」，读数取自账本 `stats`，不手写数字。
+- CSS：`table.tB` 因加列重排列宽（编号 96px nowrap、单元 112px、我方节 24%、课标页 56px），`.secs` nowrap 防「必修第一册 1.1」断行，`.basis` 加 `word-break:keep-all` 防编号断成三行。
+
+**坑**：`secs i` 只设了颜色字号、没给左间距，节名与「必修第一册 2.3」黏在一起；`table.tB` 加列后原来的 nth-child 序号全错位（课标页从 4 变 5）。目检脚本 `E:\Temp\marble-skin\cut_bc.py` 原先把 `<head>` 之前的内容当页头，而 `.hsb` 样式块在 body 尾部另起 `<style>`，裁出来的表 B 全裸奔——改成把全文 `<style>` 都搬进 head 才看得真样。
+
+**影响面**：只动 `marble-curriculum.html` 的高中段与对应 md 段，`marble-cover.html`（D-738 的覆盖率带）四态判定不依赖本账本，未重建。

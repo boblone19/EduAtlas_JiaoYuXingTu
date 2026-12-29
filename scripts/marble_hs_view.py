@@ -28,6 +28,8 @@ ROOT = os.path.dirname(HERE)
 
 TOPICS = os.path.join(ROOT, "data", "marble_hs", "topics_hs.json")
 MAPHS = os.path.join(ROOT, "data", "derived", "marble_map_hs.json")
+# 课标条目 ↔ 我方节的直接对位账本（scripts/author_cn_hs_sections.py 产出，D-740）
+SECS_LEDGER = os.path.join(ROOT, "data", "derived", "cn_hs_sections.json")
 OUT = os.path.join(ROOT, "data", "derived", "marble_coverage_hs.json")
 
 STATE_CN = {"has": "有", "form": "形有", "junior": "初中已编", "none": "无"}
@@ -195,7 +197,7 @@ CSS = """
 .hsb .st-junior{background:#e7f3ee;color:#2f7d5f}
 .hsb .st-none{background:#f2f3f5;color:#8a8d96}
 .hsb .secs{color:#3c4657}
-.hsb .secs i{color:#8f939c;font-style:normal;font-size:11.4px}
+.hsb .secs i{color:#8f939c;font-style:normal;font-size:11.4px;padding-left:6px}
 .hsb .basis{color:#9a9aa2;font-size:11.2px;white-space:nowrap}
 .hsb .sum td.tot{font-weight:600}
 </style>
@@ -304,15 +306,41 @@ KIND_CN = {"not_in_std": "课标没这条要求", "pre_secondary": "义务教育
            "structural": "课程体系不同"}
 
 
-def section_curric(cnmap, d):
-    """课标对位页的高中段：课标条目（157）→ Marble 主题 → 我方节（由判域表反查）。
+def secs_cell(row):
+    """账本一行 → 「我方节」单元格。落空时写原因类别，不留空「—」。"""
+    if row is None:
+        return "—"
+    if not row["sections"]:
+        why = (row.get("reason") or "").strip()
+        if len(why) > 26:
+            why = why[:26] + "…"
+        return '<span class="st st-none">%s</span><br><i class="pg">%s</i>' % (
+            _esc(EMPTY_KIND_CN.get(row.get("empty", ""), "无对应节")), _esc(why))
+    out = []
+    for s in row["sections"]:
+        out.append('<span class="secs">%s <i>%s %s</i></span>'
+                   % (_esc(s["title"]), _esc(s["book"]), _esc(s["no"])))
+    if row.get("basis") == "单元对位":
+        out.append('<i class="pg">按课标单元结构对位</i>')
+    return "<br>".join(out)
 
-    课标↔Marble 这一跳用人写的账本 `data/derived/cn_hs_map.json`（cn_hs_map 的 rel 五值），
-    课标↔教材 这一跳没有单独对位，所以「我方节」是合成出来的：课标→Marble 主题→判域表里
-    点名领走该主题的节。这一跳在页内写明，不装作是直接对位。
+
+EMPTY_KIND_CN = {"activity": "教材以活动呈现", "reading": "教材作阅读材料",
+                 "none": "教材不单列"}
+
+
+def section_curric(cnmap, d):
+    """课标对位页的高中段：课标条目（157）→ 我方节 → Marble 主题。
+
+    课标↔Marble 用 `data/derived/cn_hs_map.json`（人写账本，rel 五值）；
+    课标↔教材用 `data/derived/cn_hs_sections.json`（`scripts/author_cn_hs_sections.py`，
+    单元结构对位 + 逐条收窄 + 落空写明原因）。两跳都是直接对位，不再合成。
     """
     mp = _load(MAPHS)
-    # 主题名 → 节
+    led = _load(SECS_LEDGER) if os.path.exists(SECS_LEDGER) else {"items": [], "stats": {}}
+    lsecs = {x["code"]: x for x in led["items"]}
+    lst = led.get("stats") or {}
+    # 主题名 → 节（仅作表 A 的旁证，不再当「我方节」的取数口径）
     tnames = [t["name"] for t in _load(TOPICS)["topics"] if t.get("subject") == "Mathematics"]
     by_name = {}
     for bid, b in mp["books"].items():
@@ -344,9 +372,12 @@ def section_curric(cnmap, d):
 .hsb table.tA th:nth-child(4),.hsb table.tA td:nth-child(4){width:25%}
 .hsb table.tA th:nth-child(5),.hsb table.tA td:nth-child(5){width:56px}
 .hsb table.tB{table-layout:fixed}
-.hsb table.tB th:nth-child(1),.hsb table.tB td:nth-child(1){width:106px;white-space:nowrap;font-size:11.4px}
-.hsb table.tB th:nth-child(2),.hsb table.tB td:nth-child(2){width:128px}
-.hsb table.tB th:nth-child(4),.hsb table.tB td:nth-child(4){width:64px}
+.hsb table.tB th:nth-child(1),.hsb table.tB td:nth-child(1){width:96px;white-space:nowrap;font-size:11.2px}
+.hsb table.tB th:nth-child(2),.hsb table.tB td:nth-child(2){width:112px}
+.hsb table.tB th:nth-child(4),.hsb table.tB td:nth-child(4){width:24%}
+.hsb table.tB th:nth-child(5),.hsb table.tB td:nth-child(5){width:56px}
+.hsb table.tB .secs,.hsb table.tA .secs{white-space:nowrap}
+.hsb table.tB .basis,.hsb table.tA .basis{word-break:keep-all}
 </style>"""]
     h.append('<h2>高中 · 必修 ＋ 选择性必修：课标 %d 条 → Marble %d 条 → 我方 %d 节 %d 条'
              '<span class="n">课标层已补</span></h2>'
@@ -363,16 +394,24 @@ def section_curric(cnmap, d):
              % (st["cn"]["total"], st["cn"]["byCourse"]["必修"], st["cn"]["byCourse"]["选择性必修"],
                 st["mtx"]["byRel"]["same"], st["mtx"]["byRel"]["part"],
                 st["mtx"]["byRel"]["cn_more"], st["cn"]["cnOnly"]))
-    h.append('<p class="lead"><b>「我方节」一列是合成出来的</b>：课标→Marble 有账本，'
-             '课标→教材没有单独对位，所以这一列走 课标条目 → 它认领的 Marble 主题 → '
-             '判域表（<code>marble_map_hs.json</code>）里点名领走该主题的节。'
-             '链路写在这里，不装作是直接对位；要真对位，下一步是做「课标条目 ↔ 节」的账本。</p>')
+    h.append('<p class="lead"><b>「我方节」现在是直接对位</b>：课标条目 ↔ 节 的账本 '
+             '<code>data/derived/cn_hs_sections.json</code>（<code>scripts/author_cn_hs_sections.py</code>）'
+             '把 %d 条内容要求逐条落到教材的节：先按课标单元做结构对位（%d 条），单元内再逐条收窄到节号'
+             '（%d 条），%d 条落空并写明原因（建模活动 %d、阅读写作 %d）。%d 节里被课标条目认领 '
+             '<b>%d 节</b>；一条课标要求落多节、一节被多条要求共同领走都允许。</p>'
+             % (lst.get("items", 0),
+                (lst.get("byBasis") or {}).get("单元对位", 0),
+                (lst.get("byBasis") or {}).get("逐条", 0),
+                lst.get("empty", 0),
+                (lst.get("emptyByKind") or {}).get("activity", 0),
+                (lst.get("emptyByKind") or {}).get("reading", 0),
+                lst.get("sectionsTotal", 0), lst.get("sectionsInLedger", 0)))
 
     # 表 A：被 Marble 认领的课标条目（按课程 / 主题 分组）；44 条 cn_only 进表 B，不在这里留空行
     h.append('<h3>表 A · 课标条目 %d 条中被 Marble 认领的 %d 条<span>逐条给原文、我方节、它落到哪个 Marble 主题</span></h3>'
              % (st["cn"]["total"], st["cn"]["covered"]))
     h.append('<table class="tA"><thead><tr><th>编号</th><th>课标内容要求（原文）</th>'
-             '<th>我方节（由 Marble 反查）</th><th>Marble 主题</th>'
+             '<th>我方节（课标↔节 账本）</th><th>Marble 主题</th>'
              '<th class="ct">课标页</th></tr></thead><tbody>')
     cur_grp = None
     for it in cn_items:
@@ -385,7 +424,6 @@ def section_curric(cnmap, d):
                        and "%s · %s" % (x["course"], x["theme"]) == grp)
             h.append('<tr class="grp"><td colspan="5">%s（%d 条）</td></tr>'
                      % (_esc(grp), n_in))
-        secs = []
         mts = []
         for m in it.get("mtx") or []:
             tid = m if isinstance(m, str) else m.get("id")
@@ -394,21 +432,10 @@ def section_curric(cnmap, d):
             nm = t.get("name") or tid
             mts.append('%s<span class="rel rel-%s">%s</span>'
                        % (_esc(nm), rel, REL_CN.get(rel, rel)))
-            for s in by_name.get(nm, []):
-                secs.append(s)
-        seen = set()
-        cell = []
-        for s in secs:
-            k = (s["book"], s["title"], s["no"])
-            if k in seen:
-                continue
-            seen.add(k)
-            cell.append('<span class="secs">%s <i>%s %s</i></span>'
-                        % (_esc(s["title"]), _esc(s["book"]), _esc(s["no"])))
         h.append('<tr><td class="basis">%s</td><td class="tx">%s</td><td>%s</td><td>%s</td>'
                  '<td class="ct pg">p.%s</td></tr>'
                  % (_esc(it["code"]), _esc(it["text"]),
-                    "<br>".join(cell) or "—", "<br>".join(mts) or "—",
+                    secs_cell(lsecs.get(it["code"])), "<br>".join(mts) or "—",
                     it.get("pdfPage") or "—"))
     h.append('</tbody></table>')
 
@@ -417,14 +444,16 @@ def section_curric(cnmap, d):
     h.append('<h3>表 B · 课标有、Marble 没认领 %d 条<span>不是教材漏，是 Marble 的颗粒止步于此</span></h3>'
              % len(cn_only))
     h.append('<p class="lead">这批不进「缺口」：课标有要求，Marble 那一侧没有对应主题。'
-             '多数是过程性表述（「通过实例体会…」）或课标独有单元，'
-             '要判我方教材编没编，看判域表与节页，不看这张表。</p>')
+             '多数是过程性表述（「通过实例体会…」）、课标独有单元，或建模/阅读类。'
+             '「我方节」一列照给——有没有落进教材的节，正是 Marble 与课标的差别所在：'
+             'Marble 断在这里，不等于教材没编。</p>')
     h.append('<table class="tB"><thead><tr><th>编号</th><th>单元</th><th>课标内容要求（原文）</th>'
-             '<th class="ct">课标页</th></tr></thead><tbody>')
+             '<th>我方节</th><th class="ct">课标页</th></tr></thead><tbody>')
     for it in cn_only:
-        h.append('<tr><td class="basis">%s</td><td>%s</td><td class="tx">%s</td>'
+        h.append('<tr><td class="basis">%s</td><td>%s</td><td class="tx">%s</td><td>%s</td>'
                  '<td class="ct pg">p.%s</td></tr>'
-                 % (_esc(it["code"]), _esc(it["unit"]), _esc(it["text"]), it.get("pdfPage") or "—"))
+                 % (_esc(it["code"]), _esc(it["unit"]), _esc(it["text"]),
+                    secs_cell(lsecs.get(it["code"])), it.get("pdfPage") or "—"))
     h.append('</tbody></table>')
 
     # 表 C：Marble 有、课标没有
@@ -472,9 +501,17 @@ def md_section_curric(cnmap, d):
          % (st["mtx"]["withoutCn"], st["mtx"]["withoutByKind"].get("pre_secondary", 0),
             st["mtx"]["withoutByKind"].get("structural", 0),
             st["mtx"]["withoutByKind"].get("not_in_std", 0)), "",
-         "**「我方节」是合成的**：课标→Marble 有账本，课标→教材没有单独对位，"
-         "所以页面上那一列走 课标条目 → 认领它的 Marble 主题 → 判域表点名领走该主题的节。"
-         "要真对位，下一步是做「课标条目 ↔ 节」的账本。", ""]
+         "**「我方节」是直接对位**：账本 `data/derived/cn_hs_sections.json`"
+         "（`scripts/author_cn_hs_sections.py`）把 %d 条内容要求逐条落到教材的节——"
+         "按课标单元结构对位 %d 条、单元内逐条收窄 %d 条、落空 %d 条（建模活动 %d、阅读写作 %d，"
+         "原因逐条写在账本里）；113 节全部被认领。", ""]
+    led = _load(SECS_LEDGER) if os.path.exists(SECS_LEDGER) else {"stats": {}}
+    ls = led.get("stats") or {}
+    L = [x % (ls.get("items", 0), (ls.get("byBasis") or {}).get("单元对位", 0),
+              (ls.get("byBasis") or {}).get("逐条", 0), ls.get("empty", 0),
+              (ls.get("emptyByKind") or {}).get("activity", 0),
+              (ls.get("emptyByKind") or {}).get("reading", 0))
+         if x.count("%d") == 6 else x for x in L]
     return "\n".join(L)
 
 
