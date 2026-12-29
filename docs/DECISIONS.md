@@ -18137,3 +18137,26 @@ K-9 那三行用 514 条里的 Coordinates (age 8+)／Coordinates in All Four Qu
 **坑**：`cut_c.py` 与 `cut_bc.py` 同一个毛病——只截 `<head>` 之前的样式，`.hsb` 样式块其实在 body 尾部另起 `<style>`，裁出来的表类目全裸奔；两个目检脚本都已改成把全文 `<style>` 搬进 head。域列 74/92px 都会把「数的表示与位值」断行，116px 才压住。
 
 **影响面**：只动 `marble-curriculum.html` 表 C 与 `docs/marble-curriculum-map.md` 尾段，数据层无新增文件。
+
+## D-744 溯源铺完最后七张表：69 行里 63 行有出处、42 行挂上 Marble，剩 6 行留三格写明缺口（2026-12-30）
+
+**背景**：D-739/740/741 先把五张表（算术、初等代数、几何、解析几何、微积分，37 行）的第四格铺好，验证了「一行三格 + 行下两行小字」的版式。剩下七张（数论、组合数学、概率论、数理统计、数学思维与推理、线性代数、微分方程，32 行）一次铺完，结构页的概念层到此收口。
+
+**出处真值**：K-9 照 `data/sections/math-<book>.json` 的 `meta` 原文写（「册 节 名（p页码）」）；高中照 `data/derived/marble_map_hs.json` 的 `title`/`page` 写，选必三 6.x 与必修二 9.x/10.x 的页码 `marble_map_hs` 里为 null，真值改从 `data/derived/math/math-a-g2c/knowledge_index.json` 的 `points[].page` 取（6.1 p1、6.2.1 p14、6.3.1 p29、7.1 p44、8.1.1 p93 等）。格式一律「高中数学 选必三 6.2.1 排列（p14）」。
+
+**逐表要点**：
+
+- 数论 3 行挂 Marble（Factors, multiples, and primes ／同条 `(age 11+)` 的质因数幂写法 ／Divisibility rules），公因数与公倍数留空——它那侧没有 HCF/LCM 条目。
+- 组合数学只挂 1 行（Permutations and Combinations，取 `topics_hs.json` 那条、域 Probability）；分类加法与分步乘法原理、二项式定理、不重不漏地列举都留空（它没有两条原理、没有二项式定理，小学列举那一行只有 Systematic Listing 可挂但语义是「列套餐组合」不是「不重不漏」）。
+- 概率论 3 行挂（The 0-to-1 Probability Scale ／Calculating Simple Probability ／Experimental probability），「判断游戏是否公平」留空。
+- 数理统计 6 行全挂上：Pictograms and tally charts ／Pie charts ／Calculating the Mean ／Averages and range ／Average distance from the mean（方差那行挂的是「平均绝对偏差」，`ev` 里写明口径差）／Populations, samples and fair sampling。
+- 数学思维与推理 6 行里 4 行挂上：找规律 → Describing growing number patterns、加法/乘法模型 → Modelling with multiplication and fractions、有序列举 → Systematic Listing（与组合表同一主题，两行都挂是因为两边讲的是同一件事的两个入口，不是重复凑数）、线段图 → Bar Models for Ratios；脱式计算与假设法留空——它那侧「Mathematical Thinking」域只有泛条目，`Order of operations (age 10+)` 这条的 evidence 本身错位（写的是矩形与平行四边形推角），不拿它凑数。
+- 线性代数 2 行挂上（Vectors: Representation and Operations ／Bases and Coordinates for Plane Vectors，均在高中扩展、域 Geometry），出处落必修二 6.1/6.3 与选必一 1.2。矩阵与行列式两行**不写出处**——人教 A 版正文不教矩阵行列式，硬写一个节号是假的。
+- 微分方程 3 行全三格：我方无正式课，连出处都不写，归列已标「（它侧）」。
+
+**读数**：69 行 = 有出处 63（挂 Marble 42 ／只出处 21）+ 纯三格 6。页面 90 KB、A4 16 页，单文件零 JS、零外链不变。`check()` 未改，六道闸门通过。
+
+**产物**：`scripts/math_taxonomy.py`、`output/web/math-taxonomy.html`、`docs/math-taxonomy.md`（八节现状）。渲染器 `build_math_taxonomy_page.py` 本批未改，不在提交白名单。
+
+**坑**：`data/sections/math-*.json` 里六上与六下都有「鸽巢问题」一节（六上 6.3 在「复习与关联」下 p116–117、六下 5.1 在「数学广角」下 p67–70），组合表那行照实写了两处，未做取舍。DECISIONS 号已被并发线占到 D-743，本笔用 D-744。
+
