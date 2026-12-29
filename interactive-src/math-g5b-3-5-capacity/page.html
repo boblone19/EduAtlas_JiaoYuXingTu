@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>容积和容积单位 · 互动课件（五年级下册 3.5）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>3.5 容积和容积单位 · 互动课件</h1>
+ <div class="sub">人教版五年级下册 · 长方体和正方体 教材第 37–38 页 ｜ 容积与升、毫升，例 5 油箱容积，例 6 排水法求不规则物体体积</div></div>
+ <div class="crumb">配套节页：《3.5 容积和容积单位》（五年级下册） ｜ 做一做与练习九保持纸笔</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 五年级下册 · 3.5 容积和容积单位（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²]+[0-9A-Za-z°′%/……()（）℃³²]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,10,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||15)/2-1,label,{"font-size":o.fs||15,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+const STEPS=[
+ {tab:"1 容积单位",title:"活动 1 · 容积与升、毫升（概念）",pill:"概念",desc:"容器所能容纳物体的体积叫容积；液体常用升（L）和毫升（mL）。",tips:"1 L＝1 dm³，1 mL＝1 cm³。",expr:"1 L＝1000 mL",ruleTitle:"容积与单位",rule:"像太空舱、粮仓、油桶、盒子等所能容纳物体的体积，通常叫它们的容积。计量容积一般用体积单位，计量液体常用升（L）和毫升（mL）。1 L＝1 dm³，1 mL＝1 cm³，1 L＝1000 mL。",scope:"对应教材第 37 页；做一做（说物品、估杯水）保持口头/纸笔。"},
+ {tab:"2 例5 油箱",title:"活动 2 · 长方体油箱的容积（例 5）",pill:"例题",desc:"从容器里面量长、宽、高，算法与体积相同。",tips:"40 dm³＝40 L。",expr:"5×4×2＝40（dm³）＝40 L",ruleTitle:"容积计算",rule:"长方体或正方体容器容积的计算方法跟体积相同，但要从容器里面量长、宽、高。油箱从里面量 5 dm、4 dm、2 dm，容积 5×4×2＝40 dm³，而 1 dm³＝1 L，所以可装 40 L 油。",scope:"对应教材第 37 页例 5。"},
+ {tab:"3 排水法",title:"活动 3 · 排水法求不规则物体体积（例 6）",pill:"探究",desc:"土豆不能改变形状，用排水法：上升部分水的体积就是土豆体积。",tips:"V物＝V末−V初；1 mL＝1 cm³。",expr:"400−250＝150（cm³）",ruleTitle:"排水法",rule:"橡皮泥可捏压成规则的长方体或正方体，形状改变、体积不变（等积变形）。土豆用排水法：水的体积 250 mL，放入后水和土豆共 400 mL，上升部分水的体积 400−250＝150 mL＝150 cm³，就是土豆体积。",scope:"对应教材第 38 页例 6；练习九保持纸笔。乒乓球漂浮、冰块会融化，不能直接用此法。"},
+ {tab:"4 小结核对",title:"活动 4 · 随堂核对",pill:"4 题",desc:"完成 4 题核对，答完显示得分。",tips:"看清单位对应与排水前后读数。",expr:"1 L＝1 dm³＝1000 mL",ruleTitle:"核对建议",rule:"容积是容器内部能容纳物体的体积，要从里面量；1 L＝1 dm³、1 mL＝1 cm³、1 L＝1000 mL。排水法中物体体积等于两次读数之差，注意 mL 与 cm³ 等价。",scope:"核对题依据 P37–38 编制。"}
+];
+const state={step:0,box:0,preset:0,wstep:0,score:0,picks:{}};
+const PRESETS=[{n:"教材 250→400",v0:250,v1:400},{n:"换一组 200→320",v0:200,v1:320},{n:"再一组 300→480",v0:300,v1:480}];
+const QUIZ=[
+ {q:"1 L＝（ ）dm³。",opts:["1000","1","10","100"],ans:1,why:"1 升液体的体积就是 1 立方分米。"},
+ {q:"1 mL＝（ ）cm³。",opts:["1","10","100","1000"],ans:0,why:"1 毫升液体的体积就是 1 立方厘米。"},
+ {q:"1 L＝（ ）mL。",opts:["100","10","1000","1"],ans:2,why:"升和毫升相邻，进率是 1000。"},
+ {q:"量杯中有水 250 mL，放入土豆后读数为 400 mL，土豆体积是（ ）。",opts:["150 cm³","400 cm³","250 cm³","650 cm³"],ans:0,why:"400−250＝150 mL＝150 cm³。"}
+];
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,36,10,"#fff","#99f6e4",1.5);tx(g,78,246,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14.5);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*18:567,l,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function cubePts(x0,y0,S,dx,dy){return{A:[x0,y0],B:[x0+S,y0],C:[x0+S,y0-S],D:[x0,y0-S],E:[x0+dx,y0+dy],F:[x0+S+dx,y0+dy],G:[x0+S+dx,y0-S+dy],H:[x0+dx,y0-S+dy]};}
+function poly(g,P,keys,fill,stroke,op){return el("polygon",{points:keys.map(k=>P[k].join(",")).join(" "),fill,stroke:stroke||"#0e7490","stroke-width":1.4,opacity:op==null?1:op},g);}
+function draw(g,i){card(g);if(i===0)d1(g);if(i===1)d2(g);if(i===2)d3(g);if(i===3)d4(g);}
+function cup(g,x,y,w,h,fill){ // 简笔量杯
+ el("path",{d:`M${x} ${y} h${w} l-7 ${h-10} a9 9 0 0 1 -9 9 h${-w+32} a9 9 0 0 1 -9 -9 z`,fill:"#fff",stroke:"#0e7490","stroke-width":2},g);
+ if(fill>0){const fh=(h-26)*fill;el("path",{d:`M${x+5} ${y+h-14-fh} h${w-10} l-5 ${fh} h${-w+20} z`,fill:"#7dd3fc",opacity:.85},g);}
+ for(let i=1;i<=4;i++){const yy=y+14+i*(h-28)/5;el("line",{x1:x+w-16,y1:yy,x2:x+w-6,y2:yy,stroke:"#0e7490","stroke-width":1.2},g);}
+}
+function d1(g){
+ stem(g,"容积单位与体积单位一一对应。");
+ const rows=[
+  {y:272,label:"1 L",sub:"升",kind:"L",cube:54,cubeX:372,cubeY:338,right:"1 dm³",rightSub:"立方分米",c:"#0f766e",bg:"#f0fdfa",bd:"#99f6e4"},
+  {y:360,label:"1 mL",sub:"毫升",kind:"mL",cube:30,cubeX:386,cubeY:424,right:"1 cm³",rightSub:"立方厘米",c:"#1e40af",bg:"#eff6ff",bd:"#bfdbfe"}
+ ];
+ rows.forEach(r=>{rc(g,60,r.y,544,74,12,r.bg,r.bd,1.5);
+  cup(g,86,r.y+12,40,50,r.kind==="L"?0.8:0.5);
+  tx(g,146,r.y+34,r.label,{"font-size":22,"font-weight":900,fill:r.c});
+  tx(g,146,r.y+56,r.sub,{"font-size":13,fill:"#64748b"});
+  tx(g,330,r.y+46,"＝",{"font-size":28,"font-weight":800,"text-anchor":"middle",fill:"#374151"});
+  const P=cubePts(r.cubeX,r.cubeY,r.cube,r.cube*0.24,-r.cube*0.16);
+  poly(g,P,["D","C","G","H"],"#e0f2fe","#0e7490");poly(g,P,["B","C","G","F"],"#bae6fd","#0e7490");poly(g,P,["A","B","C","D"],"#f8fafc","#0e7490");
+  [["A","B"],["B","C"],["C","D"],["D","A"],["D","H"],["C","G"],["B","F"],["H","G"],["G","F"],["A","E"],["E","F"],["E","H"]].forEach(([a,b])=>{const p=P[a],q=P[b];el("line",{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:"#0f766e","stroke-width":1.5},g);});
+  tx(g,448,r.y+34,r.right,{"font-size":19,"font-weight":900,fill:r.c});
+  tx(g,448,r.y+56,r.rightSub,{"font-size":12.5,fill:"#64748b"});
+ });
+ rc(g,60,452,544,66,12,"#fffbeb","#fde68a",1.5);
+ tx(g,84,482,"1 L ＝ 1000 mL",{"font-size":22,"font-weight":900,fill:"#92400e"});
+ tx(g,84,506,"升和毫升相邻，进率是 1000；计量液体常用升和毫升。",{"font-size":13.5,fill:"#78350f"});
+ const {kx,ky}=ctrl(g,"对应关系");
+ rc(g,kx+18,ky+60,252,250,12,"#fff","#99f6e4",1.3);
+ let yy=ky+90;
+ ["1 L ＝ 1 dm³","1 mL ＝ 1 cm³","1 L ＝ 1000 mL","容积要从容器里面量。"].forEach((t,i)=>{yy=wt(g,t,kx+34,yy,224,22,14.5,i<3?"#0f766e":"#92400e")+10;});
+ bar(g,"1 升就是 1 立方分米，1 毫升就是 1 立方厘米。",true);
+}
+function boxPts(x0,y0,W,H,dx,dy){return{A:[x0,y0],B:[x0+W,y0],C:[x0+W,y0-H],D:[x0,y0-H],E:[x0+dx,y0+dy],F:[x0+W+dx,y0+dy],G:[x0+W+dx,y0-H+dy],H:[x0+dx,y0-H+dy]};}
+function d2(g){
+ stem(g,"油箱从里面量：长 5 dm、宽 4 dm、高 2 dm。");
+ const x0=170,y0=478,W=250,H=100,dx=60,dy=-38,P=boxPts(x0,y0,W,H,dx,dy);
+ // 油液（半透明）
+ poly(g,P,["A","B","C","D"],"#fcd34d","none",.55);poly(g,P,["B","C","G","F"],"#f59e0b","none",.4);poly(g,P,["D","C","G","H"],"#fde68a","none",.5);
+ poly(g,P,["D","C","G","H"],"none","#0e7490");poly(g,P,["B","C","G","F"],"none","#0e7490");poly(g,P,["A","B","C","D"],"none","#0e7490");
+ [["A","B"],["B","C"],["C","D"],["D","A"],["D","H"],["C","G"],["B","F"],["H","G"],["G","F"],["A","E"],["E","F"],["E","H"]].forEach(([a,b])=>{const p=P[a],q=P[b];el("line",{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:"#0f766e","stroke-width":2},g);});
+ // 尺寸标注
+ tx(g,x0+W/2,y0+26,"长 5 dm",{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ tx(g,x0-14,y0-H/2+4,"高 2 dm",{"font-size":15,"font-weight":800,"text-anchor":"end",fill:"#0f766e"});
+ tx(g,x0+W+dx+10,y0-H+dy-6,"宽 4 dm",{"font-size":15,"font-weight":800,fill:"#0f766e"});
+ const {kx,ky}=ctrl(g,"分步计算");
+ btn(g,kx+18,ky+58,252,38,"下一步 →","boxnext",null,state.box>=2,{fs:14});
+ btn(g,kx+18,ky+104,252,34,"重置","boxreset",null,false,{fs:13});
+ rc(g,kx+18,ky+150,252,190,10,"#fff","#99f6e4",1.3);
+ const steps=["从里面量 5×4×2（dm）","V＝5×4×2＝40（dm³）","40 dm³＝40 L"];
+ tx(g,kx+32,ky+176,"第 "+state.box+" / 2 步",{"font-size":13.5,"font-weight":800,fill:"#0f766e"});
+ if(state.box===0)wt(g,"求油箱容积，要从里面量长、宽、高，再用长方体体积公式。",kx+32,ky+202,224,20,13,"#374151");
+ if(state.box>=1)wt(g,steps[1],kx+32,ky+202,224,22,15,"#1f2937");
+ if(state.box>=2){wt(g,steps[2],kx+32,ky+240,224,22,16,"#166534");wt(g,"1 dm³＝1 L，所以 40 dm³ 就是 40 L。",kx+32,ky+282,224,20,12.5,"#166534");}
+ const bars=["容积＝长×宽×高，注意从里面量。","5×4×2＝40（dm³）。","40 dm³＝40 L，油箱可装 40 升油。"][state.box];
+ bar(g,bars,state.box===2);
+}
+function d3(g){
+ stem(g,"排水法：水面上升部分水的体积＝土豆体积。");
+ PRESETS.forEach((p,i)=>btn(g,60+i*172,268,160,36,p.n,"preset",String(i),state.preset===i,{fs:12.5}));
+ const P=PRESETS[state.preset];const vNow=state.wstep===0?P.v0:P.v1;
+ // 烧杯
+ const bx=118,btop=306,bb=500,bw=172,maxH=176;
+ const wy=bb-vNow/500*maxH;
+ el("path",{d:`M${bx} ${btop} h${bw} l-9 ${bb-btop-12} a10 10 0 0 1 -10 10 h${-bw+38} a10 10 0 0 1 -10 -10 z`,fill:"#ffffff",stroke:"#0e7490","stroke-width":2.2},g);
+ // 水
+ el("path",{d:`M${bx+7} ${wy} h${bw-14} l-7 ${bb-wy-14} a8 8 0 0 1 -8 8 h${-bw+30} a8 8 0 0 1 -8 -8 z`,fill:"#7dd3fc",opacity:.8},g);
+ // 土豆
+ if(state.wstep>=1){el("ellipse",{cx:bx+bw/2,cy:bb-34,rx:46,ry:27,fill:"#b45309",stroke:"#92400e","stroke-width":1.5},g);el("ellipse",{cx:bx+bw/2-14,cy:bb-42,rx:12,ry:7,fill:"#d97706",opacity:.7},g);}
+ // 刻度
+ for(let v=100;v<=500;v+=100){const y=bb-v/500*maxH;el("line",{x1:bx+bw-18,y1:y,x2:bx+bw-6,y2:y,stroke:"#0e7490","stroke-width":1.2},g);tx(g,bx+bw+6,y+4,String(v),{"font-size":11,fill:"#0e7490","text-anchor":"start"});}
+ tx(g,bx+bw/2,bb+24,"量杯（mL）",{"font-size":12.5,"text-anchor":"middle",fill:"#64748b"});
+ // 数据卡
+ const dx=330;
+ rc(g,dx,306,254,62,10,"#f0fdfa","#99f6e4",1.4);tx(g,dx+16,332,"水的体积 V₀",{"font-size":13.5,fill:"#0f766e"});tx(g,dx+238,344,P.v0+" mL",{"font-size":19,"font-weight":900,"text-anchor":"end",fill:"#0f766e"});
+ rc(g,dx,378,254,62,10,state.wstep>=1?"#eff6ff":"#fafafa",state.wstep>=1?"#bfdbfe":"#e5e7eb",1.4);tx(g,dx+16,404,"水＋土豆 V₁",{"font-size":13.5,fill:state.wstep>=1?"#1e40af":"#9ca3af"});tx(g,dx+238,416,state.wstep>=1?P.v1+" mL":"放入后读数",{"font-size":state.wstep>=1?19:13,"font-weight":900,"text-anchor":"end",fill:state.wstep>=1?"#1e40af":"#9ca3af"});
+ rc(g,dx,450,254,66,10,state.wstep>=2?"#f0fdf4":"#fafafa",state.wstep>=2?"#86efac":"#e5e7eb",1.4);
+ if(state.wstep>=2){tx(g,dx+16,476,"土豆体积 V₁−V₀",{"font-size":13.5,fill:"#166534"});tx(g,dx+238,500,(P.v1-P.v0)+" cm³",{"font-size":20,"font-weight":900,"text-anchor":"end",fill:"#166534"});}
+ else{tx(g,dx+16,489,"点「计算体积」显示差值",{"font-size":13,fill:"#9ca3af"});}
+ const {kx,ky}=ctrl(g,"排水步骤");
+ btn(g,kx+18,ky+58,252,38,state.wstep>=1?"✓ 土豆已放入":"① 放入土豆","wput",null,state.wstep>=1,{fs:14});
+ btn(g,kx+18,ky+104,252,38,"② 计算体积","wcalc",null,state.wstep>=2,{fs:14});
+ btn(g,kx+18,ky+150,252,34,"重置本题","wreset",null,false,{fs:13});
+ rc(g,kx+18,ky+196,252,144,10,"#fff","#99f6e4",1.3);
+ let yy=ky+222;
+ ["上升部分水的体积，就是土豆的体积。","1 mL＝1 cm³。","橡皮泥可捏成长方体，体积不变。"].forEach(t=>{yy=wt(g,t,kx+34,yy,224,20,13,"#374151")+8;});
+ const barTxt=state.wstep>=2?`${P.v1}−${P.v0}＝${P.v1-P.v0}（mL）＝${P.v1-P.v0} cm³，即土豆体积。`:state.wstep===1?"水面上升到 "+P.v1+" mL，读出放入后的总体积。":"先读水的体积 "+P.v0+" mL，再放入土豆。";
+ bar(g,barTxt,state.wstep>=2);
+}
+function d4(g){rc(g,60,232,876,120,14,"#f0fdfa","#99f6e4",1.5);tx(g,84,266,"容积与单位要点",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ ["容积：容器内部能容纳物体的体积","1 L＝1 dm³，1 mL＝1 cm³","1 L＝1000 mL"].forEach((t,i)=>{const x=84+i*286;rc(g,x,282,268,52,10,"#fff","#99f6e4",1.3);tx(g,x+14,313,t,{"font-size":13.5,"font-weight":800,fill:"#0f766e"});});
+ rc(g,60,372,876,150,14,"#fffbeb","#fde68a",1.5);tx(g,84,404,"排水法",{"font-size":17,"font-weight":800,fill:"#92400e"});
+ wt(g,"不规则物体（如土豆）不能改变形状时，用排水法：记录放入前水的体积 V₀ 和放入后水与物体的总体积 V₁，物体体积＝V₁−V₀；因为 1 mL＝1 cm³，读数差可直接写成立方厘米。能改变形状的橡皮泥可捏成规则长方体或正方体，形状变、体积不变。",84,432,828,24,15,"#78350f");}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="boxnext"){if(state.box<2){state.box++;render();}}
+ else if(a==="boxreset"){state.box=0;render();}
+ else if(a==="preset"){state.preset=Number(v);state.wstep=0;render();}
+ else if(a==="wput"){if(state.wstep===0){state.wstep=1;render();}}
+ else if(a==="wcalc"){if(state.wstep===1){state.wstep=2;render();}}
+ else if(a==="wreset"){state.wstep=0;render();}});
+render();
+</script>
+</body>
+</html>
