@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>多边形 · 互动课件（三年级下册 3.1）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--orange:#c2410c;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>3.1 多边形 · 互动课件</h1>
+ <div class="sub">人教版三年级下册 · 第三单元 长方形和正方形 教材第 39–40 页 ｜ 由线段围成的封闭图形，按边的条数分成三角形、四边形、五边形、六边形……</div></div>
+ <div class="crumb">配套节页：《3.1 多边形》（三年级下册） ｜ “做一做”保持纸笔</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 三年级下册 · 3.1 多边形（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,10,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||15)/2-1,label,{"font-size":o.fs||15,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+function polyPts(n,cx,cy,r,rot){const p=[];for(let i=0;i<n;i++){const a=(rot==null?-Math.PI/2:rot)+i*2*Math.PI/n;p.push((cx+r*Math.cos(a)).toFixed(1)+","+(cy+r*Math.sin(a)).toFixed(1));}return p.join(" ");}
+function verts(n,cx,cy,r,rot){const a=[];for(let i=0;i<n;i++){const t=(rot==null?-Math.PI/2:rot)+i*2*Math.PI/n;a.push([cx+r*Math.cos(t),cy+r*Math.sin(t)]);}return a;}
+const NAMES={3:"三角形",4:"四边形",5:"五边形",6:"六边形"};
+const STEPS=[
+ {tab:"1 认识多边形",title:"活动 1 · 由线段围成的封闭图形",pill:"概念",desc:"点击不同图形，看看它们是由几条线段围成的；圆有曲线，不是多边形。",tips:"多边形：线段首尾相接围成的封闭图形。",expr:"几条线段围成，就是几边形",ruleTitle:"多边形的含义",rule:"由三条线段围成的图形是三角形；四条线段围成的是四边形；五条线段围成的是五边形……它们都是多边形。圆由曲线围成，不是多边形。",scope:"对应教材第 39–40 页花窗与“都是多边形”。"},
+ {tab:"2 按边数分类",title:"活动 2 · 数一数、分一分",pill:"分类",desc:"选一个图形，逐条数边；边的条数和角的个数一样，按边数分成几边形。",tips:"有几条边，就有几个角，就是几边形。",expr:"边数 ＝ 角数",ruleTitle:"按边的条数分类",rule:"可以按边的条数把多边形分成三角形、四边形、五边形、六边形……图形的边数和角的个数相同。",scope:"对应教材第 40 页“按边的条数分一分”。"},
+ {tab:"3 辨一辨",title:"活动 3 · 哪些是多边形",pill:"判断",desc:"逐个判断：是不是由线段围成、有没有封闭。",tips:"线段围成 + 封闭，两个条件缺一不可。",expr:"线段围成 · 封闭",ruleTitle:"判断要点",rule:"多边形必须同时满足：①由线段围成（不能有曲线）；②封闭（首尾相接，没有缺口）。",scope:"对应教材第 40 页分类与做一做。"},
+ {tab:"4 小结核对",title:"活动 4 · 随堂核对",pill:"4 题",desc:"完成 4 题核对，答完显示得分。",tips:"数边数、看曲线、看封闭。",expr:"三、四、五、六边形……",ruleTitle:"核对建议",rule:"先看是否由线段围成，再看是否封闭，最后数边的条数命名。",scope:"核对题依据第 39–40 页编制。"}
+];
+const state={step:0,kind:3,count:0,judge:{},score:0,picks:{}};
+const QUIZ=[
+ {q:"由（ ）条线段围成的图形叫做三角形。",opts:["3","4","5","6"],ans:0,why:"三条线段围成三角形。"},
+ {q:"四边形有（ ）。",opts:["4 条边和 4 个角","3 条边和 3 个角","5 条边和 5 个角","6 条边和 6 个角"],ans:0,why:"四边形有 4 条边、4 个角。"},
+ {q:"下面图形中，是多边形的是（ ）。",opts:["圆","三角形","由曲线围成的图形","没有封口的折线"],ans:1,why:"三角形由线段围成且封闭。"},
+ {q:"六边形有（ ）条边。",opts:["4","5","6","7"],ans:2,why:"六边形由六条线段围成。"}
+];
+const JUDGE=[
+ {key:"tri",ok:true,note:"三角形：3 条线段围成、封闭。"},
+ {key:"circle",ok:false,note:"圆由曲线围成，不是多边形。"},
+ {key:"open",ok:false,note:"折线没有封口，不是封闭图形。"},
+ {key:"hex",ok:true,note:"六边形：6 条线段围成、封闭。"},
+ {key:"rect",ok:true,note:"长方形是四边形，属于多边形。"}
+];
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ if(state.step===1&&![3,4,5,6].includes(state.kind)){state.kind=3;state.count=0;}
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,34,10,"#fff","#99f6e4",1.5);tx(g,78,245,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*17:567,l,{"font-size":14,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function draw(g,i){card(g);if(i===0)d1(g);if(i===1)d2(g);if(i===2)d3(g);if(i===3)d4(g);}
+function shapeBtn(g,x,label,val,on){btn(g,x,262,98,32,label,"kind",val,on,{fs:13});}
+/* 活动1 */
+function d1(g){
+ stem(g,"点一点图形，看它由几条线段围成。");
+ [["3","三角形"],["4","四边形"],["5","五边形"],["6","六边形"],["circle","圆"]].forEach(([v,l],i)=>shapeBtn(g,60+i*106,l,v,state.kind==v));
+ const cx=225,cy=398,r=88;
+ if(state.kind==="circle"){
+  el("circle",{cx,cy,r,fill:"#fff",stroke:"#c2410c","stroke-width":2.5},g);
+  tx(g,cx,cy+6,"圆",{"font-size":26,"font-weight":900,"text-anchor":"middle",fill:"#c2410c"});
+ }else{
+  const n=+state.kind;
+  el("polygon",{points:polyPts(n,cx,cy,r),fill:"#ccfbf1",stroke:"#0f766e","stroke-width":2.5},g);
+  tx(g,cx,cy+6,NAMES[n],{"font-size":24,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+ }
+ rc(g,420,312,184,180,12,"#fff","#99f6e4",1.4);
+ tx(g,436,340,"观察结果",{"font-size":15,"font-weight":800,fill:"#0f766e"});
+ if(state.kind==="circle"){
+  wt(g,"圆是由一条曲线围成的，没有线段和角，不是多边形。",436,368,152,21,13.5,"#9a3412");
+ }else{
+  const n=+state.kind;
+  tx(g,436,372,`${n} 条线段围成`,{"font-size":15,"font-weight":800,fill:"#0f766e"});
+  tx(g,436,402,`${n} 个角`,{"font-size":15,"font-weight":800,fill:"#0f766e"});
+  wt(g,`它是${NAMES[n]}，属于多边形。`,436,432,152,21,13.5,"#166534");
+ }
+ const {kx,ky}=ctrl(g,"概念");
+ rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);
+ wt(g,"多边形由线段首尾相接围成，是封闭图形。\n三角形、四边形、五边形、六边形……都是多边形。",kx+34,ky+86,224,23,13.5,"#374151");
+ bar(g,state.kind==="circle"?"圆由曲线围成，不是多边形。":`${NAMES[state.kind]}由 ${state.kind} 条线段围成，是多边形。`,state.kind!=="circle");
+}
+/* 活动2 数边 */
+function d2(g){
+ stem(g,"选一个图形，点“逐条数边”。");
+ [["3","三角形"],["4","四边形"],["5","五边形"],["6","六边形"]].forEach(([v,l],i)=>shapeBtn(g,60+i*106,l,v,state.kind==v));
+ btn(g,492,262,112,32,state.count>=+state.kind?"数完了":"逐条数边","count",null,state.count<+state.kind,{fs:13});
+ const n=+state.kind,cx=225,cy=400,r=90,vs=verts(n,cx,cy,r);
+ for(let i=0;i<n;i++){
+  const a=vs[i],b=vs[(i+1)%n],done=i<state.count;
+  el("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:done?"#0d9488":"#cbd5e1","stroke-width":done?6:2.5,"stroke-linecap":"round"},g);
+  if(done){const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;tx(g,mx,my+5,String(i+1),{"font-size":14,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});}
+ }
+ el("polygon",{points:polyPts(n,cx,cy,r),fill:"none",stroke:"#0f766e","stroke-width":1.5},g);
+ tx(g,cx,cy+6,state.count>=n?NAMES[n]:`${state.count} / ${n}`,{"font-size":24,"font-weight":900,"text-anchor":"middle",fill:state.count>=n?"#166534":"#64748b"});
+ rc(g,420,312,184,180,12,"#fff","#99f6e4",1.4);
+ tx(g,436,340,"分类",{"font-size":15,"font-weight":800,fill:"#0f766e"});
+ if(state.count>=n){
+  tx(g,436,372,`${n} 条边`,{"font-size":15,"font-weight":800,fill:"#0f766e"});
+  tx(g,436,400,`${n} 个角`,{"font-size":15,"font-weight":800,fill:"#0f766e"});
+  rc(g,434,414,156,58,10,"#f0fdf4","#86efac",1.3);
+  wt(g,`归为「${NAMES[n]}」`,446,438,136,20,14,"#166534");
+ }else{wt(g,"边的条数和角的个数一样，数完再分类。",436,372,152,21,13.5,"#64748b");}
+ const {kx,ky}=ctrl(g,"方法");
+ rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);
+ wt(g,"按边的条数分类：\n3 条边→三角形\n4 条边→四边形\n5 条边→五边形\n6 条边→六边形。",kx+34,ky+86,224,23,13.5,"#374151");
+ bar(g,state.count>=n?`${n} 条边、${n} 个角，是${NAMES[n]}。`:"点“逐条数边”，边数和角数相同。",state.count>=n);
+}
+/* 活动3 判断 */
+function d3(g){
+ stem(g,"判断每个图形是不是多边形，点“是 / 不是”。");
+ const xs=[72,178,284,390,496],cy=352;
+ JUDGE.forEach((it,i)=>{
+  const x=xs[i],res=state.judge[it.key];
+  const grp=el("g",{},g);
+  if(it.key==="tri")el("polygon",{points:polyPts(3,x,cy,34),fill:"#ccfbf1",stroke:"#0f766e","stroke-width":2},grp);
+  if(it.key==="circle")el("circle",{cx:x,cy,r:32,fill:"#fff",stroke:"#c2410c","stroke-width":2},grp);
+  if(it.key==="open"){el("polyline",{points:`${x-30},${cy+26} ${x-10},${cy-24} ${x+12},${cy+20} ${x+30},${cy-18}`,fill:"none",stroke:"#c2410c","stroke-width":2.5},grp);}
+  if(it.key==="hex")el("polygon",{points:polyPts(6,x,cy,32),fill:"#ccfbf1",stroke:"#0f766e","stroke-width":2},grp);
+  if(it.key==="rect")rc(grp,x-32,cy-22,64,44,2,"#ccfbf1","#0f766e",2);
+  /* 按钮 */
+  btn(g,x-46,404,44,26,"是","jbtn",it.key+":1",res===true,{fs:12});
+  btn(g,x+2,404,44,26,"不是","jbtn",it.key+":0",res===false,{fs:12});
+  if(res!==undefined){
+   const good=res===it.ok;
+   tx(g,x,452,good?"✓":"✗",{"font-size":18,"font-weight":900,"text-anchor":"middle",fill:good?"#166534":"#dc2626"});
+  }
+ });
+ /* 反馈条 */
+ const done=Object.keys(state.judge).length;
+ rc(g,60,470,544,52,10,"#fffbeb","#fde68a",1.4);
+ const lastKey=Object.keys(state.judge).pop();
+ let msg=`已判断 ${done} / 5 个。`;
+ if(lastKey){const it=JUDGE.find(j=>j.key===lastKey);const ok=state.judge[lastKey]===it.ok;msg=(ok?"判断正确：":"再想想：")+it.note;}
+ wt(g,msg,76,492,512,19,13.5,"#92400e");
+ const {kx,ky}=ctrl(g,"判断");
+ rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);
+ wt(g,"多边形两个条件：\n① 由线段围成（不能是曲线）；\n② 封闭（首尾相接，没有缺口）。",kx+34,ky+86,224,23,13.5,"#374151");
+ bar(g,done===5?"5 个图形判断完成：三角形、六边形、长方形是多边形。":"逐个判断，注意曲线和缺口。",done===5);
+}
+/* 活动4 */
+function d4(g){
+ rc(g,60,232,876,120,14,"#f0fdfa","#99f6e4",1.5);tx(g,84,266,"分类链",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ const cats=[["3 条边","三角形"],["4 条边","四边形"],["5 条边","五边形"],["6 条边","六边形"]];
+ cats.forEach((c,i)=>{const x=84+i*208;rc(g,x,282,190,52,10,"#fff","#99f6e4",1.3);tx(g,x+95,305,c[0],{"font-size":14,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});tx(g,x+95,326,c[1],{"font-size":13,"text-anchor":"middle",fill:"#374151"});});
+ rc(g,60,372,876,150,14,"#fffbeb","#fde68a",1.5);tx(g,84,404,"判断口诀",{"font-size":17,"font-weight":800,fill:"#92400e"});
+ wt(g,"先看是不是线段围成（圆是曲线，排除），再看有没有封口（不封闭的折线排除），最后数边的条数：几条边就是几边形，边数和角数相同。",84,432,828,24,15,"#78350f");
+}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="kind"){state.kind=isNaN(+v)?v:+v;state.count=0;render();}
+ else if(a==="count"){state.count=Math.min(+state.kind,state.count+1);render();}
+ else if(a==="jbtn"){const[k,val]=v.split(":");state.judge[k]=val==="1";render();}});
+render();
+</script>
+</body>
+</html>
