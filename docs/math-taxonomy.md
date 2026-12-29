@@ -64,6 +64,8 @@ Marble 原表（`data/cache/marble/topics.json`）只有一层：12 个平级 do
    - 在 `marble_map.json` 的 `themes` 里给它挂一个 Marble 域（写明理由）；
    - 在 `math_taxonomy.py` 里把它加进某个子分支的 `themes`；
    - 若它挂的域不在该子分支的 `marble` 袋里，自检会报「主题落在别的域」——要么换袋子，要么改挂法。
+   - 新增块 / 分支 / 子分支时一并写 `brief`（一句分类层面的描述，不带条数）：纯结构页
+     `output/web/math-taxonomy.html` 直接把它当副标题用，缺了那里会空一行。
 2. **Marble 新增 / 改名 domain**
    - 必须挂进某个子分支的 `marble` 里，且只能挂一次（自检会报「域被挂进了两个子分支」）；
    - 学会判断它属哪一支：数、运算、数论性质 → 算术/数论；空间与度量 → 欧几里得几何；
@@ -120,3 +122,7 @@ Marble 原表（`data/cache/marble/topics.json`）只有一层：12 个平级 do
 - 学段：Marble 数学 514 条全在 **3–15 岁**（上端 ≥16 岁 0 条、6 岁前 29 条）；我方 **6–15 岁**
   （人教小学 12 册 + 初中 6 册）。高中数学（人教 A 版 5 册）有节页、**无概念层**，未进对照；
   `data/marble_hs/` 的官方高中与预科扩展里没有数学。故 20 个结构位是「双方都空」，不是「它有我无」。
+- 纯结构页 `output/web/math-taxonomy.html`（D-728）：只读本文件的 `BLOCKS`，画「块 → 分支 →
+  子分支 / 结构位」的横向树，**不含任何条数与对照**，单文件零 JS；`build_math_taxonomy_page.py`
+  生成，`marble.html` 数学面板的口径行末尾有药丸链过去。
+

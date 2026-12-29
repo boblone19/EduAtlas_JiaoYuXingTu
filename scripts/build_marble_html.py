@@ -402,6 +402,7 @@ def panel_math(s):
                ("学段", "它 3–15 岁 / 我 6–15 岁"),
                ("树的层级", "3 块 / 8 子分支 / %d 行" % n_leaf),
                ("粒度换算率", "%.2f" % s["rate"])],
+        pill=("↗ 数学结构总图", "math-taxonomy.html", "只看分类、不含任何条数的纯结构页"),
         legend=[("light", "Marble Mathematics"), ("dark", "本项目（人教 18 册）"),
                 ("hatch", "斜纹 = 活动页补录"),
                 ("text", "灰字 = 我方子集（相加即该行「我」）；带 = 只做小计")],
@@ -680,6 +681,10 @@ for i, s in enumerate(S.SCOPES):
               % (M_LIGHT if k == "light" else M_DARK, t))
         for k, t in p["legend"]))
     stat_html = "".join('<li>%s <b>%s</b></li>' % (k, v) for k, v in p["stats"])
+    if p.get("pill"):
+        _t, _href, _tip = p["pill"]
+        stat_html += ('<li class="pill"><a href="%s" title="%s">%s</a></li>'
+                      % (_href, _tip, _t))
     panels.append("""
   <div class="panel" role="tabpanel" id="pn-%(id)s" aria-labelledby="tb-%(id)s"%(on)s>
   <p class="eyebrow">%(kicker)s</p>
@@ -738,6 +743,9 @@ HTML = """<!DOCTYPE html>
 .stats li{padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:#fafbfc;
   font:400 12.5px/1.7 "Microsoft YaHei",sans-serif;color:#8a8a92;white-space:nowrap}
 .stats b{color:var(--blue-deep);font-weight:600}
+.stats li.pill{padding:0;border-color:var(--blue-tag);background:var(--blue-soft)}
+.stats li.pill a{display:block;padding:3px 11px;color:var(--blue);font-weight:600}
+.stats li.pill a:hover{background:#dcecf8;border-radius:999px}
 .chart{margin:4px 0 4px;overflow-x:auto;overflow-y:hidden}
 .chart svg{display:block;width:100%%;min-width:1000px;height:auto}
 .legend{display:flex;flex-wrap:wrap;gap:18px;margin:12px 0 26px;

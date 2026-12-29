@@ -363,6 +363,9 @@ body.guide{--berry:#b0243a;--grass:#16794f;--sky:#0b63b6;--paper-2:#f0f1f4;
 .stats li{padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:#fafbfc;
   font:400 12.5px/1.7 "Microsoft YaHei",sans-serif;color:#8a8a92;white-space:nowrap}
 .stats b{color:var(--blue-deep);font-weight:600}
+.stats li.pill{padding:0;border-color:var(--blue-tag);background:var(--blue-soft)}
+.stats li.pill a{display:block;padding:3px 11px;color:var(--blue);font-weight:600}
+.stats li.pill a:hover{background:#dcecf8;border-radius:999px}
 .chart{margin:4px 0 4px;overflow-x:auto;overflow-y:hidden}
 .chart svg{display:block;width:100%;min-width:1000px;height:auto}
 .legend{display:flex;flex-wrap:wrap;gap:18px;margin:12px 0 26px;
@@ -424,7 +427,7 @@ footer a{border-bottom:1px solid var(--blue-tag)}
   <h3>Marble 数学切成 514 条，我们 18 册切成 423 条</h3>
   <p class="lede">这一块不再切小学 / 初中。同一套 taxonomy、同一个科目，切两段只是换年龄带，同一个领域在小学段说「它细」、在初中段说「我细」——那是尺子被截成两段，不是两个结论。Marble 数学全量 <b>514 条</b>，我们人教 18 册 103 个单元切出 <b>423 条</b>（小学 237 条 / 初中 186 条，其中活动页补录 47 条），换算率 <b>1.22</b>。两张原表都只有<b>一层</b>：它 12 个平级 domain、我们 23 个主题，中间没有父级——所以加减、乘除、分数会跟几何、代数并排成六格，看着像六个平级学科。本页在那层上面补了两级：<b>3 个块</b>（基础与逻辑 / 纯数学 / 应用与交叉）→<b>4 个分支</b>（代数学 / 几何学与拓扑学 / 分析学 / 离散数学 …）→<b>8 个子分支</b>（算术 / 数论 / 初等代数 / 欧几里得几何 / 解析几何 / 概率论 / 数理统计 / 数学思维与推理）。子分支里有多个域的（算术 6 格、欧几里得几何 2 格）再展开成<b>域行</b>，一个域一行、各自两条；本学段确实没有内容的 20 个分支（线性代数、微积分、拓扑学 …）压成一行结构位小字，不占条数。</p>
   <p class="scope">口径五条，改任何一条结论都会翻：<b>①</b> 每个教材主题只挂一个 Marble 域，挂法按 Marble 的切法（小数并进 Fractions、百分数并进 Ratio &amp; Proportion、运算律进 Mathematical Thinking），不按教材的切法；<b>②</b> Marble 侧取 Mathematics 全部 514 条，<b>不切年龄带</b>——因为我方是 18 册全域，切年龄就没有可比的一边；<b>③</b> 我方 = 进图 376 条 + 活动页补录 47 条 = <b>423 条</b>，activity / review 不入，「整理和复习」这类跨主题单元不挂域；<b>④</b> 湘教补充册（hn）不算「人教版数学」，单列在口径里、不进分母；<b>⑤</b> 块 / 分支 / 子分支三层与那 20 个结构位是本页加的<b>展示层</b>，Marble 原表 12 个 domain 平级无父级——三层只做小计与归位，条数、换算率、判定阈值一个字没改（唯一一处归位改动：因数与倍数→数论、位置与方向→解析几何）。</p>
-  <ul class="stats"><li>Marble 数学 <b>514 条</b></li><li>本项目人教 <b>18 册 423 条</b></li><li>学段 <b>它 3–15 岁 / 我 6–15 岁</b></li><li>树的层级 <b>3 块 / 8 子分支 / 14 行</b></li><li>粒度换算率 <b>1.22</b></li></ul>
+  <ul class="stats"><li>Marble 数学 <b>514 条</b></li><li>本项目人教 <b>18 册 423 条</b></li><li>学段 <b>它 3–15 岁 / 我 6–15 岁</b></li><li>树的层级 <b>3 块 / 8 子分支 / 14 行</b></li><li>粒度换算率 <b>1.22</b></li><li class="pill"><a href="math-taxonomy.html" title="只看分类、不含任何条数的纯结构页">↗ 数学结构总图</a></li></ul>
   <div class="chart"><svg viewBox="0 0 1120 1380" role="img" aria-label="math 的对照图">
 <defs><pattern id="hsup" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#f6f6f8" stroke-width="2.4" opacity=".75"/></pattern></defs>
 <rect x="0" y="26" width="1120" height="34" rx="4" fill="#e7e9ef"/>
