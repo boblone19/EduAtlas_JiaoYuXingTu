@@ -32,7 +32,7 @@ BAR_W = 452
 BADGE_X = 760
 BADGE_W = 96
 ROW_H = 58
-GROUP_H = 46        # 一级分组带的高度（D-722：数学那块「父级小计 + 缩进子域」）
+LEAF_H = 64         # D-724：带子集灰字的子分支行（块带 / 分支带高度见 _row_h）
 TOP = 22
 
 M_LIGHT = "#bfe0f4"   # 它那条：浅蓝，取首页 --blue-tag
@@ -63,14 +63,49 @@ def ticks(rows):
     return 100
 
 
+def _en_lines(r):
+    """英文名折行：SVG 不会自动换行，名字长了会钻到条下面（压住它的正是后画的深蓝条）。"""
+    en = r.get("en") or ""
+    if not en:
+        return [""]
+    tx = 36 if r.get("ind") else 18
+    room = (LAB_W - tx - 4) / 6.4          # 12.5px 下大约能放几个字符
+    if len(en) <= room:
+        return [en]
+    if " & " in en:
+        head, tail = en.split(" & ", 1)
+        return [head, "& " + tail]
+    words, acc = en.split(" "), ""
+    for i, w in enumerate(words):
+        if acc and len(acc) + len(w) > len(en) / 2.0:
+            return [acc.strip(), " ".join(words[i:])]
+        acc += w + " "
+    return [en]
+
+
+def _row_h(r):
+    """每行高度：块带 46、分支带 36、子分支带 34、结构位小字 32、带子集的 64、普通行 58。"""
+    k = r.get("kind", "leaf")
+    if k in ("block", "sub", "mid", "grey"):
+        return {"block": 46, "sub": 36, "mid": 34, "grey": 32}[k]
+    if r.get("themes") or r.get("dom"):
+        return LEAF_H + 16 * (len(_en_lines(r)) - 1 if r.get("zh") else 0)
+    return ROW_H
+
+
 def chart(rows):
-    """一张双条图。左 = Marble，右 = 我方；斜纹那段 = 活动页补录（只有小学那块有）。"""
+    """一张双条图。左 = Marble，右 = 我方；斜纹那段 = 活动页补录（只有小学那块有）。
+
+    D-724：数学那块的分类补了两级——三大块（块带）与分支（分支带）都只做小计、不画条，
+    父级条数是孩子相加，画成条会跟子行混读；本学段没有内容的分支压成一行结构位小字；
+    子分支行下面再挂一行灰字列我方子集（人教主题），子集条数相加就等于该行「我」。
+    """
     # 刻度必须按两侧最大取，不能只看 Marble 侧：
     # 科学那块物质与材料 82 条 > Marble 最大 59，只按 59 定标尺，我方那条会冲出图外压住徽章
-    leaf = [r for r in rows if not r.get("group")]
+    leaf = [r for r in rows if r.get("kind", "leaf") == "leaf"]
     mx = max(max(r["mar"] for r in leaf), max(r["our"] for r in leaf)) or 1
     unit = BAR_W / float(mx)
-    h = TOP + sum(GROUP_H if r.get("group") else ROW_H for r in rows) + 46
+    h = TOP + sum(_row_h(r) for r in rows) + 46
     out = []
     A = out.append
     A('<defs><pattern id="hsup" width="8" height="8" patternUnits="userSpaceOnUse" '
@@ -78,35 +113,70 @@ def chart(rows):
       '<line x1="0" y1="0" x2="0" y2="8" stroke="#f6f6f8" stroke-width="2.4" opacity=".75"/>'
       '</pattern></defs>')
     y = TOP
-    for i, r in enumerate(rows):
-        if r.get("group"):
-            # 一级分组带：只做小计，不画双条（父级的条数=几个孩子相加，画成条会和子域混读）
-            A('<rect x="0" y="%d" width="%d" height="%d" rx="4" fill="#f0f1f4"/>'
-              % (y + 6, W, GROUP_H - 14))
-            A('<text x="12" y="%d" font-size="13.5" font-weight="600" fill="%s">%s · %s</text>'
-              % (y + 26, INK, esc(r["cn"]), esc(r["en"])))
-            A('<text x="%d" y="%d" text-anchor="end" font-size="12" fill="#5f5f67">'
-              '它 %d 条 · 我 %d 条 · %d 个子域</text>'
-              % (W - 12, y + 26, r["mar"], r["our"], r["n"]))
-            y += GROUP_H
+    prev = None
+    for r in rows:
+        k = r.get("kind", "leaf")
+        if k in ("block", "sub", "mid"):
+            tall = {"block": 46, "sub": 36, "mid": 34}[k]
+            fill = "#e7e9ef" if k == "block" else ("#f1f2f5" if k == "sub" else "#f7f8fa")
+            A('<rect x="0" y="%d" width="%d" height="%d" rx="4" fill="%s"/>'
+              % (y + 4, W, tall - 12, fill))
+            if k == "mid":
+                # 第三层：子分支带（算术 / 欧几里得几何），只做小计，孩子是域行
+                A('<text x="42" y="%d" font-size="12.5" font-weight="600" fill="#4a4a52">'
+                  '%s · %s · %d 个域</text>'
+                  % (y + 22, esc(r["cn"]), esc(r["en"]), r["n"]))
+                A('<text x="%d" y="%d" text-anchor="end" font-size="11.5" fill="#6a6a72">'
+                  '它 %d 条 · 我 %d 条</text>' % (W - 12, y + 22, r["mar"], r["our"]))
+                y += tall
+                prev = k
+                continue
+            if k == "block":
+                A('<text x="12" y="%d" font-size="13.5" font-weight="700" fill="%s">'
+                  '%s · %s</text>' % (y + 26, INK, esc(r["cn"]), esc(r["en"])))
+                A('<text x="%d" y="%d" text-anchor="end" font-size="12" fill="#6a6a72">'
+                  '它 %d 条 · 我 %d 条</text>' % (W - 12, y + 26, r["mar"], r["our"]))
+            else:
+                A('<text x="26" y="%d" font-size="12.5" font-weight="600" fill="%s">'
+                  '%s · %s · %d 个子分支</text>'
+                  % (y + 24, "#4a4a52", esc(r["cn"]), esc(r["en"]), r["n"]))
+                A('<text x="%d" y="%d" text-anchor="end" font-size="11.5" fill="#6a6a72">'
+                  '它 %d 条 · 我 %d 条</text>' % (W - 12, y + 24, r["mar"], r["our"]))
+            y += tall
+            prev = k
             continue
-        tx = 18 if r.get("child") else 0
+        if k == "grey":
+            A('<text x="26" y="%d" font-size="11.5" fill="#8a8a92">%s</text>'
+              % (y + 20, esc(r.get("text", ""))))
+            y += _row_h(r)
+            prev = "grey"
+            continue
+        tx = 36 if r.get("ind") else (18 if r.get("child") or r.get("zh") else 0)
         ml = r["mar"] * unit
         ol = r["our"] * unit
-        nm = wrap_name(r["domain"])
-        sub = r["cn"] + ("（补录 %d）" % r["sup"] if r["sup"] else "")
-        if len(nm) == 1:
-            A('<text x="%d" y="%d" font-size="13.5" font-weight="600" fill="%s">%s</text>'
-              % (tx, y + 14, INK, esc(nm[0])))
-            A('<text x="%d" y="%d" font-size="12.5" fill="%s">%s</text>'
-              % (tx, y + 32, SUB, esc(sub)))
+        if r.get("zh"):
+            # 数学那块：子分支是「我们的名字」，中文在前，英文跟着
+            A('<text x="%d" y="%d" font-size="13.5" font-weight="600" fill="%s">%s%s</text>'
+              % (tx, y + 15, INK, esc(r["cn"]),
+                 "（补位）" if r.get("fill") else ""))
+            for i, ln in enumerate(_en_lines(r)):
+                A('<text x="%d" y="%d" font-size="12.5" fill="%s">%s</text>'
+                  % (tx, y + 33 + 16 * i, SUB, esc(ln)))
         else:
-            A('<text x="%d" y="%d" font-size="12.5" font-weight="600" fill="%s">%s</text>'
-              % (tx, y + 11, INK, esc(nm[0])))
-            A('<text x="%d" y="%d" font-size="12.5" font-weight="600" fill="%s">%s</text>'
-              % (tx, y + 26, INK, esc(nm[1])))
-            A('<text x="%d" y="%d" font-size="12.5" fill="%s">%s</text>'
-              % (tx, y + 43, SUB, esc(sub)))
+            nm = wrap_name(r["domain"])
+            sub = r["cn"] + ("（补录 %d）" % r["sup"] if r["sup"] else "")
+            if len(nm) == 1:
+                A('<text x="%d" y="%d" font-size="13.5" font-weight="600" fill="%s">%s</text>'
+                  % (tx, y + 14, INK, esc(nm[0])))
+                A('<text x="%d" y="%d" font-size="12.5" fill="%s">%s</text>'
+                  % (tx, y + 32, SUB, esc(sub)))
+            else:
+                A('<text x="%d" y="%d" font-size="12.5" font-weight="600" fill="%s">%s</text>'
+                  % (tx, y + 11, INK, esc(nm[0])))
+                A('<text x="%d" y="%d" font-size="12.5" font-weight="600" fill="%s">%s</text>'
+                  % (tx, y + 26, INK, esc(nm[1])))
+                A('<text x="%d" y="%d" font-size="12.5" fill="%s">%s</text>'
+                  % (tx, y + 43, SUB, esc(sub)))
         A('<rect x="%d" y="%d" width="%.1f" height="11" rx="3" fill="%s"/>'
           % (BAR_X, y + 8, max(ml, 2), M_LIGHT))
         if r["our"]:
@@ -125,7 +195,11 @@ def chart(rows):
             A('<text x="%.0f" y="%d" font-size="11.5" fill="%s">%d</text>'
               % (BAR_X + ol + 6, y + 32, "#0a4f92", r["our"]))
         v = r["verdict"] if "verdict" in r else None
-        if "gran" in r:
+        if r.get("fill"):
+            # 补位行：它没有对口域，只写「我方几条」，不给缺/细判定
+            bg, bd, fg = "#eaf4fb", "#bfe0f4", "#0a4f92"
+            txt = "补位 %d 条" % r["our"]
+        elif "gran" in r:
             # 英语块专用：只给两侧条数比，不出「缺」。它一条 = 一个能力点，我一条 = 一个单元目标，
             # 125 : 2 读成「缺 123 条」会变成假缺口——真判定在逐条迁移三类里。
             bg, bd, fg = "#fafbfc", "#e4e5e9", "#8a8a92"
@@ -152,10 +226,21 @@ def chart(rows):
           % (BADGE_X, y + 6, BADGE_W, bg, bd))
         A('<text x="%d" y="%d" text-anchor="middle" font-size="11.5" fill="%s">%s</text>'
           % (BADGE_X + BADGE_W / 2, y + 21, fg, txt))
-        if i and not rows[i - 1].get("group"):
+        if r.get("themes") or r.get("dom"):
+            # 子集灰字：我这一行 = 下面这些教材主题相加，所以只列数、不画条；
+            # 单域的子分支行（初等代数 / 概率论 …）先把它的域名摆出来，读者才知道它对的是哪一格
+            parts = " · ".join("%s %d%s" % (t["cn"], t["n"],
+                                            "（补 %d）" % t["sup"] if t["sup"] else "")
+                               for t in (r.get("themes") or []))
+            txt = ("它 %s %d 条；" % (r["dom"], r["mar"]) if r.get("dom") else "")
+            txt += ("我 %d 条 = %s" % (r["our"], parts)) if parts else "我 0 条"
+            A('<text x="%d" y="%d" font-size="11.5" fill="#8f939c">%s</text>'
+              % (tx, y + 52 + 16 * (len(_en_lines(r)) - 1 if r.get("zh") else 0), esc(txt)))
+        if prev == "leaf":
             A('<line x1="0" y1="%d" x2="%d" y2="%d" stroke="%s"/>'
               % (y - 6, W, y - 6, LINE))
-        y += ROW_H
+        y += _row_h(r)
+        prev = "leaf"
     ay = y - 6
     A('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s"/>'
       % (BAR_X, ay, BAR_X + BAR_W, ay, LINE))
@@ -196,6 +281,7 @@ def chn_author_tail(domain_cn, word):
 def panel_math(s):
     import json
     import build_marble_compare as M
+    import math_taxonomy as MT
     import unit_theme as UT
     n_dec = sum(1 for c in json.load(open(M.CONCEPTS, encoding="utf-8"))["concepts"]
                 if c["subject"] == "math" and c["type"] in ("concept", "skill")
@@ -206,53 +292,76 @@ def panel_math(s):
         return sum(1 for x in M.mall if x["domain"] == d
                    and x["ageRangeStart"] >= lo and x["ageRangeEnd"] <= hi)
     n_geo_pri, n_geo_jun = _band("Geometry", 5, 13), _band("Geometry", 11, 16)
-    n_alg_pri, n_alg_jun = _band("Algebra", 5, 13), _band("Algebra", 11, 16)
     rows = {r["domain"]: r for r in s["rows"]}
-    geo, alg = rows["Geometry"], rows["Algebra"]
-    cnt = rows["Counting & Cardinality"]
-    frac = rows["Fractions"]
+    geo, mea, frac = rows["Geometry"], rows["Measurement"], rows["Fractions"]
+    mdiv, cnt = rows["Multiplication & Division"], rows["Counting & Cardinality"]
+    n_struct = (sum(len(b.get("empty") or []) for b in MT.BLOCKS)
+                + sum(len(br.get("empty") or [])
+                      for b in MT.BLOCKS for br in b.get("branches", [])))
+    n_leaf = len([r for r in s["tree"] if r.get("kind") == "leaf"])
     lede = (
         "这一块不再切小学 / 初中。同一套 taxonomy、同一个科目，切两段只是换年龄带，"
         "同一个领域在小学段说「它细」、在初中段说「我细」——那是尺子被截成两段，不是两个结论。"
         "Marble 数学全量 <b>%d 条</b>，我们人教 %d 册 %d 个单元切出 <b>%d 条</b>"
-        "（小学 %d 条 / 初中 %d 条，其中活动页补录 %d 条），换算率 <b>%.2f</b>："
-        "两边颗粒差不多一样粗，所以这一块可以逐个领域直接比，不用先做年龄折算。"
-        "它的 %d 个 domain 里同族的归在两道路组带下：数与运算 %d 个子域、测量·数据·概率 %d 个子域；"
-        "几何 / 代数 / 数学思维不成组，仍各自一行。"
+        "（小学 %d 条 / 初中 %d 条，其中活动页补录 %d 条），换算率 <b>%.2f</b>。"
+        "两张原表都只有<b>一层</b>：它 %d 个平级 domain、我们 %d 个主题，中间没有父级——"
+        "所以加减、乘除、分数会跟几何、代数并排成六格，看着像六个平级学科。"
+        "本页在那层上面补了两级：<b>%d 个块</b>（基础与逻辑 / 纯数学 / 应用与交叉）→"
+        "<b>%d 个分支</b>（代数学 / 几何学与拓扑学 / 分析学 / 离散数学 …）→"
+        "<b>8 个子分支</b>（算术 / 数论 / 初等代数 / 欧几里得几何 / 解析几何 / 概率论 / 数理统计 / 数学思维与推理）。"
+        "子分支里有多个域的（算术 6 格、欧几里得几何 2 格）再展开成<b>域行</b>，一个域一行、各自两条；"
+        "本学段确实没有内容的 %d 个分支（线性代数、微积分、拓扑学 …）压成一行结构位小字，不占条数。"
         % (s["n_mar"], s["n_books"], s["n_units"], s["n_our"], s["n_pri"], s["n_jun"],
-           s["n_sup"], s["rate"], len(s["rows"]),
-           len(s["groups"][0]["kids"]), len(s["groups"][1]["kids"])))
+           s["n_sup"], s["rate"], len(rows), 23,
+           len(MT.BLOCKS),
+           sum(len(b.get("branches") or []) for b in MT.BLOCKS), n_struct))
     notes = "\n".join([
-        note("为什么上面多了两道分组带",
-             "Marble 原表（<code>topics.json</code>）的 %d 个数学 domain 是<b>平级</b>的，没有父级；"
-             "可它把「数与运算」这一个家族切成了六格（数数与基数 / 数的表示与位值 / 加减 / 乘除 / 分数 / 比与比例），"
-             "六格并排看着像六个平级学科。本页在上面加一层组带，把同族的合到一起："
-             "组带只做<b>小计</b>（它 %d 条 / 我 %d 条），子域下面仍然是它自己那两行条数与判定，"
-             "条数、换算率、徽章阈值一个字没改。"
-             % (len(s["rows"]), s["groups"][0]["mar"], s["groups"][0]["our"])),
-        note("两个可以翻的分组判断",
-             "「比与比例」挂在数与运算下——它讲的是数量之间的关系（倍数、单价、按比分配），不是式的运算；"
-             "若按「比例是函数的前置」把它挪到代数下，代数那行会从 %d 条变成 %d 条。"
-             "「概率」和测量、数据放在一组——小学到初中它都跟统计一起教；"
-             "要单列成第 6 个一级域也只动摆法，不动数。"
-             % (alg["mar"], alg["mar"] + rows["Ratio & Proportion"]["mar"])),
-        note("几何那一行",
-             "它 %d 条，我们 %d 条，判「我细得多」。它这 %d 条里有 %d 条落在 5–13 岁段、"
-             "11–16 岁段只剩 %d 条；而教材的几何是逐年累加的（一年级认图形、四年级角与平行、"
-             "六年级圆、八上全等、九下相似与圆），几乎每册都开一块，合起来就是我们条数多。"
-             % (geo["mar"], geo["our"], geo["mar"], n_geo_pri, n_geo_jun)),
-        note("代数那一行",
-             "它 %d 条，我们 %d 条。原因一样：它的代数 %d 条在 5–13 岁段、%d 条在 11–16 岁段，"
-             "而人教从七年级上册的有理数、整式、一元一次方程到九上的二次函数是一条贯通的线，"
-             "所以高年龄段是我们密得多。" % (alg["mar"], alg["our"], n_alg_pri, n_alg_jun)),
-        note("数数与基数 %d 条只有它有" % cnt["mar"],
-             "它有一整格是「数数、一一对应、基数」——那是 3–6 岁的前数学；"
-             "人教从一年级上册「20 以内数的认识」起步，没有把「数数」单列成一条线，"
-             "所以这一格我们是 0。不是缺，是学段起点不同。"),
+        note("加减、乘除为什么不再各占一行",
+             "Marble 把「数与运算」这一族切成六格<b>平级</b>域：数数与基数 %d、数的表示与位值 %d、"
+             "加减 %d、乘除 %d、分数 %d、比与比例 %d——六格并排，像六个平级学科，其实是同一条线。"
+             "本页把它们收进一条子分支带「算术 %d / %d」，六格在带下各自留行、各自两条，"
+             "判定仍用原来那条阈值。唯一的改动在乘除那一格：它从 %d 条变成 %d 条，"
+             "因为「因数与倍数」那 3 条挪去了数论补位（见下面第 3 条）。"
+             % (cnt["mar"], rows["Number Representation & Place Value"]["mar"],
+                rows["Addition & Subtraction"]["mar"], mdiv["mar"], frac["mar"],
+                rows["Ratio & Proportion"]["mar"], 234, 125, mdiv["our"] + 3, mdiv["our"])),
+        note("算术那 125 条是怎么加出来的",
+             "数的认识 37 + 加减法 14 + 乘除法 23 + 分数 22 + 小数 16 + 比和比例 8 + 百分数 5 = 125。"
+             "按 Marble 的口径，小数并进<b>分数</b>那一格（59 对我 38），百分数并进<b>比与比例</b>"
+             "（18 对我 13）——所以带下六行的「我」不是六个教材主题，而是七个小主题按 Marble 的口径合过之后的样子；"
+             "灰字就是每行的账，相加正好等于该行与带上的数。"),
+        note("两行「补位」是什么意思",
+             "数论 %d 条、解析几何 %d 条，都是<b>它没有单列域</b>、而教材确实有内容的地方："
+             "因数与倍数（质数合数、公因数公倍数）原算在乘除里，位置与方向（数对、方向与距离、"
+             "平面直角坐标系）原算在几何里。补齐父级时把它们各自归位，代价是那两格跟着变："
+             "乘除 %d→%d 条、几何 %d→%d 条，判定相应变动——这两行因此只写「补位几条」，"
+             "不给「缺 / 更细」的徽章。"
+             % (3, 6, mdiv["our"] + 3, mdiv["our"], geo["our"] + 6, geo["our"])),
+        note("结构位小字：%d 个本学段没内容的分支" % n_struct,
+             "线性代数、抽象代数、微分几何、代数几何、拓扑学、微积分、实分析与复分析、微分方程、"
+             "泛函分析、调和分析、组合数学、图论、运筹学与最优化、计算数学与数值分析、博弈论、"
+             "信息论与密码学、金融数学与精算学、数理逻辑、集合论、范畴论——人教 18 册只到初中，"
+             "这些确实还没有。列它们的用处是：这张图是<b>完整的一棵树</b>，不是只画有数的那几枝；"
+             "将来开高中册、大学先修册，就照这些位置往里填。"),
+        note("数学思维那一格是过程，不是内容",
+             "它 %d 条 / 我 %d 条，两边都不是「一块知识」：它是写过程、选策略、找规律。"
+             "我这里的 %d 条其实是运算律与四则混合运算——严格说属算术。本页按 Marble 的合并方式"
+             "把它单列成子分支；若把它并进算术，算术会变成 %d 条。"
+             % (rows["Mathematical Thinking"]["mar"], rows["Mathematical Thinking"]["our"],
+                rows["Mathematical Thinking"]["our"], 125 + rows["Mathematical Thinking"]["our"])),
         note("分数这一行取决于小数放哪",
-             "本图按 Marble 的切法把小数并进 Fractions，于是 %d 比 %d。"
-             "若按教材口径让小数独立成一线（小数那 %d 条划走），分数立刻掉到 %d 条，判定会翻。"
-             "同一块内容，两个相反结论。" % (frac["mar"], frac["our"], n_dec, frac["our"] - n_dec)),
+             "本页按 Marble 的切法把小数并进分数：分数 %d 对我 %d（%d = 分数 22 + 小数 %d）。"
+             "若让小数在算术里独立成一行，分数会掉到 22 对 %d，判定跟着翻。"
+             "同一块内容，两个相反结论——所以小数放哪要先说清。"
+             % (frac["mar"], frac["our"], frac["our"], n_dec, frac["mar"])),
+        note("几何与测量为什么合成一行带",
+             "几何 %d 对我 %d、测量 %d 对我 %d，两边都判「我细得多 / 相当」，"
+             "所以并进「欧几里得几何」这条带（测量是它的度量部分：周长、面积、体积、单位换算）。"
+             "它几何那 %d 条里有 %d 条落在 5–13 岁段、11–16 岁段只剩 %d 条；"
+             "教材的几何是逐年累加的（一年级认图形、四年级角与平行、六年级圆、八上全等、九下相似与圆），"
+             "几乎每册都开一块，合起来就是我们条数多。"
+             % (geo["mar"], geo["our"], mea["mar"], mea["our"],
+                geo["mar"], n_geo_pri, n_geo_jun)),
         note("结构差异",
              "Marble 的 %d 条之间有 %s 条前置边（hard/soft + 一句理由），同一个概念可以跨年龄反复出现；"
              "我们一条概念绑一册教材的一条目标，没有前置边，先后关系只能从册次读。"
@@ -260,27 +369,28 @@ def panel_math(s):
              % (s["n_all"], "{:,}".format(s["n_edges"]))),
     ])
     return dict(
-        kicker="对照 ① · 人教版数学（小学 + 初中 18 册）× Marble Mathematics（全量 514 条）",
+        kicker="对照 ① · 人教版数学（小学 + 初中 18 册）× Marble Mathematics（全量 %d 条）" % s["n_mar"],
         h1="Marble 数学切成 %d 条，我们 18 册切成 %d 条" % (s["n_mar"], s["n_our"]),
         lede=lede,
-        scope=("口径五条，改任何一条结论都会翻：<b>①</b> 每个教材主题只挂一个 Marble domain，"
-               "挂法按 Marble 的切法（小数并进 Fractions、运算律进 Mathematical Thinking），不按教材的切法；"
+        scope=("口径五条，改任何一条结论都会翻：<b>①</b> 每个教材主题只挂一个 Marble 域，"
+               "挂法按 Marble 的切法（小数并进 Fractions、百分数并进 Ratio &amp; Proportion、"
+               "运算律进 Mathematical Thinking），不按教材的切法；"
                "<b>②</b> Marble 侧取 Mathematics 全部 %d 条，<b>不切年龄带</b>——"
                "因为我方是 18 册全域，切年龄就没有可比的一边；"
                "<b>③</b> 我方 = 进图 %d 条 + 活动页补录 %d 条 = <b>%d 条</b>，activity / review 不入，"
                "「整理和复习」这类跨主题单元不挂域；<b>④</b> 湘教补充册（hn）不算「人教版数学」，"
-               "单列在口径里、不进分母；<b>⑤</b> 两条分组带是本页加的<b>展示层</b>，"
-               "Marble 原表 %d 个 domain 平级无父级，组带只做小计，不新增、不合并任何一条。"
-               % (s["n_mar"], s["n_orig"], s["n_sup"], s["n_our"], len(s["rows"]))),
+               "单列在口径里、不进分母；<b>⑤</b> 块 / 分支 / 子分支三层与那 %d 个结构位是本页加的"
+               "<b>展示层</b>，Marble 原表 %d 个 domain 平级无父级——三层只做小计与归位，"
+               "条数、换算率、判定阈值一个字没改（唯一一处归位改动：因数与倍数→数论、位置与方向→解析几何）。"
+               % (s["n_mar"], s["n_orig"], s["n_sup"], s["n_our"], n_struct, len(rows))),
         stats=[("Marble 数学", "%d 条" % s["n_mar"]),
                ("本项目人教", "%d 册 %d 条" % (s["n_books"], s["n_our"])),
-               ("小学 / 初中", "%d / %d 条" % (s["n_pri"], s["n_jun"])),
+               ("树的层级", "3 块 / 8 子分支 / %d 行" % n_leaf),
                ("粒度换算率", "%.2f" % s["rate"])],
         legend=[("light", "Marble Mathematics"), ("dark", "本项目（人教 18 册）"),
-                ("hatch", "斜纹 = 活动页补录")],
+                ("hatch", "斜纹 = 活动页补录"),
+                ("text", "灰字 = 我方子集（相加即该行「我」）；带 = 只做小计")],
         notes=notes)
-
-
 
 
 def panel_sci(s):
@@ -543,12 +653,14 @@ panels = []
 for i, s in enumerate(S.SCOPES):
     p = {"math": panel_math, "sci": panel_sci,
          "hist": panel_hist, "chn": panel_chn, "eng": panel_eng}[s["id"]](s)
-    h, svg = chart(s.get("drawn") or s["rows"])
+    # 数学那块画的是三层树（块带 / 分支带 / 结构位 / 子分支行），其余四块仍是域级平铺行
+    h, svg = chart(s["tree"] if s["id"] == "math" else s["rows"])
     chartbox = ('<div class="chart"><svg viewBox="0 0 %d %d" role="img" '
-                'aria-label="%s 的 domain 双条对照">\n%s\n  </svg></div>'
+                'aria-label="%s 的对照图">\n%s\n  </svg></div>'
                 % (W, h, s["id"], svg))
     legend_html = ('<div class="legend">%s</div>' % "".join(
         ('<span><i class="hatch"></i>%s</span>' % t) if k == "hatch"
+        else ('<span style="color:#8f939c">%s</span>' % t) if k == "text"
         else ('<span><i style="background:%s"></i>%s</span>'
               % (M_LIGHT if k == "light" else M_DARK, t))
         for k, t in p["legend"]))

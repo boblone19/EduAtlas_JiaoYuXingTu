@@ -115,57 +115,127 @@ def _finish(rows):
 
 
 # ---------------- 数学（人教 18 册 × Marble Mathematics 全量） ----------------
-#: 数学的父级分组（D-722：本页自己加的一层，Marble 原表 topics.json 只有 12 个平级
-#: domain，没有父级）。只给「真有多子域」的成组；单域不成组，仍按原样平铺，免得出现
-#: 「一个父级下面只有一个孩子」的空壳。组内顺序按学段先后排，不按条数排。
-MATH_GROUPS = [
-    (("Number & Operations", "数与运算"), [
-        "Counting & Cardinality",                 # 数数与基数（3–6 岁前数学）
-        "Number Representation & Place Value",    # 数的表示与位值
-        "Addition & Subtraction",                 # 加减
-        "Multiplication & Division",              # 乘除
-        "Fractions",                              # 分数（小数并在这里）
-        "Ratio & Proportion",                     # 比与比例：讲数量关系，不归代数
-    ]),
-    (("Measurement, Data & Probability", "测量 · 数据 · 概率"), [
-        "Measurement",                            # 测量
-        "Data & Statistics",                      # 数据与统计
-        "Probability",                            # 概率
-    ]),
-]
+#: D-724：Marble 原表只有 12 个平级 domain、人教只有 23 个主题，缺的是上面两级。
+#: 块 / 分支 / 子分支这层由 math_taxonomy.py 按数学学科体系补；子分支里若有多个域，
+#: 再展开成「一个域一行、各自两条」——「算术 · 加减 43 / 14」这样的子集行才带得出条数。
 
 
-def _math_draw(flat):
-    """把平铺的 12 个 domain 排成「组带 + 缩进子域」的绘制序列。
+def _math_tree(mar, our_theme, sup_theme, rate):
+    """按 math_taxonomy.BLOCKS 排绘制序列：块带 → 分支带 → 子分支（域行 / 补位行）→ 结构位小字。
 
-    只重排、不合并：每一条子域的条数与判定原样带过去，父级那行只是它几个孩子的小计。
-    12 个域必须恰好覆盖一次——Marble 上游加域或改域名时这里会直接报错停下，
-    不静默漏画一格。
+    三层各管一件事：块带与分支带只做小计、不画条（父级 = 孩子相加，画条会跟子行混读）；
+    子分支带是多域的那些（算术 6 格、欧几里得几何 2 格），下挂域行；
+    域行是唯一有双条与判定的层，补位行（数论 / 解析几何）只有我方条数。
+    四道闸门：12 个域各挂一次、23 个主题各挂一次、子分支袋里每个主题的域要在袋内、
+    每一层小计等于孩子之和。
     """
-    by = {r["domain"]: r for r in flat}
-    kids_all = [d for _, ks in MATH_GROUPS for d in ks]
-    missing = [d for d in by if d not in kids_all]
-    unknown = [d for d in kids_all if d not in by]
-    if unknown:
-        raise SystemExit("MATH_GROUPS 里的域在 Marble 表里找不到：%s" % "、".join(unknown))
-    if len(kids_all) != len(set(kids_all)):
-        raise SystemExit("MATH_GROUPS 里有域被挂进了两个组")
-    drawn, groups = [], []
-    for (en, cn), ks in MATH_GROUPS:
-        rs = [by[d] for d in ks if d in by]
-        if not rs:
-            continue
-        for r in rs:
-            r["child"] = True          # 画的时候缩进一等，跟「没成组的单域」区分开
-        g = {"group": True, "en": en, "cn": cn, "n": len(rs),
-             "mar": sum(r["mar"] for r in rs), "our": sum(r["our"] for r in rs),
-             "kids": [r["domain"] for r in rs]}
-        groups.append(g)
-        drawn.append(g)
-        drawn.extend(rs)
-    # 剩下的单域（几何 / 代数 / 数学思维）保持原排序，接在组后面
-    drawn.extend([r for r in flat if r["domain"] in missing])
-    return drawn, groups
+    import math_taxonomy as MT
+
+    tdom = {k: v["domain"] for k, v in
+            json.load(open(M.CFG, encoding="utf-8"))["themes"].items()}
+    marbles, themes = MT.collect_marbles(), MT.collect_themes()
+    dup_m = [d for d, n in collections.Counter(marbles).items() if n > 1]
+    dup_t = [d for d, n in collections.Counter(themes).items() if n > 1]
+    if dup_m:
+        raise SystemExit("Marble 域被挂进了两个子分支：%s" % "、".join(dup_m))
+    if dup_t:
+        raise SystemExit("人教主题被挂进了两个子分支：%s" % "、".join(dup_t))
+    lost_m = [d for d in mar if d not in marbles]
+    lost_t = [t for t in our_theme if t not in themes]
+    if lost_m:
+        raise SystemExit("Marble 域没挂进分类树：%s" % "、".join(lost_m))
+    if lost_t:
+        raise SystemExit("人教主题没挂进分类树：%s" % "、".join(lost_t))
+
+    leaves = []
+
+    def cnt(t):
+        return our_theme.get(t, 0) + sup_theme.get(t, 0), sup_theme.get(t, 0)
+
+    def mk(cn, en, doms, tlist, fill=False, ind=False, dom=""):
+        m = sum(mar.get(d, 0) for d in doms)
+        o = sum(cnt(t)[0] for t in tlist)
+        sp = sum(cnt(t)[1] for t in tlist)
+        kids = [{"cn": t, "n": cnt(t)[0], "sup": cnt(t)[1]} for t in tlist if cnt(t)[0]]
+        kids.sort(key=lambda k: -k["n"])
+        r = {"kind": "leaf", "cn": cn, "en": en, "zh": True, "mar": m, "our": o,
+             "sup": sp, "themes": kids, "fill": fill, "ind": ind, "dom": dom}
+        r.update(judge(m, o, rate))
+        leaves.append(r)
+        return r
+
+    def sub_rows(s):
+        """一个子分支 → 行：单域 / 补位直接一行；多域给一条带 + 每个域一行。"""
+        doms, tlist = s.get("marble", []), s.get("themes", [])
+        if len(doms) <= 1:
+            return [mk(s["cn"], s["en"], doms, tlist, bool(s.get("fill")),
+                       dom=doms[0] if doms else "")]
+        out_bad = [t for t in tlist if tdom.get(t) not in doms]
+        if out_bad:
+            raise SystemExit("子分支「%s」里有主题的域不在袋内：%s" % (s["cn"], "、".join(out_bad)))
+        kids = [mk(M.DOMAIN_CN.get(d, d), d, [d], [t for t in tlist if tdom.get(t) == d],
+                   ind=True) for d in doms]
+        band = {"kind": "mid", "cn": s["cn"], "en": s["en"], "n": len(doms),
+                "mar": sum(mar.get(d, 0) for d in doms),
+                "our": sum(cnt(t)[0] for t in tlist)}
+        if band["mar"] != sum(k["mar"] for k in kids) or band["our"] != sum(k["our"] for k in kids):
+            raise SystemExit("子分支带与域行合计不等：%s" % s["cn"])
+        return [band] + kids
+
+    def total(items):
+        m = o = 0
+        for it in items:
+            if it[0] == "rows":
+                for r in it[1]:
+                    if r.get("kind") in (None, "leaf"):   # 带行只做小计，别重复计入
+                        m += r["mar"]
+                        o += r["our"]
+            elif it[0] == "br":
+                a, c = total(it[2])
+                m += a
+                o += c
+        return m, o
+
+    tree, blocks = [], []
+    for b in MT.BLOCKS:
+        items = [("rows", sub_rows(s)) for s in b.get("subs", [])]
+        for br in b.get("branches", []):
+            if br.get("subs"):
+                items.append(("br", br, [("rows", sub_rows(s)) for s in br["subs"]]))
+            else:
+                items.append(("grey", "本学段不涉及：%s（%s）"
+                              % (br["cn"], " · ".join(br.get("empty") or []))))
+        seq = []
+        for it in items:
+            if it[0] == "rows":
+                seq.extend(it[1])
+            elif it[0] == "grey":
+                seq.append({"kind": "grey", "text": it[1]})
+            else:
+                br, inner = it[1], it[2]
+                a, c = total(inner)
+                seq.append({"kind": "sub", "cn": br["cn"], "en": br["en"],
+                            "n": len(inner), "mar": a, "our": c})
+                for x in inner:
+                    seq.extend(x[1])
+        if b.get("empty"):
+            seq.append({"kind": "grey",
+                        "text": "本学段不涉及：" + " · ".join(b["empty"])})
+        bm = sum(r["mar"] for r in seq if r.get("kind") in (None, "leaf"))
+        bo = sum(r["our"] for r in seq if r.get("kind") in (None, "leaf"))
+        blocks.append({"no": b["no"], "cn": b["cn"], "en": b["en"], "mar": bm, "our": bo})
+        tree.append({"kind": "block", "cn": "%s、%s" % (b["no"], b["cn"]), "en": b["en"],
+                     "mar": bm, "our": bo})
+        tree.extend(seq)
+
+    if sum(b["mar"] for b in blocks) != len(M.mall):
+        raise SystemExit("块小计与 Marble 总数不等：%d vs %d"
+                         % (sum(b["mar"] for b in blocks), len(M.mall)))
+    if sum(b["our"] for b in blocks) != sum(our_theme.values()) + sum(sup_theme.values()):
+        raise SystemExit("块小计与我方总数不等：%d vs %d"
+                         % (sum(b["our"] for b in blocks),
+                            sum(our_theme.values()) + sum(sup_theme.values())))
+    return tree, leaves, blocks
 
 
 def _n_edges():
@@ -189,24 +259,26 @@ def build_math():
     sup = [c for c in sup if not c["book_id"].endswith("-hn")]
 
     mar = collections.Counter(x["domain"] for x in M.mall)
-    dom = lambda c: M.themes[M.UNIT_THEME[c["unit_id"]]]["domain"]  # noqa: E731
-    our = collections.Counter()
-    for c in main + sup:
-        our[dom(c)] += 1
+    our_theme = collections.Counter(M.UNIT_THEME[c["unit_id"]] for c in main)
+    sup_theme = collections.Counter(M.UNIT_THEME[c["unit_id"]] for c in sup)
     rate = len(M.mall) / float(len(main) + len(sup))
+    tree, leaves, blocks = _math_tree(mar, our_theme, sup_theme, rate)
+    # 域级 rows：树渲染不用它，但说明文字要按域取数（加减多少条、分数多少条）。
+    # 从树里的域行取，条数与图上完全一致（含「因数与倍数→数论」这类归位后的口径）。
     rows = []
-    for d in sorted(set(list(mar) + list(our))):
-        m, o = mar.get(d, 0), our.get(d, 0)
-        row = {"domain": d, "cn": M.DOMAIN_CN.get(d, ""), "mar": m, "our": o,
-               "orig": sum(1 for c in main if dom(c) == d),
-               "sup": sum(1 for c in sup if dom(c) == d)}
-        row.update(judge(m, o, rate))
-        rows.append(row)
-    flat = _finish(rows)
-    drawn, groups = _math_draw(flat)
+    for r in leaves:
+        d = r["en"] if r["en"] in M.DOMAIN_CN else r.get("dom")
+        if not d:
+            continue
+        rows.append({"domain": d, "cn": M.DOMAIN_CN.get(d, ""), "mar": r["mar"],
+                     "our": r["our"], "orig": r["our"] - r["sup"], "sup": r["sup"],
+                     "verdict": r["verdict"], "gap": r["gap"], "dev": r["dev"],
+                     "ratio": r["ratio"], "want": r["want"]})
+    rows.sort(key=lambda x: (-x["mar"], x["domain"]))
     return dict(
         id="math", kind="math", title="数学（人教 18 册）", band="5–16 岁",
-        rows=flat, drawn=drawn, groups=groups, n_mar=len(M.mall), n_our=len(main) + len(sup),
+        tree=tree, leaves=leaves, blocks=blocks, rows=rows,
+        n_mar=len(M.mall), n_our=len(main) + len(sup),
         n_orig=len(main), n_sup=len(sup), rate=rate,
         n_all=len(M.mall), n_edges=_n_edges(),
         n_books=len({c["book_id"] for c in main}),
