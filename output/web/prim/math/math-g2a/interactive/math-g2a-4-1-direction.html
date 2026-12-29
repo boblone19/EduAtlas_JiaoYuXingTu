@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>认识东南西北· 互动课件（二年级上册 4.1）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>4.1 认识东、南、西、北 · 互动课件</h1>
+ <div class="sub">人教版二年级上册 · 校园小导游（教材第 50–51 页）｜ 早晨面向太阳认方向；东对西、南对北；知道一个方向就能确定其余三个，地图按上北下南、左西右东绘制</div></div>
+ <div class="crumb">配套节页：《4.1 认识东、南、西、北》（二年级上册） ｜ 校园小导游实践课保持纸笔与实地观察</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 二年级上册 · 4.1 认识东南西北（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,9,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||14)/2-1,label,{"font-size":o.fs||14,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+const DIR={N:{name:"北",deg:0,opp:"S"},E:{name:"东",deg:90,opp:"W"},S:{name:"南",deg:180,opp:"N"},W:{name:"西",deg:270,opp:"E"}};
+/* 面向某方向时的 前/后/左/右（顺时针：前、右、后、左） */
+const FACE={
+ E:{front:"东",back:"西",left:"北",right:"南"},
+ S:{front:"南",back:"北",left:"东",right:"西"},
+ W:{front:"西",back:"东",left:"南",right:"北"},
+ N:{front:"北",back:"南",left:"西",right:"东"}
+};
+const STEPS=[
+ {tab:"1 面向太阳",title:"早晨面向太阳，认前后左右",pill:"认方向",desc:"太阳升起的方向是东。点一点「面向东/南/西/北」，看前后左右分别是什么方向。",tips:"先确定一个方向，再按顺时针推出右、后、左。",ruleTitle:"面向东时",rule:"早晨面向太阳，前面是东，后面是西，左面是北，右面是南。面向北时，后面是南，左面是西，右面是东。",scope:"对应教材第 50 页（g2a-4-1-p50）。",cap:["前东后西。","左北右南。","换个朝向再看。"]},
+ {tab:"2 相对与地图",title:"东对西，南对北；地图这样画",pill:"相对方向",desc:"点一点两组相对方向，再记住地图的绘制规则。",tips:"相对的两个方向，永远在一条直线的两端。",ruleTitle:"相对方向与地图规则",rule:"东与西相对，南与北相对。地图通常按「上北、下南、左西、右东」绘制。",scope:"对应教材第 51 页（g2a-4-1-p51）。",cap:["东 ↔ 西。","南 ↔ 北。","上北下南左西右东。"]},
+ {tab:"3 校园平面图",title:"校园平面图：点建筑找方向",pill:"会应用",desc:"已知教学楼在花坛的北面，点一点各建筑，说出它们在花坛的哪一面。",tips:"先在图上找到北，再按上北下南、左西右东判断。",ruleTitle:"确定一个方向",rule:"只要确定一个方向，另外三个方向就都确定了。教学楼在北，大门就在南，图书馆在西，体育馆在东。",scope:"对应教材第 51 页方向牌与校园情境。",cap:["先找北。","再定其余三个。","说清谁在谁的哪一面。"]},
+ {tab:"4 随堂核对",title:"活动 4 · 随堂核对",pill:"4 题",desc:"完成 4 题核对，答完显示得分。",tips:"拿不准时，先在脑中画一个上北下南的方位盘。",ruleTitle:"核对建议",rule:"面向东：前东后西左北右南；面向北：前北后南左西右东；地图上北下南、左西右东；东对西、南对北。",scope:"核对题依据第 50–51 页编制。"}
+];
+const QUIZ=[
+ {q:"早晨面向太阳升起的方向，前面是（ ）。",opts:["西","东","南","北"],ans:1,why:"太阳升起的方向是东，面向东时前面是东。"},
+ {q:"面向北时，右面是（ ）。",opts:["西","南","东","北"],ans:2,why:"面向北，前北后南、左西右东，右面是东。"},
+ {q:"地图通常按（ ）绘制。",opts:["上南下北，左东右西","上北下南，左西右东","上东下西，左北右南","上北下南，左东右西"],ans:1,why:"地图约定：上北、下南、左西、右东。"},
+ {q:"东和（ ）是相对的方向。",opts:["南","北","西","东"],ans:2,why:"东与西相对，南与北相对。"}
+];
+const state={step:0,face:"E",axis:0,bld:"teach",score:0,picks:{}};
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title,{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,34,10,"#fff","#99f6e4",1.5);tx(g,78,245,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*17:567,l,{"font-size":14,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function capList(g,kx,ky,caps,on){rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);caps.forEach((c,i)=>{const y=ky+92+i*72;const active=i===on;el("circle",{cx:kx+38,cy:y-5,r:11,fill:active?"#0d9488":"#ccfbf1"},g);tx(g,kx+38,y,String(i+1),{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:active?"#fff":"#0f766e"});wt(g,c,kx+58,y-12,196,18,12.5,active?"#0f766e":"#64748b");});}
+function compass(g,cx,cy,r,face,hi){
+ el("circle",{cx,cy,r,fill:"#fff",stroke:"#99f6e4","stroke-width":2},g);
+ el("circle",{cx,cy,r:r-14,fill:"none",stroke:"#e2e8f0","stroke-width":1.2,"stroke-dasharray":"4 4"},g);
+ const pos={N:[cx,cy-r-12],S:[cx,cy+r+24],W:[cx-r-16,cy+6],E:[cx+r+16,cy+6]};
+ ["N","E","S","W"].forEach(k=>{const [x,y]=pos[k];const on=hi===k;
+  if(on)el("circle",{cx:x,cy:y-6,r:15,fill:"#ccfbf1"},g);
+  tx(g,x,y,DIR[k].name,{"font-size":on?20:17,"font-weight":900,"text-anchor":"middle",fill:on?"#0f766e":"#475569"});});
+ /* 指针，默认指北，按 face 旋转 */
+ const deg=DIR[face].deg;
+ const pg=el("g",{transform:`rotate(${deg} ${cx} ${cy})`},g);
+ el("line",{x1:cx,y1:cy+10,x2:cx,y2:cy-r+22,stroke:"#0f766e","stroke-width":5,"stroke-linecap":"round"},pg);
+ el("polygon",{points:`${cx},${cy-r+8} ${cx-9},${cy-r+26} ${cx+9},${cy-r+26}`,fill:"#0f766e"},pg);
+ el("circle",{cx,cy,r:15,fill:"#fff",stroke:"#0f766e","stroke-width":2.4},g);
+ tx(g,cx,cy+5,"你",{"font-size":14,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+}
+function d1(g){
+ stem(g,"早晨面向太阳：前东 · 后西 · 左北 · 右南");
+ ["E","S","W","N"].forEach((k,i)=>btn(g,60+i*132,262,122,30,"面向"+DIR[k].name,"face",k,state.face===k,{fs:14}));
+ compass(g,190,408,80,state.face,state.face);
+ const f=FACE[state.face];
+ const rows=[["前面",f.front,"#166534"],["后面",f.back,"#b45309"],["左面",f.left,"#0f766e"],["右面",f.right,"#0f766e"]];
+ rc(g,330,300,274,196,12,"#fff","#99f6e4",1.5);
+ tx(g,348,328,"面向"+DIR[state.face].name+"时",{"font-size":16,"font-weight":900,fill:"#0f766e"});
+ rows.forEach((r,i)=>{const y=356+i*35;
+  rc(g,348,y-20,238,30,8,"#f8fafc","#e2e8f0",1);
+  tx(g,362,y+1,r[0],{"font-size":14,"font-weight":700,fill:"#64748b"});
+  tx(g,566,y+1,r[1],{"font-size":18,"font-weight":900,"text-anchor":"end",fill:r[2]});
+ });
+ const {kx,ky}=ctrl(g,"认方向");capList(g,kx,ky,STEPS[0].cap,state.face==="E"?0:2);
+ bar(g,"先定一个方向，再按「前、右、后、左」顺时针推出其余方向。",true);
+}
+function d2(g){
+ stem(g,"点一点：哪两个方向相对？");
+ btn(g,60,262,260,32,"东 — 西 相对","axis",0,state.axis===0,{fs:15});
+ btn(g,330,262,260,32,"南 — 北 相对","axis",1,state.axis===1,{fs:15});
+ const pair=state.axis===0?["西","东"]:["北","南"];
+ const labs=state.axis===0?["西","东"]:["北","南"];
+ rc(g,110,312,150,104,14,state.axis===0?"#f0fdfa":"#f8fafc",state.axis===0?"#0d9488":"#cbd5e1",2);
+ tx(g,185,378,pair[0],{"font-size":44,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+ rc(g,370,312,150,104,14,state.axis===1?"#f0fdfa":"#f8fafc",state.axis===1?"#0d9488":"#cbd5e1",2);
+ tx(g,445,378,pair[1],{"font-size":44,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+ el("line",{x1:268,y1:364,x2:362,y2:364,stroke:"#0d9488","stroke-width":3},g);
+ el("polygon",{points:"362,364 350,357 350,371",fill:"#0d9488"},g);
+ el("polygon",{points:"268,364 280,357 280,371",fill:"#0d9488"},g);
+ tx(g,315,350,"相对",{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ rc(g,60,432,544,80,12,"#fffbeb","#fde68a",1.5);
+ tx(g,78,458,"地图绘制规则",{"font-size":14,"font-weight":900,fill:"#92400e"});
+ [["上北",150],["下南",286],["左西",422],["右东",558]].forEach(([t,x])=>{rc(g,x-52,468,104,32,8,"#fff","#fde68a",1.2);tx(g,x,490,t,{"font-size":16,"font-weight":900,"text-anchor":"middle",fill:"#92400e"});});
+ const {kx,ky}=ctrl(g,"相对与地图");capList(g,kx,ky,STEPS[1].cap,state.axis);
+ bar(g,"东对西、南对北；地图按上北下南、左西右东绘制。",true);
+}
+const BLD={
+ teach:{name:"教学楼",dir:"北",desc:"教学楼在花坛的北面。"},
+ gate:{name:"大门",dir:"南",desc:"大门在花坛的南面。"},
+ lib:{name:"图书馆",dir:"西",desc:"图书馆在花坛的西面。"},
+ gym:{name:"体育馆",dir:"东",desc:"体育馆在花坛的东面。"}
+};
+function bldBox(g,x,y,w,h,key,label,sub){const on=state.bld===key;
+ const pg=el("g",{"data-act":"bld","data-val":key,style:"cursor:pointer"},g);
+ rc(pg,x,y,w,h,10,on?"#ccfbf1":"#fff",on?"#0d9488":"#94a3b8",on?2.4:1.5);
+ tx(pg,x+w/2,y+h/2+(sub?0:6),label,{"font-size":15,"font-weight":900,"text-anchor":"middle",fill:on?"#0f766e":"#334155"});
+ if(sub)tx(pg,x+w/2,y+h/2+17,sub,{"font-size":11.5,"text-anchor":"middle",fill:"#64748b"});
+ rc(pg,x-3,y-3,w+6,h+6,12,"transparent","none",0);
+}
+function d3(g){
+ stem(g,"校园平面图：已知教学楼在花坛北面");
+ /* 地图板 */
+ rc(g,60,262,320,250,14,"#f8fafc","#cbd5e1",1.6);
+ tx(g,220,282,"北 ↑",{"font-size":13,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+ bldBox(g,160,288,120,40,"teach","教学楼","北");
+ bldBox(g,70,356,96,42,"lib","图书馆","西");
+ rc(g,172,356,96,42,10,"#dcfce7","#86efac",1.5);
+ tx(g,220,382,"花坛",{"font-size":15,"font-weight":900,"text-anchor":"middle",fill:"#166534"});
+ bldBox(g,274,356,96,42,"gym","体育馆","东");
+ bldBox(g,160,432,120,40,"gate","大门","南");
+ tx(g,220,506,"（示意图，非真实比例）",{"font-size":11,"text-anchor":"middle",fill:"#94a3b8"});
+ /* 信息卡 */
+ const b=BLD[state.bld];
+ rc(g,392,262,212,250,12,"#fff","#99f6e4",1.5);
+ tx(g,408,292,"点一点建筑",{"font-size":15,"font-weight":900,fill:"#0f766e"});
+ rc(g,408,306,180,58,10,"#f0fdfa","#99f6e4",1.3);
+ tx(g,498,331,b.name,{"font-size":18,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+ tx(g,498,354,"在花坛的"+b.dir+"面",{"font-size":14,"font-weight":800,"text-anchor":"middle",fill:"#166534"});
+ wt(g,"已知教学楼在北面，可推出：大门在南、图书馆在西、体育馆在东。",408,388,180,18,12.5,"#374151");
+ tx(g,408,486,"口诀：上北下南，左西右东。",{"font-size":12.5,"font-weight":700,fill:"#92400e"});
+ const {kx,ky}=ctrl(g,"校园小导游");capList(g,kx,ky,STEPS[2].cap,state.bld==="teach"?0:(state.bld==="gate"?1:2));
+ bar(g,"确定一个方向，其余三个方向就都确定了。",true);
+}
+function d4(g){rc(g,60,232,876,290,14,"#f0fdfa","#99f6e4",1.5);tx(g,84,266,"认识方向 · 四句话",{"font-size":18,"font-weight":800,fill:"#0f766e"});
+ const cs=[["① 面向东","前东后西，左北右南"],["② 面向北","前北后南，左西右东"],["③ 相对","东对西，南对北"],["④ 地图","上北下南，左西右东"]];
+ cs.forEach((c,i)=>{const y=286+i*56;rc(g,84,y,828,46,10,"#fff","#99f6e4",1.3);tx(g,104,y+30,c[0],{"font-size":16,"font-weight":900,fill:"#0f766e"});tx(g,230,y+30,c[1],{"font-size":15,fill:"#374151"});});
+ bar(g,"先定一个方向，再推其余三个。",true);
+}
+function draw(g,i){card(g);if(i===0)d1(g);else if(i===1)d2(g);else if(i===2)d3(g);else d4(g);}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="face"){state.face=v;render();}
+ else if(a==="axis"){state.axis=+v;render();}
+ else if(a==="bld"){state.bld=v;render();}});
+render();
+</script>
+</body>
+</html>
