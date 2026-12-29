@@ -18217,6 +18217,6 @@ K-9 那三行用 514 条里的 Coordinates (age 8+)／Coordinates in All Four Qu
 
 **读数**：选修 151 条 / 64 单元 / 14 专题（A 15 单元 55 条、B 19/55、C 13/24、D 17/17、E 0 条 4 行清单）；体检 0 空单元、0 短条目。表 D：选修有 9、只讲一部分 1（原函数与不定积分：有牛顿-莱布尼茨公式、没有该单元）、选修也没有 6（有理函数作图、反三角、微分方程、极坐标、级数、幂级数）。
 
-**坑**：① 单元序号与名字之间是私有区字符 `\ue010` 而非「．」，不先剥 PUA 就漏 4 个单元（B 类「模型」3 个、C 类「逻辑推理初步」5 个整段），条数从 135 变 151；② 专题抬头 12.4pt 比正文 23.1pt 小，「越大越是标题」会一个专题都认不出；③ `extract_curriculum_std_hs.py` 被 import 时已把 stdout 换成 utf-8 wrapper，再包一层会在退出时 close 掉 buffer（`I/O operation on closed file`），只能 `reconfigure`；④ 只截页面片段目检时，body 里另起的第二个 `<style>` 会被丢掉，必须把全文 style 搬进 head（D-745 踩过，这次又踩，脚本 `E:\Temp\marble-skin\cut_de.py` 已改成自动搬）。
+**坑**：① 单元序号与名字之间是私有区字符 `\ue010` 而非「．」，不先剥 PUA 就漏 4 个单元（B 类「模型」3 个、C 类「逻辑推理初步」5 个整段），条数从 135 变 151；② 专题抬头 12.4pt 比正文 23.1pt 小，「越大越是标题」会一个专题都认不出；③ `extract_curriculum_std_hs.py` 被 import 时已把 stdout 换成 utf-8 wrapper，再包一层会在退出时 close 掉 buffer（`I/O operation on closed file`），只能 `reconfigure`；④ 只截页面片段目检时，body 里另起的第二个 `<style>` 会被丢掉，必须把全文 style 搬进 head（D-745 踩过，这次又踩，脚本 `E:\Temp\marble-skin\cut_de.py` 已改成自动搬）；⑤ 表 D 主题列沿用了 `.basis`，而 `.hsb .basis` 带着 `white-space:nowrap`（那是给中文编号用的），1440px 下看不出问题，1000px 窄窗里长英文主题名直接压到「域」列上——补 `.hsb table.tD .basis{white-space:normal;overflow-wrap:anywhere}` 才折行（`2f583fe3c`）。
 
 **影响面**：`scripts/extract_curriculum_std_hs_elective.py`、`scripts/author_cn_hs_elective_map.py`、`scripts/marble_hs_view.py`、`data/derived/curriculum_std_hs_elective.json`、`data/derived/cn_hs_elective_map.json`、`output/web/marble-curriculum.html`、`docs/marble-curriculum-map.md`、`docs/DECISIONS.md`。未 push。
