@@ -297,7 +297,7 @@ def chn_refined_n() -> int:
 
 
 def chn_refined_junior_n() -> int:
-    """初中教材拆条条数（D-719，七上逐题切开课后栏目）：从 meta.n_refined_junior 现读。"""
+    """初中教材拆条条数（D-719 七上、D-720 余 5 册，逐题切开课后栏目）：从 meta.n_refined_junior 现读。"""
     p = DERIVED / "chn" / "chn_skill_framework.json"
     if not p.exists():
         return 0
@@ -1015,7 +1015,7 @@ def render(grade_html: str, book_href) -> str:
                      '<li><b>会认 / 会写</b>是 %d 册按字去重后的合计数，单册字数在节页生字表和字词索引里。</li>'
                      '<li>按字查课文：<a class="lk" href="prim/chn/chars.html">字词索引</a>（一字一条，回链到那一课）；'
                      '按能力点查：<a class="lk" href="prim/chn/skills.html">语文能力点</a>'
-                     '（教材拆条 %d 条 —— 小学 %d + 七上 %d；课外专项 语法与标点 %d 条、字形与词语 %d 条，'
+                     '（教材拆条 %d 条 —— 小学 %d + 初中 %d；课外专项 语法与标点 %d 条、字形与词语 %d 条，'
                      '每条带出处）。</li>'
                      % (n, chn_refined_total(), chn_refined_n(), chn_refined_junior_n(),
                         chn_skill_n("Grammar & Punctuation"),
@@ -1238,7 +1238,7 @@ def render(grade_html: str, book_href) -> str:
       <a class="tool" href="prim/chn/chars.html"><b>字词索引</b>
         <span>小学语文一字一条，按字或拼音查册课。</span></a>
       <a class="tool" href="prim/chn/skills.html"><b>语文能力点</b>
-        <span>教材拆条 {chn_refined_total()} 条（小学 {chn_refined_n()} + 七上 {chn_refined_junior_n()}）+ 课外专项 {chn_skill_n("Grammar & Punctuation")} / {chn_skill_n("Spelling & Word Study")} 条，按册查，每条带出处（D-705 / D-716 / D-719）。</span></a>
+        <span>教材拆条 {chn_refined_total()} 条（小学 {chn_refined_n()} + 初中 {chn_refined_junior_n()}）+ 课外专项 {chn_skill_n("Grammar & Punctuation")} / {chn_skill_n("Spelling & Word Study")} 条，按册查，每条带出处（D-705 / D-716 / D-719 / D-720）。</span></a>
       <a class="tool" href="curriculum-std.html"><b>课标对照</b>
         <span>义务教育数学课程标准 2022 的内容要求条目。</span></a>
       <a class="tool" href="process.html"><b>过程能力层</b>

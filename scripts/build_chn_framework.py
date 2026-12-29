@@ -175,13 +175,15 @@ def goal_split(text):
 # 「阅读综合实践 / 写作 / 专题学习活动 / 整本书阅读 / 课外古诗词诵读」，第五单元是活动·探究
 # （任务一/二/三）。逐栏从 pages_text.json 的版面行里切题，一篇课文能切出 5–8 条，比
 # outline.json 里「一条栏目一个锚点」细。口径 A：只进 n_refined，不动 grid.n。
-JUN_SPLIT_BOOKS = ("chn-g7a",)
+JUN_SPLIT_BOOKS = ("chn-g7a", "chn-g7b", "chn-g8a", "chn-g8b", "chn-g9a", "chn-g9b")
 _SEC = ("预习", "思考·探究·积累", "思考探究", "积累拓展", "读读写写",
-        "阅读综合实践", "写作", "专题学习活动", "整本书阅读",
-        "课外古诗词诵读", "活动·探究", "任务一", "任务二", "任务三")
+        "阅读综合实践", "写作", "专题学习活动", "整本书阅读", "名著导读",
+        "课外古诗词诵读", "活动·探究", "任务一", "任务二", "任务三",
+        "综合性学习", "口语交际")
 _SPAN = {"预习": 0, "思考·探究·积累": 1, "思考探究": 1, "积累拓展": 1, "读读写写": 0,
          "阅读综合实践": 2, "写作": 2, "专题学习活动": 3, "整本书阅读": 3,
-         "课外古诗词诵读": 1, "活动·探究": 2, "任务一": 2, "任务二": 1, "任务三": 1}
+         "名著导读": 3, "课外古诗词诵读": 1, "活动·探究": 2,
+         "任务一": 2, "任务二": 2, "任务三": 2, "综合性学习": 3, "口语交际": 2}
 _ITEM_NO = re.compile(r"^([一二三四五六七八九十])[\s　]*")
 _BAD_NO = ("是", "并", "般", "些", "切", "律", "致", "则", "来", "旦", "向", "直", "定",
            "共", "起", "方", "块", "幕", "种", "条", "季")
@@ -190,12 +192,38 @@ _GAP = 0.06
 _REP4 = re.compile(r"4{2,}")
 # 切出来的条目里，段落被版面切断（从书名中间 / 从句子中间起头）的那些，按「页 + 前 6 字」拉黑
 # 栏目 → id 里的短码（同一页可能有两个栏目，如「思考·探究·积累」与「读读写写」）
-_JSEC = {"预习": "pre", "思考·探究·积累": "con", "思考探究": "con", "积累拓展": "con",
+_JSEC = {"预习": "pre", "思考·探究·积累": "con", "思考探究": "con", "积累拓展": "ext",
          "读读写写": "rw", "阅读综合实践": "pra", "写作": "wri", "专题学习活动": "top",
-         "整本书阅读": "book", "课外古诗词诵读": "poem", "活动·探究": "act",
-         "任务一": "t1", "任务二": "t2", "任务三": "t3"}
-_SPLIT_BAD = (("P68", "季》一文"), ("P95", "条路。思想"), ("P151", "幕的发生"),
-              ("P98", "种值得提倡"), ("P155", "一月四日风"), ("P126", "任务二亲近动物"))
+         "整本书阅读": "book", "名著导读": "guide", "课外古诗词诵读": "poem",
+         "活动·探究": "act", "任务一": "t1", "任务二": "t2", "任务三": "t3",
+         "综合性学习": "comp", "口语交际": "oral"}
+# 切出来的条目里，段落被版面切断（从书名中间 / 从句子中间起头）的那些，按（册, 页, 前 6 字）拉黑
+_SPLIT_BAD = (("chn-g7a", "P68", "季》一文"), ("chn-g7a", "P95", "条路。思想"),
+              ("chn-g7a", "P151", "幕的发生"), ("chn-g7a", "P98", "种值得提倡"),
+              ("chn-g7a", "P155", "一月四日风"), ("chn-g7a", "P126", "任务二亲近动物"))
+
+
+_TASK_COLS = ("任务一", "任务二", "任务三", "活动·探究")
+# 句号后紧跟这些栏目名，说明版面把栏目标题行吃进了上一条（正文里不会出现「……。读读写写…」）
+_SEC_HARD = ("读读写写", "思考·探究·积累", "思考探究", "积累拓展", "阅读综合实践",
+             "专题学习活动", "综合性学习", "整本书阅读", "名著导读")
+
+
+def _sec_of(r):
+    """页面行是不是栏目名。·九下起「思考探究 / 积累拓展」，八上、九上、九下的活动·探究单元
+    把栏目写成「任务一新闻阅读」这种合并行（7–8 字），所以任务类栏目用前缀认；
+    任务类只认左边距（x≤0.22），因为表格表头里也有「任务三」（g9b p96 x0.57）。"""
+    n = _jn(r["t"])
+    x = r.get("x") if r.get("x") is not None else 0.0
+    if n in _SEC:
+        if n in _TASK_COLS and x > 0.22:
+            return None
+        return n
+    if x <= 0.22:
+        for s in _TASK_COLS:
+            if n.startswith(s) and 3 <= len(n) <= 12:
+                return s
+    return None
 
 
 def _jn(s):
@@ -210,7 +238,9 @@ def _jline(ln):
     out = "".join(r["t"] for r in txt)
     if not out.strip():
         out = "".join(r["t"] for r in ln["runs"])
-    return _REP4.sub("", out)
+    out = _REP4.sub("", out)
+    # 表格/流程图单元抽出来的「A→B→C」行不进条目（g9b p26 小说情节表的格子在文字层里是箭头串）
+    return "" if "→" in out else out
 
 
 def _jpages(book_dir):
@@ -246,8 +276,12 @@ def _jtrim(t):
 
 
 def _jclean(t):
-    """落库前的收尾：剔版面旁注（句号后跟 1–3 字的作者名，如「……体会。老　舍」），
-    半句被版面切断的补「…」，让读者知道这不是完整句、要按教材页回核（页面口径第 ⑥ 条）。"""
+    """落库前的收尾：①句号后紧跟栏目名（版面把「读读写写」这类标题行吃进上一条）就截到那个句号；
+    ②剔版面旁注（句号后跟 1–3 字的作者名，如「……体会。老　舍」）；
+    ③半句被版面切断的补「…」，让读者知道这不是完整句、要按教材页回核（页面口径第 ⑥ 条）。"""
+    m0 = re.search(r"[。；][\s\u3000]*(?:" + "|".join(_SEC_HARD) + ")", t)
+    if m0:
+        t = t[:m0.start() + 1]
     m = re.search(r"[。？！；][\s\u3000]*([\u4e00-\u9fa5][\s\u3000]*){1,3}$", t)
     if m and len(re.sub(r"[\s\u3000]", "", m.group(0)[1:])) <= 3:
         t = t[:m.start() + 1]
@@ -335,8 +369,9 @@ def junior_cols(book_dir):
     anc = []
     for pr in sorted(pages):
         for r in pages[pr]:
-            if _jn(r["t"]) in _SEC:
-                anc.append((pr, r["i"], _jn(r["t"])))
+            s = _sec_of(r)
+            if s:
+                anc.append((pr, r["i"], s))
     out = []
     for pr, idx, name in anc:
         rows = [r for r in pages[pr] if r["i"] > idx]
@@ -346,7 +381,7 @@ def junior_cols(book_dir):
                 break
             blk = []
             for r in pages[pg]:
-                if _jn(r["t"]) in _SEC:
+                if _sec_of(r):
                     break
                 blk.append(r)
             rows += blk
@@ -560,8 +595,8 @@ def main():
                 junior_empty.append({"book": b, "page": blk["page"], "col": blk["col"],
                                      "why": "单元 %s 不在 units 里" % uid})
                 continue
-            # 整本书阅读 / 课外古诗词诵读：栏目页是导读与诗词原文，没有可拆的目标句，本轮不产条目
-            if blk["col"] in ("整本书阅读", "课外古诗词诵读"):
+            # 整本书阅读 / 名著导读 / 课外古诗词诵读：栏目页是导读与诗词原文，没有可拆的目标句
+            if blk["col"] in ("整本书阅读", "名著导读", "课外古诗词诵读"):
                 junior_empty.append({"book": b, "page": blk["page"], "col": blk["col"],
                                      "why": "导读/诗词原文栏，不含可拆的目标句"})
                 continue
@@ -577,7 +612,7 @@ def main():
             for k, (no, txt) in enumerate(blk["items"], 1):
                 if not txt or len(txt) < 6:
                     continue
-                if ("P%d" % blk["page"], txt[:6]) in _SPLIT_BAD:
+                if (b, "P%d" % blk["page"], txt[:6]) in _SPLIT_BAD:
                     junior_empty.append({"book": b, "page": blk["page"], "col": blk["col"],
                                          "why": "版面切断的坏条（%s）" % txt[:12]})
                     continue

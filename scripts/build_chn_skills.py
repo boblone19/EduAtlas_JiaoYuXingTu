@@ -25,8 +25,8 @@ OUT = os.path.join(ROOT, "output", "web", "prim", "chn", "skills.html")
 # 只排小学 12 册；初中/高中没有 addl 讲义文本层，不硬凑
 PRI = ["chn-g1a", "chn-g1b", "chn-g2a", "chn-g2b", "chn-g3a", "chn-g3b",
        "chn-g4a", "chn-g4b", "chn-g5a", "chn-g5b", "chn-g6a", "chn-g6b"]
-# 初中已拆条的册（D-719）：七上做完，余 5 册待批
-JUN_SPLIT = ["chn-g7a"]
+# 初中已拆条的册（D-719 七上，D-720 余 5 册）：一册一段，段内按单元分块
+JUN_SPLIT = ["chn-g7a", "chn-g7b", "chn-g8a", "chn-g8b", "chn-g9a", "chn-g9b"]
 ALLB = PRI + JUN_SPLIT
 DOM_ORDER = ["Grammar & Punctuation", "Spelling & Word Study"]
 
@@ -274,11 +274,14 @@ def main():
                     '<p class="note">%s</p>%s</div>' % (dom, dom_cn, len(rows), note, "".join(books_html)))
 
 
-    # ---- 七上拆条一段（D-719）：一篇课文能切出 5–8 条，比「一条栏目一个锚点」细 ----
-    if junior:
+    # ---- 初中拆条（D-719 七上 / D-720 余 5 册）：一册一段，段内按单元分块；一篇课文能切出 5–8 条 ----
+    for bj in JUN_SPLIT:
+        rows_b = [r for r in junior if r["book_id"] == bj]
+        if not rows_b:
+            continue
         units_html = []
-        for u in sorted({r["unit"] for r in junior}):
-            rows_u = [r for r in junior if r["unit"] == u]
+        for u in sorted({r["unit"] for r in rows_b}):
+            rows_u = [r for r in rows_b if r["unit"] == u]
             lis, seen = [], []
             for r in rows_u:
                 if r["owner"] not in seen:
@@ -301,20 +304,25 @@ def main():
                            "tc": esc(tcn(r["type"])), "dc": esc(r["domain_cn"])})
             units_html.append('<div class="sk-book"><h3>%s<span class="cnt">%d 条 · %d 课 / 栏目</span></h3>%s</div>'
                               % (esc(rows_u[0]["unit_name"]), len(rows_u), len(seen), "".join(lis)))
-        secs.append('<div class="sk-sec"><h2>教材拆条 · 七年级上<span class="n">%d 条 · 教材拆条</span></h2>'
-                    '<p class="note">七上（2024 统编版）的课后栏目逐题切开：<b>预习</b>按 ◎ 分条，'
-                    '<b>思考·探究·积累</b>按一、二、三……分条，<b>读读写写</b>是一栏一条（词表在 PDF 里是楷体图、'
-                    '没有文字层，整栏落「字形与词语」，知识卡标题写进文本），单元末的<b>阅读综合实践 / 写作 / '
-                    '专题学习活动</b>按活动分条。合起来 %d 条，跨 %d 个单元，与同一册「一条栏目一个锚点」的 43 条'
-                    '互为粗细两种读法。整本书阅读与课外古诗词诵读两栏是导读与诗词原文，不产条目。</p>%s</div>'
-                    % (n_jun, n_jun, n_jun_units, "".join(units_html)))
+        n_cols = len({(r["anchor"].get("page"), r["col"]) for r in rows_b})
+        secs.append('<div class="sk-sec" data-book="%s"><h2>教材拆条 · %s'
+                    '<span class="n">%d 条 · 教材拆条</span></h2>'
+                    '<p class="note">%s（2024 统编版）的课后栏目逐题切开：<b>预习</b>按 ◎ 分条，'
+                    '<b>思考·探究·积累</b>（九年级起分「思考探究 / 积累拓展」两栏）按一、二、三……分条，'
+                    '<b>读读写写</b>是一栏一条（词表在 PDF 里是楷体图、没有文字层，整栏落「字形与词语」，'
+                    '知识卡标题写进文本），单元末的<b>阅读综合实践 / 写作 / 专题学习活动 / 综合性学习</b>'
+                    '按活动分条；活动·探究单元按任务一 / 二 / 三分条。合起来 %d 条，跨 %d 个单元、%d 处栏目，'
+                    '与同一册「一条栏目一个锚点」的读法互为粗细两种。整本书阅读、名著导读、课外古诗词诵读'
+                    '三栏是导读与诗词原文，不产条目。</p>%s</div>'
+                    % (bj, esc(labels[bj]), len(rows_b), esc(labels[bj]), len(rows_b),
+                       len({r["unit"] for r in rows_b}), n_cols, "".join(units_html)))
 
     body = """<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>语文能力点 · 教材拆条 + 课外专项 · 小学 12 册 + 七上</title>
+<title>语文能力点 · 教材拆条 + 课外专项 · 小学 12 册 + 初中 6 册</title>
 <link rel="stylesheet" href="_base.css">
 <style>%(css)s</style>
 </head>
@@ -323,35 +331,36 @@ def main():
 <span><a href="../../index.html#books-chn">← 返回首页 · 语文册表</a> ｜ <a href="chars.html">字词索引</a></span></div></div>
 <div class="sk-wrap">
 <div class="sk-head">
-<div class="kick">对照 ④ 的补短板与拆条 · D-705 / D-706 / D-716</div>
+<div class="kick">对照 ④ 的补短板与拆条 · D-705 / D-706 / D-716 / D-719 / D-720</div>
 <h1>语文能力点</h1>
-<p class="lede">这一页三类条目，来源不同、分开排：<b>教材拆条</b> %(n_ref)d 条，是小学单元目标那句
-「学习《…》，正确、流利地朗读，读准生字新词」拆成朗读、读准两个动作；<b>七上拆条</b> %(n_jun)d 条，
-是把七上课后栏目（预习 / 思考·探究·积累 / 读读写写 / 阅读综合实践 / 写作 …）逐题切开；<b>课外专项</b> %(n_auth)d 条，
-是课外专项讲义的一讲一个能力点，只补教材不单列条目的<b>语法与标点</b>、<b>字形与词语</b>。教材口径的 686 条仍在
-<a href="../../../marble.html" style="color:var(--blue)">对照页的语文块</a>，三样分开记，不混成一锅。</p>
+<p class="lede">这一页四类条目，来源不同、分开排：<b>教材拆条</b> %(n_ref)d 条，是小学单元目标那句
+「学习《…》，正确、流利地朗读，读准生字新词」拆成朗读、读准两个动作；<b>初中拆条</b> %(n_jun)d 条，
+是初中六册的课后栏目（预习 / 思考·探究·积累 / 读读写写 / 阅读综合实践 / 写作 …）逐题切开，一册一段；
+<b>课外专项</b> %(n_auth)d 条，是课外专项讲义的一讲一个能力点，只补教材不单列条目的<b>语法与标点</b>、
+<b>字形与词语</b>。教材口径的 686 条仍在
+<a href="../../../marble.html" style="color:var(--blue)">对照页的语文块</a>，几样分开记，不混成一锅。</p>
 <div class="sk-chips">
 <span class="sk-chip">共 <b>%(n_total)d</b> 条</span>
 <span class="sk-chip">教材拆条 <b>%(n_ref)d</b></span>
-<span class="sk-chip">七上拆条 <b>%(n_jun)d</b></span>
+<span class="sk-chip">初中拆条 <b>%(n_jun)d</b></span>
 <span class="sk-chip warm">语法与标点 <b>%(n_g)d</b></span>
 <span class="sk-chip sum">字形与词语 <b>%(n_s)d</b></span>
 <span class="sk-chip">覆盖 <b>%(n_books)d</b> 册</span>
 </div>
-<div class="sk-scope"><b>口径五条</b>：<b>①</b> 教材这两处不单列条目——语法散在「语文园地 · 词句段运用」，
+<div class="sk-scope"><b>口径六条</b>：<b>①</b> 教材这两处不单列条目——语法散在「语文园地 · 词句段运用」，
 字形融进识字与写字表，所以教材口径只有 2 条 / 0 条，不是没教。<b>②</b> 课外专项补的是<b>条目</b>，不是课时：
 一讲配一条，讲次号就是出处。<b>③</b> 标题是讲义原题的清洗版，目标句取自讲义第 1 页的「1. … 2. …」，
 机械抽取、未逐条润色；抽不到的标「待补」。<b>④</b> 每条都带讲义文件名与页号，可回原 PDF 核对。
 <b>⑤</b> 拆条只把教材把原句读细，不新增教材没有的要求；原句仍按 686 条口径计，所以拆条单独列、不并入教材数。
-<b>⑥</b> 七上拆条的文本是版面行机械抽取，个别条目（提示语被版面切成两段、表格单元混进正文）还带毛刺，
-按「教材第 N 页」可回原页核对。</div>
+<b>⑥</b> 初中拆条的文本是版面行机械抽取，个别条目（提示语被版面切成两段、注释栏混进正文）还带毛刺，
+按「教材第 N 页」可回原页核对；半句被版面切断的已在末尾标「…」。</div>
 <div class="sk-filters"><span class="lb">册</span>%(f_book)s</div>
 <div class="sk-filters"><span class="lb">域</span>%(f_dom)s <span class="lb" style="margin-left:14px">类型</span>%(f_type)s</div>
 %(secs)s
 <div class="sk-foot"><b>还缺的</b>：五上、五下、六上、六下四册的讲义文本层还没入库，那四册共 13 条（语法 8 / 字形 5）
 本轮未列入，等文本层提交后重跑本页即自动补上。%(no_titles)s<br>
 <b>数据</b>：<code>data/derived/chn/chn_skill_framework.json</code> 的 <code>authored</code>（%(n_auth)d 条，带讲义出处）
-与 <code>refined</code>（%(n_ref)d 条，来自教材单元目标）＋ <code>data/derived/grade_age.json</code>（册名）；
+与 <code>refined</code>（%(n_ref)d 条来自小学单元目标 + %(n_jun)d 条来自初中六册课后栏目）＋ <code>data/derived/grade_age.json</code>（册名）；
 判定表 <code>data/derived/chn/chn_addl_map.json</code>。生成脚本 <code>scripts/build_chn_skills.py</code>。
 教材 686 条的域对照见 <a href="../../../marble.html" style="color:var(--blue)">marble.html 语文块</a>。</div>
 </div>
@@ -379,7 +388,7 @@ def main():
         errs.append("条目数与 framework 的 authored 不等：%d" % n)
     n_exp = len([d for d in DOM_ORDER if per_dom.get(d)]) + \
             len([d for d in ("Reading Comprehension", "Phonics & Word Reading") if per_rd.get(d)]) + \
-            (1 if junior else 0)
+            len([b for b in JUN_SPLIT if any(r["book_id"] == b for r in junior)])
     if len(secs) != n_exp:
         errs.append("域块数不对：%d" % len(secs))
     if n_ref + n_jun != len(fw.get("refined") or []):
@@ -405,7 +414,7 @@ def main():
         raise SystemExit("闸门不过：%d 条" % len(errs))
 
     print("写出 %s（%.1f KB）" % (OUT.replace(ROOT + os.sep, ""), os.path.getsize(OUT) / 1024.0))
-    print("  条目 %d（语法 %d / 字形 %d）+ 小学拆条 %d + 七上拆条 %d · 覆盖 %d 册 · 待补 %d 条" %
+    print("  条目 %d（语法 %d / 字形 %d）+ 小学拆条 %d + 初中拆条 %d · 覆盖 %d 册 · 待补 %d 条" %
           (n, per_dom.get("Grammar & Punctuation", 0), per_dom.get("Spelling & Word Study", 0),
            n_ref, n_jun, n_books, pending))
 
