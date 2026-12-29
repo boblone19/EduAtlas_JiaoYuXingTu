@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>比一比，统一面积单位 · 互动课件（三年级下册 4.2）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--orange:#c2410c;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>4.2 比一比，统一面积单位 · 互动课件</h1>
+ <div class="sub">人教版三年级下册 · 第四单元 图形的面积 教材第 53 页 ｜ 面积的含义、用正方形铺方格比较、统一面积单位的必要</div></div>
+ <div class="crumb">配套节页：《4.2 比一比，统一面积单位》（三年级下册） ｜ “做一做”保持纸笔</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 三年级下册 · 4.2 统一面积单位（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,10,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||15)/2-1,label,{"font-size":o.fs||15,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+const STEPS=[
+ {tab:"1 认识面积",title:"活动 1 · 什么是面积",pill:"概念",desc:"物体表面或封闭图形的大小，就是它们的面积。",tips:"面有大小，封闭图形也有大小。",expr:"物体表面或封闭图形的大小＝面积",ruleTitle:"面积的含义",rule:"黑板面、电视屏幕面等物体表面都有大小；三角形、正方形、圆等封闭图形也有大小。物体表面或封闭图形的大小，叫做它们的面积。",scope:"对应教材第 52 页面积概念（4.1）与第 53 页导入。"},
+ {tab:"2 铺方格比大小",title:"活动 2 · ① 和 ② 谁的面积大",pill:"铺单位",desc:"直接看、重叠都难比较时，用同一种图形作单位去铺；正方形能铺满、不留空隙。",tips:"选正方形作单位，能铺满不留缝。",expr:"① 15 格　② 16 格　②大 1 格",ruleTitle:"统一比较方法",rule:"比较两个图形面积的大小，要用统一的面积单位来测量。用正方形铺最合适：能密铺、不留空隙；圆和三角形铺后会留下空隙。",scope:"对应教材第 53 页例（图形①②与铺一铺）。"},
+ {tab:"3 为什么要统一",title:"活动 3 · 同一本笔记本，为什么 12 格和 48 格",pill:"单位统一",desc:"方格大小不同，量出的个数就不同；要准确比较，必须用统一大小的面积单位。",tips:"单位越小，数出的格数越多。",expr:"大格 12 个　小格 48 个（4 倍）",ruleTitle:"统一面积单位",rule:"用不同大小的方格量同一个封面，得到 12 和 48 两个不同的数，不是封面变了，而是单位大小不同。测量面积需要统一的面积单位（下一节认识 cm²、dm²、m²）。",scope:"对应教材第 53 页笔记本封面 12 个 / 48 个小方格。"},
+ {tab:"4 小结核对",title:"活动 4 · 随堂核对",pill:"4 题",desc:"完成 4 题核对，答完显示得分。",tips:"面积看大小，比较要统一单位。",expr:"统一单位 → 密铺数格 → 比较",ruleTitle:"核对建议",rule:"面积是面的大小；比较面积要用统一的正方形单位密铺后数格；单位大小不同，格数不能直接比较。",scope:"核对题依据第 52–53 页编制。"}
+];
+const state={step:0,t1:"surface",pick:null,fill:{},unit:"sq",counted:false,nb:"big",score:0,picks:{}};
+const QUIZ=[
+ {q:"物体表面或封闭图形的（ ），叫做它们的面积。",opts:["大小","长短","重量","颜色"],ans:0,why:"面积指面的大小。"},
+ {q:"比较两个形状不同、面积接近的图形，最合适的方法是（ ）。",opts:["用眼睛直接看","把它们重叠","用统一的正方形铺一铺再数格","量它们的周长"],ans:2,why:"统一单位密铺数格才能准确比较。"},
+ {q:"用大小不同的方格量同一本笔记本封面，大格量得 12 个、小格量得 48 个，这说明（ ）。",opts:["笔记本封面变大了","方格大小不同，需要统一面积单位","小方格更大","一定是量错了"],ans:1,why:"单位越小格数越多，需统一单位。"},
+ {q:"用下面哪种图形作面积单位来铺，能铺满且不留空隙？（ ）",opts:["圆","三角形","正方形","任意图形都可以"],ans:2,why:"正方形可以密铺，圆和三角形会留空隙。"}
+];
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,34,10,"#fff","#99f6e4",1.5);tx(g,78,245,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*17:567,l,{"font-size":14,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function draw(g,i){card(g);if(i===0)d1(g);if(i===1)d2(g);if(i===2)d3(g);if(i===3)d4(g);}
+/* 活动1 面积含义 */
+function d1(g){
+ btn(g,60,262,180,32,"物体表面","t1","surface",state.t1==="surface",{fs:13});
+ btn(g,252,262,180,32,"封闭图形","t1","shape",state.t1==="shape",{fs:13});
+ if(state.t1==="surface"){
+  /* 电视屏 */
+  const tv=state.pick==="tv";
+  rc(g,104,312,170,104,10,tv?"#99f6e4":"#1f2937",tv?"#0f766e":"#374151",2);
+  tx(g,189,372,"电视屏幕面",{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:tv?"#0f766e":"#e5e7eb"});
+  rc(g,176,416,26,10,3,"#64748b");rc(g,150,426,78,8,3,"#64748b");
+  tx(g,189,458,"小一些",{"font-size":13,"font-weight":700,"text-anchor":"middle",fill:tv?"#0f766e":"#94a3b8"});
+  /* 黑板 */
+  const bd=state.pick==="bd";
+  rc(g,356,300,216,128,8,bd?"#bbf7d0":"#14532d",bd?"#15803d":"#166534",2);
+  tx(g,464,368,"黑板面",{"font-size":17,"font-weight":800,"text-anchor":"middle",fill:bd?"#166534":"#dcfce7"});
+  rc(g,348,428,232,10,3,"#a16207");
+  tx(g,464,462,"大一些",{"font-size":13,"font-weight":700,"text-anchor":"middle",fill:bd?"#15803d":"#94a3b8"});
+  btn(g,250,486,160,32,"点一点比一比","pick","bd",state.pick==="bd",{fs:13});
+  bar(g,state.pick?"黑板面比电视屏幕面大；面的大小就是面积。":"点击黑板或电视，比较两个面的大小。",!!state.pick);
+ }else{
+  const shapes=[["tri",110,"三角形"],["sq",214,"正方形"],["para",318,"平行四边形"],["trap",422,"梯形"],["circ",526,"圆"]];
+  shapes.forEach(([k,x,n])=>{
+   const on=!!state.fill[k];
+   const grp=el("g",{"data-act":"fill","data-val":k,style:"cursor:pointer"},g);
+   if(k==="tri")el("polygon",{points:`${x},330 ${x-34},392 ${x+34},392`,fill:on?"#5eead4":"#fff",stroke:"#0f766e","stroke-width":2},grp);
+   if(k==="sq")rc(grp,x-32,332,64,64,4,on?"#5eead4":"#fff","#0f766e",2);
+   if(k==="para")el("polygon",{points:`${x-28},396 ${x+12},396 ${x+32},332 ${x-8},332`,fill:on?"#5eead4":"#fff",stroke:"#0f766e","stroke-width":2},grp);
+   if(k==="trap")el("polygon",{points:`${x-30},396 ${x+30},396 ${x+20},336 ${x-20},336`,fill:on?"#5eead4":"#fff",stroke:"#0f766e","stroke-width":2},grp);
+   if(k==="circ")el("circle",{cx:x,cy:364,r:32,fill:on?"#5eead4":"#fff",stroke:"#0f766e","stroke-width":2},grp);
+   tx(g,x,424,n,{"font-size":13.5,"font-weight":700,"text-anchor":"middle",fill:"#374151"});
+  });
+  const n=Object.keys(state.fill).length;
+  bar(g,n?`已涂 ${n} 个封闭图形：封闭图形也有大小，这就是它的面积。`:"点击图形，给封闭图形涂上颜色，表示它的面积。",n>0);
+ }
+ const {kx,ky}=ctrl(g,"要点");
+ rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);
+ wt(g,"· 物体表面有大小：黑板面、桌面、书本封面。\n· 封闭图形也有大小：三角形、圆、长方形。\n· 面积就是“面的大小”。",kx+34,ky+86,224,23,13.5,"#374151");
+}
+/* 活动2 铺方格 */
+function grid(g,gx,gy,cols,rows,cell,mode){
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+  const x=gx+c*cell,y=gy+r*cell;
+  if(mode==="sq")rc(g,x+1,y+1,cell-2,cell-2,2,"#ccfbf1","#99f6e4",1);
+  if(mode==="circle")el("circle",{cx:x+cell/2,cy:y+cell/2,r:cell*0.4,fill:"none",stroke:"#c2410c","stroke-width":1.6},g);
+  if(mode==="tri")el("polygon",{points:`${x+2},${y+cell-2} ${x+cell-2},${y+cell-2} ${x+cell/2},${y+3}`,fill:"none",stroke:"#c2410c","stroke-width":1.6},g);
+ }
+ /* 外框与网格线 */
+ rc(g,gx,gy,cols*cell,rows*cell,2,"none","#0f766e",2);
+ for(let c=1;c<cols;c++)el("line",{x1:gx+c*cell,y1:gy,x2:gx+c*cell,y2:gy+rows*cell,stroke:"#0f766e","stroke-width":1},g);
+ for(let r=1;r<rows;r++)el("line",{x1:gx,y1:gy+r*cell,x2:gx+cols*cell,y2:gy+r*cell,stroke:"#0f766e","stroke-width":1},g);
+}
+function d2(g){
+ stem(g,"选一种图形作单位去铺，看哪种能铺满、不留空隙。");
+ btn(g,60,262,120,32,"正方形","unit","sq",state.unit==="sq",{fs:13});
+ btn(g,190,262,120,32,"圆","unit","circle",state.unit==="circle",{fs:13});
+ btn(g,320,262,120,32,"三角形","unit","tri",state.unit==="tri",{fs:13});
+ btn(g,450,262,154,32,"数一数方格","count",null,state.counted,{fs:13});
+ /* A 卡 5×3 */
+ rc(g,60,306,250,172,12,"#fff7ed","#fdba74",1.4);
+ tx(g,80,330,"①",{"font-size":17,"font-weight":900,fill:"#9a3412"});
+ grid(g,120,342,5,3,26,state.unit);
+ tx(g,185,452,state.counted&&state.unit==="sq"?"15 个小方格":(state.unit==="sq"?"　":"有空隙"),{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:state.counted?"#166534":"#94a3b8"});
+ /* B 卡 4×4 */
+ rc(g,334,306,270,172,12,"#f0fdfa","#5eead4",1.4);
+ tx(g,354,330,"②",{"font-size":17,"font-weight":900,fill:"#0f766e"});
+ grid(g,417,336,4,4,26,state.unit);
+ tx(g,469,452,state.counted&&state.unit==="sq"?"16 个小方格":(state.unit==="sq"?"　":"有空隙"),{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:state.counted?"#166534":"#94a3b8"});
+ const {kx,ky}=ctrl(g,"铺一铺");
+ rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);
+ let msg;
+ if(state.unit==="sq")msg="正方形四边对齐，可以密铺，每个小方格都填满，能准确数出个数。";
+ else if(state.unit==="circle")msg="圆与圆之间有弯弯的空隙，不能铺满，不方便准确测量。";
+ else msg="三角形铺后会留下空隙，不如正方形整齐、好数。";
+ wt(g,msg,kx+34,ky+86,224,23,13.5,"#374151");
+ if(state.counted&&state.unit==="sq")wt(g,"① 15 格，② 16 格，所以 ② 的面积大，大 1 格。",kx+34,ky+210,224,23,13.5,"#166534");
+ bar(g,state.unit!=="sq"?"圆、三角形铺不满，选正方形作单位最合适。":state.counted?"① 15 格＜② 16 格，②面积大，大 1 格。":"用正方形铺满后，点“数一数方格”。",state.counted&&state.unit==="sq");
+}
+/* 活动3 笔记本 */
+function d3(g){
+ stem(g,"同一本笔记本，方格大小不同，数出的个数就不同。");
+ btn(g,60,262,180,32,"大方格（12 个）","nb","big",state.nb==="big",{fs:13});
+ btn(g,252,262,180,32,"小方格（48 个）","nb","small",state.nb==="small",{fs:13});
+ const small=state.nb==="small";
+ const cols=small?6:3,rows=small?8:4,cell=small?20:40;
+ const gw=cols*cell,gh=rows*cell,gx=150-gw/2,gy=322;
+ /* 笔记本封面 */
+ rc(g,gx-14,gy-14,gw+28,gh+28,8,"#bae6fd","#0284c7",2);
+ grid(g,gx,gy,cols,rows,cell,"sq");
+ tx(g,150,gy+gh/2+6,"笔记本",{"font-size":small?15:20,"font-weight":900,"text-anchor":"middle",fill:"#075985"});
+ /* 右侧计数卡 */
+ rc(g,330,300,274,150,14,"#fff","#99f6e4",1.5);
+ tx(g,467,336,small?"小方格":"大方格",{"font-size":17,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ tx(g,467,392,small?"48 个":"12 个",{"font-size":40,"font-weight":900,"text-anchor":"middle",fill:small?"#c2410c":"#166534"});
+ tx(g,467,424,"量的是同一个封面",{"font-size":13,"text-anchor":"middle",fill:"#64748b"});
+ rc(g,330,462,274,52,12,"#fffbeb","#fde68a",1.4);
+ wt(g,small?"小方格面积是大格的 1/4，个数变成 4 倍。":"方格大，个数少；换小方格，个数变多。",346,484,246,20,13,"#92400e");
+ const {kx,ky}=ctrl(g,"想一想");
+ rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);
+ wt(g,"为什么同一封面量出 12 和 48？\n因为两次用的方格大小不同，单位不统一，个数不能直接比较。\n测量面积要先统一面积单位。",kx+34,ky+86,224,23,13.5,"#374151");
+ bar(g,"方格大小不同，格数不同；比较面积必须统一单位。",true);
+}
+/* 活动4 方法 */
+function d4(g){
+ rc(g,60,232,876,120,14,"#f0fdfa","#99f6e4",1.5);tx(g,84,266,"比较面积三步",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ rc(g,84,282,270,52,10,"#fff","#99f6e4",1.3);tx(g,100,305,"① 看大小",{"font-size":14.5,"font-weight":800,fill:"#0f766e"});tx(g,100,326,"物体表面或封闭图形",{"font-size":12.5,fill:"#374151"});
+ rc(g,365,282,270,52,10,"#fff","#99f6e4",1.3);tx(g,381,305,"② 选正方形铺",{"font-size":14.5,"font-weight":800,fill:"#0f766e"});tx(g,381,326,"密铺不留空隙，统一单位",{"font-size":12.5,fill:"#374151"});
+ rc(g,646,282,270,52,10,"#fff","#fed7aa",1.3);tx(g,662,305,"③ 数格比较",{"font-size":14.5,"font-weight":800,fill:"#9a3412"});tx(g,662,326,"格数多的面积大",{"font-size":12.5,fill:"#374151"});
+ rc(g,60,372,876,150,14,"#fffbeb","#fde68a",1.5);tx(g,84,404,"关键",{"font-size":17,"font-weight":800,fill:"#92400e"});
+ wt(g,"面积是“面的大小”。比较两个图形的面积，不能只看形状或周长，要用统一的面积单位去密铺、数格。单位不同时，格数没有可比性——这正是下一节认识平方厘米、平方分米、平方米的原因。",84,432,828,24,15,"#78350f");
+}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="t1"){state.t1=v;state.pick=null;render();}
+ else if(a==="pick"){state.pick="bd";render();}
+ else if(a==="fill"){state.fill[v]=!state.fill[v];render();}
+ else if(a==="unit"){state.unit=v;state.counted=false;render();}
+ else if(a==="count"){state.counted=true;render();}
+ else if(a==="nb"){state.nb=v;render();}});
+render();
+</script>
+</body>
+</html>
