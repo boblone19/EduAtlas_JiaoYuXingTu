@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>最小公倍数 · 互动课件（五年级下册 4.7）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>4.7 最小公倍数 · 互动课件</h1>
+ <div class="sub">人教版五年级下册 · 分数的意义和性质 教材第 68–70 页 ｜ 公倍数与最小公倍数、筛选法与特殊规律、铺正方形中的公倍数应用</div></div>
+ <div class="crumb">配套节页：《4.7 最小公倍数》（五年级下册） ｜ 做一做与练习十七保持纸笔</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 五年级下册 · 4.7 最小公倍数（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²]+[0-9A-Za-z°′%/……()（）℃³²]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function cwrap(p,s,cx,cy,m,lh,z,f,weight){const ls=wrap(s,m,z);const y0=cy-(ls.length-1)*lh/2;ls.forEach((l,i)=>tx(p,cx,y0+i*lh,l,{"font-size":z,fill:f,"text-anchor":"middle","font-weight":weight||400}));}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,10,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||15)/2-1,label,{"font-size":o.fs||15,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+function chip(g,cx,cy,w,h,num,opt){opt=opt||{};const r=rc(g,cx-w/2,cy-h/2,w,h,8,opt.fill||"#fff",opt.stroke||"#94a3b8",opt.sw||1.4);if(opt.op!=null)r.setAttribute("opacity",opt.op);const t=tx(g,cx,cy+h/2-7,String(num),{"font-size":opt.fs||15,"font-weight":800,"text-anchor":"middle",fill:opt.col||"#1f2937"});if(opt.op!=null)t.setAttribute("opacity",opt.op);}
+const STEPS=[
+ {tab:"1 公倍数",title:"活动 1 · 4 和 6 的公倍数（例 1）",pill:"概念",desc:"分别写出倍数，再找公有的倍数；用韦恩图表示。",tips:"公倍数中最小的一个叫最小公倍数。",expr:"[4，6]＝12",ruleTitle:"公倍数与最小公倍数",rule:"12，24，36，…是 4 和 6 公有的倍数，叫作它们的公倍数；其中 12 是最小的公倍数，叫作最小公倍数。两个数没有最大的公倍数，因为倍数可以无限列举。",scope:"对应教材第 68 页例 1；做一做（3 和 4）保持纸笔。"},
+ {tab:"2 求法与规律",title:"活动 2 · 求 6 和 8 的最小公倍数（例 2）",pill:"方法",desc:"在 8 的倍数中圈出 6 的倍数；并发现特殊数组的规律。",tips:"倍数关系取较大数；互质取乘积。",expr:"[6，8]＝24",ruleTitle:"筛选法与规律",rule:"在 8 的倍数 8，16，24，32，40，48 中，24、48 也是 6 的倍数，最小是 24。两个数的公倍数都是最小公倍数的倍数（如 48÷24＝2）。成倍数关系时最小公倍数是较大数；互质时是两数乘积。",scope:"对应教材第 69 页例 2 与做一做；短除法见“你知道吗”。"},
+ {tab:"3 铺正方形",title:"活动 3 · 地砖铺正方形（例 3）",pill:"应用",desc:"长 3 dm、宽 2 dm 的整块地砖铺正方形，边长必须既是 3 的倍数又是 2 的倍数。",tips:"最小边长 6 dm。",expr:"[2，3]＝6",ruleTitle:"公倍数的应用",rule:"正方形边长必须同时是地砖长和宽的倍数，即 2 和 3 的公倍数：6，12，18，…；最小是 6 dm。铺砖问题可转化为求最小公倍数。",scope:"对应教材第 70 页例 3；做一做跳绳分组与练习十七保持纸笔。"},
+ {tab:"4 小结核对",title:"活动 4 · 随堂核对",pill:"4 题",desc:"完成 4 题核对，答完显示得分。",tips:"先找公倍数，再取最小。",expr:"[2，3]＝6",ruleTitle:"核对建议",rule:"公倍数是两个数公有的倍数，最小公倍数是其中最小的一个；成倍数关系取较大数，互质取乘积。铺正方形、同时浇水、分组正好分完等问题常用最小公倍数。",scope:"核对题依据 P68–70 编制。"}
+];
+const PAIRS={
+ p46:{a:4,b:6,A:"4，8，16，20，28，32，40，…",B:"6，18，30，42，…",C:"12，24，36，…",min:12},
+ p34:{a:3,b:4,A:"3，6，9，15，18，21，27，30，…",B:"4，8，16，20，28，32，…",C:"12，24，36，…",min:12}
+};
+const RULES=[["3","6",6,"倍数关系 → 较大数"],["2","8",8,"倍数关系 → 较大数"],["5","6",30,"互质 → 乘积"],["4","9",36,"互质 → 乘积"],["3","9",9,"倍数关系 → 较大数"],["5","10",10,"倍数关系 → 较大数"]];
+const state={step:0,pair:"p46",vstep:0,mode:"method",mstep:0,rules:{},tile:6,score:0,picks:{}};
+const QUIZ=[
+ {q:"4 和 6 的最小公倍数是（ ）。",opts:["24","12","6","4"],ans:1,why:"公倍数有 12、24、36…，最小是 12。"},
+ {q:"6 和 8 的最小公倍数是（ ）。",opts:["48","16","24","12"],ans:2,why:"8 的倍数中 24、48 也是 6 的倍数，最小 24。"},
+ {q:"3 和 4 的最小公倍数是（ ）。",opts:["7","12","24","3"],ans:1,why:"3 和 4 互质，最小公倍数是 3×4＝12。"},
+ {q:"用长 3 dm、宽 2 dm 的整块地砖铺正方形，边长最小是（ ）dm。",opts:["12","3","6","2"],ans:2,why:"边长须同时是 3 和 2 的倍数，最小公倍数是 6。"}
+];
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,36,10,"#fff","#99f6e4",1.5);tx(g,78,246,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14.5);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*18:567,l,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function draw(g,i){card(g);if(i===0)d1(g);if(i===1)d2(g);if(i===2)d3(g);if(i===3)d4(g);}
+function d1(g){
+ stem(g,"分别写倍数，再找公有的倍数。");
+ btn(g,60,268,150,34,"4 和 6","pair","p46",state.pair==="p46",{fs:13.5});
+ btn(g,222,268,150,34,"3 和 4","pair","p34",state.pair==="p34",{fs:13.5});
+ const D=PAIRS[state.pair];
+ const cx1=286,cx2=430,cy=402,rx=150,ry=100;
+ el("ellipse",{cx:cx1,cy,rx,ry,fill:"#e0f2fe","fill-opacity":.5,stroke:"#0284c7","stroke-width":2},g);
+ el("ellipse",{cx:cx2,cy,rx,ry,fill:"#ccfbf1","fill-opacity":.5,stroke:"#0d9488","stroke-width":2},g);
+ tx(g,cx1-60,cy-ry+26,D.a+" 的倍数",{"font-size":13.5,"font-weight":800,"text-anchor":"middle",fill:"#0369a1"});
+ tx(g,cx2+60,cy-ry+26,D.b+" 的倍数",{"font-size":13.5,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ const hi=state.vstep>=1;
+ cwrap(g,D.A,206,cy+6,128,18,12.5,hi?"#94a3b8":"#1f2937");
+ cwrap(g,D.B,512,cy+6,120,18,12.5,hi?"#94a3b8":"#1f2937");
+ if(hi){el("ellipse",{cx:358,cy,rx:66,ry:78,fill:"#bbf7d0","fill-opacity":.55,stroke:"#16a34a","stroke-width":2},g);}
+ cwrap(g,D.C,358,cy+2,112,19,13.5,hi?"#166534":"#1f2937",hi?800:400);
+ if(state.vstep>=2){tx(g,358,cy+ry+24,"最小公倍数 "+D.min,{"font-size":14,"font-weight":900,"text-anchor":"middle",fill:"#dc2626"});}
+ const {kx,ky}=ctrl(g,"探究步骤");
+ btn(g,kx+18,ky+58,252,38,"下一步 →","vnext",null,state.vstep>=2,{fs:14});
+ btn(g,kx+18,ky+104,252,34,"重置","vreset",null,false,{fs:13});
+ rc(g,kx+18,ky+150,252,190,10,"#fff","#99f6e4",1.3);
+ let yy=ky+178;
+ const msgs=[`${D.a} 的倍数：${D.A.replace("，…","")}…`,`${D.b} 的倍数：${D.B.replace("，…","")}…`,`公有的倍数：${D.C}`,`最小公倍数是 ${D.min}`];
+ msgs.forEach((m,i)=>{if(i<=state.vstep+1){yy=wt(g,m,kx+34,yy,224,20,13.5,i===3&&state.vstep>=2?"#dc2626":"#374151")+8;}});
+ const barTxt=state.vstep===0?`先分别写出 ${D.a} 和 ${D.b} 的倍数。`:state.vstep===1?`公有的倍数有 ${D.C}（还有更多）。`:`${D.min} 是最小公倍数；公倍数没有最大的。`;
+ bar(g,barTxt,state.vstep>=2);
+}
+function d2(g){
+ btn(g,60,268,160,34,"例2 筛选法","mode","method",state.mode==="method",{fs:13.5});
+ btn(g,232,268,160,34,"特殊数组规律","mode","rule",state.mode==="rule",{fs:13.5});
+ if(state.mode==="method"){
+  stem(g,"在 8 的倍数中，圈出也是 6 的倍数的数。");
+  const A=[8,16,24,32,40,48],common=[24,48];
+  tx(g,70,330,"8 的倍数：",{"font-size":15,"font-weight":800,fill:"#0f766e"});
+  const x0=176,y=318,w=60,h=40,gap=8;
+  A.forEach((v,i)=>{const x=x0+i*(w+gap);const isC=common.includes(v);const on=state.mstep>=1&&isC;const dim=state.mstep>=1&&!isC;
+   const r=rc(g,x,y,w,h,9,on?"#bbf7d0":"#fff",on?"#16a34a":"#94a3b8",on?2.2:1.4);if(dim)r.setAttribute("opacity",.35);
+   const t=tx(g,x+w/2,y+27,String(v),{"font-size":18,"font-weight":800,"text-anchor":"middle",fill:on?"#166534":"#1f2937"});if(dim)t.setAttribute("opacity",.35);
+   if(state.mstep>=2&&v===24){el("rect",{x:x-3,y:y-3,width:w+6,height:h+6,rx:11,fill:"none",stroke:"#dc2626","stroke-width":2.4},g);}});
+  tx(g,70,392,"6 的倍数：6，12，18，24，30，36，42，48，…",{"font-size":14.5,fill:"#374151"});
+  rc(g,60,414,544,96,12,"#f8fafc","#e2e8f0",1.4);
+  if(state.mstep===0)wt(g,"先写较大数 8 的倍数，再逐个判断它是不是 6 的倍数。",76,442,512,22,14,"#374151");
+  else if(state.mstep===1)wt(g,"24、48 也是 6 的倍数，它们是 6 和 8 的公倍数。",76,442,512,22,14,"#166534");
+  else wt(g,"最小的是 24，所以 [6，8]＝24；48÷24＝2，公倍数都是 24 的倍数。",76,442,512,22,15,"#dc2626");
+  const {kx,ky}=ctrl(g,"分步");
+  btn(g,kx+18,ky+58,252,38,"下一步 →","mnext",null,state.mstep>=2,{fs:14});
+  btn(g,kx+18,ky+104,252,34,"重置","mreset",null,false,{fs:13});
+  rc(g,kx+18,ky+150,252,190,10,"#fff","#99f6e4",1.3);
+  let yyM=ky+180;
+  ["筛选法：","① 写较大数的倍数；","② 找也是另一数倍数的；","③ 取其中最小的。"].forEach((t,i)=>{yyM=wt(g,t,kx+34,yyM,224,21,13.5,i===0?"#0f766e":"#374151")+4;});
+  bar(g,state.mstep>=2?"[6，8]＝24。":"从较大数的倍数入手，逐个筛选。",state.mstep>=2);
+ }else{
+  stem(g,"点一点每组数，看最小公倍数有什么规律。");
+  RULES.forEach((r,i)=>{const col=i%3,row=Math.floor(i/3);const x=60+col*180,y=272+row*128,w=168,h=112;const shown=state.rules[i];
+   const g2=el("g",{"data-act":"rule","data-i":String(i),style:"cursor:pointer"},g);
+   rc(g2,x,y,w,h,12,shown?"#f0fdf4":"#fff",shown?"#86efac":"#cbd5e1",1.5);
+   tx(g2,x+w/2,y+32,r[0]+" 和 "+r[1],{"font-size":17,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+   if(shown){tx(g2,x+w/2,y+64,"最小公倍数 "+r[2],{"font-size":16,"font-weight":900,"text-anchor":"middle",fill:"#166534"});tx(g2,x+w/2,y+90,r[3],{"font-size":11.5,"text-anchor":"middle",fill:"#92400e"});}
+   else tx(g2,x+w/2,y+70,"点击查看",{"font-size":13.5,"text-anchor":"middle",fill:"#94a3b8"});
+  });
+  const {kx,ky}=ctrl(g,"规律小结");
+  rc(g,kx+18,ky+60,252,250,12,"#fff","#99f6e4",1.3);
+  let yy=ky+90;
+  ["成倍数关系：最小公倍数是较大数。","如 3 和 6 → 6，5 和 10 → 10。","互质（公因数只有 1）：最小公倍数是乘积。","如 5 和 6 → 30，4 和 9 → 36。"].forEach(t=>{yy=wt(g,t,kx+34,yy,224,21,13.5,"#374151")+8;});
+  bar(g,"倍数关系取较大数；互质取乘积。",true);
+ }
+}
+function d3(g){
+ stem(g,"选择正方形边长，看 3×2 地砖能否整块铺满。");
+ [6,12,8].forEach((s,i)=>btn(g,60+i*132,268,120,34,s+" dm","tile",String(s),state.tile===s,{fs:14}));
+ const s=state.tile,sc=Math.min(26,Math.floor(200/s)),W=s*sc,H=s*sc,gx=190-W/2,gy=420-H/2;
+ const ok=s%3===0&&s%2===0;
+ rc(g,gx,gy,W,H,0,"#f8fafc","#0f766e",2);
+ for(let i=1;i<s;i++)el("line",{x1:gx+i*sc,y1:gy,x2:gx+i*sc,y2:gy+H,stroke:"#e2e8f0","stroke-width":1},g);
+ for(let j=1;j<s;j++)el("line",{x1:gx,y1:gy+j*sc,x2:gx+W,y2:gy+j*sc,stroke:"#e2e8f0","stroke-width":1},g);
+ const rw=s%3,rh=s%2;
+ if(rw>0)el("rect",{x:gx+Math.floor(s/3)*3*sc,y:gy,width:rw*sc,height:H,fill:"#fecaca",opacity:.85},g);
+ if(rh>0)el("rect",{x:gx,y:gy+Math.floor(s/2)*2*sc,width:W,height:rh*sc,fill:"#fecaca",opacity:.85},g);
+ const cols=Math.floor(s/3),rows=Math.floor(s/2);
+ for(let i=1;i<=cols;i++)el("line",{x1:gx+i*3*sc,y1:gy,x2:gx+i*3*sc,y2:gy+H,stroke:ok?"#16a34a":"#ea580c","stroke-width":1.8},g);
+ for(let j=1;j<=rows;j++)el("line",{x1:gx,y1:gy+j*2*sc,x2:gx+W,y2:gy+j*2*sc,stroke:ok?"#16a34a":"#ea580c","stroke-width":1.8},g);
+ el("rect",{x:gx,y:gy,width:W,height:H,fill:"none",stroke:ok?"#16a34a":"#dc2626","stroke-width":2.4},g);
+ tx(g,gx+W/2,gy-10,s+" dm",{"font-size":13.5,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ tx(g,gx-10,gy+H/2+5,s+" dm",{"font-size":13.5,"font-weight":800,"text-anchor":"end",fill:"#0f766e"});
+ const dx=388,dy=318;
+ rc(g,dx,dy,200,192,12,"#fff","#99f6e4",1.4);
+ tx(g,dx+16,dy+30,"边长 "+s+" dm",{"font-size":17,"font-weight":900,fill:"#0f766e"});
+ const info=[["每行块数",cols+" 块（长3）"],["每列块数",rows+" 块（宽2）"],["长剩余",rw+" dm"],["宽剩余",rh+" dm"]];
+ info.forEach((it,i)=>{const y=dy+58+i*32;tx(g,dx+16,y,it[0],{"font-size":13.5,fill:"#64748b"});tx(g,dx+184,y,it[1],{"font-size":13.5,"font-weight":800,"text-anchor":"end",fill:(it[0].includes("剩余")&&it[1]!=="0 dm")?"#dc2626":"#1f2937"});});
+ const {kx,ky}=ctrl(g,"结论");
+ rc(g,kx+18,ky+60,252,250,12,ok?"#f0fdf4":"#fef2f2",ok?"#86efac":"#fecaca",1.3);
+ let yy=ky+90;
+ if(ok){yy=wt(g,`${s} 既是 3 的倍数又是 2 的倍数，可整块铺满：每行 ${cols} 块、共 ${rows} 行。`,kx+34,yy,224,22,14,"#166534")+10;
+  wt(g,s===6?"6 是 2 和 3 的最小公倍数，所以最小边长是 6 dm。":"边长 "+s+" dm 是 2 和 3 的公倍数。",kx+34,yy,224,22,13.5,"#166534");}
+ else{yy=wt(g,`${s} 不是 3 或 2 的倍数，铺到边缘有剩余（红色），不能整块铺满。`,kx+34,yy,224,22,14,"#991b1b")+10;
+  wt(g,"正方形边长必须同时是地砖长 3 dm 和宽 2 dm 的倍数。",kx+34,yy,224,22,13.5,"#991b1b");}
+ bar(g,ok?(s===6?"最小边长 6 dm（最小公倍数）。":`边长 ${s} dm 可以铺满。`):`边长 ${s} dm 不能整块铺满。`,ok);
+}
+function d4(g){rc(g,60,232,876,120,14,"#f0fdfa","#99f6e4",1.5);tx(g,84,266,"要点",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ ["公倍数：两个数公有的倍数","最小公倍数：公倍数中最小的一个","倍数关系取较大数，互质取乘积"].forEach((t,i)=>{const x=84+i*286;rc(g,x,282,268,52,10,"#fff","#99f6e4",1.3);tx(g,x+14,313,t,{"font-size":13.5,"font-weight":800,fill:"#0f766e"});});
+ rc(g,60,372,876,150,14,"#fffbeb","#fde68a",1.5);tx(g,84,404,"应用模型",{"font-size":17,"font-weight":800,fill:"#92400e"});
+ wt(g,"“正好铺完、同时发生、分组正好分完”的问题常常用最小公倍数：用长方形地砖铺正方形，正方形边长是长和宽的公倍数，最小边长是最小公倍数；两种周期事件（如浇水、发车）再次同时发生的时间也是最小公倍数。",84,432,828,24,15,"#78350f");}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="pair"){state.pair=v;state.vstep=0;render();}
+ else if(a==="vnext"){if(state.vstep<2){state.vstep++;render();}}
+ else if(a==="vreset"){state.vstep=0;render();}
+ else if(a==="mode"){state.mode=v;render();}
+ else if(a==="mnext"){if(state.mstep<2){state.mstep=(state.mstep||0)+1;render();}}
+ else if(a==="mreset"){state.mstep=0;render();}
+ else if(a==="rule"){state.rules[Number(b.dataset.i)]=true;render();}
+ else if(a==="tile"){state.tile=Number(v);render();}});
+render();
+</script>
+</body>
+</html>
