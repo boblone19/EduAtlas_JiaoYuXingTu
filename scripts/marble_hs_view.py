@@ -28,9 +28,10 @@ ROOT = os.path.dirname(HERE)
 
 TOPICS = os.path.join(ROOT, "data", "marble_hs", "topics_hs.json")
 MAPHS = os.path.join(ROOT, "data", "derived", "marble_map_hs.json")
-# 课标条目 ↔ 我方节的直接对位账本（scripts/author_cn_hs_sections.py 产出，D-740）
+# 课标条目 ↔ 我方节的直接对位账本（scripts/author_cn_hs_sections.py 产出，D-742）
 SECS_LEDGER = os.path.join(ROOT, "data", "derived", "cn_hs_sections.json")
 OUT = os.path.join(ROOT, "data", "derived", "marble_coverage_hs.json")
+COVHS = OUT
 
 STATE_CN = {"has": "有", "form": "形有", "junior": "初中已编", "none": "无"}
 STATE_ORDER = ("has", "form", "junior", "none")
@@ -378,6 +379,13 @@ def section_curric(cnmap, d):
 .hsb table.tB th:nth-child(5),.hsb table.tB td:nth-child(5){width:56px}
 .hsb table.tB .secs,.hsb table.tA .secs{white-space:nowrap}
 .hsb table.tB .basis,.hsb table.tA .basis{word-break:keep-all}
+.hsb table.tC{table-layout:fixed}
+.hsb table.tC th:nth-child(1),.hsb table.tC td:nth-child(1){width:116px}
+.hsb table.tC th:nth-child(2),.hsb table.tC td:nth-child(2){width:24%}
+.hsb table.tC th:nth-child(3),.hsb table.tC td:nth-child(3){width:66px}
+.hsb table.tC th:nth-child(4),.hsb table.tC td:nth-child(4){width:24%}
+.hsb table.tC th:nth-child(6),.hsb table.tC td:nth-child(6){width:70px}
+.hsb table.tC .secs{white-space:nowrap}
 </style>"""]
     h.append('<h2>高中 · 必修 ＋ 选择性必修：课标 %d 条 → Marble %d 条 → 我方 %d 节 %d 条'
              '<span class="n">课标层已补</span></h2>'
@@ -462,19 +470,32 @@ def section_curric(cnmap, d):
              % len(none_t))
     h.append('<p class="lead">义务教育已覆盖（%d）＝初中讲过、高中课标不再列；课程体系不同（%d）＝'
              '矩阵、线性规划这类中国课标不设；课标没这条要求（%d）＝Marble 多切出来的。'
-             '三类都<b>按课标口径不补</b>，但第三类可以借它的颗粒度回头看我方概念的粗细。</p>'
+             '三类都<b>按课标口径不补</b>，但第三类可以借它的颗粒度回头看我方概念的粗细。'
+             '「我方节」一列也照给：这 %d 条里有 %d 条在判域表里被具体的节点名领走——'
+             '课标不要求、教材却编了，那才是这张表真正想露出来的东西。</p>'
              % (st["mtx"]["withoutByKind"].get("pre_secondary", 0),
                 st["mtx"]["withoutByKind"].get("structural", 0),
-                st["mtx"]["withoutByKind"].get("not_in_std", 0)))
-    h.append('<table><thead><tr><th>域</th><th>Marble 主题</th><th class="ct">年龄</th>'
-             '<th>原因</th><th class="ct">我方判定</th></tr></thead><tbody>')
+                st["mtx"]["withoutByKind"].get("not_in_std", 0),
+                len(none_t),
+                sum(1 for t in none_t if (cov.get(t["id"]) or {}).get("sections"))))
+    h.append('<table class="tC"><thead><tr><th>域</th><th>Marble 主题</th><th class="ct">年龄</th>'
+             '<th>原因</th><th>我方节</th><th class="ct">我方判定</th></tr></thead><tbody>')
     for t in none_t:
         r = cov.get(t["id"]) or {}
-        h.append('<tr><td>%s</td><td>%s</td><td class="ct num">%s</td><td>%s</td>'
+        secs = r.get("sections") or []
+        if secs:
+            cell = "<br>".join('<span class="secs">%s <i>%s %s</i></span>'
+                               % (_esc(s["title"]), _esc(s.get("book") or ""), _esc(s["no"]))
+                               for s in secs)
+        elif r.get("state") == "junior":
+            cell = '<i class="pg">初中已编，高中不复编</i>'
+        else:
+            cell = '<i class="pg">判域表里没有节领它</i>'
+        h.append('<tr><td>%s</td><td>%s</td><td class="ct num">%s</td><td>%s</td><td>%s</td>'
                  '<td class="ct"><span class="st st-%s">%s</span></td></tr>'
                  % (_esc(DOMAIN_CN.get(t["domain"], t["domain"])), _esc(t["name"]),
                     _age(t.get("age")), KIND_CN.get(t.get("kind", ""), t.get("kind") or "—"),
-                    r.get("state", "none"), STATE_CN.get(r.get("state", "none"), "无")))
+                    cell, r.get("state", "none"), STATE_CN.get(r.get("state", "none"), "无")))
     h.append('</tbody></table>')
     h.append('<p class="lead">逐条覆盖判定（谁领走哪条、我方 113 节归 6 个域）在 '
              '<a href="marble-cover.html#hs">marble-cover.html</a> 的「高中 9–12 年级 / 预科」一带；'
@@ -484,6 +505,8 @@ def section_curric(cnmap, d):
 
 def md_section_curric(cnmap, d):
     st = cnmap["stats"]
+    none_t = [t for t in cnmap["topics"] if t.get("rel") == "none"]
+    cov = {r["code"]: r for r in _load(COVHS)["rows"]}
     L = ["", "## 高中带：课标 %d 条（必修 ＋ 选择性必修）" % st["cn"]["total"], "",
          "课标层：`data/derived/curriculum_std_hs.json`（《普通高中数学课程标准（2017年版2020年修订）》，"
          "`scripts/extract_curriculum_std_hs.py` 抽取）。课标 ↔ Marble：`data/derived/cn_hs_map.json`"
@@ -504,7 +527,14 @@ def md_section_curric(cnmap, d):
          "**「我方节」是直接对位**：账本 `data/derived/cn_hs_sections.json`"
          "（`scripts/author_cn_hs_sections.py`）把 %d 条内容要求逐条落到教材的节——"
          "按课标单元结构对位 %d 条、单元内逐条收窄 %d 条、落空 %d 条（建模活动 %d、阅读写作 %d，"
-         "原因逐条写在账本里）；113 节全部被认领。", ""]
+         "原因逐条写在账本里）；113 节全部被认领。",
+         "",
+         "表 C（Marble 有、课标没要求 %d 条）也给「我方节」：%d 条在判域表里被具体节点名领走"
+         "（有 %d / 形有 %d），其余写「初中已编，高中不复编」或「判域表里没有节领它」——"
+         "课标不要求、教材却编了，这一列才是这张表的用处。"
+         % (len(none_t), sum(1 for t in none_t if (cov.get(t["id"]) or {}).get("sections")),
+            sum(1 for t in none_t if (cov.get(t["id"]) or {}).get("state") == "has"),
+            sum(1 for t in none_t if (cov.get(t["id"]) or {}).get("state") == "form")), ""]
     led = _load(SECS_LEDGER) if os.path.exists(SECS_LEDGER) else {"stats": {}}
     ls = led.get("stats") or {}
     L = [x % (ls.get("items", 0), (ls.get("byBasis") or {}).get("单元对位", 0),

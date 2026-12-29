@@ -18121,3 +18121,19 @@ K-9 那三行用 514 条里的 Coordinates (age 8+)／Coordinates in All Four Qu
 **坑**：`secs i` 只设了颜色字号、没给左间距，节名与「必修第一册 2.3」黏在一起；`table.tB` 加列后原来的 nth-child 序号全错位（课标页从 4 变 5）。目检脚本 `E:\Temp\marble-skin\cut_bc.py` 原先把 `<head>` 之前的内容当页头，而 `.hsb` 样式块在 body 尾部另起 `<style>`，裁出来的表 B 全裸奔——改成把全文 `<style>` 都搬进 head 才看得真样。
 
 **影响面**：只动 `marble-curriculum.html` 的高中段与对应 md 段，`marble-cover.html`（D-738 的覆盖率带）四态判定不依赖本账本，未重建。
+
+## D-743 表 C 也给我方节：Marble 有、课标没要求的 40 条，13 条在判域表里被节点领走（2026-12-29）
+
+**背景**：D-739/D-742 把「课标条目 → 我方节」这条链补成直接对位后，表 C（Marble 有、课标没要求 40 条）仍只有「我方判定」四态，看不见具体是哪些节、哪些册。这一列缺了，表 C 就只是 Marble 的单方面清单，读者无从判断「中国教材到底编没编」。
+
+**做法**（`scripts/marble_hs_view.py::section_curric` 表 C）：
+
+- 借 `data/derived/marble_coverage_hs.json` 的 `rows[].sections`（判域表里点名领走该主题的节，含 `title/book/no`）直接填列，不另写账本——主题 → 节这一跳 D-730～D-737 已经写在判域表里，表 C 只是把它显出来。
+- 三种落空写清：`junior` → 「初中已编，高中不复编」；`none` 且无节 → 「判域表里没有节领它」；不给空「—」。
+- 表头加「我方节」，`table.tC` 固定列宽（域 116px、主题 24%、年龄 66px、原因 24%、判定 70px），`.secs` nowrap。
+
+**读数**：40 条里 13 条有节（有 7 / 形有 6，如 `mtx_n_irr_ops` → 指数 必修一 4.1、`mtx_n_complex_roots` → 复数 必修二 7.1/7.2），27 条无（初中已编 11、判域表没领 16）。这 13 条正是「课标不要求、教材却编了」的具体位置。
+
+**坑**：`cut_c.py` 与 `cut_bc.py` 同一个毛病——只截 `<head>` 之前的样式，`.hsb` 样式块其实在 body 尾部另起 `<style>`，裁出来的表类目全裸奔；两个目检脚本都已改成把全文 `<style>` 搬进 head。域列 74/92px 都会把「数的表示与位值」断行，116px 才压住。
+
+**影响面**：只动 `marble-curriculum.html` 表 C 与 `docs/marble-curriculum-map.md` 尾段，数据层无新增文件。
