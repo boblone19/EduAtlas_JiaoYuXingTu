@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>质数和合数 · 互动课件（五年级下册 2.3）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>2.3 质数和合数 · 互动课件</h1>
+ <div class="sub">人教版五年级下册 · 因数与倍数 教材第 13–14 页 ｜ 按因数个数分类、埃拉托斯特尼筛法找 100 以内质数、探究奇数与偶数之和的奇偶性</div></div>
+ <div class="crumb">配套节页：《2.3 质数和合数》（五年级下册） ｜ 练习四保持纸笔</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 五年级下册 · 2.3 质数和合数（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶]+[0-9A-Za-z°′%/……()（）℃]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,10,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||15)/2-1,label,{"font-size":o.fs||15,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+function factors(n){const a=[];for(let i=1;i<=n;i++)if(n%i===0)a.push(i);return a;}
+function catOf(n){if(n===1)return"one";const k=factors(n).length;return k===2?"prime":"comp";}
+const CATNAME={one:"只有 1 个因数",prime:"质数（2 个因数）",comp:"合数（2 个以上因数）"};
+const STEPS=[
+ {tab:"1 因数分类",title:"活动 1 · 1～20 按因数个数分类",pill:"概念",desc:"点一个数，看它的因数，再把它归入对应类别。",tips:"1 既不是质数也不是合数。",expr:"质数只有 1 和它本身两个因数",ruleTitle:"质数与合数",rule:"一个数如果只有 1 和它本身两个因数，叫作质数（素数），如 2、3、5、7；除了 1 和它本身还有别的因数，叫作合数，如 4、6、15、49。1 既不是质数，也不是合数。",scope:"对应教材第 13 页分类表；练习四保持纸笔。"},
+ {tab:"2 筛质数",title:"活动 2 · 筛出 100 以内的质数（例 1）",pill:"探究",desc:"按 2、3、5、7 的倍数依次划去合数，观察剩余质数。",tips:"划到 7 的倍数就可以了。",expr:"100 以内质数共 25 个",ruleTitle:"埃拉托斯特尼筛法",rule:"先划去 2 的倍数（2 除外），再依次划去 3、5、7 的倍数（本身保留）。因为 √100＝10，不超过 10 的质数只有 2、3、5、7，所以划到 7 即可；剩下的就是 100 以内的质数，共 25 个。",scope:"对应教材第 13 页例 1 与质数表。"},
+ {tab:"3 奇偶之和",title:"活动 3 · 奇数与偶数的和（例 2）",pill:"探究",desc:"切换三种情况，用小方块配对和除以 2 的余数说明。",tips:"奇数÷2 余 1，偶数÷2 余 0。",expr:"奇+偶=奇，奇+奇=偶，偶+偶=偶",ruleTitle:"和的奇偶性",rule:"奇数加偶数，和除以 2 还余 1，是奇数；奇数加奇数，两个余 1 合成 0，是偶数；偶数加偶数没有余数，是偶数。可用小方块两两配对验证，也可用大数举例。",scope:"对应教材第 14 页例 2；练习四第 4、5 题保持纸笔。"},
+ {tab:"4 小结核对",title:"活动 4 · 随堂核对",pill:"4 题",desc:"完成 4 题核对，答完显示得分。",tips:"注意 2 是唯一的偶质数。",expr:"1 既不是质数也不是合数",ruleTitle:"核对建议",rule:"判断质数合数看因数个数；1 特殊；2 是最小的质数也是唯一的偶质数，4 是最小的合数；和的奇偶性由除以 2 的余数决定。",scope:"核对题依据 P13–14 与练习四编制。"}
+];
+const state={step:0,t1:{},last1:null,sieve:0,kind:"oe",score:0,picks:{}};
+const QUIZ=[
+ {q:"下面说法正确的是（ ）。",opts:["1 既不是质数，也不是合数","所有的奇数都是质数","所有的偶数都是合数","质数都是奇数"],ans:0,why:"1 只有一个因数；9 是奇数但合数，2 是偶数但质数。"},
+ {q:"100 以内的质数共有（ ）个。",opts:["24","25","26","20"],ans:1,why:"筛法所得 100 以内质数共 25 个。"},
+ {q:"两个质数的和（ ）。",opts:["一定是偶数","一定是奇数","可能是奇数，也可能是偶数","一定是合数"],ans:2,why:"2＋3＝5 是奇数，3＋5＝8 是偶数；因 2 是偶质数。"},
+ {q:"奇数＋奇数＝（ ）。",opts:["奇数","偶数","质数","0"],ans:1,why:"两个除以 2 余 1 的数相加，余数合成 0，和是偶数。"}
+];
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,36,10,"#fff","#99f6e4",1.5);tx(g,78,246,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14.5);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*18:567,l,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function draw(g,i){card(g);if(i===0)d1(g);if(i===1)d2(g);if(i===2)d3(g);if(i===3)d4(g);}
+function d1(g){
+ stem(g,"点数字，看因数并归入对应类别（1～20）。");
+ const cols=10,bw=48,bh=32,gx=60,gy=268,stepX=54;
+ for(let n=1;n<=20;n++){const r=Math.floor((n-1)/10),c=(n-1)%10,x=gx+c*stepX,y=gy+r*40;const cat=state.t1[n];
+  const fill=cat==="prime"?"#bbf7d0":cat==="comp"?"#fed7aa":cat==="one"?"#fde68a":"#fff";
+  const stk=cat==="prime"?"#16a34a":cat==="comp"?"#ea580c":cat==="one"?"#d97706":"#99f6e4";
+  const gg=el("g",{"data-act":"pick","data-val":String(n),style:"cursor:pointer"},g);
+  rc(gg,x,y,bw,bh,8,fill,stk,1.6);tx(gg,x+bw/2,y+21,String(n),{"font-size":14,"font-weight":800,"text-anchor":"middle",fill:cat?"#1f2937":"#0f766e"});}
+ const buckets=[["one","只有 1 个因数",60,"#fffbeb","#fde68a","#92400e"],["prime","质数",244,"#f0fdf4","#86efac","#166534"],["comp","合数",428,"#fff7ed","#fdba74","#9a3412"]];
+ buckets.forEach(([k,title,x,bg,bd,fc])=>{rc(g,x,352,172,176,12,bg,bd,1.5);
+  const ns=Object.keys(state.t1).filter(n=>state.t1[n]===k).map(Number).sort((a,b)=>a-b);
+  tx(g,x+14,378,title+"（"+ns.length+"）",{"font-size":13.5,"font-weight":800,fill:fc});
+  wt(g,ns.length?ns.join("，"):"（点上方数字）",x+14,402,146,19,12.5,ns.length?"#374151":"#9ca3af");});
+ const {kx,ky}=ctrl(g,"分类操作");
+ btn(g,kx+18,ky+58,252,38,"一键全部归类","all1",null,false,{fs:14});
+ btn(g,kx+18,ky+106,252,38,"重置","reset1",null,false,{fs:14});
+ rc(g,kx+18,ky+158,252,184,10,"#fff","#99f6e4",1.3);
+ wt(g,"质数：只有 1 和它本身两个因数。\n合数：除了 1 和本身还有别的因数。\n1：只有 1 个因数，既不是质数也不是合数。",kx+32,ky+184,224,21,12.5,"#374151");
+ if(state.last1){const n=state.last1,fs=factors(n),k=fs.length,cat=catOf(n);
+  const label=cat==="one"?"1 既不是质数也不是合数":cat==="prime"?"是质数":"是合数";
+  bar(g,n+" 的因数："+fs.join("、")+"（"+k+" 个），所以 "+label+"。",cat!=="one");}
+ else bar(g,"先点一个数字，例如 2、4 或 1，观察它的因数个数。",false);
+}
+function sieveState(){const P=[2,3,5,7],s=state.sieve;const crossed=new Set();
+ for(let i=0;i<s;i++){const p=P[i];for(let n=p*2;n<=100;n+=p)crossed.add(n);}
+ return {P,s,crossed};}
+function d2(g){
+ stem(g,"1～100 百数表：按步骤划去合数（质数本身保留）。");
+ const {P,s,crossed}=sieveState();const x0=70,y0=270,c=21;
+ let primes=0;
+ for(let n=1;n<=100;n++){const r=Math.floor((n-1)/10),col=(n-1)%10,x=x0+col*c,y=y0+r*c;
+  let fill="#fff",txt="#64748b",dec=false,weight=500;
+  if(n===1&&s===4){fill="#fde68a";txt="#92400e";weight=800;}
+  else if(crossed.has(n)){fill="#e5e7eb";txt="#9ca3af";dec=true;}
+  else if(s===4&&n>=2){fill="#bbf7d0";txt="#166534";weight=800;primes++;}
+  el("rect",{x,y,width:c,height:c,fill,stroke:"#9fd8d2","stroke-width":1},g);
+  tx(g,x+c/2,y+c/2+4.5,String(n),{"font-size":11.5,"font-weight":weight,"text-anchor":"middle",fill:txt,"text-decoration":dec?"line-through":"none"});}
+ const {kx,ky}=ctrl(g,"筛法步骤");
+ const names=["初始：1～100","划去 2 的倍数","再划去 3 的倍数","划去 5 的倍数","划去 7 的倍数"];
+ tx(g,kx+18,ky+58,"第 "+s+" / 4 步",{"font-size":13.5,"font-weight":800,fill:"#0f766e"});
+ btn(g,kx+18,ky+70,252,38,s===4?"已到最后一步":"下一步 →","snext",null,s===4,{fs:14});
+ btn(g,kx+18,ky+116,252,34,"上一步","sprev",null,false,{fs:13});
+ rc(g,kx+18,ky+162,252,178,10,"#fff","#99f6e4",1.3);
+ wt(g,names[s]+"。"+(s===4?"剩余绿色数都是质数，共 25 个；1 用黄色标出，既不是质数也不是合数。":"被划去的都是合数；质数本身保留。"),kx+32,ky+188,224,20,12.5,"#374151");
+ wt(g,"为什么划到 7 就够？√100＝10，不超过 10 的质数只有 2、3、5、7。",kx+32,ky+288,224,19,12,"#0f766e");
+ bar(g,s===4?"筛完：100 以内质数 25 个（如 2,3,5,7,11,…,97）。":"点击「下一步」，依次划去 2、3、5、7 的倍数。",s===4);
+}
+function pairBlocks(g,x,y,n,color){const s=19,gap=3,per=4;for(let i=0;i<n;i++){const r=Math.floor(i/per),c=i%per,px=x+c*(s+gap),py=y+r*(s+gap);const lone=(n%2===1&&i===n-1);
+ rc(g,px,py,s,s,3,lone?"#fde68a":color,lone?"#d97706":color,1.2);}}
+function d3(g){
+ stem(g,"选一种情况，用小方块两两配对看余数。");
+ const modes=[["oe","奇数＋偶数",60],["oo","奇数＋奇数",244],["ee","偶数＋偶数",428]];
+ modes.forEach(([v,l,x])=>btn(g,x,268,172,38,l,"kind",v,state.kind===v,{fs:14}));
+ const data={oe:{a:5,b:8,la:"5 个（奇数）",lb:"8 个（偶数）",sum:13,rem:1,concl:"奇数",why:"13÷2＝6……1，还剩 1 个，是奇数。",c:"#f0fdf4",bd:"#86efac",fc:"#166534"},
+  oo:{a:5,b:7,la:"5 个（奇数）",lb:"7 个（奇数）",sum:12,rem:0,concl:"偶数",why:"12÷2＝6，没有余数；两个单独的 1 正好配成一对。",c:"#f0fdf4",bd:"#86efac",fc:"#166534"},
+  ee:{a:8,b:6,la:"8 个（偶数）",lb:"6 个（偶数）",sum:14,rem:0,concl:"偶数",why:"14÷2＝7，没有余数，方块都能两两配对。",c:"#f0fdf4",bd:"#86efac",fc:"#166534"}}[state.kind];
+ rc(g,60,318,544,206,14,"#fbfcfe","#e5e7eb",1.5);
+ tx(g,84,344,data.la,{"font-size":13,"font-weight":800,fill:"#92400e"});pairBlocks(g,84,354,data.a,"#fcd34d");
+ tx(g,214,392,"+",{"font-size":30,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ tx(g,240,344,data.lb,{"font-size":13,"font-weight":800,fill:"#1d4ed8"});pairBlocks(g,240,354,data.b,"#93c5fd");
+ tx(g,366,392,"=",{"font-size":30,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ rc(g,386,350,200,96,12,data.c,data.bd,1.5);
+ tx(g,486,392,data.concl,{"font-size":30,"font-weight":900,"text-anchor":"middle",fill:data.fc});
+ tx(g,486,420,(data.rem===1?"除以 2 余 1":"除以 2 余 0"),{"font-size":13,"font-weight":700,"text-anchor":"middle",fill:data.fc});
+ el("line",{x1:84,y1:446,x2:580,y2:446,stroke:"#e5e7eb","stroke-width":1.4},g);
+ tx(g,84,474,data.a+" ＋ "+data.b+" ＝ "+data.sum,{"font-size":17,"font-weight":800,fill:"#1f2937"});
+ wt(g,data.why,84,498,496,19,13.5,"#374151");
+ bar(g,state.kind==="oe"?"奇数＋偶数＝奇数：余 1。":state.kind==="oo"?"奇数＋奇数＝偶数：余 1＋余 1＝余 0。":"偶数＋偶数＝偶数：没有余数。",true);
+}
+function d4(g){rc(g,60,232,876,120,14,"#f0fdfa","#99f6e4",1.5);tx(g,84,266,"判断要点",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ ["质数看因数个数（恰 2 个）","1 既不是质数也不是合数","2 是唯一的偶质数"].forEach((t,i)=>{const x=84+i*286;rc(g,x,282,268,52,10,"#fff","#99f6e4",1.3);tx(g,x+16,314,t,{"font-size":13.5,"font-weight":800,fill:"#0f766e"});});
+ rc(g,60,372,876,150,14,"#fffbeb","#fde68a",1.5);tx(g,84,404,"奇偶之和",{"font-size":17,"font-weight":800,fill:"#92400e"});
+ wt(g,"奇＋偶＝奇；奇＋奇＝偶；偶＋偶＝偶。判断质数合数看因数个数，不要只看奇偶或个位：9 是奇数却是合数，2 是偶数却是质数。",84,432,828,24,15,"#78350f");}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="pick"){const n=Number(v);state.t1[n]=catOf(n);state.last1=n;render();}
+ else if(a==="all1"){for(let n=1;n<=20;n++)state.t1[n]=catOf(n);state.last1=2;render();}
+ else if(a==="reset1"){state.t1={};state.last1=null;render();}
+ else if(a==="snext"){if(state.sieve<4){state.sieve++;render();}}
+ else if(a==="sprev"){if(state.sieve>0){state.sieve--;render();}}
+ else if(a==="kind"){state.kind=v;render();}});
+render();
+</script>
+</body>
+</html>
