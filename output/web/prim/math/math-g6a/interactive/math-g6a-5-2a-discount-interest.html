@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>折扣与利率 · 互动课件（六年级上册 5.2A）</title>
+<style>
+:root{--teal:#0f766e;--amber:#b45309;--red:#dc2626;--green:#15803d;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}
+body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;box-shadow:0 8px 24px rgba(13,148,136,.18);}
+.head h1{margin:0 0 6px;font-size:23px;letter-spacing:.5px;}
+.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s;}
+.tab:hover{background:#f0fdfa;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 4px 12px rgba(15,118,110,.3);}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;box-shadow:0 4px 18px rgba(15,23,42,.05);}
+.panel.active{display:block;}
+.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:stretch;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px 8px 4px;min-width:0;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}
+.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}
+.scope .bt{color:#92400e;}
+.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;transition:.12s;line-height:1.5;}
+.opt:hover{border-color:var(--teal);background:#f0fdfa;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}
+.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:var(--muted);margin-top:10px;}
+table.rate{border-collapse:collapse;width:100%;font-size:12px;margin-top:4px;}
+table.rate th,table.rate td{border:1px solid #cbd5e1;padding:4px 3px;text-align:center;}
+table.rate th{background:#f0fdfa;color:#0f766e;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;line-height:1.7;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;break-inside:avoid;border:none;box-shadow:none;}.head{box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>5.2A 百分数的应用 · 折扣与利率互动课件</h1>
+    <div class="sub">人教版六年级上册 · 教材第 85–86 页例 1、例 2 ｜ 几折＝百分之几十 · 现价＝原价×折扣 · 利息＝本金×利率×存期</div>
+  </div>
+  <div class="crumb">配套节页：《5.2 百分数的应用》教材页（六年级上册） ｜ 本课件只做 P85 折扣、P86 利率；P87–88 练习十五与税率成数阅读、P89–93 增长率/连续涨跌见 5.2B</div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="panels"></div>
+  <div class="foot-note">EduAtlas 小学数学 · 六年级上册 · 5.2A 折扣与利率（自包含，无外部资源）<br>建议配合教材第 85–86 页使用；做一做与练习请在课本上完成。</div>
+</div>
+
+<script>
+"use strict";
+const SVGNS="http://www.w3.org/2000/svg";
+const VB="32 160 936 440";
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},attrs||{}),parent);t.textContent=s;return t;}
+function mrect(parent,x,y,w,h,rx,fill,stroke,sw){return el("rect",{x,y,width:w,height:h,rx:rx||14,fill:fill||"#fbfcfe",stroke:stroke||"#e5e7eb","stroke-width":sw||1.5},parent);}
+function estimateW(s,size){let w=0;for(const ch of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%]/.test(ch)?size:size*0.56;return w;}
+function wrapLines(s,maxW,size){
+  const tokens=s.match(/[0-9A-Za-z]+(?:[.．\-+×÷=^°′%/……()（）]+[0-9A-Za-z°′%/……()（）]+)*|[^\s0-9A-Za-z]|\s+/g)||[];
+  const noHead="，。、；：）】」’”";
+  const out=[];let l="";
+  for(const tk of tokens){
+    if(/^\s+$/.test(tk)){if(l&&!l.endsWith(" "))l+=" ";continue;}
+    if(estimateW(l+tk,size)>maxW&&l.trim()!==""){
+      if(noHead.includes(tk)){l+=tk;continue;}
+      out.push(l.replace(/\s+$/,""));l=tk;
+    }else l+=tk;
+  }
+  if(l.trim())out.push(l.replace(/\s+$/,""));
+  return out;
+}
+function wrapText(parent,s,x,y,maxW,lh,size,fill){let yy=y;wrapLines(s,maxW,size).forEach(ln=>{txt(parent,x,yy,ln,{"font-size":size,fill});yy+=lh;});return yy;}
+function svgBtn(g,x,y,w,h,label,act,val,on,opts){
+  opts=opts||{};
+  const gg=el("g",{"data-act":act,style:"cursor:pointer"},g);
+  if(val!==undefined&&val!==null)gg.setAttribute("data-val",val);
+  const main=opts.main||"#0d9488",bd=opts.bd||"#5eead4",fg=opts.fg||"#0f766e";
+  mrect(gg,x,y,w,h,10,on?main:"#fff",on?main:bd,1.6);
+  txt(gg,x+w/2,y+h/2+(opts.fs||15.5)/2-1,label,{"font-size":opts.fs||15.5,"font-weight":700,fill:on?"#fff":fg,"text-anchor":"middle"});
+  return gg;
+}
+
+const STEPS=[
+ {tab:"1 折扣",title:"活动 1 · 例 1：打折销售（P85）",pill:"折扣",
+  desc:"几折表示十分之几，也就是百分之几十；先理解折扣，再算现价和便宜的钱。",
+  tips:"八五折就是原价的 85%，九折就是原价的 90%。",expr:"现价＝原价×折扣",
+  ruleTitle:"折扣口径",rule:"几折＝十分之几＝百分之几十。现价＝原价×折扣；现价比原价便宜的钱＝原价×(1−折扣)。",
+  scope:"只做 P85 例 1 两问。P85 做一做（篮球/书包/书）与 P87–88 练习十五保持纸笔；税率、成数是 P88“你知道吗”阅读，不做互动。"},
+ {tab:"2 利率",title:"活动 2 · 例 2：储蓄与利息（P86）",pill:"利率",
+  desc:"弄清本金、利息、利率、存期，分步算王奶奶二年定期的利息和本息。",
+  tips:"利息＝本金×利率×存期；到期一共取回的钱＝本金＋利息。",expr:"5000×2.10%×2＝210",
+  ruleTitle:"利息公式",rule:"存入银行的钱叫本金，取款时多支付的钱叫利息，利率通常用百分数表示。利息＝本金×利率×存期；本息＝本金＋利息。",
+  scope:"只做 P86 例 2 与 2015 年基准利率表（阅读参考）。P86 做一做（8000 元三年）与练习在课本完成。"},
+ {tab:"3 方法网络",title:"活动 3 · 折扣与利率的方法网络",pill:"模型",
+  desc:"把两类问题都归到“求一个数的百分之几是多少，用乘法”。",
+  tips:"折扣问题找原价（单位“1”），利率问题找本金、利率和存期。",expr:"原价×折扣 · 本金×利率×存期",
+  ruleTitle:"共同模型",rule:"折扣：现价＝原价×折扣，便宜＝原价×(1−折扣)。利率：利息＝本金×利率×存期，本息＝本金×(1＋利率×存期)。",
+  scope:"本页为方法归纳；增长率、求原数、连续涨跌在 5.2B 课件。"},
+ {tab:"4 小结核对",title:"活动 4 · 随堂核对",pill:"4 题",
+  desc:"完成 4 题核对，答完显示得分，可反复修改。",
+  tips:"先判断求现价、便宜多少、利息还是本息，再选公式。",expr:"折扣 · 利息",
+  ruleTitle:"核对建议",rule:"折扣先把“几折”化成百分数；利率注意乘存期；求本息别忘记加本金。",
+  scope:"核对题依据 P85–86 例 1、例 2 编制；课本做一做请在纸质教材完成。"}
+];
+
+const state={step:0,disc:[false,false],ir:0,score:0,picks:{}};
+const DISC=[
+ {t:"（1）自行车原价 280 元，打八五折，买一辆要多少元？",
+  lines:["280×85%＝280×0.85＝238（元）","答：买这辆自行车要用 238 元。"]},
+ {t:"（2）电水壶原价 160 元，打九折，比原价便宜多少钱？",
+  lines:["160×(1−90%)＝160×10%＝16（元）","也可 160−160×90%＝16（元）；答：便宜 16 元。"]}
+];
+const IRSTEPS=[
+ {h:"王奶奶存 5000 元，二年定期，年利率 2.10%。",d:"本金 5000 元，存期 2 年，年利率 2.10%。"},
+ {h:"利息：5000×2.10%×2＝210（元）。",d:"利息＝本金×利率×存期。"},
+ {h:"本息合计：5000＋210＝5210（元）。",d:"到期连本带息取出。"},
+ {h:"综合算式：5000×(1＋2.10%×2)＝5000×1.042＝5210（元）。",d:"也可以先算本息合计的百分率 1＋利率×存期。"}
+];
+
+const QUIZ=[
+ {q:"“八五折”表示现价是原价的（ ）。",opts:["8.5%","85%","15%","8.5"],ans:1,why:"几折＝百分之几十，八五折＝85%。"},
+ {q:"原价 280 元的自行车打八五折，现价是（ ）元。",opts:["238","242","42","280"],ans:0,why:"280×85%＝238（元）。"},
+ {q:"原价 160 元的电水壶打九折，比原价便宜（ ）元。",opts:["144","16","14.4","90"],ans:1,why:"160×(1−90%)＝160×10%＝16（元）。"},
+ {q:"5000 元存二年定期，年利率 2.10%，到期利息是（ ）元。",opts:["105","210","5210","420"],ans:1,why:"5000×2.10%×2＝210（元）；5210 是本息合计。"}
+];
+
+const tabsEl=document.getElementById("tabs"),panelsEl=document.getElementById("panels");
+STEPS.forEach((s,i)=>{
+ const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.dataset.step=i;
+ b.addEventListener("click",()=>{state.step=i;render();});tabsEl.appendChild(b);
+ const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panelsEl.appendChild(p);
+});
+
+function render(){
+ [...tabsEl.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panelsEl.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);
+ panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const goal=document.createElement("p");goal.className="goal";goal.textContent=s.desc;panel.appendChild(goal);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":s.title});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ drawCanvas(svg,state.step);
+ drawRight(side,state.step);
+ if(state.step===3)drawQuiz(panel);
+}
+
+function drawCanvas(g,i){
+ mrect(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);
+ txt(g,64,202,STEPS[i].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700,fill:"#0f172a"});
+ if(i===0)drawS1(g);
+ if(i===1)drawS2(g);
+ if(i===2)drawS3(g);
+ if(i===3)drawS4(g);
+}
+function stemCard(g,text){mrect(g,60,224,544,42,10,"#ffffff","#99f6e4",1.5);txt(g,78,252,text,{"font-size":15.5,"font-weight":800,fill:"#0f766e"});}
+function bottomBar(g,text,ok){
+ mrect(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);
+ const lines=wrapLines(text,512,14.5);
+ const ys=lines.length>1?[557,575]:[567];
+ lines.slice(0,2).forEach((ln,i)=>txt(g,76,ys[i],ln,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));
+}
+function ctrlCard(g,title,sub){
+ const kx=628,ky=222,kw=288,kh=358;
+ mrect(g,kx,ky,kw,kh,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,kx+18,ky+32,title,{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ if(sub)wrapText(g,sub,kx+18,ky+54,kw-36,19,13,"#0f766e");
+ return {kx,ky,kw,kh};
+}
+
+/* S1 折扣两问 */
+function drawS1(g){
+ stemCard(g,"几折＝十分之几＝百分之几十：九折＝90%，八五折＝85%。");
+ DISC.forEach((q,i)=>{
+  const y=278+i*124,done=state.disc[i];
+  mrect(g,76,y,528,114,12,done?"#f0fdf4":"#ffffff",done?"#86efac":"#cbd5e1",1.6);
+  wrapText(g,q.t,94,y+28,492,19,14.5,"#1f2937");
+  if(done){
+   q.lines.forEach((ln,k)=>txt(g,94,y+62+k*26,ln,{"font-size":k===0?17:14.5,"font-weight":k===0?800:700,fill:k===0?"#15803d":"#374151"}));
+  }else{
+   svgBtn(g,94,y+66,130,34,"计算","disc",i,false,{fs:14});
+   txt(g,240,y+88,"点“计算”揭示算式",{"font-size":13,fill:"#94a3b8"});
+  }
+ });
+ const all=state.disc.every(Boolean);
+ bottomBar(g,"现价＝原价×折扣；便宜的钱＝原价×(1−折扣)。",all);
+ const {kx,ky}=ctrlCard(g,"操作","两问分别计算。");
+ svgBtn(g,kx+18,ky+86,252,36,all?"已全部计算 ✓":"全部计算","disccall",null,all,{fs:14});
+ svgBtn(g,kx+18,ky+134,252,34,"重置","discreset",null,false,{fs:13.5});
+ mrect(g,kx+18,ky+186,252,148,10,"#fffbeb","#fde68a",1.3);
+ txt(g,kx+32,ky+210,"辨一辨",{"font-size":13.5,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"“便宜了百分之几”用 1−折扣；“便宜多少元”再乘原价。八五折是 85%，不是 8.5%。",kx+32,ky+232,228,20,12.5,"#78350f");
+}
+
+/* S2 利率分步 */
+function drawS2(g){
+ stemCard(g,"利息＝本金×利率×存期；本息＝本金＋利息。");
+ IRSTEPS.forEach((st,i)=>{
+  const y=278+i*62,done=i<=state.ir,cur=i===state.ir;
+  mrect(g,76,y,528,54,12,done?(cur?"#f0fdfa":"#ffffff"):"#f8fafc",cur?"#0d9488":(done?"#99f6e4":"#e2e8f0"),cur?2.2:1.5);
+  el("circle",{cx:102,cy:y+27,r:14,fill:done?"#0d9488":"#cbd5e1"},g);
+  txt(g,102,y+33,String(i+1),{"font-size":15,"font-weight":800,fill:"#fff","text-anchor":"middle"});
+  if(done){
+   txt(g,126,y+24,st.h,{"font-size":14.5,"font-weight":800,fill:"#1f2937"});
+   txt(g,126,y+44,st.d,{"font-size":12,fill:"#6b7280"});
+  }else txt(g,126,y+33,"第 "+(i+1)+" 步（点“下一步”揭开）",{"font-size":14,fill:"#94a3b8"});
+ });
+ bottomBar(g,state.ir>=3?"王奶奶到期可取 5210 元，其中利息 210 元。":"当前第 "+(state.ir+1)+" 步，点右侧“下一步”继续。",state.ir>=3);
+ const {kx,ky}=ctrlCard(g,"分步操作","按顺序揭开利息与本息。");
+ svgBtn(g,kx+18,ky+86,252,38,state.ir>=3?"已到最后一步":"下一步","irnext",null,state.ir>=3,{fs:15});
+ svgBtn(g,kx+18,ky+134,252,34,"上一步","irprev",null,false,{fs:13.5});
+ svgBtn(g,kx+18,ky+180,252,34,"重置","irreset",null,false,{fs:13.5});
+ mrect(g,kx+18,ky+232,252,104,10,"#fffbeb","#fde68a",1.3);
+ txt(g,kx+32,ky+256,"利率会变动",{"font-size":13.5,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"表中为 2015-10-23 存款基准利率，各银行可在此基础上适度调整；以实际存单为准。",kx+32,ky+278,228,19,12.5,"#78350f");
+}
+
+/* S3 网络 */
+function drawS3(g){
+ mrect(g,48,222,372,358,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,64,248,"折扣问题",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ const a=[
+  {t:"折扣含义",d:"几折＝十分之几＝百分之几十，如八五折＝85%。"},
+  {t:"求现价",d:"现价＝原价×折扣：280×85%＝238。"},
+  {t:"求便宜多少",d:"便宜＝原价×(1−折扣)：160×10%＝16。"}
+ ];
+ a.forEach((q,i)=>{const y=262+i*98;mrect(g,64,y,340,86,12,"#ffffff","#99f6e4",1.5);txt(g,80,y+27,q.t,{"font-size":14.5,"font-weight":800,fill:"#0f766e"});wrapText(g,q.d,80,y+48,308,18,13,"#374151");});
+ const b=[
+  {t:"利息",d:"利息＝本金×利率×存期：5000×2.10%×2＝210。",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"本息",d:"本息＝本金＋利息＝5210；或本金×(1＋利率×存期)。",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"},
+  {t:"共同模型",d:"都是求一个数的百分之几是多少，用乘法。",c:"#166534",bg:"#f0fdf4",bd:"#86efac"}
+ ];
+ b.forEach((q,i)=>{const y=216+i*120;mrect(g,436,y,480,108,14,q.bg,q.bd,1.6);txt(g,458,y+30,q.t,{"font-size":17,"font-weight":800,fill:q.c});wrapText(g,q.d,458,y+54,440,20,14.5,"#374151");});
+}
+
+/* S4 引导 */
+function drawS4(g){
+ mrect(g,60,232,876,120,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,84,266,"做题先判断",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ const steps=["1. 几折化百分数","2. 求现价/便宜用乘法","3. 利息乘存期，本息加本金"];
+ steps.forEach((t,i)=>{const x=84+i*286;mrect(g,x,282,268,52,10,"#ffffff","#99f6e4",1.3);txt(g,x+16,314,t,{"font-size":13.5,"font-weight":800,fill:"#0f766e"});});
+ mrect(g,60,372,876,150,14,"#fffbeb","#fde68a",1.5);
+ txt(g,84,404,"核对要点",{"font-size":17,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"① 折扣是原价的百分之几十，八五折＝85%；② “便宜多少”对应 1−折扣；③ 利率通常是年利率，存期以年为单位时直接相乘，存期不是整年要换算；④ 求一共取回多少要加本金。下方 4 题答完显示得分。",84,432,828,24,15,"#78350f");
+}
+
+/* 右栏 */
+function drawRight(side,i){
+ const s=STEPS[i];
+ const rule=document.createElement("div");rule.className="box rule";
+ rule.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";
+ side.appendChild(rule);
+ if(i===1){
+  const t=document.createElement("div");t.className="box";
+  t.innerHTML='<div class="bt"><span class="dot" style="background:#b45309"></span>2015 存款基准利率（%）</div>'+
+   '<table class="rate"><tr><th>类型</th><th>活期</th><th>三月</th><th>六月</th><th>一年</th><th>二年</th><th>三年</th></tr>'+
+   '<tr><td>年利率</td><td>0.35</td><td>1.10</td><td>1.30</td><td>1.50</td><td>2.10</td><td>2.75</td></tr></table>';
+  side.appendChild(t);
+ }
+ const scope=document.createElement("div");scope.className="box scope";
+ scope.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";
+ side.appendChild(scope);
+ const tip=document.createElement("div");tip.className="box";
+ tip.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";
+ side.appendChild(tip);
+}
+
+/* 测验 */
+function drawQuiz(panel){
+ const qb=document.createElement("div");qb.className="quiz";
+ const qtitle=document.createElement("div");qtitle.className="q";
+ qtitle.textContent="随堂核对（4 题，答完显示得分；可反复修改）";qb.appendChild(qtitle);
+ QUIZ.forEach((item,qi)=>{
+   const qd=document.createElement("div");qd.style.marginBottom="14px";
+   const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+item.q;qd.appendChild(qq);
+   const opts=document.createElement("div");opts.className="opts";
+   item.opts.forEach((op,oi)=>{
+     const b=document.createElement("button");b.className="opt";b.textContent=op;b.dataset.q=qi;b.dataset.o=oi;
+     b.addEventListener("click",()=>answer(qi,oi,opts,qd));
+     opts.appendChild(b);
+   });
+   qd.appendChild(opts);
+   const fb=document.createElement("div");fb.className="feedback";fb.dataset.fb=qi;qd.appendChild(fb);
+   qb.appendChild(qd);
+ });
+ const score=document.createElement("div");score.className="score";score.id="score";
+ score.textContent="当前得分："+state.score+" / 4（选择答案后即时反馈）";
+ qb.appendChild(score);
+ panel.appendChild(qb);
+}
+function answer(qi,oi,opts,qd){
+ const item=QUIZ[qi];const fb=qd.querySelector("[data-fb]");
+ [...opts.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;
+   if(k===item.ans)b.classList.add("correct");
+   if(k===oi&&oi!==item.ans)b.classList.add("wrong");
+   if(k!==item.ans)b.disabled=true;
+ });
+ if(oi===item.ans){
+   if(state.picks[qi]===undefined)state.score++;
+   state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+item.why;
+ }else{
+   state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+item.why;
+ }
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4（答错可点正确项继续）";
+}
+
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");
+ if(!b)return;
+ const a=b.dataset.act,v=b.dataset.val;
+ if(a==="disc"){state.disc[+v]=true;render();}
+ else if(a==="disccall"){state.disc=[true,true];render();}
+ else if(a==="discreset"){state.disc=[false,false];render();}
+ else if(a==="irnext"){if(state.ir<3)state.ir++;render();}
+ else if(a==="irprev"){if(state.ir>0)state.ir--;render();}
+ else if(a==="irreset"){state.ir=0;render();}
+});
+
+render();
+</script>
+</body>
+</html>
