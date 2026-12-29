@@ -197,6 +197,26 @@ def main():
             _seen.add(c["id"])
             con.append(c)
 
+    import math_taxonomy as MT                                 # noqa: E402
+    _gs = MT.groups()
+    cn2key = {d["cn"]: d["domain"] for d in cov["domains"]}
+    sub_of = {d["domain"]: MT.sub_of(d["domain"]) for d in cov["domains"]}
+    # 带名下有哪些域（英文 key）：块 / 分支 / 子分支，顺着树卷一次
+    _buf, _rbuf = [], []
+    for _g in _gs:
+        if _g["kind"] == "block":
+            _buf, _rbuf = [], []
+            _g["subs"] = _buf
+        elif _g["kind"] == "branch":
+            _rbuf = []
+            _g["subs"] = _rbuf
+        else:
+            _buf.append(_g)
+            _rbuf.append(_g)
+            _g["subs"] = [_g]
+    # 中文域名 → 树上的子分支名（mrows 里存的是中文域名）
+    SUB_CN = {cn: (sub_of.get(k) or "未归位") for cn, k in cn2key.items()}
+
     mitems, c2m = {}, defaultdict(set)
     for d in cov["domains"]:
         for it in d["items"]:
@@ -238,8 +258,10 @@ def main():
         scored.sort(reverse=True)
         strong = [x for x in scored if x[0] >= 1.5][:4]
         ms = []
+        # 按 id 排序：c2m 的值是 set，直接迭代的顺序随进程哈希变化，
+        # 会让 marble_curriculum_map.json 每次重跑都整份抖动（diff 里 514 行全变）。
         for s, cid, sh in strong:
-            for mid in c2m.get(cid, ()):
+            for mid in sorted(c2m.get(cid, ())):
                 if mid not in ms:
                     ms.append(mid)
         if strong and ms:
@@ -313,16 +335,41 @@ def main():
          "- 课标不要 + 教材没有 → marble_only，Marble 自己多切的结构，**不补**（补了是超纲）；",
          "- 课标不要 + 教材编了 → covered_no_kb，教材自选内容，不冲突。", "",
          "### 按 Marble 领域看（只看小学段；初中段教材概念层没建，单列不判）", "",
-         "| 领域 | need 必补 | both | 教材自选 | Marble 独有 | 初中段待接 |",
+         "按 `docs/math-taxonomy.md` 的树排：块 → 分支 → 子分支 → 域。"
+         "**加粗行是小计**，判定的单位仍是域。", "",
+         "| 域 / 子分支 | need 必补 | both | 教材自选 | Marble 独有 | 初中段待接 |",
          "| --- | --- | --- | --- | --- | --- |"]
-    doms = []
-    for r in mrows:
-        if r["domain"] not in doms:
-            doms.append(r["domain"])
-    for d in doms:
-        g = lambda q: sum(1 for r in mrows if r["domain"] == d and r["quad"] == q)
-        L.append("| %s | %d | %d | %d | %d | %d |"
-                 % (d, g("need"), g("both"), g("covered_no_kb"), g("marble_only"), g("mid_unbridged")))
+    def _cnt(rows_):
+        g = lambda q: sum(1 for r in rows_ if r["quad"] == q)
+        return [g("need"), g("both"), g("covered_no_kb"), g("marble_only"), g("mid_unbridged")]
+
+    def _band_line(label, rs):
+        n = _cnt(rs)
+        L.append("| **%s** | **%d** | **%d** | **%d** | **%d** | **%d** |" % tuple([label] + n))
+
+    # 表按 docs/math-taxonomy.md 的树排：块 → 分支 → 子分支 → 域。带行只做小计。
+    for _g in _gs:
+        if _g["kind"] == "block":
+            keys = {d for s2 in _g["subs"] for d in s2["domains"]}
+            rs = [r for r in mrows if cn2key.get(r["domain"]) in keys]
+            if rs:
+                _band_line("%s、%s" % (_g["no"], _g["cn"]), rs)
+        elif _g["kind"] == "branch":
+            keys = {d for s2 in _g["subs"] for d in s2["domains"]}
+            rs = [r for r in mrows if cn2key.get(r["domain"]) in keys]
+            if rs:
+                _band_line("　" + _g["cn"], rs)
+        else:
+            keys = set(_g["domains"])
+            rs = [r for r in mrows if cn2key.get(r["domain"]) in keys]
+            if rs:
+                _band_line("　　" + _g["cn"], rs)
+            _k2cn = {v: k for k, v in cn2key.items()}
+            for cn in [_k2cn[k] for k in _g["domains"] if k in _k2cn]:
+                drs = [r for r in mrows if r["domain"] == cn]
+                if drs:
+                    n = _cnt(drs)
+                    L.append("| %s | %d | %d | %d | %d | %d |" % tuple([cn] + n))
     g = lambda q: sum(1 for r in mrows if r["quad"] == q)
     L += ["| **合计** | **%d** | **%d** | **%d** | **%d** | **%d** |"
           % (g("need"), g("both"), g("covered_no_kb"), g("marble_only"), g("mid_unbridged")), "",
@@ -437,7 +484,9 @@ def main():
         age = "%s–%s" % tuple(r["age"]) if r["age"] else "—"
         mtrs.append('<tr class="q-%s"><td class="dn">%s</td><td class="nm">%s</td><td class="ag">%s</td>'
                     '<td class="st">%s</td><td class="kb">%s</td><td class="qd">%s</td></tr>'
-                    % (r["quad"], esc(r["domain"]), esc(r["name"]), age, r["state"],
+                    % (r["quad"], esc(r["domain"]) +
+                       '<i style="display:block;font-size:10.5px;color:#b3b3bb">%s</i>'
+                       % esc(SUB_CN.get(r["domain"], "")), esc(r["name"]), age, r["state"],
                        esc("、".join(r["kb"][:4])) or "—", r["quad"]))
 
     html = """<!DOCTYPE html>

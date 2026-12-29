@@ -196,7 +196,7 @@ button { font-family: inherit; cursor: pointer; }
   text-align: left;
   cursor: pointer;
 }
-.units .uhead:hover { background: #f2ebde; color: var(--ink); }
+.units .uhead:hover { background: #f0f1f4; color: var(--ink); }
 .units .uhead .utitle { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .units .uhead .ucount { flex: 0 0 auto; opacity: .8; }
 .units .uhead .cv { flex: 0 0 auto; width: 10px; font-style: normal; opacity: .75; }
@@ -250,6 +250,9 @@ button { font-family: inherit; cursor: pointer; }
   border-top: 1px solid var(--line);
 }
 
+
+  h2 .path{display:block;font-size:11.5px;font-weight:400;letter-spacing:.04em;
+    color:var(--muted);margin:0 0 3px}
 
   *{box-sizing:border-box}
   body{background:var(--paper)}
@@ -360,10 +363,13 @@ button { font-family: inherit; cursor: pointer; }
   <a href="marble.html?s=sci">marble.html</a> 第 ②③④ 块。</p>
 
   <h2>12 个领域走到哪<span class="n">已判 12 个 · 待判 0 个</span></h2>
-  <table class="ov"><thead><tr><th>领域</th><th class="ct">年龄</th><th class="ct">基准条数</th><th class="ct">其中小学段</th><th>状态</th><th class="ct">全量覆盖</th><th class="ct">全量概念化</th><th class="ct">小学段覆盖</th></tr></thead>
-  <tbody><tr><td>几何<i class="en">Geometry</i></td><td class="ct">3–15 岁</td><td class="ct">74</td><td class="ct">64</td><td>已判</td><td class="ct">92%</td><td class="ct">84%</td><td class="ct">91%</td></tr><tr><td>数数与基数<i class="en">Counting &amp; Cardinality</i></td><td class="ct">4–9 岁</td><td class="ct">18</td><td class="ct">18</td><td>已判</td><td class="ct">83%</td><td class="ct">50%</td><td class="ct">83%</td></tr><tr><td>数学思维<i class="en">Mathematical Thinking</i></td><td class="ct">4–12 岁</td><td class="ct">50</td><td class="ct">50</td><td>已判</td><td class="ct">96%</td><td class="ct">24%</td><td class="ct">96%</td></tr><tr><td>测量<i class="en">Measurement</i></td><td class="ct">4–13 岁</td><td class="ct">67</td><td class="ct">67</td><td>已判</td><td class="ct">84%</td><td class="ct">69%</td><td class="ct">84%</td></tr><tr><td>加减<i class="en">Addition &amp; Subtraction</i></td><td class="ct">4–13 岁</td><td class="ct">43</td><td class="ct">43</td><td>已判</td><td class="ct">98%</td><td class="ct">77%</td><td class="ct">98%</td></tr><tr><td>代数<i class="en">Algebra</i></td><td class="ct">4–14 岁</td><td class="ct">31</td><td class="ct">20</td><td>已判</td><td class="ct">81%</td><td class="ct">71%</td><td class="ct">70%</td></tr><tr><td>分数 · 小数 · 百分数<i class="en">Fractions</i></td><td class="ct">5–13 岁</td><td class="ct">59</td><td class="ct">59</td><td>已判</td><td class="ct">97%</td><td class="ct">90%</td><td class="ct">97%</td></tr><tr><td>乘除<i class="en">Multiplication &amp; Division</i></td><td class="ct">5–13 岁</td><td class="ct">49</td><td class="ct">49</td><td>已判</td><td class="ct">94%</td><td class="ct">84%</td><td class="ct">94%</td></tr><tr><td>数的表示与位值<i class="en">Number Representation &amp; Place Value</i></td><td class="ct">5–14 岁</td><td class="ct">47</td><td class="ct">43</td><td>已判</td><td class="ct">94%</td><td class="ct">83%</td><td class="ct">95%</td></tr><tr><td>数据与统计<i class="en">Data &amp; Statistics</i></td><td class="ct">5–14 岁</td><td class="ct">44</td><td class="ct">40</td><td>已判</td><td class="ct">82%</td><td class="ct">61%</td><td class="ct">80%</td></tr><tr><td>概率<i class="en">Probability</i></td><td class="ct">6–14 岁</td><td class="ct">14</td><td class="ct">12</td><td>已判</td><td class="ct">71%</td><td class="ct">57%</td><td class="ct">75%</td></tr><tr><td>比与比例<i class="en">Ratio &amp; Proportion</i></td><td class="ct">9–14 岁</td><td class="ct">18</td><td class="ct">15</td><td>已判</td><td class="ct">89%</td><td class="ct">67%</td><td class="ct">87%</td></tr></tbody></table>
-  <p class="sub">领域按<b>起始年龄</b>排（小的在前，同龄按跨度、再按条数）——这个顺序是本页定的，
-  读起来等于「孩子几岁会撞上这一块」，不是 Marble 的域清单顺序。</p>
+  <table class="ov"><thead><tr><th>域（按三层树排）</th><th class="ct">年龄</th><th class="ct">基准条数</th><th class="ct">其中小学段</th><th>状态</th><th class="ct">全量覆盖</th><th class="ct">全量概念化</th><th class="ct">小学段覆盖</th></tr></thead>
+  <tbody><tr class="bd" style="background:var(--paper-2);font-weight:600"><td>一、数学基础与逻辑 · Foundations &amp; Logic</td><td class="ct">—</td><td class="ct">50</td><td class="ct">50</td><td>小计 1 个域</td><td class="ct">96%</td><td class="ct">24%</td><td class="ct">96%</td></tr><tr class="bd" style="background:var(--paper-2);font-weight:600"><td>　　数学思维与推理</td><td class="ct">—</td><td class="ct">50</td><td class="ct">50</td><td>小计 1 个域</td><td class="ct">96%</td><td class="ct">24%</td><td class="ct">96%</td></tr><tr><td>数学思维<i class="en">Mathematical Thinking</i></td><td class="ct">4–12 岁</td><td class="ct">50</td><td class="ct">50</td><td>已判</td><td class="ct">96%</td><td class="ct">24%</td><td class="ct">96%</td></tr><tr class="bd" style="background:var(--paper-2);font-weight:600"><td>二、纯数学 · Pure Mathematics</td><td class="ct">—</td><td class="ct">406</td><td class="ct">378</td><td>小计 9 个域</td><td class="ct">91%</td><td class="ct">78%</td><td class="ct">90%</td></tr><tr class="bd" style="background:var(--paper-2);font-weight:600"><td>　代数学</td><td class="ct">—</td><td class="ct">265</td><td class="ct">247</td><td>小计 7 个域</td><td class="ct">92%</td><td class="ct">79%</td><td class="ct">92%</td></tr><tr class="bd" style="background:var(--paper-2);font-weight:600"><td>　　算术</td><td class="ct">—</td><td class="ct">234</td><td class="ct">227</td><td>小计 6 个域</td><td class="ct">94%</td><td class="ct">80%</td><td class="ct">94%</td></tr><tr><td>数数与基数<i class="en">Counting &amp; Cardinality</i></td><td class="ct">4–9 岁</td><td class="ct">18</td><td class="ct">18</td><td>已判</td><td class="ct">83%</td><td class="ct">50%</td><td class="ct">83%</td></tr><tr><td>数的表示与位值<i class="en">Number Representation &amp; Place Value</i></td><td class="ct">5–14 岁</td><td class="ct">47</td><td class="ct">43</td><td>已判</td><td class="ct">94%</td><td class="ct">83%</td><td class="ct">95%</td></tr><tr><td>加减<i class="en">Addition &amp; Subtraction</i></td><td class="ct">4–13 岁</td><td class="ct">43</td><td class="ct">43</td><td>已判</td><td class="ct">98%</td><td class="ct">77%</td><td class="ct">98%</td></tr><tr><td>乘除<i class="en">Multiplication &amp; Division</i></td><td class="ct">5–13 岁</td><td class="ct">49</td><td class="ct">49</td><td>已判</td><td class="ct">94%</td><td class="ct">84%</td><td class="ct">94%</td></tr><tr><td>分数 · 小数 · 百分数<i class="en">Fractions</i></td><td class="ct">5–13 岁</td><td class="ct">59</td><td class="ct">59</td><td>已判</td><td class="ct">97%</td><td class="ct">90%</td><td class="ct">97%</td></tr><tr><td>比与比例<i class="en">Ratio &amp; Proportion</i></td><td class="ct">9–14 岁</td><td class="ct">18</td><td class="ct">15</td><td>已判</td><td class="ct">89%</td><td class="ct">67%</td><td class="ct">87%</td></tr><tr class="bd" style="background:var(--paper-2);font-weight:600"><td>　　初等代数</td><td class="ct">—</td><td class="ct">31</td><td class="ct">20</td><td>小计 1 个域</td><td class="ct">81%</td><td class="ct">71%</td><td class="ct">70%</td></tr><tr><td>代数<i class="en">Algebra</i></td><td class="ct">4–14 岁</td><td class="ct">31</td><td class="ct">20</td><td>已判</td><td class="ct">81%</td><td class="ct">71%</td><td class="ct">70%</td></tr><tr class="bd" style="background:var(--paper-2);font-weight:600"><td>　几何学与拓扑学</td><td class="ct">—</td><td class="ct">141</td><td class="ct">131</td><td>小计 2 个域</td><td class="ct">88%</td><td class="ct">77%</td><td class="ct">87%</td></tr><tr class="bd" style="background:var(--paper-2);font-weight:600"><td>　　欧几里得几何</td><td class="ct">—</td><td class="ct">141</td><td class="ct">131</td><td>小计 2 个域</td><td class="ct">88%</td><td class="ct">77%</td><td class="ct">87%</td></tr><tr><td>几何<i class="en">Geometry</i></td><td class="ct">3–15 岁</td><td class="ct">74</td><td class="ct">64</td><td>已判</td><td class="ct">92%</td><td class="ct">84%</td><td class="ct">91%</td></tr><tr><td>测量<i class="en">Measurement</i></td><td class="ct">4–13 岁</td><td class="ct">67</td><td class="ct">67</td><td>已判</td><td class="ct">84%</td><td class="ct">69%</td><td class="ct">84%</td></tr><tr class="bd" style="background:var(--paper-2);font-weight:600"><td>三、应用数学与交叉学科 · Applied &amp; Interdisciplinary</td><td class="ct">—</td><td class="ct">58</td><td class="ct">52</td><td>小计 2 个域</td><td class="ct">79%</td><td class="ct">60%</td><td class="ct">79%</td></tr><tr class="bd" style="background:var(--paper-2);font-weight:600"><td>　　概率论</td><td class="ct">—</td><td class="ct">14</td><td class="ct">12</td><td>小计 1 个域</td><td class="ct">71%</td><td class="ct">57%</td><td class="ct">75%</td></tr><tr><td>概率<i class="en">Probability</i></td><td class="ct">6–14 岁</td><td class="ct">14</td><td class="ct">12</td><td>已判</td><td class="ct">71%</td><td class="ct">57%</td><td class="ct">75%</td></tr><tr class="bd" style="background:var(--paper-2);font-weight:600"><td>　　数理统计</td><td class="ct">—</td><td class="ct">44</td><td class="ct">40</td><td>小计 1 个域</td><td class="ct">82%</td><td class="ct">61%</td><td class="ct">80%</td></tr><tr><td>数据与统计<i class="en">Data &amp; Statistics</i></td><td class="ct">5–14 岁</td><td class="ct">44</td><td class="ct">40</td><td>已判</td><td class="ct">82%</td><td class="ct">61%</td><td class="ct">80%</td></tr></tbody></table>
+  <p class="sub">表按 <code>docs/math-taxonomy.md</code> 那棵树排：块 → 分支 →
+  子分支 → 域（加粗行是小计，条数直接加、两个百分比按条数重算，判定的单位仍是域）。同一子分支内
+  按<b>起始年龄</b>排（小的在前，同龄按跨度、再按条数）——后半段是本页定的，读起来等于
+  「孩子几岁会撞上这一块」，不是 Marble 的域清单顺序。两枝补位子分支（数论、解析几何）不出行：
+  本页基准是 Marble 的域，它那侧这两枝没有域，只有教材主题（见对照页第 2.2 节）。</p>
   <p class="sub">比的是什么池子：我方基数 <b>474 条</b>＝教材概念 425（一至六年级 225 ·
   七至九年级 200）+ 活动页补录 49；判定表实际引用到 <b>283 条</b>
   （小学 200 · 初中 83）。
@@ -373,9 +379,446 @@ button { font-family: inherit; cursor: pointer; }
   本层判定表已含初中六册，所以几何、代数、数据与统计、概率、比与比例这几个深到 14–15 岁的域，
   全量口径是拿一至九年级整条线在比，不再有「初中本就不在范围」的免责。</p>
 
-  <nav class="tabs"><button class="tab on" data-t="d-Geometry">几何<i class="en">Geometry</i><i>3–15 岁</i><span>74</span></button><button class="tab" data-t="d-Counting--Cardinality">数数与基数<i class="en">Counting &amp; Cardinality</i><i>4–9 岁</i><span>18</span></button><button class="tab" data-t="d-Mathematical-Thinking">数学思维<i class="en">Mathematical Thinking</i><i>4–12 岁</i><span>50</span></button><button class="tab" data-t="d-Measurement">测量<i class="en">Measurement</i><i>4–13 岁</i><span>67</span></button><button class="tab" data-t="d-Addition--Subtraction">加减<i class="en">Addition &amp; Subtraction</i><i>4–13 岁</i><span>43</span></button><button class="tab" data-t="d-Algebra">代数<i class="en">Algebra</i><i>4–14 岁</i><span>31</span></button><button class="tab" data-t="d-Fractions">分数 · 小数 · 百分数<i class="en">Fractions</i><i>5–13 岁</i><span>59</span></button><button class="tab" data-t="d-Multiplication--Division">乘除<i class="en">Multiplication &amp; Division</i><i>5–13 岁</i><span>49</span></button><button class="tab" data-t="d-Number-Representation--Place-Value">数的表示与位值<i class="en">Number Representation &amp; Place Value</i><i>5–14 岁</i><span>47</span></button><button class="tab" data-t="d-Data--Statistics">数据与统计<i class="en">Data &amp; Statistics</i><i>5–14 岁</i><span>44</span></button><button class="tab" data-t="d-Probability">概率<i class="en">Probability</i><i>6–14 岁</i><span>14</span></button><button class="tab" data-t="d-Ratio--Proportion">比与比例<i class="en">Ratio &amp; Proportion</i><i>9–14 岁</i><span>18</span></button></nav>
-<section id="d-Geometry" class="dom">
-<h2>几何<i class="en">Geometry</i><span class="n">3–15 岁 · 74 条 · 教材覆盖 92% · 概念化 84%</span></h2>
+  <nav class="tabs"><button class="tab on" data-t="d-Mathematical-Thinking">数学思维<i class="en">Mathematical Thinking</i><i>4–12 岁</i><span>50</span></button><button class="tab" data-t="d-Counting--Cardinality">数数与基数<i class="en">Counting &amp; Cardinality</i><i>4–9 岁</i><span>18</span></button><button class="tab" data-t="d-Number-Representation--Place-Value">数的表示与位值<i class="en">Number Representation &amp; Place Value</i><i>5–14 岁</i><span>47</span></button><button class="tab" data-t="d-Addition--Subtraction">加减<i class="en">Addition &amp; Subtraction</i><i>4–13 岁</i><span>43</span></button><button class="tab" data-t="d-Multiplication--Division">乘除<i class="en">Multiplication &amp; Division</i><i>5–13 岁</i><span>49</span></button><button class="tab" data-t="d-Fractions">分数 · 小数 · 百分数<i class="en">Fractions</i><i>5–13 岁</i><span>59</span></button><button class="tab" data-t="d-Ratio--Proportion">比与比例<i class="en">Ratio &amp; Proportion</i><i>9–14 岁</i><span>18</span></button><button class="tab" data-t="d-Algebra">代数<i class="en">Algebra</i><i>4–14 岁</i><span>31</span></button><button class="tab" data-t="d-Geometry">几何<i class="en">Geometry</i><i>3–15 岁</i><span>74</span></button><button class="tab" data-t="d-Measurement">测量<i class="en">Measurement</i><i>4–13 岁</i><span>67</span></button><button class="tab" data-t="d-Probability">概率<i class="en">Probability</i><i>6–14 岁</i><span>14</span></button><button class="tab" data-t="d-Data--Statistics">数据与统计<i class="en">Data &amp; Statistics</i><i>5–14 岁</i><span>44</span></button></nav>
+<section id="d-Mathematical-Thinking" class="dom">
+<h2><small class="path">一、数学基础与逻辑 › 数学思维与推理</small>数学思维<i class="en">Mathematical Thinking</i><span class="n">4–12 岁 · 50 条 · 教材覆盖 96% · 概念化 24%</span></h2>
+<div class="bar"><span class="seg has" style="width:24.00%"><b>12</b></span><span class="seg form" style="width:72.00%"><b>36</b></span><span class="seg none" style="width:4.00%"><b>2</b></span></div>
+<div class="scale"><span>0</span><span>有 12 · 形有 36 · 学前有 0 · 无 2</span><span>50</span></div>
+<h3>形有<span class="n">36 条 · 教材有、概念层空</span></h3>
+<p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Using objects to model real problems<span class="age">4–7 岁　·　6 岁前</span></td><td class="ours"><i class="pt">学前·目标2</i>借操作理解加与减的意义<span class="age">5~6岁</span></td><td class="why">一年级上 用圆片、小棒摆一摆再算，教材有这个动作，但没写成「用实物表示问题」<span class="gq">《指南》原文：「借助实际情境和操作（如合并或拿取）理解“加”和“减”的实际意义。」</span></td></tr>
+<tr class="s-form"><td class="nm">Making Sense of Problems<span class="age">5–7 岁</span></td><td class="ours"><i class="pt">学前·目标1</i>用数学方法解决生活问题<span class="age">5~6岁</span></td><td class="why">每个「解决问题」板块都有「知道了什么？要解决什么？」三步，未成概念<span class="gq">《指南》原文：「能发现生活中许多问题都可以用数学的方法来解决，体验解决问题的乐趣。」</span></td></tr>
+<tr class="s-form"><td class="nm">Spotting mathematical patterns<span class="age">5–7 岁</span></td><td class="ours"><i class="pt">学前·目标1</i>发现并创造排列规律<span class="age">5~6岁</span></td><td class="why">一年级上 有 3+2 与 2+3 得数相同的练习，但「交换顺序总数不变」没写成概念<span class="gq">《指南》原文：「能发现事物简单的排列规律，并尝试创造新的排列规律。」</span></td></tr>
+<tr class="s-form"><td class="nm">Early Maths Vocabulary<span class="age">5–7 岁</span></td><td class="ours"><i class="pt">学前·目标2</i>量的属性：大小·多少·高矮·长短<span class="age">3~4岁</span></td><td class="why">数数、比较、描述图形与位置的词教材都用，但词汇本身不作为教学内容<span class="gq">《指南》原文：「能感知和区分物体的大小、多少、高矮长短等量方面的特点，并能用相应的词表示。」</span></td></tr>
+<tr class="s-form"><td class="nm">Real-World to Maths Connections<span class="age">5–7 岁</span></td><td class="ours"><i class="pt">学前·目标1</i>用数学方法解决生活问题<span class="age">5~6岁</span></td><td class="why">情境图 → 算式 → 说一说是 一年级上 每节课的固定环节，概念层未单列<span class="gq">《指南》原文：「能发现生活中许多问题都可以用数学的方法来解决，体验解决问题的乐趣。」</span></td></tr>
+<tr class="s-form"><td class="nm">Hands-On Problem Solving<span class="age">5–7 岁</span></td><td class="ours"><i class="pt">学前·目标2</i>10 以内加减（实物操作）<span class="age">5~6岁</span></td><td class="why">一年级上 用手指、小棒、圆片帮忙解题，教材有，未成概念<span class="gq">《指南》原文：「能通过实物操作或其它方法进行10以内的加减运算。」</span></td></tr>
+<tr class="s-form"><td class="nm">Formulating mathematical problems<span class="age">5–8 岁</span></td><td class="ours"><i class="pt">学前·目标1</i>用数学方法解决生活问题<span class="age">5~6岁</span></td><td class="why">一年级上起每个练习都有「你还能提出什么数学问题」，教材有，未成概念<span class="gq">《指南》原文：「能发现生活中许多问题都可以用数学的方法来解决，体验解决问题的乐趣。」</span></td></tr>
+<tr class="s-form"><td class="nm">Explaining Mathematical Reasoning<span class="age">6–8 岁</span></td><td class="ours">—</td><td class="why">「说一说你是怎么想的」是教材固定栏目，未成概念</td></tr>
+<tr class="s-form"><td class="nm">Connecting maths to real life<span class="age">6–8 岁</span></td><td class="ours">—</td><td class="why">用线段图、算式表示实际问题（二年级上 起有线段图），未成概念</td></tr>
+<tr class="s-form"><td class="nm">Numbers on a number line<span class="age">6–7 岁</span></td><td class="ours">—</td><td class="why">一年级上 直尺上的数、一年级下 百数表、二年级上 数线，工具都在用，未成「选工具」的概念</td></tr>
+<tr class="s-form"><td class="nm">Generalising Patterns<span class="age">6–8 岁</span></td><td class="ours">—</td><td class="why">二年级上 背口诀时找规律（相邻口诀差几），教材有引导，未成概念</td></tr>
+<tr class="s-form"><td class="nm">Precise Maths Communication<span class="age">6–8 岁</span></td><td class="ours">—</td><td class="why">说清算式里各部分的意思、带单位，教材有要求，未成概念</td></tr>
+<tr class="s-form"><td class="nm">Connecting Representations<span class="age">6–8 岁</span></td><td class="ours">—</td><td class="why">实物—图形—算式三种表示的互译，教材在做，未成概念</td></tr>
+<tr class="s-form"><td class="nm">Shape patterns<span class="age">6–7 岁</span></td><td class="ours">—</td><td class="why">用运算性质与位值规律简化计算（二年级下 万以内加减的规律），未成概念</td></tr>
+<tr class="s-form"><td class="nm">Understanding fractions (age 7+)<span class="age">7–8 岁</span></td><td class="ours">—</td><td class="why">精确用语（位值、分数、单位）在 三年级上、三年级下 都有要求，未成概念</td></tr>
+<tr class="s-form"><td class="nm">Justifying mathematical reasoning<span class="age">7–8 岁</span></td><td class="ours">—</td><td class="why">三年级上 起有「为什么这样算」「错在哪里」的追问，未成概念</td></tr>
+<tr class="s-form"><td class="nm">Understanding fractions<span class="age">7–8 岁</span></td><td class="ours">—</td><td class="why">三位数与分数在情境、图、算式之间转换，教材在做，未成概念</td></tr>
+<tr class="s-form"><td class="nm">Choosing the right strategy<span class="age">7–9 岁</span></td><td class="ours">—</td><td class="why">三年级上 起有「估算还是精算」的选择，未成「策略选择」概念</td></tr>
+<tr class="s-form"><td class="nm">Shape patterns (age 7+)<span class="age">7–8 岁</span></td><td class="ours">—</td><td class="why">用位值规律做三位数运算（三年级上 多位数乘一位数的规律），未成概念</td></tr>
+<tr class="s-form"><td class="nm">Extending Table Patterns<span class="age">7–8 岁</span></td><td class="ours">—</td><td class="why">二年级上 起有「用已背的口诀推没背的」，未成概念</td></tr>
+<tr class="s-form"><td class="nm">Mathematical Precision<span class="age">8–9 岁</span></td><td class="ours">—</td><td class="why">分数小数词汇、角的名称、带单位，教材有要求，未成概念</td></tr>
+<tr class="s-form"><td class="nm">Modelling with multiplication and fractions<span class="age">8–9 岁</span></td><td class="ours">—</td><td class="why">用乘法、面积、分数、单位换算建模，教材有情境，未成「建模」概念</td></tr>
+<tr class="s-form"><td class="nm">Justifying mathematical reasoning (age 8+)<span class="age">8–9 岁</span></td><td class="ours">—</td><td class="why">「说说你的理由」「他错在哪」教材有，未成概念</td></tr>
+<tr class="s-form"><td class="nm">Choosing mathematical tools<span class="age">8–9 岁</span></td><td class="ours">—</td><td class="why">心算、笔算、画图之间选择，教材隐含，未成概念</td></tr>
+<tr class="s-form"><td class="nm">Connecting multiplication, fraction and decimal representations<span class="age">8–9 岁</span></td><td class="ours">—</td><td class="why">乘法—分数—小数三种表示的互译，教材分散在各单元，未成概念</td></tr>
+<tr class="s-form"><td class="nm">Times tables (age 8+)<span class="age">8–9 岁</span></td><td class="ours">—</td><td class="why">口诀规律与等价分数的推广（三年级上 分数初步），未成概念</td></tr>
+<tr class="s-form"><td class="nm">Using Mathematical Structure<span class="age">8–9 岁</span></td><td class="ours">—</td><td class="why">小数点移动的位值规律（四年级下）、分配律拆数（四年级下 运算律），教材有，未成概念</td></tr>
+<tr class="s-form"><td class="nm">Precise Maths Vocabulary<span class="age">9–10 岁</span></td><td class="ours">—</td><td class="why">质数因数倍数、角的类型、多边形名称（五年级下），术语散落，未成概念</td></tr>
+<tr class="s-form"><td class="nm">Understanding fractions (age 9+)<span class="age">9–10 岁</span></td><td class="ours">—</td><td class="why">多步论证与批评他人推理（五年级下 分数单元有「说说你的想法」），未成概念</td></tr>
+<tr class="s-form"><td class="nm">Choosing representations strategically<span class="age">9–10 岁</span></td><td class="ours">—</td><td class="why">心算、笔算、量角器、计算器之间选择，教材不教计算器，其余隐含</td></tr>
+<tr class="s-form"><td class="nm">Connecting multiplication, fraction, decimal and percentage representations<span class="age">9–10 岁</span></td><td class="ours">—</td><td class="why">分数—小数—百分数三种表示互译（五年级下、六年级上），教材在做，未成概念</td></tr>
+<tr class="s-form"><td class="nm">Reasoning with Equivalences<span class="age">9–10 岁</span></td><td class="ours">—</td><td class="why">用等价关系做推理（通分、约分的根据是分数基本性质），教材有，未成概念</td></tr>
+<tr class="s-form"><td class="nm">Understanding fractions (age 10+)<span class="age">10–11 岁</span></td><td class="ours">—</td><td class="why">表达式、坐标网格、表格之间的互译（六年级上），教材有，未成概念</td></tr>
+<tr class="s-form"><td class="nm">Constructing mathematical arguments<span class="age">10–11 岁</span></td><td class="ours">—</td><td class="why">形式化的多步论证（六年级上 起有「为什么」追问），未成概念</td></tr>
+<tr class="s-form"><td class="nm">Advanced Maths Vocabulary<span class="age">10–11 岁</span></td><td class="ours">—</td><td class="why">比、比例、代数式、体积、坐标的术语（六年级上、六年级下），未成概念</td></tr>
+<tr class="s-form"><td class="nm">Choosing Maths Tools<span class="age">10–11 岁</span></td><td class="ours">—</td><td class="why">心算、笔算、代数式、计算器之间选择，教材不教计算器，其余隐含</td></tr></tbody></table>
+<h3>无<span class="n">2 条 · 教材不编、指南也没有</span></h3>
+<p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Using a calculator well<span class="age">8–11 岁</span></td><td class="ours">—</td><td class="why">人教版小学不教计算器，教材明确要求笔算与估算</td></tr>
+<tr class="s-none"><td class="nm">Generalising with repeated reasoning<span class="age">10–11 岁</span></td><td class="ours">—</td><td class="why">写第 n 项的代数规则，小学不教；六年级下 只到「探索规律」的具体推算</td></tr></tbody></table>
+<h3>有<span class="n">12 条 · 已经对上的</span></h3>
+<table><thead><tr><th>Marble 的一条</th><th>我方概念</th><th>说明</th></tr></thead><tbody><tr class="s-has"><td class="nm">Showing Your Working<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">g1a「能看图讲一件带数量的事」</td><td class="why">一年级上「能看图讲一件带数量的事」：用自己的话说清数量关系</td></tr>
+<tr class="s-has"><td class="nm">Finding efficient methods<span class="age">5–7 岁</span></td><td class="ours">g2a「知道乘法是求几个相同加数的和…」</td><td class="why">二年级上「知道乘法是求几个相同加数的和的简便算法」——正是「发现重复、用更省的方法数」</td></tr>
+<tr class="s-has"><td class="nm">Guided Multi-Step Problem Solving<span class="age">6–7 岁</span></td><td class="ours">g2a「用乘、除法解决要连着算两步的…」</td><td class="why">二年级上「用乘、除法解决要连着算两步的实际问题」</td></tr>
+<tr class="s-has"><td class="nm">Multi-Step Problem Solving<span class="age">7–8 岁</span></td><td class="ours">g3a「用两步计算解决实际问题」</td><td class="why">三年级上「用两步计算解决实际问题」</td></tr>
+<tr class="s-has"><td class="nm">Working with money<span class="age">7–9 岁</span></td><td class="ours">g1b「在购物里算总价、付钱、找零」、g3a「用乘法估算解决「钱够不够」这…」</td><td class="why">一年级下「在购物里算总价、付钱、找零」（补录）+ 三年级上 用乘法估算「钱够不够」</td></tr>
+<tr class="s-has"><td class="nm">Multi-Step Problem Solving<span class="age">8–9 岁</span></td><td class="ours">g4b「用四则运算解决租船这类「怎样…」</td><td class="why">四年级下「用四则运算解决租船这类怎样最省钱的问题」</td></tr>
+<tr class="s-has"><td class="nm">Complex Multi-Step Problems<span class="age">9–10 岁</span></td><td class="ours">g5a「用小数乘法和估算解决购物、计…」</td><td class="why">五年级上「用小数乘法和估算解决购物、计价问题」</td></tr>
+<tr class="s-has"><td class="nm">Real-World Maths Modelling<span class="age">9–10 岁</span></td><td class="ours">g6b「会用比例尺求图上距离和实际距…」</td><td class="why">六年级下「会用比例尺求图上距离和实际距离」——选表示、换算、解释结果</td></tr>
+<tr class="s-has"><td class="nm">Fractions, Decimals &amp; Percentages<span class="age">9–10 岁</span></td><td class="ours">g5b「会进行分数和小数的互化」、g6a「理解百分数的意义」</td><td class="why">五年级下 分数与小数的互化 + 六年级上 百分数的意义</td></tr>
+<tr class="s-has"><td class="nm">Real-World Mathematical Modelling<span class="age">10–12 岁</span></td><td class="ours">g6b「会用比例解决水费、用电天数这…」、g6b「会用比例尺求图上距离和实际距…」</td><td class="why">六年级下 比例尺、按比分配——建模与解释结果</td></tr>
+<tr class="s-has"><td class="nm">Advanced Multi-Step Problems<span class="age">10–11 岁</span></td><td class="ours">g6a「会用「求一个数的几分之几是多…」、g6a「会解决「已知一个数的几分之几…」</td><td class="why">六年级上 分数乘除的复杂实际问题</td></tr>
+<tr class="s-has"><td class="nm">Order of operations (age 10+)<span class="age">10–11 岁</span></td><td class="ours">g3a「会按运算顺序计算含两步的混合…」</td><td class="why">三年级上「会按运算顺序计算含两步的混合运算」，六年级上 扩展到分数小数</td></tr></tbody></table>
+<h3>前置断层<span class="n">教了结论，没教前提</span></h3>
+<div class="card"><p class="k">两端都落在本域的硬前置边 40 条</p>
+<p>它不问「谁先教」，只问「缺了哪一环」。一条断层只说明「这一环我们没写下来」，不等于孩子一定不会，更不等于教材漏教。</p>
+<p><b>真断层 0 条</b>（终点我有、起点我无）：</p><ul class="breaks"><li>（无）</li></ul>
+<p><b>半断层 4 条</b>（终点我有、起点只是形有）：</p><ul class="breaks"><li><b>Modelling with multiplication and fractions</b>（形有）→ <b>Real-World Maths Modelling</b>（有）</li><li><b>Making Sense of Problems</b>（形有）→ <b>Guided Multi-Step Problem Solving</b>（有）</li><li><b>Using Mathematical Structure</b>（形有）→ <b>Fractions, Decimals &amp; Percentages</b>（有）</li><li><b>Connecting maths to real life</b>（形有）→ <b>Working with money</b>（有）</li></ul>
+</div></section>
+<section id="d-Counting--Cardinality" class="dom" hidden>
+<h2><small class="path">二、纯数学 › 代数学 › 算术</small>数数与基数<i class="en">Counting &amp; Cardinality</i><span class="n">4–9 岁 · 18 条 · 教材覆盖 83% · 概念化 50%</span></h2>
+<div class="bar"><span class="seg has" style="width:50.00%"><b>9</b></span><span class="seg form" style="width:33.33%"><b>6</b></span><span class="seg none" style="width:16.67%"><b>3</b></span></div>
+<div class="scale"><span>0</span><span>有 9 · 形有 6 · 学前有 0 · 无 3</span><span>18</span></div>
+<h3>形有<span class="n">6 条 · 教材有、概念层空</span></h3>
+<p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">One More Each Time<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours"><i class="pt">学前·目标2</i>数与数之间的关系（多 1 / 合起来）<span class="age">4~5岁</span></td><td class="why">一年级上 p22「5 添上 1 是 6」有这道例题，但「每次多 1」没写成概念<span class="gq">《指南》原文：「能通过实际操作理解数与数之间的关系，如5比4多1；2和3合在一起是5。」</span></td></tr>
+<tr class="s-form"><td class="nm">Subitising to 5<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours"><i class="pt">学前·目标2</i>5 以内的点数与按数取物<span class="age">3~4岁</span></td><td class="why">一年级上 情境图（1 个太阳、2 只小鸟）直接给数量，隐含目测数群，但没有「不数、一眼看出」的教学<span class="gq">《指南》原文：「能手口一致地点数5个以内的物体，并能说出总数。能按数取物。」</span></td></tr>
+<tr class="s-form"><td class="nm">Estimating quantities in visible collections<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">教材 一年级下、二年级上 有「估一估有多少」的活动页，未单列为概念【两边都无】《3—6岁儿童学习与发展指南》数学认知三目标里也没有这一条——不算缺口，是两边都不单列。</td></tr>
+<tr class="s-form"><td class="nm">Comparing groups: more or fewer<span class="age">5–7 岁</span></td><td class="ours"><i class="pt">学前·目标2</i>一一对应比多少<span class="age">3~4岁</span></td><td class="why">一年级上 p17「比多少」用一一对应比较，概念层未单列（一年级上 u1 开篇游戏里的「男生多 1 个」也不进图）<span class="gq">《指南》原文：「能通过一一对应的方法比较两组物体的多少。」</span></td></tr>
+<tr class="s-form"><td class="nm">Counting in 2s<span class="age">5–7 岁</span></td><td class="ours">—</td><td class="why">二年级上 乘法口诀（2、5、10 的乘法）里体现跳数，但没有「2 个 2 个数」的跳数概念【两边都无】《3—6岁儿童学习与发展指南》数学认知三目标里也没有这一条——不算缺口，是两边都不单列。</td></tr>
+<tr class="s-form"><td class="nm">Seeing parts within 10<span class="age">5–6 岁</span></td><td class="ours"><i class="pt">学前·目标2</i>数与数之间的关系（多 1 / 合起来）<span class="age">4~5岁</span></td><td class="why">一年级上 有数的组成（6 可以分成 5 和 1），概念层未单列——这是 一年级上 概念层最明显的一个洞<span class="gq">《指南》原文：「能通过实际操作理解数与数之间的关系，如5比4多1；2和3合在一起是5。」</span></td></tr></tbody></table>
+<h3>无<span class="n">3 条 · 教材不编、指南也没有</span></h3>
+<p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Counting forwards and backwards<span class="age">6–8 岁</span></td><td class="ours">—</td><td class="why">3 个 3 个数，人教版不教这种跳数；3 的乘法另走乘法口诀</td></tr>
+<tr class="s-none"><td class="nm">Skip Counting (4s, 8s, 50s, 100s)<span class="age">7–9 岁</span></td><td class="ours">—</td><td class="why">4、8、50、100 的跳数，人教版不单教</td></tr>
+<tr class="s-none"><td class="nm">Counting in 6s<span class="age">8–9 岁</span></td><td class="ours">—</td><td class="why">6、7、9 只在乘法口诀里出现；25、1000 的跳数人教版不教</td></tr></tbody></table>
+<h3>有<span class="n">9 条 · 已经对上的</span></h3>
+<table><thead><tr><th>Marble 的一条</th><th>我方概念</th><th>说明</th></tr></thead><tbody><tr class="s-has"><td class="nm">One-to-one counting<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">g1a「认识 1～5 各数」</td><td class="why">一年级上 p14「认识 1～5 各数」：数实物、一个对着一个数</td></tr>
+<tr class="s-has"><td class="nm">How Many in Total?<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">g1a「认识 1～5 各数」</td><td class="why">一年级上 数到最后一个数就是总数（基数原则），教材以「一共有几个」的形式呈现</td></tr>
+<tr class="s-has"><td class="nm">Representing numbers with objects<span class="age">4–7 岁　·　6 岁前</span></td><td class="ours">g1a「认识 1～5 各数」、g1a「认识 11～20 各数」</td><td class="why">一年级上 用小棒、点子图、直尺上的数表示数</td></tr>
+<tr class="s-has"><td class="nm">Rote counting to 100<span class="age">5–7 岁</span></td><td class="ours">g1b「会数、会读、会写 100 以…」</td><td class="why">一年级下 p33「会数、会读、会写 100 以内的数」，含正着数、倒着数、从任一个数起数</td></tr>
+<tr class="s-has"><td class="nm">Counting objects to 20<span class="age">5–7 岁</span></td><td class="ours">g1a「认识 11～20 各数」</td><td class="why">一年级上 p73「认识 11～20 各数」：数小棒、捆小棒（10 个一捆）</td></tr>
+<tr class="s-has"><td class="nm">Two written numerals between 1 and 10<span class="age">5–6 岁</span></td><td class="ours">g1b「会比较 100 以内数的大小」</td><td class="why">一年级上 有 3&gt;2 的比大小，概念层合并到 一年级下「会比较 100 以内数的大小」</td></tr>
+<tr class="s-has"><td class="nm">Counting big collections in groups<span class="age">6–8 岁</span></td><td class="ours">g1b「会数、会读、会写 100 以…」、g2b「认识计数单位「千」「万」」</td><td class="why">一年级下 十个十个地数、二年级下 认识「千」，都是先分组再跳数</td></tr>
+<tr class="s-has"><td class="nm">Counting forwards and backwards (age 6+)<span class="age">6–8 岁</span></td><td class="ours">g1b「会数、会读、会写 100 以…」</td><td class="why">一年级下 从任一个数起十个数十个数地数</td></tr>
+<tr class="s-has"><td class="nm">Counting Within 1,000<span class="age">7–9 岁</span></td><td class="ours">g2b「认识计数单位「千」「万」」</td><td class="why">二年级下 p74「认识计数单位千、万」：一百一百地数到一千</td></tr></tbody></table>
+<h3>前置断层<span class="n">教了结论，没教前提</span></h3>
+<div class="card"><p class="k">两端都落在本域的硬前置边 13 条</p>
+<p>它不问「谁先教」，只问「缺了哪一环」。一条断层只说明「这一环我们没写下来」，不等于孩子一定不会，更不等于教材漏教。</p>
+<p><b>真断层 0 条</b>（终点我有、起点我无）：</p><ul class="breaks"><li>（无）</li></ul>
+<p><b>半断层 3 条</b>（终点我有、起点只是形有）：</p><ul class="breaks"><li><b>Counting in 2s</b>（形有）→ <b>Counting big collections in groups</b>（有）</li><li><b>Counting in 2s</b>（形有）→ <b>Counting Within 1,000</b>（有）</li><li><b>Counting in 2s</b>（形有）→ <b>Counting forwards and backwards (age 6+)</b>（有）</li></ul>
+</div></section>
+<section id="d-Number-Representation--Place-Value" class="dom" hidden>
+<h2><small class="path">二、纯数学 › 代数学 › 算术</small>数的表示与位值<i class="en">Number Representation &amp; Place Value</i><span class="n">5–14 岁 · 47 条 · 教材覆盖 94% · 概念化 83%</span></h2>
+<div class="bar"><span class="seg has" style="width:82.98%"><b>39</b></span><span class="seg form" style="width:10.64%"><b>5</b></span><span class="seg none" style="width:6.38%"><b>3</b></span></div>
+<div class="scale"><span>0</span><span>有 39 · 形有 5 · 学前有 0 · 无 3</span><span>47</span></div>
+<h3>形有<span class="n">5 条 · 教材有、概念层空</span></h3>
+<p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Representing numbers to 120<span class="age">6–9 岁</span></td><td class="ours">—</td><td class="why">一年级下 100 以内数的认识有数线图（直尺、数轴），但「把数放到数轴上、用不同表征表示同一个数」没成概念。概念层只有「会按顺序排一排」</td></tr>
+<tr class="s-form"><td class="nm">Representing numbers to 1000<span class="age">7–9 岁</span></td><td class="ours">—</td><td class="why">同上：二年级下 有数线图与算盘，但「多种表征同一个数」没成概念</td></tr>
+<tr class="s-form"><td class="nm">10 or 100 More or Less<span class="age">7–9 岁</span></td><td class="ours">—</td><td class="why">二年级下 u4 有「整百、整千数加减法」一节，但概念层 math-g2b-u4 只抽了计数单位、读写、算盘、比大小四条，这一节没进图</td></tr>
+<tr class="s-form"><td class="nm">1000 More or Less<span class="age">8–9 岁</span></td><td class="ours">—</td><td class="why">同 mt_izien3ZX51：二年级下 u4「整百、整千数加减法」教材有，概念层漏抽</td></tr>
+<tr class="s-form"><td class="nm">Counting forwards and backwards (age 9+)<span class="age">9–10 岁</span></td><td class="ours">—</td><td class="why">四年级上 讲大数时有一千一千、一万一万地数（数位顺序表填空），但「按 10 的幂跳数」没成概念</td></tr></tbody></table>
+<h3>无<span class="n">3 条 · 教材不编、指南也没有</span></h3>
+<p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Renaming two-digit numbers<span class="age">6–9 岁</span></td><td class="ours">—</td><td class="why">人教版只做标准分解（34 就是 3 个十和 4 个一），不做「34 = 2 个十 14 个一」这类非标准换名。后者是 base-ten blocks 体系特有练法，我国用计数器与算盘代替</td></tr>
+<tr class="s-none"><td class="nm">Roman numerals to 1000<span class="age">8–10 岁</span></td><td class="ours">—</td><td class="why">人教版小学不教罗马数字。2022 课标把「数学文化」放在阅读材料里，不作为计算内容</td></tr>
+<tr class="s-none"><td class="nm">Estimating by rounding<span class="age">12–14 岁</span></td><td class="ours">—</td><td class="why">用舍入估算并写出误差区间（a &lt; x ≤ b）属初中。小学估算只到「够不够」</td></tr></tbody></table>
+<h3>有<span class="n">39 条 · 已经对上的</span></h3>
+<table><thead><tr><th>Marble 的一条</th><th>我方概念</th><th>说明</th></tr></thead><tbody><tr class="s-has"><td class="nm">Reading and writing numbers to 20<span class="age">5–8 岁</span></td><td class="ours">g1a「认识 1～5 各数」、g1a「认识 6～9 各数」、g1a「认识 11～20 各数」</td><td class="why">0～20 的读写在 一年级上 u2、u3、u5 三段里分段成概念</td></tr>
+<tr class="s-has"><td class="nm">The teen numbers<span class="age">5–7 岁</span></td><td class="ours">g1a「认识 11～20 各数」</td><td class="why">一年级上 u5 用「10 根小棒捆成一捆，再加几根」引入 11～20，就是「十和几」。概念层只写「认识 11～20 各数」，组成没写进去</td></tr>
+<tr class="s-has"><td class="nm">Ordering numbers to 20<span class="age">5–7 岁</span></td><td class="ours">g1a「会把 0～20 按顺序排一排」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Number Words to Twenty<span class="age">5–8 岁</span></td><td class="ours">g1b「会数、会读、会写 100 以…」</td><td class="why">「会数、会读、会写 100 以内的数」含汉字写数；一年级上 阶段读法不单列</td></tr>
+<tr class="s-has"><td class="nm">Reading and writing numbers to 120<span class="age">5–7 岁</span></td><td class="ours">g1b「会数、会读、会写 100 以…」</td><td class="why">我方界在 100 以内（一年级下 u3）。120 是 Common Core 的界，人教版不设这个拐点</td></tr>
+<tr class="s-has"><td class="nm">A Ten Is Ten Ones<span class="age">6–7 岁</span></td><td class="ours">g1a「认识 10」</td><td class="why">「认识 10」就是这一条：10 个一是 1 个十。一年级上 u3 末</td></tr>
+<tr class="s-has"><td class="nm">The two digits of a two-digit number<span class="age">6–8 岁</span></td><td class="ours">g1b「认识个位和十位」</td><td class="why">「认识个位和十位」一年级下 u3</td></tr>
+<tr class="s-has"><td class="nm">A Hundred Is Ten Tens<span class="age">6–9 岁</span></td><td class="ours">g2b「10 个一是 1 个十，10…」</td><td class="why">一年级下 数到 100 时讲「10 个十是一百」，但概念层只有「会数会读会写 100 以内的数」和「认识个位和十位」。计数单位「百」始终没成为一条概念——我方 二年级下 直接从千、万起编</td></tr>
+<tr class="s-has"><td class="nm">Comparing and ordering numbers<span class="age">6–8 岁</span></td><td class="ours">g1b「会比较 100 以内数的大小」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">10 More or 10 Less<span class="age">6–8 岁</span></td><td class="ours">g1b「会口算 100 以内的两位数…」</td><td class="why">「口算两位数加整十数」含这条；减十在同一单元</td></tr>
+<tr class="s-has"><td class="nm">Number Words to 100<span class="age">6–7 岁</span></td><td class="ours">g1b「会数、会读、会写 100 以…」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Place value understanding and number facts<span class="age">6–7 岁</span></td><td class="ours">g1b「认识个位和十位」、g1b「会口算 100 以内的两位数…」</td><td class="why">用位值算加减（三年级下 之后各册都在用），未单列「用位值理解算理」这条</td></tr>
+<tr class="s-has"><td class="nm">The three digits of a three-digit number<span class="age">7–9 岁</span></td><td class="ours">g2b「会读、会写万以内的数」</td><td class="why">三位数在 二年级下 万以内数的认识里；「百位」这个数位名没单列，只在读写里体现</td></tr>
+<tr class="s-has"><td class="nm">Ordering Numbers to 1000<span class="age">7–9 岁</span></td><td class="ours">g2b「会比较万以内数的大小」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Reading and writing numbers to 1000<span class="age">7–8 岁</span></td><td class="ours">g2b「会读、会写万以内的数」</td><td class="why">读写法有；「展开式」（345 = 300+40+5）教材只在说组成时不写算式，未成概念</td></tr>
+<tr class="s-has"><td class="nm">Place Value to 1000<span class="age">7–8 岁</span></td><td class="ours">g2b「会比较万以内数的大小」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Place value of each digit<span class="age">8–10 岁</span></td><td class="ours">g2b「认识计数单位「千」「万」」</td><td class="why">「认识计数单位千、万」二年级下 u4；四位数位值在同期</td></tr>
+<tr class="s-has"><td class="nm">Negative Numbers<span class="age">8–10 岁</span></td><td class="ours">g6b「认识负数」</td><td class="why">我方 六年级下 才认识负数（11～12 岁），比 Marble 晚 3 年。起点晚，但教材给了完整一节（温度、海拔、数轴）</td></tr>
+<tr class="s-has"><td class="nm">Comparing Large Numbers<span class="age">8–10 岁</span></td><td class="ours">g2b「会比较万以内数的大小」、g4a「认识万级、亿级的数位和计数单…」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Rounding to 10, 100, 1000<span class="age">8–10 岁</span></td><td class="ours">g4a「会按要求求一个数的近似数」</td><td class="why">「按要求求近似数」四年级上 u1（9～10 岁）</td></tr>
+<tr class="s-has"><td class="nm">Numbers to 10,000<span class="age">8–10 岁</span></td><td class="ours">g2b「认识计数单位「千」「万」」、g2b「会读、会写万以内的数」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Place Value Problem-Solving<span class="age">8–9 岁</span></td><td class="ours">g2b「会比较万以内数的大小」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Place Value × 10 Pattern<span class="age">9–10 岁</span></td><td class="ours">g4a「每相邻两个计数单位之间的进率…」</td><td class="why">四年级上 u1 明写「每相邻两个计数单位之间的进率都是 10」，是这一域最核心的一条。概念层 math-g4a-u1 只有「认识万级、亿级的数位和计数单位」，把这句关系漏了——数位认识成了名词表，没成结构</td></tr>
+<tr class="s-has"><td class="nm">Reading and writing numbers (age 9+)<span class="age">9–11 岁</span></td><td class="ours">g4a「认识万级、亿级的数位和计数单…」、g4a「会把整万、整亿的数改写成用「…」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Rounding Large Numbers<span class="age">9–10 岁</span></td><td class="ours">g4a「会按要求求一个数的近似数」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Working with Large Numbers<span class="age">9–10 岁</span></td><td class="ours">g4a「认识万级、亿级的数位和计数单…」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Place Value × 10 and / 10<span class="age">10–11 岁</span></td><td class="ours">g4b「知道小数点移动怎样引起小数大…」</td><td class="why">「小数点移动引起小数大小变化」四年级下 u4 覆盖 ×10、÷10；「左一位是右一位的 10 倍、右一位是左一位的 1/10」这层双向关系没写全</td></tr>
+<tr class="s-has"><td class="nm">Reading, writing and comparing decimals to thousandths<span class="age">10–13 岁</span></td><td class="ours">g4b「理解小数的意义」、g3b「会比较小数的大小」</td><td class="why">小数意义 四年级下、小数比较 三年级下。千分位在人教版不是硬界（数位表到万分位都有）</td></tr>
+<tr class="s-has"><td class="nm">Numbers to Ten Million<span class="age">10–11 岁</span></td><td class="ours">g4a「认识万级、亿级的数位和计数单…」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Reading and writing numbers to 10,000,000<span class="age">10–12 岁</span></td><td class="ours">g4a「认识万级、亿级的数位和计数单…」、g4a「会把整万、整亿的数改写成用「…」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Rounding whole numbers and decimals<span class="age">10–13 岁</span></td><td class="ours">g4a「会按要求求一个数的近似数」、g4b「会用四舍五入求小数的近似数」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Measuring temperature<span class="age">10–12 岁</span></td><td class="ours">g6b「认识负数」、g6b「会在数轴上表示正数、0 和负…」</td><td class="why">六年级下 负数单元给定的情境就是温度、海拔、收支；跨 0 求温差在例子里算过，未单列</td></tr>
+<tr class="s-has"><td class="nm">Patterns with Powers of Ten<span class="age">10–12 岁</span></td><td class="ours">g4b「知道小数点移动怎样引起小数大…」</td><td class="why">「乘 10 的幂时 0 的个数 / 小数点位置」有；「用整数指数表示」小学不教</td></tr>
+<tr class="s-has"><td class="nm">Ordering and comparing signed integers, decimals and fractions<span class="age">11–13 岁</span></td><td class="ours">g6b「会在数轴上表示正数、0 和负…」、g3b「会比较小数的大小」</td><td class="why">数轴表示正数 0 负数（六年级下）含比较；小数比较 三年级下；分数比较 三年级上</td></tr>
+<tr class="s-has"><td class="nm">Rounding to decimal places or significant figures<span class="age">11–13 岁</span></td><td class="ours">g4b「会用四舍五入求小数的近似数」</td><td class="why">小数位取近似有；有效数字（significant figures）小学不教</td></tr>
+<tr class="s-has"><td class="nm">Square and cube numbers<span class="age">11–14 岁</span></td><td class="ours">g7b「会求一个数的平方根与算术平方…」、g7b「会求一个数的立方根」</td><td class="why">七下 8.1 平方根与算术平方根（例1 p40、例3 p42）、8.2 立方根（例1 p49）</td></tr>
+<tr class="s-has"><td class="nm">Absolute value as distance<span class="age">11–12 岁</span></td><td class="ours">g7a「会求有理数的绝对值」</td><td class="why">七上 1.2 绝对值定义为数轴上到原点的距离（例4 p13）；比较大小另见例5 p15</td></tr>
+<tr class="s-has"><td class="nm">Powers of Ten Notation<span class="age">12–14 岁</span></td><td class="ours">g7a「会用科学记数法表示较大的数」</td><td class="why">七上 2.3 科学记数法（例5 p55），正反互化</td></tr>
+<tr class="s-has"><td class="nm">Number Sets &amp; Infinity<span class="age">13–14 岁</span></td><td class="ours">g7b「能说出无理数、实数的意义」</td><td class="why">七下 8.3 实数：无理数与有理数、实数与数轴上的点一一对应（p52–p55，附「为什么 √2 不是有理数」p58）。未免夸大：「无限性」教材未展开，本条按「区分有理/无理 + 数轴定位」判 has</td></tr></tbody></table>
+<h3>前置断层<span class="n">教了结论，没教前提</span></h3>
+<div class="card"><p class="k">两端都落在本域的硬前置边 61 条</p>
+<p>它不问「谁先教」，只问「缺了哪一环」。一条断层只说明「这一环我们没写下来」，不等于孩子一定不会，更不等于教材漏教。</p>
+<p><b>真断层 0 条</b>（终点我有、起点我无）：</p><ul class="breaks"><li>（无）</li></ul>
+<p><b>半断层 1 条</b>（终点我有、起点只是形有）：</p><ul class="breaks"><li><b>Representing numbers to 1000</b>（形有）→ <b>Numbers to 10,000</b>（有）</li></ul>
+</div></section>
+<section id="d-Addition--Subtraction" class="dom" hidden>
+<h2><small class="path">二、纯数学 › 代数学 › 算术</small>加减<i class="en">Addition &amp; Subtraction</i><span class="n">4–13 岁 · 43 条 · 教材覆盖 98% · 概念化 77%</span></h2>
+<div class="bar"><span class="seg has" style="width:76.74%"><b>33</b></span><span class="seg form" style="width:20.93%"><b>9</b></span><span class="seg none" style="width:2.33%"><b>1</b></span></div>
+<div class="scale"><span>0</span><span>有 33 · 形有 9 · 学前有 0 · 无 1</span><span>43</span></div>
+<h3>形有<span class="n">9 条 · 教材有、概念层空</span></h3>
+<p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Representing Addition and Subtraction<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours"><i class="pt">学前·目标2</i>借操作理解加与减的意义<span class="age">5~6岁</span></td><td class="why">一年级上 每道例题都先给情境图再列式，一年级上 u3 还有「能看图讲一件带数量的事」，但「用实物、图、心象表示加减」这层没成概念<span class="gq">《指南》原文：「借助实际情境和操作（如合并或拿取）理解“加”和“减”的实际意义。」</span></td></tr>
+<tr class="s-form"><td class="nm">Three-number word problems<span class="age">6–7 岁</span></td><td class="ours">—</td><td class="why">一年级下、二年级上 都有连加连减（三个数），概念层只抽到「用连减解决能装满几袋」（g1b-u4-g3），连加没成概念</td></tr>
+<tr class="s-form"><td class="nm">Adding Three Small Numbers<span class="age">6–8 岁</span></td><td class="ours">—</td><td class="why">同 Three-number word problems：一年级上 u6 有「凑十」连加（3+7+2），结合律分组没成概念</td></tr>
+<tr class="s-form"><td class="nm">Addition and subtraction strategies (age 7+)<span class="age">7–9 岁</span></td><td class="ours">—</td><td class="why">「说一说你是怎么算的」是人教版固定栏目，但「用位值和运算性质解释算法为什么对」没成概念。与数学思维域同一处洞</td></tr>
+<tr class="s-form"><td class="nm">Mental addition and subtraction of 3-digit numbers<span class="age">7–9 岁</span></td><td class="ours">—</td><td class="why">二年级下 u4 有「整百、整千数加减法」（与位值域 izien3ZX51 同一节），概念层没抽。三位数加一位/整十的心算散在练习里</td></tr>
+<tr class="s-form"><td class="nm">Adding numbers<span class="age">7–8 岁</span></td><td class="ours">—</td><td class="why">「四个两位数相加」属连加，概念层没抽（同 Three-number word problems）</td></tr>
+<tr class="s-form"><td class="nm">Fluent addition and subtraction (age 9+)<span class="age">9–12 岁</span></td><td class="ours">—</td><td class="why">多位整数竖式加减是小学内容（三上已编），Marble 把它切到 12 岁，属切片口径差</td></tr>
+<tr class="s-form"><td class="nm">Checking Answers by Rounding<span class="age">9–11 岁</span></td><td class="ours">—</td><td class="why">估算检验散在 二年级下、三年级上 的「估一估」里，但「用近似数回代检验答案」没成概念</td></tr>
+<tr class="s-form"><td class="nm">Mental addition and subtraction (age 9+)<span class="age">9–10 岁</span></td><td class="ours">—</td><td class="why">大数心算（拆位、凑整）在人教版是练习层，没成概念</td></tr></tbody></table>
+<h3>无<span class="n">1 条 · 教材不编、指南也没有</span></h3>
+<p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Numbers on a number line<span class="age">7–8 岁</span></td><td class="ours">—</td><td class="why">人教版做加减不用数轴：用凑十、破十、竖式、计数器的算珠。数轴只用于认识数与负数</td></tr></tbody></table>
+<h3>有<span class="n">33 条 · 已经对上的</span></h3>
+<table><thead><tr><th>Marble 的一条</th><th>我方概念</th><th>说明</th></tr></thead><tbody><tr class="s-has"><td class="nm">Subtraction as taking away or separating<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">g1a「理解加、减法的含义」</td><td class="why">「理解加、减法的含义」一年级上 u2 就是这条。我方 6 岁入学，Marble 4 岁起编</td></tr>
+<tr class="s-has"><td class="nm">Addition as combining or putting together two<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">g1a「理解加、减法的含义」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Numbers up to 10 into pairs<span class="age">4–7 岁　·　6 岁前</span></td><td class="ours">g1a「会把 10 以内的数分成两个…」</td><td class="why">一年级上 u3「6～10 的认识」有分与合（6 可以分成 1 和 5……），但概念层只抽了「认识 6～9 各数」「会算 6～9 的加减法」。数的组成没成概念（与计数域 Seeing parts within 10 是同一处洞）</td></tr>
+<tr class="s-has"><td class="nm">Number bonds to 9<span class="age">4–7 岁　·　6 岁前</span></td><td class="ours">g1a「会用凑十法算 20 以内的进…」</td><td class="why">「会用凑十法算 20 以内的进位加法」就是这条的算法形态；10 的组成在 一年级上 分与合里</td></tr>
+<tr class="s-has"><td class="nm">Fluent adding and subtracting within 5<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">g1a「理解加、减法的含义」</td><td class="why">一年级上 u2 整单元就是 5 以内加减；概念层只有「理解含义」一条覆盖它，没说「会算」</td></tr>
+<tr class="s-has"><td class="nm">Addition and subtraction word problems<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">g1a「能用进位加法解决「一共有多少…」</td><td class="why">「能用进位加法解决『一共有多少人』『还剩多少个』」；我方情境在 20 以内，Marble 界在 10</td></tr>
+<tr class="s-has"><td class="nm">Reading +, -, and = symbols<span class="age">5–7 岁</span></td><td class="ours">g1a「理解加、减法的含义」</td><td class="why">符号在 一年级上 u2 首次出现，含在「理解含义」里；「读写法」本身没单列</td></tr>
+<tr class="s-has"><td class="nm">Addition and subtraction within 20<span class="age">5–8 岁</span></td><td class="ours">g1a「会用凑十法算 20 以内的进…」、g1b「会算 20 以内的退位减法（…」、g1a「会算 20 以内的不进位加、…」</td><td class="why">凑十法（一年级上 u6）+ 破十退位（一年级下 u2）+ 不进位不退位（一年级上 u5），三段合起来是这条</td></tr>
+<tr class="s-has"><td class="nm">Number bonds<span class="age">5–8 岁</span></td><td class="ours">g1a「会用凑十法算 20 以内的进…」、g1b「会算 20 以内的退位减法（…」</td><td class="why">我方是「用凑十法算」「用退位减法算」，重点是算法；Marble 强调「事实记忆」（一眼说出）</td></tr>
+<tr class="s-has"><td class="nm">Early Word Problems<span class="age">5–7 岁</span></td><td class="ours">g1a「能用进位加法解决「一共有多少…」、g1b「用减法解决「求剩下多少」「求…」</td><td class="why">「求剩下多少、求另一部分是多少」一年级下 u2；「缺数问题」教材有练习，未成概念</td></tr>
+<tr class="s-has"><td class="nm">What the equals sign means<span class="age">6–8 岁</span></td><td class="ours">g1a「「=」表示两边同样多（读作「…」</td><td class="why">「= 表示左右同样多」一年级上 就隐含，但「判断等式真假」（3+4=8 对不对）人教版不编这类题</td></tr>
+<tr class="s-has"><td class="nm">Adding and subtracting within 100: ones and tens<span class="age">6–8 岁</span></td><td class="ours">g1b「会口算 100 以内的两位数…」、g1b「会口算 100 以内的两位数…」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Fluent adding and subtracting within 20<span class="age">6–8 岁</span></td><td class="ours">g1a「会用凑十法算 20 以内的进…」、g1b「会算 20 以内的退位减法（…」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Addition in any order<span class="age">6–8 岁</span></td><td class="ours">g4b「理解并会用加法交换律、结合律」</td><td class="why">加法交换律我方在 四年级下 运算律成条（10 岁），比 Marble 晚 3～4 年。一年级上 加法单元其实已在用（一图两式），但没成概念</td></tr>
+<tr class="s-has"><td class="nm">Finding a missing number in addition<span class="age">6–7 岁</span></td><td class="ours">g1b「用减法解决「求剩下多少」「求…」</td><td class="why">「求另一部分是多少」就是「减法=找未知加数」；「10−8 就是 8+?=10」这句逆运算表述没写进概念</td></tr>
+<tr class="s-has"><td class="nm">Inverse: addition undoes subtraction<span class="age">6–8 岁</span></td><td class="ours">g2b「知道加、减法各部分之间的关系」</td><td class="why">「知道加、减法各部分之间的关系」二年级下 u5（8～9 岁），晚 1～2 年。此条与 四年级下 p5「除法是乘法的逆运算」是同一族，那边也是 form</td></tr>
+<tr class="s-has"><td class="nm">Addition and subtraction strategies<span class="age">6–8 岁</span></td><td class="ours">g1a「会用凑十法算 20 以内的进…」、g1b「会算 20 以内的退位减法（…」</td><td class="why">凑十、破十就是我国的「数着加/倒着数」的替代策略，且更结构化</td></tr>
+<tr class="s-has"><td class="nm">Fluent adding and subtracting within 100<span class="age">7–8 岁</span></td><td class="ours">g1b「会口算 100 以内的两位数…」、g1b「会口算 100 以内的两位数…」、g1b「会用竖式计算 100 以内的…」、g1b「会用竖式计算 100 以内的…」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Addition and subtraction within 1000<span class="age">7–9 岁</span></td><td class="ours">g2b「会笔算万以内的加法（含连续进…」、g2b「会笔算万以内的减法（含连续退…」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Adding and subtracting (age 7+)<span class="age">7–9 岁</span></td><td class="ours">g1b「会用竖式计算 100 以内的…」、g2b「会笔算万以内的加法（含连续进…」、g2b「会笔算万以内的减法（含连续退…」</td><td class="why">竖式从 一年级下 u5（100 以内）到 二年级下 u5（万以内）</td></tr>
+<tr class="s-has"><td class="nm">Estimating by rounding<span class="age">7–9 岁</span></td><td class="ours">g4a「会按要求求一个数的近似数」</td><td class="why">七上 2.3 只到「四舍五入到某一位」（例6 p56）；上下界与不等式表示不在七上</td></tr>
+<tr class="s-has"><td class="nm">Missing number problems (age 7+)<span class="age">7–10 岁</span></td><td class="ours">g2b「知道加、减法各部分之间的关系」、g1b「用减法解决「求剩下多少」「求…」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Two-Step Word Problems<span class="age">7–9 岁</span></td><td class="ours">g3a「用两步计算解决实际问题」</td><td class="why">「用两步计算解决实际问题」三年级上 u2（8～9 岁），同期</td></tr>
+<tr class="s-has"><td class="nm">Unknown in Addition &amp; Subtraction<span class="age">7–8 岁</span></td><td class="ours">g2b「知道加、减法各部分之间的关系」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Adding and subtracting (age 8+)<span class="age">8–10 岁</span></td><td class="ours">g2b「会笔算万以内的加法（含连续进…」、g2b「会笔算万以内的减法（含连续退…」</td><td class="why">二年级下 u5「万以内的加法和减法」就是四位竖式；我方加减笔算在这里封顶</td></tr>
+<tr class="s-has"><td class="nm">Two-Step Equations<span class="age">8–10 岁</span></td><td class="ours">g5a「会用字母表示数和数量关系」</td><td class="why">「会用字母表示数和数量关系」五年级上（11 岁），比 Marble 晚 2～3 年。Marble 用字母表示未知量更早</td></tr>
+<tr class="s-has"><td class="nm">Two-step addition and subtraction problems<span class="age">8–10 岁</span></td><td class="ours">g3a「用两步计算解决实际问题」、g4b「用四则运算解决租船这类「怎样…」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Fluent adding and subtracting within 1000<span class="age">8–9 岁</span></td><td class="ours">g2b「会笔算万以内的加法（含连续进…」、g2b「会笔算万以内的减法（含连续退…」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Adding and subtracting (age 9+)<span class="age">9–11 岁</span></td><td class="ours">g4b「用四则运算解决租船这类「怎样…」、g3a「用两步计算解决实际问题」</td><td class="why">多步选择运算的解决问题 四年级下 u1、三年级上 u2</td></tr>
+<tr class="s-has"><td class="nm">Adding and subtracting (age 10+)<span class="age">10–12 岁</span></td><td class="ours">g4b「用四则运算解决租船这类「怎样…」</td><td class="why">多步解决问题我方 四年级下 u1 有；位数上限到亿（四年级上 大数认识之后），教材不单列亿以上加减</td></tr>
+<tr class="s-has"><td class="nm">Adding and subtracting decimals<span class="age">10–12 岁</span></td><td class="ours">g4b「会笔算小数加、减法」、g4b「会算小数连加」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Positive and Negative Numbers in Context<span class="age">10–12 岁</span></td><td class="ours">g6b「认识负数」、g6b「会在数轴上表示正数、0 和负…」</td><td class="why">六年级下 负数单元：温度、海拔、收支，并在数轴上表示</td></tr>
+<tr class="s-has"><td class="nm">Adding and Subtracting Integers<span class="age">11–13 岁</span></td><td class="ours">g7a「会进行有理数的加法运算」、g7a「会把减法统一成加法」</td><td class="why">七上 2.1 加法法则（例1 p27、例2 p29）与「减去一个数等于加上它的相反数」（例4 p31、例5 p32）</td></tr></tbody></table>
+<h3>前置断层<span class="n">教了结论，没教前提</span></h3>
+<div class="card"><p class="k">两端都落在本域的硬前置边 56 条</p>
+<p>它不问「谁先教」，只问「缺了哪一环」。一条断层只说明「这一环我们没写下来」，不等于孩子一定不会，更不等于教材漏教。</p>
+<p><b>真断层 0 条</b>（终点我有、起点我无）：</p><ul class="breaks"><li>（无）</li></ul>
+<p><b>半断层 2 条</b>（终点我有、起点只是形有）：</p><ul class="breaks"><li><b>Representing Addition and Subtraction</b>（形有）→ <b>Addition and subtraction word problems</b>（有）</li><li><b>Fluent addition and subtraction (age 9+)</b>（形有）→ <b>Adding and subtracting (age 9+)</b>（有）</li></ul>
+</div></section>
+<section id="d-Multiplication--Division" class="dom" hidden>
+<h2><small class="path">二、纯数学 › 代数学 › 算术</small>乘除<i class="en">Multiplication &amp; Division</i><span class="n">5–13 岁 · 49 条 · 教材覆盖 94% · 概念化 84%</span></h2>
+<div class="bar"><span class="seg has" style="width:83.67%"><b>41</b></span><span class="seg form" style="width:10.20%"><b>5</b></span><span class="seg none" style="width:6.12%"><b>3</b></span></div>
+<div class="scale"><span>0</span><span>有 41 · 形有 5 · 学前有 0 · 无 3</span><span>49</span></div>
+<h3>形有<span class="n">5 条 · 教材有、概念层空</span></h3>
+<p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Arrays for multiplication<span class="age">5–8 岁</span></td><td class="ours">—</td><td class="why">二年级上 乘法单元用圆片、小棒排成方阵来数，但概念层没抽「阵列模型」（横×竖）这一件工具【两边都无】《3—6岁儿童学习与发展指南》数学认知三目标里也没有这一条——不算缺口，是两边都不单列。</td></tr>
+<tr class="s-form"><td class="nm">Patterns in Times Tables<span class="age">8–10 岁</span></td><td class="ours">—</td><td class="why">二年级上 口诀表有横竖对照找规律的活动，但概念层没有「用运算性质解释口诀表规律」。与数学思维域 Patterns 同源，此处不重复补</td></tr>
+<tr class="s-form"><td class="nm">Shape patterns<span class="age">8–10 岁</span></td><td class="ours">—</td><td class="why">二年级下 有余数除法「按规律排列」的题（我方 g2b-u2-g3 含解这类题），但「给规则生成规律、描述规则外的特征」不编。与数学思维域 Patterns 同源</td></tr>
+<tr class="s-form"><td class="nm">Square and cube numbers<span class="age">9–11 岁</span></td><td class="ours">—</td><td class="why">a³、a² 记号在 五年级下 体积公式、六年级上 圆面积里出现，但「平方数、立方数」作为数列概念不编</td></tr>
+<tr class="s-form"><td class="nm">Odd and even number rules<span class="age">9–12 岁</span></td><td class="ours">—</td><td class="why">奇偶数定义在 五年级下 p9，但「奇+奇=偶」这类运算规律只在练习里推断，未成节</td></tr></tbody></table>
+<h3>无<span class="n">3 条 · 教材不编、指南也没有</span></h3>
+<p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">All times tables to 12×12<span class="age">8–10 岁</span></td><td class="ours">—</td><td class="why">人教版口诀止于 9×9。12×12 是英美传统（十二进制残留），我国教材不编</td></tr>
+<tr class="s-none"><td class="nm">Dividing by two-digit numbers<span class="age">10–12 岁</span></td><td class="ours">—</td><td class="why">2024 版 四年级上 全册无除法计算单元（逐页核过，「除」只出现在 p49 积的变化规律）。旧版 四年级上 第六单元「除数是两位数的除法」被删。整数除法只到除数一位数（三年级下），之后直接进 五年级上 小数除法</td></tr>
+<tr class="s-none"><td class="nm">Factor algorithms and spreadsheets<span class="age">10–11 岁</span></td><td class="ours">—</td><td class="why">教材不教电子表格，也没有「带判断的逐步算法」这类表达。计算是手算 + 竖式</td></tr></tbody></table>
+<h3>有<span class="n">41 条 · 已经对上的</span></h3>
+<table><thead><tr><th>Marble 的一条</th><th>我方概念</th><th>说明</th></tr></thead><tbody><tr class="s-has"><td class="nm">Division as equal sharing<span class="age">5–7 岁</span></td><td class="ours">g2a「知道什么是平均分」</td><td class="why">我方 二年级上 才讲平均分（8 岁），Marble 5 岁就编。概念有，起点晚 3 年</td></tr>
+<tr class="s-has"><td class="nm">Multiplication as repeated addition<span class="age">5–7 岁</span></td><td class="ours">g2a「知道乘法是求几个相同加数的和…」</td><td class="why">「乘法是求几个相同加数的和的简便算法」就是这一条，二年级上 u2</td></tr>
+<tr class="s-has"><td class="nm">Times tables<span class="age">6–8 岁</span></td><td class="ours">g2a「会编、会背 1～6 的乘法口…」</td><td class="why">1～6 的口诀里含 2、5；10 的口诀人教版不单列，靠整十心算</td></tr>
+<tr class="s-has"><td class="nm">Commutative Multiplication<span class="age">6–9 岁</span></td><td class="ours">g4b「理解并会用乘法交换律、结合律…」</td><td class="why">概念在 四年级下 运算律（10 岁），比 Marble 晚 3 年；二年级上 背口诀时其实已在用（一句口诀算两道题）</td></tr>
+<tr class="s-has"><td class="nm">Reading ×, ÷, and = Symbols<span class="age">6–9 岁</span></td><td class="ours">g2a「能说清一个除法算式里各部分表…」、g2a「知道乘法是求几个相同加数的和…」</td><td class="why">「说清除法算式各部分意思」+ 乘法意义；四年级下 p5 另有「因数、积、被除数」正式术语，概念层没单列这条术语层</td></tr>
+<tr class="s-has"><td class="nm">Odd and even numbers<span class="age">6–8 岁</span></td><td class="ours">g5b「知道 2、5、3 的倍数的特…」</td><td class="why">奇偶数定义在 五年级下 p9「2、5 的倍数的特征」同一节里，概念层写在「2、5、3 的倍数的特征」中，未单列。年龄晚 4 年</td></tr>
+<tr class="s-has"><td class="nm">What Multiplication Means<span class="age">7–9 岁</span></td><td class="ours">g2a「知道乘法是求几个相同加数的和…」、g2a「用乘法解决「几个几」的实际问…」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Times tables (age 7+)<span class="age">7–10 岁</span></td><td class="ours">g2a「会编、会背 1～6 的乘法口…」、g2a「会编、会背 7、8、9 的乘…」</td><td class="why">3、4、8 的口诀在 1～6（二年级上 u2）与 7～9（二年级上 u7）两张表里</td></tr>
+<tr class="s-has"><td class="nm">What Division Means<span class="age">7–9 岁</span></td><td class="ours">g2a「能说清一个除法算式里各部分表…」、g2a「会用 1～6 的乘法口诀求商」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Written Multiplication &amp; Division<span class="age">7–10 岁</span></td><td class="ours">g3a「会笔算多位数乘一位数」、g3b「会笔算一位数除两、三位数」</td><td class="why">我方竖式乘法在 三年级上、竖式除法在 三年级下（8～9 岁），与 Marble 同期</td></tr>
+<tr class="s-has"><td class="nm">Multiplication and Division Word Problems<span class="age">7–9 岁</span></td><td class="ours">g2a「用乘法解决「几个几」的实际问…」、g2a「用乘、除法解决要连着算两步的…」、g2b「求一个数的几倍是多少」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Division as Unknown Factor<span class="age">8–10 岁</span></td><td class="ours">g2a「会用 1～6 的乘法口诀求商」</td><td class="why">「用乘法口诀求商」就是这条的口径：想乘算除</td></tr>
+<tr class="s-has"><td class="nm">Written Multiplication<span class="age">8–10 岁</span></td><td class="ours">g3a「会笔算多位数乘一位数」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Properties of Operations<span class="age">8–10 岁</span></td><td class="ours">g4b「理解并会用加法交换律、结合律」、g4b「理解并会用乘法交换律、结合律…」、g4b「会用运算律让计算变简便」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Factor Pairs &amp; Commutativity<span class="age">8–10 岁</span></td><td class="ours">g5b「认识因数和倍数」</td><td class="why">五年级下 找因数就是「一对一对地找」，概念层写在「认识因数和倍数」里</td></tr>
+<tr class="s-has"><td class="nm">Multiply &amp; Add Problems<span class="age">8–10 岁</span></td><td class="ours">g4b「理解并会用乘法交换律、结合律…」、g4a「认识「总量等于每份数乘份数」…」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Multiplicative Comparison<span class="age">8–10 岁</span></td><td class="ours">g2b「认识「倍」」、g2b「求一个数的几倍是多少」</td><td class="why">「倍」的引入（二年级下 u3）就是乘法比较，比 Marble 早 1 年</td></tr>
+<tr class="s-has"><td class="nm">Mental multiplication and division<span class="age">8–10 岁</span></td><td class="ours">g4b「知道有关 0 的运算规律」、g3a「会口算整十、整百数乘一位数和…」、g4a「会口算两位数乘整十数」</td><td class="why">×0、×1、÷1 在「有关 0 的运算规律」；口算拆在 三年级上、四年级上 两条</td></tr>
+<tr class="s-has"><td class="nm">Long multiplication<span class="age">9–11 岁</span></td><td class="ours">g3a「会笔算多位数乘一位数」、g4a「会笔算两位数乘两位数（含进位…」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Short division with remainders<span class="age">9–11 岁</span></td><td class="ours">g3b「会笔算一位数除两、三位数」、g2b「会用竖式计算有余数的除法」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Multi-step four-operation word problems (with remainders)<span class="age">9–11 岁</span></td><td class="ours">g4b「用四则运算解决租船这类「怎样…」、g3a「用两步计算解决实际问题」、g2a「用乘、除法解决要连着算两步的…」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Factors, multiples, and primes<span class="age">9–11 岁</span></td><td class="ours">g5b「认识因数和倍数」、g5b「认识质数和合数」</td><td class="why">公因数、公倍数不单列，在 五年级下 约分通分里隐式用（g5b-u5-g4）</td></tr>
+<tr class="s-has"><td class="nm">Understanding fractions<span class="age">9–10 岁</span></td><td class="ours">g6a「会用「求一个数的几分之几是多…」</td><td class="why">「用分数缩放」我方在 六年级上 分数乘法（11 岁），比 Marble 晚 2 年；此项与分数域重复计数</td></tr>
+<tr class="s-has"><td class="nm">Problem solving with factors, multiples, squares, and cubes<span class="age">9–11 岁</span></td><td class="ours">g5b「认识质数和合数」</td><td class="why">因数倍数解题有；平方数、立方数作为数我方不编，只按公式见到 a³</td></tr>
+<tr class="s-has"><td class="nm">Long multiplication (age 10+)<span class="age">10–12 岁</span></td><td class="ours">g4a「会笔算两位数乘两位数（含进位…」</td><td class="why">教材到「多位数乘两位数」（四年级上 u4），四位×两位不单列</td></tr>
+<tr class="s-has"><td class="nm">Rounding Answers<span class="age">10–12 岁</span></td><td class="ours">g4b「会用四舍五入求小数的近似数」、g5a「会求商的近似数」</td><td class="why">四舍五入求近似数（四年级下）+ 求商的近似数（五年级上）</td></tr>
+<tr class="s-has"><td class="nm">Brackets in Expressions<span class="age">10–13 岁</span></td><td class="ours">g3a「会用小括号改变运算顺序」、g4b「知道四则运算的顺序」</td><td class="why">小括号 三年级上、中括号在 四年级下 四则运算里</td></tr>
+<tr class="s-has"><td class="nm">Order of operations<span class="age">10–13 岁</span></td><td class="ours">g4b「知道四则运算的顺序」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Division with Decimals<span class="age">10–12 岁</span></td><td class="ours">g5a「会笔算小数除法」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Writing Number Sentences<span class="age">10–12 岁</span></td><td class="ours">g3a「会按运算顺序计算含两步的混合…」</td><td class="why">「把分步算式合成综合算式」在 三年级上 混合运算与各册练习里，未单列「表达式记录计算」这条概念</td></tr>
+<tr class="s-has"><td class="nm">Multiplying decimals by whole numbers<span class="age">10–13 岁</span></td><td class="ours">g5a「会笔算小数乘法」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Multiplying and dividing by 10, 100 and 1,000<span class="age">10–11 岁</span></td><td class="ours">g4b「知道小数点移动怎样引起小数大…」</td><td class="why">「小数点移动引起小数大小变化」四年级下 u4；五年级上 小数乘除里再用</td></tr>
+<tr class="s-has"><td class="nm">Multi-step problems: choosing operations<span class="age">10–12 岁</span></td><td class="ours">g4b「用四则运算解决租船这类「怎样…」、g4b「会用运算律让计算变简便」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Estimation to check answers to calculations<span class="age">10–12 岁</span></td><td class="ours">g3a「用乘法估算解决「钱够不够」这…」、g4a「用估算判断钱够不够」、g3b「会用除法估算解决问题」</td><td class="why">三条估算分散在 三年级上、三年级下、四年级上，口径一致但未合并成「估算是检验手段」这一条</td></tr>
+<tr class="s-has"><td class="nm">Mental calculation strategies<span class="age">10–11 岁</span></td><td class="ours">g4b「会用运算律让计算变简便」</td><td class="why">「用运算律让计算变简便」就是拆分、凑整、推导这一族</td></tr>
+<tr class="s-has"><td class="nm">Estimating to check decimals<span class="age">11–12 岁</span></td><td class="ours">g5a「会求商的近似数」</td><td class="why"></td></tr>
+<tr class="s-has"><td class="nm">Using inverse operations<span class="age">11–12 岁</span></td><td class="ours">g4b「除法是乘法的逆运算（已知积与…」、g4b「减法是加法的逆运算」</td><td class="why">四年级下 p5 整节「乘、除法的意义和各部分间的关系」明写「除法是乘法的逆运算」，练习里有验算。概念层 math-g4b-u1 只抽了运算顺序、0 的规律、租船三条，这一节整段漏抽</td></tr>
+<tr class="s-has"><td class="nm">Priority of operations<span class="age">11–13 岁</span></td><td class="ours">g4b「知道四则运算的顺序」、g6a「认识倒数」</td><td class="why">四则+括号优先级在 四年级下；倒数在 六年级上；乘方、开方属初中，小学不编</td></tr>
+<tr class="s-has"><td class="nm">Divisibility rules<span class="age">11–12 岁</span></td><td class="ours">g5b「知道 2、5、3 的倍数的特…」</td><td class="why">教材只编 2、5、3 的倍数特征；4、6、8、9 的判定规则不编</td></tr>
+<tr class="s-has"><td class="nm">Factors, multiples, and primes (age 11+)<span class="age">11–13 岁</span></td><td class="ours">g5b「认识质数和合数」、g5b「认识因数和倍数」</td><td class="why">质数与合数 五年级下；质因数分解 2024 版不单列；最大公因数、最小公倍数只在约分通分里用，不成概念</td></tr>
+<tr class="s-has"><td class="nm">Sign Rules for Multiplication<span class="age">11–13 岁</span></td><td class="ours">g7a「会进行有理数的乘法、除法运算」</td><td class="why">七上 2.2 有理数的乘法与除法，例1–例4（p39–p44）由因数符号定积、除号的符号</td></tr></tbody></table>
+<h3>前置断层<span class="n">教了结论，没教前提</span></h3>
+<div class="card"><p class="k">两端都落在本域的硬前置边 65 条</p>
+<p>它不问「谁先教」，只问「缺了哪一环」。一条断层只说明「这一环我们没写下来」，不等于孩子一定不会，更不等于教材漏教。</p>
+<p><b>真断层 5 条</b>（终点我有、起点我无）：</p><ul class="breaks"><li>缺 <b>All times tables to 12×12</b> → 却教了 <b>Factors, multiples, and primes</b></li><li>缺 <b>All times tables to 12×12</b> → 却教了 <b>Short division with remainders</b></li><li>缺 <b>All times tables to 12×12</b> → 却教了 <b>Factor Pairs &amp; Commutativity</b></li><li>缺 <b>Dividing by two-digit numbers</b> → 却教了 <b>Division with Decimals</b></li><li>缺 <b>Dividing by two-digit numbers</b> → 却教了 <b>Multi-step problems: choosing operations</b></li></ul>
+<p><b>半断层 2 条</b>（终点我有、起点只是形有）：</p><ul class="breaks"><li><b>Arrays for multiplication</b>（形有）→ <b>What Multiplication Means</b>（有）</li><li><b>Square and cube numbers</b>（形有）→ <b>Problem solving with factors, multiples, squares, and cubes</b>（有）</li></ul>
+</div></section>
+<section id="d-Fractions" class="dom" hidden>
+<h2><small class="path">二、纯数学 › 代数学 › 算术</small>分数 · 小数 · 百分数<i class="en">Fractions</i><span class="n">5–13 岁 · 59 条 · 教材覆盖 97% · 概念化 90%</span></h2>
+<div class="bar"><span class="seg has" style="width:89.83%"><b>53</b></span><span class="seg form" style="width:6.78%"><b>4</b></span><span class="seg none" style="width:3.39%"><b>2</b></span></div>
+<div class="scale"><span>0</span><span>有 53 · 形有 4 · 学前有 0 · 无 2</span><span>59</span></div>
+<h3>形有<span class="n">4 条 · 教材有、概念层空</span></h3>
+<p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Decomposing a shape into more equal shares<span class="age">6–8 岁</span></td><td class="ours">—</td><td class="why">三年级上 有平均分成几份，但没有「把 1/4 再分成 1/8」这种再分割的讲法</td></tr>
+<tr class="s-form"><td class="nm">Equivalent fractions on a number line<span class="age">7–10 岁</span></td><td class="ours">—</td><td class="why">同上；数轴上的等值分数没合起来讲</td></tr>
+<tr class="s-form"><td class="nm">Area with Fractions<span class="age">10–11 岁</span></td><td class="ours">—</td><td class="why">六年级上 分数乘法有长方形面积情境，但「分数边长的面积」没单列为概念</td></tr>
+<tr class="s-form"><td class="nm">Multiplication as scaling<span class="age">10–11 岁</span></td><td class="ours">—</td><td class="why">五年级上 有「乘数大于 1 / 小于 1，积与原数比」的规律（小数乘法），分数语境没单列</td></tr></tbody></table>
+<h3>无<span class="n">2 条 · 教材不编、指南也没有</span></h3>
+<p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Four operations with positive and negative fractions &amp; mixed numbers<span class="age">11–13 岁</span></td><td class="ours">—</td><td class="why">正负数分数四则，初中内容；小学 六年级下 只到认识负数与数轴</td></tr>
+<tr class="s-none"><td class="nm">Decimals and fractions (age 11+)<span class="age">11–13 岁</span></td><td class="ours">—</td><td class="why">11–13 岁段落在初中（有理数）</td></tr></tbody></table>
+<h3>有<span class="n">53 条 · 已经对上的</span></h3>
+<table><thead><tr><th>Marble 的一条</th><th>我方概念</th><th>说明</th></tr></thead><tbody><tr class="s-has"><td class="nm">What Is a Half?<span class="age">5–8 岁</span></td><td class="ours">g3a「认识几分之一、几分之几」</td><td class="why">三年级上 p74「认识几分之一」从「一半」引入；6 岁前只有生活经验，未成概念</td></tr>
+<tr class="s-has"><td class="nm">Finding halves and quarters (age 5+)<span class="age">5–8 岁</span></td><td class="ours">g3a「认识几分之一、几分之几」</td><td class="why">三年级上 折纸找出 1/2、1/4</td></tr>
+<tr class="s-has"><td class="nm">Fractions of amounts<span class="age">6–9 岁</span></td><td class="ours">g3a「会求一个整体的几分之一、几分…」</td><td class="why">三年级上 p85 求一个整体的几分之一、几分之几</td></tr>
+<tr class="s-has"><td class="nm">Basic Fraction Notation<span class="age">6–8 岁</span></td><td class="ours">g3a「认识几分之一、几分之几」</td><td class="why">三年级上 p75 分数线、分母、分子与读写</td></tr>
+<tr class="s-has"><td class="nm">Partitioning shapes into equal shares<span class="age">6–8 岁</span></td><td class="ours">g3a「认识几分之一、几分之几」</td><td class="why">三年级上 折、分图形（平均分）</td></tr>
+<tr class="s-has"><td class="nm">Halves, quarters and eighths<span class="age">6–9 岁</span></td><td class="ours">g3a「认识几分之一、几分之几」</td><td class="why">三年级上 折出 1/2、1/4、1/8</td></tr>
+<tr class="s-has"><td class="nm">Tenths<span class="age">7–9 岁</span></td><td class="ours">g4b「理解小数的意义」</td><td class="why">四年级下 小数的意义：0.1 就是 1/10</td></tr>
+<tr class="s-has"><td class="nm">Fractions of a whole<span class="age">7–9 岁</span></td><td class="ours">g3a「认识几分之一、几分之几」、g5b「理解分数的意义」</td><td class="why">三年级上 几分之几 → 五年级下 单位「1」与分数的意义</td></tr>
+<tr class="s-has"><td class="nm">Fractions on a number line<span class="age">7–10 岁</span></td><td class="ours">g5b「会在直线上用点表示分数，看出…」</td><td class="why">五年级下 p48 练习十一「用直线上的点表示各分数」有，但只是练习题，未成概念</td></tr>
+<tr class="s-has"><td class="nm">Simple Fraction Sums<span class="age">7–9 岁</span></td><td class="ours">g3a「会算同分母分数的加、减法」</td><td class="why">三年级上 p81 同分母分数加减</td></tr>
+<tr class="s-has"><td class="nm">Comparing fractions<span class="age">7–9 岁</span></td><td class="ours">g3a「会比较同分母分数的大小」</td><td class="why">三年级上 p77 比较同分母分数大小</td></tr>
+<tr class="s-has"><td class="nm">Decimal equivalents of tenths and hundredths<span class="age">8–10 岁</span></td><td class="ours">g4b「理解小数的意义」、g5b「会进行分数和小数的互化」</td><td class="why">四年级下 十分位百分位 → 五年级下 分数小数互化</td></tr>
+<tr class="s-has"><td class="nm">Hundredths<span class="age">8–10 岁</span></td><td class="ours">g4b「理解小数的意义」</td><td class="why">四年级下 百分位与两位小数</td></tr>
+<tr class="s-has"><td class="nm">Decimal Notation<span class="age">8–10 岁</span></td><td class="ours">g3b「认识小数」、g4b「理解小数的意义」</td><td class="why">三年级下 认识小数 → 四年级下 小数的意义</td></tr>
+<tr class="s-has"><td class="nm">Fractions as sums of unit fractions<span class="age">8–10 岁</span></td><td class="ours">g5b「分数单位：把单位「1」平均分…」</td><td class="why">五年级下 p46 教了分数单位（2/3 的分数单位是 1/3），但没写「几个单位分数合成的和式」</td></tr>
+<tr class="s-has"><td class="nm">Comparing decimals with matching precision (up to two places)<span class="age">8–11 岁</span></td><td class="ours">g3b「会比较小数的大小」</td><td class="why">三年级下 p90 比较小数大小</td></tr>
+<tr class="s-has"><td class="nm">Dividing by 10 and 100<span class="age">8–10 岁</span></td><td class="ours">g4b「知道小数点移动怎样引起小数大…」</td><td class="why">四年级下 小数点移动引起大小变化</td></tr>
+<tr class="s-has"><td class="nm">Fraction-Decimal Equivalents<span class="age">8–10 岁</span></td><td class="ours">g5b「会进行分数和小数的互化」</td><td class="why">五年级下 p77 分数和小数的互化</td></tr>
+<tr class="s-has"><td class="nm">Adding Fractions (Same Denominator)<span class="age">8–10 岁</span></td><td class="ours">g3a「会算同分母分数的加、减法」、g5b「会算同分母分数的加、减法」</td><td class="why">三年级上 同分母加法 → 五年级下 同分母加减</td></tr>
+<tr class="s-has"><td class="nm">Fractions of a whole (age 8+)<span class="age">8–11 岁</span></td><td class="ours">g5b「理解分数的意义」</td><td class="why">五年级下 分数的意义（单位「1」）</td></tr>
+<tr class="s-has"><td class="nm">Comparing fractions (age 8+)<span class="age">8–10 岁</span></td><td class="ours">g3a「会比较同分母分数的大小」、g5b「会约分、通分」</td><td class="why">同分母比 → 通分后比</td></tr>
+<tr class="s-has"><td class="nm">Decimals and fractions<span class="age">8–9 岁</span></td><td class="ours">g3b「认识小数」、g4b「理解小数的意义」</td><td class="why">小数与十分之几、百分之几对应</td></tr>
+<tr class="s-has"><td class="nm">Rounding tenths to whole numbers<span class="age">8–10 岁</span></td><td class="ours">g4b「会用四舍五入求小数的近似数」</td><td class="why">四年级下 四舍五入求小数近似数</td></tr>
+<tr class="s-has"><td class="nm">Fractions of amounts (harder)<span class="age">8–10 岁</span></td><td class="ours">g6a「会用「求一个数的几分之几是多…」</td><td class="why">六年级上 求一个数的几分之几是多少</td></tr>
+<tr class="s-has"><td class="nm">Equivalent fractions (age 9+)<span class="age">9–11 岁</span></td><td class="ours">g5b「理解分数的基本性质」、g5b「会约分、通分」</td><td class="why">五年级下 分数的基本性质、约分通分</td></tr>
+<tr class="s-has"><td class="nm">Converting tenths to hundredths<span class="age">9–12 岁</span></td><td class="ours">g5b「会约分、通分」、g5b「会进行分数和小数的互化」</td><td class="why">通分到百分位、互化</td></tr>
+<tr class="s-has"><td class="nm">Thousandths and their decimal equivalents<span class="age">9–11 岁</span></td><td class="ours">g4b「理解小数的意义」</td><td class="why">四年级下 千分位与三位小数</td></tr>
+<tr class="s-has"><td class="nm">Comparing Decimals<span class="age">9–11 岁</span></td><td class="ours">g3b「会比较小数的大小」</td><td class="why">比较小数大小</td></tr>
+<tr class="s-has"><td class="nm">Multiplying fractions<span class="age">9–12 岁</span></td><td class="ours">g6a「会算分数乘整数、分数乘分数」</td><td class="why">六年级上 分数乘整数、分数乘分数</td></tr>
+<tr class="s-has"><td class="nm">Percentage and decimal equivalents<span class="age">9–11 岁</span></td><td class="ours">g6a「理解百分数的意义」</td><td class="why">六年级上 百分数与小数互化</td></tr>
+<tr class="s-has"><td class="nm">Understanding Percentages<span class="age">9–11 岁</span></td><td class="ours">g6a「理解百分数的意义」</td><td class="why">六年级上 p82 百分数的意义</td></tr>
+<tr class="s-has"><td class="nm">Adding fractions (different denominators)<span class="age">9–11 岁</span></td><td class="ours">g5b「会算异分母分数的加、减法」</td><td class="why">五年级下 p93 异分母分数加减</td></tr>
+<tr class="s-has"><td class="nm">Fraction Addition Concepts<span class="age">9–11 岁</span></td><td class="ours">g5b「会算同分母分数的加、减法」、g5b「会算异分母分数的加、减法」</td><td class="why">五年级下 同分母、异分母加减（先通分再加）</td></tr>
+<tr class="s-has"><td class="nm">Mixed numbers and improper fractions<span class="age">9–11 岁</span></td><td class="ours">g5b「认识真分数和假分数」</td><td class="why">五年级下 p53 真分数、假分数、带分数</td></tr>
+<tr class="s-has"><td class="nm">Comparing fractions (age 9+)<span class="age">9–12 岁</span></td><td class="ours">g5b「会约分、通分」</td><td class="why">通分后比较</td></tr>
+<tr class="s-has"><td class="nm">Decimals to three places<span class="age">9–12 岁</span></td><td class="ours">g4b「理解小数的意义」</td><td class="why">四年级下 三位小数</td></tr>
+<tr class="s-has"><td class="nm">Rounding hundredths to whole numbers or tenths<span class="age">9–11 岁</span></td><td class="ours">g4b「会用四舍五入求小数的近似数」</td><td class="why">四年级下 四舍五入</td></tr>
+<tr class="s-has"><td class="nm">Adding and subtracting mixed numbers<span class="age">9–11 岁</span></td><td class="ours">g5b「会算同分母分数的加、减法」、g5b「会算异分母分数的加、减法」</td><td class="why">五年级下 分数加减含带分数</td></tr>
+<tr class="s-has"><td class="nm">Addition and subtraction word problems<span class="age">9–11 岁</span></td><td class="ours">g5b「会解决「喝果汁」这类分数实际…」</td><td class="why">五年级下 p99「喝果汁」这类分数实际问题</td></tr>
+<tr class="s-has"><td class="nm">Fractions of a whole (age 9+)<span class="age">9–12 岁</span></td><td class="ours">g5b「理解分数的意义」</td><td class="why">五年级下 分数的意义</td></tr>
+<tr class="s-has"><td class="nm">Advanced Fraction Terminology<span class="age">9–11 岁</span></td><td class="ours">g5b「认识真分数和假分数」、g5b「会约分、通分」</td><td class="why">真分数、假分数、带分数、最简分数</td></tr>
+<tr class="s-has"><td class="nm">Decimals and fractions (age 10+)<span class="age">10–13 岁</span></td><td class="ours">g5b「会进行分数和小数的互化」</td><td class="why">五年级下 分数小数互化</td></tr>
+<tr class="s-has"><td class="nm">Simplifying Fractions<span class="age">10–13 岁</span></td><td class="ours">g5b「会约分、通分」</td><td class="why">五年级下 p60 约分</td></tr>
+<tr class="s-has"><td class="nm">Fractions of a whole (age 10+)<span class="age">10–12 岁</span></td><td class="ours">g5b「理解分数的意义」</td><td class="why">五年级下 分数的意义</td></tr>
+<tr class="s-has"><td class="nm">Real-world fraction multiplication<span class="age">10–12 岁</span></td><td class="ours">g6a「会用「求一个数的几分之几是多…」</td><td class="why">六年级上 求一个数的几分之几（实际问题）</td></tr>
+<tr class="s-has"><td class="nm">Dividing fractions (unit fractions)<span class="age">10–13 岁</span></td><td class="ours">g6a「会算分数除法」</td><td class="why">六年级上 分数除法</td></tr>
+<tr class="s-has"><td class="nm">Multiplying fractions (age 10+)<span class="age">10–13 岁</span></td><td class="ours">g6a「会算分数乘整数、分数乘分数」</td><td class="why">六年级上 分数乘法</td></tr>
+<tr class="s-has"><td class="nm">Dividing unit fractions and whole numbers<span class="age">10–11 岁</span></td><td class="ours">g6a「会算分数除法」</td><td class="why">六年级上 分数除以整数</td></tr>
+<tr class="s-has"><td class="nm">Adding Fractions (Unlike Denominators)<span class="age">10–13 岁</span></td><td class="ours">g5b「会算异分母分数的加、减法」</td><td class="why">五年级下 异分母分数加减</td></tr>
+<tr class="s-has"><td class="nm">Dividing by Fractions<span class="age">10–12 岁</span></td><td class="ours">g6a「会算分数除法」、g6a「认识倒数」</td><td class="why">六年级上 p32-33 倒数与除以分数</td></tr>
+<tr class="s-has"><td class="nm">Fraction Word Problems<span class="age">10–13 岁</span></td><td class="ours">g6a「会用「求一个数的几分之几是多…」、g6a「会解决「已知一个数的几分之几…」</td><td class="why">六年级上 分数乘除实际问题</td></tr>
+<tr class="s-has"><td class="nm">Multiplying fractions (age 11+)<span class="age">11–12 岁</span></td><td class="ours">g6a「会算分数乘整数、分数乘分数」</td><td class="why">六年级上 分数乘法</td></tr>
+<tr class="s-has"><td class="nm">Dividing fractions<span class="age">11–13 岁</span></td><td class="ours">g6a「会算分数除法」</td><td class="why">六年级上 分数除法</td></tr></tbody></table>
+<h3>前置断层<span class="n">教了结论，没教前提</span></h3>
+<div class="card"><p class="k">两端都落在本域的硬前置边 80 条</p>
+<p>它不问「谁先教」，只问「缺了哪一环」。一条断层只说明「这一环我们没写下来」，不等于孩子一定不会，更不等于教材漏教。</p>
+<p><b>真断层 0 条</b>（终点我有、起点我无）：</p><ul class="breaks"><li>（无）</li></ul>
+<p><b>半断层 1 条</b>（终点我有、起点只是形有）：</p><ul class="breaks"><li><b>Equivalent fractions on a number line</b>（形有）→ <b>Equivalent fractions (age 9+)</b>（有）</li></ul>
+</div></section>
+<section id="d-Ratio--Proportion" class="dom" hidden>
+<h2><small class="path">二、纯数学 › 代数学 › 算术</small>比与比例<i class="en">Ratio &amp; Proportion</i><span class="n">9–14 岁 · 18 条 · 教材覆盖 89% · 概念化 67%</span></h2>
+<div class="bar"><span class="seg has" style="width:66.67%"><b>12</b></span><span class="seg form" style="width:22.22%"><b>4</b></span><span class="seg none" style="width:11.11%"><b>2</b></span></div>
+<div class="scale"><span>0</span><span>有 12 · 形有 4 · 学前有 0 · 无 2</span><span>18</span></div>
+<h3>形有<span class="n">4 条 · 教材有、概念层空</span></h3>
+<p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Percentages (age 9+)<span class="age">9–11 岁</span></td><td class="ours">—</td><td class="why">百分数意义 六年级上 u7 成条、比例 六年级下 成条；但「部分-部分 / 部分-整体」这组区分、以及「比」本身的意义，全 12 册无新授，只在 六年级下 p83-84 整理和复习以填表形式要求回忆（已补录 c:sup-math-g6b-u7-s2）</td></tr>
+<tr class="s-form"><td class="nm">Ratio Tables and Double Number Lines<span class="age">10–13 岁</span></td><td class="ours">—</td><td class="why">正比例 p44-45 就是用表格与图象表示对应关系（含「小明买的米数是小丽的 2 倍，花的钱是几倍」），表格有了；双数轴（double number line）人教版不用</td></tr>
+<tr class="s-form"><td class="nm">Ratio Notation<span class="age">11–13 岁</span></td><td class="ours">—</td><td class="why">比号记法 a:b 全程在用（比例尺 1:5000000、模型 1:10），p52 要求「一般把比例尺写成前项或后项是 1」（化简比的应用）。但比的定义、前项后项、最简单的整数比：全 12 册无新授，只到 六年级下 p83-84 整理和复习以「填表回忆」形式出现（已补录 c:sup-math-g6b-u7-s2）</td></tr>
+<tr class="s-form"><td class="nm">Proportional Reasoning Vocabulary<span class="age">11–13 岁</span></td><td class="ours">—</td><td class="why">比例、正比例、反比例、比例尺这些词 六年级下 都有并成条（g6b-u5-g1/g2/g3）；rate、unit rate、scale factor、part-to-part 这一组没有对应词，也没有「比」与「比值的区别」</td></tr></tbody></table>
+<h3>无<span class="n">2 条 · 教材不编、指南也没有</span></h3>
+<p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Bar Models for Ratios<span class="age">9–12 岁</span></td><td class="ours">—</td><td class="why">条形模型 / 线段图表示比与部分-整体。人教版不用这套表征：比例关系用「表格 + 图象」（六年级下 p44-45），线段图只用于分数应用题</td></tr>
+<tr class="s-none"><td class="nm">Dividing Quantities by Ratio<span class="age">11–13 岁</span></td><td class="ours">—</td><td class="why">★ 2024 版把 六年级上「比」整单元删掉了（六年级上 目录：确定位置 / 分数乘法 / 分数除法 / 生活中的负数 / 圆 / 体育中的数学 / 百分数 / 水是生命之源 / 复习与关联）。按比分配原本是旧版 六年级上 u4「比的应用」唯一的落点，随之消失。六年级下 p59-60「用比例解决问题」是正比例、反比例解法，不是把总量按比拆份。全 六年级下 搜「分配」只在整理和复习 p76 出现一次</td></tr></tbody></table>
+<h3>有<span class="n">12 条 · 已经对上的</span></h3>
+<table><thead><tr><th>Marble 的一条</th><th>我方概念</th><th>说明</th></tr></thead><tbody><tr class="s-has"><td class="nm">Scale and similar shapes<span class="age">10–13 岁</span></td><td class="ours">g6b「图形的放大与缩小：按 n:1…」</td><td class="why">六年级下 p57-59「图形的放大与缩小」成节：按 2:1 放大后比较内角、边长、周长「什么变了什么没变」，p61 还问「面积与边长是按相同的比变化的吗」。教材有形，概念层没有「相似」「相似比」这条</td></tr>
+<tr class="s-has"><td class="nm">Calculating Percentages<span class="age">10–13 岁</span></td><td class="ours">g6a「会算折扣、利息、增长率这类百…」</td><td class="why">「会算折扣、利息、增长率这类百分数问题」六年级上 u7</td></tr>
+<tr class="s-has"><td class="nm">Ratio Problems<span class="age">10–13 岁</span></td><td class="ours">g6b「会用比例解决水费、用电天数这…」</td><td class="why">六年级下 p59-60「用比例解决问题」：水费一题按「水费与吨数的比值一定」列比例求未知。但这条落在「按比分配」上的那半句在 2024 版找不到落点，见 Dividing Quantities by Ratio</td></tr>
+<tr class="s-has"><td class="nm">Unequal Sharing with Fractions<span class="age">10–11 岁</span></td><td class="ours">g6a「会解决「已知一个数的几分之几…」、g6b「会用比例解决水费、用电天数这…」</td><td class="why">人教版不用「不等分配」这个说法，同类问题放在分数应用（「已知一个数的几分之几是多少，求这个数」六年级上 u3）与用比例解决问题里</td></tr>
+<tr class="s-has"><td class="nm">Scale drawings and maps<span class="age">11–13 岁</span></td><td class="ours">g6b「会用比例尺求图上距离和实际距…」</td><td class="why">「会用比例尺求图上距离和实际距离」六年级下 u4 第 3 节（p51-55），数值比例尺、线段比例尺、2:1 放大图都讲了</td></tr>
+<tr class="s-has"><td class="nm">One Quantity as a Fraction<span class="age">11–13 岁</span></td><td class="ours">g5b「分数与除法的关系：a ÷ b…」</td><td class="why">五年级下 u5 有「分数与除法」整节（a÷b = a/b，「求一个数是另一个数的几分之几」），但概念层只抽了分数的意义、真假分数、基本性质、约分通分、互化，没有这一条</td></tr>
+<tr class="s-has"><td class="nm">Percentages as Fractions<span class="age">11–13 岁</span></td><td class="ours">g6a「理解百分数的意义」</td><td class="why">「理解百分数的意义」六年级上 u7，含百分数与分数、小数互化</td></tr>
+<tr class="s-has"><td class="nm">Area and volume unit conversions<span class="age">11–13 岁</span></td><td class="ours">g3b「会进行面积单位之间的换算」、g5b「认识容积：容器所能容纳物体的…」</td><td class="why">面积单位换算 三年级下 u4 成条；容积与升、毫升 五年级下 u3 已补录。但「1 立方分米 = 1 升」与体积单位进率（1000）没有成条——Marble 把这条挂在「换算因子的平方 / 立方」上，人教版是分开讲的</td></tr>
+<tr class="s-has"><td class="nm">Compound Units<span class="age">12–14 岁</span></td><td class="ours">g4a「用「路程 = 速度 × 时间…」</td><td class="why">速度 = 路程 ÷ 时间 四年级上 u5 成条；单价（元/件）散在 二年级上、四年级上。密度（质量÷体积）人教版小学不教，复合单位的写法（m/s、元/kg）未成概念</td></tr>
+<tr class="s-has"><td class="nm">Proportion<span class="age">12–14 岁</span></td><td class="ours">g6b「认识正比例和反比例关系」</td><td class="why">「认识正比例和反比例关系」六年级下 u4 第 2 节（p43-50），含 y/x=k、xy=k 与图象是直线</td></tr>
+<tr class="s-has"><td class="nm">Area from scale drawings<span class="age">12–13 岁</span></td><td class="ours">g9b「会用相似三角形的性质（对应线…」</td><td class="why">九下 27.2 相似三角形性质：面积比等于相似比的平方（p39 定理与例3 p40）。此前判 form 因「只讲比例尺长度换算」，面积缩放这一层现已覆盖</td></tr>
+<tr class="s-has"><td class="nm">Percentages (age 12+)<span class="age">12–14 岁</span></td><td class="ours">g6a「会算折扣、利息、增长率这类百…」、g6b「会算折扣、成数、税率、利率四…」</td><td class="why">增长率、折扣、成数、税率、利率 六年级上 u7 与 六年级下 u2 成条；「已知变化后的值求原值」在 六年级上 u7 的连续变化题里有</td></tr></tbody></table>
+<h3>前置断层<span class="n">教了结论，没教前提</span></h3>
+<div class="card"><p class="k">两端都落在本域的硬前置边 30 条</p>
+<p>它不问「谁先教」，只问「缺了哪一环」。一条断层只说明「这一环我们没写下来」，不等于孩子一定不会，更不等于教材漏教。</p>
+<p><b>真断层 3 条</b>（终点我有、起点我无）：</p><ul class="breaks"><li>缺 <b>Bar Models for Ratios</b> → 却教了 <b>Unequal Sharing with Fractions</b></li><li>缺 <b>Bar Models for Ratios</b> → 却教了 <b>Ratio Problems</b></li><li>缺 <b>Dividing Quantities by Ratio</b> → 却教了 <b>Proportion</b></li></ul>
+<p><b>半断层 10 条</b>（终点我有、起点只是形有）：</p><ul class="breaks"><li><b>Proportional Reasoning Vocabulary</b>（形有）→ <b>Scale drawings and maps</b>（有）</li><li><b>Proportional Reasoning Vocabulary</b>（形有）→ <b>Proportion</b>（有）</li><li><b>Proportional Reasoning Vocabulary</b>（形有）→ <b>Compound Units</b>（有）</li><li><b>Percentages (age 9+)</b>（形有）→ <b>Scale and similar shapes</b>（有）</li><li><b>Percentages (age 9+)</b>（形有）→ <b>Unequal Sharing with Fractions</b>（有）</li><li><b>Percentages (age 9+)</b>（形有）→ <b>Ratio Problems</b>（有）</li><li><b>Percentages (age 9+)</b>（形有）→ <b>Calculating Percentages</b>（有）</li><li><b>Ratio Tables and Double Number Lines</b>（形有）→ <b>Proportion</b>（有）</li><li><b>Ratio Notation</b>（形有）→ <b>Scale drawings and maps</b>（有）</li><li><b>Ratio Notation</b>（形有）→ <b>Proportion</b>（有）</li></ul>
+</div></section>
+<section id="d-Algebra" class="dom" hidden>
+<h2><small class="path">二、纯数学 › 代数学 › 初等代数</small>代数<i class="en">Algebra</i><span class="n">4–14 岁 · 31 条 · 教材覆盖 81% · 概念化 71%</span></h2>
+<div class="bar"><span class="seg has" style="width:70.97%"><b>22</b></span><span class="seg form" style="width:9.68%"><b>3</b></span><span class="seg guide" style="width:3.23%"><b>1</b></span><span class="seg none" style="width:16.13%"><b>5</b></span></div>
+<div class="scale"><span>0</span><span>有 22 · 形有 3 · 学前有 1 · 无 5</span><span>31</span></div>
+<h3>形有<span class="n">3 条 · 教材有、概念层空</span></h3>
+<p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Describing growing number patterns<span class="age">6–9 岁</span></td><td class="ours">—</td><td class="why">六年级下 p81「用小棒摆六边形：6、6+5、6+5+5……」就是在描述等差递增并说规则，但概念层没有「等差模式」这条（g5a-u5-g3 只写「能从图形排列里找出规律」）</td></tr>
+<tr class="s-form"><td class="nm">Nth-Term Rules<span class="age">11–14 岁</span></td><td class="ours">—</td><td class="why">六年级下 p81 第 4 题「摆 n 个六边形需要几根小棒」就是第 n 项表达（6+5(n−1)），但教材不给「公差、零项、第 n 项」这套工具，概念层也没有</td></tr>
+<tr class="s-form"><td class="nm">Generating Sequences<span class="age">11–14 岁</span></td><td class="ours">—</td><td class="why">同上一处：六年级下 p81 有「按这个规律摆 150 个需要几根」，但「项到项的规则 vs 位置到项的规则」不教</td></tr></tbody></table>
+<h3>学前有<span class="n">1 条 · 教材不编、《3—6岁指南》有目标</span></h3>
+<p class="sub">这批不算缺口：入学前就该有，教材默认孩子带着它进来。不补成「教材概念」，但要记得它是这一块的起点。</p>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>教材不编，指南怎么说</th></tr></thead><tbody><tr class="s-guide"><td class="nm">Finding the repeating unit<span class="age">4–7 岁　·　6 岁前</span></td><td class="ours"><i class="pt">学前·目标1</i>发现并创造排列规律<span class="age">5~6岁</span></td><td class="why">识别重复单元（ABAB 里的 AB）。2024 版 1–2 年级没有「找规律」单元（旧版 一年级下 有，已删），全册也没有重复模式的专门教学<span class="gq">《指南》原文：「能发现事物简单的排列规律，并尝试创造新的排列规律。」</span></td></tr></tbody></table>
+<h3>无<span class="n">5 条 · 教材不编、指南也没有</span></h3>
+<p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Following number algorithms<span class="age">8–11 岁</span></td><td class="ours">—</td><td class="why">流程图式的算法（含判断分支）人教版不教。五年级下 u10「找次品」有策略，但不是流程图</td></tr>
+<tr class="s-none"><td class="nm">Number Pattern Relationships<span class="age">10–12 岁</span></td><td class="ours">—</td><td class="why">两个模式对应项、组成有序数对画图，小学不教</td></tr>
+<tr class="s-none"><td class="nm">Equations with Two Unknowns<span class="age">10–11 岁</span></td><td class="ours">—</td><td class="why">两个未知数的方程（a+b=10 找数对）人教版小学不涉及</td></tr>
+<tr class="s-none"><td class="nm">Systematic Listing<span class="age">10–12 岁</span></td><td class="ours">—</td><td class="why">系统列举组合（搭配问题）旧版在 三年级上 数学广角，2024 版删除数学广角后不编</td></tr>
+<tr class="s-none"><td class="nm">Designing number algorithms<span class="age">10–12 岁</span></td><td class="ours">—</td><td class="why">设计含分支与循环的算法，人教版不教</td></tr></tbody></table>
+<h3>有<span class="n">22 条 · 已经对上的</span></h3>
+<table><thead><tr><th>Marble 的一条</th><th>我方概念</th><th>说明</th></tr></thead><tbody><tr class="s-has"><td class="nm">Changing and fixed amounts<span class="age">6–7 岁</span></td><td class="ours">g5a「会用字母表示数和数量关系」</td><td class="why">「一个人变、另一个跟着变，差不变」——五年级上 p55「爸爸的年龄 = 小红的年龄 + 25」正是这个情境，但概念层成条在 11 岁，比 Marble 晚 4 年</td></tr>
+<tr class="s-has"><td class="nm">What a symbol stands for<span class="age">7–10 岁</span></td><td class="ours">g5a「会用字母表示数和数量关系」</td><td class="why">「用字母表示数和数量关系」五年级上 u5（11 岁），晚 1～3 年</td></tr>
+<tr class="s-has"><td class="nm">Coordinates in All Four Quadrants<span class="age">10–13 岁</span></td><td class="ours">g7b「会画平面直角坐标系」、g7b「能说出各象限内点的坐标特征与…」</td><td class="why">七下 9.1 平面直角坐标系：描点（例1 p65）、象限与坐标轴上点的坐标特征（例2 p67）</td></tr>
+<tr class="s-has"><td class="nm">Using Simple Formulae<span class="age">10–11 岁</span></td><td class="ours">g5a「会用字母表示数和数量关系」</td><td class="why">公式散在各单元（S=ab、V=Sh、s=vt），六年级下 p80 复习时把它们和「用字母表示」并置</td></tr>
+<tr class="s-has"><td class="nm">Writing Algebraic Equations<span class="age">10–12 岁</span></td><td class="ours">g5a「会用字母表示数和数量关系」</td><td class="why">五年级上 p56「当 b=57 时，a=b−25=32」已经在做；六年级下 p80 明写「用方程解决问题」。但「方程」这个词到 六年级下 总复习才出现</td></tr>
+<tr class="s-has"><td class="nm">Linear number sequences<span class="age">10–13 岁</span></td><td class="ours">g5a「能从图形排列里找出规律」</td><td class="why">「从图形排列里找出规律」五年级上 u5，六年级下 p81 摆六边形是它的具体形态；含负数项与分数步长的序列不编</td></tr>
+<tr class="s-has"><td class="nm">Numbers on a number line<span class="age">11–14 岁</span></td><td class="ours">g7b「能说出无理数、实数的意义」、g7a「会画数轴」</td><td class="why">七下 8.3 用数轴上的点表示实数（p55）、七上 1.2 数轴表示有理数（例2 p10）。之前判 form 的理由是「实数未讲」，8.3 已补</td></tr>
+<tr class="s-has"><td class="nm">Algebraic Notation<span class="age">11–13 岁</span></td><td class="ours">g5a「会按规则省略乘号：数字写在字…」</td><td class="why">五年级上 u5 与 六年级下 p80「数与字母、字母与字母相乘，书写时应注意什么」在讲省略乘号，但 a²、a/b、系数、括号这一整套记号没成概念</td></tr>
+<tr class="s-has"><td class="nm">Solving Linear Equations<span class="age">11–14 岁</span></td><td class="ours">g7a「会用移项、合并同类项解一元一…」、g7a「会用去括号、去分母解一元一次…」</td><td class="why">七上 5.2 移项与合并同类项（例1 p120、例3 p123）、去括号（例5 p125）、去分母（例7 p128）</td></tr>
+<tr class="s-has"><td class="nm">Collecting Like Terms<span class="age">11–13 岁</span></td><td class="ours">g7a「会识别同类项并合并同类项」</td><td class="why">七上 4.2 合并同类项（例1 p96）</td></tr>
+<tr class="s-has"><td class="nm">Expanding Single Brackets<span class="age">11–13 岁</span></td><td class="ours">g8a「会进行单项式乘单项式、单项式…」</td><td class="why">八上 16.2 单项式乘多项式、多项式乘多项式（例2 p105、例3 p107），去括号即展开</td></tr>
+<tr class="s-has"><td class="nm">Expressions &amp; Equations Vocabulary<span class="age">11–13 岁</span></td><td class="ours">g7a「会用含字母的式子表示数量关系…」、g7a「能说出单项式的系数与次数」、g7a「能根据问题设未知数并列出方程」</td><td class="why">七上 3.1 代数式（例2 p71 说出代数式的意义）、4.1 单项式/多项式的系数与次数（例1 p90、例2 p92）、5.1 方程与一元一次方程（例1 p113）；不等式不在七上</td></tr>
+<tr class="s-has"><td class="nm">Substituting into Formulae<span class="age">11–12 岁</span></td><td class="ours">g5a「会求含字母的式子的值」</td><td class="why">「会求含字母的式子的值」五年级上 u5；六年级下 p81 第 1 题「如果 a=45，b=6，那么 9a+58b=」</td></tr>
+<tr class="s-has"><td class="nm">Modelling with Expressions, Tables &amp; Graphs<span class="age">11–13 岁</span></td><td class="ours">g8b「能说出函数的三种表示方法（解…」、g8b「会用描点法画函数图象」、g8b「会从分段图象（路程—时间、水…」</td><td class="why">八下 第 22 章：解析式/表格/图象三种表示（p100–p109），例1 画图（p101）、例3 水库水位表（p106）</td></tr>
+<tr class="s-has"><td class="nm">Linear Function Graphs<span class="age">12–14 岁</span></td><td class="ours">g8b「会画正比例函数与一次函数的图…」</td><td class="why">八下 23.2 一次函数的图象和性质：k、b 对图象的影响（例2 p119、例3 p120）</td></tr>
+<tr class="s-has"><td class="nm">Plotting Linear Graphs<span class="age">12–14 岁</span></td><td class="ours">g8b「会画正比例函数与一次函数的图…」、g8b「会用待定系数法由两点求一次函…」</td><td class="why">八下 23.2 画正比例函数与一次函数图象（例1 p117、例2 p119、例3 p120）、待定系数法（例4 p121）</td></tr>
+<tr class="s-has"><td class="nm">Simple formulae<span class="age">12–14 岁</span></td><td class="ours">g8b「会由实际情境写出函数解析式」、g8b「能说出一次函数 y=kx+b…」</td><td class="why">八下 22.1 例2（p94）油箱剩余油量写解析式并定自变量范围；23.1 例（p115）弹簧长度与质量</td></tr>
+<tr class="s-has"><td class="nm">Factorising Expressions<span class="age">12–13 岁</span></td><td class="ours">g8a「会用提公因式法分解因式」、g8a「会综合运用提公因式与公式法分…」、hn「会用十字相乘法把二次三项式分…」、hn「会用分组分解法把四项及以上的…」</td><td class="why">八上 第 17 章：提公因式（例2 p125）＋ 公式法（例5、例6 p131），综合运用在「先提后套」；湘教版八上 1.3 后「多知道一点」（借，p14–p15）另补十字相乘法 a≠1 通式（例2 10x²+23x+12）与分组分解法（例3 x³-x²-x+1）</td></tr>
+<tr class="s-has"><td class="nm">Real-Life &amp; Distance-Time Graphs<span class="age">13–14 岁</span></td><td class="ours">g8b「会用一次函数图象解决实际问题…」、g8b「会从分段图象（路程—时间、水…」</td><td class="why">八下 23.2 例5（p122）记者赴 360 km 外采访的分段行程图；22.2 例2（p103）李明家到食堂的路程—时间图</td></tr>
+<tr class="s-has"><td class="nm">Quadratic Graphs<span class="age">13–14 岁</span></td><td class="ours">g9a「会画 y=ax²、y=a(x…」、g9a「会把一般式配方成顶点式」</td><td class="why">九上 26.2 二次函数的图象和性质：画 y=ax² 图象（例1 p34）、配方成顶点式求顶点与最值（p37–p41、例2 p41 喷水池）；26.3 用图象求根（例2 p48）</td></tr>
+<tr class="s-has"><td class="nm">Simultaneous Equations<span class="age">13–14 岁</span></td><td class="ours">g7b「会用代入消元法解二元一次方程…」、g7b「会用加减消元法解二元一次方程…」</td><td class="why">七下 10.2 代入消元（例1–例3 p92–p93）、加减消元（例5、例6 p96）</td></tr>
+<tr class="s-has"><td class="nm">Expanding Double Brackets<span class="age">13–14 岁</span></td><td class="ours">g8a「会进行单项式乘单项式、单项式…」、g8a「会用平方差公式 (a+b)(…」、g8a「会用完全平方公式 (a±b)…」</td><td class="why">八上 16.2 多项式乘多项式（例3 p107）、16.3 平方差与完全平方（例1 p112、例3 p115）</td></tr></tbody></table>
+<h3>前置断层<span class="n">教了结论，没教前提</span></h3>
+<div class="card"><p class="k">两端都落在本域的硬前置边 27 条</p>
+<p>它不问「谁先教」，只问「缺了哪一环」。一条断层只说明「这一环我们没写下来」，不等于孩子一定不会，更不等于教材漏教。</p>
+<p><b>真断层 0 条</b>（终点我有、起点我无）：</p><ul class="breaks"><li>（无）</li></ul>
+<p><b>半断层 1 条</b>（终点我有、起点只是形有）：</p><ul class="breaks"><li><b>Describing growing number patterns</b>（形有）→ <b>Linear number sequences</b>（有）</li></ul>
+</div></section>
+<section id="d-Geometry" class="dom" hidden>
+<h2><small class="path">二、纯数学 › 几何学与拓扑学 › 欧几里得几何</small>几何<i class="en">Geometry</i><span class="n">3–15 岁 · 74 条 · 教材覆盖 92% · 概念化 84%</span></h2>
 <div class="bar"><span class="seg has" style="width:83.78%"><b>62</b></span><span class="seg form" style="width:8.11%"><b>6</b></span><span class="seg guide" style="width:2.70%"><b>2</b></span><span class="seg none" style="width:5.41%"><b>4</b></span></div>
 <div class="scale"><span>0</span><span>有 62 · 形有 6 · 学前有 2 · 无 4</span><span>74</span></div>
 <h3>形有<span class="n">6 条 · 教材有、概念层空</span></h3>
@@ -465,106 +908,8 @@ button { font-family: inherit; cursor: pointer; }
 <p><b>真断层 2 条</b>（终点我有、起点我无）：</p><ul class="breaks"><li>缺 <b>Position, direction, and movement</b> → 却教了 <b>Understanding angles</b></li><li>缺 <b>Position, direction, and movement</b> → 却教了 <b>Right Angles &amp; Turns</b></li></ul>
 <p><b>半断层 0 条</b>（终点我有、起点只是形有）：</p><ul class="breaks"><li>（无）</li></ul>
 </div></section>
-<section id="d-Counting--Cardinality" class="dom" hidden>
-<h2>数数与基数<i class="en">Counting &amp; Cardinality</i><span class="n">4–9 岁 · 18 条 · 教材覆盖 83% · 概念化 50%</span></h2>
-<div class="bar"><span class="seg has" style="width:50.00%"><b>9</b></span><span class="seg form" style="width:33.33%"><b>6</b></span><span class="seg none" style="width:16.67%"><b>3</b></span></div>
-<div class="scale"><span>0</span><span>有 9 · 形有 6 · 学前有 0 · 无 3</span><span>18</span></div>
-<h3>形有<span class="n">6 条 · 教材有、概念层空</span></h3>
-<p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
-<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">One More Each Time<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours"><i class="pt">学前·目标2</i>数与数之间的关系（多 1 / 合起来）<span class="age">4~5岁</span></td><td class="why">一年级上 p22「5 添上 1 是 6」有这道例题，但「每次多 1」没写成概念<span class="gq">《指南》原文：「能通过实际操作理解数与数之间的关系，如5比4多1；2和3合在一起是5。」</span></td></tr>
-<tr class="s-form"><td class="nm">Subitising to 5<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours"><i class="pt">学前·目标2</i>5 以内的点数与按数取物<span class="age">3~4岁</span></td><td class="why">一年级上 情境图（1 个太阳、2 只小鸟）直接给数量，隐含目测数群，但没有「不数、一眼看出」的教学<span class="gq">《指南》原文：「能手口一致地点数5个以内的物体，并能说出总数。能按数取物。」</span></td></tr>
-<tr class="s-form"><td class="nm">Estimating quantities in visible collections<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">教材 一年级下、二年级上 有「估一估有多少」的活动页，未单列为概念【两边都无】《3—6岁儿童学习与发展指南》数学认知三目标里也没有这一条——不算缺口，是两边都不单列。</td></tr>
-<tr class="s-form"><td class="nm">Comparing groups: more or fewer<span class="age">5–7 岁</span></td><td class="ours"><i class="pt">学前·目标2</i>一一对应比多少<span class="age">3~4岁</span></td><td class="why">一年级上 p17「比多少」用一一对应比较，概念层未单列（一年级上 u1 开篇游戏里的「男生多 1 个」也不进图）<span class="gq">《指南》原文：「能通过一一对应的方法比较两组物体的多少。」</span></td></tr>
-<tr class="s-form"><td class="nm">Counting in 2s<span class="age">5–7 岁</span></td><td class="ours">—</td><td class="why">二年级上 乘法口诀（2、5、10 的乘法）里体现跳数，但没有「2 个 2 个数」的跳数概念【两边都无】《3—6岁儿童学习与发展指南》数学认知三目标里也没有这一条——不算缺口，是两边都不单列。</td></tr>
-<tr class="s-form"><td class="nm">Seeing parts within 10<span class="age">5–6 岁</span></td><td class="ours"><i class="pt">学前·目标2</i>数与数之间的关系（多 1 / 合起来）<span class="age">4~5岁</span></td><td class="why">一年级上 有数的组成（6 可以分成 5 和 1），概念层未单列——这是 一年级上 概念层最明显的一个洞<span class="gq">《指南》原文：「能通过实际操作理解数与数之间的关系，如5比4多1；2和3合在一起是5。」</span></td></tr></tbody></table>
-<h3>无<span class="n">3 条 · 教材不编、指南也没有</span></h3>
-<p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>
-<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Counting forwards and backwards<span class="age">6–8 岁</span></td><td class="ours">—</td><td class="why">3 个 3 个数，人教版不教这种跳数；3 的乘法另走乘法口诀</td></tr>
-<tr class="s-none"><td class="nm">Skip Counting (4s, 8s, 50s, 100s)<span class="age">7–9 岁</span></td><td class="ours">—</td><td class="why">4、8、50、100 的跳数，人教版不单教</td></tr>
-<tr class="s-none"><td class="nm">Counting in 6s<span class="age">8–9 岁</span></td><td class="ours">—</td><td class="why">6、7、9 只在乘法口诀里出现；25、1000 的跳数人教版不教</td></tr></tbody></table>
-<h3>有<span class="n">9 条 · 已经对上的</span></h3>
-<table><thead><tr><th>Marble 的一条</th><th>我方概念</th><th>说明</th></tr></thead><tbody><tr class="s-has"><td class="nm">One-to-one counting<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">g1a「认识 1～5 各数」</td><td class="why">一年级上 p14「认识 1～5 各数」：数实物、一个对着一个数</td></tr>
-<tr class="s-has"><td class="nm">How Many in Total?<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">g1a「认识 1～5 各数」</td><td class="why">一年级上 数到最后一个数就是总数（基数原则），教材以「一共有几个」的形式呈现</td></tr>
-<tr class="s-has"><td class="nm">Representing numbers with objects<span class="age">4–7 岁　·　6 岁前</span></td><td class="ours">g1a「认识 1～5 各数」、g1a「认识 11～20 各数」</td><td class="why">一年级上 用小棒、点子图、直尺上的数表示数</td></tr>
-<tr class="s-has"><td class="nm">Rote counting to 100<span class="age">5–7 岁</span></td><td class="ours">g1b「会数、会读、会写 100 以…」</td><td class="why">一年级下 p33「会数、会读、会写 100 以内的数」，含正着数、倒着数、从任一个数起数</td></tr>
-<tr class="s-has"><td class="nm">Counting objects to 20<span class="age">5–7 岁</span></td><td class="ours">g1a「认识 11～20 各数」</td><td class="why">一年级上 p73「认识 11～20 各数」：数小棒、捆小棒（10 个一捆）</td></tr>
-<tr class="s-has"><td class="nm">Two written numerals between 1 and 10<span class="age">5–6 岁</span></td><td class="ours">g1b「会比较 100 以内数的大小」</td><td class="why">一年级上 有 3&gt;2 的比大小，概念层合并到 一年级下「会比较 100 以内数的大小」</td></tr>
-<tr class="s-has"><td class="nm">Counting big collections in groups<span class="age">6–8 岁</span></td><td class="ours">g1b「会数、会读、会写 100 以…」、g2b「认识计数单位「千」「万」」</td><td class="why">一年级下 十个十个地数、二年级下 认识「千」，都是先分组再跳数</td></tr>
-<tr class="s-has"><td class="nm">Counting forwards and backwards (age 6+)<span class="age">6–8 岁</span></td><td class="ours">g1b「会数、会读、会写 100 以…」</td><td class="why">一年级下 从任一个数起十个数十个数地数</td></tr>
-<tr class="s-has"><td class="nm">Counting Within 1,000<span class="age">7–9 岁</span></td><td class="ours">g2b「认识计数单位「千」「万」」</td><td class="why">二年级下 p74「认识计数单位千、万」：一百一百地数到一千</td></tr></tbody></table>
-<h3>前置断层<span class="n">教了结论，没教前提</span></h3>
-<div class="card"><p class="k">两端都落在本域的硬前置边 13 条</p>
-<p>它不问「谁先教」，只问「缺了哪一环」。一条断层只说明「这一环我们没写下来」，不等于孩子一定不会，更不等于教材漏教。</p>
-<p><b>真断层 0 条</b>（终点我有、起点我无）：</p><ul class="breaks"><li>（无）</li></ul>
-<p><b>半断层 3 条</b>（终点我有、起点只是形有）：</p><ul class="breaks"><li><b>Counting in 2s</b>（形有）→ <b>Counting big collections in groups</b>（有）</li><li><b>Counting in 2s</b>（形有）→ <b>Counting Within 1,000</b>（有）</li><li><b>Counting in 2s</b>（形有）→ <b>Counting forwards and backwards (age 6+)</b>（有）</li></ul>
-</div></section>
-<section id="d-Mathematical-Thinking" class="dom" hidden>
-<h2>数学思维<i class="en">Mathematical Thinking</i><span class="n">4–12 岁 · 50 条 · 教材覆盖 96% · 概念化 24%</span></h2>
-<div class="bar"><span class="seg has" style="width:24.00%"><b>12</b></span><span class="seg form" style="width:72.00%"><b>36</b></span><span class="seg none" style="width:4.00%"><b>2</b></span></div>
-<div class="scale"><span>0</span><span>有 12 · 形有 36 · 学前有 0 · 无 2</span><span>50</span></div>
-<h3>形有<span class="n">36 条 · 教材有、概念层空</span></h3>
-<p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
-<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Using objects to model real problems<span class="age">4–7 岁　·　6 岁前</span></td><td class="ours"><i class="pt">学前·目标2</i>借操作理解加与减的意义<span class="age">5~6岁</span></td><td class="why">一年级上 用圆片、小棒摆一摆再算，教材有这个动作，但没写成「用实物表示问题」<span class="gq">《指南》原文：「借助实际情境和操作（如合并或拿取）理解“加”和“减”的实际意义。」</span></td></tr>
-<tr class="s-form"><td class="nm">Making Sense of Problems<span class="age">5–7 岁</span></td><td class="ours"><i class="pt">学前·目标1</i>用数学方法解决生活问题<span class="age">5~6岁</span></td><td class="why">每个「解决问题」板块都有「知道了什么？要解决什么？」三步，未成概念<span class="gq">《指南》原文：「能发现生活中许多问题都可以用数学的方法来解决，体验解决问题的乐趣。」</span></td></tr>
-<tr class="s-form"><td class="nm">Spotting mathematical patterns<span class="age">5–7 岁</span></td><td class="ours"><i class="pt">学前·目标1</i>发现并创造排列规律<span class="age">5~6岁</span></td><td class="why">一年级上 有 3+2 与 2+3 得数相同的练习，但「交换顺序总数不变」没写成概念<span class="gq">《指南》原文：「能发现事物简单的排列规律，并尝试创造新的排列规律。」</span></td></tr>
-<tr class="s-form"><td class="nm">Early Maths Vocabulary<span class="age">5–7 岁</span></td><td class="ours"><i class="pt">学前·目标2</i>量的属性：大小·多少·高矮·长短<span class="age">3~4岁</span></td><td class="why">数数、比较、描述图形与位置的词教材都用，但词汇本身不作为教学内容<span class="gq">《指南》原文：「能感知和区分物体的大小、多少、高矮长短等量方面的特点，并能用相应的词表示。」</span></td></tr>
-<tr class="s-form"><td class="nm">Real-World to Maths Connections<span class="age">5–7 岁</span></td><td class="ours"><i class="pt">学前·目标1</i>用数学方法解决生活问题<span class="age">5~6岁</span></td><td class="why">情境图 → 算式 → 说一说是 一年级上 每节课的固定环节，概念层未单列<span class="gq">《指南》原文：「能发现生活中许多问题都可以用数学的方法来解决，体验解决问题的乐趣。」</span></td></tr>
-<tr class="s-form"><td class="nm">Hands-On Problem Solving<span class="age">5–7 岁</span></td><td class="ours"><i class="pt">学前·目标2</i>10 以内加减（实物操作）<span class="age">5~6岁</span></td><td class="why">一年级上 用手指、小棒、圆片帮忙解题，教材有，未成概念<span class="gq">《指南》原文：「能通过实物操作或其它方法进行10以内的加减运算。」</span></td></tr>
-<tr class="s-form"><td class="nm">Formulating mathematical problems<span class="age">5–8 岁</span></td><td class="ours"><i class="pt">学前·目标1</i>用数学方法解决生活问题<span class="age">5~6岁</span></td><td class="why">一年级上起每个练习都有「你还能提出什么数学问题」，教材有，未成概念<span class="gq">《指南》原文：「能发现生活中许多问题都可以用数学的方法来解决，体验解决问题的乐趣。」</span></td></tr>
-<tr class="s-form"><td class="nm">Explaining Mathematical Reasoning<span class="age">6–8 岁</span></td><td class="ours">—</td><td class="why">「说一说你是怎么想的」是教材固定栏目，未成概念</td></tr>
-<tr class="s-form"><td class="nm">Connecting maths to real life<span class="age">6–8 岁</span></td><td class="ours">—</td><td class="why">用线段图、算式表示实际问题（二年级上 起有线段图），未成概念</td></tr>
-<tr class="s-form"><td class="nm">Numbers on a number line<span class="age">6–7 岁</span></td><td class="ours">—</td><td class="why">一年级上 直尺上的数、一年级下 百数表、二年级上 数线，工具都在用，未成「选工具」的概念</td></tr>
-<tr class="s-form"><td class="nm">Generalising Patterns<span class="age">6–8 岁</span></td><td class="ours">—</td><td class="why">二年级上 背口诀时找规律（相邻口诀差几），教材有引导，未成概念</td></tr>
-<tr class="s-form"><td class="nm">Precise Maths Communication<span class="age">6–8 岁</span></td><td class="ours">—</td><td class="why">说清算式里各部分的意思、带单位，教材有要求，未成概念</td></tr>
-<tr class="s-form"><td class="nm">Connecting Representations<span class="age">6–8 岁</span></td><td class="ours">—</td><td class="why">实物—图形—算式三种表示的互译，教材在做，未成概念</td></tr>
-<tr class="s-form"><td class="nm">Shape patterns<span class="age">6–7 岁</span></td><td class="ours">—</td><td class="why">用运算性质与位值规律简化计算（二年级下 万以内加减的规律），未成概念</td></tr>
-<tr class="s-form"><td class="nm">Understanding fractions (age 7+)<span class="age">7–8 岁</span></td><td class="ours">—</td><td class="why">精确用语（位值、分数、单位）在 三年级上、三年级下 都有要求，未成概念</td></tr>
-<tr class="s-form"><td class="nm">Justifying mathematical reasoning<span class="age">7–8 岁</span></td><td class="ours">—</td><td class="why">三年级上 起有「为什么这样算」「错在哪里」的追问，未成概念</td></tr>
-<tr class="s-form"><td class="nm">Understanding fractions<span class="age">7–8 岁</span></td><td class="ours">—</td><td class="why">三位数与分数在情境、图、算式之间转换，教材在做，未成概念</td></tr>
-<tr class="s-form"><td class="nm">Choosing the right strategy<span class="age">7–9 岁</span></td><td class="ours">—</td><td class="why">三年级上 起有「估算还是精算」的选择，未成「策略选择」概念</td></tr>
-<tr class="s-form"><td class="nm">Shape patterns (age 7+)<span class="age">7–8 岁</span></td><td class="ours">—</td><td class="why">用位值规律做三位数运算（三年级上 多位数乘一位数的规律），未成概念</td></tr>
-<tr class="s-form"><td class="nm">Extending Table Patterns<span class="age">7–8 岁</span></td><td class="ours">—</td><td class="why">二年级上 起有「用已背的口诀推没背的」，未成概念</td></tr>
-<tr class="s-form"><td class="nm">Mathematical Precision<span class="age">8–9 岁</span></td><td class="ours">—</td><td class="why">分数小数词汇、角的名称、带单位，教材有要求，未成概念</td></tr>
-<tr class="s-form"><td class="nm">Modelling with multiplication and fractions<span class="age">8–9 岁</span></td><td class="ours">—</td><td class="why">用乘法、面积、分数、单位换算建模，教材有情境，未成「建模」概念</td></tr>
-<tr class="s-form"><td class="nm">Justifying mathematical reasoning (age 8+)<span class="age">8–9 岁</span></td><td class="ours">—</td><td class="why">「说说你的理由」「他错在哪」教材有，未成概念</td></tr>
-<tr class="s-form"><td class="nm">Choosing mathematical tools<span class="age">8–9 岁</span></td><td class="ours">—</td><td class="why">心算、笔算、画图之间选择，教材隐含，未成概念</td></tr>
-<tr class="s-form"><td class="nm">Connecting multiplication, fraction and decimal representations<span class="age">8–9 岁</span></td><td class="ours">—</td><td class="why">乘法—分数—小数三种表示的互译，教材分散在各单元，未成概念</td></tr>
-<tr class="s-form"><td class="nm">Times tables (age 8+)<span class="age">8–9 岁</span></td><td class="ours">—</td><td class="why">口诀规律与等价分数的推广（三年级上 分数初步），未成概念</td></tr>
-<tr class="s-form"><td class="nm">Using Mathematical Structure<span class="age">8–9 岁</span></td><td class="ours">—</td><td class="why">小数点移动的位值规律（四年级下）、分配律拆数（四年级下 运算律），教材有，未成概念</td></tr>
-<tr class="s-form"><td class="nm">Precise Maths Vocabulary<span class="age">9–10 岁</span></td><td class="ours">—</td><td class="why">质数因数倍数、角的类型、多边形名称（五年级下），术语散落，未成概念</td></tr>
-<tr class="s-form"><td class="nm">Understanding fractions (age 9+)<span class="age">9–10 岁</span></td><td class="ours">—</td><td class="why">多步论证与批评他人推理（五年级下 分数单元有「说说你的想法」），未成概念</td></tr>
-<tr class="s-form"><td class="nm">Choosing representations strategically<span class="age">9–10 岁</span></td><td class="ours">—</td><td class="why">心算、笔算、量角器、计算器之间选择，教材不教计算器，其余隐含</td></tr>
-<tr class="s-form"><td class="nm">Connecting multiplication, fraction, decimal and percentage representations<span class="age">9–10 岁</span></td><td class="ours">—</td><td class="why">分数—小数—百分数三种表示互译（五年级下、六年级上），教材在做，未成概念</td></tr>
-<tr class="s-form"><td class="nm">Reasoning with Equivalences<span class="age">9–10 岁</span></td><td class="ours">—</td><td class="why">用等价关系做推理（通分、约分的根据是分数基本性质），教材有，未成概念</td></tr>
-<tr class="s-form"><td class="nm">Understanding fractions (age 10+)<span class="age">10–11 岁</span></td><td class="ours">—</td><td class="why">表达式、坐标网格、表格之间的互译（六年级上），教材有，未成概念</td></tr>
-<tr class="s-form"><td class="nm">Constructing mathematical arguments<span class="age">10–11 岁</span></td><td class="ours">—</td><td class="why">形式化的多步论证（六年级上 起有「为什么」追问），未成概念</td></tr>
-<tr class="s-form"><td class="nm">Advanced Maths Vocabulary<span class="age">10–11 岁</span></td><td class="ours">—</td><td class="why">比、比例、代数式、体积、坐标的术语（六年级上、六年级下），未成概念</td></tr>
-<tr class="s-form"><td class="nm">Choosing Maths Tools<span class="age">10–11 岁</span></td><td class="ours">—</td><td class="why">心算、笔算、代数式、计算器之间选择，教材不教计算器，其余隐含</td></tr></tbody></table>
-<h3>无<span class="n">2 条 · 教材不编、指南也没有</span></h3>
-<p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>
-<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Using a calculator well<span class="age">8–11 岁</span></td><td class="ours">—</td><td class="why">人教版小学不教计算器，教材明确要求笔算与估算</td></tr>
-<tr class="s-none"><td class="nm">Generalising with repeated reasoning<span class="age">10–11 岁</span></td><td class="ours">—</td><td class="why">写第 n 项的代数规则，小学不教；六年级下 只到「探索规律」的具体推算</td></tr></tbody></table>
-<h3>有<span class="n">12 条 · 已经对上的</span></h3>
-<table><thead><tr><th>Marble 的一条</th><th>我方概念</th><th>说明</th></tr></thead><tbody><tr class="s-has"><td class="nm">Showing Your Working<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">g1a「能看图讲一件带数量的事」</td><td class="why">一年级上「能看图讲一件带数量的事」：用自己的话说清数量关系</td></tr>
-<tr class="s-has"><td class="nm">Finding efficient methods<span class="age">5–7 岁</span></td><td class="ours">g2a「知道乘法是求几个相同加数的和…」</td><td class="why">二年级上「知道乘法是求几个相同加数的和的简便算法」——正是「发现重复、用更省的方法数」</td></tr>
-<tr class="s-has"><td class="nm">Guided Multi-Step Problem Solving<span class="age">6–7 岁</span></td><td class="ours">g2a「用乘、除法解决要连着算两步的…」</td><td class="why">二年级上「用乘、除法解决要连着算两步的实际问题」</td></tr>
-<tr class="s-has"><td class="nm">Multi-Step Problem Solving<span class="age">7–8 岁</span></td><td class="ours">g3a「用两步计算解决实际问题」</td><td class="why">三年级上「用两步计算解决实际问题」</td></tr>
-<tr class="s-has"><td class="nm">Working with money<span class="age">7–9 岁</span></td><td class="ours">g1b「在购物里算总价、付钱、找零」、g3a「用乘法估算解决「钱够不够」这…」</td><td class="why">一年级下「在购物里算总价、付钱、找零」（补录）+ 三年级上 用乘法估算「钱够不够」</td></tr>
-<tr class="s-has"><td class="nm">Multi-Step Problem Solving<span class="age">8–9 岁</span></td><td class="ours">g4b「用四则运算解决租船这类「怎样…」</td><td class="why">四年级下「用四则运算解决租船这类怎样最省钱的问题」</td></tr>
-<tr class="s-has"><td class="nm">Complex Multi-Step Problems<span class="age">9–10 岁</span></td><td class="ours">g5a「用小数乘法和估算解决购物、计…」</td><td class="why">五年级上「用小数乘法和估算解决购物、计价问题」</td></tr>
-<tr class="s-has"><td class="nm">Real-World Maths Modelling<span class="age">9–10 岁</span></td><td class="ours">g6b「会用比例尺求图上距离和实际距…」</td><td class="why">六年级下「会用比例尺求图上距离和实际距离」——选表示、换算、解释结果</td></tr>
-<tr class="s-has"><td class="nm">Fractions, Decimals &amp; Percentages<span class="age">9–10 岁</span></td><td class="ours">g5b「会进行分数和小数的互化」、g6a「理解百分数的意义」</td><td class="why">五年级下 分数与小数的互化 + 六年级上 百分数的意义</td></tr>
-<tr class="s-has"><td class="nm">Real-World Mathematical Modelling<span class="age">10–12 岁</span></td><td class="ours">g6b「会用比例解决水费、用电天数这…」、g6b「会用比例尺求图上距离和实际距…」</td><td class="why">六年级下 比例尺、按比分配——建模与解释结果</td></tr>
-<tr class="s-has"><td class="nm">Advanced Multi-Step Problems<span class="age">10–11 岁</span></td><td class="ours">g6a「会用「求一个数的几分之几是多…」、g6a「会解决「已知一个数的几分之几…」</td><td class="why">六年级上 分数乘除的复杂实际问题</td></tr>
-<tr class="s-has"><td class="nm">Order of operations (age 10+)<span class="age">10–11 岁</span></td><td class="ours">g3a「会按运算顺序计算含两步的混合…」</td><td class="why">三年级上「会按运算顺序计算含两步的混合运算」，六年级上 扩展到分数小数</td></tr></tbody></table>
-<h3>前置断层<span class="n">教了结论，没教前提</span></h3>
-<div class="card"><p class="k">两端都落在本域的硬前置边 40 条</p>
-<p>它不问「谁先教」，只问「缺了哪一环」。一条断层只说明「这一环我们没写下来」，不等于孩子一定不会，更不等于教材漏教。</p>
-<p><b>真断层 0 条</b>（终点我有、起点我无）：</p><ul class="breaks"><li>（无）</li></ul>
-<p><b>半断层 4 条</b>（终点我有、起点只是形有）：</p><ul class="breaks"><li><b>Modelling with multiplication and fractions</b>（形有）→ <b>Real-World Maths Modelling</b>（有）</li><li><b>Making Sense of Problems</b>（形有）→ <b>Guided Multi-Step Problem Solving</b>（有）</li><li><b>Using Mathematical Structure</b>（形有）→ <b>Fractions, Decimals &amp; Percentages</b>（有）</li><li><b>Connecting maths to real life</b>（形有）→ <b>Working with money</b>（有）</li></ul>
-</div></section>
 <section id="d-Measurement" class="dom" hidden>
-<h2>测量<i class="en">Measurement</i><span class="n">4–13 岁 · 67 条 · 教材覆盖 84% · 概念化 69%</span></h2>
+<h2><small class="path">二、纯数学 › 几何学与拓扑学 › 欧几里得几何</small>测量<i class="en">Measurement</i><span class="n">4–13 岁 · 67 条 · 教材覆盖 84% · 概念化 69%</span></h2>
 <div class="bar"><span class="seg has" style="width:68.66%"><b>46</b></span><span class="seg form" style="width:14.93%"><b>10</b></span><span class="seg guide" style="width:1.49%"><b>1</b></span><span class="seg none" style="width:14.93%"><b>10</b></span></div>
 <div class="scale"><span>0</span><span>有 46 · 形有 10 · 学前有 1 · 无 10</span><span>67</span></div>
 <h3>形有<span class="n">10 条 · 教材有、概念层空</span></h3>
@@ -647,314 +992,37 @@ button { font-family: inherit; cursor: pointer; }
 <p><b>真断层 2 条</b>（终点我有、起点我无）：</p><ul class="breaks"><li>缺 <b>Ordering Events in Time</b> → 却教了 <b>Days, Weeks, Months &amp; Years</b></li><li>缺 <b>Time comparison words</b> → 却教了 <b>Comparing and ordering durations</b></li></ul>
 <p><b>半断层 6 条</b>（终点我有、起点只是形有）：</p><ul class="breaks"><li><b>Choosing measurement units</b>（形有）→ <b>Calculating with measurements</b>（有）</li><li><b>Choosing measurement units</b>（形有）→ <b>Comparing and ordering measurements</b>（有）</li><li><b>Choosing measurement units</b>（形有）→ <b>Reading between scale marks</b>（有）</li><li><b>Measurable Attributes of Objects</b>（形有）→ <b>Measuring mass and weight (age 4+)</b>（有）</li><li><b>Comparing Lengths &amp; Heights</b>（形有）→ <b>Measuring length and height (age 5+)</b>（有）</li><li><b>Comparing Lengths &amp; Heights</b>（形有）→ <b>Measuring length</b>（有）</li></ul>
 </div></section>
-<section id="d-Addition--Subtraction" class="dom" hidden>
-<h2>加减<i class="en">Addition &amp; Subtraction</i><span class="n">4–13 岁 · 43 条 · 教材覆盖 98% · 概念化 77%</span></h2>
-<div class="bar"><span class="seg has" style="width:76.74%"><b>33</b></span><span class="seg form" style="width:20.93%"><b>9</b></span><span class="seg none" style="width:2.33%"><b>1</b></span></div>
-<div class="scale"><span>0</span><span>有 33 · 形有 9 · 学前有 0 · 无 1</span><span>43</span></div>
-<h3>形有<span class="n">9 条 · 教材有、概念层空</span></h3>
+<section id="d-Probability" class="dom" hidden>
+<h2><small class="path">三、应用数学与交叉学科 › 概率论</small>概率<i class="en">Probability</i><span class="n">6–14 岁 · 14 条 · 教材覆盖 71% · 概念化 57%</span></h2>
+<div class="bar"><span class="seg has" style="width:57.14%"><b>8</b></span><span class="seg form" style="width:14.29%"><b>2</b></span><span class="seg none" style="width:28.57%"><b>4</b></span></div>
+<div class="scale"><span>0</span><span>有 8 · 形有 2 · 学前有 0 · 无 4</span><span>14</span></div>
+<h3>形有<span class="n">2 条 · 教材有、概念层空</span></h3>
 <p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
-<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Representing Addition and Subtraction<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours"><i class="pt">学前·目标2</i>借操作理解加与减的意义<span class="age">5~6岁</span></td><td class="why">一年级上 每道例题都先给情境图再列式，一年级上 u3 还有「能看图讲一件带数量的事」，但「用实物、图、心象表示加减」这层没成概念<span class="gq">《指南》原文：「借助实际情境和操作（如合并或拿取）理解“加”和“减”的实际意义。」</span></td></tr>
-<tr class="s-form"><td class="nm">Three-number word problems<span class="age">6–7 岁</span></td><td class="ours">—</td><td class="why">一年级下、二年级上 都有连加连减（三个数），概念层只抽到「用连减解决能装满几袋」（g1b-u4-g3），连加没成概念</td></tr>
-<tr class="s-form"><td class="nm">Adding Three Small Numbers<span class="age">6–8 岁</span></td><td class="ours">—</td><td class="why">同 Three-number word problems：一年级上 u6 有「凑十」连加（3+7+2），结合律分组没成概念</td></tr>
-<tr class="s-form"><td class="nm">Addition and subtraction strategies (age 7+)<span class="age">7–9 岁</span></td><td class="ours">—</td><td class="why">「说一说你是怎么算的」是人教版固定栏目，但「用位值和运算性质解释算法为什么对」没成概念。与数学思维域同一处洞</td></tr>
-<tr class="s-form"><td class="nm">Mental addition and subtraction of 3-digit numbers<span class="age">7–9 岁</span></td><td class="ours">—</td><td class="why">二年级下 u4 有「整百、整千数加减法」（与位值域 izien3ZX51 同一节），概念层没抽。三位数加一位/整十的心算散在练习里</td></tr>
-<tr class="s-form"><td class="nm">Adding numbers<span class="age">7–8 岁</span></td><td class="ours">—</td><td class="why">「四个两位数相加」属连加，概念层没抽（同 Three-number word problems）</td></tr>
-<tr class="s-form"><td class="nm">Fluent addition and subtraction (age 9+)<span class="age">9–12 岁</span></td><td class="ours">—</td><td class="why">多位整数竖式加减是小学内容（三上已编），Marble 把它切到 12 岁，属切片口径差</td></tr>
-<tr class="s-form"><td class="nm">Checking Answers by Rounding<span class="age">9–11 岁</span></td><td class="ours">—</td><td class="why">估算检验散在 二年级下、三年级上 的「估一估」里，但「用近似数回代检验答案」没成概念</td></tr>
-<tr class="s-form"><td class="nm">Mental addition and subtraction (age 9+)<span class="age">9–10 岁</span></td><td class="ours">—</td><td class="why">大数心算（拆位、凑整）在人教版是练习层，没成概念</td></tr></tbody></table>
-<h3>无<span class="n">1 条 · 教材不编、指南也没有</span></h3>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Simple Chance Experiments<span class="age">8–10 岁</span></td><td class="ours">—</td><td class="why">五年级上 p100-102 有三次成形实验：全班每人掷一次硬币并统计、盒中摸棋子每次放回摇匀重复 20 次、8 个小组汇总（红 123 次 / 黄 37 次）并「打开盒子验证判断」。教材有形，概念层只有「知道可能性有大小」「会用数量多少判断」，做实验、记录、汇总这三步一条没抽</td></tr>
+<tr class="s-form"><td class="nm">Equally Likely Outcomes<span class="age">8–11 岁</span></td><td class="ours">—</td><td class="why">五年级上 p98-99 出现「通过掷硬币确定谁开球比较公平」——「公平」就是等可能，但「等可能」这个词和判断方法（每个结果机会一样 / 转盘扇面一样大）没有成概念。p103 反倒全是不等可能的转盘与卡片</td></tr></tbody></table>
+<h3>无<span class="n">4 条 · 教材不编、指南也没有</span></h3>
 <p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>
-<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Numbers on a number line<span class="age">7–8 岁</span></td><td class="ours">—</td><td class="why">人教版做加减不用数轴：用凑十、破十、竖式、计数器的算珠。数轴只用于认识数与负数</td></tr></tbody></table>
-<h3>有<span class="n">33 条 · 已经对上的</span></h3>
-<table><thead><tr><th>Marble 的一条</th><th>我方概念</th><th>说明</th></tr></thead><tbody><tr class="s-has"><td class="nm">Subtraction as taking away or separating<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">g1a「理解加、减法的含义」</td><td class="why">「理解加、减法的含义」一年级上 u2 就是这条。我方 6 岁入学，Marble 4 岁起编</td></tr>
-<tr class="s-has"><td class="nm">Addition as combining or putting together two<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">g1a「理解加、减法的含义」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Numbers up to 10 into pairs<span class="age">4–7 岁　·　6 岁前</span></td><td class="ours">g1a「会把 10 以内的数分成两个…」</td><td class="why">一年级上 u3「6～10 的认识」有分与合（6 可以分成 1 和 5……），但概念层只抽了「认识 6～9 各数」「会算 6～9 的加减法」。数的组成没成概念（与计数域 Seeing parts within 10 是同一处洞）</td></tr>
-<tr class="s-has"><td class="nm">Number bonds to 9<span class="age">4–7 岁　·　6 岁前</span></td><td class="ours">g1a「会用凑十法算 20 以内的进…」</td><td class="why">「会用凑十法算 20 以内的进位加法」就是这条的算法形态；10 的组成在 一年级上 分与合里</td></tr>
-<tr class="s-has"><td class="nm">Fluent adding and subtracting within 5<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">g1a「理解加、减法的含义」</td><td class="why">一年级上 u2 整单元就是 5 以内加减；概念层只有「理解含义」一条覆盖它，没说「会算」</td></tr>
-<tr class="s-has"><td class="nm">Addition and subtraction word problems<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">g1a「能用进位加法解决「一共有多少…」</td><td class="why">「能用进位加法解决『一共有多少人』『还剩多少个』」；我方情境在 20 以内，Marble 界在 10</td></tr>
-<tr class="s-has"><td class="nm">Reading +, -, and = symbols<span class="age">5–7 岁</span></td><td class="ours">g1a「理解加、减法的含义」</td><td class="why">符号在 一年级上 u2 首次出现，含在「理解含义」里；「读写法」本身没单列</td></tr>
-<tr class="s-has"><td class="nm">Addition and subtraction within 20<span class="age">5–8 岁</span></td><td class="ours">g1a「会用凑十法算 20 以内的进…」、g1b「会算 20 以内的退位减法（…」、g1a「会算 20 以内的不进位加、…」</td><td class="why">凑十法（一年级上 u6）+ 破十退位（一年级下 u2）+ 不进位不退位（一年级上 u5），三段合起来是这条</td></tr>
-<tr class="s-has"><td class="nm">Number bonds<span class="age">5–8 岁</span></td><td class="ours">g1a「会用凑十法算 20 以内的进…」、g1b「会算 20 以内的退位减法（…」</td><td class="why">我方是「用凑十法算」「用退位减法算」，重点是算法；Marble 强调「事实记忆」（一眼说出）</td></tr>
-<tr class="s-has"><td class="nm">Early Word Problems<span class="age">5–7 岁</span></td><td class="ours">g1a「能用进位加法解决「一共有多少…」、g1b「用减法解决「求剩下多少」「求…」</td><td class="why">「求剩下多少、求另一部分是多少」一年级下 u2；「缺数问题」教材有练习，未成概念</td></tr>
-<tr class="s-has"><td class="nm">What the equals sign means<span class="age">6–8 岁</span></td><td class="ours">g1a「「=」表示两边同样多（读作「…」</td><td class="why">「= 表示左右同样多」一年级上 就隐含，但「判断等式真假」（3+4=8 对不对）人教版不编这类题</td></tr>
-<tr class="s-has"><td class="nm">Adding and subtracting within 100: ones and tens<span class="age">6–8 岁</span></td><td class="ours">g1b「会口算 100 以内的两位数…」、g1b「会口算 100 以内的两位数…」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Fluent adding and subtracting within 20<span class="age">6–8 岁</span></td><td class="ours">g1a「会用凑十法算 20 以内的进…」、g1b「会算 20 以内的退位减法（…」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Addition in any order<span class="age">6–8 岁</span></td><td class="ours">g4b「理解并会用加法交换律、结合律」</td><td class="why">加法交换律我方在 四年级下 运算律成条（10 岁），比 Marble 晚 3～4 年。一年级上 加法单元其实已在用（一图两式），但没成概念</td></tr>
-<tr class="s-has"><td class="nm">Finding a missing number in addition<span class="age">6–7 岁</span></td><td class="ours">g1b「用减法解决「求剩下多少」「求…」</td><td class="why">「求另一部分是多少」就是「减法=找未知加数」；「10−8 就是 8+?=10」这句逆运算表述没写进概念</td></tr>
-<tr class="s-has"><td class="nm">Inverse: addition undoes subtraction<span class="age">6–8 岁</span></td><td class="ours">g2b「知道加、减法各部分之间的关系」</td><td class="why">「知道加、减法各部分之间的关系」二年级下 u5（8～9 岁），晚 1～2 年。此条与 四年级下 p5「除法是乘法的逆运算」是同一族，那边也是 form</td></tr>
-<tr class="s-has"><td class="nm">Addition and subtraction strategies<span class="age">6–8 岁</span></td><td class="ours">g1a「会用凑十法算 20 以内的进…」、g1b「会算 20 以内的退位减法（…」</td><td class="why">凑十、破十就是我国的「数着加/倒着数」的替代策略，且更结构化</td></tr>
-<tr class="s-has"><td class="nm">Fluent adding and subtracting within 100<span class="age">7–8 岁</span></td><td class="ours">g1b「会口算 100 以内的两位数…」、g1b「会口算 100 以内的两位数…」、g1b「会用竖式计算 100 以内的…」、g1b「会用竖式计算 100 以内的…」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Addition and subtraction within 1000<span class="age">7–9 岁</span></td><td class="ours">g2b「会笔算万以内的加法（含连续进…」、g2b「会笔算万以内的减法（含连续退…」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Adding and subtracting (age 7+)<span class="age">7–9 岁</span></td><td class="ours">g1b「会用竖式计算 100 以内的…」、g2b「会笔算万以内的加法（含连续进…」、g2b「会笔算万以内的减法（含连续退…」</td><td class="why">竖式从 一年级下 u5（100 以内）到 二年级下 u5（万以内）</td></tr>
-<tr class="s-has"><td class="nm">Estimating by rounding<span class="age">7–9 岁</span></td><td class="ours">g4a「会按要求求一个数的近似数」</td><td class="why">七上 2.3 只到「四舍五入到某一位」（例6 p56）；上下界与不等式表示不在七上</td></tr>
-<tr class="s-has"><td class="nm">Missing number problems (age 7+)<span class="age">7–10 岁</span></td><td class="ours">g2b「知道加、减法各部分之间的关系」、g1b「用减法解决「求剩下多少」「求…」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Two-Step Word Problems<span class="age">7–9 岁</span></td><td class="ours">g3a「用两步计算解决实际问题」</td><td class="why">「用两步计算解决实际问题」三年级上 u2（8～9 岁），同期</td></tr>
-<tr class="s-has"><td class="nm">Unknown in Addition &amp; Subtraction<span class="age">7–8 岁</span></td><td class="ours">g2b「知道加、减法各部分之间的关系」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Adding and subtracting (age 8+)<span class="age">8–10 岁</span></td><td class="ours">g2b「会笔算万以内的加法（含连续进…」、g2b「会笔算万以内的减法（含连续退…」</td><td class="why">二年级下 u5「万以内的加法和减法」就是四位竖式；我方加减笔算在这里封顶</td></tr>
-<tr class="s-has"><td class="nm">Two-Step Equations<span class="age">8–10 岁</span></td><td class="ours">g5a「会用字母表示数和数量关系」</td><td class="why">「会用字母表示数和数量关系」五年级上（11 岁），比 Marble 晚 2～3 年。Marble 用字母表示未知量更早</td></tr>
-<tr class="s-has"><td class="nm">Two-step addition and subtraction problems<span class="age">8–10 岁</span></td><td class="ours">g3a「用两步计算解决实际问题」、g4b「用四则运算解决租船这类「怎样…」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Fluent adding and subtracting within 1000<span class="age">8–9 岁</span></td><td class="ours">g2b「会笔算万以内的加法（含连续进…」、g2b「会笔算万以内的减法（含连续退…」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Adding and subtracting (age 9+)<span class="age">9–11 岁</span></td><td class="ours">g4b「用四则运算解决租船这类「怎样…」、g3a「用两步计算解决实际问题」</td><td class="why">多步选择运算的解决问题 四年级下 u1、三年级上 u2</td></tr>
-<tr class="s-has"><td class="nm">Adding and subtracting (age 10+)<span class="age">10–12 岁</span></td><td class="ours">g4b「用四则运算解决租船这类「怎样…」</td><td class="why">多步解决问题我方 四年级下 u1 有；位数上限到亿（四年级上 大数认识之后），教材不单列亿以上加减</td></tr>
-<tr class="s-has"><td class="nm">Adding and subtracting decimals<span class="age">10–12 岁</span></td><td class="ours">g4b「会笔算小数加、减法」、g4b「会算小数连加」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Positive and Negative Numbers in Context<span class="age">10–12 岁</span></td><td class="ours">g6b「认识负数」、g6b「会在数轴上表示正数、0 和负…」</td><td class="why">六年级下 负数单元：温度、海拔、收支，并在数轴上表示</td></tr>
-<tr class="s-has"><td class="nm">Adding and Subtracting Integers<span class="age">11–13 岁</span></td><td class="ours">g7a「会进行有理数的加法运算」、g7a「会把减法统一成加法」</td><td class="why">七上 2.1 加法法则（例1 p27、例2 p29）与「减去一个数等于加上它的相反数」（例4 p31、例5 p32）</td></tr></tbody></table>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Probability as a Fraction<span class="age">9–11 岁</span></td><td class="ours">—</td><td class="why">五年级上 整个可能性单元没有出现一个分数表示概率。人教版把「用分数表示概率」放到初中（九年级概率初步）</td></tr>
+<tr class="s-none"><td class="nm">Independent and dependent events<span class="age">9–13 岁</span></td><td class="ours">—</td><td class="why">教材有「每次摸出后放回去摇匀」这个操作（保证前后独立），但从不讲独立与相依，也不做「有放回 / 无放回」的对比</td></tr>
+<tr class="s-none"><td class="nm">Complementary events<span class="age">10–13 岁</span></td><td class="ours">—</td><td class="why">互斥事件概率和为 1、P(非A)=1−P(A)，小学不教</td></tr>
+<tr class="s-none"><td class="nm">Sets &amp; Venn Diagrams<span class="age">12–14 岁</span></td><td class="ours">—</td><td class="why">集合、交集并集、韦恩图，小学不教</td></tr></tbody></table>
+<h3>有<span class="n">8 条 · 已经对上的</span></h3>
+<table><thead><tr><th>Marble 的一条</th><th>我方概念</th><th>说明</th></tr></thead><tbody><tr class="s-has"><td class="nm">Likelihood Language<span class="age">6–8 岁</span></td><td class="ours">g5a「知道事件发生的可能性有大小」</td><td class="why">五年级上 u7「可能性」（p98-99）成单元：「掷一枚硬币它一定会落下来」「太阳不可能从西边升起」「地球肯定每天都在转动」。但只有「一定 / 可能 / 不可能」三档，没有 certain / likely / even chance / unlikely 这条连续程度词。合同类内容，晚 4 年</td></tr>
+<tr class="s-has"><td class="nm">Ordering Likelihoods<span class="age">8–10 岁</span></td><td class="ours">g5a「会用数量的多少判断可能性的大…」</td><td class="why">「会用数量的多少判断可能性的大小」五年级上 u7：p100「摸出哪种颜色棋子的可能性最大？最小？」、p103 转盘与卡片（故事 5 张 / 唱歌 3 张 / 跳舞 1 张）。但只做两者比大小与「最」，不做把若干事件排成一列</td></tr>
+<tr class="s-has"><td class="nm">Experimental probability<span class="age">10–13 岁</span></td><td class="ours">hn「会用大量重复试验中频率的稳定…」</td><td class="why">湘教版九下 4.3 用频率估计概率：掷硬币试验（p135）、例瓷砖合格品（p136）、频率稳定后估计概率（p139）。**借自湘教版**：人教 2024 版九上没有概率章，手上的九下 PDF 又是 2013 旧版（概率在旧版九上第25章），故用湘教版九下第4章补。</td></tr>
+<tr class="s-has"><td class="nm">Calculating Simple Probability<span class="age">10–13 岁</span></td><td class="ours">hn「能说出概率的意义：用刻画事件…」、hn「会在等可能试验中用 P(A)…」</td><td class="why">湘教版九下 4.2.1 概率的概念（p124 摸球 1/2、转盘 1/3）与 4.2.1 的 P(A)=m/n（p125）。**借自湘教版**：人教 2024 版九上没有概率章，手上的九下 PDF 又是 2013 旧版（概率在旧版九上第25章），故用湘教版九下第4章补。</td></tr>
+<tr class="s-has"><td class="nm">The 0-to-1 Probability Scale<span class="age">10–12 岁</span></td><td class="ours">hn「会在等可能试验中用 P(A)…」</td><td class="why">湘教版九下 4.2.1（p125）：0≤m≤n 推出 0≤P(A)≤1，必然事件 P=1、不可能事件 P=0，附可能性数轴图。**借自湘教版**：人教 2024 版九上没有概率章，手上的九下 PDF 又是 2013 旧版（概率在旧版九上第25章），故用湘教版九下第4章补。</td></tr>
+<tr class="s-has"><td class="nm">Simulating chance events<span class="age">12–13 岁</span></td><td class="ours">hn「会用大量重复试验中频率的稳定…」</td><td class="why">湘教版九下 4.3「IT 教室 用计算机模拟掷硬币试验」（p139–p140）：用 RAND/COUNTIF 模拟 5000 次掷币看频率。**借自湘教版**：人教 2024 版九上没有概率章，手上的九下 PDF 又是 2013 旧版（概率在旧版九上第25章），故用湘教版九下第4章补。</td></tr>
+<tr class="s-has"><td class="nm">Tree diagrams<span class="age">12–14 岁</span></td><td class="ours">hn「会用列表法与树状图法不重不漏…」</td><td class="why">湘教版九下 4.2.2 树状图法（p129 剪刀石头布）与例2（p129–p130）三人传球树状图（8 种结果）。**借自湘教版**：人教 2024 版九上没有概率章，手上的九下 PDF 又是 2013 旧版（概率在旧版九上第25章），故用湘教版九下第4章补。</td></tr>
+<tr class="s-has"><td class="nm">Probability models<span class="age">12–13 岁</span></td><td class="ours">hn「能说出概率的意义：用刻画事件…」、hn「会用列表法与树状图法不重不漏…」</td><td class="why">湘教版九下 4.2：等可能模型（n 种等可能结果各 1/n）＋ 4.3 频率模型，两类模型都讲到了。**借自湘教版**：人教 2024 版九上没有概率章，手上的九下 PDF 又是 2013 旧版（概率在旧版九上第25章），故用湘教版九下第4章补。</td></tr></tbody></table>
 <h3>前置断层<span class="n">教了结论，没教前提</span></h3>
-<div class="card"><p class="k">两端都落在本域的硬前置边 56 条</p>
+<div class="card"><p class="k">两端都落在本域的硬前置边 20 条</p>
 <p>它不问「谁先教」，只问「缺了哪一环」。一条断层只说明「这一环我们没写下来」，不等于孩子一定不会，更不等于教材漏教。</p>
-<p><b>真断层 0 条</b>（终点我有、起点我无）：</p><ul class="breaks"><li>（无）</li></ul>
-<p><b>半断层 2 条</b>（终点我有、起点只是形有）：</p><ul class="breaks"><li><b>Representing Addition and Subtraction</b>（形有）→ <b>Addition and subtraction word problems</b>（有）</li><li><b>Fluent addition and subtraction (age 9+)</b>（形有）→ <b>Adding and subtracting (age 9+)</b>（有）</li></ul>
-</div></section>
-<section id="d-Algebra" class="dom" hidden>
-<h2>代数<i class="en">Algebra</i><span class="n">4–14 岁 · 31 条 · 教材覆盖 81% · 概念化 71%</span></h2>
-<div class="bar"><span class="seg has" style="width:70.97%"><b>22</b></span><span class="seg form" style="width:9.68%"><b>3</b></span><span class="seg guide" style="width:3.23%"><b>1</b></span><span class="seg none" style="width:16.13%"><b>5</b></span></div>
-<div class="scale"><span>0</span><span>有 22 · 形有 3 · 学前有 1 · 无 5</span><span>31</span></div>
-<h3>形有<span class="n">3 条 · 教材有、概念层空</span></h3>
-<p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
-<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Describing growing number patterns<span class="age">6–9 岁</span></td><td class="ours">—</td><td class="why">六年级下 p81「用小棒摆六边形：6、6+5、6+5+5……」就是在描述等差递增并说规则，但概念层没有「等差模式」这条（g5a-u5-g3 只写「能从图形排列里找出规律」）</td></tr>
-<tr class="s-form"><td class="nm">Nth-Term Rules<span class="age">11–14 岁</span></td><td class="ours">—</td><td class="why">六年级下 p81 第 4 题「摆 n 个六边形需要几根小棒」就是第 n 项表达（6+5(n−1)），但教材不给「公差、零项、第 n 项」这套工具，概念层也没有</td></tr>
-<tr class="s-form"><td class="nm">Generating Sequences<span class="age">11–14 岁</span></td><td class="ours">—</td><td class="why">同上一处：六年级下 p81 有「按这个规律摆 150 个需要几根」，但「项到项的规则 vs 位置到项的规则」不教</td></tr></tbody></table>
-<h3>学前有<span class="n">1 条 · 教材不编、《3—6岁指南》有目标</span></h3>
-<p class="sub">这批不算缺口：入学前就该有，教材默认孩子带着它进来。不补成「教材概念」，但要记得它是这一块的起点。</p>
-<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>教材不编，指南怎么说</th></tr></thead><tbody><tr class="s-guide"><td class="nm">Finding the repeating unit<span class="age">4–7 岁　·　6 岁前</span></td><td class="ours"><i class="pt">学前·目标1</i>发现并创造排列规律<span class="age">5~6岁</span></td><td class="why">识别重复单元（ABAB 里的 AB）。2024 版 1–2 年级没有「找规律」单元（旧版 一年级下 有，已删），全册也没有重复模式的专门教学<span class="gq">《指南》原文：「能发现事物简单的排列规律，并尝试创造新的排列规律。」</span></td></tr></tbody></table>
-<h3>无<span class="n">5 条 · 教材不编、指南也没有</span></h3>
-<p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>
-<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Following number algorithms<span class="age">8–11 岁</span></td><td class="ours">—</td><td class="why">流程图式的算法（含判断分支）人教版不教。五年级下 u10「找次品」有策略，但不是流程图</td></tr>
-<tr class="s-none"><td class="nm">Number Pattern Relationships<span class="age">10–12 岁</span></td><td class="ours">—</td><td class="why">两个模式对应项、组成有序数对画图，小学不教</td></tr>
-<tr class="s-none"><td class="nm">Equations with Two Unknowns<span class="age">10–11 岁</span></td><td class="ours">—</td><td class="why">两个未知数的方程（a+b=10 找数对）人教版小学不涉及</td></tr>
-<tr class="s-none"><td class="nm">Systematic Listing<span class="age">10–12 岁</span></td><td class="ours">—</td><td class="why">系统列举组合（搭配问题）旧版在 三年级上 数学广角，2024 版删除数学广角后不编</td></tr>
-<tr class="s-none"><td class="nm">Designing number algorithms<span class="age">10–12 岁</span></td><td class="ours">—</td><td class="why">设计含分支与循环的算法，人教版不教</td></tr></tbody></table>
-<h3>有<span class="n">22 条 · 已经对上的</span></h3>
-<table><thead><tr><th>Marble 的一条</th><th>我方概念</th><th>说明</th></tr></thead><tbody><tr class="s-has"><td class="nm">Changing and fixed amounts<span class="age">6–7 岁</span></td><td class="ours">g5a「会用字母表示数和数量关系」</td><td class="why">「一个人变、另一个跟着变，差不变」——五年级上 p55「爸爸的年龄 = 小红的年龄 + 25」正是这个情境，但概念层成条在 11 岁，比 Marble 晚 4 年</td></tr>
-<tr class="s-has"><td class="nm">What a symbol stands for<span class="age">7–10 岁</span></td><td class="ours">g5a「会用字母表示数和数量关系」</td><td class="why">「用字母表示数和数量关系」五年级上 u5（11 岁），晚 1～3 年</td></tr>
-<tr class="s-has"><td class="nm">Coordinates in All Four Quadrants<span class="age">10–13 岁</span></td><td class="ours">g7b「会画平面直角坐标系」、g7b「能说出各象限内点的坐标特征与…」</td><td class="why">七下 9.1 平面直角坐标系：描点（例1 p65）、象限与坐标轴上点的坐标特征（例2 p67）</td></tr>
-<tr class="s-has"><td class="nm">Using Simple Formulae<span class="age">10–11 岁</span></td><td class="ours">g5a「会用字母表示数和数量关系」</td><td class="why">公式散在各单元（S=ab、V=Sh、s=vt），六年级下 p80 复习时把它们和「用字母表示」并置</td></tr>
-<tr class="s-has"><td class="nm">Writing Algebraic Equations<span class="age">10–12 岁</span></td><td class="ours">g5a「会用字母表示数和数量关系」</td><td class="why">五年级上 p56「当 b=57 时，a=b−25=32」已经在做；六年级下 p80 明写「用方程解决问题」。但「方程」这个词到 六年级下 总复习才出现</td></tr>
-<tr class="s-has"><td class="nm">Linear number sequences<span class="age">10–13 岁</span></td><td class="ours">g5a「能从图形排列里找出规律」</td><td class="why">「从图形排列里找出规律」五年级上 u5，六年级下 p81 摆六边形是它的具体形态；含负数项与分数步长的序列不编</td></tr>
-<tr class="s-has"><td class="nm">Numbers on a number line<span class="age">11–14 岁</span></td><td class="ours">g7b「能说出无理数、实数的意义」、g7a「会画数轴」</td><td class="why">七下 8.3 用数轴上的点表示实数（p55）、七上 1.2 数轴表示有理数（例2 p10）。之前判 form 的理由是「实数未讲」，8.3 已补</td></tr>
-<tr class="s-has"><td class="nm">Algebraic Notation<span class="age">11–13 岁</span></td><td class="ours">g5a「会按规则省略乘号：数字写在字…」</td><td class="why">五年级上 u5 与 六年级下 p80「数与字母、字母与字母相乘，书写时应注意什么」在讲省略乘号，但 a²、a/b、系数、括号这一整套记号没成概念</td></tr>
-<tr class="s-has"><td class="nm">Solving Linear Equations<span class="age">11–14 岁</span></td><td class="ours">g7a「会用移项、合并同类项解一元一…」、g7a「会用去括号、去分母解一元一次…」</td><td class="why">七上 5.2 移项与合并同类项（例1 p120、例3 p123）、去括号（例5 p125）、去分母（例7 p128）</td></tr>
-<tr class="s-has"><td class="nm">Collecting Like Terms<span class="age">11–13 岁</span></td><td class="ours">g7a「会识别同类项并合并同类项」</td><td class="why">七上 4.2 合并同类项（例1 p96）</td></tr>
-<tr class="s-has"><td class="nm">Expanding Single Brackets<span class="age">11–13 岁</span></td><td class="ours">g8a「会进行单项式乘单项式、单项式…」</td><td class="why">八上 16.2 单项式乘多项式、多项式乘多项式（例2 p105、例3 p107），去括号即展开</td></tr>
-<tr class="s-has"><td class="nm">Expressions &amp; Equations Vocabulary<span class="age">11–13 岁</span></td><td class="ours">g7a「会用含字母的式子表示数量关系…」、g7a「能说出单项式的系数与次数」、g7a「能根据问题设未知数并列出方程」</td><td class="why">七上 3.1 代数式（例2 p71 说出代数式的意义）、4.1 单项式/多项式的系数与次数（例1 p90、例2 p92）、5.1 方程与一元一次方程（例1 p113）；不等式不在七上</td></tr>
-<tr class="s-has"><td class="nm">Substituting into Formulae<span class="age">11–12 岁</span></td><td class="ours">g5a「会求含字母的式子的值」</td><td class="why">「会求含字母的式子的值」五年级上 u5；六年级下 p81 第 1 题「如果 a=45，b=6，那么 9a+58b=」</td></tr>
-<tr class="s-has"><td class="nm">Modelling with Expressions, Tables &amp; Graphs<span class="age">11–13 岁</span></td><td class="ours">g8b「能说出函数的三种表示方法（解…」、g8b「会用描点法画函数图象」、g8b「会从分段图象（路程—时间、水…」</td><td class="why">八下 第 22 章：解析式/表格/图象三种表示（p100–p109），例1 画图（p101）、例3 水库水位表（p106）</td></tr>
-<tr class="s-has"><td class="nm">Linear Function Graphs<span class="age">12–14 岁</span></td><td class="ours">g8b「会画正比例函数与一次函数的图…」</td><td class="why">八下 23.2 一次函数的图象和性质：k、b 对图象的影响（例2 p119、例3 p120）</td></tr>
-<tr class="s-has"><td class="nm">Plotting Linear Graphs<span class="age">12–14 岁</span></td><td class="ours">g8b「会画正比例函数与一次函数的图…」、g8b「会用待定系数法由两点求一次函…」</td><td class="why">八下 23.2 画正比例函数与一次函数图象（例1 p117、例2 p119、例3 p120）、待定系数法（例4 p121）</td></tr>
-<tr class="s-has"><td class="nm">Simple formulae<span class="age">12–14 岁</span></td><td class="ours">g8b「会由实际情境写出函数解析式」、g8b「能说出一次函数 y=kx+b…」</td><td class="why">八下 22.1 例2（p94）油箱剩余油量写解析式并定自变量范围；23.1 例（p115）弹簧长度与质量</td></tr>
-<tr class="s-has"><td class="nm">Factorising Expressions<span class="age">12–13 岁</span></td><td class="ours">g8a「会用提公因式法分解因式」、g8a「会综合运用提公因式与公式法分…」、hn「会用十字相乘法把二次三项式分…」、hn「会用分组分解法把四项及以上的…」</td><td class="why">八上 第 17 章：提公因式（例2 p125）＋ 公式法（例5、例6 p131），综合运用在「先提后套」；湘教版八上 1.3 后「多知道一点」（借，p14–p15）另补十字相乘法 a≠1 通式（例2 10x²+23x+12）与分组分解法（例3 x³-x²-x+1）</td></tr>
-<tr class="s-has"><td class="nm">Real-Life &amp; Distance-Time Graphs<span class="age">13–14 岁</span></td><td class="ours">g8b「会用一次函数图象解决实际问题…」、g8b「会从分段图象（路程—时间、水…」</td><td class="why">八下 23.2 例5（p122）记者赴 360 km 外采访的分段行程图；22.2 例2（p103）李明家到食堂的路程—时间图</td></tr>
-<tr class="s-has"><td class="nm">Quadratic Graphs<span class="age">13–14 岁</span></td><td class="ours">g9a「会画 y=ax²、y=a(x…」、g9a「会把一般式配方成顶点式」</td><td class="why">九上 26.2 二次函数的图象和性质：画 y=ax² 图象（例1 p34）、配方成顶点式求顶点与最值（p37–p41、例2 p41 喷水池）；26.3 用图象求根（例2 p48）</td></tr>
-<tr class="s-has"><td class="nm">Simultaneous Equations<span class="age">13–14 岁</span></td><td class="ours">g7b「会用代入消元法解二元一次方程…」、g7b「会用加减消元法解二元一次方程…」</td><td class="why">七下 10.2 代入消元（例1–例3 p92–p93）、加减消元（例5、例6 p96）</td></tr>
-<tr class="s-has"><td class="nm">Expanding Double Brackets<span class="age">13–14 岁</span></td><td class="ours">g8a「会进行单项式乘单项式、单项式…」、g8a「会用平方差公式 (a+b)(…」、g8a「会用完全平方公式 (a±b)…」</td><td class="why">八上 16.2 多项式乘多项式（例3 p107）、16.3 平方差与完全平方（例1 p112、例3 p115）</td></tr></tbody></table>
-<h3>前置断层<span class="n">教了结论，没教前提</span></h3>
-<div class="card"><p class="k">两端都落在本域的硬前置边 27 条</p>
-<p>它不问「谁先教」，只问「缺了哪一环」。一条断层只说明「这一环我们没写下来」，不等于孩子一定不会，更不等于教材漏教。</p>
-<p><b>真断层 0 条</b>（终点我有、起点我无）：</p><ul class="breaks"><li>（无）</li></ul>
-<p><b>半断层 1 条</b>（终点我有、起点只是形有）：</p><ul class="breaks"><li><b>Describing growing number patterns</b>（形有）→ <b>Linear number sequences</b>（有）</li></ul>
-</div></section>
-<section id="d-Fractions" class="dom" hidden>
-<h2>分数 · 小数 · 百分数<i class="en">Fractions</i><span class="n">5–13 岁 · 59 条 · 教材覆盖 97% · 概念化 90%</span></h2>
-<div class="bar"><span class="seg has" style="width:89.83%"><b>53</b></span><span class="seg form" style="width:6.78%"><b>4</b></span><span class="seg none" style="width:3.39%"><b>2</b></span></div>
-<div class="scale"><span>0</span><span>有 53 · 形有 4 · 学前有 0 · 无 2</span><span>59</span></div>
-<h3>形有<span class="n">4 条 · 教材有、概念层空</span></h3>
-<p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
-<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Decomposing a shape into more equal shares<span class="age">6–8 岁</span></td><td class="ours">—</td><td class="why">三年级上 有平均分成几份，但没有「把 1/4 再分成 1/8」这种再分割的讲法</td></tr>
-<tr class="s-form"><td class="nm">Equivalent fractions on a number line<span class="age">7–10 岁</span></td><td class="ours">—</td><td class="why">同上；数轴上的等值分数没合起来讲</td></tr>
-<tr class="s-form"><td class="nm">Area with Fractions<span class="age">10–11 岁</span></td><td class="ours">—</td><td class="why">六年级上 分数乘法有长方形面积情境，但「分数边长的面积」没单列为概念</td></tr>
-<tr class="s-form"><td class="nm">Multiplication as scaling<span class="age">10–11 岁</span></td><td class="ours">—</td><td class="why">五年级上 有「乘数大于 1 / 小于 1，积与原数比」的规律（小数乘法），分数语境没单列</td></tr></tbody></table>
-<h3>无<span class="n">2 条 · 教材不编、指南也没有</span></h3>
-<p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>
-<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Four operations with positive and negative fractions &amp; mixed numbers<span class="age">11–13 岁</span></td><td class="ours">—</td><td class="why">正负数分数四则，初中内容；小学 六年级下 只到认识负数与数轴</td></tr>
-<tr class="s-none"><td class="nm">Decimals and fractions (age 11+)<span class="age">11–13 岁</span></td><td class="ours">—</td><td class="why">11–13 岁段落在初中（有理数）</td></tr></tbody></table>
-<h3>有<span class="n">53 条 · 已经对上的</span></h3>
-<table><thead><tr><th>Marble 的一条</th><th>我方概念</th><th>说明</th></tr></thead><tbody><tr class="s-has"><td class="nm">What Is a Half?<span class="age">5–8 岁</span></td><td class="ours">g3a「认识几分之一、几分之几」</td><td class="why">三年级上 p74「认识几分之一」从「一半」引入；6 岁前只有生活经验，未成概念</td></tr>
-<tr class="s-has"><td class="nm">Finding halves and quarters (age 5+)<span class="age">5–8 岁</span></td><td class="ours">g3a「认识几分之一、几分之几」</td><td class="why">三年级上 折纸找出 1/2、1/4</td></tr>
-<tr class="s-has"><td class="nm">Fractions of amounts<span class="age">6–9 岁</span></td><td class="ours">g3a「会求一个整体的几分之一、几分…」</td><td class="why">三年级上 p85 求一个整体的几分之一、几分之几</td></tr>
-<tr class="s-has"><td class="nm">Basic Fraction Notation<span class="age">6–8 岁</span></td><td class="ours">g3a「认识几分之一、几分之几」</td><td class="why">三年级上 p75 分数线、分母、分子与读写</td></tr>
-<tr class="s-has"><td class="nm">Partitioning shapes into equal shares<span class="age">6–8 岁</span></td><td class="ours">g3a「认识几分之一、几分之几」</td><td class="why">三年级上 折、分图形（平均分）</td></tr>
-<tr class="s-has"><td class="nm">Halves, quarters and eighths<span class="age">6–9 岁</span></td><td class="ours">g3a「认识几分之一、几分之几」</td><td class="why">三年级上 折出 1/2、1/4、1/8</td></tr>
-<tr class="s-has"><td class="nm">Tenths<span class="age">7–9 岁</span></td><td class="ours">g4b「理解小数的意义」</td><td class="why">四年级下 小数的意义：0.1 就是 1/10</td></tr>
-<tr class="s-has"><td class="nm">Fractions of a whole<span class="age">7–9 岁</span></td><td class="ours">g3a「认识几分之一、几分之几」、g5b「理解分数的意义」</td><td class="why">三年级上 几分之几 → 五年级下 单位「1」与分数的意义</td></tr>
-<tr class="s-has"><td class="nm">Fractions on a number line<span class="age">7–10 岁</span></td><td class="ours">g5b「会在直线上用点表示分数，看出…」</td><td class="why">五年级下 p48 练习十一「用直线上的点表示各分数」有，但只是练习题，未成概念</td></tr>
-<tr class="s-has"><td class="nm">Simple Fraction Sums<span class="age">7–9 岁</span></td><td class="ours">g3a「会算同分母分数的加、减法」</td><td class="why">三年级上 p81 同分母分数加减</td></tr>
-<tr class="s-has"><td class="nm">Comparing fractions<span class="age">7–9 岁</span></td><td class="ours">g3a「会比较同分母分数的大小」</td><td class="why">三年级上 p77 比较同分母分数大小</td></tr>
-<tr class="s-has"><td class="nm">Decimal equivalents of tenths and hundredths<span class="age">8–10 岁</span></td><td class="ours">g4b「理解小数的意义」、g5b「会进行分数和小数的互化」</td><td class="why">四年级下 十分位百分位 → 五年级下 分数小数互化</td></tr>
-<tr class="s-has"><td class="nm">Hundredths<span class="age">8–10 岁</span></td><td class="ours">g4b「理解小数的意义」</td><td class="why">四年级下 百分位与两位小数</td></tr>
-<tr class="s-has"><td class="nm">Decimal Notation<span class="age">8–10 岁</span></td><td class="ours">g3b「认识小数」、g4b「理解小数的意义」</td><td class="why">三年级下 认识小数 → 四年级下 小数的意义</td></tr>
-<tr class="s-has"><td class="nm">Fractions as sums of unit fractions<span class="age">8–10 岁</span></td><td class="ours">g5b「分数单位：把单位「1」平均分…」</td><td class="why">五年级下 p46 教了分数单位（2/3 的分数单位是 1/3），但没写「几个单位分数合成的和式」</td></tr>
-<tr class="s-has"><td class="nm">Comparing decimals with matching precision (up to two places)<span class="age">8–11 岁</span></td><td class="ours">g3b「会比较小数的大小」</td><td class="why">三年级下 p90 比较小数大小</td></tr>
-<tr class="s-has"><td class="nm">Dividing by 10 and 100<span class="age">8–10 岁</span></td><td class="ours">g4b「知道小数点移动怎样引起小数大…」</td><td class="why">四年级下 小数点移动引起大小变化</td></tr>
-<tr class="s-has"><td class="nm">Fraction-Decimal Equivalents<span class="age">8–10 岁</span></td><td class="ours">g5b「会进行分数和小数的互化」</td><td class="why">五年级下 p77 分数和小数的互化</td></tr>
-<tr class="s-has"><td class="nm">Adding Fractions (Same Denominator)<span class="age">8–10 岁</span></td><td class="ours">g3a「会算同分母分数的加、减法」、g5b「会算同分母分数的加、减法」</td><td class="why">三年级上 同分母加法 → 五年级下 同分母加减</td></tr>
-<tr class="s-has"><td class="nm">Fractions of a whole (age 8+)<span class="age">8–11 岁</span></td><td class="ours">g5b「理解分数的意义」</td><td class="why">五年级下 分数的意义（单位「1」）</td></tr>
-<tr class="s-has"><td class="nm">Comparing fractions (age 8+)<span class="age">8–10 岁</span></td><td class="ours">g3a「会比较同分母分数的大小」、g5b「会约分、通分」</td><td class="why">同分母比 → 通分后比</td></tr>
-<tr class="s-has"><td class="nm">Decimals and fractions<span class="age">8–9 岁</span></td><td class="ours">g3b「认识小数」、g4b「理解小数的意义」</td><td class="why">小数与十分之几、百分之几对应</td></tr>
-<tr class="s-has"><td class="nm">Rounding tenths to whole numbers<span class="age">8–10 岁</span></td><td class="ours">g4b「会用四舍五入求小数的近似数」</td><td class="why">四年级下 四舍五入求小数近似数</td></tr>
-<tr class="s-has"><td class="nm">Fractions of amounts (harder)<span class="age">8–10 岁</span></td><td class="ours">g6a「会用「求一个数的几分之几是多…」</td><td class="why">六年级上 求一个数的几分之几是多少</td></tr>
-<tr class="s-has"><td class="nm">Equivalent fractions (age 9+)<span class="age">9–11 岁</span></td><td class="ours">g5b「理解分数的基本性质」、g5b「会约分、通分」</td><td class="why">五年级下 分数的基本性质、约分通分</td></tr>
-<tr class="s-has"><td class="nm">Converting tenths to hundredths<span class="age">9–12 岁</span></td><td class="ours">g5b「会约分、通分」、g5b「会进行分数和小数的互化」</td><td class="why">通分到百分位、互化</td></tr>
-<tr class="s-has"><td class="nm">Thousandths and their decimal equivalents<span class="age">9–11 岁</span></td><td class="ours">g4b「理解小数的意义」</td><td class="why">四年级下 千分位与三位小数</td></tr>
-<tr class="s-has"><td class="nm">Comparing Decimals<span class="age">9–11 岁</span></td><td class="ours">g3b「会比较小数的大小」</td><td class="why">比较小数大小</td></tr>
-<tr class="s-has"><td class="nm">Multiplying fractions<span class="age">9–12 岁</span></td><td class="ours">g6a「会算分数乘整数、分数乘分数」</td><td class="why">六年级上 分数乘整数、分数乘分数</td></tr>
-<tr class="s-has"><td class="nm">Percentage and decimal equivalents<span class="age">9–11 岁</span></td><td class="ours">g6a「理解百分数的意义」</td><td class="why">六年级上 百分数与小数互化</td></tr>
-<tr class="s-has"><td class="nm">Understanding Percentages<span class="age">9–11 岁</span></td><td class="ours">g6a「理解百分数的意义」</td><td class="why">六年级上 p82 百分数的意义</td></tr>
-<tr class="s-has"><td class="nm">Adding fractions (different denominators)<span class="age">9–11 岁</span></td><td class="ours">g5b「会算异分母分数的加、减法」</td><td class="why">五年级下 p93 异分母分数加减</td></tr>
-<tr class="s-has"><td class="nm">Fraction Addition Concepts<span class="age">9–11 岁</span></td><td class="ours">g5b「会算同分母分数的加、减法」、g5b「会算异分母分数的加、减法」</td><td class="why">五年级下 同分母、异分母加减（先通分再加）</td></tr>
-<tr class="s-has"><td class="nm">Mixed numbers and improper fractions<span class="age">9–11 岁</span></td><td class="ours">g5b「认识真分数和假分数」</td><td class="why">五年级下 p53 真分数、假分数、带分数</td></tr>
-<tr class="s-has"><td class="nm">Comparing fractions (age 9+)<span class="age">9–12 岁</span></td><td class="ours">g5b「会约分、通分」</td><td class="why">通分后比较</td></tr>
-<tr class="s-has"><td class="nm">Decimals to three places<span class="age">9–12 岁</span></td><td class="ours">g4b「理解小数的意义」</td><td class="why">四年级下 三位小数</td></tr>
-<tr class="s-has"><td class="nm">Rounding hundredths to whole numbers or tenths<span class="age">9–11 岁</span></td><td class="ours">g4b「会用四舍五入求小数的近似数」</td><td class="why">四年级下 四舍五入</td></tr>
-<tr class="s-has"><td class="nm">Adding and subtracting mixed numbers<span class="age">9–11 岁</span></td><td class="ours">g5b「会算同分母分数的加、减法」、g5b「会算异分母分数的加、减法」</td><td class="why">五年级下 分数加减含带分数</td></tr>
-<tr class="s-has"><td class="nm">Addition and subtraction word problems<span class="age">9–11 岁</span></td><td class="ours">g5b「会解决「喝果汁」这类分数实际…」</td><td class="why">五年级下 p99「喝果汁」这类分数实际问题</td></tr>
-<tr class="s-has"><td class="nm">Fractions of a whole (age 9+)<span class="age">9–12 岁</span></td><td class="ours">g5b「理解分数的意义」</td><td class="why">五年级下 分数的意义</td></tr>
-<tr class="s-has"><td class="nm">Advanced Fraction Terminology<span class="age">9–11 岁</span></td><td class="ours">g5b「认识真分数和假分数」、g5b「会约分、通分」</td><td class="why">真分数、假分数、带分数、最简分数</td></tr>
-<tr class="s-has"><td class="nm">Decimals and fractions (age 10+)<span class="age">10–13 岁</span></td><td class="ours">g5b「会进行分数和小数的互化」</td><td class="why">五年级下 分数小数互化</td></tr>
-<tr class="s-has"><td class="nm">Simplifying Fractions<span class="age">10–13 岁</span></td><td class="ours">g5b「会约分、通分」</td><td class="why">五年级下 p60 约分</td></tr>
-<tr class="s-has"><td class="nm">Fractions of a whole (age 10+)<span class="age">10–12 岁</span></td><td class="ours">g5b「理解分数的意义」</td><td class="why">五年级下 分数的意义</td></tr>
-<tr class="s-has"><td class="nm">Real-world fraction multiplication<span class="age">10–12 岁</span></td><td class="ours">g6a「会用「求一个数的几分之几是多…」</td><td class="why">六年级上 求一个数的几分之几（实际问题）</td></tr>
-<tr class="s-has"><td class="nm">Dividing fractions (unit fractions)<span class="age">10–13 岁</span></td><td class="ours">g6a「会算分数除法」</td><td class="why">六年级上 分数除法</td></tr>
-<tr class="s-has"><td class="nm">Multiplying fractions (age 10+)<span class="age">10–13 岁</span></td><td class="ours">g6a「会算分数乘整数、分数乘分数」</td><td class="why">六年级上 分数乘法</td></tr>
-<tr class="s-has"><td class="nm">Dividing unit fractions and whole numbers<span class="age">10–11 岁</span></td><td class="ours">g6a「会算分数除法」</td><td class="why">六年级上 分数除以整数</td></tr>
-<tr class="s-has"><td class="nm">Adding Fractions (Unlike Denominators)<span class="age">10–13 岁</span></td><td class="ours">g5b「会算异分母分数的加、减法」</td><td class="why">五年级下 异分母分数加减</td></tr>
-<tr class="s-has"><td class="nm">Dividing by Fractions<span class="age">10–12 岁</span></td><td class="ours">g6a「会算分数除法」、g6a「认识倒数」</td><td class="why">六年级上 p32-33 倒数与除以分数</td></tr>
-<tr class="s-has"><td class="nm">Fraction Word Problems<span class="age">10–13 岁</span></td><td class="ours">g6a「会用「求一个数的几分之几是多…」、g6a「会解决「已知一个数的几分之几…」</td><td class="why">六年级上 分数乘除实际问题</td></tr>
-<tr class="s-has"><td class="nm">Multiplying fractions (age 11+)<span class="age">11–12 岁</span></td><td class="ours">g6a「会算分数乘整数、分数乘分数」</td><td class="why">六年级上 分数乘法</td></tr>
-<tr class="s-has"><td class="nm">Dividing fractions<span class="age">11–13 岁</span></td><td class="ours">g6a「会算分数除法」</td><td class="why">六年级上 分数除法</td></tr></tbody></table>
-<h3>前置断层<span class="n">教了结论，没教前提</span></h3>
-<div class="card"><p class="k">两端都落在本域的硬前置边 80 条</p>
-<p>它不问「谁先教」，只问「缺了哪一环」。一条断层只说明「这一环我们没写下来」，不等于孩子一定不会，更不等于教材漏教。</p>
-<p><b>真断层 0 条</b>（终点我有、起点我无）：</p><ul class="breaks"><li>（无）</li></ul>
-<p><b>半断层 1 条</b>（终点我有、起点只是形有）：</p><ul class="breaks"><li><b>Equivalent fractions on a number line</b>（形有）→ <b>Equivalent fractions (age 9+)</b>（有）</li></ul>
-</div></section>
-<section id="d-Multiplication--Division" class="dom" hidden>
-<h2>乘除<i class="en">Multiplication &amp; Division</i><span class="n">5–13 岁 · 49 条 · 教材覆盖 94% · 概念化 84%</span></h2>
-<div class="bar"><span class="seg has" style="width:83.67%"><b>41</b></span><span class="seg form" style="width:10.20%"><b>5</b></span><span class="seg none" style="width:6.12%"><b>3</b></span></div>
-<div class="scale"><span>0</span><span>有 41 · 形有 5 · 学前有 0 · 无 3</span><span>49</span></div>
-<h3>形有<span class="n">5 条 · 教材有、概念层空</span></h3>
-<p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
-<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Arrays for multiplication<span class="age">5–8 岁</span></td><td class="ours">—</td><td class="why">二年级上 乘法单元用圆片、小棒排成方阵来数，但概念层没抽「阵列模型」（横×竖）这一件工具【两边都无】《3—6岁儿童学习与发展指南》数学认知三目标里也没有这一条——不算缺口，是两边都不单列。</td></tr>
-<tr class="s-form"><td class="nm">Patterns in Times Tables<span class="age">8–10 岁</span></td><td class="ours">—</td><td class="why">二年级上 口诀表有横竖对照找规律的活动，但概念层没有「用运算性质解释口诀表规律」。与数学思维域 Patterns 同源，此处不重复补</td></tr>
-<tr class="s-form"><td class="nm">Shape patterns<span class="age">8–10 岁</span></td><td class="ours">—</td><td class="why">二年级下 有余数除法「按规律排列」的题（我方 g2b-u2-g3 含解这类题），但「给规则生成规律、描述规则外的特征」不编。与数学思维域 Patterns 同源</td></tr>
-<tr class="s-form"><td class="nm">Square and cube numbers<span class="age">9–11 岁</span></td><td class="ours">—</td><td class="why">a³、a² 记号在 五年级下 体积公式、六年级上 圆面积里出现，但「平方数、立方数」作为数列概念不编</td></tr>
-<tr class="s-form"><td class="nm">Odd and even number rules<span class="age">9–12 岁</span></td><td class="ours">—</td><td class="why">奇偶数定义在 五年级下 p9，但「奇+奇=偶」这类运算规律只在练习里推断，未成节</td></tr></tbody></table>
-<h3>无<span class="n">3 条 · 教材不编、指南也没有</span></h3>
-<p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>
-<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">All times tables to 12×12<span class="age">8–10 岁</span></td><td class="ours">—</td><td class="why">人教版口诀止于 9×9。12×12 是英美传统（十二进制残留），我国教材不编</td></tr>
-<tr class="s-none"><td class="nm">Dividing by two-digit numbers<span class="age">10–12 岁</span></td><td class="ours">—</td><td class="why">2024 版 四年级上 全册无除法计算单元（逐页核过，「除」只出现在 p49 积的变化规律）。旧版 四年级上 第六单元「除数是两位数的除法」被删。整数除法只到除数一位数（三年级下），之后直接进 五年级上 小数除法</td></tr>
-<tr class="s-none"><td class="nm">Factor algorithms and spreadsheets<span class="age">10–11 岁</span></td><td class="ours">—</td><td class="why">教材不教电子表格，也没有「带判断的逐步算法」这类表达。计算是手算 + 竖式</td></tr></tbody></table>
-<h3>有<span class="n">41 条 · 已经对上的</span></h3>
-<table><thead><tr><th>Marble 的一条</th><th>我方概念</th><th>说明</th></tr></thead><tbody><tr class="s-has"><td class="nm">Division as equal sharing<span class="age">5–7 岁</span></td><td class="ours">g2a「知道什么是平均分」</td><td class="why">我方 二年级上 才讲平均分（8 岁），Marble 5 岁就编。概念有，起点晚 3 年</td></tr>
-<tr class="s-has"><td class="nm">Multiplication as repeated addition<span class="age">5–7 岁</span></td><td class="ours">g2a「知道乘法是求几个相同加数的和…」</td><td class="why">「乘法是求几个相同加数的和的简便算法」就是这一条，二年级上 u2</td></tr>
-<tr class="s-has"><td class="nm">Times tables<span class="age">6–8 岁</span></td><td class="ours">g2a「会编、会背 1～6 的乘法口…」</td><td class="why">1～6 的口诀里含 2、5；10 的口诀人教版不单列，靠整十心算</td></tr>
-<tr class="s-has"><td class="nm">Commutative Multiplication<span class="age">6–9 岁</span></td><td class="ours">g4b「理解并会用乘法交换律、结合律…」</td><td class="why">概念在 四年级下 运算律（10 岁），比 Marble 晚 3 年；二年级上 背口诀时其实已在用（一句口诀算两道题）</td></tr>
-<tr class="s-has"><td class="nm">Reading ×, ÷, and = Symbols<span class="age">6–9 岁</span></td><td class="ours">g2a「能说清一个除法算式里各部分表…」、g2a「知道乘法是求几个相同加数的和…」</td><td class="why">「说清除法算式各部分意思」+ 乘法意义；四年级下 p5 另有「因数、积、被除数」正式术语，概念层没单列这条术语层</td></tr>
-<tr class="s-has"><td class="nm">Odd and even numbers<span class="age">6–8 岁</span></td><td class="ours">g5b「知道 2、5、3 的倍数的特…」</td><td class="why">奇偶数定义在 五年级下 p9「2、5 的倍数的特征」同一节里，概念层写在「2、5、3 的倍数的特征」中，未单列。年龄晚 4 年</td></tr>
-<tr class="s-has"><td class="nm">What Multiplication Means<span class="age">7–9 岁</span></td><td class="ours">g2a「知道乘法是求几个相同加数的和…」、g2a「用乘法解决「几个几」的实际问…」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Times tables (age 7+)<span class="age">7–10 岁</span></td><td class="ours">g2a「会编、会背 1～6 的乘法口…」、g2a「会编、会背 7、8、9 的乘…」</td><td class="why">3、4、8 的口诀在 1～6（二年级上 u2）与 7～9（二年级上 u7）两张表里</td></tr>
-<tr class="s-has"><td class="nm">What Division Means<span class="age">7–9 岁</span></td><td class="ours">g2a「能说清一个除法算式里各部分表…」、g2a「会用 1～6 的乘法口诀求商」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Written Multiplication &amp; Division<span class="age">7–10 岁</span></td><td class="ours">g3a「会笔算多位数乘一位数」、g3b「会笔算一位数除两、三位数」</td><td class="why">我方竖式乘法在 三年级上、竖式除法在 三年级下（8～9 岁），与 Marble 同期</td></tr>
-<tr class="s-has"><td class="nm">Multiplication and Division Word Problems<span class="age">7–9 岁</span></td><td class="ours">g2a「用乘法解决「几个几」的实际问…」、g2a「用乘、除法解决要连着算两步的…」、g2b「求一个数的几倍是多少」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Division as Unknown Factor<span class="age">8–10 岁</span></td><td class="ours">g2a「会用 1～6 的乘法口诀求商」</td><td class="why">「用乘法口诀求商」就是这条的口径：想乘算除</td></tr>
-<tr class="s-has"><td class="nm">Written Multiplication<span class="age">8–10 岁</span></td><td class="ours">g3a「会笔算多位数乘一位数」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Properties of Operations<span class="age">8–10 岁</span></td><td class="ours">g4b「理解并会用加法交换律、结合律」、g4b「理解并会用乘法交换律、结合律…」、g4b「会用运算律让计算变简便」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Factor Pairs &amp; Commutativity<span class="age">8–10 岁</span></td><td class="ours">g5b「认识因数和倍数」</td><td class="why">五年级下 找因数就是「一对一对地找」，概念层写在「认识因数和倍数」里</td></tr>
-<tr class="s-has"><td class="nm">Multiply &amp; Add Problems<span class="age">8–10 岁</span></td><td class="ours">g4b「理解并会用乘法交换律、结合律…」、g4a「认识「总量等于每份数乘份数」…」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Multiplicative Comparison<span class="age">8–10 岁</span></td><td class="ours">g2b「认识「倍」」、g2b「求一个数的几倍是多少」</td><td class="why">「倍」的引入（二年级下 u3）就是乘法比较，比 Marble 早 1 年</td></tr>
-<tr class="s-has"><td class="nm">Mental multiplication and division<span class="age">8–10 岁</span></td><td class="ours">g4b「知道有关 0 的运算规律」、g3a「会口算整十、整百数乘一位数和…」、g4a「会口算两位数乘整十数」</td><td class="why">×0、×1、÷1 在「有关 0 的运算规律」；口算拆在 三年级上、四年级上 两条</td></tr>
-<tr class="s-has"><td class="nm">Long multiplication<span class="age">9–11 岁</span></td><td class="ours">g3a「会笔算多位数乘一位数」、g4a「会笔算两位数乘两位数（含进位…」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Short division with remainders<span class="age">9–11 岁</span></td><td class="ours">g3b「会笔算一位数除两、三位数」、g2b「会用竖式计算有余数的除法」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Multi-step four-operation word problems (with remainders)<span class="age">9–11 岁</span></td><td class="ours">g4b「用四则运算解决租船这类「怎样…」、g3a「用两步计算解决实际问题」、g2a「用乘、除法解决要连着算两步的…」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Factors, multiples, and primes<span class="age">9–11 岁</span></td><td class="ours">g5b「认识因数和倍数」、g5b「认识质数和合数」</td><td class="why">公因数、公倍数不单列，在 五年级下 约分通分里隐式用（g5b-u5-g4）</td></tr>
-<tr class="s-has"><td class="nm">Understanding fractions<span class="age">9–10 岁</span></td><td class="ours">g6a「会用「求一个数的几分之几是多…」</td><td class="why">「用分数缩放」我方在 六年级上 分数乘法（11 岁），比 Marble 晚 2 年；此项与分数域重复计数</td></tr>
-<tr class="s-has"><td class="nm">Problem solving with factors, multiples, squares, and cubes<span class="age">9–11 岁</span></td><td class="ours">g5b「认识质数和合数」</td><td class="why">因数倍数解题有；平方数、立方数作为数我方不编，只按公式见到 a³</td></tr>
-<tr class="s-has"><td class="nm">Long multiplication (age 10+)<span class="age">10–12 岁</span></td><td class="ours">g4a「会笔算两位数乘两位数（含进位…」</td><td class="why">教材到「多位数乘两位数」（四年级上 u4），四位×两位不单列</td></tr>
-<tr class="s-has"><td class="nm">Rounding Answers<span class="age">10–12 岁</span></td><td class="ours">g4b「会用四舍五入求小数的近似数」、g5a「会求商的近似数」</td><td class="why">四舍五入求近似数（四年级下）+ 求商的近似数（五年级上）</td></tr>
-<tr class="s-has"><td class="nm">Brackets in Expressions<span class="age">10–13 岁</span></td><td class="ours">g3a「会用小括号改变运算顺序」、g4b「知道四则运算的顺序」</td><td class="why">小括号 三年级上、中括号在 四年级下 四则运算里</td></tr>
-<tr class="s-has"><td class="nm">Order of operations<span class="age">10–13 岁</span></td><td class="ours">g4b「知道四则运算的顺序」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Division with Decimals<span class="age">10–12 岁</span></td><td class="ours">g5a「会笔算小数除法」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Writing Number Sentences<span class="age">10–12 岁</span></td><td class="ours">g3a「会按运算顺序计算含两步的混合…」</td><td class="why">「把分步算式合成综合算式」在 三年级上 混合运算与各册练习里，未单列「表达式记录计算」这条概念</td></tr>
-<tr class="s-has"><td class="nm">Multiplying decimals by whole numbers<span class="age">10–13 岁</span></td><td class="ours">g5a「会笔算小数乘法」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Multiplying and dividing by 10, 100 and 1,000<span class="age">10–11 岁</span></td><td class="ours">g4b「知道小数点移动怎样引起小数大…」</td><td class="why">「小数点移动引起小数大小变化」四年级下 u4；五年级上 小数乘除里再用</td></tr>
-<tr class="s-has"><td class="nm">Multi-step problems: choosing operations<span class="age">10–12 岁</span></td><td class="ours">g4b「用四则运算解决租船这类「怎样…」、g4b「会用运算律让计算变简便」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Estimation to check answers to calculations<span class="age">10–12 岁</span></td><td class="ours">g3a「用乘法估算解决「钱够不够」这…」、g4a「用估算判断钱够不够」、g3b「会用除法估算解决问题」</td><td class="why">三条估算分散在 三年级上、三年级下、四年级上，口径一致但未合并成「估算是检验手段」这一条</td></tr>
-<tr class="s-has"><td class="nm">Mental calculation strategies<span class="age">10–11 岁</span></td><td class="ours">g4b「会用运算律让计算变简便」</td><td class="why">「用运算律让计算变简便」就是拆分、凑整、推导这一族</td></tr>
-<tr class="s-has"><td class="nm">Estimating to check decimals<span class="age">11–12 岁</span></td><td class="ours">g5a「会求商的近似数」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Using inverse operations<span class="age">11–12 岁</span></td><td class="ours">g4b「除法是乘法的逆运算（已知积与…」、g4b「减法是加法的逆运算」</td><td class="why">四年级下 p5 整节「乘、除法的意义和各部分间的关系」明写「除法是乘法的逆运算」，练习里有验算。概念层 math-g4b-u1 只抽了运算顺序、0 的规律、租船三条，这一节整段漏抽</td></tr>
-<tr class="s-has"><td class="nm">Priority of operations<span class="age">11–13 岁</span></td><td class="ours">g4b「知道四则运算的顺序」、g6a「认识倒数」</td><td class="why">四则+括号优先级在 四年级下；倒数在 六年级上；乘方、开方属初中，小学不编</td></tr>
-<tr class="s-has"><td class="nm">Divisibility rules<span class="age">11–12 岁</span></td><td class="ours">g5b「知道 2、5、3 的倍数的特…」</td><td class="why">教材只编 2、5、3 的倍数特征；4、6、8、9 的判定规则不编</td></tr>
-<tr class="s-has"><td class="nm">Factors, multiples, and primes (age 11+)<span class="age">11–13 岁</span></td><td class="ours">g5b「认识质数和合数」、g5b「认识因数和倍数」</td><td class="why">质数与合数 五年级下；质因数分解 2024 版不单列；最大公因数、最小公倍数只在约分通分里用，不成概念</td></tr>
-<tr class="s-has"><td class="nm">Sign Rules for Multiplication<span class="age">11–13 岁</span></td><td class="ours">g7a「会进行有理数的乘法、除法运算」</td><td class="why">七上 2.2 有理数的乘法与除法，例1–例4（p39–p44）由因数符号定积、除号的符号</td></tr></tbody></table>
-<h3>前置断层<span class="n">教了结论，没教前提</span></h3>
-<div class="card"><p class="k">两端都落在本域的硬前置边 65 条</p>
-<p>它不问「谁先教」，只问「缺了哪一环」。一条断层只说明「这一环我们没写下来」，不等于孩子一定不会，更不等于教材漏教。</p>
-<p><b>真断层 5 条</b>（终点我有、起点我无）：</p><ul class="breaks"><li>缺 <b>All times tables to 12×12</b> → 却教了 <b>Factors, multiples, and primes</b></li><li>缺 <b>All times tables to 12×12</b> → 却教了 <b>Short division with remainders</b></li><li>缺 <b>All times tables to 12×12</b> → 却教了 <b>Factor Pairs &amp; Commutativity</b></li><li>缺 <b>Dividing by two-digit numbers</b> → 却教了 <b>Division with Decimals</b></li><li>缺 <b>Dividing by two-digit numbers</b> → 却教了 <b>Multi-step problems: choosing operations</b></li></ul>
-<p><b>半断层 2 条</b>（终点我有、起点只是形有）：</p><ul class="breaks"><li><b>Arrays for multiplication</b>（形有）→ <b>What Multiplication Means</b>（有）</li><li><b>Square and cube numbers</b>（形有）→ <b>Problem solving with factors, multiples, squares, and cubes</b>（有）</li></ul>
-</div></section>
-<section id="d-Number-Representation--Place-Value" class="dom" hidden>
-<h2>数的表示与位值<i class="en">Number Representation &amp; Place Value</i><span class="n">5–14 岁 · 47 条 · 教材覆盖 94% · 概念化 83%</span></h2>
-<div class="bar"><span class="seg has" style="width:82.98%"><b>39</b></span><span class="seg form" style="width:10.64%"><b>5</b></span><span class="seg none" style="width:6.38%"><b>3</b></span></div>
-<div class="scale"><span>0</span><span>有 39 · 形有 5 · 学前有 0 · 无 3</span><span>47</span></div>
-<h3>形有<span class="n">5 条 · 教材有、概念层空</span></h3>
-<p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
-<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Representing numbers to 120<span class="age">6–9 岁</span></td><td class="ours">—</td><td class="why">一年级下 100 以内数的认识有数线图（直尺、数轴），但「把数放到数轴上、用不同表征表示同一个数」没成概念。概念层只有「会按顺序排一排」</td></tr>
-<tr class="s-form"><td class="nm">Representing numbers to 1000<span class="age">7–9 岁</span></td><td class="ours">—</td><td class="why">同上：二年级下 有数线图与算盘，但「多种表征同一个数」没成概念</td></tr>
-<tr class="s-form"><td class="nm">10 or 100 More or Less<span class="age">7–9 岁</span></td><td class="ours">—</td><td class="why">二年级下 u4 有「整百、整千数加减法」一节，但概念层 math-g2b-u4 只抽了计数单位、读写、算盘、比大小四条，这一节没进图</td></tr>
-<tr class="s-form"><td class="nm">1000 More or Less<span class="age">8–9 岁</span></td><td class="ours">—</td><td class="why">同 mt_izien3ZX51：二年级下 u4「整百、整千数加减法」教材有，概念层漏抽</td></tr>
-<tr class="s-form"><td class="nm">Counting forwards and backwards (age 9+)<span class="age">9–10 岁</span></td><td class="ours">—</td><td class="why">四年级上 讲大数时有一千一千、一万一万地数（数位顺序表填空），但「按 10 的幂跳数」没成概念</td></tr></tbody></table>
-<h3>无<span class="n">3 条 · 教材不编、指南也没有</span></h3>
-<p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>
-<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Renaming two-digit numbers<span class="age">6–9 岁</span></td><td class="ours">—</td><td class="why">人教版只做标准分解（34 就是 3 个十和 4 个一），不做「34 = 2 个十 14 个一」这类非标准换名。后者是 base-ten blocks 体系特有练法，我国用计数器与算盘代替</td></tr>
-<tr class="s-none"><td class="nm">Roman numerals to 1000<span class="age">8–10 岁</span></td><td class="ours">—</td><td class="why">人教版小学不教罗马数字。2022 课标把「数学文化」放在阅读材料里，不作为计算内容</td></tr>
-<tr class="s-none"><td class="nm">Estimating by rounding<span class="age">12–14 岁</span></td><td class="ours">—</td><td class="why">用舍入估算并写出误差区间（a &lt; x ≤ b）属初中。小学估算只到「够不够」</td></tr></tbody></table>
-<h3>有<span class="n">39 条 · 已经对上的</span></h3>
-<table><thead><tr><th>Marble 的一条</th><th>我方概念</th><th>说明</th></tr></thead><tbody><tr class="s-has"><td class="nm">Reading and writing numbers to 20<span class="age">5–8 岁</span></td><td class="ours">g1a「认识 1～5 各数」、g1a「认识 6～9 各数」、g1a「认识 11～20 各数」</td><td class="why">0～20 的读写在 一年级上 u2、u3、u5 三段里分段成概念</td></tr>
-<tr class="s-has"><td class="nm">The teen numbers<span class="age">5–7 岁</span></td><td class="ours">g1a「认识 11～20 各数」</td><td class="why">一年级上 u5 用「10 根小棒捆成一捆，再加几根」引入 11～20，就是「十和几」。概念层只写「认识 11～20 各数」，组成没写进去</td></tr>
-<tr class="s-has"><td class="nm">Ordering numbers to 20<span class="age">5–7 岁</span></td><td class="ours">g1a「会把 0～20 按顺序排一排」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Number Words to Twenty<span class="age">5–8 岁</span></td><td class="ours">g1b「会数、会读、会写 100 以…」</td><td class="why">「会数、会读、会写 100 以内的数」含汉字写数；一年级上 阶段读法不单列</td></tr>
-<tr class="s-has"><td class="nm">Reading and writing numbers to 120<span class="age">5–7 岁</span></td><td class="ours">g1b「会数、会读、会写 100 以…」</td><td class="why">我方界在 100 以内（一年级下 u3）。120 是 Common Core 的界，人教版不设这个拐点</td></tr>
-<tr class="s-has"><td class="nm">A Ten Is Ten Ones<span class="age">6–7 岁</span></td><td class="ours">g1a「认识 10」</td><td class="why">「认识 10」就是这一条：10 个一是 1 个十。一年级上 u3 末</td></tr>
-<tr class="s-has"><td class="nm">The two digits of a two-digit number<span class="age">6–8 岁</span></td><td class="ours">g1b「认识个位和十位」</td><td class="why">「认识个位和十位」一年级下 u3</td></tr>
-<tr class="s-has"><td class="nm">A Hundred Is Ten Tens<span class="age">6–9 岁</span></td><td class="ours">g2b「10 个一是 1 个十，10…」</td><td class="why">一年级下 数到 100 时讲「10 个十是一百」，但概念层只有「会数会读会写 100 以内的数」和「认识个位和十位」。计数单位「百」始终没成为一条概念——我方 二年级下 直接从千、万起编</td></tr>
-<tr class="s-has"><td class="nm">Comparing and ordering numbers<span class="age">6–8 岁</span></td><td class="ours">g1b「会比较 100 以内数的大小」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">10 More or 10 Less<span class="age">6–8 岁</span></td><td class="ours">g1b「会口算 100 以内的两位数…」</td><td class="why">「口算两位数加整十数」含这条；减十在同一单元</td></tr>
-<tr class="s-has"><td class="nm">Number Words to 100<span class="age">6–7 岁</span></td><td class="ours">g1b「会数、会读、会写 100 以…」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Place value understanding and number facts<span class="age">6–7 岁</span></td><td class="ours">g1b「认识个位和十位」、g1b「会口算 100 以内的两位数…」</td><td class="why">用位值算加减（三年级下 之后各册都在用），未单列「用位值理解算理」这条</td></tr>
-<tr class="s-has"><td class="nm">The three digits of a three-digit number<span class="age">7–9 岁</span></td><td class="ours">g2b「会读、会写万以内的数」</td><td class="why">三位数在 二年级下 万以内数的认识里；「百位」这个数位名没单列，只在读写里体现</td></tr>
-<tr class="s-has"><td class="nm">Ordering Numbers to 1000<span class="age">7–9 岁</span></td><td class="ours">g2b「会比较万以内数的大小」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Reading and writing numbers to 1000<span class="age">7–8 岁</span></td><td class="ours">g2b「会读、会写万以内的数」</td><td class="why">读写法有；「展开式」（345 = 300+40+5）教材只在说组成时不写算式，未成概念</td></tr>
-<tr class="s-has"><td class="nm">Place Value to 1000<span class="age">7–8 岁</span></td><td class="ours">g2b「会比较万以内数的大小」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Place value of each digit<span class="age">8–10 岁</span></td><td class="ours">g2b「认识计数单位「千」「万」」</td><td class="why">「认识计数单位千、万」二年级下 u4；四位数位值在同期</td></tr>
-<tr class="s-has"><td class="nm">Negative Numbers<span class="age">8–10 岁</span></td><td class="ours">g6b「认识负数」</td><td class="why">我方 六年级下 才认识负数（11～12 岁），比 Marble 晚 3 年。起点晚，但教材给了完整一节（温度、海拔、数轴）</td></tr>
-<tr class="s-has"><td class="nm">Comparing Large Numbers<span class="age">8–10 岁</span></td><td class="ours">g2b「会比较万以内数的大小」、g4a「认识万级、亿级的数位和计数单…」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Rounding to 10, 100, 1000<span class="age">8–10 岁</span></td><td class="ours">g4a「会按要求求一个数的近似数」</td><td class="why">「按要求求近似数」四年级上 u1（9～10 岁）</td></tr>
-<tr class="s-has"><td class="nm">Numbers to 10,000<span class="age">8–10 岁</span></td><td class="ours">g2b「认识计数单位「千」「万」」、g2b「会读、会写万以内的数」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Place Value Problem-Solving<span class="age">8–9 岁</span></td><td class="ours">g2b「会比较万以内数的大小」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Place Value × 10 Pattern<span class="age">9–10 岁</span></td><td class="ours">g4a「每相邻两个计数单位之间的进率…」</td><td class="why">四年级上 u1 明写「每相邻两个计数单位之间的进率都是 10」，是这一域最核心的一条。概念层 math-g4a-u1 只有「认识万级、亿级的数位和计数单位」，把这句关系漏了——数位认识成了名词表，没成结构</td></tr>
-<tr class="s-has"><td class="nm">Reading and writing numbers (age 9+)<span class="age">9–11 岁</span></td><td class="ours">g4a「认识万级、亿级的数位和计数单…」、g4a「会把整万、整亿的数改写成用「…」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Rounding Large Numbers<span class="age">9–10 岁</span></td><td class="ours">g4a「会按要求求一个数的近似数」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Working with Large Numbers<span class="age">9–10 岁</span></td><td class="ours">g4a「认识万级、亿级的数位和计数单…」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Place Value × 10 and / 10<span class="age">10–11 岁</span></td><td class="ours">g4b「知道小数点移动怎样引起小数大…」</td><td class="why">「小数点移动引起小数大小变化」四年级下 u4 覆盖 ×10、÷10；「左一位是右一位的 10 倍、右一位是左一位的 1/10」这层双向关系没写全</td></tr>
-<tr class="s-has"><td class="nm">Reading, writing and comparing decimals to thousandths<span class="age">10–13 岁</span></td><td class="ours">g4b「理解小数的意义」、g3b「会比较小数的大小」</td><td class="why">小数意义 四年级下、小数比较 三年级下。千分位在人教版不是硬界（数位表到万分位都有）</td></tr>
-<tr class="s-has"><td class="nm">Numbers to Ten Million<span class="age">10–11 岁</span></td><td class="ours">g4a「认识万级、亿级的数位和计数单…」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Reading and writing numbers to 10,000,000<span class="age">10–12 岁</span></td><td class="ours">g4a「认识万级、亿级的数位和计数单…」、g4a「会把整万、整亿的数改写成用「…」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Rounding whole numbers and decimals<span class="age">10–13 岁</span></td><td class="ours">g4a「会按要求求一个数的近似数」、g4b「会用四舍五入求小数的近似数」</td><td class="why"></td></tr>
-<tr class="s-has"><td class="nm">Measuring temperature<span class="age">10–12 岁</span></td><td class="ours">g6b「认识负数」、g6b「会在数轴上表示正数、0 和负…」</td><td class="why">六年级下 负数单元给定的情境就是温度、海拔、收支；跨 0 求温差在例子里算过，未单列</td></tr>
-<tr class="s-has"><td class="nm">Patterns with Powers of Ten<span class="age">10–12 岁</span></td><td class="ours">g4b「知道小数点移动怎样引起小数大…」</td><td class="why">「乘 10 的幂时 0 的个数 / 小数点位置」有；「用整数指数表示」小学不教</td></tr>
-<tr class="s-has"><td class="nm">Ordering and comparing signed integers, decimals and fractions<span class="age">11–13 岁</span></td><td class="ours">g6b「会在数轴上表示正数、0 和负…」、g3b「会比较小数的大小」</td><td class="why">数轴表示正数 0 负数（六年级下）含比较；小数比较 三年级下；分数比较 三年级上</td></tr>
-<tr class="s-has"><td class="nm">Rounding to decimal places or significant figures<span class="age">11–13 岁</span></td><td class="ours">g4b「会用四舍五入求小数的近似数」</td><td class="why">小数位取近似有；有效数字（significant figures）小学不教</td></tr>
-<tr class="s-has"><td class="nm">Square and cube numbers<span class="age">11–14 岁</span></td><td class="ours">g7b「会求一个数的平方根与算术平方…」、g7b「会求一个数的立方根」</td><td class="why">七下 8.1 平方根与算术平方根（例1 p40、例3 p42）、8.2 立方根（例1 p49）</td></tr>
-<tr class="s-has"><td class="nm">Absolute value as distance<span class="age">11–12 岁</span></td><td class="ours">g7a「会求有理数的绝对值」</td><td class="why">七上 1.2 绝对值定义为数轴上到原点的距离（例4 p13）；比较大小另见例5 p15</td></tr>
-<tr class="s-has"><td class="nm">Powers of Ten Notation<span class="age">12–14 岁</span></td><td class="ours">g7a「会用科学记数法表示较大的数」</td><td class="why">七上 2.3 科学记数法（例5 p55），正反互化</td></tr>
-<tr class="s-has"><td class="nm">Number Sets &amp; Infinity<span class="age">13–14 岁</span></td><td class="ours">g7b「能说出无理数、实数的意义」</td><td class="why">七下 8.3 实数：无理数与有理数、实数与数轴上的点一一对应（p52–p55，附「为什么 √2 不是有理数」p58）。未免夸大：「无限性」教材未展开，本条按「区分有理/无理 + 数轴定位」判 has</td></tr></tbody></table>
-<h3>前置断层<span class="n">教了结论，没教前提</span></h3>
-<div class="card"><p class="k">两端都落在本域的硬前置边 61 条</p>
-<p>它不问「谁先教」，只问「缺了哪一环」。一条断层只说明「这一环我们没写下来」，不等于孩子一定不会，更不等于教材漏教。</p>
-<p><b>真断层 0 条</b>（终点我有、起点我无）：</p><ul class="breaks"><li>（无）</li></ul>
-<p><b>半断层 1 条</b>（终点我有、起点只是形有）：</p><ul class="breaks"><li><b>Representing numbers to 1000</b>（形有）→ <b>Numbers to 10,000</b>（有）</li></ul>
+<p><b>真断层 2 条</b>（终点我有、起点我无）：</p><ul class="breaks"><li>缺 <b>Probability as a Fraction</b> → 却教了 <b>The 0-to-1 Probability Scale</b></li><li>缺 <b>Complementary events</b> → 却教了 <b>Probability models</b></li></ul>
+<p><b>半断层 2 条</b>（终点我有、起点只是形有）：</p><ul class="breaks"><li><b>Simple Chance Experiments</b>（形有）→ <b>Experimental probability</b>（有）</li><li><b>Equally Likely Outcomes</b>（形有）→ <b>Calculating Simple Probability</b>（有）</li></ul>
 </div></section>
 <section id="d-Data--Statistics" class="dom" hidden>
-<h2>数据与统计<i class="en">Data &amp; Statistics</i><span class="n">5–14 岁 · 44 条 · 教材覆盖 82% · 概念化 61%</span></h2>
+<h2><small class="path">三、应用数学与交叉学科 › 数理统计</small>数据与统计<i class="en">Data &amp; Statistics</i><span class="n">5–14 岁 · 44 条 · 教材覆盖 82% · 概念化 61%</span></h2>
 <div class="bar"><span class="seg has" style="width:61.36%"><b>27</b></span><span class="seg form" style="width:20.45%"><b>9</b></span><span class="seg none" style="width:18.18%"><b>8</b></span></div>
 <div class="scale"><span>0</span><span>有 27 · 形有 9 · 学前有 0 · 无 8</span><span>44</span></div>
 <h3>形有<span class="n">9 条 · 教材有、概念层空</span></h3>
@@ -1011,68 +1079,6 @@ button { font-family: inherit; cursor: pointer; }
 <p>它不问「谁先教」，只问「缺了哪一环」。一条断层只说明「这一环我们没写下来」，不等于孩子一定不会，更不等于教材漏教。</p>
 <p><b>真断层 2 条</b>（终点我有、起点我无）：</p><ul class="breaks"><li>缺 <b>Validating and describing categorical data</b> → 却教了 <b>Comparing data sets digitally</b></li><li>缺 <b>Validating and describing categorical data</b> → 却教了 <b>Planning a statistical investigation</b></li></ul>
 <p><b>半断层 10 条</b>（终点我有、起点只是形有）：</p><ul class="breaks"><li><b>What was measured, and how</b>（形有）→ <b>Describing distributions</b>（有）</li><li><b>Average distance from the mean</b>（形有）→ <b>How far apart two groups are</b>（有）</li><li><b>Pictograms and tally charts</b>（形有）→ <b>Collecting data for a question</b>（有）</li><li><b>Pictograms and tally charts</b>（形有）→ <b>Carrying out a statistical investigation</b>（有）</li><li><b>Pictograms and tally charts</b>（形有）→ <b>Scaled picture and bar graphs</b>（有）</li><li><b>Statistical Analysis Vocabulary</b>（形有）→ <b>Averages and range</b>（有）</li><li><b>Data Display Vocabulary</b>（形有）→ <b>Pie charts</b>（有）</li><li><b>Data Display Vocabulary</b>（形有）→ <b>Bar graphs</b>（有）</li><li><b>Data Display Vocabulary</b>（形有）→ <b>Line graphs</b>（有）</li><li><b>Data Display Vocabulary</b>（形有）→ <b>Scaled picture and bar graphs</b>（有）</li></ul>
-</div></section>
-<section id="d-Probability" class="dom" hidden>
-<h2>概率<i class="en">Probability</i><span class="n">6–14 岁 · 14 条 · 教材覆盖 71% · 概念化 57%</span></h2>
-<div class="bar"><span class="seg has" style="width:57.14%"><b>8</b></span><span class="seg form" style="width:14.29%"><b>2</b></span><span class="seg none" style="width:28.57%"><b>4</b></span></div>
-<div class="scale"><span>0</span><span>有 8 · 形有 2 · 学前有 0 · 无 4</span><span>14</span></div>
-<h3>形有<span class="n">2 条 · 教材有、概念层空</span></h3>
-<p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
-<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Simple Chance Experiments<span class="age">8–10 岁</span></td><td class="ours">—</td><td class="why">五年级上 p100-102 有三次成形实验：全班每人掷一次硬币并统计、盒中摸棋子每次放回摇匀重复 20 次、8 个小组汇总（红 123 次 / 黄 37 次）并「打开盒子验证判断」。教材有形，概念层只有「知道可能性有大小」「会用数量多少判断」，做实验、记录、汇总这三步一条没抽</td></tr>
-<tr class="s-form"><td class="nm">Equally Likely Outcomes<span class="age">8–11 岁</span></td><td class="ours">—</td><td class="why">五年级上 p98-99 出现「通过掷硬币确定谁开球比较公平」——「公平」就是等可能，但「等可能」这个词和判断方法（每个结果机会一样 / 转盘扇面一样大）没有成概念。p103 反倒全是不等可能的转盘与卡片</td></tr></tbody></table>
-<h3>无<span class="n">4 条 · 教材不编、指南也没有</span></h3>
-<p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>
-<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Probability as a Fraction<span class="age">9–11 岁</span></td><td class="ours">—</td><td class="why">五年级上 整个可能性单元没有出现一个分数表示概率。人教版把「用分数表示概率」放到初中（九年级概率初步）</td></tr>
-<tr class="s-none"><td class="nm">Independent and dependent events<span class="age">9–13 岁</span></td><td class="ours">—</td><td class="why">教材有「每次摸出后放回去摇匀」这个操作（保证前后独立），但从不讲独立与相依，也不做「有放回 / 无放回」的对比</td></tr>
-<tr class="s-none"><td class="nm">Complementary events<span class="age">10–13 岁</span></td><td class="ours">—</td><td class="why">互斥事件概率和为 1、P(非A)=1−P(A)，小学不教</td></tr>
-<tr class="s-none"><td class="nm">Sets &amp; Venn Diagrams<span class="age">12–14 岁</span></td><td class="ours">—</td><td class="why">集合、交集并集、韦恩图，小学不教</td></tr></tbody></table>
-<h3>有<span class="n">8 条 · 已经对上的</span></h3>
-<table><thead><tr><th>Marble 的一条</th><th>我方概念</th><th>说明</th></tr></thead><tbody><tr class="s-has"><td class="nm">Likelihood Language<span class="age">6–8 岁</span></td><td class="ours">g5a「知道事件发生的可能性有大小」</td><td class="why">五年级上 u7「可能性」（p98-99）成单元：「掷一枚硬币它一定会落下来」「太阳不可能从西边升起」「地球肯定每天都在转动」。但只有「一定 / 可能 / 不可能」三档，没有 certain / likely / even chance / unlikely 这条连续程度词。合同类内容，晚 4 年</td></tr>
-<tr class="s-has"><td class="nm">Ordering Likelihoods<span class="age">8–10 岁</span></td><td class="ours">g5a「会用数量的多少判断可能性的大…」</td><td class="why">「会用数量的多少判断可能性的大小」五年级上 u7：p100「摸出哪种颜色棋子的可能性最大？最小？」、p103 转盘与卡片（故事 5 张 / 唱歌 3 张 / 跳舞 1 张）。但只做两者比大小与「最」，不做把若干事件排成一列</td></tr>
-<tr class="s-has"><td class="nm">Experimental probability<span class="age">10–13 岁</span></td><td class="ours">hn「会用大量重复试验中频率的稳定…」</td><td class="why">湘教版九下 4.3 用频率估计概率：掷硬币试验（p135）、例瓷砖合格品（p136）、频率稳定后估计概率（p139）。**借自湘教版**：人教 2024 版九上没有概率章，手上的九下 PDF 又是 2013 旧版（概率在旧版九上第25章），故用湘教版九下第4章补。</td></tr>
-<tr class="s-has"><td class="nm">Calculating Simple Probability<span class="age">10–13 岁</span></td><td class="ours">hn「能说出概率的意义：用刻画事件…」、hn「会在等可能试验中用 P(A)…」</td><td class="why">湘教版九下 4.2.1 概率的概念（p124 摸球 1/2、转盘 1/3）与 4.2.1 的 P(A)=m/n（p125）。**借自湘教版**：人教 2024 版九上没有概率章，手上的九下 PDF 又是 2013 旧版（概率在旧版九上第25章），故用湘教版九下第4章补。</td></tr>
-<tr class="s-has"><td class="nm">The 0-to-1 Probability Scale<span class="age">10–12 岁</span></td><td class="ours">hn「会在等可能试验中用 P(A)…」</td><td class="why">湘教版九下 4.2.1（p125）：0≤m≤n 推出 0≤P(A)≤1，必然事件 P=1、不可能事件 P=0，附可能性数轴图。**借自湘教版**：人教 2024 版九上没有概率章，手上的九下 PDF 又是 2013 旧版（概率在旧版九上第25章），故用湘教版九下第4章补。</td></tr>
-<tr class="s-has"><td class="nm">Simulating chance events<span class="age">12–13 岁</span></td><td class="ours">hn「会用大量重复试验中频率的稳定…」</td><td class="why">湘教版九下 4.3「IT 教室 用计算机模拟掷硬币试验」（p139–p140）：用 RAND/COUNTIF 模拟 5000 次掷币看频率。**借自湘教版**：人教 2024 版九上没有概率章，手上的九下 PDF 又是 2013 旧版（概率在旧版九上第25章），故用湘教版九下第4章补。</td></tr>
-<tr class="s-has"><td class="nm">Tree diagrams<span class="age">12–14 岁</span></td><td class="ours">hn「会用列表法与树状图法不重不漏…」</td><td class="why">湘教版九下 4.2.2 树状图法（p129 剪刀石头布）与例2（p129–p130）三人传球树状图（8 种结果）。**借自湘教版**：人教 2024 版九上没有概率章，手上的九下 PDF 又是 2013 旧版（概率在旧版九上第25章），故用湘教版九下第4章补。</td></tr>
-<tr class="s-has"><td class="nm">Probability models<span class="age">12–13 岁</span></td><td class="ours">hn「能说出概率的意义：用刻画事件…」、hn「会用列表法与树状图法不重不漏…」</td><td class="why">湘教版九下 4.2：等可能模型（n 种等可能结果各 1/n）＋ 4.3 频率模型，两类模型都讲到了。**借自湘教版**：人教 2024 版九上没有概率章，手上的九下 PDF 又是 2013 旧版（概率在旧版九上第25章），故用湘教版九下第4章补。</td></tr></tbody></table>
-<h3>前置断层<span class="n">教了结论，没教前提</span></h3>
-<div class="card"><p class="k">两端都落在本域的硬前置边 20 条</p>
-<p>它不问「谁先教」，只问「缺了哪一环」。一条断层只说明「这一环我们没写下来」，不等于孩子一定不会，更不等于教材漏教。</p>
-<p><b>真断层 2 条</b>（终点我有、起点我无）：</p><ul class="breaks"><li>缺 <b>Probability as a Fraction</b> → 却教了 <b>The 0-to-1 Probability Scale</b></li><li>缺 <b>Complementary events</b> → 却教了 <b>Probability models</b></li></ul>
-<p><b>半断层 2 条</b>（终点我有、起点只是形有）：</p><ul class="breaks"><li><b>Simple Chance Experiments</b>（形有）→ <b>Experimental probability</b>（有）</li><li><b>Equally Likely Outcomes</b>（形有）→ <b>Calculating Simple Probability</b>（有）</li></ul>
-</div></section>
-<section id="d-Ratio--Proportion" class="dom" hidden>
-<h2>比与比例<i class="en">Ratio &amp; Proportion</i><span class="n">9–14 岁 · 18 条 · 教材覆盖 89% · 概念化 67%</span></h2>
-<div class="bar"><span class="seg has" style="width:66.67%"><b>12</b></span><span class="seg form" style="width:22.22%"><b>4</b></span><span class="seg none" style="width:11.11%"><b>2</b></span></div>
-<div class="scale"><span>0</span><span>有 12 · 形有 4 · 学前有 0 · 无 2</span><span>18</span></div>
-<h3>形有<span class="n">4 条 · 教材有、概念层空</span></h3>
-<p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
-<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Percentages (age 9+)<span class="age">9–11 岁</span></td><td class="ours">—</td><td class="why">百分数意义 六年级上 u7 成条、比例 六年级下 成条；但「部分-部分 / 部分-整体」这组区分、以及「比」本身的意义，全 12 册无新授，只在 六年级下 p83-84 整理和复习以填表形式要求回忆（已补录 c:sup-math-g6b-u7-s2）</td></tr>
-<tr class="s-form"><td class="nm">Ratio Tables and Double Number Lines<span class="age">10–13 岁</span></td><td class="ours">—</td><td class="why">正比例 p44-45 就是用表格与图象表示对应关系（含「小明买的米数是小丽的 2 倍，花的钱是几倍」），表格有了；双数轴（double number line）人教版不用</td></tr>
-<tr class="s-form"><td class="nm">Ratio Notation<span class="age">11–13 岁</span></td><td class="ours">—</td><td class="why">比号记法 a:b 全程在用（比例尺 1:5000000、模型 1:10），p52 要求「一般把比例尺写成前项或后项是 1」（化简比的应用）。但比的定义、前项后项、最简单的整数比：全 12 册无新授，只到 六年级下 p83-84 整理和复习以「填表回忆」形式出现（已补录 c:sup-math-g6b-u7-s2）</td></tr>
-<tr class="s-form"><td class="nm">Proportional Reasoning Vocabulary<span class="age">11–13 岁</span></td><td class="ours">—</td><td class="why">比例、正比例、反比例、比例尺这些词 六年级下 都有并成条（g6b-u5-g1/g2/g3）；rate、unit rate、scale factor、part-to-part 这一组没有对应词，也没有「比」与「比值的区别」</td></tr></tbody></table>
-<h3>无<span class="n">2 条 · 教材不编、指南也没有</span></h3>
-<p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>
-<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Bar Models for Ratios<span class="age">9–12 岁</span></td><td class="ours">—</td><td class="why">条形模型 / 线段图表示比与部分-整体。人教版不用这套表征：比例关系用「表格 + 图象」（六年级下 p44-45），线段图只用于分数应用题</td></tr>
-<tr class="s-none"><td class="nm">Dividing Quantities by Ratio<span class="age">11–13 岁</span></td><td class="ours">—</td><td class="why">★ 2024 版把 六年级上「比」整单元删掉了（六年级上 目录：确定位置 / 分数乘法 / 分数除法 / 生活中的负数 / 圆 / 体育中的数学 / 百分数 / 水是生命之源 / 复习与关联）。按比分配原本是旧版 六年级上 u4「比的应用」唯一的落点，随之消失。六年级下 p59-60「用比例解决问题」是正比例、反比例解法，不是把总量按比拆份。全 六年级下 搜「分配」只在整理和复习 p76 出现一次</td></tr></tbody></table>
-<h3>有<span class="n">12 条 · 已经对上的</span></h3>
-<table><thead><tr><th>Marble 的一条</th><th>我方概念</th><th>说明</th></tr></thead><tbody><tr class="s-has"><td class="nm">Scale and similar shapes<span class="age">10–13 岁</span></td><td class="ours">g6b「图形的放大与缩小：按 n:1…」</td><td class="why">六年级下 p57-59「图形的放大与缩小」成节：按 2:1 放大后比较内角、边长、周长「什么变了什么没变」，p61 还问「面积与边长是按相同的比变化的吗」。教材有形，概念层没有「相似」「相似比」这条</td></tr>
-<tr class="s-has"><td class="nm">Calculating Percentages<span class="age">10–13 岁</span></td><td class="ours">g6a「会算折扣、利息、增长率这类百…」</td><td class="why">「会算折扣、利息、增长率这类百分数问题」六年级上 u7</td></tr>
-<tr class="s-has"><td class="nm">Ratio Problems<span class="age">10–13 岁</span></td><td class="ours">g6b「会用比例解决水费、用电天数这…」</td><td class="why">六年级下 p59-60「用比例解决问题」：水费一题按「水费与吨数的比值一定」列比例求未知。但这条落在「按比分配」上的那半句在 2024 版找不到落点，见 Dividing Quantities by Ratio</td></tr>
-<tr class="s-has"><td class="nm">Unequal Sharing with Fractions<span class="age">10–11 岁</span></td><td class="ours">g6a「会解决「已知一个数的几分之几…」、g6b「会用比例解决水费、用电天数这…」</td><td class="why">人教版不用「不等分配」这个说法，同类问题放在分数应用（「已知一个数的几分之几是多少，求这个数」六年级上 u3）与用比例解决问题里</td></tr>
-<tr class="s-has"><td class="nm">Scale drawings and maps<span class="age">11–13 岁</span></td><td class="ours">g6b「会用比例尺求图上距离和实际距…」</td><td class="why">「会用比例尺求图上距离和实际距离」六年级下 u4 第 3 节（p51-55），数值比例尺、线段比例尺、2:1 放大图都讲了</td></tr>
-<tr class="s-has"><td class="nm">One Quantity as a Fraction<span class="age">11–13 岁</span></td><td class="ours">g5b「分数与除法的关系：a ÷ b…」</td><td class="why">五年级下 u5 有「分数与除法」整节（a÷b = a/b，「求一个数是另一个数的几分之几」），但概念层只抽了分数的意义、真假分数、基本性质、约分通分、互化，没有这一条</td></tr>
-<tr class="s-has"><td class="nm">Percentages as Fractions<span class="age">11–13 岁</span></td><td class="ours">g6a「理解百分数的意义」</td><td class="why">「理解百分数的意义」六年级上 u7，含百分数与分数、小数互化</td></tr>
-<tr class="s-has"><td class="nm">Area and volume unit conversions<span class="age">11–13 岁</span></td><td class="ours">g3b「会进行面积单位之间的换算」、g5b「认识容积：容器所能容纳物体的…」</td><td class="why">面积单位换算 三年级下 u4 成条；容积与升、毫升 五年级下 u3 已补录。但「1 立方分米 = 1 升」与体积单位进率（1000）没有成条——Marble 把这条挂在「换算因子的平方 / 立方」上，人教版是分开讲的</td></tr>
-<tr class="s-has"><td class="nm">Compound Units<span class="age">12–14 岁</span></td><td class="ours">g4a「用「路程 = 速度 × 时间…」</td><td class="why">速度 = 路程 ÷ 时间 四年级上 u5 成条；单价（元/件）散在 二年级上、四年级上。密度（质量÷体积）人教版小学不教，复合单位的写法（m/s、元/kg）未成概念</td></tr>
-<tr class="s-has"><td class="nm">Proportion<span class="age">12–14 岁</span></td><td class="ours">g6b「认识正比例和反比例关系」</td><td class="why">「认识正比例和反比例关系」六年级下 u4 第 2 节（p43-50），含 y/x=k、xy=k 与图象是直线</td></tr>
-<tr class="s-has"><td class="nm">Area from scale drawings<span class="age">12–13 岁</span></td><td class="ours">g9b「会用相似三角形的性质（对应线…」</td><td class="why">九下 27.2 相似三角形性质：面积比等于相似比的平方（p39 定理与例3 p40）。此前判 form 因「只讲比例尺长度换算」，面积缩放这一层现已覆盖</td></tr>
-<tr class="s-has"><td class="nm">Percentages (age 12+)<span class="age">12–14 岁</span></td><td class="ours">g6a「会算折扣、利息、增长率这类百…」、g6b「会算折扣、成数、税率、利率四…」</td><td class="why">增长率、折扣、成数、税率、利率 六年级上 u7 与 六年级下 u2 成条；「已知变化后的值求原值」在 六年级上 u7 的连续变化题里有</td></tr></tbody></table>
-<h3>前置断层<span class="n">教了结论，没教前提</span></h3>
-<div class="card"><p class="k">两端都落在本域的硬前置边 30 条</p>
-<p>它不问「谁先教」，只问「缺了哪一环」。一条断层只说明「这一环我们没写下来」，不等于孩子一定不会，更不等于教材漏教。</p>
-<p><b>真断层 3 条</b>（终点我有、起点我无）：</p><ul class="breaks"><li>缺 <b>Bar Models for Ratios</b> → 却教了 <b>Unequal Sharing with Fractions</b></li><li>缺 <b>Bar Models for Ratios</b> → 却教了 <b>Ratio Problems</b></li><li>缺 <b>Dividing Quantities by Ratio</b> → 却教了 <b>Proportion</b></li></ul>
-<p><b>半断层 10 条</b>（终点我有、起点只是形有）：</p><ul class="breaks"><li><b>Proportional Reasoning Vocabulary</b>（形有）→ <b>Scale drawings and maps</b>（有）</li><li><b>Proportional Reasoning Vocabulary</b>（形有）→ <b>Proportion</b>（有）</li><li><b>Proportional Reasoning Vocabulary</b>（形有）→ <b>Compound Units</b>（有）</li><li><b>Percentages (age 9+)</b>（形有）→ <b>Scale and similar shapes</b>（有）</li><li><b>Percentages (age 9+)</b>（形有）→ <b>Unequal Sharing with Fractions</b>（有）</li><li><b>Percentages (age 9+)</b>（形有）→ <b>Ratio Problems</b>（有）</li><li><b>Percentages (age 9+)</b>（形有）→ <b>Calculating Percentages</b>（有）</li><li><b>Ratio Tables and Double Number Lines</b>（形有）→ <b>Proportion</b>（有）</li><li><b>Ratio Notation</b>（形有）→ <b>Scale drawings and maps</b>（有）</li><li><b>Ratio Notation</b>（形有）→ <b>Proportion</b>（有）</li></ul>
 </div></section>
 
   <footer>

@@ -88,12 +88,31 @@ if sup_drop:
 missing = sorted((set(by_theme) | {UNIT_THEME[c["unit_id"]] for c in sup}) - set(themes))
 if missing:
     raise SystemExit("有主题没在 marble_map.json 里挂 domain：%s" % missing)
+import math_taxonomy as MT                                  # noqa: E402
+
+# 树里有两枝是「它没有对口域」的补位子分支（数论、解析几何）：人教主题在 marble_map 里
+# 仍按 Marble 的切法挂着（因数与倍数→乘除、位置与方向→几何），但树上已挪进补位枝。
+# 不摘出来的话，这里的乘除会比 marble.html 多 3 条、几何多 6 条，两份报告就对不上。
+_T2S, _T2D = MT.theme_sub(), MT.theme_domain()
+rehomed = {t: _T2S[t] for t in themes if MT.sub_of(_T2D[t]) != _T2S[t]}
+
 our_orig = collections.Counter()
 for t, n in by_theme.items():
-    our_orig[themes[t]["domain"]] += n
+    if t not in rehomed:
+        our_orig[themes[t]["domain"]] += n
 our_sup = collections.Counter()
 for c in sup:
-    our_sup[themes[UNIT_THEME[c["unit_id"]]]["domain"]] += 1
+    t = UNIT_THEME[c["unit_id"]]
+    if t not in rehomed:
+        our_sup[themes[t]["domain"]] += 1
+fill_orig, fill_sup = collections.Counter(), collections.Counter()
+for t, n in by_theme.items():
+    if t in rehomed:
+        fill_orig[rehomed[t]] += n
+for c in sup:
+    t = UNIT_THEME[c["unit_id"]]
+    if t in rehomed:
+        fill_sup[rehomed[t]] += 1
 our = collections.Counter()
 for d in set(our_orig) | set(our_sup):
     our[d] = our_orig.get(d, 0) + our_sup.get(d, 0)
@@ -101,10 +120,9 @@ mar = collections.Counter(x["domain"] for x in mpri)
 
 N_OUR_ORIG, N_OUR_SUP = len(main), len(sup)
 RATE = len(mpri) / float(N_OUR_ORIG + N_OUR_SUP)   # 补录后才是完整口径
-rows = []
-for d in sorted(set(list(mar) + list(our)), key=lambda k: -mar.get(k, 0)):
-    m, o = mar.get(d, 0), our.get(d, 0)
-    want = o * RATE                            # 按整体粒度折算「该有多少条」
+def verd(m, o, rate=RATE):
+    """判定：用「相对整体粒度」的偏离，不用原始倍数。阈值 ±8% / ±25%，与 marble.html 同一条。"""
+    want = o * rate                            # 按整体粒度折算「该有多少条」
     gap = m - want
     # 判定必须用「相对整体粒度」的偏离，不能用原始倍数：
     # Fractions 59:34 = 1.74，看着像「它更细」，但整体它是我 2.36 倍，
@@ -124,11 +142,18 @@ for d in sorted(set(list(mar) + list(our)), key=lambda k: -mar.get(k, 0)):
         verdict = "我略细"
     else:
         verdict = "我细得多"
-    gap = (m - o * RATE) if (o and m) else (m or -o)
-    rows.append({"domain": d, "cn": DOMAIN_CN.get(d, ""), "mar": m, "our": o,
-                 "orig": our_orig.get(d, 0), "sup": our_sup.get(d, 0),
-                 "want": want, "gap": gap, "dev": dev,
-                 "ratio": (m / o if o else None), "verdict": verdict})
+    gap = (m - o * rate) if (o and m) else (m or -o)
+    return {"want": want, "gap": gap, "dev": dev, "verdict": verdict,
+            "ratio": (m / o if o else None)}
+
+
+rows, by_dom = [], {}
+for d in sorted(set(list(mar) + list(our)), key=lambda k: -mar.get(k, 0)):
+    r = {"domain": d, "cn": DOMAIN_CN.get(d, ""), "mar": mar.get(d, 0),
+         "our": our.get(d, 0), "orig": our_orig.get(d, 0), "sup": our_sup.get(d, 0)}
+    r.update(verd(r["mar"], r["our"]))
+    rows.append(r)
+    by_dom[d] = r
 
 def dn(d):
     """英文 domain 名 + 中文——表里第一次出现时不让人猜。"""
@@ -193,17 +218,72 @@ A("② Marble 侧取 5–13 岁整段落入的条目，前后各放宽 1 岁，�
 A("③ 我方用 **%d 条 = 进图 %d + 补录 %d**；补录条目同样是「一个板块一条」的教材目标粒度，"
   "没有按 Marble 的 micro-topic 拆细。" % (N_OUR_ORIG + N_OUR_SUP, N_OUR_ORIG, N_OUR_SUP))
 A("")
-A("## 1. 领域密度矩阵")
+A("## 1. 领域密度矩阵（按三层分类）")
 A("")
 A("「折算」= 合计条数 × %.2f，即**如果按 Marble 的粒度切，这个领域该有多少条**。"
   "缺口为正 = 它在这里比我们细（我们缺），为负 = 我们比它细。" % RATE)
 A("")
-A("| Marble domain | Marble（小学段） | 进图 | 补录 | 合计 | 折算 | 缺口 | 判定 |")
-A("|---|---:|---:|---:|---:|---:|---:|---|")
-for r in rows:
-    A("| %s | %d | %d | %d | %d | %.0f | %+.0f | %s |"
-      % (dn(r["domain"]), r["mar"], r["orig"], r["sup"], r["our"],
-         r["want"], r["gap"], r["verdict"]))
+A("表按 <code>docs/math-taxonomy.md</code> 那棵树排：块（一 / 二 / 三）→ 分支（代数学、"
+  "几何学与拓扑学、分析学、离散数学）→ 子分支（算术、数论、初等代数、欧几里得几何、解析几何、"
+  "概率论、数理统计、数学思维与推理）→ 域行。**带行只做小计，判定以域行为准**；带行的判定是"
+  "把成员域加总后套同一条阈值，用来看整枝的粗细。两枝补位子分支（数论、解析几何）它那侧没有"
+  "对口域、只有我方条数：教材「因数与倍数」「位置与方向」两条主题（本表小学切片里 %d 条 / %d 条）"
+  "已从乘除、几何里摘出来。" % (fill_orig["数论"] + fill_sup["数论"],
+                                fill_orig["解析几何"] + fill_sup["解析几何"]))
+A("")
+A("| 层 | 域 / 子分支 | 它（小学段） | 进图 | 补录 | 合计 | 折算 | 缺口 | 判定 |")
+A("|---|---|---:|---:|---:|---:|---:|---:|---|")
+
+_gs = MT.groups()
+_buf, _rbuf = [], []
+for _g in _gs:                       # 第一遍：给每个带记下它名下的子分支
+    if _g["kind"] == "block":
+        _buf, _rbuf = [], []
+        _g["subs"] = _buf
+    elif _g["kind"] == "branch":
+        _rbuf = []
+        _g["subs"] = _rbuf
+    else:
+        _buf.append(_g)
+        _rbuf.append(_g)
+        _g["subs"] = [_g]
+
+
+def _band(label, level, subs):
+    rs = [by_dom[d] for s in subs for d in s["domains"] if d in by_dom]
+    m = sum(r["mar"] for r in rs)
+    e = sum(r["orig"] for r in rs)
+    u = sum(r["sup"] for r in rs)
+    o = sum(r["our"] for r in rs) + sum(fill_orig[s["cn"]] + fill_sup[s["cn"]] for s in subs)
+    v = verd(m, o)
+    A("| **%s** | **%s** | **%d** | **%d** | **%d** | **%d** | %s | %+.0f | %s |"
+      % (level, label, m, e, u, o, "—" if not m else "%.0f" % v["want"],
+         v["gap"], v["verdict"]))
+
+
+for _g in _gs:
+    if _g["kind"] == "block":
+        _band("%s、%s" % (_g["no"], _g["cn"]), "块", _g["subs"])
+    elif _g["kind"] == "branch":
+        _band(_g["cn"], "分支", _g["subs"])
+    else:
+        n = len(_g["domains"])
+        _band(_g["cn"] + ("（%d 个域）" % n if n else ""), "子分支", [_g])
+        for d in _g["domains"]:
+            if d in by_dom:
+                r = by_dom[d]
+                A("| 域 | %s | %d | %d | %d | %d | %s | %+.0f | %s |"
+                  % (dn(d), r["mar"], r["orig"], r["sup"], r["our"],
+                     "—" if not r["mar"] else "%.0f" % r["want"],
+                     r["gap"], r["verdict"]))
+A("")
+A("没有出生的分支不出行：一、数学基础与逻辑的 数理逻辑 / 集合论 / 范畴论，二、纯数学下的"
+  " 分析学（微积分、实分析与复分析、微分方程、泛函分析、调和分析）与 离散数学（组合数学、"
+  "图论），代数学下的 线性代数 / 抽象代数，几何学下的 微分几何 / 代数几何 / 拓扑学，"
+  "三、应用与交叉的 运筹学与最优化 / 计算数学 / 博弈论 / 信息论与密码学 / 金融数学，"
+  "共 20 个结构位——K-12 教材与 Marble 数学两侧都空（Marble 数学只到 15 岁，"
+  "`data/marble_hs/` 的高中与预科扩展里没有数学）。它们在 <code>marble.html</code> 里压成"
+  "一行小字，证明这棵树是完整的，而不是「只画有数的部分」。")
 A("")
 A("按缺口排序（只看两边都有的）：")
 A("")
@@ -232,10 +312,18 @@ A("")
 A("### 2.2 只有我有")
 A("")
 only_our = [r for r in rows if r["mar"] == 0]
-if not only_our:
+if not only_our and not fill_orig:
     A("（无。但「只有我有」在领域层看不出来——教材特有的东西散在主题里，见 2.3 的反向项）")
+elif not only_our:
+    A("域行里没有「只有我有」的一行（每个 Marble 域我们都有对应主题）；"
+      "真正的单边项在两枝补位子分支上——")
+    A("")
 for r in only_our:
     A("- **%s** %d 条" % (dn(r["domain"]), r["our"]))
+for _s, _n in sorted(fill_orig.items(), key=lambda kv: -kv[1]):
+    A("- **%s** %d 条（补位子分支：它那侧没有对口域，报名列在%s里）"
+      % (_s, _n + fill_sup.get(_s, 0),
+         "、".join(dn(_T2D[t]) for t in rehomed if rehomed[t] == _s)))
 A("")
 A("### 2.3 两边都有，但相对整体粒度偏离 ≥ 25%")
 A("")

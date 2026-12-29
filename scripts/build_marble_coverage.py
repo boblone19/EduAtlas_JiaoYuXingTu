@@ -155,6 +155,58 @@ if bad:
 # 之前是照 marble_coverage.json 里域的先后画（那是判定时随手排的），读起来没有任何线索。
 res.sort(key=lambda r: (r["alo"], r["ahi"], -r["n"], r["cn"]))
 
+# ---- 归位到 math_taxonomy 那棵树（D-725）：块 / 分支 / 子分支 / 域 ----
+# 域自己仍按起始年龄排，但整页先按树走一遍，读起来才是「算术 → 数论 → 初等代数」这种层次。
+# 带行只做小计（覆盖 / 概念化按条数加权），不带判定：判定的单位是域。
+import math_taxonomy as MT                                     # noqa: E402
+
+_by_dom = {r["domain"]: r for r in res}
+_gs = MT.groups()
+_buf, _rbuf = [], []
+for _g in _gs:
+    if _g["kind"] == "block":
+        _buf, _rbuf = [], []
+        _g["subs"] = _buf
+    elif _g["kind"] == "branch":
+        _rbuf = []
+        _g["subs"] = _rbuf
+    else:
+        _buf.append(_g)
+        _rbuf.append(_g)
+        _g["subs"] = [_g]
+_sub_by_name = {g["cn"]: g for g in _gs if g["kind"] == "sub"}
+def _path(domain):
+    parts = []
+    for g in _gs:
+        if g["kind"] == "block" and any(domain in x["domains"] for x in g["subs"]):
+            parts = ["%s、%s" % (g["no"], g["cn"])]
+        elif g["kind"] == "branch" and any(domain in x["domains"] for x in g["subs"]):
+            parts = parts[:1] + [g["cn"]]
+    parts.append(MT.sub_of(domain) or "未归位")
+    return " › ".join(parts)
+
+
+DOM_PATH = {r["domain"]: _path(r["domain"]) for r in res}
+
+# 小节与 tab 也按树序：子分支内保留「起始年龄小的在前」。
+_ix = {d: i for i, d in enumerate(d for g in _gs if g["kind"] == "sub" for d in g["domains"])}
+res.sort(key=lambda r: (_ix.get(r["domain"], 999), r["alo"], r["ahi"], -r["n"], r["cn"]))
+
+
+def agg(rows):
+    """带行小计：条数直接加，两个百分比按条数重新算（不是百分比平均）。"""
+    if not rows:
+        return None
+    n = sum(r["n"] for r in rows)
+    pn = sum(r["pn"] for r in rows)
+    c = {k: sum(r["cnt"][k] for r in rows) for k in ("has", "form", "guide", "none")}
+    pc = {k: sum(r["pcnt"][k] for r in rows) for k in ("has", "form", "guide", "none")}
+    return {"n": n, "pn": pn, "cnt": c, "pcnt": pc, "rows": rows,
+            "cover": (c["has"] + c["form"]) / float(n) if n else 0,
+            "concept": c["has"] / float(n) if n else 0,
+            "pcover": (pc["has"] + pc["form"]) / float(pn) if pn else 0}
+
+
 judged = {r["domain"] for r in res}
 todo = [(d, all_n.get(d, 0)) for d in DOMAIN_CN if d not in judged]
 todo.sort(key=lambda x: -x[1])
@@ -170,15 +222,39 @@ A("> 基准面：Marble `data/topics.json` 里 Mathematics 某 domain 的**全�
 A("")
 A("## 总览")
 A("")
-A("域按**起始年龄**排（小的在前），同龄按跨度、再按条数。这个顺序不是 Marble 给的，是这里定的："
-  "它读起来等于「孩子几岁会撞上这一块」。")
+A("表按 <code>docs/math-taxonomy.md</code> 的树排：块 → 分支 → 子分支 → 域。**带行（加粗）只做"
+  "小计**：条数直接加，两个百分比按条数重新算，不是百分比平均；判定的单位仍是域。"
+  "同一子分支内的域按**起始年龄**排（小的在前），同龄按跨度、再按条数——这条顺序不是 Marble 给的，"
+  "是这里定的：它读起来等于「孩子几岁会撞上这一块」。")
 A("")
-A("| 域 | 年龄 | 基准条数 | 其中小学段 | 有 | 形有 | 学前有 | 无 | 全量覆盖 | 全量概念化 | 小学段覆盖 |")
+A("| 域（按三层树排） | 年龄 | 基准条数 | 其中小学段 | 有 | 形有 | 学前有 | 无 | 全量覆盖 | 全量概念化 | 小学段覆盖 |")
 A("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
-for r in res:
-    A("| %s | %d–%d 岁 | %d | %d | %d | %d | %d | %d | %.0f%% | %.0f%% | %.0f%% |"
-      % (r["cn"], r["alo"], r["ahi"], r["n"], r["pn"], r["cnt"]["has"], r["cnt"]["form"],
-         r["cnt"]["guide"], r["cnt"]["none"], r["cover"] * 100, r["concept"] * 100, r["pcover"] * 100))
+def _md_band(label, a):
+    A("| **%s** | — | **%d** | **%d** | **%d** | **%d** | **%d** | **%d** | **%.0f%%** | **%.0f%%** | **%.0f%%** |"
+      % (label, a["n"], a["pn"],
+         a["cnt"]["has"], a["cnt"]["form"], a["cnt"]["guide"], a["cnt"]["none"],
+         a["cover"] * 100, a["concept"] * 100, a["pcover"] * 100))
+
+
+for _g in _gs:
+    if _g["kind"] == "block":
+        a = agg([r for s2 in _g["subs"] for d in s2["domains"] if (r := _by_dom.get(d))])
+        if a:
+            _md_band("%s、%s · %s" % (_g["no"], _g["cn"], _g["en"]), a)
+    elif _g["kind"] == "branch":
+        a = agg([r for s2 in _g["subs"] for d in s2["domains"] if (r := _by_dom.get(d))])
+        if a:
+            _md_band(_g["cn"], a)
+    else:
+        rows = [_by_dom[d] for d in _g["domains"] if d in _by_dom]
+        a = agg(rows)
+        if a:
+            _md_band(_g["cn"] + "", a)
+        for r in rows:
+            A("| %s · %s | %d–%d 岁 | %d | %d | %d | %d | %d | %d | %.0f%% | %.0f%% | %.0f%% |"
+              % (r["cn"], r["domain"], r["alo"], r["ahi"], r["n"], r["pn"], r["cnt"]["has"],
+                 r["cnt"]["form"], r["cnt"]["guide"], r["cnt"]["none"],
+                 r["cover"] * 100, r["concept"] * 100, r["pcover"] * 100))
 A("")
 A("四态：**有**＝我方有概念；**形有**＝教材有内容、概念层空（我们自己的洞）；"
   "**学前有**＝教材不编，但《3—6岁儿童学习与发展指南》数学认知里有这条目标（不是缺口）；"
@@ -240,6 +316,8 @@ for r in res:
     A("")
     A("## %s（%d–%d 岁）：%d 条，教材讲了 %.0f%%，概念化 %.0f%%"
       % (r["cn"], r["alo"], r["ahi"], n, r["cover"] * 100, r["concept"] * 100))
+    A("")
+    A("<code>%s</code>" % DOM_PATH[r["domain"]])
     A("")
     A("四态：**有** %d / **形有** %d / **学前有** %d / **无** %d。"
       "教材覆盖度 =（有+形有）/ %d = %.0f%%；概念化率 = 有 / %d = %.0f%%。"
@@ -368,8 +446,9 @@ def section(r, first):
                       esc(next((x["name"] for x in r["items"] if x["id"] == e["topicId"]), e["topicId"])))
                    for e in sorted(r["halfs"], key=lambda e: e["prerequisiteId"])) or "<li>（无）</li>"
     h = ['<section id="d-%s" class="dom"%s>' % (r["domain"].replace(" ", "-").replace("&", ""), "" if first else " hidden")]
-    h.append('<h2>%s<i class="en">%s</i><span class="n">%d–%d 岁 · %d 条 · 教材覆盖 %.0f%% · 概念化 %.0f%%</span></h2>'
-             % (r["cn"], esc(r["domain"]), r["alo"], r["ahi"], r["n"], r["cover"] * 100, r["concept"] * 100))
+    h.append('<h2><small class="path">%s</small>%s<i class="en">%s</i><span class="n">%d–%d 岁 · %d 条 · 教材覆盖 %.0f%% · 概念化 %.0f%%</span></h2>'
+             % (esc(DOM_PATH[r["domain"]]), r["cn"], esc(r["domain"]), r["alo"], r["ahi"],
+                r["n"], r["cover"] * 100, r["concept"] * 100))
     h.append('<div class="bar">%s</div>' % barhtml(r))
     h.append('<div class="scale"><span>0</span><span>有 %d · 形有 %d · 学前有 %d · 无 %d</span><span>%d</span></div>'
              % (r["cnt"]["has"], r["cnt"]["form"], r["cnt"]["guide"], r["cnt"]["none"], r["n"]))
@@ -409,8 +488,41 @@ tabs = "".join('<button class="tab%s" data-t="d-%s">%s<i class="en">%s</i><i>%d�
 
 
 secs = "\n".join(section(r, i == 0) for i, r in enumerate(res))
-over = "".join('<tr><td>%s<i class="en">%s</i></td><td class="ct">%d–%d 岁</td><td class="ct">%d</td><td class="ct">%d</td><td>%s</td><td class="ct">%.0f%%</td><td class="ct">%.0f%%</td><td class="ct">%.0f%%</td></tr>'
-               % (r["cn"], esc(r["domain"]), r["alo"], r["ahi"], r["n"], r["pn"], "已判", r["cover"] * 100, r["concept"] * 100, r["pcover"] * 100) for r in res)
+BD = ' style="background:var(--paper-2);font-weight:600"'
+
+
+def _html_band(label, a):
+    return ('<tr class="bd"%s><td>%s</td><td class="ct">—</td><td class="ct">%d</td>'
+            '<td class="ct">%d</td><td>小计 %d 个域</td><td class="ct">%.0f%%</td>'
+            '<td class="ct">%.0f%%</td><td class="ct">%.0f%%</td></tr>'
+            % (BD, esc(label), a["n"], a["pn"], len(a["rows"]), a["cover"] * 100,
+               a["concept"] * 100, a["pcover"] * 100))
+
+
+def _html_dom(r):
+    return ('<tr><td>%s<i class="en">%s</i></td><td class="ct">%d–%d 岁</td>'
+            '<td class="ct">%d</td><td class="ct">%d</td><td>已判</td><td class="ct">%.0f%%</td>'
+            '<td class="ct">%.0f%%</td><td class="ct">%.0f%%</td></tr>'
+            % (r["cn"], esc(r["domain"]), r["alo"], r["ahi"], r["n"], r["pn"],
+               r["cover"] * 100, r["concept"] * 100, r["pcover"] * 100))
+
+
+over = ""
+for _g in _gs:
+    if _g["kind"] == "block":
+        a = agg([_by_dom[d] for s2 in _g["subs"] for d in s2["domains"] if d in _by_dom])
+        if a:
+            over += _html_band("%s、%s · %s" % (_g["no"], _g["cn"], _g["en"]), a)
+    elif _g["kind"] == "branch":
+        a = agg([_by_dom[d] for s2 in _g["subs"] for d in s2["domains"] if d in _by_dom])
+        if a:
+            over += _html_band("　" + _g["cn"], a)
+    else:
+        rows = [_by_dom[d] for d in _g["domains"] if d in _by_dom]
+        a = agg(rows)
+        if a:
+            over += _html_band("　　" + _g["cn"], a)
+        over += "".join(_html_dom(r) for r in rows)
 over += "".join('<tr class="todo"><td>%s<i class="en">%s</i></td><td class="ct">—</td><td class="ct">%d</td><td class="ct">—</td><td>待判</td><td class="ct">—</td><td class="ct">—</td><td class="ct">—</td></tr>'
                 % (DOMAIN_CN[d], esc(d), n) for d, n in todo)
 
@@ -424,7 +536,11 @@ else:
           % (len(res), lo["concept"] * 100, lo["cn"], hi["concept"] * 100, hi["cn"])
           + ("，还有 %d 个待判" % len(todo) if todo else "——没有待判的领域了"))
 
-tokens_css = open(TOKENS, encoding="utf-8").read() if os.path.exists(TOKENS) else ""
+EXTRA_CSS = """
+  h2 .path{display:block;font-size:11.5px;font-weight:400;letter-spacing:.04em;
+    color:var(--muted);margin:0 0 3px}
+"""
+tokens_css = (open(TOKENS, encoding="utf-8").read() if os.path.exists(TOKENS) else "") + EXTRA_CSS
 
 TPL = """<!DOCTYPE html>
 <html lang="zh-CN">
@@ -543,10 +659,13 @@ __TOKENS__
   <a href="marble.html?s=sci">marble.html</a> 第 ②③④ 块。</p>
 
   <h2>12 个领域走到哪<span class="n">已判 __JD__ 个 · 待判 __TD__ 个</span></h2>
-  <table class="ov"><thead><tr><th>领域</th><th class="ct">年龄</th><th class="ct">基准条数</th><th class="ct">其中小学段</th><th>状态</th><th class="ct">全量覆盖</th><th class="ct">全量概念化</th><th class="ct">小学段覆盖</th></tr></thead>
+  <table class="ov"><thead><tr><th>域（按三层树排）</th><th class="ct">年龄</th><th class="ct">基准条数</th><th class="ct">其中小学段</th><th>状态</th><th class="ct">全量覆盖</th><th class="ct">全量概念化</th><th class="ct">小学段覆盖</th></tr></thead>
   <tbody>__OVER__</tbody></table>
-  <p class="sub">领域按<b>起始年龄</b>排（小的在前，同龄按跨度、再按条数）——这个顺序是本页定的，
-  读起来等于「孩子几岁会撞上这一块」，不是 Marble 的域清单顺序。</p>
+  <p class="sub">表按 <code>docs/math-taxonomy.md</code> 那棵树排：块 → 分支 →
+  子分支 → 域（加粗行是小计，条数直接加、两个百分比按条数重算，判定的单位仍是域）。同一子分支内
+  按<b>起始年龄</b>排（小的在前，同龄按跨度、再按条数）——后半段是本页定的，读起来等于
+  「孩子几岁会撞上这一块」，不是 Marble 的域清单顺序。两枝补位子分支（数论、解析几何）不出行：
+  本页基准是 Marble 的域，它那侧这两枝没有域，只有教材主题（见对照页第 2.2 节）。</p>
   <p class="sub">比的是什么池子：我方基数 <b>__OURS__ 条</b>＝教材概念 __CON__（一至六年级 __CONP__ ·
   七至九年级 __CONJ__）+ 活动页补录 __SUP__；判定表实际引用到 <b>__USED__ 条</b>
   （小学 __USEDP__ · 初中 __USEDJ__）。

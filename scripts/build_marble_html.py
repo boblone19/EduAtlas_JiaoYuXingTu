@@ -291,7 +291,12 @@ def panel_math(s):
     def _band(d, lo, hi):
         return sum(1 for x in M.mall if x["domain"] == d
                    and x["ageRangeStart"] >= lo and x["ageRangeEnd"] <= hi)
-    n_geo_pri, n_geo_jun = _band("Geometry", 5, 13), _band("Geometry", 11, 16)
+    n_geo_pri, n_geo_jun = _band("Geometry", 5, 13), _band("Geometry", 11, 15)
+    # 学段覆盖：Marble 数学到几岁、我们这条线到几岁——页面上要能自证，不能只靠口头。
+    n_ge16 = sum(1 for x in M.mall if x["ageRangeEnd"] >= 16)
+    n_pre6 = sum(1 for x in M.mall if x["ageRangeEnd"] < 6)
+    hi_mar = max(x["ageRangeEnd"] for x in M.mall)
+    lo_mar = min(x["ageRangeStart"] for x in M.mall)
     rows = {r["domain"]: r for r in s["rows"]}
     geo, mea, frac = rows["Geometry"], rows["Measurement"], rows["Fractions"]
     mdiv, cnt = rows["Multiplication & Division"], rows["Counting & Cardinality"]
@@ -357,11 +362,20 @@ def panel_math(s):
         note("几何与测量为什么合成一行带",
              "几何 %d 对我 %d、测量 %d 对我 %d，两边都判「我细得多 / 相当」，"
              "所以并进「欧几里得几何」这条带（测量是它的度量部分：周长、面积、体积、单位换算）。"
-             "它几何那 %d 条里有 %d 条落在 5–13 岁段、11–16 岁段只剩 %d 条；"
+             "它几何那 %d 条里有 %d 条落在 5–13 岁段、11–15 岁段只剩 %d 条；"
              "教材的几何是逐年累加的（一年级认图形、四年级角与平行、六年级圆、八上全等、九下相似与圆），"
              "几乎每册都开一块，合起来就是我们条数多。"
              % (geo["mar"], geo["our"], mea["mar"], mea["our"],
                 geo["mar"], n_geo_pri, n_geo_jun)),
+        note("学段：它到 %d 岁，我们也到 %d 岁" % (hi_mar, hi_mar),
+             "Marble 数学 %d 条全在 %d–%d 岁，上端 ≥16 岁的 <b>%d 条</b>、6 岁前 %d 条——"
+             "它不是一条铺到 18 岁的线。我们这边也到 15 岁：人教小学数学 12 册 + 初中 6 册（七年级到九年级），"
+             "高中数学（人教 A 版 5 册）已经有节页，但<b>还没做概念层</b>，没进这张图。"
+             "它官方的 %s 高中与预科扩展里也没有数学（那批只有英语、物理、化学、生物、地理、历史、计算），"
+             "所以「它覆盖 3–18 岁到预科」在这科不成立；两边都在 15 岁断，这棵树上面那 %d 个结构位"
+             "（线性代数、微积分 …）是<b>双方都空</b>，不是「它有我没有」。"
+             % (s["n_mar"], lo_mar, hi_mar, n_ge16, n_pre6, "<code>data/marble_hs/</code>",
+                n_struct)),
         note("结构差异",
              "Marble 的 %d 条之间有 %s 条前置边（hard/soft + 一句理由），同一个概念可以跨年龄反复出现；"
              "我们一条概念绑一册教材的一条目标，没有前置边，先后关系只能从册次读。"
@@ -385,6 +399,7 @@ def panel_math(s):
                % (s["n_mar"], s["n_orig"], s["n_sup"], s["n_our"], n_struct, len(rows))),
         stats=[("Marble 数学", "%d 条" % s["n_mar"]),
                ("本项目人教", "%d 册 %d 条" % (s["n_books"], s["n_our"])),
+               ("学段", "它 3–15 岁 / 我 6–15 岁"),
                ("树的层级", "3 块 / 8 子分支 / %d 行" % n_leaf),
                ("粒度换算率", "%.2f" % s["rate"])],
         legend=[("light", "Marble Mathematics"), ("dark", "本项目（人教 18 册）"),

@@ -187,6 +187,49 @@ def check(verbose=False):
     return errs
 
 
+def theme_sub():
+    """人教主题 → 它挂的子分支名。"""
+    out = {}
+    for _, _, s in iter_subs():
+        for t in s.get("themes", []):
+            out[t] = s["cn"]
+    return out
+
+
+def groups():
+    """按绘制顺序给出三层，下游报告（compare / coverage / curriculum-map）都从这里分组。
+
+    返回 [{"kind": "block"|"branch"|"sub", "no", "cn", "en", "domains": [...], "fill": bool}]。
+    `domains` 只在 kind == "sub" 时有意义；块与分支的域 = 其下所有子分支的域之和，由调用方自己卷。
+    """
+    out = []
+    for b in BLOCKS:
+        out.append({"kind": "block", "no": b["no"], "cn": b["cn"], "en": b["en"],
+                    "domains": []})
+        for s in b.get("subs", []):
+            out.append({"kind": "sub", "no": "", "cn": s["cn"], "en": s["en"],
+                        "domains": s.get("marble", []), "fill": bool(s.get("fill"))})
+        for br in b.get("branches", []):
+            if br.get("subs"):
+                out.append({"kind": "branch", "no": "", "cn": br["cn"], "en": br["en"],
+                            "domains": []})
+                for s in br["subs"]:
+                    out.append({"kind": "sub", "no": "", "cn": s["cn"], "en": s["en"],
+                                "domains": s.get("marble", []), "fill": bool(s.get("fill"))})
+    return out
+
+
+def sub_of(domain):
+    """某个 Marble 域挂在哪条子分支下（返回子分支名）；没挂返回空串。"""
+    for b in BLOCKS:
+        for br in [None] + b.get("branches", []):
+            subs = b.get("subs", []) if br is None else br.get("subs", [])
+            for s in subs:
+                if domain in s.get("marble", []):
+                    return s["cn"]
+    return ""
+
+
 if __name__ == "__main__":
     import sys
 
