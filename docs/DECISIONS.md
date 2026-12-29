@@ -18006,3 +18006,33 @@ concepts.json 一律未碰；`marble-cover.html` 原有 12 域区块的 CSS/JS �
 
 **范围**：只动算术一张表（8 行）当样板，其余 11 张表仍是三格，按同一 schema 往后补（P1 例题号、P2 其余 11 表）。
 `marble.html` 与三份下游报告不读第 4 格，本轮未重建；经典定理那一条仍未落数据。
+
+## D-739 高中课标层接进对位页：课标 157 条 → Marble 104 条 → 我方 113 节（2026-12-29）
+
+**前提**：D-738 时高中段只能做「教材 ↔ Marble 直连」，因为 `curriculum_std.json` 只有义务教育 205 条。
+课标层其实早就有了、只是没接到这张页上：`data/derived/curriculum_std_hs.json`（157 条，必修 93 ＋
+选择性必修 64，由 `scripts/extract_curriculum_std_hs.py` 从 `raw_material/普通高中数学课程标准(2017年版2020年修订)*.pdf`
+逐条抽取，按「【内容要求】到【教学提示】/【学业要求】」切），以及人写的课标↔Marble 账本
+`data/derived/cn_hs_map.json`（`scripts/author_cn_hs_map.py`，rel 五值）。本轮不改这两个数据层，只把它们接到页面上。
+
+**页面结构（`output/web/marble-curriculum.html` 页尾一节）**：
+- 表 A：课标 157 条里被 Marble 认领的 **113 条**，按「必修／选择性必修 · 主题」分组，逐条给原文、我方节、
+  它落到哪个 Marble 主题（rel 药丸）、课标页码。
+- 表 B：课标有、Marble 没认领的 **44 条**（cn_only）——不是教材漏，是 Marble 颗粒止步于此。
+- 表 C：Marble 有、课标没要求的 **40 条**，按原因三分：义务教育已覆盖 9 / 课程体系不同 3 / 课标没这条 28；
+  末列给这 40 条在我方教材的四态判定（接 D-738 的判定表）。
+- 页眉 kicker 改成「义务教育 205 条 ＋ 高中数学 157 条」，正文 lede 说明高中段在页尾单列。
+
+**「我方节」是合成的，写在页内**：课标→Marble 有账本，课标→教材没有单独对位，所以这一列走
+课标条目 → 它认领的 Marble 主题 → 判域表 `marble_map_hs.json` 里点名领走该主题的节。链路明写、
+不装作直接对位；要真对位，下一步是做「课标条目 ↔ 节」的账本。
+
+**原文照抄**：课标 PDF 的公式/字母经抽取后是字符残形（犪、犿、犽 一类），不改写、每条带页码可回 PDF 核。
+
+**读数（换页面对得上）**：课标 157（必修 93/选必 64）｜被认领 113 ／ cn_only 44｜Marble 104（认领 64：
+对得上 36/部分 22/课标更细 6；未认领 40：义务教育 9/体系不同 3/课标没这条 28）｜我方 113 节 214 条。
+
+**产物**：`scripts/marble_hs_view.py` 新增 `section_curric()` 与 `md_section_curric()`（三张表 + 文末读数表）、
+`scripts/build_marble_curriculum_map.py` 读 `cn_hs_map.json` 并替换 D-738 的直连区块、
+`docs/marble-curriculum-map.md` 换成课标口径、`marble-cover.html` 的高中带加一句指回课标页。
+`build_all --only=marble_coverage,marble_curriculum` 通过，`scripts/math_taxonomy.py` 六道闸门仍通过。

@@ -280,7 +280,9 @@ def section(d, mode="tab", lead=None):
     h.append(summary_table(d))
     h.append('<p class="lead">逐条：<b>有</b>＝我方高中教材有对应节；<b>形有</b>＝教材里有、概念层空；'
              '「来源」列写这条的判定怎么来的——<b>判域点名</b>是 <code>marble_map_hs.json</code> 里'
-             '某节的 why 点了它的名，<b>人工对位</b>是判域没点到、按教材实况补判的。</p>')
+             '某节的 why 点了它的名，<b>人工对位</b>是判域没点到、按教材实况补判的。'
+             '课标那一层（高中课标 157 条 → Marble → 我方节）在 '
+             '<a href="marble-curriculum.html">marble-curriculum.html</a> 页尾。</p>')
     for dom in d["domains"]:
         c = dom["counts"]
         h.append('<h3>%s<span>它 %d · 我 %d 节 %d 条 · 有 %d／形有 %d／初中已编 %d／无 %d</span></h3>'
@@ -296,9 +298,189 @@ def tab_button(d):
             '<i>14–18 岁</i><span>%d</span></button>' % d["band"]["total"])
 
 
+REL_CN = {"same": "对得上", "part": "部分", "cn_more": "课标更细",
+          "mtx_more": "Marble 更宽", "none": "无"}
+KIND_CN = {"not_in_std": "课标没这条要求", "pre_secondary": "义务教育已覆盖",
+           "structural": "课程体系不同"}
+
+
+def section_curric(cnmap, d):
+    """课标对位页的高中段：课标条目（157）→ Marble 主题 → 我方节（由判域表反查）。
+
+    课标↔Marble 这一跳用人写的账本 `data/derived/cn_hs_map.json`（cn_hs_map 的 rel 五值），
+    课标↔教材 这一跳没有单独对位，所以「我方节」是合成出来的：课标→Marble 主题→判域表里
+    点名领走该主题的节。这一跳在页内写明，不装作是直接对位。
+    """
+    mp = _load(MAPHS)
+    # 主题名 → 节
+    tnames = [t["name"] for t in _load(TOPICS)["topics"] if t.get("subject") == "Mathematics"]
+    by_name = {}
+    for bid, b in mp["books"].items():
+        for u in b["units"]:
+            for s in u["sections"]:
+                why = (s.get("why") or "").lower()
+                for n in tnames:
+                    if n.lower() in why:
+                        by_name.setdefault(n, []).append(
+                            {"title": s["title"], "no": s["no"], "key": s["key"],
+                             "book": b.get("title") or bid})
+    st = cnmap["stats"]
+    cn_items = cnmap["cnItems"]
+    topics = {t["id"]: t for t in cnmap["topics"]}
+    cov = {r["code"]: r for r in d["rows"]}
+    h = ['<section id="hs" class="hsb dom">', CSS, """
+<style>
+.hsb .grp td{background:#f4f5f7;font-weight:600;color:#3c4657;font-size:12px}
+.hsb .rel{display:inline-block;padding:0 6px;border-radius:8px;background:#eef1f5;color:#5b6472;
+          font-size:10.8px;margin-left:6px;white-space:nowrap}
+.hsb .rel-same{background:#e8f0fa;color:#1e63b0}
+.hsb .rel-part{background:#fbf1e2;color:#b0741f}
+.hsb .rel-cn_more{background:#e7f3ee;color:#2f7d5f}
+.hsb .tx{color:#3c4657}
+.hsb .pg{color:#b3b3bb;font-size:11px;white-space:nowrap}
+.hsb table.tA{table-layout:fixed}
+.hsb table.tA th:nth-child(1),.hsb table.tA td:nth-child(1){width:88px;white-space:nowrap}
+.hsb table.tA th:nth-child(3),.hsb table.tA td:nth-child(3){width:26%}
+.hsb table.tA th:nth-child(4),.hsb table.tA td:nth-child(4){width:25%}
+.hsb table.tA th:nth-child(5),.hsb table.tA td:nth-child(5){width:56px}
+.hsb table.tB{table-layout:fixed}
+.hsb table.tB th:nth-child(1),.hsb table.tB td:nth-child(1){width:106px;white-space:nowrap;font-size:11.4px}
+.hsb table.tB th:nth-child(2),.hsb table.tB td:nth-child(2){width:128px}
+.hsb table.tB th:nth-child(4),.hsb table.tB td:nth-child(4){width:64px}
+</style>"""]
+    h.append('<h2>高中 · 必修 ＋ 选择性必修：课标 %d 条 → Marble %d 条 → 我方 %d 节 %d 条'
+             '<span class="n">课标层已补</span></h2>'
+             % (st["cn"]["total"], st["mtx"]["total"],
+                d["mine"]["sections"], d["mine"]["goals"]))
+    h.append('<p class="lead">课标这一层现在有了：《普通高中数学课程标准（2017年版2020年修订）》'
+             '的<b>内容要求 %d 条</b>（必修 %d · 选择性必修 %d），由 '
+             '<code>scripts/extract_curriculum_std_hs.py</code> 逐条抽出；'
+             '课标 ↔ Marble 这一跳是人写的账本 <code>data/derived/cn_hs_map.json</code>'
+             '（rel：对得上 %d · 部分 %d · 课标更细 %d；课标没认领 %d）。'
+             '选修 A–E 类未逐条抽（微积分、空间向量等专题），所以本表只能说「必修/选必」有没有，'
+             '不能说「中国没有」。原文照抄不改：课标 PDF 里的公式与字母经抽取后是字符残形'
+             '（如 犪、犿、犽），每条都给了课标页码，回 PDF 一核即知。</p>'
+             % (st["cn"]["total"], st["cn"]["byCourse"]["必修"], st["cn"]["byCourse"]["选择性必修"],
+                st["mtx"]["byRel"]["same"], st["mtx"]["byRel"]["part"],
+                st["mtx"]["byRel"]["cn_more"], st["cn"]["cnOnly"]))
+    h.append('<p class="lead"><b>「我方节」一列是合成出来的</b>：课标→Marble 有账本，'
+             '课标→教材没有单独对位，所以这一列走 课标条目 → 它认领的 Marble 主题 → '
+             '判域表（<code>marble_map_hs.json</code>）里点名领走该主题的节。'
+             '链路写在这里，不装作是直接对位；要真对位，下一步是做「课标条目 ↔ 节」的账本。</p>')
+
+    # 表 A：被 Marble 认领的课标条目（按课程 / 主题 分组）；44 条 cn_only 进表 B，不在这里留空行
+    h.append('<h3>表 A · 课标条目 %d 条中被 Marble 认领的 %d 条<span>逐条给原文、我方节、它落到哪个 Marble 主题</span></h3>'
+             % (st["cn"]["total"], st["cn"]["covered"]))
+    h.append('<table class="tA"><thead><tr><th>编号</th><th>课标内容要求（原文）</th>'
+             '<th>我方节（由 Marble 反查）</th><th>Marble 主题</th>'
+             '<th class="ct">课标页</th></tr></thead><tbody>')
+    cur_grp = None
+    for it in cn_items:
+        if not it.get("mtx"):
+            continue
+        grp = "%s · %s" % (it["course"], it["theme"])
+        if grp != cur_grp:
+            cur_grp = grp
+            n_in = sum(1 for x in cn_items if x.get("mtx")
+                       and "%s · %s" % (x["course"], x["theme"]) == grp)
+            h.append('<tr class="grp"><td colspan="5">%s（%d 条）</td></tr>'
+                     % (_esc(grp), n_in))
+        secs = []
+        mts = []
+        for m in it.get("mtx") or []:
+            tid = m if isinstance(m, str) else m.get("id")
+            t = topics.get(tid) or {}
+            rel = (m.get("rel") if isinstance(m, dict) else t.get("rel")) or "same"
+            nm = t.get("name") or tid
+            mts.append('%s<span class="rel rel-%s">%s</span>'
+                       % (_esc(nm), rel, REL_CN.get(rel, rel)))
+            for s in by_name.get(nm, []):
+                secs.append(s)
+        seen = set()
+        cell = []
+        for s in secs:
+            k = (s["book"], s["title"], s["no"])
+            if k in seen:
+                continue
+            seen.add(k)
+            cell.append('<span class="secs">%s <i>%s %s</i></span>'
+                        % (_esc(s["title"]), _esc(s["book"]), _esc(s["no"])))
+        h.append('<tr><td class="basis">%s</td><td class="tx">%s</td><td>%s</td><td>%s</td>'
+                 '<td class="ct pg">p.%s</td></tr>'
+                 % (_esc(it["code"]), _esc(it["text"]),
+                    "<br>".join(cell) or "—", "<br>".join(mts) or "—",
+                    it.get("pdfPage") or "—"))
+    h.append('</tbody></table>')
+
+    # 表 B：课标有、Marble 账本没认领
+    cn_only = [x for x in cn_items if not x.get("mtx")]
+    h.append('<h3>表 B · 课标有、Marble 没认领 %d 条<span>不是教材漏，是 Marble 的颗粒止步于此</span></h3>'
+             % len(cn_only))
+    h.append('<p class="lead">这批不进「缺口」：课标有要求，Marble 那一侧没有对应主题。'
+             '多数是过程性表述（「通过实例体会…」）或课标独有单元，'
+             '要判我方教材编没编，看判域表与节页，不看这张表。</p>')
+    h.append('<table class="tB"><thead><tr><th>编号</th><th>单元</th><th>课标内容要求（原文）</th>'
+             '<th class="ct">课标页</th></tr></thead><tbody>')
+    for it in cn_only:
+        h.append('<tr><td class="basis">%s</td><td>%s</td><td class="tx">%s</td>'
+                 '<td class="ct pg">p.%s</td></tr>'
+                 % (_esc(it["code"]), _esc(it["unit"]), _esc(it["text"]), it.get("pdfPage") or "—"))
+    h.append('</tbody></table>')
+
+    # 表 C：Marble 有、课标没有
+    none_t = [t for t in cnmap["topics"] if t.get("rel") == "none"]
+    h.append('<h3>表 C · Marble 有、课标没要求 %d 条<span>按原因分三类，不是一律「该补」</span></h3>'
+             % len(none_t))
+    h.append('<p class="lead">义务教育已覆盖（%d）＝初中讲过、高中课标不再列；课程体系不同（%d）＝'
+             '矩阵、线性规划这类中国课标不设；课标没这条要求（%d）＝Marble 多切出来的。'
+             '三类都<b>按课标口径不补</b>，但第三类可以借它的颗粒度回头看我方概念的粗细。</p>'
+             % (st["mtx"]["withoutByKind"].get("pre_secondary", 0),
+                st["mtx"]["withoutByKind"].get("structural", 0),
+                st["mtx"]["withoutByKind"].get("not_in_std", 0)))
+    h.append('<table><thead><tr><th>域</th><th>Marble 主题</th><th class="ct">年龄</th>'
+             '<th>原因</th><th class="ct">我方判定</th></tr></thead><tbody>')
+    for t in none_t:
+        r = cov.get(t["id"]) or {}
+        h.append('<tr><td>%s</td><td>%s</td><td class="ct num">%s</td><td>%s</td>'
+                 '<td class="ct"><span class="st st-%s">%s</span></td></tr>'
+                 % (_esc(DOMAIN_CN.get(t["domain"], t["domain"])), _esc(t["name"]),
+                    _age(t.get("age")), KIND_CN.get(t.get("kind", ""), t.get("kind") or "—"),
+                    r.get("state", "none"), STATE_CN.get(r.get("state", "none"), "无")))
+    h.append('</tbody></table>')
+    h.append('<p class="lead">逐条覆盖判定（谁领走哪条、我方 113 节归 6 个域）在 '
+             '<a href="marble-cover.html#hs">marble-cover.html</a> 的「高中 9–12 年级 / 预科」一带；'
+             '本节只做课标这一层。</p></section>')
+    return "".join(h)
+
+
+def md_section_curric(cnmap, d):
+    st = cnmap["stats"]
+    L = ["", "## 高中带：课标 %d 条（必修 ＋ 选择性必修）" % st["cn"]["total"], "",
+         "课标层：`data/derived/curriculum_std_hs.json`（《普通高中数学课程标准（2017年版2020年修订）》，"
+         "`scripts/extract_curriculum_std_hs.py` 抽取）。课标 ↔ Marble：`data/derived/cn_hs_map.json`"
+         "（人写账本，rel 五值）。", "",
+         "| 读数 | 数 |", "| --- | ---: |",
+         "| 课标内容要求（必修 / 选择性必修） | %d（%d / %d） |"
+         % (st["cn"]["total"], st["cn"]["byCourse"]["必修"], st["cn"]["byCourse"]["选择性必修"]),
+         "| 课标条目被 Marble 认领 | %d |" % st["cn"]["covered"],
+         "| 课标条目 Marble 没认领（cn_only） | %d |" % st["cn"]["cnOnly"],
+         "| Marble 高中主题 | %d |" % st["mtx"]["total"],
+         "| 其中课标认领（对得上 / 部分 / 课标更细） | %d（%d / %d / %d） |"
+         % (st["mtx"]["withCn"], st["mtx"]["byRel"]["same"], st["mtx"]["byRel"]["part"],
+            st["mtx"]["byRel"]["cn_more"]),
+         "| 其中课标没要求（义务教育已覆盖 / 体系不同 / 课标没这条） | %d（%d / %d / %d） |"
+         % (st["mtx"]["withoutCn"], st["mtx"]["withoutByKind"].get("pre_secondary", 0),
+            st["mtx"]["withoutByKind"].get("structural", 0),
+            st["mtx"]["withoutByKind"].get("not_in_std", 0)), "",
+         "**「我方节」是合成的**：课标→Marble 有账本，课标→教材没有单独对位，"
+         "所以页面上那一列走 课标条目 → 认领它的 Marble 主题 → 判域表点名领走该主题的节。"
+         "要真对位，下一步是做「课标条目 ↔ 节」的账本。", ""]
+    return "\n".join(L)
+
+
 def md_section(d):
-    L = []
     t = d["totals"]
+    L = []
     L.append("\n## 高中带 · 9–12 年级 / 预科（Marble %d 条）\n" % d["band"]["total"])
     L.append("Marble 的高中段（14–18 岁，9–12 年级含预科）单列一带，不与上面 514 条合并，"
              "也不参与 1.22 那类换算率。四态里「学前有」换成 **初中已编**"

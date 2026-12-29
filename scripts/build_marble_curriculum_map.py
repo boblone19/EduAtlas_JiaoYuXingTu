@@ -181,6 +181,10 @@ def main():
     # 所以高中段只能做「教材 ↔ Marble」直连，单列一节放到页尾与文末，口径写在区块里。
     import marble_hs_view as hsv
     HS = hsv.build()
+    # 高中课标层：157 条内容要求 + 人写的课标↔Marble 账本（cn_hs_map）。D-739 起高中段
+    # 不再走「教材直连」，改回「课标 → Marble → 我方节」三列。
+    CNMAP = json.load(open(os.path.join(ROOT, "data", "derived", "cn_hs_map.json"),
+                           encoding="utf-8"))
     kb = json.load(open(IN_KB, encoding="utf-8"))["items"]
     # 综合与实践的主题活动是课标里另一层（没有编号条目）。质量单位、货币单位、时间单位、
     # 身体尺这些「常见的量」只在这里有出处，四领域的 205 条一条都没提。并进来一起配对。
@@ -462,13 +466,7 @@ def main():
           "不代表该补内容；它们更适合进 `marble-cover.html` 的素养对照，不进知识点清单。",
           "- **其余域的 marble_only** 多为 Marble 把一条拆得比课标细（如测量域把「量长度」拆成估测、"
           "选单位、换算三类）。这类不补内容，但可以借它的切分粒度检查我方概念的颗粒度是否过粗。", ""]
-    L += ["## 高中带：课标没有高中，改用教材 ↔ Marble 直连", "",
-          "课标数据 `data/derived/curriculum_std.json` 只有义务教育 205 条（小学＋初中），"
-          "**没有普通高中课标这一层**——所以这张「课标 → 教材 → Marble」的桥在高中接不上。"
-          "高中段改成 **教材 ↔ Marble** 直连：Marble 9–12 年级（14–18 岁，含预科）104 条，"
-          "逐条问我方高中数学五册（人教A版 2019，113 节 214 条）。四态里「学前有」换成 **初中已编**，"
-          "逐条判定表在 `data/derived/marble_coverage_hs.json`，明细见 `docs/marble-coverage.md` 的高中带。"]
-    L.append(hsv.md_section(HS))
+    L.append(hsv.md_section_curric(CNMAP, HS))
     open(OUT_MD, "w", encoding="utf-8").write("\n".join(L) + "\n")
 
     # ---------- html ----------
@@ -529,10 +527,11 @@ td{padding:7px 10px;border-bottom:1px solid rgba(0,0,0,.05);vertical-align:top;l
 .chip.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
 .hide{display:none}
 </style></head><body class="subj-math"><div class="wrap">
-<p class="kicker">基准 · 中国课标（义务教育） × 海外 Marble · 高中段走教材直连</p>
+<p class="kicker">基准 · 中国课标（义务教育 205 条 ＋ 高中数学 157 条） × 海外 Marble</p>
 <h1>课标内容要求 <span style="color:#c9ccd4">↔</span> Marble 数学条目</h1>
 <p class="lede">课标要什么、Marble 切到哪、教材编没编——三边对齐才知道「该不该补」。这张表里
-课标 %d 条逐个给出命中教材概念（含命中词，可复核）、能落到哪些 Marble 条目，以及判定。</p>
+课标 %d 条逐个给出命中教材概念（含命中词，可复核）、能落到哪些 Marble 条目，以及判定。
+<b>高中段在页尾单独一节</b>：课标 157 条（必修＋选择性必修）→ Marble 104 条 → 我方 113 节。</p>
 <p class="rule">桥只有一条：课标条目 —术语→ 教材概念 —人工判定→ Marble 条目。
 所以「Marble 无」的意思是<b>教材概念层没落到 Marble 条目</b>，不等于 Marble 真没有；
 Marble 那边 state=has 才算教材真的编了。</p>
@@ -572,14 +571,7 @@ document.querySelectorAll('#f .chip').forEach(function(b){
 """
     html = (html.replace("__TOKENS__", tokens).replace("__TRS__", "".join(trs))
             .replace("__MTRS__", "".join(mtrs))
-            .replace("__HS__", hsv.section(HS, mode="direct", lead=(
-                "课标数据只有义务教育 <b>205 条</b>（小学＋初中），<b>没有普通高中课标这一层</b>，"
-                "这条「课标 → 教材 → Marble」的桥在高中接不上。所以高中段改成 "
-                "<b>教材 ↔ Marble 直连</b>：Marble 9–12 年级（14–18 岁，含预科）<b>%d 条</b>，"
-                "逐条问我方<b>高中数学五册</b>（人教A版 2019，113 节 214 条）。"
-                "四态里「学前有」换成 <b>初中已编</b>——Marble 的 9 年级在我们是初三，"
-                "七–九年级已编、高中不复编，不算缺口也不算高中教材的活。"
-                "要真接上课标，得先补一份《普通高中数学课程标准》的内容要求。" % HS["band"]["total"])))
+            .replace("__HS__", hsv.section_curric(CNMAP, HS))
             .replace("%d 条逐个给出", "%d 条逐个给出" % len(rows))
             .replace("课标条目（%d）", "课标条目（%d）" % len(rows)))
     os.makedirs(os.path.dirname(OUT_HTML), exist_ok=True)
