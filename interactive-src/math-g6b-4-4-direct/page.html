@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>正比例 · 互动课件（六年级下册 4.4）</title>
+<style>
+:root{--teal:#0f766e;--red:#dc2626;--green:#15803d;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}
+body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;box-shadow:0 8px 24px rgba(13,148,136,.18);}
+.head h1{margin:0 0 6px;font-size:23px;letter-spacing:.5px;}
+.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s;}
+.tab:hover{background:#f0fdfa;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 4px 12px rgba(15,118,110,.3);}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;box-shadow:0 4px 18px rgba(15,23,42,.05);}
+.panel.active{display:block;}
+.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:stretch;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px 8px 4px;min-width:0;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;transition:.12s;line-height:1.5;}
+.opt:hover{border-color:var(--teal);background:#f0fdfa;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}
+.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:var(--muted);margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;line-height:1.7;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;break-inside:avoid;border:none;box-shadow:none;}.head{box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>4.4 正比例 · 互动课件</h1>
+    <div class="sub">人教版六年级下册 · 比例 教材第 43–44 页 ｜ 彩带数量与总价：比值（单价）一定；y/x＝k；图象是过原点的一条直线</div>
+  </div>
+  <div class="crumb">配套节页：《4.4 正比例》（六年级下册） ｜ 做一做与练习保持纸笔（本课件作范例演示）</div>
+  <div class="tabs" id="tabs"></div>
+  <div id="panels"></div>
+  <div class="foot-note">EduAtlas 小学数学 · 六年级下册 · 4.4 正比例（自包含，无外部资源）<br>建议配合教材第 43–44 页使用。</div>
+</div>
+<script>
+"use strict";
+const SVGNS="http://www.w3.org/2000/svg";
+const VB="32 160 936 440";
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},attrs||{}),parent);t.textContent=s;return t;}
+function mrect(parent,x,y,w,h,rx,fill,stroke,sw){return el("rect",{x,y,width:w,height:h,rx:rx||14,fill:fill||"#fbfcfe",stroke:stroke||"#e5e7eb","stroke-width":sw||1.5},parent);}
+function estimateW(s,size){let w=0;for(const ch of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%⅓]/.test(ch)?size:size*0.56;return w;}
+function wrapLines(s,maxW,size){const tokens=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）]+[0-9A-Za-z°′%/……()（）℃]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const noHead="，。、；：）】」’”";const out=[];let l="";for(const tk of tokens){if(/^\s+$/.test(tk)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estimateW(l+tk,size)>maxW&&l.trim()!==""){if(noHead.includes(tk)){l+=tk;continue;}out.push(l.replace(/\s+$/,""));l=tk;}else l+=tk;}if(l.trim())out.push(l.replace(/\s+$/,""));return out;}
+function wrapText(parent,s,x,y,maxW,lh,size,fill){let yy=y;wrapLines(s,maxW,size).forEach(ln=>{txt(parent,x,yy,ln,{"font-size":size,fill});yy+=lh;});return yy;}
+function svgBtn(g,x,y,w,h,label,act,val,on,opts){opts=opts||{};const gg=el("g",{"data-act":act,style:"cursor:pointer"},g);if(val!==undefined&&val!==null)gg.setAttribute("data-val",val);const main=opts.main||"#0d9488",bd=opts.bd||"#5eead4",fg=opts.fg||"#0f766e";mrect(gg,x,y,w,h,10,on?main:"#fff",on?main:bd,1.6);txt(gg,x+w/2,y+h/2+(opts.fs||15.5)/2-1,label,{"font-size":opts.fs||15.5,"font-weight":700,fill:on?"#fff":fg,"text-anchor":"middle"});return gg;}
+
+const STEPS=[
+ {tab:"1 数据与比值",title:"活动 1 · 彩带数量与总价（P43 例 1）",pill:"探究",
+  desc:"逐列计算总价与数量的比，看比值是否变化；理解两种相关联的量。",tips:"总价÷数量＝单价 3.5 元/m，比值一定。",expr:"y/x＝k（一定）",
+  ruleTitle:"正比例的意义",rule:"两种相关联的量，一种量变化，另一种量也随着变化；如果对应两个数的比值一定，这两种量就叫作成正比例的量，关系叫正比例关系，记作 y/x＝k（一定）。",
+  scope:"只做 P43 例 1；反比例在 4.5。"},
+ {tab:"2 正比例图象",title:"活动 2 · 图象是过原点的直线（P44）",pill:"图象",
+  desc:"描点连线，延长图象；用图象判断买 9 m 的总价和 49 元能买的米数。",tips:"所有点在同一条过原点的直线上。",expr:"y＝3.5x",
+  ruleTitle:"图象特征",rule:"正比例图象是一条经过原点 (0,0) 的直线；可以在图上直接由一个量找另一个量，延长后还能估计表外数据。",
+  scope:"只做 P44 图象与问题；做一做在活动 3。"},
+ {tab:"3 做一做汽车",title:"活动 3 · 做一做：路程与时间（P44）",pill:"范例",
+  desc:"计算路程与时间的比值，判断是否成正比例，并估计 120 km 所需时间。",tips:"速度 80 km/时一定，路程与时间成正比例。",expr:"120÷80＝1.5（时）",
+  ruleTitle:"判断方法",rule:"先看两种量是否相关联，再算对应比值是否一定；比值一定就成正比例。汽车速度一定时，路程与时间成正比例。",
+  scope:"做一做作范例演示，不做计分闯关；其余练习在课本完成。"},
+ {tab:"4 小结核对",title:"活动 4 · 随堂核对",pill:"4 题",
+  desc:"完成 4 题核对，答完显示得分，可反复修改。",tips:"相关联 + 比值一定。",expr:"y/x＝k",
+  ruleTitle:"核对建议",rule:"判断正比例抓两点：相关联、比值一定；图象是过原点的直线；注意“比值一定”不是“和或差一定”。",
+  scope:"核对题依据 P43–44 编制；练习九保持纸笔。"}
+];
+const state={step:0,col:-1,mark:null,show:false,score:0,picks:{}};
+const QTY=[1,2,3,4,5,6,7,8],PRICE=[3.5,7,10.5,14,17.5,21,24.5,28];
+const QUIZ=[
+ {q:"成正比例的两种量，相对应两个数的（ ）一定。",opts:["和","差","比值","积"],ans:2,why:"正比例关系中 y/x＝k，比值一定。"},
+ {q:"彩带总价与数量成正比例，是因为（ ）一定。",opts:["单价","数量","总价","米数"],ans:0,why:"总价÷数量＝单价 3.5 元/m，单价一定。"},
+ {q:"y/x＝k（k 一定）表示两种量成（ ）关系。",opts:["反比例","正比例","不成比例","无法判断"],ans:1,why:"比值一定是正比例关系。"},
+ {q:"汽车速度 80 km/时保持不变，行驶 120 km 大约需要（ ）时。",opts:["1.5","2","0.5","3"],ans:0,why:"时间＝路程÷速度＝120÷80＝1.5 时。"}
+];
+
+const tabsEl=document.getElementById("tabs"),panelsEl=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.dataset.step=i;b.addEventListener("click",()=>{state.step=i;render();});tabsEl.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panelsEl.appendChild(p);});
+function render(){
+ [...tabsEl.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panelsEl.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const goal=document.createElement("p");goal.className="goal";goal.textContent=s.desc;panel.appendChild(goal);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":s.title});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ drawCanvas(svg,state.step);drawRight(side,state.step);
+ if(state.step===3)drawQuiz(panel);
+}
+function drawCanvas(g,i){mrect(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);txt(g,64,202,STEPS[i].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700,fill:"#0f172a"});if(i===0)drawTable(g);if(i===1)drawGraph(g);if(i===2)drawCar(g);if(i===3)drawS4(g);}
+function stemCard(g,text){mrect(g,60,222,544,36,10,"#ffffff","#99f6e4",1.5);txt(g,78,246,text,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bottomBar(g,text,ok){mrect(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const lines=wrapLines(text,512,14.5);const ys=lines.length>1?[557,575]:[567];lines.slice(0,2).forEach((ln,i)=>txt(g,76,ys[i],ln,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrlCard(g,title,sub){const kx=628,ky=222,kw=288,kh=358;mrect(g,kx,ky,kw,kh,14,"#f0fdfa","#99f6e4",1.5);txt(g,kx+18,ky+32,title,{"font-size":17,"font-weight":800,fill:"#0f766e"});if(sub)wrapText(g,sub,kx+18,ky+54,kw-36,19,13,"#0f766e");return {kx,ky,kw,kh};}
+function drawTable(g){
+ stemCard(g,"彩带销售数量与总价（单位：m、元）。");
+ const x0=70,labelW=84,cw=55,yT=280,rh=44;
+ mrect(g,x0,yT,labelW+cw*8,rh*2,8,"#fff","#94a3b8",1.4);
+ // 表头/数据行分隔与列线
+ el("line",{x1:x0,y1:yT+rh,x2:x0+labelW+cw*8,y2:yT+rh,stroke:"#94a3b8","stroke-width":1.2},g);
+ el("line",{x1:x0+labelW,y1:yT,x2:x0+labelW,y2:yT+rh*2,stroke:"#94a3b8","stroke-width":1.2},g);
+ txt(g,x0+labelW/2,yT+28,"数量/m",{"font-size":14,"font-weight":800,"text-anchor":"middle",fill:"#334155"});
+ txt(g,x0+labelW/2,yT+rh+28,"总价/元",{"font-size":14,"font-weight":800,"text-anchor":"middle",fill:"#334155"});
+ for(let i=0;i<8;i++){
+  const cx=x0+labelW+cw*i;
+  if(i>0)el("line",{x1:cx,y1:yT,x2:cx,y2:yT+rh*2,stroke:"#cbd5e1","stroke-width":1},g);
+  if(state.col===i){mrect(g,cx+2,yT+2,cw-4,rh*2-4,6,"#ccfbf1","#0d9488",1.6);}
+  txt(g,cx+cw/2,yT+28,String(QTY[i]),{"font-size":15,"font-weight":700,"text-anchor":"middle",fill:state.col===i?"#0f766e":"#1f2937"});
+  txt(g,cx+cw/2,yT+rh+28,String(PRICE[i]),{"font-size":15,"font-weight":700,"text-anchor":"middle",fill:state.col===i?"#0f766e":"#1f2937"});
+ }
+ // 比值卡
+ mrect(g,70,386,524,100,12,"#f0fdfa","#99f6e4",1.5);
+ if(state.col<0){
+  txt(g,92,424,"点右侧“下一列”，逐列计算 总价÷数量。",{"font-size":16,"font-weight":700,fill:"#0f766e"});
+  txt(g,92,456,"观察：比值会变化吗？",{"font-size":14,fill:"#64748b"});
+ }else{
+  const i=state.col;
+  txt(g,92,424,PRICE[i]+" ÷ "+QTY[i]+" ＝ 3.5",{"font-size":22,"font-weight":800,fill:"#0f766e"});
+  txt(g,92,458,i===7?"8 列比值都是 3.5，单价一定 → 成正比例。":"比值始终是 3.5（彩带单价），继续看下一列。",{"font-size":14.5,"font-weight":700,fill:i===7?"#166534":"#334155"});
+ }
+ bottomBar(g,state.col===7?"两种相关联的量，比值一定：总价/数量＝3.5（一定）。":"逐列计算，发现比值总是 3.5。",state.col===7);
+ const {kx,ky}=ctrlCard(g,"逐列探究","共 8 列。");
+ svgBtn(g,kx+18,ky+86,252,44,state.col>=7?"已算完 8 列 ✓":"下一列","next",null,state.col>=7,{fs:15});
+ svgBtn(g,kx+18,ky+140,252,38,"重置","reset",null,false,{fs:14});
+ mrect(g,kx+18,ky+194,252,142,10,"#fffbeb","#fde68a",1.3);
+ txt(g,kx+32,ky+218,"关键词",{"font-size":13.5,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"两种量相关联，一种变化另一种也变化；对应数的比值一定。",kx+32,ky+240,228,20,12.5,"#78350f");
+}
+const GX0=120,GY0=470,SX=31,SY=4;
+const X=x=>GX0+x*SX, Y=y=>GY0-y*SY;
+function drawGraph(g){
+ stemCard(g,"正比例图象：横轴数量/m，纵轴总价/元。");
+ // 网格
+ for(let xv=0;xv<=14;xv+=2){el("line",{x1:X(xv),y1:Y(0),x2:X(xv),y2:Y(49),stroke:"#eef2f7","stroke-width":1},g);txt(g,X(xv),GY0+20,String(xv),{"font-size":12.5,"text-anchor":"middle",fill:"#64748b"});}
+ for(let yv=0;yv<=49;yv+=7){el("line",{x1:GX0,y1:Y(yv),x2:X(14),y2:Y(yv),stroke:"#eef2f7","stroke-width":1},g);txt(g,GX0-10,Y(yv)+4,String(yv),{"font-size":12.5,"text-anchor":"end",fill:"#64748b"});}
+ // 轴
+ el("line",{x1:GX0,y1:GY0,x2:X(14)+14,y2:GY0,stroke:"#334155","stroke-width":1.8},g);el("path",{d:`M${X(14)+14},${GY0} l-8,-4 v8 z`,fill:"#334155"},g);
+ el("line",{x1:GX0,y1:GY0,x2:GX0,y2:Y(49)-14,stroke:"#334155","stroke-width":1.8},g);el("path",{d:`M${GX0},${Y(49)-14} l-4,8 h8 z`,fill:"#334155"},g);
+ txt(g,X(14)+10,GY0+38,"数量/m",{"font-size":13.5,"font-weight":700,fill:"#334155"});
+ // 直线 y=3.5x 0..14
+ el("line",{x1:X(0),y1:Y(0),x2:X(14),y2:Y(49),stroke:"#dc2626","stroke-width":2.4},g);
+ QTY.forEach((q,i)=>{el("circle",{cx:X(q),cy:Y(PRICE[i]),r:4.6,fill:"#dc2626",stroke:"#fff","stroke-width":1.2},g);});
+ // 标记
+ if(state.mark==="ext"){
+  [[10,35],[12,42]].forEach(([x,y])=>{el("circle",{cx:X(x),cy:Y(y),r:6.5,fill:"none",stroke:"#0d9488","stroke-width":2.4},g);txt(g,X(x)+9,Y(y)-8,`(${x},${y})`,{"font-size":13,"font-weight":800,fill:"#0f766e"});});
+  txt(g,300,286,"延长直线：(10,35)、(12,42) 仍在同一直线上。",{"font-size":14,"font-weight":700,fill:"#0f766e"});
+ }
+ if(state.mark==="buy9"){
+  el("circle",{cx:X(9),cy:Y(31.5),r:7,fill:"#15803d",stroke:"#fff","stroke-width":1.5},g);
+  el("line",{x1:X(9),y1:Y(31.5),x2:X(9),y2:GY0,stroke:"#15803d","stroke-width":1.4,"stroke-dasharray":"5 4"},g);
+  el("line",{x1:GX0,y1:Y(31.5),x2:X(9),y2:Y(31.5),stroke:"#15803d","stroke-width":1.4,"stroke-dasharray":"5 4"},g);
+  txt(g,X(9)-6,Y(31.5)-12,"9 m → 31.5 元",{"font-size":14.5,"font-weight":800,fill:"#166534","text-anchor":"end"});
+ }
+ if(state.mark==="buy49"){
+  el("circle",{cx:X(14),cy:Y(49),r:7,fill:"#15803d",stroke:"#fff","stroke-width":1.5},g);
+  txt(g,X(14)-10,Y(49)-12,"49 元 → 14 m",{"font-size":14.5,"font-weight":800,fill:"#166534","text-anchor":"end"});
+ }
+ bottomBar(g,state.mark==="buy9"?"图上读得：买 9 m 彩带总价 31.5 元。":state.mark==="buy49"?"图上读得：49 元能买 14 m 彩带。":"正比例图象是一条经过原点的直线。",!!state.mark);
+ const {kx,ky}=ctrlCard(g,"图象操作","在图上定位。");
+ svgBtn(g,kx+18,ky+86,252,40,"显示延长点","mark","ext",state.mark==="ext",{fs:14});
+ svgBtn(g,kx+18,ky+134,252,40,"买 9 m（31.5 元）","mark","buy9",state.mark==="buy9",{fs:13.5});
+ svgBtn(g,kx+18,ky+182,252,40,"49 元买 14 m","mark","buy49",state.mark==="buy49",{fs:13.5});
+ svgBtn(g,kx+18,ky+230,252,34,"清除标记","mark","",state.mark===null,{fs:13.5});
+ mrect(g,kx+18,ky+280,252,96,10,"#f0fdfa","#99f6e4",1.3);
+ txt(g,kx+32,ky+304,"发现",{"font-size":13.5,"font-weight":800,fill:"#0f766e"});
+ wrapText(g,"点都在过原点的同一直线上；米数乘 2，总价也乘 2。",kx+32,ky+326,228,20,12.5,"#134e4a");
+}
+function drawCar(g){
+ stemCard(g,"汽车行驶时间与路程（速度一定）。");
+ const t=[1,2,3,4,5,6],s=[80,160,240,320,400,480];
+ const x0=70,labelW=84,cw=73,yT=282,rh=44;
+ mrect(g,x0,yT,labelW+cw*6,rh*2,8,"#fff","#94a3b8",1.4);
+ el("line",{x1:x0,y1:yT+rh,x2:x0+labelW+cw*6,y2:yT+rh,stroke:"#94a3b8","stroke-width":1.2},g);
+ el("line",{x1:x0+labelW,y1:yT,x2:x0+labelW,y2:yT+rh*2,stroke:"#94a3b8","stroke-width":1.2},g);
+ txt(g,x0+labelW/2,yT+28,"时间/时",{"font-size":13.5,"font-weight":800,"text-anchor":"middle",fill:"#334155"});
+ txt(g,x0+labelW/2,yT+rh+28,"路程/km",{"font-size":13.5,"font-weight":800,"text-anchor":"middle",fill:"#334155"});
+ for(let i=0;i<6;i++){const cx=x0+labelW+cw*i;if(i>0)el("line",{x1:cx,y1:yT,x2:cx,y2:yT+rh*2,stroke:"#cbd5e1","stroke-width":1},g);txt(g,cx+cw/2,yT+28,String(t[i]),{"font-size":15,"font-weight":700,"text-anchor":"middle"});txt(g,cx+cw/2,yT+rh+28,String(s[i]),{"font-size":15,"font-weight":700,"text-anchor":"middle"});}
+ if(state.show){
+  mrect(g,70,392,524,96,12,"#f0fdf4","#86efac",1.5);
+  txt(g,90,424,"80/1＝160/2＝…＝480/6＝80（km/时）",{"font-size":17,"font-weight":800,fill:"#166534"});
+  txt(g,90,456,"比值（速度）一定，路程与时间成正比例；120 km 约需 120÷80＝1.5 时。",{"font-size":14.5,"font-weight":700,fill:"#166534"});
+ }else{
+  mrect(g,70,392,524,96,12,"#f8fafc","#e2e8f0",1.4);
+  txt(g,90,430,"点右侧“揭示判断”：比值是多少？成正比例吗？",{"font-size":15.5,"font-weight":700,fill:"#64748b"});
+ }
+ bottomBar(g,state.show?"速度一定，路程与时间成正比例；120 km 约 1.5 时。":"先算几组路程与时间的比。",state.show);
+ const {kx,ky}=ctrlCard(g,"做一做","汽车问题。");
+ svgBtn(g,kx+18,ky+86,252,46,state.show?"已揭示 ✓":"揭示判断","reveal",null,state.show,{fs:15});
+ mrect(g,kx+18,ky+150,252,186,10,"#f0fdfa","#99f6e4",1.3);
+ txt(g,kx+32,ky+174,"要点",{"font-size":13.5,"font-weight":800,fill:"#0f766e"});
+ wrapText(g,"比值表示速度；速度一定时，路程随时间按相同倍数变化。图象同样是过原点的直线。",kx+32,ky+196,228,20,12.5,"#134e4a");
+}
+function drawS4(g){mrect(g,60,232,876,120,14,"#f0fdfa","#99f6e4",1.5);txt(g,84,266,"正比例三要点",{"font-size":17,"font-weight":800,fill:"#0f766e"});["1. 相关联的量","2. 比值一定","3. y/x＝k"].forEach((t,i)=>{const x=84+i*286;mrect(g,x,282,268,52,10,"#fff","#99f6e4",1.3);txt(g,x+16,314,t,{"font-size":14,"font-weight":800,fill:"#0f766e"});});mrect(g,60,372,876,150,14,"#fffbeb","#fde68a",1.5);txt(g,84,404,"核对要点",{"font-size":17,"font-weight":800,fill:"#92400e"});wrapText(g,"① 正比例要求两种量相关联且对应比值一定；② 彩带单价 3.5 元/m，总价与数量成正比例；③ 图象是过原点的直线，可读图取值；④ 9 m 对应 31.5 元、49 元对应 14 m；⑤ 汽车速度 80 km/时一定，120 km 约 1.5 时。",84,432,828,24,15,"#78350f");}
+
+function drawRight(side,i){const s=STEPS[i];const rule=document.createElement("div");rule.className="box rule";rule.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(rule);const scope=document.createElement("div");scope.className="box scope";scope.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(scope);const tip=document.createElement("div");tip.className="box";tip.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";side.appendChild(tip);}
+
+function drawQuiz(panel){const qb=document.createElement("div");qb.className="quiz";const qtitle=document.createElement("div");qtitle.className="q";qtitle.textContent="随堂核对（4 题，答完显示得分；可反复修改）";qb.appendChild(qtitle);QUIZ.forEach((item,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+item.q;qd.appendChild(qq);const opts=document.createElement("div");opts.className="opts";item.opts.forEach((op,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=op;b.dataset.q=qi;b.dataset.o=oi;b.addEventListener("click",()=>answer(qi,oi,opts,qd));opts.appendChild(b);});qd.appendChild(opts);const fb=document.createElement("div");fb.className="feedback";fb.dataset.fb=qi;qd.appendChild(fb);qb.appendChild(qd);});const score=document.createElement("div");score.className="score";score.id="score";score.textContent="当前得分："+state.score+" / 4（选择答案后即时反馈）";qb.appendChild(score);panel.appendChild(qb);}
+function answer(qi,oi,opts,qd){const item=QUIZ[qi];const fb=qd.querySelector("[data-fb]");[...opts.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===item.ans)b.classList.add("correct");if(k===oi&&oi!==item.ans)b.classList.add("wrong");if(k!==item.ans)b.disabled=true;});if(oi===item.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+item.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+item.why;}const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4（答错可点正确项继续）";}
+
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="next"){if(state.col<7)state.col++;render();}
+ else if(a==="reset"){state.col=-1;render();}
+ else if(a==="mark"){state.mark=v||null;render();}
+ else if(a==="reveal"){state.show=true;render();}
+});
+render();
+</script>
+</body>
+</html>
