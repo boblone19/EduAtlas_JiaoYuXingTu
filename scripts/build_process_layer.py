@@ -191,23 +191,23 @@ def main():
 body{margin:0;background:var(--paper);color:#241f1a;font:15px/1.7 -apple-system,"Microsoft YaHei",sans-serif}
 .wrap{max-width:1120px;margin:0 auto;padding:36px 28px 72px}
 h1{font-size:26px;margin:0 0 6px}h2{font-size:18px;margin:38px 0 12px}
-.lead{color:#6b5f52;margin:0 0 8px}.hint{font-size:13px;color:#8a7c6c;margin:10px 0 24px}
+.lead{color:#5f5f67;margin:0 0 8px}.hint{font-size:13px;color:#8f939c;margin:10px 0 24px}
 table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-th{font-size:12px;color:#8a7c6c;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);background:#fbf3e6}
+th{font-size:12px;color:#8f939c;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);background:#f4f5f7}
 td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
 tr:last-child td{border-bottom:0}
-.k{font-weight:600;color:#1e63b0;width:44px}.nm{width:34%}.d{color:#8a7c6c;font-size:12.5px}
-.pt{color:#a8967f;font-size:12px;margin-top:4px}
+.k{font-weight:600;color:#1e63b0;width:44px}.nm{width:34%}.d{color:#8f939c;font-size:12.5px}
+.pt{color:#8f939c;font-size:12px;margin-top:4px}
 .bar{width:24%;position:relative;padding-top:22px!important}
 .b{height:12px;background:linear-gradient(90deg,#1e63b0,#4a90d9);border-radius:6px;min-width:8px}
 .v{position:absolute;top:2px;left:0;font-size:12px;color:#1e63b0;font-weight:600}
-.bk{width:52px;color:#6b5f52;text-align:center}.mp{width:26%;color:#6b5f52;font-size:12.5px}
+.bk{width:52px;color:#5f5f67;text-align:center}.mp{width:26%;color:#5f5f67;font-size:12.5px}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .gb{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;
-display:flex;align-items:center;gap:4px;font-size:12px;color:#6b5f52}
+display:flex;align-items:center;gap:4px;font-size:12px;color:#5f5f67}
 .gb span{width:66px;flex:none}
 .gb i{display:block;flex:1;height:14px;background:#1e63b0;border-radius:3px}
-.foot{margin-top:36px;font-size:12px;color:#8a7c6c;border-top:1px solid var(--line);padding-top:14px}
+.foot{margin-top:36px;font-size:12px;color:#8f939c;border-top:1px solid var(--line);padding-top:14px}
 </style></head><body><div class="wrap">
 <h1>过程能力层</h1>
 <p class="lead">教材天天在练、但进不了「一个概念一个知识点」的那些动作。</p>

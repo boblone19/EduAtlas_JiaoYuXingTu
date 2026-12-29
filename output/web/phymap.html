@@ -15,85 +15,90 @@
  * 构建脚本把这个文件内联进每个页面的 <style> 开头（保持单文件、双击即用），
  * 页面自己的样式表写在它后面，需要时可以直接覆盖。
  *
- * 为什么是纸色而不是白/冷灰：这是给小学生和家长用的课本工具，
- * 暖色 + 硬阴影更像一本摊开的书，冷灰 + 蓝渐变是后台管理系统的语言。
+ * D-719：中性层从暖纸换成首页那套冷纸。原口径「暖色 + 硬阴影更像摊开的书」作废——
+ * 站内主入口（首页）已经是节页体系的冷纸 #f6f6f8 + 白卡 + 细线 + 小圆角，
+ * 从首页点进来的每一页都得是同一张纸，不然翻一页就换了个站。
+ * 变量名一个不改，只换值：13 个页面的 CSS 不必逐条改。
  */
 
 :root {
-  /* —— 纸与墨 —— */
-  --paper: #fff8ee;        /* 页面底 */
-  --paper-2: #fdf1e0;      /* 次级底（表头、代码块、选中行） */
+  /* —— 纸与墨（取值同 web/templates/guide.css 的 body.guide）—— */
+  --paper: #f6f6f8;        /* 页面底：冷纸 */
+  --paper-2: #f0f1f4;      /* 次级底（表头、代码块、选中行） */
   --card: #ffffff;         /* 卡片 */
-  --ink: #2e2a26;          /* 正文 */
-  --muted: #7a7168;        /* 次要文字 */
-  --line: #ecdfca;         /* 分隔线、卡片边框 */
-  --line-soft: #f4ebdc;    /* 更弱的分隔线（列表行之间） */
+  --ink: #1b1b1f;          /* 正文 */
+  --muted: #8a8a92;        /* 次要文字 */
+  --line: #e4e5e9;         /* 分隔线、卡片边框 */
+  --line-soft: #eff0f3;    /* 更弱的分隔线（列表行之间） */
 
-  /* —— 形状 —— */
-  --radius: 18px;          /* 大卡片 */
-  --radius-sm: 12px;       /* 小卡、按钮、输入框 */
-  --shadow: 0 2px 0 rgba(46, 42, 38, .16);   /* 硬阴影，像纸叠在纸上 */
+  /* —— 形状 ——
+     首页卡片 3px、卡内小盒 8px。这里取 8/6：这些页的“一块”多是卡内分区，
+     比首页那张大卡低一级，用 8 与首页 .star/.tool/.inst 对齐。 */
+  --radius: 8px;           /* 大卡片 */
+  --radius-sm: 6px;        /* 小卡、按钮、输入框 */
+  --shadow: 0 1px 3px rgba(0, 0, 0, .05);   /* 细阴影，同首页 .toc a.on */
 
   /* —— 版心 ——
      D-287：以前每个模板各自写死 1080，1440 屏两侧白掉 190×2。
      现在一处定义、各页引用，宽屏自动用满，窄屏仍按 100% 走。
-     定 1320 而不是不限：正文一行还是得在能读的宽度里（约 60–70 个汉字）。 */
-  --page-max: 1320px;
+     D-719 跟随首页收到 1240，两页并排看时版心在同一条竖线上。 */
+  --page-max: 1240px;
 
   /* —— 字体 ——
-     拉丁字母先走系统 UI 字体（Segoe UI / SF），中文回落到雅黑。
-     以前是雅黑优先，英语页那些弯引号（I’m）会被排出一段莫名的空隙。 */
-  --font: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC",
-          "Hiragino Sans GB", sans-serif;
-  --kai: "KaiTi", "STKaiti", "Kaiti SC", "FangSong", serif;
+     首页是雅黑优先（标题、UI 全走它），正文段落由 .serif/p 走宋体。
+     这里同样雅黑优先，拉丁字母在雅黑下与中文同一基线，不会跳字形。 */
+  --font: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", system-ui,
+          -apple-system, "Segoe UI", sans-serif;
+  --kai: "Songti SC", "Source Han Serif SC", SimSun, serif;
 
   /* 老页面里写的是 --bg / --dim（数学、英语、today 那几页），
      做成别名就不用逐条改三百处 CSS，也不会两套变量各走各的。 */
   --bg: var(--paper);
   --dim: var(--muted);
 
-  /* —— 语义色：对/错，三科一样 —— */
-  --ok: #2f7a44;
-  --ok-bg: #f2fbf4;
-  --ok-line: #a8d8b6;
-  --bad: #a33;
-  --bad-bg: #fdf3f3;
-  --bad-line: #e8a1a1;
+  /* —— 语义色：对/错，三科一样（取首页错题本那组绿/绛）—— */
+  --ok: #16794f;
+  --ok-bg: #e8f6f0;
+  --ok-line: #a8d6c2;
+  --bad: #b0243a;
+  --bad-bg: #fdeef0;
+  --bad-line: #e6a7b2;
 
   /* —— 强调调色板 ——
      语文页一直在用这六个，以前只写在 style.css 里，别的科目拿不到；
-     提到这里之后各科都能用同一组色，不必再各自抄一遍。 */
-  --sun: #f2a03d;
-  --grass: #47a889;
-  --sky: #5b8def;
-  --berry: #e2707a;
+     提到这里之后各科都能用同一组色，不必再各自抄一遍。
+     --sun 跟首页的金 #c98a2b 对齐，其余保持原色相（都是饱和激励色，冷纸上不打架）。 */
+  --sun: #c98a2b;
+  --grass: #16794f;
+  --sky: #0b63b6;
+  --berry: #b0243a;
   --grape: #9b7ede;
   --olive: #8a9a5b;
 
   /* 默认语文，避免漏加 class 时没有品牌色可用 */
-  --brand: #b4691f;
-  --brand-soft: #fdf3e4;
-  --brand-line: #f0dcc0;
+  --brand: #c2701c;
+  --brand-soft: #fcf2e4;
+  --brand-line: #edd2ae;
   --brand-deep: #8a4d12;
 }
 
 /* 三科只换这一组。色相分开是为了翻到哪科一眼认得出，
-   都压在同一明度带里，才不会把纸色搅花。 */
-.subj-chn  { --brand: #b4691f; --brand-soft: #fdf3e4; --brand-line: #f0dcc0; --brand-deep: #8a4d12; }
-.subj-math { --brand: #1e63b0; --brand-soft: #eaf1fa; --brand-line: #c9dcf2; --brand-deep: #154a86; }
-.subj-en   { --brand: #0f766e; --brand-soft: #e6f4f2; --brand-line: #bfe0db; --brand-deep: #0a5a54; }
-.subj-phy  { --brand: #6d28d9; --brand-soft: #f4efff; --brand-line: #ddd0fb; --brand-deep: #4c1d95; }
+   取值与首页册表里的科目标签（.s-chn / .s-math / …）逐个相同，翻页时是同一科同一个颜色。 */
+.subj-chn  { --brand: #c2701c; --brand-soft: #fcf2e4; --brand-line: #edd2ae; --brand-deep: #8a4d12; }
+.subj-math { --brand: #1e63b0; --brand-soft: #eaf2fb; --brand-line: #c9dcf2; --brand-deep: #0a4f92; }
+.subj-en   { --brand: #0f766e; --brand-soft: #e7f3f1; --brand-line: #bfe0db; --brand-deep: #0a5a54; }
+.subj-phy  { --brand: #6d28d9; --brand-soft: #f1ecfb; --brand-line: #ddd0fb; --brand-deep: #4c1d95; }
 /* 化学用草绿，和英语的青绿（#0f766e）差一个色相段，翻页时不会混 */
-.subj-chem { --brand: #15803d; --brand-soft: #eefbf2; --brand-line: #c7ecd5; --brand-deep: #0f5e2d; }
+.subj-chem { --brand: #15803d; --brand-soft: #e8f5ec; --brand-line: #c7ecd5; --brand-deep: #0f5e2d; }
 /* 生物取土黄橄榄（叶绿素/土壤之间），和化学的草绿再拉开一档明度 */
-.subj-bio  { --brand: #6b7f19; --brand-soft: #f5f8e6; --brand-line: #dde6b8; --brand-deep: #4c5c0f; }
+.subj-bio  { --brand: #6b7f19; --brand-soft: #f1f4e2; --brand-line: #dde6b8; --brand-deep: #4c5c0f; }
+/* 历史取赭黄，同首页 .s-hist */
+.subj-hist { --brand: #a16207; --brand-soft: #fbf2e0; --brand-line: #e8d3a4; --brand-deep: #7a4a05; }
 
 html, body {
   margin: 0;
   padding: 0;
   background-color: var(--paper);
-  background-image: radial-gradient(rgba(242, 160, 61, .14) 1.4px, transparent 1.4px);
-  background-size: 22px 22px;
   color: var(--ink);
   font-family: var(--font);
   -webkit-font-smoothing: antialiased;
@@ -107,52 +112,50 @@ button { font-family: inherit; cursor: pointer; }
 /* 页头：三科同一套写法。以前数学英语是一整块蓝渐变，那是仪表盘的做法；
    现在只有纸色、大字、一行灰说明，和语文一致。 */
 .page-head { padding: 34px 0 8px; }
-.page-head h1 { margin: 0 0 6px; font-size: 30px; letter-spacing: .5px; font-weight: 700; }
+.page-head h1 { margin: 0 0 6px; font-size: 30px; letter-spacing: .04em; font-weight: 600; }
 .page-head h1 em { font-style: normal; color: var(--brand); }
 .page-head p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
 .page-head .links { margin-top: 10px; font-size: 13px; color: var(--muted); }
 .page-head .links a { color: var(--brand); }
 
 /* ==========================================================================
-   册页页头（D-258）：一册一页的所有科目都用这一块
+   册页 / 单元页页头：与节页顶栏（section_page.css 的 .topbar）同一副骨架
    --------------------------------------------------------------------------
-   左边：面包屑 / 科目 + 册次 / 一行说明；右边：统计条 + 错题本。
-   以前语文是 .hero 两栏、物理化学是自己写的 header{}，同一件事六套写法。
+   单行面包屑：品牌粗链接 / 版别·年级灰字 / 分隔 / 当前段；右侧弱化定位。
+   错题入口留在最右。原六格统计条已整体移除。
+   配色取自 math-g3a-1-1.html：品牌 15px/600 #1b1b1f，辅助段 13px #6a6a72，
+   分隔号 #c9c9d0，右侧弱化 12.5px #9a9aa2。
    ========================================================================== */
 .book-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  flex-wrap: wrap;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.book-head .in {
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: 34px 20px 10px;
+  padding: 12px 28px;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
 }
-.book-head .bh-main { min-width: 0; }
-.book-head .bh-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-.book-head .links { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
-.book-head .links a { color: var(--brand); }
-.book-head h1 { margin: 0 0 8px; font-size: 32px; letter-spacing: .5px; font-weight: 700; }
-.book-head h1 em { font-style: normal; color: var(--brand); }
-.book-head p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 62ch; }
+.book-head .home { font-size: 15px; font-weight: 600; color: #1b1b1f; }
+.book-head .home a { color: inherit; text-decoration: none; }
+.book-head .home a:hover { color: var(--brand); }
+.book-head .book, .book-head .cur { font-size: 13px; color: #6a6a72; }
+.book-head .sep { font-size: 13px; color: #c9c9d0; }
+.book-head .cur a { color: inherit; text-decoration: none; border-bottom: 1px dotted transparent; }
+.book-head .cur a:hover { color: var(--brand); border-bottom-color: var(--brand-line); }
+.book-head .right { margin-left: auto; font-size: 12.5px; color: #9a9aa2; }
+.book-head .bh-side { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 @media (max-width: 820px) {
-  .book-head { padding-top: 26px; }
-  .book-head .bh-side { align-items: flex-start; }
+  .book-head .in { gap: 10px; }
+  .book-head .right, .book-head .bh-side { margin-left: 0; }
 }
-
-/* 统计条：一条一个小方块，数字在上、标签在下（语文一直是这么写的） */
-.stats { display: flex; gap: 10px; flex-wrap: wrap; }
-.stat {
-  background: var(--card);
-  border: 1.5px solid var(--line);
-  border-radius: 14px;
-  padding: 10px 16px;
-  min-width: 92px;
-  box-shadow: var(--shadow);
-}
-.stat b { display: block; font-size: 22px; line-height: 1.2; }
-.stat i { font-style: normal; font-size: 12px; color: var(--muted); }
 
 /* ==========================================================================
    左栏目录（D-258）：组头可点收拢，组内是条目
@@ -249,97 +252,97 @@ button { font-family: inherit; cursor: pointer; }
 
 
   *{box-sizing:border-box}
-  body{margin:0;background:var(--paper,#f6f2e9);color:var(--ink,#22201c);
+  body{margin:0;background:var(--paper,#f4f5f7);color:var(--ink,#22201c);
        font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
        line-height:1.6;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:1320px;margin:0 auto;padding:38px 20px 72px}
-  .topline{margin:0 0 14px;font-size:12.5px;letter-spacing:.06em;color:var(--muted,#8a8275)}
+  .wrap{max-width:1240px;margin:0 auto;padding:38px 20px 72px}
+  .topline{margin:0 0 14px;font-size:12.5px;letter-spacing:.06em;color:var(--muted,#9a9aa2)}
   .kicker{margin:0 0 6px;font-size:12px;letter-spacing:.14em;color:var(--brand,#1e63b0);text-transform:uppercase}
   h1{margin:0 0 10px;font-size:30px;line-height:1.28;letter-spacing:-.01em}
-  .lede{margin:0 0 22px;max-width:64ch;font-size:15px;color:#57534c}
+  .lede{margin:0 0 22px;max-width:64ch;font-size:15px;color:#5f5f67}
   .scope{margin:0 0 24px;max-width:64ch;padding-left:13px;border-left:2px solid var(--brand,#1e63b0);
-         font-size:13.5px;line-height:1.8;color:#6d675b}
-  .scope b{color:#3f3b35;font-weight:600}
-  .nav{margin:0 0 12px;font-size:12.5px;color:#8a8275}
+         font-size:13.5px;line-height:1.8;color:#6a6a72}
+  .scope b{color:#1b1b1f;font-weight:600}
+  .nav{margin:0 0 12px;font-size:12.5px;color:#9a9aa2}
   .nav a{color:var(--brand,#1e63b0);text-decoration:none;border-bottom:1px solid rgba(30,99,176,.22)}
   .stats{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px;padding:0;list-style:none}
   .stats li{padding:7px 13px;border:1px solid var(--brand-line,#cfd9e6);border-radius:999px;
-            background:#fffdf8;font-size:13px;color:#3f3b35}
+            background:#f4f5f7;font-size:13px;color:#1b1b1f}
   .stats b{color:var(--brand,#1e63b0);font-weight:650}
   .mxwrap{overflow-x:auto;margin:0 0 10px}
   table.mx{border-collapse:separate;border-spacing:6px;table-layout:fixed;width:1512px}
-  table.mx th{width:132px;font-weight:600;font-size:12.5px;color:#3f3b35;text-align:left;vertical-align:top}
-  table.mx thead th{width:132px;padding:6px 8px;background:#fffdf8;border:1px solid var(--line,#ecdfca);
+  table.mx th{width:132px;font-weight:600;font-size:12.5px;color:#1b1b1f;text-align:left;vertical-align:top}
+  table.mx thead th{width:132px;padding:6px 8px;background:#f4f5f7;border:1px solid var(--line,#e4e5e9);
                     border-radius:8px}
-  table.mx thead th span{display:block;margin-top:4px;font-weight:400;font-size:11px;color:#8a8275;line-height:1.5}
-  table.mx th.corner{width:132px;background:transparent;border:none;color:#8a8275;font-size:11.5px;padding-top:10px}
-  table.mx th.row{width:132px;padding:8px;background:#fffdf8;border:1px solid var(--line,#ecdfca);border-radius:8px}
-  table.mx th.row span{display:block;margin-top:3px;font-weight:400;font-size:11px;color:#8a8275}
-  table.mx td{width:132px;padding:8px;border:1px solid var(--line,#ecdfca);border-radius:8px;
-              background:#fffdf8;font-size:12.5px;vertical-align:top}
-  table.mx td.empty{background:repeating-linear-gradient(45deg,#fbf7ef 0 4px,#f6f1e6 4px 8px);
-                    border-color:#f0e8d8}
+  table.mx thead th span{display:block;margin-top:4px;font-weight:400;font-size:11px;color:#9a9aa2;line-height:1.5}
+  table.mx th.corner{width:132px;background:transparent;border:none;color:#9a9aa2;font-size:11.5px;padding-top:10px}
+  table.mx th.row{width:132px;padding:8px;background:#f4f5f7;border:1px solid var(--line,#e4e5e9);border-radius:8px}
+  table.mx th.row span{display:block;margin-top:3px;font-weight:400;font-size:11px;color:#9a9aa2}
+  table.mx td{width:132px;padding:8px;border:1px solid var(--line,#e4e5e9);border-radius:8px;
+              background:#f4f5f7;font-size:12.5px;vertical-align:top}
+  table.mx td.empty{background:repeating-linear-gradient(45deg,#f4f5f7 0 4px,#f4f5f7 4px 8px);
+                    border-color:#eceef2}
   table.mx td.has{border-color:#cfd9e6;background:#f7fbff}
   table.mx td.has.hot{background:#eef5fe;border-color:#a9c6e8}
-  .ch{display:block;padding:2px 0;line-height:1.45;color:#2e2a26}
+  .ch{display:block;padding:2px 0;line-height:1.45;color:#1b1b1f}
   .ch b{font-weight:600;color:var(--brand,#1e63b0);font-size:11px;letter-spacing:.02em}
-  .ch i{float:right;font-style:normal;font-size:11px;color:#8a8275}
+  .ch i{float:right;font-style:normal;font-size:11px;color:#9a9aa2}
   table.mx tfoot th.row{text-align:right;padding-right:10px}
-  table.mx tfoot td{text-align:right;font-weight:650;color:var(--brand,#1e63b0);background:#fffdf8;
+  table.mx tfoot td{text-align:right;font-weight:650;color:var(--brand,#1e63b0);background:#f4f5f7;
                     font-size:12.5px}
   /* 课标轴那张表：列少、每列要装下 4–8 章，所以列宽单独放大（D-233） */
   table.mx.gb{width:1164px}
   table.mx.gb th.corner,table.mx.gb th.row{width:132px}
   table.mx.gb thead th,table.mx.gb td{width:344px}
   h2.sec{margin:42px 0 8px;font-size:21px;letter-spacing:-.01em}
-  .cap{margin:0 0 16px;max-width:66ch;font-size:13.5px;line-height:1.75;color:#57534c}
-  .cap b{color:#3f3b35;font-weight:600}
+  .cap{margin:0 0 16px;max-width:66ch;font-size:13.5px;line-height:1.75;color:#5f5f67}
+  .cap b{color:#1b1b1f;font-weight:600}
   table.cx{border-collapse:separate;border-spacing:6px;max-width:1100px}
   table.cx th,table.cx td{text-align:left;vertical-align:top;font-size:12.5px}
-  table.cx thead th{padding:6px 9px;background:#fffdf8;border:1px solid var(--line,#ecdfca);
-                    border-radius:8px;color:#3f3b35;font-weight:600;width:auto}
-  table.cx th.corner{width:auto;background:transparent;border:none;color:#8a8275;font-size:11.5px}
-  table.cx th.row{width:196px;padding:9px;background:#fffdf8;border:1px solid var(--line,#ecdfca);
-                  border-radius:8px;color:#2e2a26;font-weight:600}
-  table.cx th.row span{display:block;margin-top:3px;font-weight:400;font-size:11px;color:#8a8275}
-  table.cx td{padding:9px;background:#fffdf8;border:1px solid var(--line,#ecdfca);border-radius:8px}
+  table.cx thead th{padding:6px 9px;background:#f4f5f7;border:1px solid var(--line,#e4e5e9);
+                    border-radius:8px;color:#1b1b1f;font-weight:600;width:auto}
+  table.cx th.corner{width:auto;background:transparent;border:none;color:#9a9aa2;font-size:11.5px}
+  table.cx th.row{width:196px;padding:9px;background:#f4f5f7;border:1px solid var(--line,#e4e5e9);
+                  border-radius:8px;color:#1b1b1f;font-weight:600}
+  table.cx th.row span{display:block;margin-top:3px;font-weight:400;font-size:11px;color:#9a9aa2}
+  table.cx td{padding:9px;background:#f4f5f7;border:1px solid var(--line,#e4e5e9);border-radius:8px}
   .chip{display:inline-block;margin:2px 6px 2px 0;padding:3px 9px;border-radius:999px;
-        background:#f2f6fc;border:1px solid #dbe6f3;color:#2e2a26;font-size:12px;white-space:nowrap}
+        background:#f2f6fc;border:1px solid #dbe6f3;color:#1b1b1f;font-size:12px;white-space:nowrap}
   .chip b{margin-left:6px;color:var(--brand,#1e63b0);font-variant-numeric:tabular-nums}
-  .notes{margin:26px 0 0;padding:16px 18px 10px;border:1px solid var(--line,#ecdfca);
-         border-radius:10px;background:#fffdf8}
-  .noteshead{margin:0 0 8px;font-size:12px;letter-spacing:.06em;color:var(--muted,#8a8275)}
+  .notes{margin:26px 0 0;padding:16px 18px 10px;border:1px solid var(--line,#e4e5e9);
+         border-radius:10px;background:#f4f5f7}
+  .noteshead{margin:0 0 8px;font-size:12px;letter-spacing:.06em;color:var(--muted,#9a9aa2)}
   .note{display:grid;grid-template-columns:150px 1fr;gap:14px;padding:8px 0;font-size:13px;
         line-height:1.7;border-top:1px solid rgba(0,0,0,.055)}
   .note:first-of-type{border-top:none}
   .note b{font-weight:600;color:var(--brand,#1e63b0)}
-  .note span{color:#5f5a51}
-  footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line,#ecdfca);
-         font-size:12px;line-height:1.8;color:#8a8275}
+  .note span{color:#5c5c64}
+  footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line,#e4e5e9);
+         font-size:12px;line-height:1.8;color:#9a9aa2}
   @media (max-width:820px){.note{grid-template-columns:1fr;gap:2px}}
 
   .chart{position:relative;margin:0 0 8px;padding:8px 0 0;overflow-x:auto;overflow-y:hidden}
   .chart svg{display:block;width:auto;height:auto;max-width:none}
   .chart .tip{position:absolute;z-index:5;max-width:320px;padding:10px 13px;border-radius:10px;
-              background:#fffdf8;border:1px solid #d9d2c4;box-shadow:0 8px 22px rgba(60,50,30,.16);
+              background:#f4f5f7;border:1px solid #e2e4ea;box-shadow:0 8px 22px rgba(27,27,31,.16);
               font-size:12.5px;line-height:1.55;color:#33302b;pointer-events:none;opacity:0;
               transition:opacity .12s}
   .chart .tip.on{opacity:1}
-  .chart .tip .t{display:block;margin-bottom:4px;font-size:11px;letter-spacing:.06em;color:#8a8275}
+  .chart .tip .t{display:block;margin-bottom:4px;font-size:11px;letter-spacing:.06em;color:#9a9aa2}
   .chart .tip .q{display:block;margin-top:6px;color:#4a4640}
-  .chart .tip .m{display:block;margin-top:6px;font-size:11px;color:#8a8275}
-  .legend{display:flex;flex-wrap:wrap;gap:16px;margin:12px 0 30px;font-size:12.5px;color:#57534c}
+  .chart .tip .m{display:block;margin-top:6px;font-size:11px;color:#9a9aa2}
+  .legend{display:flex;flex-wrap:wrap;gap:16px;margin:12px 0 30px;font-size:12.5px;color:#5f5f67}
   .legend i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;vertical-align:1px}
-  .scrollhint{display:none;margin:4px 0 12px;font-size:12px;color:#8a8275}
-  .chains{display:grid;gap:1px;background:#e2dbcd;border:1px solid #e2dbcd;border-radius:10px;overflow:hidden}
+  .scrollhint{display:none;margin:4px 0 12px;font-size:12px;color:#9a9aa2}
+  .chains{display:grid;gap:1px;background:#e2e4ea;border:1px solid #e2e4ea;border-radius:10px;overflow:hidden}
   .chain{display:grid;grid-template-columns:132px 58px 1fr;gap:14px;align-items:center;
-         padding:9px 14px;background:#fffdf8;font-size:13px}
+         padding:9px 14px;background:#f4f5f7;font-size:13px}
   .chain .nm{font-weight:600}
-  .chain .ct{color:#8a8275;font-size:12px}
+  .chain .ct{color:#9a9aa2;font-size:12px}
   .dots{display:grid;gap:3px;justify-content:start}
-  .dots span{height:9px;border-radius:2px;background:#ece6d9}
+  .dots span{height:9px;border-radius:2px;background:#eceef2}
   .dots span.on{background:var(--brand,#1e63b0)}
-  .dots span.hi{background:#e08b3c}
+  .dots span.hi{background:#c98a2b}
   @media (max-width:820px){.scrollhint{display:block}}
 
 </style>
@@ -373,11 +376,11 @@ button { font-family: inherit; cursor: pointer; }
   </ul>
 <div class="chart" id="chart"><svg id="map" width="1490" height="406" viewBox="0 0 1490 406" role="img" aria-label="人教物理 3 册 119 条单元目标按册次与主题排布的点阵图"></svg><div class="tip" id="tip"></div></div>
 <p class="scrollhint">图比较宽，左右滑动可以看全部 10 个主题。</p>
-<div class="legend"><span><i style="background:#1e63b0"></i>概念（concept）：知道 / 认识 / 理解</span><span><i style="background:#e08b3c"></i>技能（skill）：会做 / 会算</span><span><i style="background:#fffdf8;border:1px solid #d9d2c4"></i>一个点 = 一条单元目标原文，悬停可读，点一下钉住</span></div>
+<div class="legend"><span><i style="background:#1e63b0"></i>概念（concept）：知道 / 认识 / 理解</span><span><i style="background:#c98a2b"></i>技能（skill）：会做 / 会算</span><span><i style="background:#f4f5f7;border:1px solid #e2e4ea"></i>一个点 = 一条单元目标原文，悬停可读，点一下钉住</span></div>
 <div class="chains" id="chains"></div>
 
 <script>
-const DATA = {"W": 1490, "H": 406, "padTop": 54, "padBottom": 132, "padLeft": 104, "padRight": 26, "layerFont": 15, "layers": [{"label": "八年级上册", "y": 274}, {"label": "八年级下册", "y": 164}, {"label": "九年级全一册", "y": 54}], "themes": [{"name": "运动与测量", "x": 104, "cx": 155.0, "w": 102, "n": 7, "counts": [7, 0, 0], "maxCount": 7, "sep": false, "band": true}, {"name": "声与光", "x": 206, "cx": 327.0, "w": 242, "n": 21, "counts": [21, 0, 0], "maxCount": 21, "sep": true, "band": false}, {"name": "热与物态", "x": 448, "cx": 499.0, "w": 102, "n": 16, "counts": [8, 0, 8], "maxCount": 8, "sep": true, "band": true}, {"name": "质量与密度", "x": 550, "cx": 591.0, "w": 82, "n": 6, "counts": [6, 0, 0], "maxCount": 6, "sep": true, "band": false}, {"name": "力与运动", "x": 632, "cx": 693.0, "w": 122, "n": 10, "counts": [0, 10, 0], "maxCount": 10, "sep": true, "band": true}, {"name": "压强与浮力", "x": 754, "cx": 825.0, "w": 142, "n": 12, "counts": [0, 12, 0], "maxCount": 12, "sep": true, "band": false}, {"name": "功与机械能", "x": 896, "cx": 957.0, "w": 122, "n": 9, "counts": [0, 9, 0], "maxCount": 9, "sep": true, "band": true}, {"name": "电学", "x": 1018, "cx": 1159.0, "w": 282, "n": 26, "counts": [0, 0, 26], "maxCount": 26, "sep": true, "band": false}, {"name": "电与磁", "x": 1300, "cx": 1341.0, "w": 82, "n": 6, "counts": [0, 0, 6], "maxCount": 6, "sep": true, "band": true}, {"name": "信息与能源", "x": 1382, "cx": 1423.0, "w": 82, "n": 6, "counts": [0, 0, 6], "maxCount": 6, "sep": true, "band": false}], "points": [{"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第1章 机械运动", "title": "能说出长度和时间的国际单位及换算（1 km=10³ m、1 h=3 600 s），会估测常见物体的长度与时间。", "body": "", "foot": "第1节（p11–16）长度的单位、时间的测量 · 概念"}, "x": 125.0, "y": 264, "t": 0, "li": 0}, {"r": 4.5, "c": "#e08b3c", "tip": {"head": "八年级上册 · 第1章 机械运动", "title": "会正确使用刻度尺测长度（认零刻度线、量程、分度值，读数估读到分度值下一位），会正确使用秒表测时间。", "body": "", "foot": "第1节（p12–14）用刻度尺测量长度、用秒表测量时间 · 技能"}, "x": 125.0, "y": 284, "t": 0, "li": 0}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第1章 机械运动", "title": "能说出误差与错误的区别，知道多次测量求平均值可以减小误差。", "body": "", "foot": "第1节（p15–16）误差 · 概念"}, "x": 145.0, "y": 264, "t": 0, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第1章 机械运动", "title": "能说出机械运动的定义，会根据参照物判断物体的运动与静止，能说出运动和静止的相对性。", "body": "", "foot": "第2节（p17–19）机械运动、参照物 · 概念"}, "x": 145.0, "y": 284, "t": 0, "li": 0}, {"r": 4.5, "c": "#e08b3c", "tip": {"head": "八年级上册 · 第1章 机械运动", "title": "会用 v=s/t 计算速度，会做 km/h 与 m/s 的换算，能用速度公式解决过桥、追及等简单问题。", "body": "", "foot": "第3节（p20–24）速度与例题（p23） · 技能"}, "x": 165.0, "y": 264, "t": 0, "li": 0}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第1章 机械运动", "title": "能说出匀速直线运动与变速直线运动的区别，会用平均速度描述变速运动。", "body": "", "foot": "第3节（p22–24）匀速直线运动 · 概念"}, "x": 165.0, "y": 284, "t": 0, "li": 0}, {"r": 4.5, "c": "#e08b3c", "tip": {"head": "八年级上册 · 第1章 机械运动", "title": "会用刻度尺和停表测小车沿斜面下滑的平均速度，会处理实验数据并判断哪一段运动更快。", "body": "", "foot": "第4节（p25–31）测量小车运动的速度、拓展实验（传感器测速） · 技能"}, "x": 185.0, "y": 264, "t": 0, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第2章 声现象", "title": "能说出声音是由物体振动产生的、振动停止发声停止；能说出声音传播需要介质，真空不能传声。", "body": "", "foot": "第1节（p32–34）声音的产生、声音的传播 · 概念"}, "x": 227.0, "y": 264, "t": 1, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第2章 声现象", "title": "能说出声速与介质种类、温度有关（15 ℃ 空气中约 340 m/s），会用 s=vt 估算声源的距离。", "body": "", "foot": "第1节（p34–36）声速 · 概念"}, "x": 227.0, "y": 284, "t": 1, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第2章 声现象", "title": "能说出音调由频率决定、响度与振幅和距离有关、音色由发声体的材料和结构决定。", "body": "", "foot": "第2节（p37–43）音调、响度、音色 · 概念"}, "x": 247.0, "y": 264, "t": 1, "li": 0}, {"r": 4.5, "c": "#e08b3c", "tip": {"head": "八年级上册 · 第2章 声现象", "title": "会看波形图比较音调高低与响度大小，能说出超声波、次声波的频率范围与典型应用。", "body": "", "foot": "第2节（p38–43）音调与波形图、科学世界 · 技能"}, "x": 247.0, "y": 284, "t": 1, "li": 0}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第2章 声现象", "title": "能举例说明声可以传递信息、也可以传递能量。", "body": "", "foot": "第3节（p44–45）声与信息、声与能量 · 概念"}, "x": 267.0, "y": 264, "t": 1, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第2章 声现象", "title": "能从声源、传播过程、人耳三个环节说出噪声的来源与控制途径（在声源处、传播过程中、人耳处减弱）。", "body": "", "foot": "第4节（p49–52）噪声的来源、噪声的危害、噪声的控制 · 概念"}, "x": 267.0, "y": 284, "t": 1, "li": 0}, {"r": 4.5, "c": "#e08b3c", "tip": {"head": "八年级上册 · 第2章 声现象", "title": "会设计并制作隔音房间模型，会用同一噪声源比较不同材料的隔声性能并给出改进方案。", "body": "", "foot": "第5节（p53–57）项目提出、项目分析、项目实施、展示交流 · 技能"}, "x": 287.0, "y": 264, "t": 1, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第4章 光现象", "title": "能说出光在同种均匀介质中沿直线传播，并能用它解释影子、小孔成像、日食与月食。", "body": "", "foot": "第1节（p88–90）光的直线传播 · 概念"}, "x": 287.0, "y": 284, "t": 1, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第4章 光现象", "title": "能说出光在真空中的传播速度 c=3×10⁸ m/s，知道光年是长度单位。", "body": "", "foot": "第1节（p91–92）光的传播速度 · 概念"}, "x": 307.0, "y": 264, "t": 1, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第4章 光现象", "title": "能说出光的反射定律（三线共面、法线两侧、反射角等于入射角），会画规范的光路图。", "body": "", "foot": "第2节（p93–95）光的反射定律 · 概念"}, "x": 307.0, "y": 284, "t": 1, "li": 0}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第4章 光现象", "title": "能说出光路可逆，能区分镜面反射与漫反射，并知道两者都遵守反射定律。", "body": "", "foot": "第2节（p95–97）光路的可逆性、镜面反射和漫反射 · 概念"}, "x": 327.0, "y": 264, "t": 1, "li": 0}, {"r": 4.5, "c": "#e08b3c", "tip": {"head": "八年级上册 · 第4章 光现象", "title": "会探究平面镜成像的特点（像与物等大、到镜面距离相等、连线与镜面垂直、成虚像），会用对称法作像。", "body": "", "foot": "第3节（p98–102）平面镜成像的特点 · 技能"}, "x": 327.0, "y": 284, "t": 1, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第4章 光现象", "title": "能说出平面镜成虚像的原理，能举例说明平面镜的两个应用方向（成像、改变光路）。", "body": "", "foot": "第3节（p100–102）平面镜成虚像的原理、平面镜的应用 · 概念"}, "x": 347.0, "y": 264, "t": 1, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第4章 光现象", "title": "能说出光的折射规律（光从空气斜射入水或玻璃时折射角小于入射角），能用它解释筷子弯折、池水变浅。", "body": "", "foot": "第4节（p103–106）光的折射、生活中的折射现象 · 概念"}, "x": 347.0, "y": 284, "t": 1, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第4章 光现象", "title": "能说出光的色散与色光的三原色，能说出红外线、紫外线的特性与典型应用。", "body": "", "foot": "第5节（p107–113）色散、色光的混合、看不见的光 · 概念"}, "x": 367.0, "y": 264, "t": 1, "li": 0}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第5章 透镜及其应用", "title": "能区分凸透镜与凹透镜，能说出主光轴、光心、焦点、焦距。", "body": "", "foot": "第1节（p114–117）凸透镜和凹透镜、焦点和焦距 · 概念"}, "x": 367.0, "y": 284, "t": 1, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第5章 透镜及其应用", "title": "能说出凸透镜对光的会聚作用与凹透镜的发散作用，会作平行于主光轴、过焦点、过光心三条特殊光线。", "body": "", "foot": "第1节（p115–117）透镜对光的作用 · 概念"}, "x": 387.0, "y": 264, "t": 1, "li": 0}, {"r": 4.5, "c": "#e08b3c", "tip": {"head": "八年级上册 · 第5章 透镜及其应用", "title": "能说出实像与虚像的区别，能说明照相机、投影仪、放大镜分别对应哪种成像。", "body": "", "foot": "第2节（p118–121）照相机、投影仪、放大镜、实像和虚像 · 技能"}, "x": 387.0, "y": 284, "t": 1, "li": 0}, {"r": 5.3, "c": "#e08b3c", "tip": {"head": "八年级上册 · 第5章 透镜及其应用", "title": "会探究并归纳凸透镜成像规律（u&gt;2f 倒立缩小实像、f&lt;u&lt;2f 倒立放大实像、u&lt;f 正立放大虚像），会由物距判断像的性质。", "body": "", "foot": "第3节（p122–125）探究凸透镜成像的规律 · 技能"}, "x": 407.0, "y": 264, "t": 1, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第5章 透镜及其应用", "title": "能说出眼睛的成像原理（晶状体相当于凸透镜、视网膜相当于光屏），能说出近视与远视的成因及矫正方法。", "body": "", "foot": "第4节（p126–129）眼睛、近视眼及其矫正、远视眼及其矫正 · 概念"}, "x": 407.0, "y": 284, "t": 1, "li": 0}, {"r": 3.6, "c": "#e08b3c", "tip": {"head": "八年级上册 · 第5章 透镜及其应用", "title": "会制作简易望远镜并测出放大倍率，能说出物镜与目镜各自的作用。", "body": "", "foot": "第5节（p130–138）项目提出、项目分析、项目实施、展示交流 · 技能"}, "x": 427.0, "y": 264, "t": 1, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第3章 物态变化", "title": "能说出温度是表示物体冷热程度的物理量，能说出摄氏温度的规定（冰水混合物 0 ℃、标准大气压下沸水 100 ℃）。", "body": "", "foot": "第1节（p58–60）温度、摄氏温度 · 概念"}, "x": 469.0, "y": 264, "t": 2, "li": 0}, {"r": 4.5, "c": "#e08b3c", "tip": {"head": "八年级上册 · 第3章 物态变化", "title": "会正确使用温度计测液体温度（认量程与分度值，玻璃泡全部浸入且不碰容器壁与底，示数稳定后视线与液柱上表面相平）。", "body": "", "foot": "第1节（p60–63）温度计的使用、用温度计测量水的温度 · 技能"}, "x": 469.0, "y": 284, "t": 2, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第3章 物态变化", "title": "能说出熔化与凝固，能说出晶体与非晶体熔化时温度变化的区别，会读熔化曲线并指出熔点。", "body": "", "foot": "第2节（p64–69）物态变化、熔化和凝固、熔点和凝固点 · 概念"}, "x": 489.0, "y": 264, "t": 2, "li": 0}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第3章 物态变化", "title": "能说出熔化吸热、凝固放热，并能用它解释生活和自然现象。", "body": "", "foot": "第2节（p68–69）熔化吸热 凝固放热 · 概念"}, "x": 489.0, "y": 284, "t": 2, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第3章 物态变化", "title": "能说出沸腾与蒸发的区别，能说出沸点与气压有关、蒸发有致冷作用及影响蒸发快慢的因素。", "body": "", "foot": "第3节（p70–76）沸腾、蒸发 · 概念"}, "x": 509.0, "y": 264, "t": 2, "li": 0}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第3章 物态变化", "title": "能说出使气体液化的两种方法（降低温度、压缩体积）并举例。", "body": "", "foot": "第3节（p74–76）液化 · 概念"}, "x": 509.0, "y": 284, "t": 2, "li": 0}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第3章 物态变化", "title": "能说出升华和凝华，能用物态变化解释云、雨、雪、雾、霜、露的形成。", "body": "", "foot": "第4节（p77–80）升华和凝华、水循环 · 概念"}, "x": 529.0, "y": 264, "t": 2, "li": 0}, {"r": 4.5, "c": "#e08b3c", "tip": {"head": "八年级上册 · 第3章 物态变化", "title": "会观察并把厨房里的物态变化（蒸、煮、冻、化霜）归到六种变化上，能解释其中的吸放热。", "body": "", "foot": "第5节（p81–87）项目提出、项目分析、项目实施、展示交流 · 技能"}, "x": 529.0, "y": 284, "t": 2, "li": 0}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第13章 内能", "title": "能说出热量的概念，会用 Q=cmΔt 计算物体吸收或放出的热量。", "body": "", "foot": "第1节（p2–7）热量、热量的计算 · 概念"}, "x": 469.0, "y": 44, "t": 2, "li": 2}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第13章 内能", "title": "能说出比热容的物理意义，会查比热容表，能用它解释沿海与内陆昼夜温差的不同。", "body": "", "foot": "第1节（p4–6）比热容 · 概念"}, "x": 469.0, "y": 64, "t": 2, "li": 2}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第13章 内能", "title": "能说出分子动理论的三条内容，能用分子热运动解释扩散现象。", "body": "", "foot": "第2节（p8–12）物质的构成、分子热运动、分子间的作用力 · 概念"}, "x": 489.0, "y": 44, "t": 2, "li": 2}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第13章 内能", "title": "能说出内能的概念，能说出改变内能的两种方式（做功、热传递）并各举一例。", "body": "", "foot": "第3节（p13–19）内能、热传递与内能的改变、做功与内能的改变 · 概念"}, "x": 489.0, "y": 64, "t": 2, "li": 2}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第14章 内能的利用", "title": "能说出能量守恒定律，能列举能量转化与转移的实例并指出能量的去向。", "body": "", "foot": "第1节（p20–24）能量的转化、能量守恒定律 · 概念"}, "x": 509.0, "y": 44, "t": 2, "li": 2}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第14章 内能的利用", "title": "能说出四冲程汽油机各冲程的名称与能量转化，能说出汽油机与柴油机的主要区别。", "body": "", "foot": "第2节（p25–29）热机、汽油机、柴油机 · 概念"}, "x": 509.0, "y": 64, "t": 2, "li": 2}, {"r": 3.6, "c": "#e08b3c", "tip": {"head": "九年级全一册 · 第14章 内能的利用", "title": "会用 Q=mq 计算燃料完全燃烧放出的热量，会算热机效率。", "body": "", "foot": "第3节（p30–34）燃料的热值、热机的效率 · 技能"}, "x": 529.0, "y": 44, "t": 2, "li": 2}, {"r": 3.6, "c": "#e08b3c", "tip": {"head": "九年级全一册 · 第14章 内能的利用", "title": "会制作简易热机模型并说明其中的能量转化与效率损失。", "body": "", "foot": "第4节（p35–39）项目提出、项目分析、项目实施、展示交流 · 技能"}, "x": 529.0, "y": 64, "t": 2, "li": 2}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第6章 质量与密度", "title": "能说出质量是物体的属性，不随形状、状态、位置改变；知道质量的单位及换算。", "body": "", "foot": "第1节（p139–140）质量 · 概念"}, "x": 571.0, "y": 264, "t": 3, "li": 0}, {"r": 4.5, "c": "#e08b3c", "tip": {"head": "八年级上册 · 第6章 质量与密度", "title": "会调节和使用托盘天平（放平、游码归零、调平衡螺母、左物右码、读游码），会估测常见物体的质量。", "body": "", "foot": "第1节（p140–143）质量的测量工具、托盘天平的使用 · 技能"}, "x": 571.0, "y": 284, "t": 3, "li": 0}, {"r": 4.5, "c": "#e08b3c", "tip": {"head": "八年级上册 · 第6章 质量与密度", "title": "会由「质量—体积」图象或实验数据归纳出同种物质质量与体积成正比，会用 ρ=m/V 计算密度。", "body": "", "foot": "第2节（p144–148）物质的质量与体积的关系、密度与例题（p147） · 技能"}, "x": 591.0, "y": 264, "t": 3, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第6章 质量与密度", "title": "能说出密度是物质的特性，会进行 g/cm³ 与 kg/m³ 的换算，知道密度与温度有关。", "body": "", "foot": "第2节（p145–148）密度 · 概念"}, "x": 591.0, "y": 284, "t": 3, "li": 0}, {"r": 4.5, "c": "#e08b3c", "tip": {"head": "八年级上册 · 第6章 质量与密度", "title": "会用天平和量筒测固体、液体的密度，会分析误差来源（先测质量后测体积与反过来的差别）。", "body": "", "foot": "第3节（p149–151）测量盐水的密度、测量小石块的密度 · 技能"}, "x": 611.0, "y": 264, "t": 3, "li": 0}, {"r": 4.5, "c": "#e08b3c", "tip": {"head": "八年级上册 · 第6章 质量与密度", "title": "会用密度公式变形求质量、求体积，会用密度鉴别物质并判断物体是否空心。", "body": "", "foot": "第4节（p152–158）利用密度求出质量、利用密度求出体积、利用密度鉴别物质 · 技能"}, "x": 611.0, "y": 284, "t": 3, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级下册 · 第7章 力", "title": "能说出力是物体对物体的作用，能说出力的两个作用效果（使物体形变、改变物体的运动状态）。", "body": "", "foot": "第1节（p2–6）力的作用效果 · 概念"}, "x": 653.0, "y": 154, "t": 4, "li": 1}, {"r": 4.5, "c": "#e08b3c", "tip": {"head": "八年级下册 · 第7章 力", "title": "会用力的三要素和力的示意图表示力，能说出力的作用是相互的并举例说明。", "body": "", "foot": "第1节（p4–6）力的三要素和力的示意图、力的作用是相互的 · 技能"}, "x": 653.0, "y": 174, "t": 4, "li": 1}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级下册 · 第7章 力", "title": "能说出弹力产生的条件，能说出弹簧测力计的原理与使用要点（校零、量程、分度值、沿轴线方向拉）。", "body": "", "foot": "第2节（p7–10）弹力、弹簧测力计 · 概念"}, "x": 673.0, "y": 154, "t": 4, "li": 1}, {"r": 4.5, "c": "#e08b3c", "tip": {"head": "八年级下册 · 第7章 力", "title": "会用 G=mg 计算重力（g 取 9.8 N/kg），能说出重力的方向竖直向下及其应用（重垂线、水平仪）。", "body": "", "foot": "第3节（p11–18）重力的大小、重力的方向与例题（p15） · 技能"}, "x": 673.0, "y": 174, "t": 4, "li": 1}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "八年级下册 · 第7章 力", "title": "能说出重心与质量分布、物体形状的关系，会找规则物体的重心。", "body": "", "foot": "第3节（p17–18）重心 · 概念"}, "x": 693.0, "y": 154, "t": 4, "li": 1}, {"r": 4.5, "c": "#e08b3c", "tip": {"head": "八年级下册 · 第8章 运动和力", "title": "会通过斜面小车实验得出阻力对物体运动的影响，能说出牛顿第一定律的内容与成立条件。", "body": "", "foot": "第1节（p19–22）阻力对物体运动的影响、牛顿第一定律 · 技能"}, "x": 693.0, "y": 174, "t": 4, "li": 1}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级下册 · 第8章 运动和力", "title": "能说出惯性，会用惯性解释生活中的现象，知道质量是惯性大小的唯一量度。", "body": "", "foot": "第1节（p21–22）惯性 · 概念"}, "x": 713.0, "y": 154, "t": 4, "li": 1}, {"r": 4.5, "c": "#e08b3c", "tip": {"head": "八年级下册 · 第8章 运动和力", "title": "能说出二力平衡的条件（同体、等大、反向、共线），会由平衡状态求未知力。", "body": "", "foot": "第2节（p23–26）二力平衡的条件、二力平衡条件的应用 · 技能"}, "x": 713.0, "y": 174, "t": 4, "li": 1}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级下册 · 第8章 运动和力", "title": "能说出滑动摩擦力大小与压力、接触面粗糙程度的关系，能说出增大与减小摩擦的方法。", "body": "", "foot": "第3节（p27–32）摩擦力、摩擦的利用与防止 · 概念"}, "x": 733.0, "y": 154, "t": 4, "li": 1}, {"r": 3.6, "c": "#e08b3c", "tip": {"head": "八年级下册 · 第8章 运动和力", "title": "会用同一直线上二力的合成（同向相加、反向相减）求合力。", "body": "", "foot": "第4节（p33–39）力的合成、同一直线上二力的合成与例题（p37） · 技能"}, "x": 733.0, "y": 174, "t": 4, "li": 1}, {"r": 4.5, "c": "#e08b3c", "tip": {"head": "八年级下册 · 第9章 压强", "title": "会用 p=F/S 计算压强，会做 Pa 与 kPa、N/cm² 的换算。", "body": "", "foot": "第1节（p40–44）压强与例题（p42） · 技能"}, "x": 775.0, "y": 154, "t": 5, "li": 1}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "八年级下册 · 第9章 压强", "title": "能说出增大与减小压强的方法，并能解释刀刃、书包带、坦克履带等实例。", "body": "", "foot": "第1节（p43–44）怎样减小或增大压强 · 概念"}, "x": 775.0, "y": 174, "t": 5, "li": 1}, {"r": 4.5, "c": "#e08b3c", "tip": {"head": "八年级下册 · 第9章 压强", "title": "会用 p=ρgh 计算液体压强，能说出液体压强只与深度和密度有关、与容器形状无关。", "body": "", "foot": "第2节（p45–51）液体压强的特点、液体压强的大小与例题（p49） · 技能"}, "x": 795.0, "y": 154, "t": 5, "li": 1}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "八年级下册 · 第9章 压强", "title": "能说出连通器的特点并能举例（茶壶、船闸、锅炉水位计）。", "body": "", "foot": "第2节（p50–51）连通器 · 概念"}, "x": 795.0, "y": 174, "t": 5, "li": 1}, {"r": 4.5, "c": "#e08b3c", "tip": {"head": "八年级下册 · 第9章 压强", "title": "能说出大气压的存在与测量（托里拆利实验、水银气压计），会估读标准大气压约 1.0×10⁵ Pa。", "body": "", "foot": "第3节（p52–55）大气压强的存在、大气压的测量 · 技能"}, "x": 815.0, "y": 154, "t": 5, "li": 1}, {"r": 3.6, "c": "#e08b3c", "tip": {"head": "八年级下册 · 第9章 压强", "title": "会制作简易活塞式抽水机，能说明大气压在抽水过程中的作用。", "body": "", "foot": "第4节（p56–58）项目提出、项目分析、项目实施、展示交流 · 技能"}, "x": 815.0, "y": 174, "t": 5, "li": 1}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级下册 · 第9章 压强", "title": "能说出流体压强与流速的关系，能用它解释机翼升力、站台安全线与喷雾器。", "body": "", "foot": "第5节（p59–63）流体压强与流速的关系、飞机的升力 · 概念"}, "x": 835.0, "y": 154, "t": 5, "li": 1}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级下册 · 第10章 浮力", "title": "能说出浮力产生的原因（上下表面压力差），会用称重法测浮力 F浮=G−F示。", "body": "", "foot": "第1节（p64–67）浮力、浮力产生的原因 · 概念"}, "x": 835.0, "y": 174, "t": 5, "li": 1}, {"r": 4.5, "c": "#e08b3c", "tip": {"head": "八年级下册 · 第10章 浮力", "title": "会探究决定浮力大小的因素（液体密度、排开液体的体积），知道浮力与物体浸没深度无关。", "body": "", "foot": "第1节（p65–67）决定浮力大小的因素 · 技能"}, "x": 855.0, "y": 154, "t": 5, "li": 1}, {"r": 4.5, "c": "#e08b3c", "tip": {"head": "八年级下册 · 第10章 浮力", "title": "会用阿基米德原理 F浮=ρ液gV排 计算浮力，会用称重法验证该原理。", "body": "", "foot": "第2节（p68–72）阿基米德灵感的启示、浮力的大小与例题（p72） · 技能"}, "x": 855.0, "y": 174, "t": 5, "li": 1}, {"r": 4.5, "c": "#e08b3c", "tip": {"head": "八年级下册 · 第10章 浮力", "title": "会由浮沉条件（F浮与G、ρ液与ρ物）判断物体浮沉，能说出轮船、潜水艇、气球与飞艇的原理。", "body": "", "foot": "第3节（p73–76）物体的浮沉条件、浮力的应用 · 技能"}, "x": 875.0, "y": 154, "t": 5, "li": 1}, {"r": 3.6, "c": "#e08b3c", "tip": {"head": "八年级下册 · 第10章 浮力", "title": "会制作微型密度计并用它测液体密度，能说明标度原理。", "body": "", "foot": "第4节（p77–83）项目提出、项目分析、项目实施、展示交流 · 技能"}, "x": 875.0, "y": 174, "t": 5, "li": 1}, {"r": 4.5, "c": "#e08b3c", "tip": {"head": "八年级下册 · 第11章 功和机械能", "title": "能说出做功的两个必要因素，会用 W=Fs 计算功，会判断力是否做功。", "body": "", "foot": "第1节（p84–87）力学中的功、功的计算与例题（p86） · 技能"}, "x": 917.0, "y": 154, "t": 6, "li": 1}, {"r": 4.5, "c": "#e08b3c", "tip": {"head": "八年级下册 · 第11章 功和机械能", "title": "会用 P=W/t 计算功率，会做 kW 与 W 的换算，会比较做功快慢。", "body": "", "foot": "第2节（p88–90）功率、功率的计算与例题（p89） · 技能"}, "x": 917.0, "y": 174, "t": 6, "li": 1}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级下册 · 第11章 功和机械能", "title": "能说出动能、重力势能、弹性势能的影响因素，会用控制变量法比较动能大小。", "body": "", "foot": "第3节（p91–95）能量、动能、势能 · 概念"}, "x": 937.0, "y": 154, "t": 6, "li": 1}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级下册 · 第11章 功和机械能", "title": "能说出动能与势能的相互转化，会分析有摩擦时机械能不守恒的实例（水能和风能的利用）。", "body": "", "foot": "第4节（p96–103）机械能及其转化、水能和风能的利用 · 概念"}, "x": 937.0, "y": 174, "t": 6, "li": 1}, {"r": 4.5, "c": "#e08b3c", "tip": {"head": "八年级下册 · 第12章 简单机械", "title": "能说出杠杆的五要素，会画力臂，会用杠杆平衡条件 F1l1=F2l2 计算。", "body": "", "foot": "第1节（p104–110）杠杆、杠杆的平衡条件与例题（p108） · 技能"}, "x": 957.0, "y": 154, "t": 6, "li": 1}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "八年级下册 · 第12章 简单机械", "title": "会按省力、费力、等臂给杠杆分类，并能举出生活中的实例。", "body": "", "foot": "第1节（p109–110）生活中的杠杆 · 概念"}, "x": 957.0, "y": 174, "t": 6, "li": 1}, {"r": 3.6, "c": "#e08b3c", "tip": {"head": "八年级下册 · 第12章 简单机械", "title": "会制作简易杆秤，能给杆秤标定刻度并说明其省力或费力的道理。", "body": "", "foot": "第2节（p111–112）项目提出、项目分析、项目实施、展示交流 · 技能"}, "x": 977.0, "y": 154, "t": 6, "li": 1}, {"r": 3.6, "c": "#e08b3c", "tip": {"head": "八年级下册 · 第12章 简单机械", "title": "能说出定滑轮、动滑轮的特点，会数滑轮组的绳子段数并判断省力情况。", "body": "", "foot": "第3节（p113–116）定滑轮和动滑轮、滑轮组 · 技能"}, "x": 977.0, "y": 174, "t": 6, "li": 1}, {"r": 3.6, "c": "#e08b3c", "tip": {"head": "八年级下册 · 第12章 简单机械", "title": "会区分有用功、额外功、总功，会计算机械效率并分析其影响因素。", "body": "", "foot": "第4节（p117–123）有用功和额外功、机械效率与例题（p121） · 技能"}, "x": 997.0, "y": 154, "t": 6, "li": 1}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第15章 电流和电路", "title": "能说出两种电荷及其相互作用，会用摩擦起电的原理解释带电现象。", "body": "", "foot": "第1节（p40–43）电荷间的相互作用、摩擦起电的原因 · 概念"}, "x": 1039.0, "y": 44, "t": 7, "li": 2}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第15章 电流和电路", "title": "能说出静电的防止与利用的实例（油罐车拖地线、静电除尘）。", "body": "", "foot": "第1节（p42–43）静电的防止和利用 · 概念"}, "x": 1039.0, "y": 64, "t": 7, "li": 2}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第15章 电流和电路", "title": "能说出电流的形成与方向规定，能区分导体与绝缘体并举例。", "body": "", "foot": "第2节（p44–49）电流、导体与绝缘体 · 概念"}, "x": 1059.0, "y": 44, "t": 7, "li": 2}, {"r": 3.6, "c": "#e08b3c", "tip": {"head": "九年级全一册 · 第15章 电流和电路", "title": "会画电路图、会按电路图连接实物，能识别通路、断路和短路。", "body": "", "foot": "第2节（p46–49）电路的构成、电路图、通路 断路 短路 · 技能"}, "x": 1059.0, "y": 64, "t": 7, "li": 2}, {"r": 3.6, "c": "#e08b3c", "tip": {"head": "九年级全一册 · 第15章 电流和电路", "title": "会连接串联、并联电路，能说出两种电路的特点并识别生活中的电路。", "body": "", "foot": "第3节（p50–54）串联和并联、连接串联电路和并联电路、生活中的电路 · 技能"}, "x": 1079.0, "y": 44, "t": 7, "li": 2}, {"r": 3.6, "c": "#e08b3c", "tip": {"head": "九年级全一册 · 第15章 电流和电路", "title": "会用电流表测电流（选量程、与被测电路串联、电流从正接线柱流入）。", "body": "", "foot": "第4节（p55–59）电流的强弱、电流的测量 · 技能"}, "x": 1079.0, "y": 64, "t": 7, "li": 2}, {"r": 3.6, "c": "#e08b3c", "tip": {"head": "九年级全一册 · 第15章 电流和电路", "title": "会探究并归纳串联、并联电路中电流的规律。", "body": "", "foot": "第5节（p60–66）串联电路的电流规律、并联电路的电流规律 · 技能"}, "x": 1099.0, "y": 44, "t": 7, "li": 2}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第16章 电压电阻", "title": "能说出电压是形成电流的原因及其单位，会看电压表读数。", "body": "", "foot": "第1节（p67–71）电压 · 概念"}, "x": 1099.0, "y": 64, "t": 7, "li": 2}, {"r": 3.6, "c": "#e08b3c", "tip": {"head": "九年级全一册 · 第16章 电压电阻", "title": "会用电压表测电压（与被测电路并联、选量程、正负接线柱接对）。", "body": "", "foot": "第1节（p69–71）电压的测量 · 技能"}, "x": 1119.0, "y": 44, "t": 7, "li": 2}, {"r": 3.6, "c": "#e08b3c", "tip": {"head": "九年级全一册 · 第16章 电压电阻", "title": "会探究并归纳串联、并联电路中电压的规律。", "body": "", "foot": "第2节（p72–76）串联电路的电压规律、并联电路的电压规律 · 技能"}, "x": 1119.0, "y": 64, "t": 7, "li": 2}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第16章 电压电阻", "title": "能说出电阻的物理意义与单位，能说出影响电阻大小的因素（材料、长度、横截面积、温度）。", "body": "", "foot": "第3节（p77–81）电阻、影响电阻大小的因素 · 概念"}, "x": 1139.0, "y": 44, "t": 7, "li": 2}, {"r": 3.6, "c": "#e08b3c", "tip": {"head": "九年级全一册 · 第16章 电压电阻", "title": "会使用滑动变阻器（接线柱一上一下、判断滑片移动时阻值的变化）。", "body": "", "foot": "第4节（p82–86）变阻器、滑动变阻器的使用、变阻器的应用 · 技能"}, "x": 1139.0, "y": 64, "t": 7, "li": 2}, {"r": 3.6, "c": "#e08b3c", "tip": {"head": "九年级全一册 · 第16章 电压电阻", "title": "会用滑动变阻器制作简易调光台灯，能说明亮度变化的道理。", "body": "", "foot": "第5节（p87–92）项目提出、项目分析、项目实施、展示交流 · 技能"}, "x": 1159.0, "y": 44, "t": 7, "li": 2}, {"r": 4.5, "c": "#e08b3c", "tip": {"head": "九年级全一册 · 第17章 欧姆定律", "title": "会探究电流与电压、电阻的关系，会用控制变量法处理数据并画 I–U 图象。", "body": "", "foot": "第1节（p93–97）电流与电压、电阻的关系 · 技能"}, "x": 1159.0, "y": 64, "t": 7, "li": 2}, {"r": 3.6, "c": "#e08b3c", "tip": {"head": "九年级全一册 · 第17章 欧姆定律", "title": "会用 I=U/R 计算，会在电流、电压、电阻三个量之间互求。", "body": "", "foot": "第2节（p98–100）欧姆定律与例题 · 技能"}, "x": 1179.0, "y": 44, "t": 7, "li": 2}, {"r": 3.6, "c": "#e08b3c", "tip": {"head": "九年级全一册 · 第17章 欧姆定律", "title": "会用伏安法测电阻，会分析实验误差与常见电路故障。", "body": "", "foot": "第3节（p101–104）电阻的测量 · 技能"}, "x": 1179.0, "y": 64, "t": 7, "li": 2}, {"r": 3.6, "c": "#e08b3c", "tip": {"head": "九年级全一册 · 第17章 欧姆定律", "title": "会用欧姆定律分析串、并联电路的等效电阻与分压、分流关系。", "body": "", "foot": "第4节（p105–110）欧姆定律在串、并联电路中的应用 · 技能"}, "x": 1199.0, "y": 44, "t": 7, "li": 2}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第18章 电功率", "title": "能说出电能与电功，会读电能表并根据示数差计算电费。", "body": "", "foot": "第1节（p111–113）电能、电功 · 概念"}, "x": 1199.0, "y": 64, "t": 7, "li": 2}, {"r": 3.6, "c": "#e08b3c", "tip": {"head": "九年级全一册 · 第18章 电功率", "title": "会用 P=UI、P=W/t 计算电功率，会区分额定功率与实际功率。", "body": "", "foot": "第2节（p114–117）电功率、额定电压 额定功率与例题 · 技能"}, "x": 1219.0, "y": 44, "t": 7, "li": 2}, {"r": 3.6, "c": "#e08b3c", "tip": {"head": "九年级全一册 · 第18章 电功率", "title": "会用伏安法测小灯泡的电功率，会观察不同电压下灯泡亮度的变化。", "body": "", "foot": "第2节（p116–117）电功率的测量 · 技能"}, "x": 1219.0, "y": 64, "t": 7, "li": 2}, {"r": 3.6, "c": "#e08b3c", "tip": {"head": "九年级全一册 · 第18章 电功率", "title": "会为家庭节约用电提出可执行的方案，并估算一年能省下的电费。", "body": "", "foot": "第3节（p118–119）项目提出、项目分析、项目实施、展示交流 · 技能"}, "x": 1239.0, "y": 44, "t": 7, "li": 2}, {"r": 4.5, "c": "#e08b3c", "tip": {"head": "九年级全一册 · 第18章 电功率", "title": "会用 Q=I²Rt 计算电热，能区分纯电阻与非纯电阻电路中的电热关系。", "body": "", "foot": "第4节（p120–127）电流的热效应、焦耳定律、电热的利用和防止 · 技能"}, "x": 1239.0, "y": 64, "t": 7, "li": 2}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第19章 生活用电", "title": "能说出家庭电路中电流过大的两个原因（短路、用电器总功率过大）。", "body": "", "foot": "第1节（p128–133）电功率过大、短路 · 概念"}, "x": 1259.0, "y": 44, "t": 7, "li": 2}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第19章 生活用电", "title": "能说出触电事故的成因与安全用电原则（不接触低压带电体、不靠近高压带电体）。", "body": "", "foot": "第1节（p131–133）触电事故 · 概念"}, "x": 1259.0, "y": 64, "t": 7, "li": 2}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第19章 生活用电", "title": "能说出家庭电路的组成，会辨别相线与中性线，能说出保护线与漏电保护器的作用。", "body": "", "foot": "第2节（p134–140）家庭电路的基本组成、相线和中性线的辨别、保护线与漏电保护器的作用 · 概念"}, "x": 1279.0, "y": 44, "t": 7, "li": 2}, {"r": 3.6, "c": "#e08b3c", "tip": {"head": "九年级全一册 · 第19章 生活用电", "title": "会为家庭电路做简单设计（选导线、配开关与保护装置）。", "body": "", "foot": "第3节（p141–146）项目提出、项目分析、项目实施、展示交流 · 技能"}, "x": 1279.0, "y": 64, "t": 7, "li": 2}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第20章 电与磁", "title": "能说出磁体、磁极与磁场，会用磁感线描述磁场，知道地磁场与磁偏角。", "body": "", "foot": "第1节（p147–151）磁现象、磁场、地磁场 · 概念"}, "x": 1321.0, "y": 44, "t": 8, "li": 2}, {"r": 3.6, "c": "#e08b3c", "tip": {"head": "九年级全一册 · 第20章 电与磁", "title": "能说出电流的磁效应，会用安培定则判断通电螺线管的极性。", "body": "", "foot": "第2节（p152–156）电流的磁效应、通电螺线管的磁场、安培定则 · 技能"}, "x": 1321.0, "y": 64, "t": 8, "li": 2}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第20章 电与磁", "title": "能说出电磁铁的磁性强弱与电流大小、线圈匝数的关系，能说出电磁继电器的工作原理。", "body": "", "foot": "第3节（p157–160）电磁铁、电磁继电器 · 概念"}, "x": 1341.0, "y": 44, "t": 8, "li": 2}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第20章 电与磁", "title": "能说出磁场对通电导线的作用，能说出电动机的基本构造与能量转化。", "body": "", "foot": "第4节（p161–164）磁场对通电导线的作用、电动机的基本构造 · 概念"}, "x": 1341.0, "y": 64, "t": 8, "li": 2}, {"r": 3.6, "c": "#e08b3c", "tip": {"head": "九年级全一册 · 第20章 电与磁", "title": "会制作简易直流电动机，能说明换向器的作用。", "body": "", "foot": "第5节（p165–166）项目提出、项目分析、项目实施、展示交流 · 技能"}, "x": 1361.0, "y": 44, "t": 8, "li": 2}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第20章 电与磁", "title": "能说出电磁感应现象与产生感应电流的条件，能说出发电机的工作原理与能量转化。", "body": "", "foot": "第6节（p167–174）磁生电、发电机 · 概念"}, "x": 1361.0, "y": 64, "t": 8, "li": 2}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第21章 电磁波及其应用", "title": "能说出电磁波的产生与传播，会用 c=λf 计算，知道真空中 c=3×10⁸ m/s，能说出电磁波家族。", "body": "", "foot": "第1节（p175–178）电磁波是怎样产生的、电磁波是怎样传播的、电磁波大家族 · 概念"}, "x": 1403.0, "y": 44, "t": 9, "li": 2}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第21章 电磁波及其应用", "title": "能说出无线电广播、电视、移动通信的信号发射与接收过程。", "body": "", "foot": "第2节（p179–182） · 概念"}, "x": 1403.0, "y": 64, "t": 9, "li": 2}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第21章 电磁波及其应用", "title": "能说出卫星通信与光纤通信的特点与适用场景。", "body": "", "foot": "第3节（p183–188）卫星通信、光纤通信 · 概念"}, "x": 1423.0, "y": 44, "t": 9, "li": 2}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第22章 能源与可持续发展", "title": "能说出人类利用能源的历程，能说出当前能源利用面临的挑战（化石能源枯竭、环境污染）。", "body": "", "foot": "第1节（p189–193）人类利用能源的历程、能源利用面临的挑战 · 概念"}, "x": 1423.0, "y": 64, "t": 9, "li": 2}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第22章 能源与可持续发展", "title": "能说出核能（裂变与聚变）与太阳能的利用方式及各自特点。", "body": "", "foot": "第2节（p194–199）核能、太阳能 · 概念"}, "x": 1443.0, "y": 44, "t": 9, "li": 2}, {"r": 3.6, "c": "#e08b3c", "tip": {"head": "九年级全一册 · 第22章 能源与可持续发展", "title": "会为学校或家庭设计一套节能方案，并估算节能效益。", "body": "", "foot": "第3节（p200–206）项目提出、项目分析、项目实施、展示交流 · 技能"}, "x": 1443.0, "y": 64, "t": 9, "li": 2}], "stageY": null, "stageLabel": "", "rotateLabels": true};
+const DATA = {"W": 1490, "H": 406, "padTop": 54, "padBottom": 132, "padLeft": 104, "padRight": 26, "layerFont": 15, "layers": [{"label": "八年级上册", "y": 274}, {"label": "八年级下册", "y": 164}, {"label": "九年级全一册", "y": 54}], "themes": [{"name": "运动与测量", "x": 104, "cx": 155.0, "w": 102, "n": 7, "counts": [7, 0, 0], "maxCount": 7, "sep": false, "band": true}, {"name": "声与光", "x": 206, "cx": 327.0, "w": 242, "n": 21, "counts": [21, 0, 0], "maxCount": 21, "sep": true, "band": false}, {"name": "热与物态", "x": 448, "cx": 499.0, "w": 102, "n": 16, "counts": [8, 0, 8], "maxCount": 8, "sep": true, "band": true}, {"name": "质量与密度", "x": 550, "cx": 591.0, "w": 82, "n": 6, "counts": [6, 0, 0], "maxCount": 6, "sep": true, "band": false}, {"name": "力与运动", "x": 632, "cx": 693.0, "w": 122, "n": 10, "counts": [0, 10, 0], "maxCount": 10, "sep": true, "band": true}, {"name": "压强与浮力", "x": 754, "cx": 825.0, "w": 142, "n": 12, "counts": [0, 12, 0], "maxCount": 12, "sep": true, "band": false}, {"name": "功与机械能", "x": 896, "cx": 957.0, "w": 122, "n": 9, "counts": [0, 9, 0], "maxCount": 9, "sep": true, "band": true}, {"name": "电学", "x": 1018, "cx": 1159.0, "w": 282, "n": 26, "counts": [0, 0, 26], "maxCount": 26, "sep": true, "band": false}, {"name": "电与磁", "x": 1300, "cx": 1341.0, "w": 82, "n": 6, "counts": [0, 0, 6], "maxCount": 6, "sep": true, "band": true}, {"name": "信息与能源", "x": 1382, "cx": 1423.0, "w": 82, "n": 6, "counts": [0, 0, 6], "maxCount": 6, "sep": true, "band": false}], "points": [{"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第1章 机械运动", "title": "能说出长度和时间的国际单位及换算（1 km=10³ m、1 h=3 600 s），会估测常见物体的长度与时间。", "body": "", "foot": "第1节（p11–16）长度的单位、时间的测量 · 概念"}, "x": 125.0, "y": 264, "t": 0, "li": 0}, {"r": 4.5, "c": "#c98a2b", "tip": {"head": "八年级上册 · 第1章 机械运动", "title": "会正确使用刻度尺测长度（认零刻度线、量程、分度值，读数估读到分度值下一位），会正确使用秒表测时间。", "body": "", "foot": "第1节（p12–14）用刻度尺测量长度、用秒表测量时间 · 技能"}, "x": 125.0, "y": 284, "t": 0, "li": 0}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第1章 机械运动", "title": "能说出误差与错误的区别，知道多次测量求平均值可以减小误差。", "body": "", "foot": "第1节（p15–16）误差 · 概念"}, "x": 145.0, "y": 264, "t": 0, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第1章 机械运动", "title": "能说出机械运动的定义，会根据参照物判断物体的运动与静止，能说出运动和静止的相对性。", "body": "", "foot": "第2节（p17–19）机械运动、参照物 · 概念"}, "x": 145.0, "y": 284, "t": 0, "li": 0}, {"r": 4.5, "c": "#c98a2b", "tip": {"head": "八年级上册 · 第1章 机械运动", "title": "会用 v=s/t 计算速度，会做 km/h 与 m/s 的换算，能用速度公式解决过桥、追及等简单问题。", "body": "", "foot": "第3节（p20–24）速度与例题（p23） · 技能"}, "x": 165.0, "y": 264, "t": 0, "li": 0}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第1章 机械运动", "title": "能说出匀速直线运动与变速直线运动的区别，会用平均速度描述变速运动。", "body": "", "foot": "第3节（p22–24）匀速直线运动 · 概念"}, "x": 165.0, "y": 284, "t": 0, "li": 0}, {"r": 4.5, "c": "#c98a2b", "tip": {"head": "八年级上册 · 第1章 机械运动", "title": "会用刻度尺和停表测小车沿斜面下滑的平均速度，会处理实验数据并判断哪一段运动更快。", "body": "", "foot": "第4节（p25–31）测量小车运动的速度、拓展实验（传感器测速） · 技能"}, "x": 185.0, "y": 264, "t": 0, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第2章 声现象", "title": "能说出声音是由物体振动产生的、振动停止发声停止；能说出声音传播需要介质，真空不能传声。", "body": "", "foot": "第1节（p32–34）声音的产生、声音的传播 · 概念"}, "x": 227.0, "y": 264, "t": 1, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第2章 声现象", "title": "能说出声速与介质种类、温度有关（15 ℃ 空气中约 340 m/s），会用 s=vt 估算声源的距离。", "body": "", "foot": "第1节（p34–36）声速 · 概念"}, "x": 227.0, "y": 284, "t": 1, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第2章 声现象", "title": "能说出音调由频率决定、响度与振幅和距离有关、音色由发声体的材料和结构决定。", "body": "", "foot": "第2节（p37–43）音调、响度、音色 · 概念"}, "x": 247.0, "y": 264, "t": 1, "li": 0}, {"r": 4.5, "c": "#c98a2b", "tip": {"head": "八年级上册 · 第2章 声现象", "title": "会看波形图比较音调高低与响度大小，能说出超声波、次声波的频率范围与典型应用。", "body": "", "foot": "第2节（p38–43）音调与波形图、科学世界 · 技能"}, "x": 247.0, "y": 284, "t": 1, "li": 0}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第2章 声现象", "title": "能举例说明声可以传递信息、也可以传递能量。", "body": "", "foot": "第3节（p44–45）声与信息、声与能量 · 概念"}, "x": 267.0, "y": 264, "t": 1, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第2章 声现象", "title": "能从声源、传播过程、人耳三个环节说出噪声的来源与控制途径（在声源处、传播过程中、人耳处减弱）。", "body": "", "foot": "第4节（p49–52）噪声的来源、噪声的危害、噪声的控制 · 概念"}, "x": 267.0, "y": 284, "t": 1, "li": 0}, {"r": 4.5, "c": "#c98a2b", "tip": {"head": "八年级上册 · 第2章 声现象", "title": "会设计并制作隔音房间模型，会用同一噪声源比较不同材料的隔声性能并给出改进方案。", "body": "", "foot": "第5节（p53–57）项目提出、项目分析、项目实施、展示交流 · 技能"}, "x": 287.0, "y": 264, "t": 1, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第4章 光现象", "title": "能说出光在同种均匀介质中沿直线传播，并能用它解释影子、小孔成像、日食与月食。", "body": "", "foot": "第1节（p88–90）光的直线传播 · 概念"}, "x": 287.0, "y": 284, "t": 1, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第4章 光现象", "title": "能说出光在真空中的传播速度 c=3×10⁸ m/s，知道光年是长度单位。", "body": "", "foot": "第1节（p91–92）光的传播速度 · 概念"}, "x": 307.0, "y": 264, "t": 1, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第4章 光现象", "title": "能说出光的反射定律（三线共面、法线两侧、反射角等于入射角），会画规范的光路图。", "body": "", "foot": "第2节（p93–95）光的反射定律 · 概念"}, "x": 307.0, "y": 284, "t": 1, "li": 0}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第4章 光现象", "title": "能说出光路可逆，能区分镜面反射与漫反射，并知道两者都遵守反射定律。", "body": "", "foot": "第2节（p95–97）光路的可逆性、镜面反射和漫反射 · 概念"}, "x": 327.0, "y": 264, "t": 1, "li": 0}, {"r": 4.5, "c": "#c98a2b", "tip": {"head": "八年级上册 · 第4章 光现象", "title": "会探究平面镜成像的特点（像与物等大、到镜面距离相等、连线与镜面垂直、成虚像），会用对称法作像。", "body": "", "foot": "第3节（p98–102）平面镜成像的特点 · 技能"}, "x": 327.0, "y": 284, "t": 1, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第4章 光现象", "title": "能说出平面镜成虚像的原理，能举例说明平面镜的两个应用方向（成像、改变光路）。", "body": "", "foot": "第3节（p100–102）平面镜成虚像的原理、平面镜的应用 · 概念"}, "x": 347.0, "y": 264, "t": 1, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第4章 光现象", "title": "能说出光的折射规律（光从空气斜射入水或玻璃时折射角小于入射角），能用它解释筷子弯折、池水变浅。", "body": "", "foot": "第4节（p103–106）光的折射、生活中的折射现象 · 概念"}, "x": 347.0, "y": 284, "t": 1, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第4章 光现象", "title": "能说出光的色散与色光的三原色，能说出红外线、紫外线的特性与典型应用。", "body": "", "foot": "第5节（p107–113）色散、色光的混合、看不见的光 · 概念"}, "x": 367.0, "y": 264, "t": 1, "li": 0}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第5章 透镜及其应用", "title": "能区分凸透镜与凹透镜，能说出主光轴、光心、焦点、焦距。", "body": "", "foot": "第1节（p114–117）凸透镜和凹透镜、焦点和焦距 · 概念"}, "x": 367.0, "y": 284, "t": 1, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第5章 透镜及其应用", "title": "能说出凸透镜对光的会聚作用与凹透镜的发散作用，会作平行于主光轴、过焦点、过光心三条特殊光线。", "body": "", "foot": "第1节（p115–117）透镜对光的作用 · 概念"}, "x": 387.0, "y": 264, "t": 1, "li": 0}, {"r": 4.5, "c": "#c98a2b", "tip": {"head": "八年级上册 · 第5章 透镜及其应用", "title": "能说出实像与虚像的区别，能说明照相机、投影仪、放大镜分别对应哪种成像。", "body": "", "foot": "第2节（p118–121）照相机、投影仪、放大镜、实像和虚像 · 技能"}, "x": 387.0, "y": 284, "t": 1, "li": 0}, {"r": 5.3, "c": "#c98a2b", "tip": {"head": "八年级上册 · 第5章 透镜及其应用", "title": "会探究并归纳凸透镜成像规律（u&gt;2f 倒立缩小实像、f&lt;u&lt;2f 倒立放大实像、u&lt;f 正立放大虚像），会由物距判断像的性质。", "body": "", "foot": "第3节（p122–125）探究凸透镜成像的规律 · 技能"}, "x": 407.0, "y": 264, "t": 1, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第5章 透镜及其应用", "title": "能说出眼睛的成像原理（晶状体相当于凸透镜、视网膜相当于光屏），能说出近视与远视的成因及矫正方法。", "body": "", "foot": "第4节（p126–129）眼睛、近视眼及其矫正、远视眼及其矫正 · 概念"}, "x": 407.0, "y": 284, "t": 1, "li": 0}, {"r": 3.6, "c": "#c98a2b", "tip": {"head": "八年级上册 · 第5章 透镜及其应用", "title": "会制作简易望远镜并测出放大倍率，能说出物镜与目镜各自的作用。", "body": "", "foot": "第5节（p130–138）项目提出、项目分析、项目实施、展示交流 · 技能"}, "x": 427.0, "y": 264, "t": 1, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第3章 物态变化", "title": "能说出温度是表示物体冷热程度的物理量，能说出摄氏温度的规定（冰水混合物 0 ℃、标准大气压下沸水 100 ℃）。", "body": "", "foot": "第1节（p58–60）温度、摄氏温度 · 概念"}, "x": 469.0, "y": 264, "t": 2, "li": 0}, {"r": 4.5, "c": "#c98a2b", "tip": {"head": "八年级上册 · 第3章 物态变化", "title": "会正确使用温度计测液体温度（认量程与分度值，玻璃泡全部浸入且不碰容器壁与底，示数稳定后视线与液柱上表面相平）。", "body": "", "foot": "第1节（p60–63）温度计的使用、用温度计测量水的温度 · 技能"}, "x": 469.0, "y": 284, "t": 2, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第3章 物态变化", "title": "能说出熔化与凝固，能说出晶体与非晶体熔化时温度变化的区别，会读熔化曲线并指出熔点。", "body": "", "foot": "第2节（p64–69）物态变化、熔化和凝固、熔点和凝固点 · 概念"}, "x": 489.0, "y": 264, "t": 2, "li": 0}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第3章 物态变化", "title": "能说出熔化吸热、凝固放热，并能用它解释生活和自然现象。", "body": "", "foot": "第2节（p68–69）熔化吸热 凝固放热 · 概念"}, "x": 489.0, "y": 284, "t": 2, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第3章 物态变化", "title": "能说出沸腾与蒸发的区别，能说出沸点与气压有关、蒸发有致冷作用及影响蒸发快慢的因素。", "body": "", "foot": "第3节（p70–76）沸腾、蒸发 · 概念"}, "x": 509.0, "y": 264, "t": 2, "li": 0}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第3章 物态变化", "title": "能说出使气体液化的两种方法（降低温度、压缩体积）并举例。", "body": "", "foot": "第3节（p74–76）液化 · 概念"}, "x": 509.0, "y": 284, "t": 2, "li": 0}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第3章 物态变化", "title": "能说出升华和凝华，能用物态变化解释云、雨、雪、雾、霜、露的形成。", "body": "", "foot": "第4节（p77–80）升华和凝华、水循环 · 概念"}, "x": 529.0, "y": 264, "t": 2, "li": 0}, {"r": 4.5, "c": "#c98a2b", "tip": {"head": "八年级上册 · 第3章 物态变化", "title": "会观察并把厨房里的物态变化（蒸、煮、冻、化霜）归到六种变化上，能解释其中的吸放热。", "body": "", "foot": "第5节（p81–87）项目提出、项目分析、项目实施、展示交流 · 技能"}, "x": 529.0, "y": 284, "t": 2, "li": 0}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第13章 内能", "title": "能说出热量的概念，会用 Q=cmΔt 计算物体吸收或放出的热量。", "body": "", "foot": "第1节（p2–7）热量、热量的计算 · 概念"}, "x": 469.0, "y": 44, "t": 2, "li": 2}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第13章 内能", "title": "能说出比热容的物理意义，会查比热容表，能用它解释沿海与内陆昼夜温差的不同。", "body": "", "foot": "第1节（p4–6）比热容 · 概念"}, "x": 469.0, "y": 64, "t": 2, "li": 2}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第13章 内能", "title": "能说出分子动理论的三条内容，能用分子热运动解释扩散现象。", "body": "", "foot": "第2节（p8–12）物质的构成、分子热运动、分子间的作用力 · 概念"}, "x": 489.0, "y": 44, "t": 2, "li": 2}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第13章 内能", "title": "能说出内能的概念，能说出改变内能的两种方式（做功、热传递）并各举一例。", "body": "", "foot": "第3节（p13–19）内能、热传递与内能的改变、做功与内能的改变 · 概念"}, "x": 489.0, "y": 64, "t": 2, "li": 2}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第14章 内能的利用", "title": "能说出能量守恒定律，能列举能量转化与转移的实例并指出能量的去向。", "body": "", "foot": "第1节（p20–24）能量的转化、能量守恒定律 · 概念"}, "x": 509.0, "y": 44, "t": 2, "li": 2}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第14章 内能的利用", "title": "能说出四冲程汽油机各冲程的名称与能量转化，能说出汽油机与柴油机的主要区别。", "body": "", "foot": "第2节（p25–29）热机、汽油机、柴油机 · 概念"}, "x": 509.0, "y": 64, "t": 2, "li": 2}, {"r": 3.6, "c": "#c98a2b", "tip": {"head": "九年级全一册 · 第14章 内能的利用", "title": "会用 Q=mq 计算燃料完全燃烧放出的热量，会算热机效率。", "body": "", "foot": "第3节（p30–34）燃料的热值、热机的效率 · 技能"}, "x": 529.0, "y": 44, "t": 2, "li": 2}, {"r": 3.6, "c": "#c98a2b", "tip": {"head": "九年级全一册 · 第14章 内能的利用", "title": "会制作简易热机模型并说明其中的能量转化与效率损失。", "body": "", "foot": "第4节（p35–39）项目提出、项目分析、项目实施、展示交流 · 技能"}, "x": 529.0, "y": 64, "t": 2, "li": 2}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第6章 质量与密度", "title": "能说出质量是物体的属性，不随形状、状态、位置改变；知道质量的单位及换算。", "body": "", "foot": "第1节（p139–140）质量 · 概念"}, "x": 571.0, "y": 264, "t": 3, "li": 0}, {"r": 4.5, "c": "#c98a2b", "tip": {"head": "八年级上册 · 第6章 质量与密度", "title": "会调节和使用托盘天平（放平、游码归零、调平衡螺母、左物右码、读游码），会估测常见物体的质量。", "body": "", "foot": "第1节（p140–143）质量的测量工具、托盘天平的使用 · 技能"}, "x": 571.0, "y": 284, "t": 3, "li": 0}, {"r": 4.5, "c": "#c98a2b", "tip": {"head": "八年级上册 · 第6章 质量与密度", "title": "会由「质量—体积」图象或实验数据归纳出同种物质质量与体积成正比，会用 ρ=m/V 计算密度。", "body": "", "foot": "第2节（p144–148）物质的质量与体积的关系、密度与例题（p147） · 技能"}, "x": 591.0, "y": 264, "t": 3, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级上册 · 第6章 质量与密度", "title": "能说出密度是物质的特性，会进行 g/cm³ 与 kg/m³ 的换算，知道密度与温度有关。", "body": "", "foot": "第2节（p145–148）密度 · 概念"}, "x": 591.0, "y": 284, "t": 3, "li": 0}, {"r": 4.5, "c": "#c98a2b", "tip": {"head": "八年级上册 · 第6章 质量与密度", "title": "会用天平和量筒测固体、液体的密度，会分析误差来源（先测质量后测体积与反过来的差别）。", "body": "", "foot": "第3节（p149–151）测量盐水的密度、测量小石块的密度 · 技能"}, "x": 611.0, "y": 264, "t": 3, "li": 0}, {"r": 4.5, "c": "#c98a2b", "tip": {"head": "八年级上册 · 第6章 质量与密度", "title": "会用密度公式变形求质量、求体积，会用密度鉴别物质并判断物体是否空心。", "body": "", "foot": "第4节（p152–158）利用密度求出质量、利用密度求出体积、利用密度鉴别物质 · 技能"}, "x": 611.0, "y": 284, "t": 3, "li": 0}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级下册 · 第7章 力", "title": "能说出力是物体对物体的作用，能说出力的两个作用效果（使物体形变、改变物体的运动状态）。", "body": "", "foot": "第1节（p2–6）力的作用效果 · 概念"}, "x": 653.0, "y": 154, "t": 4, "li": 1}, {"r": 4.5, "c": "#c98a2b", "tip": {"head": "八年级下册 · 第7章 力", "title": "会用力的三要素和力的示意图表示力，能说出力的作用是相互的并举例说明。", "body": "", "foot": "第1节（p4–6）力的三要素和力的示意图、力的作用是相互的 · 技能"}, "x": 653.0, "y": 174, "t": 4, "li": 1}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级下册 · 第7章 力", "title": "能说出弹力产生的条件，能说出弹簧测力计的原理与使用要点（校零、量程、分度值、沿轴线方向拉）。", "body": "", "foot": "第2节（p7–10）弹力、弹簧测力计 · 概念"}, "x": 673.0, "y": 154, "t": 4, "li": 1}, {"r": 4.5, "c": "#c98a2b", "tip": {"head": "八年级下册 · 第7章 力", "title": "会用 G=mg 计算重力（g 取 9.8 N/kg），能说出重力的方向竖直向下及其应用（重垂线、水平仪）。", "body": "", "foot": "第3节（p11–18）重力的大小、重力的方向与例题（p15） · 技能"}, "x": 673.0, "y": 174, "t": 4, "li": 1}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "八年级下册 · 第7章 力", "title": "能说出重心与质量分布、物体形状的关系，会找规则物体的重心。", "body": "", "foot": "第3节（p17–18）重心 · 概念"}, "x": 693.0, "y": 154, "t": 4, "li": 1}, {"r": 4.5, "c": "#c98a2b", "tip": {"head": "八年级下册 · 第8章 运动和力", "title": "会通过斜面小车实验得出阻力对物体运动的影响，能说出牛顿第一定律的内容与成立条件。", "body": "", "foot": "第1节（p19–22）阻力对物体运动的影响、牛顿第一定律 · 技能"}, "x": 693.0, "y": 174, "t": 4, "li": 1}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级下册 · 第8章 运动和力", "title": "能说出惯性，会用惯性解释生活中的现象，知道质量是惯性大小的唯一量度。", "body": "", "foot": "第1节（p21–22）惯性 · 概念"}, "x": 713.0, "y": 154, "t": 4, "li": 1}, {"r": 4.5, "c": "#c98a2b", "tip": {"head": "八年级下册 · 第8章 运动和力", "title": "能说出二力平衡的条件（同体、等大、反向、共线），会由平衡状态求未知力。", "body": "", "foot": "第2节（p23–26）二力平衡的条件、二力平衡条件的应用 · 技能"}, "x": 713.0, "y": 174, "t": 4, "li": 1}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级下册 · 第8章 运动和力", "title": "能说出滑动摩擦力大小与压力、接触面粗糙程度的关系，能说出增大与减小摩擦的方法。", "body": "", "foot": "第3节（p27–32）摩擦力、摩擦的利用与防止 · 概念"}, "x": 733.0, "y": 154, "t": 4, "li": 1}, {"r": 3.6, "c": "#c98a2b", "tip": {"head": "八年级下册 · 第8章 运动和力", "title": "会用同一直线上二力的合成（同向相加、反向相减）求合力。", "body": "", "foot": "第4节（p33–39）力的合成、同一直线上二力的合成与例题（p37） · 技能"}, "x": 733.0, "y": 174, "t": 4, "li": 1}, {"r": 4.5, "c": "#c98a2b", "tip": {"head": "八年级下册 · 第9章 压强", "title": "会用 p=F/S 计算压强，会做 Pa 与 kPa、N/cm² 的换算。", "body": "", "foot": "第1节（p40–44）压强与例题（p42） · 技能"}, "x": 775.0, "y": 154, "t": 5, "li": 1}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "八年级下册 · 第9章 压强", "title": "能说出增大与减小压强的方法，并能解释刀刃、书包带、坦克履带等实例。", "body": "", "foot": "第1节（p43–44）怎样减小或增大压强 · 概念"}, "x": 775.0, "y": 174, "t": 5, "li": 1}, {"r": 4.5, "c": "#c98a2b", "tip": {"head": "八年级下册 · 第9章 压强", "title": "会用 p=ρgh 计算液体压强，能说出液体压强只与深度和密度有关、与容器形状无关。", "body": "", "foot": "第2节（p45–51）液体压强的特点、液体压强的大小与例题（p49） · 技能"}, "x": 795.0, "y": 154, "t": 5, "li": 1}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "八年级下册 · 第9章 压强", "title": "能说出连通器的特点并能举例（茶壶、船闸、锅炉水位计）。", "body": "", "foot": "第2节（p50–51）连通器 · 概念"}, "x": 795.0, "y": 174, "t": 5, "li": 1}, {"r": 4.5, "c": "#c98a2b", "tip": {"head": "八年级下册 · 第9章 压强", "title": "能说出大气压的存在与测量（托里拆利实验、水银气压计），会估读标准大气压约 1.0×10⁵ Pa。", "body": "", "foot": "第3节（p52–55）大气压强的存在、大气压的测量 · 技能"}, "x": 815.0, "y": 154, "t": 5, "li": 1}, {"r": 3.6, "c": "#c98a2b", "tip": {"head": "八年级下册 · 第9章 压强", "title": "会制作简易活塞式抽水机，能说明大气压在抽水过程中的作用。", "body": "", "foot": "第4节（p56–58）项目提出、项目分析、项目实施、展示交流 · 技能"}, "x": 815.0, "y": 174, "t": 5, "li": 1}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级下册 · 第9章 压强", "title": "能说出流体压强与流速的关系，能用它解释机翼升力、站台安全线与喷雾器。", "body": "", "foot": "第5节（p59–63）流体压强与流速的关系、飞机的升力 · 概念"}, "x": 835.0, "y": 154, "t": 5, "li": 1}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级下册 · 第10章 浮力", "title": "能说出浮力产生的原因（上下表面压力差），会用称重法测浮力 F浮=G−F示。", "body": "", "foot": "第1节（p64–67）浮力、浮力产生的原因 · 概念"}, "x": 835.0, "y": 174, "t": 5, "li": 1}, {"r": 4.5, "c": "#c98a2b", "tip": {"head": "八年级下册 · 第10章 浮力", "title": "会探究决定浮力大小的因素（液体密度、排开液体的体积），知道浮力与物体浸没深度无关。", "body": "", "foot": "第1节（p65–67）决定浮力大小的因素 · 技能"}, "x": 855.0, "y": 154, "t": 5, "li": 1}, {"r": 4.5, "c": "#c98a2b", "tip": {"head": "八年级下册 · 第10章 浮力", "title": "会用阿基米德原理 F浮=ρ液gV排 计算浮力，会用称重法验证该原理。", "body": "", "foot": "第2节（p68–72）阿基米德灵感的启示、浮力的大小与例题（p72） · 技能"}, "x": 855.0, "y": 174, "t": 5, "li": 1}, {"r": 4.5, "c": "#c98a2b", "tip": {"head": "八年级下册 · 第10章 浮力", "title": "会由浮沉条件（F浮与G、ρ液与ρ物）判断物体浮沉，能说出轮船、潜水艇、气球与飞艇的原理。", "body": "", "foot": "第3节（p73–76）物体的浮沉条件、浮力的应用 · 技能"}, "x": 875.0, "y": 154, "t": 5, "li": 1}, {"r": 3.6, "c": "#c98a2b", "tip": {"head": "八年级下册 · 第10章 浮力", "title": "会制作微型密度计并用它测液体密度，能说明标度原理。", "body": "", "foot": "第4节（p77–83）项目提出、项目分析、项目实施、展示交流 · 技能"}, "x": 875.0, "y": 174, "t": 5, "li": 1}, {"r": 4.5, "c": "#c98a2b", "tip": {"head": "八年级下册 · 第11章 功和机械能", "title": "能说出做功的两个必要因素，会用 W=Fs 计算功，会判断力是否做功。", "body": "", "foot": "第1节（p84–87）力学中的功、功的计算与例题（p86） · 技能"}, "x": 917.0, "y": 154, "t": 6, "li": 1}, {"r": 4.5, "c": "#c98a2b", "tip": {"head": "八年级下册 · 第11章 功和机械能", "title": "会用 P=W/t 计算功率，会做 kW 与 W 的换算，会比较做功快慢。", "body": "", "foot": "第2节（p88–90）功率、功率的计算与例题（p89） · 技能"}, "x": 917.0, "y": 174, "t": 6, "li": 1}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级下册 · 第11章 功和机械能", "title": "能说出动能、重力势能、弹性势能的影响因素，会用控制变量法比较动能大小。", "body": "", "foot": "第3节（p91–95）能量、动能、势能 · 概念"}, "x": 937.0, "y": 154, "t": 6, "li": 1}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "八年级下册 · 第11章 功和机械能", "title": "能说出动能与势能的相互转化，会分析有摩擦时机械能不守恒的实例（水能和风能的利用）。", "body": "", "foot": "第4节（p96–103）机械能及其转化、水能和风能的利用 · 概念"}, "x": 937.0, "y": 174, "t": 6, "li": 1}, {"r": 4.5, "c": "#c98a2b", "tip": {"head": "八年级下册 · 第12章 简单机械", "title": "能说出杠杆的五要素，会画力臂，会用杠杆平衡条件 F1l1=F2l2 计算。", "body": "", "foot": "第1节（p104–110）杠杆、杠杆的平衡条件与例题（p108） · 技能"}, "x": 957.0, "y": 154, "t": 6, "li": 1}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "八年级下册 · 第12章 简单机械", "title": "会按省力、费力、等臂给杠杆分类，并能举出生活中的实例。", "body": "", "foot": "第1节（p109–110）生活中的杠杆 · 概念"}, "x": 957.0, "y": 174, "t": 6, "li": 1}, {"r": 3.6, "c": "#c98a2b", "tip": {"head": "八年级下册 · 第12章 简单机械", "title": "会制作简易杆秤，能给杆秤标定刻度并说明其省力或费力的道理。", "body": "", "foot": "第2节（p111–112）项目提出、项目分析、项目实施、展示交流 · 技能"}, "x": 977.0, "y": 154, "t": 6, "li": 1}, {"r": 3.6, "c": "#c98a2b", "tip": {"head": "八年级下册 · 第12章 简单机械", "title": "能说出定滑轮、动滑轮的特点，会数滑轮组的绳子段数并判断省力情况。", "body": "", "foot": "第3节（p113–116）定滑轮和动滑轮、滑轮组 · 技能"}, "x": 977.0, "y": 174, "t": 6, "li": 1}, {"r": 3.6, "c": "#c98a2b", "tip": {"head": "八年级下册 · 第12章 简单机械", "title": "会区分有用功、额外功、总功，会计算机械效率并分析其影响因素。", "body": "", "foot": "第4节（p117–123）有用功和额外功、机械效率与例题（p121） · 技能"}, "x": 997.0, "y": 154, "t": 6, "li": 1}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第15章 电流和电路", "title": "能说出两种电荷及其相互作用，会用摩擦起电的原理解释带电现象。", "body": "", "foot": "第1节（p40–43）电荷间的相互作用、摩擦起电的原因 · 概念"}, "x": 1039.0, "y": 44, "t": 7, "li": 2}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第15章 电流和电路", "title": "能说出静电的防止与利用的实例（油罐车拖地线、静电除尘）。", "body": "", "foot": "第1节（p42–43）静电的防止和利用 · 概念"}, "x": 1039.0, "y": 64, "t": 7, "li": 2}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第15章 电流和电路", "title": "能说出电流的形成与方向规定，能区分导体与绝缘体并举例。", "body": "", "foot": "第2节（p44–49）电流、导体与绝缘体 · 概念"}, "x": 1059.0, "y": 44, "t": 7, "li": 2}, {"r": 3.6, "c": "#c98a2b", "tip": {"head": "九年级全一册 · 第15章 电流和电路", "title": "会画电路图、会按电路图连接实物，能识别通路、断路和短路。", "body": "", "foot": "第2节（p46–49）电路的构成、电路图、通路 断路 短路 · 技能"}, "x": 1059.0, "y": 64, "t": 7, "li": 2}, {"r": 3.6, "c": "#c98a2b", "tip": {"head": "九年级全一册 · 第15章 电流和电路", "title": "会连接串联、并联电路，能说出两种电路的特点并识别生活中的电路。", "body": "", "foot": "第3节（p50–54）串联和并联、连接串联电路和并联电路、生活中的电路 · 技能"}, "x": 1079.0, "y": 44, "t": 7, "li": 2}, {"r": 3.6, "c": "#c98a2b", "tip": {"head": "九年级全一册 · 第15章 电流和电路", "title": "会用电流表测电流（选量程、与被测电路串联、电流从正接线柱流入）。", "body": "", "foot": "第4节（p55–59）电流的强弱、电流的测量 · 技能"}, "x": 1079.0, "y": 64, "t": 7, "li": 2}, {"r": 3.6, "c": "#c98a2b", "tip": {"head": "九年级全一册 · 第15章 电流和电路", "title": "会探究并归纳串联、并联电路中电流的规律。", "body": "", "foot": "第5节（p60–66）串联电路的电流规律、并联电路的电流规律 · 技能"}, "x": 1099.0, "y": 44, "t": 7, "li": 2}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第16章 电压电阻", "title": "能说出电压是形成电流的原因及其单位，会看电压表读数。", "body": "", "foot": "第1节（p67–71）电压 · 概念"}, "x": 1099.0, "y": 64, "t": 7, "li": 2}, {"r": 3.6, "c": "#c98a2b", "tip": {"head": "九年级全一册 · 第16章 电压电阻", "title": "会用电压表测电压（与被测电路并联、选量程、正负接线柱接对）。", "body": "", "foot": "第1节（p69–71）电压的测量 · 技能"}, "x": 1119.0, "y": 44, "t": 7, "li": 2}, {"r": 3.6, "c": "#c98a2b", "tip": {"head": "九年级全一册 · 第16章 电压电阻", "title": "会探究并归纳串联、并联电路中电压的规律。", "body": "", "foot": "第2节（p72–76）串联电路的电压规律、并联电路的电压规律 · 技能"}, "x": 1119.0, "y": 64, "t": 7, "li": 2}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第16章 电压电阻", "title": "能说出电阻的物理意义与单位，能说出影响电阻大小的因素（材料、长度、横截面积、温度）。", "body": "", "foot": "第3节（p77–81）电阻、影响电阻大小的因素 · 概念"}, "x": 1139.0, "y": 44, "t": 7, "li": 2}, {"r": 3.6, "c": "#c98a2b", "tip": {"head": "九年级全一册 · 第16章 电压电阻", "title": "会使用滑动变阻器（接线柱一上一下、判断滑片移动时阻值的变化）。", "body": "", "foot": "第4节（p82–86）变阻器、滑动变阻器的使用、变阻器的应用 · 技能"}, "x": 1139.0, "y": 64, "t": 7, "li": 2}, {"r": 3.6, "c": "#c98a2b", "tip": {"head": "九年级全一册 · 第16章 电压电阻", "title": "会用滑动变阻器制作简易调光台灯，能说明亮度变化的道理。", "body": "", "foot": "第5节（p87–92）项目提出、项目分析、项目实施、展示交流 · 技能"}, "x": 1159.0, "y": 44, "t": 7, "li": 2}, {"r": 4.5, "c": "#c98a2b", "tip": {"head": "九年级全一册 · 第17章 欧姆定律", "title": "会探究电流与电压、电阻的关系，会用控制变量法处理数据并画 I–U 图象。", "body": "", "foot": "第1节（p93–97）电流与电压、电阻的关系 · 技能"}, "x": 1159.0, "y": 64, "t": 7, "li": 2}, {"r": 3.6, "c": "#c98a2b", "tip": {"head": "九年级全一册 · 第17章 欧姆定律", "title": "会用 I=U/R 计算，会在电流、电压、电阻三个量之间互求。", "body": "", "foot": "第2节（p98–100）欧姆定律与例题 · 技能"}, "x": 1179.0, "y": 44, "t": 7, "li": 2}, {"r": 3.6, "c": "#c98a2b", "tip": {"head": "九年级全一册 · 第17章 欧姆定律", "title": "会用伏安法测电阻，会分析实验误差与常见电路故障。", "body": "", "foot": "第3节（p101–104）电阻的测量 · 技能"}, "x": 1179.0, "y": 64, "t": 7, "li": 2}, {"r": 3.6, "c": "#c98a2b", "tip": {"head": "九年级全一册 · 第17章 欧姆定律", "title": "会用欧姆定律分析串、并联电路的等效电阻与分压、分流关系。", "body": "", "foot": "第4节（p105–110）欧姆定律在串、并联电路中的应用 · 技能"}, "x": 1199.0, "y": 44, "t": 7, "li": 2}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第18章 电功率", "title": "能说出电能与电功，会读电能表并根据示数差计算电费。", "body": "", "foot": "第1节（p111–113）电能、电功 · 概念"}, "x": 1199.0, "y": 64, "t": 7, "li": 2}, {"r": 3.6, "c": "#c98a2b", "tip": {"head": "九年级全一册 · 第18章 电功率", "title": "会用 P=UI、P=W/t 计算电功率，会区分额定功率与实际功率。", "body": "", "foot": "第2节（p114–117）电功率、额定电压 额定功率与例题 · 技能"}, "x": 1219.0, "y": 44, "t": 7, "li": 2}, {"r": 3.6, "c": "#c98a2b", "tip": {"head": "九年级全一册 · 第18章 电功率", "title": "会用伏安法测小灯泡的电功率，会观察不同电压下灯泡亮度的变化。", "body": "", "foot": "第2节（p116–117）电功率的测量 · 技能"}, "x": 1219.0, "y": 64, "t": 7, "li": 2}, {"r": 3.6, "c": "#c98a2b", "tip": {"head": "九年级全一册 · 第18章 电功率", "title": "会为家庭节约用电提出可执行的方案，并估算一年能省下的电费。", "body": "", "foot": "第3节（p118–119）项目提出、项目分析、项目实施、展示交流 · 技能"}, "x": 1239.0, "y": 44, "t": 7, "li": 2}, {"r": 4.5, "c": "#c98a2b", "tip": {"head": "九年级全一册 · 第18章 电功率", "title": "会用 Q=I²Rt 计算电热，能区分纯电阻与非纯电阻电路中的电热关系。", "body": "", "foot": "第4节（p120–127）电流的热效应、焦耳定律、电热的利用和防止 · 技能"}, "x": 1239.0, "y": 64, "t": 7, "li": 2}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第19章 生活用电", "title": "能说出家庭电路中电流过大的两个原因（短路、用电器总功率过大）。", "body": "", "foot": "第1节（p128–133）电功率过大、短路 · 概念"}, "x": 1259.0, "y": 44, "t": 7, "li": 2}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第19章 生活用电", "title": "能说出触电事故的成因与安全用电原则（不接触低压带电体、不靠近高压带电体）。", "body": "", "foot": "第1节（p131–133）触电事故 · 概念"}, "x": 1259.0, "y": 64, "t": 7, "li": 2}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第19章 生活用电", "title": "能说出家庭电路的组成，会辨别相线与中性线，能说出保护线与漏电保护器的作用。", "body": "", "foot": "第2节（p134–140）家庭电路的基本组成、相线和中性线的辨别、保护线与漏电保护器的作用 · 概念"}, "x": 1279.0, "y": 44, "t": 7, "li": 2}, {"r": 3.6, "c": "#c98a2b", "tip": {"head": "九年级全一册 · 第19章 生活用电", "title": "会为家庭电路做简单设计（选导线、配开关与保护装置）。", "body": "", "foot": "第3节（p141–146）项目提出、项目分析、项目实施、展示交流 · 技能"}, "x": 1279.0, "y": 64, "t": 7, "li": 2}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第20章 电与磁", "title": "能说出磁体、磁极与磁场，会用磁感线描述磁场，知道地磁场与磁偏角。", "body": "", "foot": "第1节（p147–151）磁现象、磁场、地磁场 · 概念"}, "x": 1321.0, "y": 44, "t": 8, "li": 2}, {"r": 3.6, "c": "#c98a2b", "tip": {"head": "九年级全一册 · 第20章 电与磁", "title": "能说出电流的磁效应，会用安培定则判断通电螺线管的极性。", "body": "", "foot": "第2节（p152–156）电流的磁效应、通电螺线管的磁场、安培定则 · 技能"}, "x": 1321.0, "y": 64, "t": 8, "li": 2}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第20章 电与磁", "title": "能说出电磁铁的磁性强弱与电流大小、线圈匝数的关系，能说出电磁继电器的工作原理。", "body": "", "foot": "第3节（p157–160）电磁铁、电磁继电器 · 概念"}, "x": 1341.0, "y": 44, "t": 8, "li": 2}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第20章 电与磁", "title": "能说出磁场对通电导线的作用，能说出电动机的基本构造与能量转化。", "body": "", "foot": "第4节（p161–164）磁场对通电导线的作用、电动机的基本构造 · 概念"}, "x": 1341.0, "y": 64, "t": 8, "li": 2}, {"r": 3.6, "c": "#c98a2b", "tip": {"head": "九年级全一册 · 第20章 电与磁", "title": "会制作简易直流电动机，能说明换向器的作用。", "body": "", "foot": "第5节（p165–166）项目提出、项目分析、项目实施、展示交流 · 技能"}, "x": 1361.0, "y": 44, "t": 8, "li": 2}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第20章 电与磁", "title": "能说出电磁感应现象与产生感应电流的条件，能说出发电机的工作原理与能量转化。", "body": "", "foot": "第6节（p167–174）磁生电、发电机 · 概念"}, "x": 1361.0, "y": 64, "t": 8, "li": 2}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第21章 电磁波及其应用", "title": "能说出电磁波的产生与传播，会用 c=λf 计算，知道真空中 c=3×10⁸ m/s，能说出电磁波家族。", "body": "", "foot": "第1节（p175–178）电磁波是怎样产生的、电磁波是怎样传播的、电磁波大家族 · 概念"}, "x": 1403.0, "y": 44, "t": 9, "li": 2}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第21章 电磁波及其应用", "title": "能说出无线电广播、电视、移动通信的信号发射与接收过程。", "body": "", "foot": "第2节（p179–182） · 概念"}, "x": 1403.0, "y": 64, "t": 9, "li": 2}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第21章 电磁波及其应用", "title": "能说出卫星通信与光纤通信的特点与适用场景。", "body": "", "foot": "第3节（p183–188）卫星通信、光纤通信 · 概念"}, "x": 1423.0, "y": 44, "t": 9, "li": 2}, {"r": 4.5, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第22章 能源与可持续发展", "title": "能说出人类利用能源的历程，能说出当前能源利用面临的挑战（化石能源枯竭、环境污染）。", "body": "", "foot": "第1节（p189–193）人类利用能源的历程、能源利用面临的挑战 · 概念"}, "x": 1423.0, "y": 64, "t": 9, "li": 2}, {"r": 3.6, "c": "#1e63b0", "tip": {"head": "九年级全一册 · 第22章 能源与可持续发展", "title": "能说出核能（裂变与聚变）与太阳能的利用方式及各自特点。", "body": "", "foot": "第2节（p194–199）核能、太阳能 · 概念"}, "x": 1443.0, "y": 44, "t": 9, "li": 2}, {"r": 3.6, "c": "#c98a2b", "tip": {"head": "九年级全一册 · 第22章 能源与可持续发展", "title": "会为学校或家庭设计一套节能方案，并估算节能效益。", "body": "", "foot": "第3节（p200–206）项目提出、项目分析、项目实施、展示交流 · 技能"}, "x": 1443.0, "y": 64, "t": 9, "li": 2}], "stageY": null, "stageLabel": "", "rotateLabels": true};
 (function(){
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.getElementById("map");
@@ -398,7 +401,7 @@ const DATA = {"W": 1490, "H": 406, "padTop": 54, "padBottom": 132, "padLeft": 10
     if (T.band){
       gGrid.appendChild(el("rect", {
         x: T.x, y: DATA.padTop - 24, width: T.w,
-        height: DATA.H - DATA.padBottom - DATA.padTop + 32, fill: "#f8f3e7"
+        height: DATA.H - DATA.padBottom - DATA.padTop + 32, fill: "#f4f5f7"
       }));
     }
   });
@@ -406,18 +409,18 @@ const DATA = {"W": 1490, "H": 406, "padTop": 54, "padBottom": 132, "padLeft": 10
   if (DATA.stageY){
     gGrid.appendChild(el("line", {
       x1: DATA.padLeft - 10, y1: DATA.stageY, x2: DATA.W - DATA.padRight, y2: DATA.stageY,
-      stroke: "#c9bda6", "stroke-width": 1, "stroke-dasharray": "6 6"
+      stroke: "#c9ccd4", "stroke-width": 1, "stroke-dasharray": "6 6"
     }));
   }
 
   DATA.layers.forEach(function(L){
     gGrid.appendChild(el("line", {
       x1: DATA.padLeft - 6, y1: L.y, x2: DATA.W - DATA.padRight, y2: L.y,
-      stroke: "#e6dfd1", "stroke-width": 1, "stroke-dasharray": "2 5"
+      stroke: "#eceef2", "stroke-width": 1, "stroke-dasharray": "2 5"
     }));
     const t = el("text", {
       x: DATA.padLeft - 16, y: L.y + (DATA.layerFont || 15) * .36, "text-anchor": "end",
-      "font-size": DATA.layerFont || 15, fill: "#6f6858"
+      "font-size": DATA.layerFont || 15, fill: "#8f939c"
     });
     t.textContent = L.label;
     gLabels.appendChild(t);
@@ -427,12 +430,12 @@ const DATA = {"W": 1490, "H": 406, "padTop": 54, "padBottom": 132, "padLeft": 10
     if (T.sep){
       gGrid.appendChild(el("line", {
         x1: T.x, y1: DATA.padTop - 12, x2: T.x, y2: DATA.H - DATA.padBottom + 6,
-        stroke: "#eee7d9", "stroke-width": 1
+        stroke: "#eceef2", "stroke-width": 1
       }));
     }
     const ly = DATA.H - DATA.padBottom + 40;
     const t = el("text", {
-      x: T.cx, y: ly, "text-anchor": "middle", "font-size": 12.5, fill: "#6f6858",
+      x: T.cx, y: ly, "text-anchor": "middle", "font-size": 12.5, fill: "#8f939c",
       transform: "rotate(-40 " + T.cx + " " + ly + ")"
     });
     t.textContent = T.name;
@@ -442,7 +445,7 @@ const DATA = {"W": 1490, "H": 406, "padTop": 54, "padBottom": 132, "padLeft": 10
   DATA.points.forEach(function(p){
     const c = el("circle", {
       cx: p.x, cy: p.y, r: p.r, fill: p.c || "#1e63b0",
-      stroke: "#fffdf8", "stroke-width": 1.6, style: "cursor:pointer"
+      stroke: "#f4f5f7", "stroke-width": 1.6, style: "cursor:pointer"
     });
     c.addEventListener("mouseenter", function(ev){ showTip(p, ev); });
     c.addEventListener("mousemove", function(ev){ moveTip(ev); });

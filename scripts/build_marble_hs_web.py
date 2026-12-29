@@ -74,15 +74,15 @@ EXTRA_CSS = """
 .subj-meta { font-size: 13px; color: var(--muted); margin: 6px 0 2px; line-height: 1.7; }
 .tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin: 12px 0 4px; }
 .tcard { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 12px 14px; }
-.tcard:target { outline: 2px solid #c9a05a; outline-offset: 2px; background: #fffdf7; }
+.tcard:target { outline: 2px solid #c9a05a; outline-offset: 2px; background: #f4f5f7; }
 .tcard h3 { font-size: 14.5px; margin: 0 0 5px; line-height: 1.45; }
 .tcard .tag { font-size: 11.5px; color: var(--muted); letter-spacing: .3px; }
 .tcard p { font-size: 12.8px; color: #4b463f; line-height: 1.72; margin: 7px 0 8px; }
 .tcard .pre { font-size: 12px; color: var(--muted); line-height: 1.7; }
-.tcard .pre b { color: #6b6259; font-weight: 600; }
+.tcard .pre b { color: #5f5f67; font-weight: 600; }
 .codes { margin-top: 7px; display: flex; gap: 5px; flex-wrap: wrap; }
 .codes span { font: 11px/1.5 ui-monospace, Consolas, monospace; padding: 1px 6px; border-radius: 5px;
-  background: #f4f1ea; color: #6b6259; }
+  background: #f4f5f7; color: #5f5f67; }
 .lede { font-size: 13.5px; color: var(--muted); line-height: 1.85; margin: 10px 0 0; }
 .lede a { color: #8a5a2b; }
 """

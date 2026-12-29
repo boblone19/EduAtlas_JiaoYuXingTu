@@ -451,26 +451,26 @@ body{background:var(--paper)}
 .wrap{max-width:1240px;margin:0 auto;padding:32px 20px 70px}
 .kicker{margin:0 0 6px;font-size:12px;letter-spacing:.14em;color:var(--brand);text-transform:uppercase}
 h1{margin:0 0 10px;font-size:25px;line-height:1.34}
-.lede{margin:0 0 14px;max-width:78ch;font-size:14px;color:#57534c}
-.rule{margin:0 0 20px;padding-left:13px;border-left:2px solid var(--brand);font-size:12.6px;line-height:1.85;color:#6d675b;max-width:82ch}
+.lede{margin:0 0 14px;max-width:78ch;font-size:14px;color:#5f5f67}
+.rule{margin:0 0 20px;padding-left:13px;border-left:2px solid var(--brand);font-size:12.6px;line-height:1.85;color:#6a6a72;max-width:82ch}
 h2{font-size:16px;margin:28px 0 10px}
 table{width:100%;border-collapse:collapse;font-size:12.4px;background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden}
-th{text-align:left;font-weight:600;font-size:11.3px;color:#8a8275;padding:8px 10px;border-bottom:1px solid var(--line);background:#fdf8f0}
+th{text-align:left;font-weight:600;font-size:11.3px;color:#9a9aa2;padding:8px 10px;border-bottom:1px solid var(--line);background:#f4f5f7}
 td{padding:7px 10px;border-bottom:1px solid rgba(0,0,0,.05);vertical-align:top;line-height:1.6}
-.id{width:64px;color:#a39b8c;font-size:11.3px}
+.id{width:64px;color:#c9ccd4;font-size:11.3px}
 .cs{width:27%;color:#4a5c4a}
 .mb{width:23%;color:#2f4858}
 .vd{width:96px;font-size:11.5px}
-.v-both .vd{color:#1f7a45}.v-kb_only .vd{color:#8a4d12}.v-kb_unmatched .vd{color:#a03a3a}
-.q-need td{background:#fff8ec}.q-both td{background:#f4fbf6}
-.st{width:52px}.ag{width:76px;color:#8a8275}.dn{width:110px;color:#8a4d12}
+.v-both .vd{color:#1f7a45}.v-kb_only .vd{color:#8a5a12}.v-kb_unmatched .vd{color:#a03a3a}
+.q-need td{background:#f4f5f7}.q-both td{background:#f4fbf6}
+.st{width:52px}.ag{width:76px;color:#9a9aa2}.dn{width:110px;color:#8a5a12}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
-.chip{appearance:none;border:1px solid var(--line);background:var(--card);cursor:pointer;border-radius:999px;padding:5px 13px;font:inherit;font-size:12.5px;color:#6d675b}
+.chip{appearance:none;border:1px solid var(--line);background:var(--card);cursor:pointer;border-radius:999px;padding:5px 13px;font:inherit;font-size:12.5px;color:#6a6a72}
 .chip.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
 .hide{display:none}
 </style></head><body class="subj-math"><div class="wrap">
 <p class="kicker">基准 · 中国课标 × 海外 Marble</p>
-<h1>课标内容要求 <span style="color:#a39b8c">↔</span> Marble 数学条目</h1>
+<h1>课标内容要求 <span style="color:#c9ccd4">↔</span> Marble 数学条目</h1>
 <p class="lede">课标要什么、Marble 切到哪、教材编没编——三边对齐才知道「该不该补」。这张表里
 课标 %d 条逐个给出命中教材概念（含命中词，可复核）、能落到哪些 Marble 条目，以及判定。</p>
 <p class="rule">桥只有一条：课标条目 —术语→ 教材概念 —人工判定→ Marble 条目。

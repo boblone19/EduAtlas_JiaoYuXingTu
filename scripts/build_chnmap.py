@@ -117,9 +117,9 @@ DOM_OF_LINE = {
 DOM_CN = MS.CHN_CN                        # 9 个域的中文名，与对照页同字
 DOM_ORDER = [d for d in MS.CHN_CN if d in set(DOM_OF_LINE.values())]
 DOM_FILL = {
-    "Reading Comprehension": "#faf4e8",
+    "Reading Comprehension": "#f4f5f7",
     "Writing Composition": "#f3f7ee",
-    "Phonics & Word Reading": "#f6efe1",
+    "Phonics & Word Reading": "#eceef2",
     "Vocabulary": "#f8f1f4",
     "Handwriting & Transcription": "#f1f4f8",
 }

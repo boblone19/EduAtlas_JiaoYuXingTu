@@ -118,7 +118,7 @@
 .chip.literacy { background: var(--grass); }
 .chip.pinyin { background: var(--sun); }
 .chip.reading { background: var(--grape); }
-.chip.appendix { background: #b3a695; }
+.chip.appendix { background: #c9ccd4; }
 .chip.ghost { background: transparent; color: var(--muted); border: 1px dashed var(--line); }
 
 .card-meta { font-size: 12px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; }
@@ -295,9 +295,9 @@
   height: 64px;
   margin: 0 6px;
   vertical-align: -14px;
-  border: 2px dashed #cfc4b4;
+  border: 2px dashed #c9ccd4;
   border-radius: 12px;
-  background: #fdfbf7;
+  background: #f4f5f7;
 }
 .homo-box em {
   position: absolute;
@@ -521,7 +521,7 @@
    单元第一课默认展开，其余课只留这一行 */
 .unit-brief {
   border: 1.5px solid var(--line); border-radius: var(--radius);
-  background: #fffdf7; padding: 10px 14px; margin-bottom: 16px;
+  background: #f4f5f7; padding: 10px 14px; margin-bottom: 16px;
 }
 .unit-brief > summary {
   cursor: pointer; list-style: none; display: flex; align-items: baseline;
@@ -578,7 +578,7 @@
 .tree .bub.go:hover { border-color: #9dc4b0; background: #f4fbf7; }
 .addl-point {
   border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
-  margin: 0 0 10px; background: #fffdf9;
+  margin: 0 0 10px; background: #f4f5f7;
 }
 .addl-point h4 { margin: 0 0 6px; font-size: 15.5px; }
 .addl-point p { margin: 0; font-size: 13.5px; line-height: 1.95; color: #4a443d; }
@@ -586,17 +586,17 @@
 .addl-steps li::marker { color: var(--grass); }
 .addl-eg {
   margin-top: 8px; font-family: var(--kai); font-size: 14px; color: #2e2a26;
-  background: #f7f4ec; border-radius: 8px; padding: 5px 10px; line-height: 1.8;
+  background: #f4f5f7; border-radius: 8px; padding: 5px 10px; line-height: 1.8;
 }
 .addl-bank { border-top: 1px dashed var(--line); padding: 10px 0 2px; margin: 0 0 6px; }
 .addl-bank .bn { font-size: 14px; font-weight: 600; color: #3f7f63; margin-bottom: 4px; }
 .addl-trap {
-  background: #fff6f3; border: 1px solid #f3d8cf; border-radius: 12px;
-  padding: 11px 14px; font-size: 13.5px; line-height: 1.95; color: #6b4438;
+  background: #fdeef0; border: 1px solid #e6a7b2; border-radius: 12px;
+  padding: 11px 14px; font-size: 13.5px; line-height: 1.95; color: #b0243a;
 }
 .addl-drill { border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px; margin: 0 0 10px; }
 .addl-drill .q { font-size: 14px; line-height: 1.9; }
-.addl-passage { margin: 8px 0; padding: 10px 12px; background: #fbf7ef; border-radius: 8px; }
+.addl-passage { margin: 8px 0; padding: 10px 12px; background: #f4f5f7; border-radius: 8px; }
 .addl-passage p { margin: 0 0 4px; text-indent: 2em; font-size: 13.5px; line-height: 1.9; font-family: var(--kai); }
 .addl-drill .ansbtn {
   margin-top: 8px; font: inherit; font-size: 12.5px; padding: 4px 12px; border-radius: 999px;
@@ -614,7 +614,7 @@
   padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 13px;
 }
 .addl-anchor .arow .p { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-.addl-anchor .arow .w { flex: 1 1 260px; color: #5a534b; line-height: 1.8; }
+.addl-anchor .arow .w { flex: 1 1 260px; color: #5f5f67; line-height: 1.8; }
 .addl-cta {
   display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
   margin: 4px 0 0; font-size: 13px; color: var(--muted);
@@ -630,9 +630,9 @@
 .addl-print-lnk {
   display: inline-block; margin: 0 0 10px; padding: 5px 12px;
   font-size: 12.5px; color: #8a5a12; text-decoration: none;
-  background: #fdf6e6; border-radius: 999px; box-shadow: inset 0 0 0 1px #f0dcb4;
+  background: #fdf8ee; border-radius: 999px; box-shadow: inset 0 0 0 1px #e3c489;
 }
-.addl-print-lnk:hover { background: #fbeed2; color: #6f4709; }
+.addl-print-lnk:hover { background: #eceef2; color: #6f4709; }
 .addl-banner .addl-print-lnk { margin: 8px 0 0; }
 .aidx-lines { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
 .aidx-line {
@@ -672,7 +672,7 @@
   display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap;
   padding: 7px 0; border-bottom: 1px dashed #eef2ef; font-size: 12.5px;
 }
-.aidx-blank .brow b { flex: none; color: #6b6259; font-weight: 500; }
+.aidx-blank .brow b { flex: none; color: #5f5f67; font-weight: 500; }
 .aidx-blank .brow span { flex: 1 1 260px; color: var(--muted); line-height: 1.8; }
 @media (max-width: 560px) {
   .aidx-row { flex-wrap: wrap; }
@@ -688,13 +688,13 @@
   border-radius: 12px; border: 1.5px solid var(--line); background: #fff;
   cursor: pointer; line-height: 1.7; transition: background .15s, border-color .15s;
 }
-.aq-opt:hover:enabled { background: #fbf7ef; border-color: #e2d6c0; }
+.aq-opt:hover:enabled { background: #f4f5f7; border-color: #e2e4ea; }
 .aq-opt:disabled { cursor: default; }
 .aq-opt.ok { background: #eef8f0; border-color: #9ed3ae; color: #23633c; }
-.aq-opt.bad { background: #fdf0ed; border-color: #eab8ab; color: #8c3a28; }
+.aq-opt.bad { background: #fdeef0; border-color: #e6a7b2; color: #b0243a; }
 .aq-why {
   margin-top: 12px; padding: 10px 13px; border-radius: 10px;
-  background: #f7f4ec; font-size: 13px; line-height: 1.9; color: #4a443d;
+  background: #f4f5f7; font-size: 13px; line-height: 1.9; color: #4a443d;
 }
 .aq-next {
   margin-top: 12px; font: inherit; font-size: 14px; padding: 8px 18px;
@@ -879,11 +879,11 @@ body[data-page="book"] .hero {
 
 .addl-sec {
   border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 12px;
-  margin: 0 0 14px; background: #fffefb; scroll-margin-top: 14px;
+  margin: 0 0 14px; background: #f4f5f7; scroll-margin-top: 14px;
 }
 .addl-sec.flash { animation: addlflash 1.6s ease; }
 @keyframes addlflash {
-  0%, 100% { background: #fffefb; }
+  0%, 100% { background: #f4f5f7; }
   30% { background: #e9f5ee; }
   65% { background: #f5faf7; }
 }
@@ -944,23 +944,23 @@ body[data-page="book"] .hero {
   margin: 9px 0 13px;
   padding: 9px 12px;
   border-radius: 10px;
-  background: #fffaf2;
-  border: 1px solid #efdfc6;
+  background: #f4f5f7;
+  border: 1px solid #eceef2;
   font-size: 12.5px;
   line-height: 1.8;
 }
 .clrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.clrow + .clrow { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #f1e5d3; }
+.clrow + .clrow { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #eceef2; }
 .clname { font-weight: 650; color: #8a4f14; }
 .clpos { font-size: 11.5px; color: #a08a6d; letter-spacing: .02em; }
-.clk { font-size: 11.5px; color: #b3a48e; margin-left: 4px; }
+.clk { font-size: 11.5px; color: #c9ccd4; margin-left: 4px; }
 .clgo {
   color: #7a5b33;
   text-decoration: none;
   border-bottom: 1px dotted #dcbe92;
 }
 .clgo:hover { color: #8a4f14; border-bottom-color: #b4691f; }
-.clend { font-style: normal; font-size: 11.5px; color: #b3a48e; }
+.clend { font-style: normal; font-size: 11.5px; color: #c9ccd4; }
 @media (max-width: 640px) {
   .chline { font-size: 12px; line-height: 1.75; padding: 8px 10px; }
 }

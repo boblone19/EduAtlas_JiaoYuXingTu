@@ -439,47 +439,47 @@ __TOKENS__
   .wrap{max-width:1080px;margin:0 auto;padding:34px 20px 70px}
   .kicker{margin:0 0 6px;font-size:12px;letter-spacing:.14em;color:var(--brand);text-transform:uppercase}
   h1{margin:0 0 12px;font-size:28px;line-height:1.34;letter-spacing:-.01em}
-  .lede{margin:0 0 18px;max-width:66ch;font-size:15px;color:#57534c}
-  .lede b{color:#3f3b35}
+  .lede{margin:0 0 18px;max-width:66ch;font-size:15px;color:#5f5f67}
+  .lede b{color:#1b1b1f}
   .rule{margin:0 0 22px;padding-left:13px;border-left:2px solid var(--brand);
-        font-size:13px;line-height:1.85;color:#6d675b;max-width:68ch}
-  .rule b{color:#3f3b35;font-weight:600}
+        font-size:13px;line-height:1.85;color:#6a6a72;max-width:68ch}
+  .rule b{color:#1b1b1f;font-weight:600}
   h2{font-size:18px;margin:26px 0 10px;letter-spacing:-.01em}
   h3{font-size:15px;margin:28px 0 6px}
-  h2 .n,h3 .n{color:#8a8275;font-weight:400;font-size:12.5px;margin-left:8px}
-  .sub{margin:0 0 10px;font-size:13px;color:#6d675b;max-width:72ch}
+  h2 .n,h3 .n{color:#9a9aa2;font-weight:400;font-size:12.5px;margin-left:8px}
+  .sub{margin:0 0 10px;font-size:13px;color:#6a6a72;max-width:72ch}
   .bar{display:flex;height:20px;margin:10px 0 6px;border-radius:4px;overflow:hidden}
   .bar .seg{display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff}
   .bar .has{background:#1e63b0}.bar .form{background:#d08a2c}.bar .guide{background:#2f7d5f}
-  .bar .none{background:#c9c0b2;color:#4a453d}
-  .scale{display:flex;justify-content:space-between;font-size:11.5px;color:#8a8275;margin:0 0 8px}
+  .bar .none{background:#c9ccd4;color:#4a4a52}
+  .scale{display:flex;justify-content:space-between;font-size:11.5px;color:#9a9aa2;margin:0 0 8px}
   table{width:100%;border-collapse:collapse;font-size:12.6px;background:var(--card);
         border:1px solid var(--line);border-radius:6px;overflow:hidden}
-  th{text-align:left;font-weight:600;font-size:11.3px;letter-spacing:.04em;color:#8a8275;
-     padding:8px 10px;border-bottom:1px solid var(--line);background:#fdf8f0}
+  th{text-align:left;font-weight:600;font-size:11.3px;letter-spacing:.04em;color:#9a9aa2;
+     padding:8px 10px;border-bottom:1px solid var(--line);background:#f4f5f7}
   td{padding:8px 10px;border-bottom:1px solid rgba(0,0,0,.05);vertical-align:top;line-height:1.6}
   tr:last-child td{border-bottom:none}
-  td.nm{width:31%;font-weight:600;color:#2e2a26}
-  td.nm .age{display:block;font-weight:400;font-size:11.3px;color:#8a8275;margin-top:2px}
+  td.nm{width:31%;font-weight:600;color:#1b1b1f}
+  td.nm .age{display:block;font-weight:400;font-size:11.3px;color:#9a9aa2;margin-top:2px}
   /* D-215 / D-232：领域中文旁边带英文原词（Marble 的 domain 名），省得读者自己去对英文 */
-  i.en{display:block;font-style:normal;font-size:11px;color:#a39b8c;margin-top:1px}
+  i.en{display:block;font-style:normal;font-size:11px;color:#c9ccd4;margin-top:1px}
   /* 节标题里英文跟在中文后面同一行，不占一行高度 */
   h2 i.en{display:inline;margin-left:9px;font-size:12px;letter-spacing:.01em}
   /* tab 里英文另起一行（按钮窄，同行会挤掉年龄与条数） */
   .tab i.en{display:block;margin:1px 0 0;font-size:10.5px;line-height:1.35}
-  td.ours{width:25%;color:#154a86}
+  td.ours{width:25%;color:#0a4f92}
   /* 学前段：教材没有、但《指南》有目标句——第二列给概念，不是「—」 */
   td.ours i.pt{font-style:normal;font-size:11px;line-height:1;padding:3px 6px;border-radius:999px;
     background:#e9f2ea;color:#2f7d5f;margin-right:6px;white-space:nowrap;vertical-align:1px}
-  td.ours .age{display:block;font-size:11.3px;color:#8a8275;margin-top:3px}
+  td.ours .age{display:block;font-size:11.3px;color:#9a9aa2;margin-top:3px}
   td.why .gq{display:block;margin-top:5px;color:#3f6b58;font-size:12.4px}
   td.why ul.ml{margin:0;padding-left:16px}
   td.why ul.ml li{margin:2px 0}
   td.why i.v{font-style:normal;font-size:10.5px;padding:1px 5px;border-radius:999px;margin-left:5px}
   td.why i.v.strong{background:#e4efe7;color:#2f7d5f}
-  td.why i.v.part{background:#faeedd;color:#a2701f}
-  td.why{color:#5f5a51}
-  td.ct{text-align:right;font-variant-numeric:tabular-nums;color:#57534c;white-space:nowrap}
+  td.why i.v.part{background:#eceef2;color:#a2701f}
+  td.why{color:#5c5c64}
+  td.ct{text-align:right;font-variant-numeric:tabular-nums;color:#5f5f67;white-space:nowrap}
   /* D-215：也给第一列留点余地，英文名一加，窄屏上「3–15 岁」「已判」会被挤成两行 */
   table th:first-child,table td:first-child{min-width:118px}
   /* D-215：概览表八列，英文名一进第一列，其余列会被挤到两行。定死列宽 + 除首列外不换行 */
@@ -495,36 +495,36 @@ __TOKENS__
   table.ov th:nth-child(7),table.ov td:nth-child(7),
   table.ov th:nth-child(8),table.ov td:nth-child(8){width:11.3%}
   tr.s-form td.nm{box-shadow:inset 3px 0 0 #d08a2c}
-  tr.s-none td.nm{box-shadow:inset 3px 0 0 #c9c0b2}
+  tr.s-none td.nm{box-shadow:inset 3px 0 0 #c9ccd4}
   tr.s-guide td.nm{box-shadow:inset 3px 0 0 #2f7d5f}
   table.gt{table-layout:fixed}
   table.gt th:first-child,table.gt td:first-child{width:30%}
   table.gt th:nth-child(2),table.gt td:nth-child(2){width:10%;white-space:nowrap}
   table.gt th:nth-child(3),table.gt td:nth-child(3){width:auto}
-  table.gt th:nth-child(4),table.gt td:nth-child(4){width:64px;text-align:center;white-space:nowrap;color:#57534c}
+  table.gt th:nth-child(4),table.gt td:nth-child(4){width:64px;text-align:center;white-space:nowrap;color:#5f5f67}
   /* 概念索引这张表第四列放的是条目清单，不能挤成 64px */
   table.gtp th:nth-child(1),table.gtp td:nth-child(1){width:24%}
   table.gtp th:nth-child(2),table.gtp td:nth-child(2){width:11%}
   table.gtp th:nth-child(3),table.gtp td:nth-child(3){width:34%}
   table.gtp th:nth-child(4),table.gtp td:nth-child(4){width:31%;text-align:left;white-space:normal}
   tr.s-has td.nm{box-shadow:inset 3px 0 0 #1e63b0}
-  tr.todo td{color:#a39b8c;background:#fdfaf4}
+  tr.todo td{color:#c9ccd4;background:#f4f5f7}
   .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 0;padding:0 0 0;border-bottom:1px solid var(--line)}
   .tab{appearance:none;border:none;background:none;cursor:pointer;padding:9px 13px;font:inherit;
-       font-size:13.5px;color:#7a7364;border-bottom:2px solid transparent;margin-bottom:-1px}
-  .tab span{margin-left:7px;font-size:11.5px;color:#a39b8c;font-variant-numeric:tabular-nums}
-  .tab i{margin-left:7px;font-style:normal;font-size:11px;color:#a39b8c;font-variant-numeric:tabular-nums}
+       font-size:13.5px;color:#8f939c;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tab span{margin-left:7px;font-size:11.5px;color:#c9ccd4;font-variant-numeric:tabular-nums}
+  .tab i{margin-left:7px;font-style:normal;font-size:11px;color:#c9ccd4;font-variant-numeric:tabular-nums}
   .tab.on i{color:#5b8fc9}
   .tab.on{color:#1e63b0;border-bottom-color:#1e63b0;font-weight:600}
   .dom{padding-top:6px}
-  .breaks{margin:0 0 10px;padding-left:18px;font-size:12.8px;line-height:1.9;color:#5f5a51}
-  .breaks b{color:#8a4d12}
+  .breaks{margin:0 0 10px;padding-left:18px;font-size:12.8px;line-height:1.9;color:#5c5c64}
+  .breaks b{color:#8a5a12}
   .card{margin:0 0 26px;padding:15px 18px 6px;border:1px solid var(--line);border-radius:var(--radius-sm);
         background:var(--card)}
-  .card p{margin:0 0 8px;font-size:12.8px;line-height:1.8;color:#5f5a51}
+  .card p{margin:0 0 8px;font-size:12.8px;line-height:1.8;color:#5c5c64}
   .card .k{font-size:11.8px;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
   footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);
-         font-size:12px;line-height:1.8;color:#8a8275}
+         font-size:12px;line-height:1.8;color:#9a9aa2}
   footer a{color:var(--brand)}
 </style>
 </head>

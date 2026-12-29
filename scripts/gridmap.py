@@ -20,25 +20,25 @@ CSS = """
   .chart{position:relative;margin:0 0 8px;padding:8px 0 0;overflow-x:auto;overflow-y:hidden}
   .chart svg{display:block;width:auto;height:auto;max-width:none}
   .chart .tip{position:absolute;z-index:5;max-width:320px;padding:10px 13px;border-radius:10px;
-              background:#fffdf8;border:1px solid #d9d2c4;box-shadow:0 8px 22px rgba(60,50,30,.16);
+              background:#f4f5f7;border:1px solid #e2e4ea;box-shadow:0 8px 22px rgba(27,27,31,.16);
               font-size:12.5px;line-height:1.55;color:#33302b;pointer-events:none;opacity:0;
               transition:opacity .12s}
   .chart .tip.on{opacity:1}
-  .chart .tip .t{display:block;margin-bottom:4px;font-size:11px;letter-spacing:.06em;color:#8a8275}
+  .chart .tip .t{display:block;margin-bottom:4px;font-size:11px;letter-spacing:.06em;color:#9a9aa2}
   .chart .tip .q{display:block;margin-top:6px;color:#4a4640}
-  .chart .tip .m{display:block;margin-top:6px;font-size:11px;color:#8a8275}
-  .legend{display:flex;flex-wrap:wrap;gap:16px;margin:12px 0 30px;font-size:12.5px;color:#57534c}
+  .chart .tip .m{display:block;margin-top:6px;font-size:11px;color:#9a9aa2}
+  .legend{display:flex;flex-wrap:wrap;gap:16px;margin:12px 0 30px;font-size:12.5px;color:#5f5f67}
   .legend i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;vertical-align:1px}
-  .scrollhint{display:none;margin:4px 0 12px;font-size:12px;color:#8a8275}
-  .chains{display:grid;gap:1px;background:#e2dbcd;border:1px solid #e2dbcd;border-radius:10px;overflow:hidden}
+  .scrollhint{display:none;margin:4px 0 12px;font-size:12px;color:#9a9aa2}
+  .chains{display:grid;gap:1px;background:#e2e4ea;border:1px solid #e2e4ea;border-radius:10px;overflow:hidden}
   .chain{display:grid;grid-template-columns:132px 58px 1fr;gap:14px;align-items:center;
-         padding:9px 14px;background:#fffdf8;font-size:13px}
+         padding:9px 14px;background:#f4f5f7;font-size:13px}
   .chain .nm{font-weight:600}
-  .chain .ct{color:#8a8275;font-size:12px}
+  .chain .ct{color:#9a9aa2;font-size:12px}
   .dots{display:grid;gap:3px;justify-content:start}
-  .dots span{height:9px;border-radius:2px;background:#ece6d9}
+  .dots span{height:9px;border-radius:2px;background:#eceef2}
   .dots span.on{background:var(--brand,#1e63b0)}
-  .dots span.hi{background:#e08b3c}
+  .dots span.hi{background:#c98a2b}
   @media (max-width:820px){.scrollhint{display:block}}
 """
 
@@ -65,7 +65,7 @@ const DATA = __DATA__;
     if (T.band){
       gGrid.appendChild(el("rect", {
         x: T.x, y: DATA.padTop - 24, width: T.w,
-        height: DATA.H - DATA.padBottom - DATA.padTop + 32, fill: "#f8f3e7"
+        height: DATA.H - DATA.padBottom - DATA.padTop + 32, fill: "#f4f5f7"
       }));
     }
   });
@@ -73,18 +73,18 @@ const DATA = __DATA__;
   if (DATA.stageY){
     gGrid.appendChild(el("line", {
       x1: DATA.padLeft - 10, y1: DATA.stageY, x2: DATA.W - DATA.padRight, y2: DATA.stageY,
-      stroke: "#c9bda6", "stroke-width": 1, "stroke-dasharray": "6 6"
+      stroke: "#c9ccd4", "stroke-width": 1, "stroke-dasharray": "6 6"
     }));
   }
 
   DATA.layers.forEach(function(L){
     gGrid.appendChild(el("line", {
       x1: DATA.padLeft - 6, y1: L.y, x2: DATA.W - DATA.padRight, y2: L.y,
-      stroke: "#e6dfd1", "stroke-width": 1, "stroke-dasharray": "2 5"
+      stroke: "#eceef2", "stroke-width": 1, "stroke-dasharray": "2 5"
     }));
     const t = el("text", {
       x: DATA.padLeft - 16, y: L.y + (DATA.layerFont || 15) * .36, "text-anchor": "end",
-      "font-size": DATA.layerFont || 15, fill: "#6f6858"
+      "font-size": DATA.layerFont || 15, fill: "#8f939c"
     });
     t.textContent = L.label;
     gLabels.appendChild(t);
@@ -94,12 +94,12 @@ const DATA = __DATA__;
     if (T.sep){
       gGrid.appendChild(el("line", {
         x1: T.x, y1: DATA.padTop - 12, x2: T.x, y2: DATA.H - DATA.padBottom + 6,
-        stroke: "#eee7d9", "stroke-width": 1
+        stroke: "#eceef2", "stroke-width": 1
       }));
     }
     const ly = DATA.H - DATA.padBottom + 40;
     const t = el("text", {
-      x: T.cx, y: ly, "text-anchor": "middle", "font-size": 12.5, fill: "#6f6858",
+      x: T.cx, y: ly, "text-anchor": "middle", "font-size": 12.5, fill: "#8f939c",
       transform: "rotate(-40 " + T.cx + " " + ly + ")"
     });
     t.textContent = T.name;
@@ -109,7 +109,7 @@ const DATA = __DATA__;
   DATA.points.forEach(function(p){
     const c = el("circle", {
       cx: p.x, cy: p.y, r: p.r, fill: p.c || "#1e63b0",
-      stroke: "#fffdf8", "stroke-width": 1.6, style: "cursor:pointer"
+      stroke: "#f4f5f7", "stroke-width": 1.6, style: "cursor:pointer"
     });
     c.addEventListener("mouseenter", function(ev){ showTip(p, ev); });
     c.addEventListener("mousemove", function(ev){ moveTip(ev); });

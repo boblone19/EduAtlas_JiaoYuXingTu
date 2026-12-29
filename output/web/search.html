@@ -15,85 +15,90 @@
  * 构建脚本把这个文件内联进每个页面的 <style> 开头（保持单文件、双击即用），
  * 页面自己的样式表写在它后面，需要时可以直接覆盖。
  *
- * 为什么是纸色而不是白/冷灰：这是给小学生和家长用的课本工具，
- * 暖色 + 硬阴影更像一本摊开的书，冷灰 + 蓝渐变是后台管理系统的语言。
+ * D-719：中性层从暖纸换成首页那套冷纸。原口径「暖色 + 硬阴影更像摊开的书」作废——
+ * 站内主入口（首页）已经是节页体系的冷纸 #f6f6f8 + 白卡 + 细线 + 小圆角，
+ * 从首页点进来的每一页都得是同一张纸，不然翻一页就换了个站。
+ * 变量名一个不改，只换值：13 个页面的 CSS 不必逐条改。
  */
 
 :root {
-  /* —— 纸与墨 —— */
-  --paper: #fff8ee;        /* 页面底 */
-  --paper-2: #fdf1e0;      /* 次级底（表头、代码块、选中行） */
+  /* —— 纸与墨（取值同 web/templates/guide.css 的 body.guide）—— */
+  --paper: #f6f6f8;        /* 页面底：冷纸 */
+  --paper-2: #f0f1f4;      /* 次级底（表头、代码块、选中行） */
   --card: #ffffff;         /* 卡片 */
-  --ink: #2e2a26;          /* 正文 */
-  --muted: #7a7168;        /* 次要文字 */
-  --line: #ecdfca;         /* 分隔线、卡片边框 */
-  --line-soft: #f4ebdc;    /* 更弱的分隔线（列表行之间） */
+  --ink: #1b1b1f;          /* 正文 */
+  --muted: #8a8a92;        /* 次要文字 */
+  --line: #e4e5e9;         /* 分隔线、卡片边框 */
+  --line-soft: #eff0f3;    /* 更弱的分隔线（列表行之间） */
 
-  /* —— 形状 —— */
-  --radius: 18px;          /* 大卡片 */
-  --radius-sm: 12px;       /* 小卡、按钮、输入框 */
-  --shadow: 0 2px 0 rgba(46, 42, 38, .16);   /* 硬阴影，像纸叠在纸上 */
+  /* —— 形状 ——
+     首页卡片 3px、卡内小盒 8px。这里取 8/6：这些页的“一块”多是卡内分区，
+     比首页那张大卡低一级，用 8 与首页 .star/.tool/.inst 对齐。 */
+  --radius: 8px;           /* 大卡片 */
+  --radius-sm: 6px;        /* 小卡、按钮、输入框 */
+  --shadow: 0 1px 3px rgba(0, 0, 0, .05);   /* 细阴影，同首页 .toc a.on */
 
   /* —— 版心 ——
      D-287：以前每个模板各自写死 1080，1440 屏两侧白掉 190×2。
      现在一处定义、各页引用，宽屏自动用满，窄屏仍按 100% 走。
-     定 1320 而不是不限：正文一行还是得在能读的宽度里（约 60–70 个汉字）。 */
-  --page-max: 1320px;
+     D-719 跟随首页收到 1240，两页并排看时版心在同一条竖线上。 */
+  --page-max: 1240px;
 
   /* —— 字体 ——
-     拉丁字母先走系统 UI 字体（Segoe UI / SF），中文回落到雅黑。
-     以前是雅黑优先，英语页那些弯引号（I’m）会被排出一段莫名的空隙。 */
-  --font: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC",
-          "Hiragino Sans GB", sans-serif;
-  --kai: "KaiTi", "STKaiti", "Kaiti SC", "FangSong", serif;
+     首页是雅黑优先（标题、UI 全走它），正文段落由 .serif/p 走宋体。
+     这里同样雅黑优先，拉丁字母在雅黑下与中文同一基线，不会跳字形。 */
+  --font: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", system-ui,
+          -apple-system, "Segoe UI", sans-serif;
+  --kai: "Songti SC", "Source Han Serif SC", SimSun, serif;
 
   /* 老页面里写的是 --bg / --dim（数学、英语、today 那几页），
      做成别名就不用逐条改三百处 CSS，也不会两套变量各走各的。 */
   --bg: var(--paper);
   --dim: var(--muted);
 
-  /* —— 语义色：对/错，三科一样 —— */
-  --ok: #2f7a44;
-  --ok-bg: #f2fbf4;
-  --ok-line: #a8d8b6;
-  --bad: #a33;
-  --bad-bg: #fdf3f3;
-  --bad-line: #e8a1a1;
+  /* —— 语义色：对/错，三科一样（取首页错题本那组绿/绛）—— */
+  --ok: #16794f;
+  --ok-bg: #e8f6f0;
+  --ok-line: #a8d6c2;
+  --bad: #b0243a;
+  --bad-bg: #fdeef0;
+  --bad-line: #e6a7b2;
 
   /* —— 强调调色板 ——
      语文页一直在用这六个，以前只写在 style.css 里，别的科目拿不到；
-     提到这里之后各科都能用同一组色，不必再各自抄一遍。 */
-  --sun: #f2a03d;
-  --grass: #47a889;
-  --sky: #5b8def;
-  --berry: #e2707a;
+     提到这里之后各科都能用同一组色，不必再各自抄一遍。
+     --sun 跟首页的金 #c98a2b 对齐，其余保持原色相（都是饱和激励色，冷纸上不打架）。 */
+  --sun: #c98a2b;
+  --grass: #16794f;
+  --sky: #0b63b6;
+  --berry: #b0243a;
   --grape: #9b7ede;
   --olive: #8a9a5b;
 
   /* 默认语文，避免漏加 class 时没有品牌色可用 */
-  --brand: #b4691f;
-  --brand-soft: #fdf3e4;
-  --brand-line: #f0dcc0;
+  --brand: #c2701c;
+  --brand-soft: #fcf2e4;
+  --brand-line: #edd2ae;
   --brand-deep: #8a4d12;
 }
 
 /* 三科只换这一组。色相分开是为了翻到哪科一眼认得出，
-   都压在同一明度带里，才不会把纸色搅花。 */
-.subj-chn  { --brand: #b4691f; --brand-soft: #fdf3e4; --brand-line: #f0dcc0; --brand-deep: #8a4d12; }
-.subj-math { --brand: #1e63b0; --brand-soft: #eaf1fa; --brand-line: #c9dcf2; --brand-deep: #154a86; }
-.subj-en   { --brand: #0f766e; --brand-soft: #e6f4f2; --brand-line: #bfe0db; --brand-deep: #0a5a54; }
-.subj-phy  { --brand: #6d28d9; --brand-soft: #f4efff; --brand-line: #ddd0fb; --brand-deep: #4c1d95; }
+   取值与首页册表里的科目标签（.s-chn / .s-math / …）逐个相同，翻页时是同一科同一个颜色。 */
+.subj-chn  { --brand: #c2701c; --brand-soft: #fcf2e4; --brand-line: #edd2ae; --brand-deep: #8a4d12; }
+.subj-math { --brand: #1e63b0; --brand-soft: #eaf2fb; --brand-line: #c9dcf2; --brand-deep: #0a4f92; }
+.subj-en   { --brand: #0f766e; --brand-soft: #e7f3f1; --brand-line: #bfe0db; --brand-deep: #0a5a54; }
+.subj-phy  { --brand: #6d28d9; --brand-soft: #f1ecfb; --brand-line: #ddd0fb; --brand-deep: #4c1d95; }
 /* 化学用草绿，和英语的青绿（#0f766e）差一个色相段，翻页时不会混 */
-.subj-chem { --brand: #15803d; --brand-soft: #eefbf2; --brand-line: #c7ecd5; --brand-deep: #0f5e2d; }
+.subj-chem { --brand: #15803d; --brand-soft: #e8f5ec; --brand-line: #c7ecd5; --brand-deep: #0f5e2d; }
 /* 生物取土黄橄榄（叶绿素/土壤之间），和化学的草绿再拉开一档明度 */
-.subj-bio  { --brand: #6b7f19; --brand-soft: #f5f8e6; --brand-line: #dde6b8; --brand-deep: #4c5c0f; }
+.subj-bio  { --brand: #6b7f19; --brand-soft: #f1f4e2; --brand-line: #dde6b8; --brand-deep: #4c5c0f; }
+/* 历史取赭黄，同首页 .s-hist */
+.subj-hist { --brand: #a16207; --brand-soft: #fbf2e0; --brand-line: #e8d3a4; --brand-deep: #7a4a05; }
 
 html, body {
   margin: 0;
   padding: 0;
   background-color: var(--paper);
-  background-image: radial-gradient(rgba(242, 160, 61, .14) 1.4px, transparent 1.4px);
-  background-size: 22px 22px;
   color: var(--ink);
   font-family: var(--font);
   -webkit-font-smoothing: antialiased;
@@ -107,7 +112,7 @@ button { font-family: inherit; cursor: pointer; }
 /* 页头：三科同一套写法。以前数学英语是一整块蓝渐变，那是仪表盘的做法；
    现在只有纸色、大字、一行灰说明，和语文一致。 */
 .page-head { padding: 34px 0 8px; }
-.page-head h1 { margin: 0 0 6px; font-size: 30px; letter-spacing: .5px; font-weight: 700; }
+.page-head h1 { margin: 0 0 6px; font-size: 30px; letter-spacing: .04em; font-weight: 600; }
 .page-head h1 em { font-style: normal; color: var(--brand); }
 .page-head p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
 .page-head .links { margin-top: 10px; font-size: 13px; color: var(--muted); }
@@ -366,7 +371,7 @@ button { font-family: inherit; cursor: pointer; }
 .chip.literacy { background: var(--grass); }
 .chip.pinyin { background: var(--sun); }
 .chip.reading { background: var(--grape); }
-.chip.appendix { background: #b3a695; }
+.chip.appendix { background: #c9ccd4; }
 .chip.ghost { background: transparent; color: var(--muted); border: 1px dashed var(--line); }
 
 .card-meta { font-size: 12px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; }
@@ -543,9 +548,9 @@ button { font-family: inherit; cursor: pointer; }
   height: 64px;
   margin: 0 6px;
   vertical-align: -14px;
-  border: 2px dashed #cfc4b4;
+  border: 2px dashed #c9ccd4;
   border-radius: 12px;
-  background: #fdfbf7;
+  background: #f4f5f7;
 }
 .homo-box em {
   position: absolute;
@@ -769,7 +774,7 @@ button { font-family: inherit; cursor: pointer; }
    单元第一课默认展开，其余课只留这一行 */
 .unit-brief {
   border: 1.5px solid var(--line); border-radius: var(--radius);
-  background: #fffdf7; padding: 10px 14px; margin-bottom: 16px;
+  background: #f4f5f7; padding: 10px 14px; margin-bottom: 16px;
 }
 .unit-brief > summary {
   cursor: pointer; list-style: none; display: flex; align-items: baseline;
@@ -826,7 +831,7 @@ button { font-family: inherit; cursor: pointer; }
 .tree .bub.go:hover { border-color: #9dc4b0; background: #f4fbf7; }
 .addl-point {
   border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
-  margin: 0 0 10px; background: #fffdf9;
+  margin: 0 0 10px; background: #f4f5f7;
 }
 .addl-point h4 { margin: 0 0 6px; font-size: 15.5px; }
 .addl-point p { margin: 0; font-size: 13.5px; line-height: 1.95; color: #4a443d; }
@@ -834,17 +839,17 @@ button { font-family: inherit; cursor: pointer; }
 .addl-steps li::marker { color: var(--grass); }
 .addl-eg {
   margin-top: 8px; font-family: var(--kai); font-size: 14px; color: #2e2a26;
-  background: #f7f4ec; border-radius: 8px; padding: 5px 10px; line-height: 1.8;
+  background: #f4f5f7; border-radius: 8px; padding: 5px 10px; line-height: 1.8;
 }
 .addl-bank { border-top: 1px dashed var(--line); padding: 10px 0 2px; margin: 0 0 6px; }
 .addl-bank .bn { font-size: 14px; font-weight: 600; color: #3f7f63; margin-bottom: 4px; }
 .addl-trap {
-  background: #fff6f3; border: 1px solid #f3d8cf; border-radius: 12px;
-  padding: 11px 14px; font-size: 13.5px; line-height: 1.95; color: #6b4438;
+  background: #fdeef0; border: 1px solid #e6a7b2; border-radius: 12px;
+  padding: 11px 14px; font-size: 13.5px; line-height: 1.95; color: #b0243a;
 }
 .addl-drill { border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px; margin: 0 0 10px; }
 .addl-drill .q { font-size: 14px; line-height: 1.9; }
-.addl-passage { margin: 8px 0; padding: 10px 12px; background: #fbf7ef; border-radius: 8px; }
+.addl-passage { margin: 8px 0; padding: 10px 12px; background: #f4f5f7; border-radius: 8px; }
 .addl-passage p { margin: 0 0 4px; text-indent: 2em; font-size: 13.5px; line-height: 1.9; font-family: var(--kai); }
 .addl-drill .ansbtn {
   margin-top: 8px; font: inherit; font-size: 12.5px; padding: 4px 12px; border-radius: 999px;
@@ -862,7 +867,7 @@ button { font-family: inherit; cursor: pointer; }
   padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 13px;
 }
 .addl-anchor .arow .p { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-.addl-anchor .arow .w { flex: 1 1 260px; color: #5a534b; line-height: 1.8; }
+.addl-anchor .arow .w { flex: 1 1 260px; color: #5f5f67; line-height: 1.8; }
 .addl-cta {
   display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
   margin: 4px 0 0; font-size: 13px; color: var(--muted);
@@ -878,9 +883,9 @@ button { font-family: inherit; cursor: pointer; }
 .addl-print-lnk {
   display: inline-block; margin: 0 0 10px; padding: 5px 12px;
   font-size: 12.5px; color: #8a5a12; text-decoration: none;
-  background: #fdf6e6; border-radius: 999px; box-shadow: inset 0 0 0 1px #f0dcb4;
+  background: #fdf8ee; border-radius: 999px; box-shadow: inset 0 0 0 1px #e3c489;
 }
-.addl-print-lnk:hover { background: #fbeed2; color: #6f4709; }
+.addl-print-lnk:hover { background: #eceef2; color: #6f4709; }
 .addl-banner .addl-print-lnk { margin: 8px 0 0; }
 .aidx-lines { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
 .aidx-line {
@@ -920,7 +925,7 @@ button { font-family: inherit; cursor: pointer; }
   display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap;
   padding: 7px 0; border-bottom: 1px dashed #eef2ef; font-size: 12.5px;
 }
-.aidx-blank .brow b { flex: none; color: #6b6259; font-weight: 500; }
+.aidx-blank .brow b { flex: none; color: #5f5f67; font-weight: 500; }
 .aidx-blank .brow span { flex: 1 1 260px; color: var(--muted); line-height: 1.8; }
 @media (max-width: 560px) {
   .aidx-row { flex-wrap: wrap; }
@@ -936,13 +941,13 @@ button { font-family: inherit; cursor: pointer; }
   border-radius: 12px; border: 1.5px solid var(--line); background: #fff;
   cursor: pointer; line-height: 1.7; transition: background .15s, border-color .15s;
 }
-.aq-opt:hover:enabled { background: #fbf7ef; border-color: #e2d6c0; }
+.aq-opt:hover:enabled { background: #f4f5f7; border-color: #e2e4ea; }
 .aq-opt:disabled { cursor: default; }
 .aq-opt.ok { background: #eef8f0; border-color: #9ed3ae; color: #23633c; }
-.aq-opt.bad { background: #fdf0ed; border-color: #eab8ab; color: #8c3a28; }
+.aq-opt.bad { background: #fdeef0; border-color: #e6a7b2; color: #b0243a; }
 .aq-why {
   margin-top: 12px; padding: 10px 13px; border-radius: 10px;
-  background: #f7f4ec; font-size: 13px; line-height: 1.9; color: #4a443d;
+  background: #f4f5f7; font-size: 13px; line-height: 1.9; color: #4a443d;
 }
 .aq-next {
   margin-top: 12px; font: inherit; font-size: 14px; padding: 8px 18px;
@@ -1127,11 +1132,11 @@ body[data-page="book"] .hero {
 
 .addl-sec {
   border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 12px;
-  margin: 0 0 14px; background: #fffefb; scroll-margin-top: 14px;
+  margin: 0 0 14px; background: #f4f5f7; scroll-margin-top: 14px;
 }
 .addl-sec.flash { animation: addlflash 1.6s ease; }
 @keyframes addlflash {
-  0%, 100% { background: #fffefb; }
+  0%, 100% { background: #f4f5f7; }
   30% { background: #e9f5ee; }
   65% { background: #f5faf7; }
 }
@@ -1192,23 +1197,23 @@ body[data-page="book"] .hero {
   margin: 9px 0 13px;
   padding: 9px 12px;
   border-radius: 10px;
-  background: #fffaf2;
-  border: 1px solid #efdfc6;
+  background: #f4f5f7;
+  border: 1px solid #eceef2;
   font-size: 12.5px;
   line-height: 1.8;
 }
 .clrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.clrow + .clrow { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #f1e5d3; }
+.clrow + .clrow { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #eceef2; }
 .clname { font-weight: 650; color: #8a4f14; }
 .clpos { font-size: 11.5px; color: #a08a6d; letter-spacing: .02em; }
-.clk { font-size: 11.5px; color: #b3a48e; margin-left: 4px; }
+.clk { font-size: 11.5px; color: #c9ccd4; margin-left: 4px; }
 .clgo {
   color: #7a5b33;
   text-decoration: none;
   border-bottom: 1px dotted #dcbe92;
 }
 .clgo:hover { color: #8a4f14; border-bottom-color: #b4691f; }
-.clend { font-style: normal; font-size: 11.5px; color: #b3a48e; }
+.clend { font-style: normal; font-size: 11.5px; color: #c9ccd4; }
 @media (max-width: 640px) {
   .chline { font-size: 12px; line-height: 1.75; padding: 8px 10px; }
 }

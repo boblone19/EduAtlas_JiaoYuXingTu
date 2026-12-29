@@ -134,7 +134,7 @@ def esc(s):
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-TY_COLOR = {"concept": "#1e63b0", "skill": "#e08b3c"}
+TY_COLOR = {"concept": "#1e63b0", "skill": "#c98a2b"}
 TY_CN = {"concept": "概念", "skill": "技能"}
 
 
@@ -148,7 +148,7 @@ def dot_payload(chapters):
             text = g.get("text") or ""
             cells[(bi[c["book"]], ti[c["theme"]])].append({
                 "r": 3.6 if len(text) < 34 else (4.5 if len(text) < 58 else 5.3),
-                "c": TY_COLOR.get(g.get("type"), "#8a8275"),
+                "c": TY_COLOR.get(g.get("type"), "#9a9aa2"),
                 "tip": {"head": "%s · 第%d章 %s" % (c["book_name"], c["no"], esc(c["name"])),
                         "title": esc(text),
                         "body": "",
@@ -253,73 +253,73 @@ def main():
 <style>
 %(tokens)s
   *{box-sizing:border-box}
-  body{margin:0;background:var(--paper,#f6f2e9);color:var(--ink,#22201c);
+  body{margin:0;background:var(--paper,#f4f5f7);color:var(--ink,#22201c);
        font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
        line-height:1.6;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:1320px;margin:0 auto;padding:38px 20px 72px}
-  .topline{margin:0 0 14px;font-size:12.5px;letter-spacing:.06em;color:var(--muted,#8a8275)}
+  .wrap{max-width:1240px;margin:0 auto;padding:38px 20px 72px}
+  .topline{margin:0 0 14px;font-size:12.5px;letter-spacing:.06em;color:var(--muted,#9a9aa2)}
   .kicker{margin:0 0 6px;font-size:12px;letter-spacing:.14em;color:var(--brand,#1e63b0);text-transform:uppercase}
   h1{margin:0 0 10px;font-size:30px;line-height:1.28;letter-spacing:-.01em}
-  .lede{margin:0 0 22px;max-width:64ch;font-size:15px;color:#57534c}
+  .lede{margin:0 0 22px;max-width:64ch;font-size:15px;color:#5f5f67}
   .scope{margin:0 0 24px;max-width:64ch;padding-left:13px;border-left:2px solid var(--brand,#1e63b0);
-         font-size:13.5px;line-height:1.8;color:#6d675b}
-  .scope b{color:#3f3b35;font-weight:600}
-  .nav{margin:0 0 12px;font-size:12.5px;color:#8a8275}
+         font-size:13.5px;line-height:1.8;color:#6a6a72}
+  .scope b{color:#1b1b1f;font-weight:600}
+  .nav{margin:0 0 12px;font-size:12.5px;color:#9a9aa2}
   .nav a{color:var(--brand,#1e63b0);text-decoration:none;border-bottom:1px solid rgba(30,99,176,.22)}
   .stats{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px;padding:0;list-style:none}
   .stats li{padding:7px 13px;border:1px solid var(--brand-line,#cfd9e6);border-radius:999px;
-            background:#fffdf8;font-size:13px;color:#3f3b35}
+            background:#f4f5f7;font-size:13px;color:#1b1b1f}
   .stats b{color:var(--brand,#1e63b0);font-weight:650}
   .mxwrap{overflow-x:auto;margin:0 0 10px}
   table.mx{border-collapse:separate;border-spacing:6px;table-layout:fixed;width:1512px}
-  table.mx th{width:132px;font-weight:600;font-size:12.5px;color:#3f3b35;text-align:left;vertical-align:top}
-  table.mx thead th{width:132px;padding:6px 8px;background:#fffdf8;border:1px solid var(--line,#ecdfca);
+  table.mx th{width:132px;font-weight:600;font-size:12.5px;color:#1b1b1f;text-align:left;vertical-align:top}
+  table.mx thead th{width:132px;padding:6px 8px;background:#f4f5f7;border:1px solid var(--line,#e4e5e9);
                     border-radius:8px}
-  table.mx thead th span{display:block;margin-top:4px;font-weight:400;font-size:11px;color:#8a8275;line-height:1.5}
-  table.mx th.corner{width:132px;background:transparent;border:none;color:#8a8275;font-size:11.5px;padding-top:10px}
-  table.mx th.row{width:132px;padding:8px;background:#fffdf8;border:1px solid var(--line,#ecdfca);border-radius:8px}
-  table.mx th.row span{display:block;margin-top:3px;font-weight:400;font-size:11px;color:#8a8275}
-  table.mx td{width:132px;padding:8px;border:1px solid var(--line,#ecdfca);border-radius:8px;
-              background:#fffdf8;font-size:12.5px;vertical-align:top}
-  table.mx td.empty{background:repeating-linear-gradient(45deg,#fbf7ef 0 4px,#f6f1e6 4px 8px);
-                    border-color:#f0e8d8}
+  table.mx thead th span{display:block;margin-top:4px;font-weight:400;font-size:11px;color:#9a9aa2;line-height:1.5}
+  table.mx th.corner{width:132px;background:transparent;border:none;color:#9a9aa2;font-size:11.5px;padding-top:10px}
+  table.mx th.row{width:132px;padding:8px;background:#f4f5f7;border:1px solid var(--line,#e4e5e9);border-radius:8px}
+  table.mx th.row span{display:block;margin-top:3px;font-weight:400;font-size:11px;color:#9a9aa2}
+  table.mx td{width:132px;padding:8px;border:1px solid var(--line,#e4e5e9);border-radius:8px;
+              background:#f4f5f7;font-size:12.5px;vertical-align:top}
+  table.mx td.empty{background:repeating-linear-gradient(45deg,#f4f5f7 0 4px,#f4f5f7 4px 8px);
+                    border-color:#eceef2}
   table.mx td.has{border-color:#cfd9e6;background:#f7fbff}
   table.mx td.has.hot{background:#eef5fe;border-color:#a9c6e8}
-  .ch{display:block;padding:2px 0;line-height:1.45;color:#2e2a26}
+  .ch{display:block;padding:2px 0;line-height:1.45;color:#1b1b1f}
   .ch b{font-weight:600;color:var(--brand,#1e63b0);font-size:11px;letter-spacing:.02em}
-  .ch i{float:right;font-style:normal;font-size:11px;color:#8a8275}
+  .ch i{float:right;font-style:normal;font-size:11px;color:#9a9aa2}
   table.mx tfoot th.row{text-align:right;padding-right:10px}
-  table.mx tfoot td{text-align:right;font-weight:650;color:var(--brand,#1e63b0);background:#fffdf8;
+  table.mx tfoot td{text-align:right;font-weight:650;color:var(--brand,#1e63b0);background:#f4f5f7;
                     font-size:12.5px}
   /* 课标轴那张表：列少、每列要装下 4–8 章，所以列宽单独放大（D-233） */
   table.mx.gb{width:%(gbw)dpx}
   table.mx.gb th.corner,table.mx.gb th.row{width:132px}
   table.mx.gb thead th,table.mx.gb td{width:%(gbcell)dpx}
   h2.sec{margin:42px 0 8px;font-size:21px;letter-spacing:-.01em}
-  .cap{margin:0 0 16px;max-width:66ch;font-size:13.5px;line-height:1.75;color:#57534c}
-  .cap b{color:#3f3b35;font-weight:600}
+  .cap{margin:0 0 16px;max-width:66ch;font-size:13.5px;line-height:1.75;color:#5f5f67}
+  .cap b{color:#1b1b1f;font-weight:600}
   table.cx{border-collapse:separate;border-spacing:6px;max-width:1100px}
   table.cx th,table.cx td{text-align:left;vertical-align:top;font-size:12.5px}
-  table.cx thead th{padding:6px 9px;background:#fffdf8;border:1px solid var(--line,#ecdfca);
-                    border-radius:8px;color:#3f3b35;font-weight:600;width:auto}
-  table.cx th.corner{width:auto;background:transparent;border:none;color:#8a8275;font-size:11.5px}
-  table.cx th.row{width:196px;padding:9px;background:#fffdf8;border:1px solid var(--line,#ecdfca);
-                  border-radius:8px;color:#2e2a26;font-weight:600}
-  table.cx th.row span{display:block;margin-top:3px;font-weight:400;font-size:11px;color:#8a8275}
-  table.cx td{padding:9px;background:#fffdf8;border:1px solid var(--line,#ecdfca);border-radius:8px}
+  table.cx thead th{padding:6px 9px;background:#f4f5f7;border:1px solid var(--line,#e4e5e9);
+                    border-radius:8px;color:#1b1b1f;font-weight:600;width:auto}
+  table.cx th.corner{width:auto;background:transparent;border:none;color:#9a9aa2;font-size:11.5px}
+  table.cx th.row{width:196px;padding:9px;background:#f4f5f7;border:1px solid var(--line,#e4e5e9);
+                  border-radius:8px;color:#1b1b1f;font-weight:600}
+  table.cx th.row span{display:block;margin-top:3px;font-weight:400;font-size:11px;color:#9a9aa2}
+  table.cx td{padding:9px;background:#f4f5f7;border:1px solid var(--line,#e4e5e9);border-radius:8px}
   .chip{display:inline-block;margin:2px 6px 2px 0;padding:3px 9px;border-radius:999px;
-        background:#f2f6fc;border:1px solid #dbe6f3;color:#2e2a26;font-size:12px;white-space:nowrap}
+        background:#f2f6fc;border:1px solid #dbe6f3;color:#1b1b1f;font-size:12px;white-space:nowrap}
   .chip b{margin-left:6px;color:var(--brand,#1e63b0);font-variant-numeric:tabular-nums}
-  .notes{margin:26px 0 0;padding:16px 18px 10px;border:1px solid var(--line,#ecdfca);
-         border-radius:10px;background:#fffdf8}
-  .noteshead{margin:0 0 8px;font-size:12px;letter-spacing:.06em;color:var(--muted,#8a8275)}
+  .notes{margin:26px 0 0;padding:16px 18px 10px;border:1px solid var(--line,#e4e5e9);
+         border-radius:10px;background:#f4f5f7}
+  .noteshead{margin:0 0 8px;font-size:12px;letter-spacing:.06em;color:var(--muted,#9a9aa2)}
   .note{display:grid;grid-template-columns:150px 1fr;gap:14px;padding:8px 0;font-size:13px;
         line-height:1.7;border-top:1px solid rgba(0,0,0,.055)}
   .note:first-of-type{border-top:none}
   .note b{font-weight:600;color:var(--brand,#1e63b0)}
-  .note span{color:#5f5a51}
-  footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line,#ecdfca);
-         font-size:12px;line-height:1.8;color:#8a8275}
+  .note span{color:#5c5c64}
+  footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line,#e4e5e9);
+         font-size:12px;line-height:1.8;color:#9a9aa2}
   @media (max-width:820px){.note{grid-template-columns:1fr;gap:2px}}
 %(gridcss)s
 </style>
@@ -408,8 +408,8 @@ def main():
                hint="图比较宽，左右滑动可以看全部 10 个主题。",
                legend_html=(
                    '<span><i style="background:#1e63b0"></i>概念（concept）：知道 / 认识 / 理解</span>'
-                   '<span><i style="background:#e08b3c"></i>技能（skill）：会做 / 会算</span>'
-                   '<span><i style="background:#fffdf8;border:1px solid #d9d2c4"></i>'
+                   '<span><i style="background:#c98a2b"></i>技能（skill）：会做 / 会算</span>'
+                   '<span><i style="background:#f4f5f7;border:1px solid #e2e4ea"></i>'
                    '一个点 = 一条单元目标原文，悬停可读，点一下钉住</span>')),
            gbmatrix=matrix(chapters, GB_THEMES, "gb", "gb"), cross=cross_table(chapters),
            gbw=132 + 344 * len(GB_THEMES), gbcell=344, verdict=verdict,

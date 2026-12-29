@@ -322,28 +322,28 @@ def main():
 __TOKENS__
 *{box-sizing:border-box}
 body{background:var(--paper)}
-.wrap{max-width:1180px;margin:0 auto;padding:32px 20px 70px}
+.wrap{max-width:1240px;margin:0 auto;padding:32px 20px 70px}
 .kicker{margin:0 0 6px;font-size:12px;letter-spacing:.14em;color:var(--brand);text-transform:uppercase}
 h1{margin:0 0 10px;font-size:26px;line-height:1.34}
-.lede{margin:0 0 16px;max-width:74ch;font-size:14.5px;color:#57534c}
-.lede b{color:#3f3b35}
+.lede{margin:0 0 16px;max-width:74ch;font-size:14.5px;color:#5f5f67}
+.lede b{color:#1b1b1f}
 .rule{margin:0 0 20px;padding-left:13px;border-left:2px solid var(--brand);font-size:13px;
-      line-height:1.85;color:#6d675b;max-width:78ch}
+      line-height:1.85;color:#6a6a72;max-width:78ch}
 table{width:100%;border-collapse:collapse;font-size:12.6px;background:var(--card);
       border:1px solid var(--line);border-radius:6px;overflow:hidden}
-th{text-align:left;font-weight:600;font-size:11.3px;color:#8a8275;padding:8px 10px;
-   border-bottom:1px solid var(--line);background:#fdf8f0}
+th{text-align:left;font-weight:600;font-size:11.3px;color:#9a9aa2;padding:8px 10px;
+   border-bottom:1px solid var(--line);background:#f4f5f7}
 td{padding:7px 10px;border-bottom:1px solid rgba(0,0,0,.05);vertical-align:top;line-height:1.62}
 .ct{text-align:right;font-variant-numeric:tabular-nums}
-tr.grp td{background:#f7f2e8;font-weight:600;color:#3f3b35;font-size:12.8px}
-tr.grp .n{margin-left:8px;font-weight:400;font-size:11.5px;color:#8a8275}
-td.tp{width:19%;color:#8a4d12}
-td.tx{color:#2e2a26}
-td.id{width:68px;color:#a39b8c;font-size:11.5px}
-td.pg{width:56px;text-align:right;color:#8a8275;font-variant-numeric:tabular-nums}
+tr.grp td{background:#f4f5f7;font-weight:600;color:#1b1b1f;font-size:12.8px}
+tr.grp .n{margin-left:8px;font-weight:400;font-size:11.5px;color:#9a9aa2}
+td.tp{width:19%;color:#8a5a12}
+td.tx{color:#1b1b1f}
+td.id{width:68px;color:#c9ccd4;font-size:11.5px}
+td.pg{width:56px;text-align:right;color:#9a9aa2;font-variant-numeric:tabular-nums}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
 .chip{appearance:none;border:1px solid var(--line);background:var(--card);cursor:pointer;
-      border-radius:999px;padding:5px 13px;font:inherit;font-size:12.5px;color:#6d675b}
+      border-radius:999px;padding:5px 13px;font:inherit;font-size:12.5px;color:#6a6a72}
 .chip.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
 .hide{display:none}
 h2{font-size:16px;margin:26px 0 10px}
