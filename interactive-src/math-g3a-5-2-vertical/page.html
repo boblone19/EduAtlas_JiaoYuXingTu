@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>笔算乘法· 互动课件（三年级上册 5.2）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--orange:#c2410c;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>5.2 笔算乘法 · 互动课件</h1>
+ <div class="sub">人教版三年级上册 · 第五单元 多位数乘一位数（教材第 43–51 页）｜ 从个位乘起、满几十进几：不进位 → 一次进位 → 连续进位，再到 0 在乘法中的特殊处理</div></div>
+ <div class="crumb">配套节页：《5.2 笔算乘法》（三年级上册） ｜ 做一做与练习九保持纸笔，不在课件内作答</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 三年级上册 · 5.2 笔算乘法（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,9,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||14)/2-1,label,{"font-size":o.fs||14,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+const STEPS=[
+ {tab:"1 不进位 24×2",title:"例 1 · 24×2（不进位）",pill:"口算到竖式",desc:"一盒彩笔 24 支，2 盒多少支？把 24 拆成 20 和 4，先分后合，再写成竖式。",tips:"4×2＝8，20×2＝40，40＋8＝48。",ruleTitle:"不进位竖式",rule:"相同数位对齐，从个位乘起：先用一位数乘个位，再乘十位；每一位的积都不满十，直接写在对应数位上。",scope:"对应教材第 43–44 页例 1（p48-steps、p48-vert）。",cap:["24＝20＋4。","4×2＝8，20×2＝40。","40＋8＝48，竖式得 48。"]},
+ {tab:"2 一次进位 16×3",title:"例 2 · 16×3（一次进位）",pill:"满几十进几",desc:"一套连环画 16 本，买 3 套。个位 6×3＝18 满十，要向十位进 1。",tips:"个位写 8 进 1；十位 1×3＋1＝4。",ruleTitle:"进位竖式",rule:"个位相乘满几十，就向十位进几；计算十位时，要把进上来的数加上。16×3：个位 6×3＝18，写 8 进 1；十位 1×3＝3，再加进位 1 得 4。",scope:"对应教材第 45 页例 2（p49-rods、p49-steps、p49-vert）。",cap:["6×3＝18，写 8 进 1。","1×3＝3，加进位 1 得 4。","16×3＝48（本）。"]},
+ {tab:"3 连续进位 24×9",title:"例 3 · 24×9（连续进位）",pill:"两次进位",desc:"每箱矿泉水 24 瓶，9 箱多少瓶？个位、十位相乘都要进位，还可以先估算范围。",tips:"4×9＝36 进 3；2×9＋3＝21，得 216。",ruleTitle:"连续进位",rule:"哪一位乘得的积满几十，就向前一位进几；前一位乘完后别忘了加进上来的数。24×9：个位 4×9＝36，写 6 进 3；十位 2×9＝18，加 3 得 21，写 1 向百位进 2，结果 216。",scope:"对应教材第 46 页例 3（p50-scene、p50-vert）。",cap:["4×9＝36，写 6 进 3。","2×9＋3＝21，写 1 进 2。","24×9＝216（瓶），在 180～270 之间。"]},
+ {tab:"4 有关 0 的乘法",title:"例 4–6 · 0 与中间、末尾有 0",pill:"特殊情况",desc:"7 个空盘、604×8、280×3，分别研究 0 的乘法、中间有 0 和末尾有 0 的简便写法。",tips:"0 和任何数相乘都得 0；中间的 0 也要乘；末尾的 0 先不看，算完再添上。",ruleTitle:"0 的乘法",rule:"0 和任何数相乘都得 0。因数中间有 0 时，0 这一位也要乘，若有进位要加上；因数末尾有 0 时，可以先把 0 前面的数相乘，再在积的末尾添上相应个数的 0。",scope:"对应教材第 49–50 页例 4、例 5、例 6（p54、p55）。",cap:["0×7＝0，7×0＝0。","604×8：十位 0×8＋3＝3。","280×3：先算 28×3＝84，再添 0 得 840。"]},
+ {tab:"5 随堂核对",title:"活动 5 · 随堂核对",pill:"4 题",desc:"完成 4 题核对，答完显示得分。",tips:"从个位乘起，满几十进几，别漏加进位。",ruleTitle:"核对建议",rule:"先估一估得数范围，再列竖式；进位的小数字写在横线旁，算下一位时先加上。",scope:"核对题依据例 1–例 6 编制。"}
+];
+/* 竖式配置：p 为位权 0 个 1 十 2 百 3 千；prod/carry 用 {p:字符} */
+const CX0=322,GAP=54;
+const cx=p=>CX0-GAP*p;
+const V={
+ c1:{a:"24",b:"2",final:"48",done:"24×2＝48（支）",
+  steps:[
+   {hi:0,prod:{0:"8"},note:["个位：4×2＝8","个位写 8，不进位。"],bar:"个位 4×2＝8，写 8。",check:"4×2＝8"},
+   {hi:1,prod:{1:"4"},note:["十位：20×2＝40","十位写 4，表示 4 个十。"],bar:"十位 20×2＝40，写 4；40＋8＝48。",check:"20×2＝40"}]},
+ c2:{a:"16",b:"3",final:"48",done:"16×3＝48（本）",
+  steps:[
+   {hi:0,carry:{1:"1"},prod:{0:"8"},note:["个位：6×3＝18","写 8，向十位进 1。"],bar:"6×3＝18，写 8，向十位进 1。",check:"向十位进 1"},
+   {hi:1,prod:{1:"4"},note:["十位：1×3＝3","再加进位 1，得 4。"],bar:"1×3＋1＝4，十位写 4，得 48。",check:"1×3＋1＝4"}]},
+ c3:{a:"24",b:"9",final:"216",done:"24×9＝216（瓶）",
+  steps:[
+   {hi:0,carry:{1:"3"},prod:{0:"6"},note:["个位：4×9＝36","写 6，向十位进 3。"],bar:"4×9＝36，写 6，向十位进 3。",check:"向十位进 3"},
+   {hi:1,carry:{2:"2"},prod:{1:"1",2:"2"},note:["十位：2×9＝18","18＋3＝21，写 1 向百位进 2，得 216。"],bar:"2×9＋3＝21，写 1 进 2；合起来 216，在 180～270 之间。",check:"2×9＋3＝21"}]},
+ c5:{a:"604",b:"8",final:"4832",done:"604×8＝4832（个）",
+  steps:[
+   {hi:0,carry:{1:"3"},prod:{0:"2"},note:["个位：4×8＝32","写 2，向十位进 3。"],bar:"4×8＝32，写 2 进 3。",check:"写 2，向十位进 3"},
+   {hi:1,prod:{1:"3"},note:["十位：0×8＝0","0＋进位 3＝3，十位写 3。"],bar:"十位 0×8＋3＝3，写 3（中间的 0 也要乘）。",check:"0×8＋3＝3"},
+   {hi:2,prod:{2:"8",3:"4"},note:["百位：6×8＝48","写 48，得 4832。"],bar:"6×8＝48，百位写 8、千位写 4，得 4832。",check:"604×8＝4832"}]}
+};
+const QUIZ=[
+ {q:"24×2＝（ ）",opts:["48","46","42","58"],ans:0,why:"4×2＝8，20×2＝40，合起来 48。"},
+ {q:"16×3＝（ ）",opts:["38","48","46","36"],ans:1,why:"6×3＝18 写 8 进 1；1×3＋1＝4，得 48。"},
+ {q:"24×9＝（ ）",opts:["206","216","226","186"],ans:1,why:"个位进 3，十位 2×9＋3＝21，得 216。"},
+ {q:"0×999＝（ ）",opts:["999","1","0","99"],ans:2,why:"0 和任何数相乘都得 0。"}
+];
+const state={step:0,s:0,z:0,score:0,picks:{}};
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;state.s=0;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===4)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title.replace(/^例 \d+ · /,""),{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,34,10,"#fff","#99f6e4",1.5);tx(g,78,245,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*17:567,l,{"font-size":14,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function capList(g,kx,ky,caps,on){rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);caps.forEach((c,i)=>{const y=ky+92+i*72;const active=i===on;el("circle",{cx:kx+38,cy:y-5,r:11,fill:active?"#0d9488":"#ccfbf1"},g);tx(g,kx+38,y,String(i+1),{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:active?"#fff":"#0f766e"});wt(g,c,kx+58,y-12,196,18,12.5,active?"#0f766e":"#64748b");});}
+/* 通用竖式 */
+function drawVert(g,cfg,s,compact){
+ const a=cfg.a,b=cfg.b;const len=a.length;
+ const Y=compact?{carry:308,boxY:314,boxH:34,aY:338,bY:366,line:378,pY:412}:{carry:298,boxY:310,boxH:40,aY:340,bY:376,line:390,pY:428};
+ const OX=compact?96:0;
+ const CX=p=>CX0+OX-GAP*p;
+ /* 被乘数 */
+ for(let i=0;i<len;i++){const p=len-1-i;const x=CX(p);const hi=s<cfg.steps.length&&cfg.steps[s].hi===p;
+  if(hi)rc(g,x-19,Y.boxY,38,Y.boxH,8,"#ccfbf1","#0d9488",1.6);
+  tx(g,x,Y.aY,a[i],{"font-size":32,"font-weight":800,"text-anchor":"middle",fill:hi?"#0f766e":"#1f2937"});}
+ /* 乘号 + 乘数 */
+ tx(g,104+OX,Y.bY,"×",{"font-size":26,"font-weight":800,"text-anchor":"middle",fill:"#374151"});
+ tx(g,CX(0),Y.bY,b,{"font-size":32,"font-weight":800,"text-anchor":"middle",fill:"#1f2937"});
+ el("line",{x1:128+OX,y1:Y.line,x2:352+OX,y2:Y.line,stroke:"#374151","stroke-width":2.4},g);
+ /* 已完成的进位与积 */
+ const prod={},carry={};
+ for(let k=0;k<s;k++){Object.assign(prod,cfg.steps[k].prod||{});Object.assign(carry,cfg.steps[k].carry||{});}
+ Object.keys(carry).forEach(p=>tx(g,CX(+p),Y.carry,carry[p],{"font-size":18,"font-weight":900,"text-anchor":"middle",fill:"#dc2626"}));
+ Object.keys(prod).forEach(p=>{tx(g,CX(+p),Y.pY,prod[p],{"font-size":32,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});});
+ /* 右侧步骤卡（compact 模式给 z 切换行让位，仅用底部 bar） */
+ if(!compact){
+ const bx=372,by=278,bw=232,bh=150;
+ rc(g,bx,by,bw,bh,12,"#fff","#99f6e4",1.5);
+ if(s<cfg.steps.length){const st=cfg.steps[s];
+  tx(g,bx+16,by+28,"第 "+(s+1)+" 步",{"font-size":15,"font-weight":900,fill:"#0f766e"});
+  wt(g,st.note[0],bx+16,by+56,bw-32,19,13.5,"#1f2937");
+  if(st.note[1])wt(g,st.note[1],bx+16,by+92,bw-32,19,13,"#475569");
+ }else{
+  tx(g,bx+16,by+30,"计算完成",{"font-size":15,"font-weight":900,fill:"#166534"});
+  wt(g,cfg.done,bx+16,by+62,bw-32,20,15,"#166534");
+ }
+ }
+ /* 结论条 */
+ const done=s>=cfg.steps.length;
+ rc(g,60,446,544,42,10,done?"#f0fdf4":"#f0fdfa",done?"#86efac":"#99f6e4",1.4);
+ tx(g,332,473,done?cfg.done:("正在计算："+a+"×"+b+"（点「下一步」）"),{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:done?"#166534":"#0f766e"});
+ /* 按钮 */
+ btn(g,60,494,110,30,s===0?"上一步":"上一步","prev",null,false,{fs:13.5});
+ btn(g,180,494,130,30,done?"再看一遍":"下一步","next",null,done,{fs:14});
+ btn(g,320,494,96,30,"重置","reset",null,false,{fs:13.5});
+ tx(g,432,514,"步骤 "+s+" / "+cfg.steps.length,{"font-size":13,"font-weight":700,fill:"#64748b"});
+ /* 右 ctrl */
+ const {kx,ky}=ctrl(g,"计算要点");
+ capList(g,kx,ky,STEPS[state.step].cap,done?2:(s>0?1:0));
+ const last=s>0?cfg.steps[s-1].bar:"从个位乘起，一位一位往前算。";
+ bar(g,last,done);
+}
+function draw(g,i){card(g);
+ if(i===0)drawVert(g,V.c1,state.s);
+ else if(i===1)drawVert(g,V.c2,state.s);
+ else if(i===2)drawVert(g,V.c3,state.s);
+ else if(i===3)drawZero(g);
+ else d5(g);
+}
+/* tab4 有关 0 */
+function zTabs(g){const zs=[["0×7 空盘",0],["604×8 中间0",1],["280×3 末尾0",2]];zs.forEach((z,i)=>btn(g,60+i*182,262,172,30,z[0],"z",z[1],state.z===z[1],{fs:13.5}));}
+function drawZero(g){
+ zTabs(g);
+ if(state.z===1){drawVert(g,V.c5,state.s,true);return;}
+ const s=state.s;
+ if(state.z===0){
+  /* 七个空盘 */
+  for(let i=0;i<7;i++){const x=86+i*72,y=330;el("ellipse",{cx:x,cy:y,rx:30,ry:13,fill:"#fff",stroke:"#94a3b8","stroke-width":1.6},g);tx(g,x,y+5,"0",{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:"#94a3b8"});}
+  rc(g,60,360,544,60,12,"#f8fafc","#e2e8f0",1.4);
+  if(s===0){tx(g,332,386,"7 个盘子都是空的，每盘 0 个桃。",{"font-size":15,"font-weight":700,"text-anchor":"middle",fill:"#334155"});tx(g,332,410,"用加法：0＋0＋0＋0＋0＋0＋0＝？",{"font-size":14,"text-anchor":"middle",fill:"#64748b"});}
+  else if(s===1){tx(g,332,386,"加法：0＋0＋0＋0＋0＋0＋0＝0（个）",{"font-size":16,"font-weight":800,"text-anchor":"middle",fill:"#1f2937","font-family":"Consolas,monospace"});tx(g,332,410,"乘法：0×7＝0（个）",{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:"#0f766e","font-family":"Consolas,monospace"});}
+  else{tx(g,332,388,"0×7＝0　　7×0＝0",{"font-size":18,"font-weight":900,"text-anchor":"middle",fill:"#0f766e","font-family":"Consolas,monospace"});tx(g,332,412,"结论：0 和任何数相乘都得 0。",{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:"#166534"});}
+  rc(g,60,446,544,42,10,s>=2?"#f0fdf4":"#f0fdfa",s>=2?"#86efac":"#99f6e4",1.4);
+  tx(g,332,473,s>=2?"0 和任何数相乘都得 0":"点「下一步」用加法和乘法表示",{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:s>=2?"#166534":"#0f766e"});
+  btn(g,60,494,110,30,"上一步","prev",null,false,{fs:13.5});
+  btn(g,180,494,130,30,s>=2?"再看一遍":"下一步","next",null,s>=2,{fs:14});
+  btn(g,320,494,96,30,"重置","reset",null,false,{fs:13.5});
+  const {kx,ky}=ctrl(g,"0 的乘法");capList(g,kx,ky,STEPS[3].cap,2);
+  bar(g,s>=2?"0×7＝0，7×0＝0；0 和任何数相乘都得 0。":"先看 7 个空盘，再用加法、乘法表示。",s>=2);
+ }else{
+  /* 280×3 末尾0 */
+  const steps=[
+   {t:"280 是 28 个十",d:"把末尾的 0 先遮住。",check:"280＝28 个十"},
+   {t:"先算 28×3＝84",d:"28×3：8×3＝24 进 2，2×3＋2＝8，得 84。",check:"28×3＝84"},
+   {t:"84 个十＝840",d:"在 84 末尾添上 1 个 0。",check:"280×3＝840"}];
+  const cur=steps[Math.min(Math.max(s-1,0),2)];
+  const cards=[["280","28 个十"],["× 3",""],["84","28×3"],["840","添 1 个 0"]];
+  cards.forEach((c,i)=>{const x=70+i*132,y=318;const on=i<=1||s>=i;const hidden=(i===2&&s<2)||(i===3&&s<3);const label=hidden?"？":c[0];rc(g,x,y,116,74,12,on?"#f0fdfa":"#fff",on?"#0d9488":"#cbd5e1",on?2.2:1.5);tx(g,x+58,y+34,label,{"font-size":24,"font-weight":900,"text-anchor":"middle",fill:on?"#0f766e":"#94a3b8","font-family":"Consolas,monospace"});if(c[1]&&!hidden)tx(g,x+58,y+58,c[1],{"font-size":12,"text-anchor":"middle",fill:"#64748b"});if(i<3)tx(g,x+124,y+46,"→",{"font-size":22,"font-weight":900,fill:"#94a3b8","text-anchor":"middle"});});
+  rc(g,60,404,544,34,10,"#fff","#99f6e4",1.4);
+  tx(g,332,427,s===0?"280 末尾有 1 个 0，先把它遮住。":cur.t+"　"+cur.d,{"font-size":13.5,"font-weight":700,"text-anchor":"middle",fill:"#0f766e"});
+  rc(g,60,446,544,42,10,s>=3?"#f0fdf4":"#f0fdfa",s>=3?"#86efac":"#99f6e4",1.4);
+  tx(g,332,473,s>=3?"280×3＝840（元），末尾的 0 最后添上":"点「下一步」看简便写法",{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:s>=3?"#166534":"#0f766e"});
+  btn(g,60,494,110,30,"上一步","prev",null,false,{fs:13.5});
+  btn(g,180,494,130,30,s>=3?"再看一遍":"下一步","next",null,s>=3,{fs:14});
+  btn(g,320,494,96,30,"重置","reset",null,false,{fs:13.5});
+  const {kx,ky}=ctrl(g,"末尾有 0");capList(g,kx,ky,STEPS[3].cap,2);
+  bar(g,s>=3?"先算 28×3＝84，再添 0：280×3＝840。":"因数末尾有 0，先乘 0 前面的数，再添 0。",s>=3);
+ }
+}
+function d5(g){rc(g,60,232,876,290,14,"#f0fdfa","#99f6e4",1.5);tx(g,84,266,"笔算乘法三步要点",{"font-size":18,"font-weight":800,fill:"#0f766e"});
+ const cs=[["① 对齐","相同数位对齐，从个位乘起"],["② 进位","满几十进几，进位小数字写清楚"],["③ 加进位","乘下一位时先加上进上来的数"],["④ 0","0 也要乘；末尾 0 先不看最后添"]];
+ cs.forEach((c,i)=>{const y=286+i*56;rc(g,84,y,828,46,10,"#fff","#99f6e4",1.3);tx(g,104,y+30,c[0],{"font-size":16,"font-weight":900,fill:"#0f766e"});tx(g,200,y+30,c[1],{"font-size":15,fill:"#374151"});});
+ bar(g,"先估范围，再列竖式；算完用估算或再算一遍检查。",true);
+}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="next"){const max=state.step===3?(state.z===0?2:state.z===2?3:V.c5.steps.length):V[["c1","c2","c3"][state.step]].steps.length;state.s=Math.min(max,state.s+1);render();}
+ else if(a==="prev"){state.s=Math.max(0,state.s-1);render();}
+ else if(a==="reset"){state.s=0;render();}
+ else if(a==="z"){state.z=+v;state.s=0;render();}});
+render();
+</script>
+</body>
+</html>
