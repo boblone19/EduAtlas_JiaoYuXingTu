@@ -1220,7 +1220,7 @@ def render(grade_html: str, book_href) -> str:
       <a class="tool" href="prim/chn/chars.html"><b>字词索引</b>
         <span>小学语文一字一条，按字或拼音查册课。</span></a>
       <a class="tool" href="prim/chn/skills.html"><b>语文能力点</b>
-        <span>语法与标点 {chn_skill_n("Grammar & Punctuation")} 条 · 字形与词语 {chn_skill_n("Spelling & Word Study")} 条，按册查，每条带讲义出处（D-705）。</span></a>
+        <span>教材目标拆条 {chn_refined_n()} 条 + 课外专项 {chn_skill_n("Grammar & Punctuation")} / {chn_skill_n("Spelling & Word Study")} 条，按册查，每条带出处（D-705 / D-716）。</span></a>
       <a class="tool" href="curriculum-std.html"><b>课标对照</b>
         <span>义务教育数学课程标准 2022 的内容要求条目。</span></a>
       <a class="tool" href="process.html"><b>过程能力层</b>

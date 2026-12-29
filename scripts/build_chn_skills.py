@@ -66,10 +66,10 @@ CSS = """
 .sk-book{margin:20px 0 0}
 .sk-book>h3{margin:0 0 9px;font-size:15px;color:var(--ink);display:flex;align-items:baseline;gap:9px}
 .sk-book>h3 .cnt{font-size:12.5px;color:var(--sub);font-weight:400}
-.sk-item{display:grid;grid-template-columns:96px 1fr 128px;gap:14px;align-items:start;
+.sk-item{display:grid;grid-template-columns:118px 1fr 128px;gap:14px;align-items:start;
   padding:11px 15px;border:1px solid var(--line);border-radius:3px;background:#fff;margin-bottom:7px}
 .sk-item .lk{font-size:12.5px;color:var(--sub);line-height:1.7;padding-top:1px}
-.sk-item .lk b{display:block;color:var(--ink);font-weight:600;font-size:13px}
+.sk-item .lk b{display:block;color:var(--ink);font-weight:600;font-size:12.5px;line-height:1.55}
 .sk-item .bd .t{font-size:15px;line-height:1.6;color:var(--ink)}
 .sk-item .bd .d{margin-top:3px;font-size:13px;line-height:1.8;color:#585860}
 .sk-item .bd .d em{font-style:normal;color:var(--mute)}
@@ -77,6 +77,7 @@ CSS = """
 .sk-tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;border:1px solid}
 .sk-tag.p{background:var(--blue-soft);border-color:var(--blue-tag);color:#0b4a86}
 .sk-tag.c{background:var(--green-soft);border-color:var(--green-tag);color:var(--green-ink)}
+.sk-tag.l{background:#f2f2f5;border-color:#e0e0e8;color:#4a4a52}
 .sk-item.off{display:none}
 .sk-book.off{display:none}
 .sk-sec.off{display:none}
@@ -160,8 +161,18 @@ def main():
         per_dom[a["domain"]] = per_dom.get(a["domain"], 0) + 1
         per_book[a["book_id"]] = per_book.get(a["book_id"], 0) + 1
     n = len(authored)
-    n_books = len([b for b in PRI if per_book.get(b)])
     pending = (fw.get("meta") or {}).get("n_authored_pending") or 0
+
+    # ---- 教材目标拆条（P1-B 第一批，D-716）：同一页里另起两段，来源与口径都跟作者条目分开 ----
+    refined = [r for r in (fw.get("refined") or []) if r["book_id"] in PRI]
+    per_rd = {}
+    for r in refined:
+        per_rd[r["domain"]] = per_rd.get(r["domain"], 0) + 1
+        per_book[r["book_id"]] = per_book.get(r["book_id"], 0) + 1
+    n_ref = len(refined)
+    n_total = n + n_ref
+    no_titles = (fw.get("meta") or {}).get("refined_no_titles") or []
+    n_books = len([b for b in PRI if per_book.get(b)])
 
     # ---- 筛选条 ----
     f_book = ['<button type="button" class="sk-btn on" data-k="book" data-v="all">全部册</button>']
@@ -170,12 +181,15 @@ def main():
             continue
         f_book.append('<button type="button" class="sk-btn" data-k="book" data-v="%s">%s<em style="font-style:normal;'
                       'color:inherit;opacity:.62"> %d</em></button>' % (b, esc(labels[b]), per_book[b]))
-    f_dom = ['<button type="button" class="sk-btn on" data-k="dom" data-v="all">两个域</button>',
+    f_dom = ['<button type="button" class="sk-btn on" data-k="dom" data-v="all">全部</button>',
              '<button type="button" class="sk-btn" data-k="dom" data-v="Grammar &amp; Punctuation">语法与标点</button>',
-             '<button type="button" class="sk-btn" data-k="dom" data-v="Spelling &amp; Word Study">字形与词语</button>']
-    f_type = ['<button type="button" class="sk-btn on" data-k="type" data-v="all">两类</button>',
+             '<button type="button" class="sk-btn" data-k="dom" data-v="Spelling &amp; Word Study">字形与词语</button>',
+             '<button type="button" class="sk-btn" data-k="dom" data-v="Reading Comprehension">阅读理解<em style="font-style:normal;opacity:.62"> 拆条</em></button>',
+             '<button type="button" class="sk-btn" data-k="dom" data-v="Phonics &amp; Word Reading">字词认读<em style="font-style:normal;opacity:.62"> 拆条</em></button>']
+    f_type = ['<button type="button" class="sk-btn on" data-k="type" data-v="all">全部</button>',
               '<button type="button" class="sk-btn" data-k="type" data-v="CONCEPTUAL">概念性</button>',
-              '<button type="button" class="sk-btn" data-k="type" data-v="PROCEDURAL">程序性</button>']
+              '<button type="button" class="sk-btn" data-k="type" data-v="PROCEDURAL">程序性</button>',
+              '<button type="button" class="sk-btn" data-k="type" data-v="LANGUAGE">语言性</button>']
 
     # ---- 条目列表：域 → 册 → 讲次 ----
     secs = []
@@ -213,50 +227,92 @@ def main():
         secs.append('<div class="sk-sec" data-dom="%s"><h2>%s<span class="n">%d 条</span></h2>'
                     '<p class="note">%s</p>%s</div>' % (dom, dom_cn, len(rows), note, "".join(books_html)))
 
+    # ---- 拆条两段：来源是教材单元目标本身（不是讲义），左栏放单元名、右栏标「教材目标」 ----
+    for dom in ("Reading Comprehension", "Phonics & Word Reading"):
+        rows = [r for r in refined if r["domain"] == dom]
+        if not rows:
+            continue
+        dom_cn = rows[0]["domain_cn"]
+        note = ("教材单元目标那句「学习《…》，正确、流利地朗读，读准生字新词」里有两个动作，"
+                "这一半是「朗读」，归阅读理解。篇目超过 3 篇的缩成「等 N 篇」，书名全串挂在悬停里。"
+                if dom == "Reading Comprehension" else
+                "同一句里的另一半「读准生字新词」——教材把朗读和读准写在一句话里，整句原来只算一条"
+                "阅读目标；拆出来它才对得上「字词认读」这个域。")
+        books_html = []
+        for b in PRI:
+            items = [r for r in rows if r["book_id"] == b]
+            if not items:
+                continue
+            lis = []
+            for r in sorted(items, key=lambda x: (x["unit"], x["id"])):
+                tag = "p" if r["type"] == "PROCEDURAL" else "l"
+                lis.append(
+                    '<div class="sk-item" data-book="%s" data-dom="%s" data-type="%s">'
+                    '<div class="lk"><b>%s</b>%s</div>'
+                    '<div class="bd"><div class="t">%s</div></div>'
+                    '<div class="rt" title="%s"><span class="sk-tag %s">%s</span><br>教材目标</div>'
+                    '</div>' % (b, dom, r["type"], esc(r.get("unit_name") or ""), esc(labels[b]),
+                                esc(r["text"]), esc(r.get("titles") or ""), tag, esc(tcn(r["type"]))))
+            books_html.append('<div class="sk-book"><h3>%s<span class="cnt">%d 条</span></h3>%s</div>'
+                              % (esc(labels[b]), len(items), "".join(lis)))
+        secs.append('<div class="sk-sec" data-dom="%s"><h2>%s<span class="n">%d 条 · 教材拆条</span></h2>'
+                    '<p class="note">%s</p>%s</div>' % (dom, dom_cn, len(rows), note, "".join(books_html)))
+
     body = """<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>语文能力点 · 课外专项 · 小学 12 册</title>
+<title>语文能力点 · 教材拆条 + 课外专项 · 小学 12 册</title>
 <link rel="stylesheet" href="_base.css">
-<style>%s</style>
+<style>%(css)s</style>
 </head>
 <body>
-<div class="sk-top"><div class="in"><b>语文 · 能力点（课外专项）</b>
+<div class="sk-top"><div class="in"><b>语文 · 能力点</b>
 <span><a href="../../index.html#books-chn">← 返回首页 · 语文册表</a> ｜ <a href="chars.html">字词索引</a></span></div></div>
 <div class="sk-wrap">
 <div class="sk-head">
-<div class="kick">对照 ④ 的补短板 · D-705 / D-706</div>
-<h1>语文能力点 · 课外专项</h1>
-<p class="lede">这 %d 条不是教材条目，是<b>课外专项讲义</b>里的讲次——一讲就是一个能力点。
-它们只补两个教材不单列条目的域：<b>语法与标点</b>、<b>字形与词语</b>。教材口径的 686 条仍在
-<a href="../../../marble.html" style="color:var(--blue)">对照页的语文块</a>，两边分开记，不混成一锅。</p>
+<div class="kick">对照 ④ 的补短板与拆条 · D-705 / D-706 / D-716</div>
+<h1>语文能力点</h1>
+<p class="lede">这一页两类条目，来源不同、分开排：<b>教材拆条</b> %(n_ref)d 条，是教材单元目标那句
+「学习《…》，正确、流利地朗读，读准生字新词」拆成朗读、读准两个动作；<b>课外专项</b> %(n_auth)d 条，
+是课外专项讲义的一讲一个能力点，只补教材不单列条目的<b>语法与标点</b>、<b>字形与词语</b>。教材口径的 686 条仍在
+<a href="../../../marble.html" style="color:var(--blue)">对照页的语文块</a>，三样分开记，不混成一锅。</p>
 <div class="sk-chips">
-<span class="sk-chip">共 <b>%d</b> 条</span>
-<span class="sk-chip warm">语法与标点 <b>%d</b></span>
-<span class="sk-chip sum">字形与词语 <b>%d</b></span>
-<span class="sk-chip">覆盖 <b>%d</b> 册 / 12</span>
-<span class="sk-chip">出处 <b>课外专项讲义</b></span>
+<span class="sk-chip">共 <b>%(n_total)d</b> 条</span>
+<span class="sk-chip">教材拆条 <b>%(n_ref)d</b></span>
+<span class="sk-chip warm">语法与标点 <b>%(n_g)d</b></span>
+<span class="sk-chip sum">字形与词语 <b>%(n_s)d</b></span>
+<span class="sk-chip">覆盖 <b>%(n_books)d</b> 册 / 12</span>
 </div>
-<div class="sk-scope"><b>口径四条</b>：<b>①</b> 教材这两处不单列条目——语法散在「语文园地 · 词句段运用」，
-字形融进识字与写字表，所以教材口径只有 2 条 / 0 条，不是没教。<b>②</b> 这里补的是<b>条目</b>，不是课时：
+<div class="sk-scope"><b>口径五条</b>：<b>①</b> 教材这两处不单列条目——语法散在「语文园地 · 词句段运用」，
+字形融进识字与写字表，所以教材口径只有 2 条 / 0 条，不是没教。<b>②</b> 课外专项补的是<b>条目</b>，不是课时：
 一讲配一条，讲次号就是出处。<b>③</b> 标题是讲义原题的清洗版，目标句取自讲义第 1 页的「1. … 2. …」，
-机械抽取、未逐条润色；抽不到的标「待补」。<b>④</b> 每条都带讲义文件名与页号，可回原 PDF 核对。</div>
-<div class="sk-filters"><span class="lb">册</span>%s</div>
-<div class="sk-filters"><span class="lb">域</span>%s <span class="lb" style="margin-left:14px">类型</span>%s</div>
-%s
+机械抽取、未逐条润色；抽不到的标「待补」。<b>④</b> 每条都带讲义文件名与页号，可回原 PDF 核对。
+<b>⑤</b> 拆条只把教材原句读细，不新增教材没有的要求；原句仍按 686 条口径计，所以拆条单独列、不并入教材数。</div>
+<div class="sk-filters"><span class="lb">册</span>%(f_book)s</div>
+<div class="sk-filters"><span class="lb">域</span>%(f_dom)s <span class="lb" style="margin-left:14px">类型</span>%(f_type)s</div>
+%(secs)s
 <div class="sk-foot"><b>还缺的</b>：五上、五下、六上、六下四册的讲义文本层还没入库，那四册共 13 条（语法 8 / 字形 5）
-本轮未列入，等文本层提交后重跑本页即自动补上。<br>
-<b>数据</b>：<code>data/derived/chn/chn_skill_framework.json</code> 的 <code>authored</code>（%d 条，带讲义出处）＋
-<code>data/derived/grade_age.json</code>（册名）；判定表 <code>data/derived/chn/chn_addl_map.json</code>。
-生成脚本 <code>scripts/build_chn_skills.py</code>。教材 686 条的域对照见 <a href="../../../marble.html" style="color:var(--blue)">marble.html 语文块</a>。</div>
+本轮未列入，等文本层提交后重跑本页即自动补上。%(no_titles)s<br>
+<b>数据</b>：<code>data/derived/chn/chn_skill_framework.json</code> 的 <code>authored</code>（%(n_auth)d 条，带讲义出处）
+与 <code>refined</code>（%(n_ref)d 条，来自教材单元目标）＋ <code>data/derived/grade_age.json</code>（册名）；
+判定表 <code>data/derived/chn/chn_addl_map.json</code>。生成脚本 <code>scripts/build_chn_skills.py</code>。
+教材 686 条的域对照见 <a href="../../../marble.html" style="color:var(--blue)">marble.html 语文块</a>。</div>
 </div>
-<script>%s</script>
+<script>%(js)s</script>
 </body>
 </html>
-""" % (CSS, n, n, per_dom.get("Grammar & Punctuation", 0), per_dom.get("Spelling & Word Study", 0),
-       n_books, "".join(f_book), "".join(f_dom), "".join(f_type), "".join(secs), n, JS)
+""" % {
+        "css": CSS, "js": JS,
+        "n_total": n_total, "n_auth": n, "n_ref": n_ref, "n_books": n_books,
+        "n_g": per_dom.get("Grammar & Punctuation", 0),
+        "n_s": per_dom.get("Spelling & Word Study", 0),
+        "f_book": "".join(f_book), "f_dom": "".join(f_dom), "f_type": "".join(f_type),
+        "secs": "".join(secs),
+        "no_titles": ("另 %d 条（%s）目标句里的书名在源数据里是空的，拆不出篇目，先挂着。"
+                      % (len(no_titles), "、".join(x["unit"] for x in no_titles))) if no_titles else "",
+    }
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
@@ -266,8 +322,18 @@ def main():
     errs = []
     if n != len([a for a in fw["authored"]]):
         errs.append("条目数与 framework 的 authored 不等：%d" % n)
-    if len(secs) != len([d for d in DOM_ORDER if per_dom.get(d)]):
-        errs.append("域块数不对")
+    if len(secs) != len([d for d in DOM_ORDER if per_dom.get(d)]) + \
+            len([d for d in ("Reading Comprehension", "Phonics & Word Reading") if per_rd.get(d)]):
+        errs.append("域块数不对：%d" % len(secs))
+    if n_ref != len(fw.get("refined") or []):
+        errs.append("拆条数与 framework 的 refined 不等：%d" % n_ref)
+    for r in refined:
+        if not r.get("text"):
+            errs.append("拆条空文本：%s" % r.get("id"))
+        if r["book_id"] not in labels:
+            errs.append("拆条册不在小学 12 册：%s" % r["book_id"])
+        if not r.get("from"):
+            errs.append("拆条缺 from：%s" % r.get("id"))
     for a in authored:
         if not a.get("text"):
             errs.append("空标题：%s" % a["id"])
@@ -281,8 +347,9 @@ def main():
         raise SystemExit("闸门不过：%d 条" % len(errs))
 
     print("写出 %s（%.1f KB）" % (OUT.replace(ROOT + os.sep, ""), os.path.getsize(OUT) / 1024.0))
-    print("  条目 %d（语法 %d / 字形 %d）· 覆盖 %d 册 · 待补 %d 条" %
-          (n, per_dom.get("Grammar & Punctuation", 0), per_dom.get("Spelling & Word Study", 0), n_books, pending))
+    print("  条目 %d（语法 %d / 字形 %d）+ 拆条 %d · 覆盖 %d 册 · 待补 %d 条" %
+          (n, per_dom.get("Grammar & Punctuation", 0), per_dom.get("Spelling & Word Study", 0),
+           n_ref, n_books, pending))
 
 
 if __name__ == "__main__":

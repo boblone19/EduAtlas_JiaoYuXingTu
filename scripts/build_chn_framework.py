@@ -34,6 +34,8 @@ OUT = os.path.join(ROOT, "data", "derived", "chn", "chn_skill_framework.json")
 # 作者条目判定表（D-705）：只判两个空域，一条讲义 = 一个能力点
 MAP_PATH = os.path.join(ROOT, "data", "derived", "chn", "chn_addl_map.json")
 AUTHOR_DOMAINS = ("Grammar & Punctuation", "Spelling & Word Study")
+# 教材目标拆条（P1-B）：一句两动作，只落这两个域
+SPLIT_DOMAINS = ("Reading Comprehension", "Phonics & Word Reading")
 
 # ---- Marble 的 5 个 type（中文名与定义照它的 type 语义，不新造第 6 个） -------------
 TYPES = {
@@ -149,6 +151,23 @@ def addl_desc(tp):
         if len(got) >= 2:
             break
     return "；".join(got)
+
+
+def goal_split(text):
+    """小学单元目标里「学习《…》，正确、流利地朗读，读准生字新词」= 两个动作两个域。
+    拆成 [(能力点, 域, type, 全部篇目串)]：朗读归阅读理解，读准生字新词归字词认读。
+    篇目超过 3 篇缩成「《A》《B》《C》等 N 篇」，全串另存 titles 供页面 title 显示。
+    """
+    ts = re.findall(r"《[^》]+》", text)
+    if not ts or "正确、流利地朗读" not in text:
+        return []
+    titles = "".join(ts)
+    short = titles if len(ts) <= 3 else "".join(ts[:3]) + "等 %d 篇" % len(ts)
+    out = [("正确、流利地朗读" + short, "Reading Comprehension", "PROCEDURAL", titles)]
+    if "读准生字新词" in text:
+        out.append(("读准" + short + "里的生字新词",
+                    "Phonics & Word Reading", "LANGUAGE", titles))
+    return out
 
 
 def main():
@@ -269,11 +288,46 @@ def main():
     for it in pend:
         per_p[it["domain"]] = per_p.get(it["domain"], 0) + 1
 
+    # ---- 教材目标拆条（P1-B 第一批，D-716）：小学「学习《…》，正确、流利地朗读，读准生字新词」
+    # 一句里两个动作、两个域。口径 A（用户拍板）：拆出的条目单独计 n_refined，原条目留在
+    # n_entries 里不动——所以 grid.n 与 marble_scopes 的 our 仍逐格相等，marble.html /
+    # chnmap / map3d-pair 三处数字一个不变；拆条是「同一句读得更细」，不是「教材多了条目」。
+    refined = []
+    refined_no_titles = []
+    for uid, u in units.items():
+        for e in u["entries"]:
+            parts = goal_split(e["text"])
+            if not parts:
+                # 有「朗读」却拆不出：目标句里的书名是空的（源数据缺篇目），记下来不静默丢
+                if "正确、流利地朗读" in e["text"]:
+                    refined_no_titles.append({"id": e["id"], "unit": uid,
+                                              "book_id": u["book_id"], "text": e["text"]})
+                continue
+            for k, (txt, dom, ty, titles) in enumerate(parts, 1):
+                refined.append({
+                    "id": "ur.%s.%d" % (e["id"].replace("ug.", "", 1), k),
+                    "from": e["id"],
+                    "book_id": u["book_id"], "grade": u["grade"], "age": u["age"],
+                    "unit": uid, "unit_label": u["label"], "unit_name": u["name"],
+                    "domain": dom, "domain_cn": MS.CHN_CN[dom],
+                    "type": ty, "type_src": "manual",
+                    "src": "split", "origin": "goal_split",
+                    "text": txt, "titles": titles,
+                    "anchor": {"kind": "unit_goal"},
+                })
+    n_refined = len(refined)
+    per_r = {}
+    by_type_r = {}
+    for r in refined:
+        per_r[r["domain"]] = per_r.get(r["domain"], 0) + 1
+        by_type_r[r["type"]] = by_type_r.get(r["type"], 0) + 1
+
     # ---- 域的 grid：一域一列，列里排它出现过的单元（与 marble.html 同域名字） ----
     grid = {}
     for d, cn in MS.CHN_CN.items():
         us = [uid for uid, u in units.items() if any(e["domain"] == d for e in u["entries"])]
         grid[cn] = {"domain": d, "n": per.get(d, 0), "n_author": per_a.get(d, 0),
+                    "n_refined": per_r.get(d, 0),
                     "n_units": len(us),
                     "units": sorted(us, key=lambda x: (BOOKS.index(x.split("-u")[0]),
                                                        unit_no(x.split("-u")[1])))}
@@ -282,21 +336,29 @@ def main():
     doc = {
         "meta": {
             "generated_by": "scripts/build_chn_framework.py",
-            "version": 2,
+            "version": 3,
             "note": "语文能力点骨架（P0）+ 作者条目（P1-A）。域复用 marble_scopes 的 9 域与判域规则；教材条目照搬小学单元目标"
                     "（goal，可判）与初中单元条目（item，栏目锚点）。item 的 type 尚未定，标 pending，"
                     "等拆条时补；小学 type 为 auto 初判，待人工复核。作者条目（author）只补语法与标点、字形与词语两个空域，"
                     "来源是课外专项讲义（非教材），每条带讲义 PDF 页，可复核；它们单独计数（n_author），不并入 n_entries，"
-                    "以免把「我们补的条目」读成「教材本来就有的条目」。",
+                    "以免把「我们补的条目」读成「教材本来就有的条目」。"
+                    "教材目标拆条（split，P1-B 第一批）把小学「学习《…》，正确、流利地朗读，读准生字新词」一句拆成"
+                    "「朗读」与「读准生字新词」两个动作，单独计数（n_refined），原条目仍留在 n_entries，"
+                    "所以 grid.n 与三处页面数字不变——拆条是同一句读得更细，不是教材多了条目。",
             "source": "data/derived/chn/<book>/knowledge_index.json（小学 12 册 goals）"
                       " + outline.json（初中 6 册 items）+ addl/source_text.json（作者条目，判定表 chn_addl_map.json）；"
                       "域表与判域规则来自 scripts/marble_scopes.py",
             "n_books": len(BOOKS), "n_units": len(units), "n_entries": n_entries,
             "n_authored": n_authored, "n_author_no_desc": n_no_desc,
+            "n_refined": n_refined, "n_refined_from": len({r["from"] for r in refined}),
+            "n_refined_no_titles": len(refined_no_titles),
+            "refined_no_titles": refined_no_titles,
             "n_authored_pending": len(pend),
             "n_units_skipped": len(skipped),
             "by_src": by_src, "by_domain": {MS.CHN_CN[k]: v for k, v in per.items()},
             "by_domain_author": {MS.CHN_CN[k]: v for k, v in per_a.items()},
+            "by_domain_refined": {MS.CHN_CN[k]: v for k, v in per_r.items()},
+            "by_type_refined": by_type_r,
             "by_domain_author_pending": {MS.CHN_CN[k]: v for k, v in per_p.items()},
             "author_pending_why": amap.get("pending_why") or "",
             "by_type": by_type, "by_type_author": by_type_a, "type_pending": n_pending,
@@ -307,6 +369,7 @@ def main():
         "prompt_tpl": PROMPT_TPL,
         "skipped": skipped,
         "authored": authored,
+        "refined": refined,
         "units": units,
         "grid": grid,
     }
@@ -355,6 +418,19 @@ def main():
             errs.append("作者条目越界到非本轮域：%s %s" % (a["id"], a["domain"]))
         if a["type"] not in TYPES:
             errs.append("作者条目 type 非法：%s" % a["id"])
+    ids_all = {e["id"] for u in units.values() for e in u["entries"]}
+    for r in refined:
+        if r["from"] not in ids_all:
+            errs.append("拆条 from 指向不存在的条目：%s" % r["id"])
+        if not r["text"] or r["domain"] not in MS.CHN_CN or r["type"] not in TYPES:
+            errs.append("拆条字段不全：%s" % r["id"])
+        if r["domain"] not in SPLIT_DOMAINS:
+            errs.append("拆条越界到非本轮域：%s %s" % (r["id"], r["domain"]))
+    if len({r["id"] for r in refined}) != n_refined:
+        errs.append("拆条 id 有重复")
+    if sum(g["n_refined"] for g in grid.values()) != n_refined:
+        errs.append("grid 的 n_refined 合计 %d != 拆条数 %d"
+                    % (sum(g["n_refined"] for g in grid.values()), n_refined))
     if errs:
         for e in errs[:20]:
             print("  ✗", e)
@@ -372,6 +448,14 @@ def main():
           (n_authored, json.dumps({MS.CHN_CN[k]: v for k, v in per_a.items()}, ensure_ascii=False), n_no_desc))
     print("type：%s；作者 %s；pending %d" % (dict(sorted(by_type.items())),
                                             dict(sorted(by_type_a.items())), n_pending))
+    print("拆条 %d 条（来自 %d 条目标句）：%s；type %s"
+          % (n_refined, len({r["from"] for r in refined}),
+             json.dumps({MS.CHN_CN[k]: v for k, v in per_r.items()}, ensure_ascii=False),
+             dict(sorted(by_type_r.items()))))
+    if refined_no_titles:
+        print("有朗读目标但拆不出（源数据书名空）%d 条：%s"
+              % (len(refined_no_titles),
+                 "、".join("%s(%s)" % (x["unit"], x["text"][:14]) for x in refined_no_titles)))
     for cn, g in grid.items():
         print("  %-6s %3d 条 / %2d 个单元 / 作者 %d" % (cn, g["n"], g["n_units"], g["n_author"]))
     print("跳过 %d 个无目标单元：%s" %
