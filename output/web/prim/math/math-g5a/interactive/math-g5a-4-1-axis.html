@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>轴对称 · 互动课件（五年级上册 4.1）</title>
+<style>
+:root{--teal:#0f766e;--red:#dc2626;--green:#15803d;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}
+body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;box-shadow:0 8px 24px rgba(13,148,136,.18);}
+.head h1{margin:0 0 6px;font-size:23px;}
+.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;box-shadow:0 4px 18px rgba(15,23,42,.05);}
+.panel.active{display:block;}
+.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:stretch;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;min-width:0;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}
+.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:var(--muted);margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>4.1 轴对称 · 互动课件</h1>
+ <div class="sub">人教版五年级上册 · 图形的运动 教材第 39–40 页 ｜ 对应点到对称轴距离相等、连线垂直于对称轴；找关键点→画对应点→连线，补全轴对称图形</div></div>
+ <div class="crumb">配套节页：《4.1 轴对称》（五年级上册） ｜ 方格纸作图与练习保持纸笔（本课件作范例演示）</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 五年级上册 · 4.1 轴对称（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶]+[0-9A-Za-z°′%/……()（）℃]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,10,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||15.5)/2-1,label,{"font-size":o.fs||15.5,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+const STEPS=[
+ {tab:"1 特征探究",title:"活动 1 · 对应点与对称轴（例 1）",pill:"特征",desc:"点选 A/A′、B/B′，量一量它们到对称轴的格数。",tips:"对应点到对称轴的距离相等。",expr:"A 与 A′ 都是 3 格",ruleTitle:"轴对称的特征",rule:"轴对称图形上每一组对应点到对称轴的距离都相等，对应点的连线垂直于对称轴；沿对称轴对折，两边能完全重合。",scope:"只做例 1 特征探究；作图在活动 2。"},
+ {tab:"2 补全图形",title:"活动 2 · 根据对称轴补全图形（例 2）",pill:"作图",desc:"按“找关键点 → 数格画对应点 → 连线”三步补全五角星。",tips:"对应点到轴的格数相同。",expr:"关键点 → 对应点 → 连线",ruleTitle:"补全方法",rule:"先找出已知图形的几个关键点（顶点、端点），数出它们到对称轴的格数，在轴另一侧相同格数处画出对应点，再按原顺序连起来。",scope:"例 2 范例演示；方格纸动手画在课本完成。"},
+ {tab:"3 判断对称",title:"活动 3 · 做一做：判断是不是轴对称",pill:"判断",desc:"观察两个图形，点选“是 / 不是轴对称图形”，并说明理由。",tips:"所有对应点都要对称。",expr:"不能只看一组点",ruleTitle:"判断依据",rule:"只有当图形上每一组对应点都关于同一条直线对称（距离相等、连线垂直于轴）时，它才是轴对称图形。",scope:"做一做作范例；其余练习保持纸笔。"},
+ {tab:"4 小结核对",title:"活动 4 · 随堂核对",pill:"4 题",desc:"完成 4 题核对，答完显示得分。",tips:"距离相等、连线垂直。",expr:"对折完全重合",ruleTitle:"核对建议",rule:"轴对称看“对折后完全重合”；补全图形靠关键点的对应点；一般平行四边形不是轴对称图形，等腰三角形是。",scope:"核对题依据 P39–40 编制。"}
+];
+const state={step:0,a:false,b:false,k:0,j1:null,j2:null,score:0,picks:{}};
+const QUIZ=[
+ {q:"轴对称图形上，一组对应点到对称轴的距离（ ）。",opts:["相等","不相等","成 2 倍","无法确定"],ans:0,why:"对应点到对称轴的距离相等。"},
+ {q:"补全轴对称图形时，关键是先找出（ ），再画对应点并连线。",opts:["关键点（顶点、端点）","对称轴的颜色","图形的大小","格子的数量"],ans:0,why:"先找关键点，再作对应点，最后连线。"},
+ {q:"下面图形中，一定是轴对称图形的是（ ）。",opts:["一般平行四边形","等腰三角形","任意梯形","直角三角形"],ans:1,why:"等腰三角形有对称轴；一般平行四边形没有。"},
+ {q:"一个图形沿一条直线对折后，直线两边能完全重合，它是（ ）。",opts:["轴对称图形","平移图形","旋转图形","放大图形"],ans:0,why:"这是轴对称图形的定义。"}
+];
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,36,10,"#fff","#99f6e4",1.5);tx(g,78,246,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);wrap(t,512,14.5).slice(0,2).forEach((l,i)=>tx(g,76,wrap(t,512,14.5).length>1?557+i*18:567,l,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrl(g,t,sub){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});if(sub)wt(g,sub,kx+18,ky+54,kw-36,19,13,"#0f766e");return {kx,ky};}
+function grid(g,x,y,cols,rows,c){for(let i=0;i<=cols;i++)el("line",{x1:x+i*c,y1:y,x2:x+i*c,y2:y+rows*c,stroke:"#dbeafe","stroke-width":1},g);for(let j=0;j<=rows;j++)el("line",{x1:x,y1:y+j*c,x2:x+cols*c,y2:y+j*c,stroke:"#dbeafe","stroke-width":1},g);}
+function axis(g,x,y1,y2){el("line",{x1:x,y1,x2:x,y2,stroke:"#dc2626","stroke-width":2,"stroke-dasharray":"7 5"},g);tx(g,x,y2+20,"对称轴",{"font-size":13.5,"font-weight":700,"text-anchor":"middle",fill:"#b91c1c"});}
+function draw(g,i){card(g);if(i===0)d1(g);if(i===1)d2(g);if(i===2)d3(g);if(i===3)d4(g);}
+function d1(g){
+ stem(g,"方格上的轴对称房子：找 A/A′、B/B′。");
+ rc(g,60,270,544,252,12,"#fff","#99f6e4",1.5);
+ grid(g,86,286,22,11,20);axis(g,306,286,506);
+ // 对称房子 轴 x=306
+ const pts="306,306 246,366 266,366 266,456 346,456 346,366 366,366";
+ el("polygon",{points:pts,fill:"rgba(13,148,136,.10)",stroke:"#0f766e","stroke-width":2.4},g);
+ // A/A′ 距离3格 (246/366)
+ if(state.a){el("line",{x1:246,y1:366,x2:366,y2:366,stroke:"#15803d","stroke-width":1.4,"stroke-dasharray":"4 4"},g);
+  [[246,"A"],[366,"A′"]].forEach(([x,n])=>{el("circle",{cx:x,cy:366,r:5.5,fill:"#15803d",stroke:"#fff","stroke-width":1.3},g);tx(g,x-12,360,n,{"font-size":16,"font-weight":800,fill:"#166534"});});
+  tx(g,306,356,"3 格",{"font-size":14,"font-weight":800,"text-anchor":"middle",fill:"#166534"});}
+ // B/B′ 距离2格 (266/346)
+ if(state.b){el("line",{x1:266,y1:400,x2:346,y2:400,stroke:"#b45309","stroke-width":1.4,"stroke-dasharray":"4 4"},g);
+  [[266,"B"],[346,"B′"]].forEach(([x,n])=>{el("circle",{cx:x,cy:400,r:5.5,fill:"#b45309",stroke:"#fff","stroke-width":1.3},g);tx(g,x-12,394,n,{"font-size":16,"font-weight":800,fill:"#92400e"});});
+  tx(g,306,394,"2 格",{"font-size":14,"font-weight":800,"text-anchor":"middle",fill:"#92400e"});}
+ bar(g,state.a&&state.b?"对应点到对称轴距离相等，连线垂直于轴。":state.a?"A 与 A′ 都是 3 格；再看 B/B′。":"点右侧按钮，量一量对应点的格数。",state.a&&state.b);
+ const {kx,ky}=ctrl(g,"对应点","");
+ btn(g,kx+18,ky+82,252,42,state.a?"隐藏 A/A′":"显示 A / A′（3 格）","a",null,state.a,{fs:14});
+ btn(g,kx+18,ky+134,252,42,state.b?"隐藏 B/B′":"显示 B / B′（2 格）","b",null,state.b,{fs:14});
+ rc(g,kx+18,ky+192,252,164,10,"#fffbeb","#fde68a",1.3);tx(g,kx+32,ky+216,"发现",{"font-size":13.5,"font-weight":800,fill:"#92400e"});
+ wt(g,"每组对应点到对称轴的距离都相等；对应点连线与对称轴垂直。",kx+32,ky+238,228,20,12.5,"#78350f");
+}
+function d2(g){
+ stem(g,"例 2：根据红色对称轴补全五角星。");
+ rc(g,60,270,544,252,12,"#fff","#99f6e4",1.5);
+ grid(g,86,286,22,11,20);axis(g,330,286,506);
+ // 左半关键点（轴 x=330）
+ const P=[[330,306],[250,336],[292,356],[262,430],[330,404]];
+ const left="M"+P.map(p=>p.join(",")).join(" L");
+ el("path",{d:left,fill:"none",stroke:"#0f766e","stroke-width":2.6},g);
+ // 轴上两端点到轴的半段闭合暗示
+ if(state.k>=1)P.forEach((p,i)=>{el("circle",{cx:p[0],cy:p[1],r:5,fill:"#0f766e",stroke:"#fff","stroke-width":1.2},g);});
+ // 镜像点
+ const mirror=[[410,336],[368,356],[398,430]];
+ if(state.k>=2)mirror.forEach(p=>{el("circle",{cx:p[0],cy:p[1],r:5.5,fill:"#dc2626",stroke:"#fff","stroke-width":1.3},g);
+   el("line",{x1:p[0],y1:p[1],x2:330,y2:p[1],stroke:"#fca5a5","stroke-width":1.2,"stroke-dasharray":"3 3"},g);});
+ if(state.k>=3){const full="M330,306 L250,336 L292,356 L262,430 L330,404 L398,430 L368,356 L410,336 Z";
+   el("path",{d:full,fill:"rgba(220,38,38,.07)",stroke:"#dc2626","stroke-width":2.4},g);}
+ bar(g,["先找关键点（顶点、端点）。","① 已标出 5 个关键点。","② 在轴另一侧数相同格数画对应点。","③ 按顺序连线，补全轴对称图形。"][state.k],state.k>=3);
+ const {kx,ky}=ctrl(g,"分步补全","");
+ for(let i=0;i<4;i++){el("circle",{cx:kx+24+i*30,cy:ky+80,r:9,fill:i<=state.k?"#0d9488":"#fff",stroke:"#0d9488"},g);tx(g,kx+24+i*30,ky+84.5,String(i+1),{"font-size":11.5,"font-weight":800,"text-anchor":"middle",fill:i<=state.k?"#fff":"#0f766e"});}
+ btn(g,kx+18,ky+104,252,44,state.k>=3?"已完成 ✓":"下一步","k",null,state.k>=3,{fs:15});
+ btn(g,kx+18,ky+158,252,36,"重置","k0",null,false,{fs:13.5});
+ rc(g,kx+18,ky+210,252,146,10,"#f0fdfa","#99f6e4",1.3);tx(g,kx+32,ky+234,"口诀",{"font-size":13.5,"font-weight":800,fill:"#0f766e"});
+ wt(g,"找关键点 → 数格定对应点 → 按顺序连线。",kx+32,ky+256,228,20,12.5,"#134e4a");
+}
+function d3(g){
+ stem(g,"做一做：判断两个图形是不是轴对称图形。");
+ // 左卡 对称
+ rc(g,60,270,264,252,12,"#fff","#99f6e4",1.5);
+ tx(g,192,294,"图形一",{"font-size":14,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ grid(g,80,306,11,8,18);axis(g,179,306,442);
+ el("polygon",{points:"179,322 125,372 143,372 143,430 215,430 215,372 233,372",fill:"rgba(13,148,136,.10)",stroke:"#0f766e","stroke-width":2.2},g);
+ el("circle",{cx:125,cy:372,r:4.5,fill:"#15803d"},g);el("circle",{cx:233,cy:372,r:4.5,fill:"#15803d"},g);
+ tx(g,118,364,"A",{"font-size":14,"font-weight":800,fill:"#166534"});tx(g,238,364,"A′",{"font-size":14,"font-weight":800,fill:"#166534"});
+ btn(g,78,470,104,34,"是轴对称","j1","yes",state.j1==="yes",{fs:13.5});
+ btn(g,190,470,104,34,"不是","j1","no",state.j1==="no",{fs:13.5});
+ if(state.j1){const ok=state.j1==="yes";tx(g,192,518,ok?"✓ A/A′ 等距，是轴对称。":"再看：两边能完全重合吗？",{"font-size":12.5,"font-weight":700,"text-anchor":"middle",fill:ok?"#15803d":"#b91c1c"});}
+ // 右卡 不对称梯形
+ rc(g,340,270,264,252,12,"#fff","#fde68a",1.5);
+ tx(g,472,294,"图形二",{"font-size":14,"font-weight":800,"text-anchor":"middle",fill:"#92400e"});
+ grid(g,360,306,11,8,18);axis(g,459,306,442);
+ el("polygon",{points:"397,330 521,330 495,430 415,430",fill:"rgba(180,83,9,.08)",stroke:"#b45309","stroke-width":2.2},g);
+ [[397,330,"A"],[521,330,"B"],[415,430,"C"],[495,430,"D"]].forEach(([x,y,n])=>{el("circle",{cx:x,cy:y,r:4,fill:"#b45309"},g);tx(g,x-12,y-6,n,{"font-size":13.5,"font-weight":800,fill:"#92400e"});});
+ btn(g,358,470,104,34,"是轴对称","j2","yes",state.j2==="yes",{fs:13.5});
+ btn(g,470,470,104,34,"不是","j2","no",state.j2==="no",{fs:13.5});
+ if(state.j2){const ok=state.j2==="no";tx(g,472,518,ok?"✓ C、D 到轴格数不同，不对称。":"注意 C、D 也必须对称。",{"font-size":12.5,"font-weight":700,"text-anchor":"middle",fill:ok?"#15803d":"#b91c1c"});}
+ bar(g,(state.j1&&state.j2)?"判断轴对称要看全部对应点，不能只看一组。":"先判断图形一，再判断图形二。",!!(state.j1&&state.j2));
+ const {kx,ky}=ctrl(g,"判断要点","");
+ rc(g,kx+18,ky+82,252,274,10,"#fffbeb","#fde68a",1.3);tx(g,kx+32,ky+106,"易错提醒",{"font-size":13.5,"font-weight":800,fill:"#92400e"});
+ wt(g,"图形二上底 A、B 虽关于轴对称，但下底 C、D 到对称轴的格数不同，整个图形不是轴对称图形。",kx+32,ky+128,228,20,12.5,"#78350f");
+}
+function d4(g){rc(g,60,232,876,120,14,"#f0fdfa","#99f6e4",1.5);tx(g,84,266,"轴对称三要点",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ ["1. 对折后完全重合","2. 对应点等距、连线垂直","3. 补全靠关键点对应点"].forEach((t,i)=>{const x=84+i*286;rc(g,x,282,268,52,10,"#fff","#99f6e4",1.3);tx(g,x+16,314,t,{"font-size":13.5,"font-weight":800,fill:"#0f766e"});});
+ rc(g,60,372,876,150,14,"#fffbeb","#fde68a",1.5);tx(g,84,404,"核对要点",{"font-size":17,"font-weight":800,fill:"#92400e"});
+ wt(g,"① 对应点到轴距离相等（A/A′ 都是 3 格）；② 补全五角星：找关键点→数格画对应点→连线；③ 图形二因 C、D 不对称而不是轴对称；④ 一般平行四边形不是轴对称图形，等腰三角形是。",84,432,828,24,15,"#78350f");}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="a"){state.a=!state.a;render();}else if(a==="b"){state.b=!state.b;render();}
+ else if(a==="k"){if(state.k<3)state.k++;render();}else if(a==="k0"){state.k=0;render();}
+ else if(a==="j1"){state.j1=v;render();}else if(a==="j2"){state.j2=v;render();}});
+render();
+</script>
+</body>
+</html>
