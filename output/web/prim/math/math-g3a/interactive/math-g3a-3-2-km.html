@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>千米的认识· 互动课件（三年级上册 3.2）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--orange:#c2410c;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>3.2 千米的认识 · 互动课件</h1>
+ <div class="sub">人教版三年级上册 · 第三单元 毫米、分米和千米 教材第 25–26 页 ｜ 从跑道 2 圈半建立 1 千米表象，学习千米与米的换算，并用「选标准、数个数」估测路程</div></div>
+ <div class="crumb">配套节页：《3.2 千米的认识》（三年级上册） ｜ 纸笔练习不在课件内作答</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 三年级上册 · 3.2 千米的认识（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,10,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||15)/2-1,label,{"font-size":o.fs||15,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+const STEPS=[
+ {tab:"1 1千米有多长",title:"活动 1 · 跑道上的 1 千米",pill:"单位表象",desc:"运动场跑道通常 1 圈是 400 米，跑一跑、数一数，2 圈半是多少米。",tips:"2 圈是 800 米，再跑半圈 200 米，2 圈半正好 1000 米。",expr:"1 km ＝ 1000 m",ruleTitle:"千米 km",rule:"计量比较长的路程，通常用千米（km）作单位，千米也叫公里。运动场跑道 1 圈通常是 400 米，2 圈半是 1000 米，1000 米就是 1 千米，即 1 千米＝1000 米。",scope:"对应教材第 25 页跑道图与旁注。"},
+ {tab:"2 千米与米换算",title:"活动 2 · 例 2 换算",pill:"进率换算",desc:"1 千米是 1000 米，换算时想有几个 1000 米。",tips:"3 千米是 3 个 1000 米；5000 米里有 5 个 1000 米。",expr:"1 km ＝ 1000 m",ruleTitle:"千米与米的进率",rule:"千米和米之间的进率是 1000。3 千米是 3 个 1000 米，等于 3000 米；5000 米里有 5 个 1000 米，等于 5 千米。",scope:"对应教材第 25 页例 2。"},
+ {tab:"3 估测距离",title:"活动 3 · 例 3 估一估",pill:"方法探究",desc:"估计一段距离，先选一个长度作标准，再数有几个这样的标准。",tips:"步测、按时间、按公交站都可以作标准；标准不同，结果可能不同，可用导航验证。",expr:"先选标准，再数个数",ruleTitle:"估测的方法",rule:"估计距离要先选择一个长度作为标准：一步大约多长、一分钟走多远、一站大约多远，再数一共有几个这样的标准。不同标准估出的结果可能不同，可以用手机导航验证。",scope:"对应教材第 26 页例 3 三种估法气泡图与回顾反思。"},
+ {tab:"4 小结核对",title:"活动 4 · 随堂核对",pill:"4 题",desc:"完成 4 题核对，答完显示得分。",tips:"路程较长用千米，千米和米的进率是 1000。",expr:"1 km ＝ 1000 m",ruleTitle:"核对建议",rule:"建立 1 千米的长度表象，记住千米与米的进率是 1000，换算时说清「几个 1000」；估测时先说清用什么作标准。",scope:"核对题依据第 25–26 页编制。"}
+];
+const state={step:0,run:0,ex:0,est:0,score:0,picks:{}};
+const CAP1=[
+ "跑道 1 圈通常是 400 米。",
+ "2 圈是 800 米，2 圈半是 1000 米。",
+ "1000 米用较大单位表示是 1 千米。"
+];
+const CAP2=[
+ "千米和米的进率是 1000。",
+ "3 千米＝3000 米：3 个 1000。",
+ "5000 米＝5 千米：5000 里有 5 个 1000。"
+];
+const CAP3=[
+ "先选一个长度作标准（一步、一分钟路程、一站）。",
+ "再数一共有几个这样的标准。",
+ "标准不同结果可能不同；可用导航验证。"
+];
+const EST=[
+ {t:"步测：两步大约 1 米",d:"一步约 50 厘米，两步约 1 米；从家到学校约走 1000 步，里面有 500 个两步。",f:"500 × 1 米 ＝ 500 米"},
+ {t:"按步行时间估",d:"一分钟大约走 70 米，从家到学校约走 10 分钟，就是 10 个 70 米。",f:"10 × 70 米 ＝ 700 米"},
+ {t:"按公交站数估",d:"坐公交车上学一共 3 站，每站大约 500 米。",f:"500 ＋ 500 ＋ 500 ＝ 1500 米"}
+];
+const QUIZ=[
+ {q:"1 千米＝（ ）米。",opts:["100","1000","10","10000"],ans:1,why:"1 千米就是 1000 米，千米和米的进率是 1000。"},
+ {q:"运动场跑道 1 圈是 400 米，（ ）圈半正好是 1 千米。",opts:["3","2","1","4"],ans:1,why:"2 圈是 800 米，半圈 200 米，2 圈半是 1000 米。"},
+ {q:"3 千米＝（ ）米。",opts:["300","3000","30","3"],ans:1,why:"1 千米是 1000 米，3 千米是 3 个 1000 米，即 3000 米。"},
+ {q:"5000 米＝（ ）千米。",opts:["50","500","5","5000"],ans:2,why:"1000 米是 1 千米，5000 米里有 5 个 1000 米，即 5 千米。"}
+];
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,34,10,"#fff","#99f6e4",1.5);tx(g,78,245,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*17:567,l,{"font-size":14,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function capList(g,kx,ky,caps,on){
+ rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);
+ caps.forEach((c,i)=>{const y=ky+92+i*72;const active=i===on;el("circle",{cx:kx+38,cy:y-5,r:11,fill:active?"#0d9488":"#ccfbf1"},g);tx(g,kx+38,y, String(i+1),{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:active?"#fff":"#0f766e"});wt(g,c,kx+58,y-12,196,18,12.5,active?"#0f766e":"#64748b");});
+}
+function navBtns(g,act,idx,max){
+ btn(g,60,494,96,30,"上一步",act,"-1",false,{fs:13.5});
+ btn(g,164,494,96,30,"下一步",act,"1",false,{fs:13.5});
+ btn(g,268,494,96,30,"重置",act,"reset",null,false,{fs:13.5});
+ tx(g,380,514,"第 "+(idx+1)+" / "+(max+1)+" 种",{"font-size":13,fill:"#64748b"});
+}
+function draw(g,i){card(g);if(i===0)d1(g);if(i===1)d2(g);if(i===2)d3(g);if(i===3)d4(g);}
+/* 活动1 跑道 */
+function d1(g){
+ stem(g,"运动场跑道通常 1 圈是 400 米。");
+ const run=state.run;
+ /* 椭圆跑道 */
+ el("ellipse",{cx:332,cy:312,rx:214,ry:50,fill:"#e2e8f0",stroke:"#94a3b8","stroke-width":1.6},g);
+ el("ellipse",{cx:332,cy:312,rx:158,ry:31,fill:"#f8fafc",stroke:"#cbd5e1","stroke-width":1.4},g);
+ tx(g,332,308,"跑道 1 圈",{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:"#334155"});
+ tx(g,332,330,"400 米",{"font-size":18,"font-weight":900,"text-anchor":"middle",fill:"#0f766e","font-family":"Consolas,monospace"});
+ /* 10 格累加条，每格 100 米 */
+ const x0=60,y=382,w=544,h=28,cw=w/10;
+ for(let i=0;i<10;i++){if(i<run)rc(g,x0+i*cw,y,cw,h,0,"#5eead4","none",0);}
+ rc(g,x0,y,w,h,6,"none","#334155",1.6);
+ for(let i=1;i<10;i++)el("line",{x1:x0+i*cw,y1:y,x2:x0+i*cw,y2:y+h,stroke:"#94a3b8","stroke-width":1},g);
+ [0,4,8,10].forEach(k=>{const x=x0+k*cw;el("line",{x1:x,y1:y-4,x2:x,y2:y+h+4,stroke:"#0f766e","stroke-width":k===10?2.4:1.8},g);tx(g,x,y+h+20,k*100+" 米",{"font-size":12.5,"font-weight":700,"text-anchor":k===0?"start":(k===10?"end":"middle"),fill:"#0f766e","font-family":"Consolas,monospace"});});
+ tx(g,x0+w/2,y-8,"每小格 100 米",{"font-size":12.5,"text-anchor":"middle",fill:"#64748b"});
+ /* 结论条 */
+ let cap,done=false;
+ if(run===0)cap="点「跑 1 圈」或「跑半圈」，数一数一共跑了多少米。";
+ else if(run===4)cap="1 圈 ＝ 400 米";
+ else if(run===6)cap="1 圈半 ＝ 600 米";
+ else if(run===8)cap="2 圈 ＝ 800 米";
+ else {cap="2 圈半 ＝ 1000 米 ＝ 1 千米";done=true;}
+ rc(g,60,446,544,42,10,done?"#f0fdf4":"#f0fdfa",done?"#86efac":"#99f6e4",1.4);
+ tx(g,332,473,cap,{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:done?"#166534":"#0f766e"});
+ /* 按钮 */
+ btn(g,60,494,150,30,"跑 1 圈 ＋400 米","run","4",false,{fs:13.5});
+ btn(g,220,494,150,30,"跑半圈 ＋200 米","run","2",false,{fs:13.5});
+ btn(g,380,494,96,30,"重置","runReset",null,false,{fs:13.5});
+ tx(g,492,514,"已跑 "+(run*100)+" 米",{"font-size":13,"font-weight":700,fill:"#64748b"});
+ const {kx,ky}=ctrl(g,"1 千米表象");
+ capList(g,kx,ky,CAP1,done?2:(run>=4?1:0));
+ bar(g,done?"1 千米＝1000 米；千米也叫公里。":"2 圈半正好是 1000 米，也就是 1 千米。",done);
+}
+/* 活动2 换算 */
+function d2(g){
+ stem(g,"1 千米 ＝ 1000 米，换算时想有几个 1000。");
+ const ex=state.ex;
+ rc(g,110,272,180,56,12,"#f0fdfa","#5eead4",1.6);
+ tx(g,200,296,"千米",{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ tx(g,200,318,"km",{"font-size":17,"font-weight":900,"text-anchor":"middle",fill:"#0f766e","font-family":"Consolas,monospace"});
+ tx(g,332,307,"×1000",{"font-size":15,"font-weight":900,"text-anchor":"middle",fill:"#c2410c"});
+ rc(g,374,272,180,56,12,"#f0fdfa","#5eead4",1.6);
+ tx(g,464,296,"米",{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ tx(g,464,318,"m",{"font-size":17,"font-weight":900,"text-anchor":"middle",fill:"#0f766e","font-family":"Consolas,monospace"});
+ /* 推导卡 */
+ rc(g,60,346,544,140,12,"#ffffff","#99f6e4",1.5);
+ if(ex===0){
+  tx(g,84,380,"3 千米 ＝ 3000 米",{"font-size":21,"font-weight":900,fill:"#0f766e"});
+  tx(g,84,406,"1 千米是 1000 米，3 千米是 3 个 1000 米。",{"font-size":13.5,fill:"#374151"});
+  for(let i=0;i<3;i++){const x=84+i*120,y=424,w=104,h=30;rc(g,x,y,w,h,5,"#ccfbf1","#0d9488",1.3);tx(g,x+w/2,y+20,"1000 m",{"font-size":12.5,"font-weight":800,"text-anchor":"middle",fill:"#0f766e","font-family":"Consolas,monospace"});}
+ }else{
+  tx(g,84,380,"5000 米 ＝ 5 千米",{"font-size":21,"font-weight":900,fill:"#0f766e"});
+  tx(g,84,406,"1000 米是 1 千米，5000 米里有 5 个 1000 米。",{"font-size":13.5,fill:"#374151"});
+  for(let i=0;i<5;i++){const x=84+i*96,y=424,w=80,h=30;rc(g,x,y,w,h,5,"#dcfce7","#16a34a",1.3);tx(g,x+w/2,y+20,"1000",{"font-size":12.5,"font-weight":800,"text-anchor":"middle",fill:"#166534","font-family":"Consolas,monospace"});}
+ }
+ btn(g,60,494,264,30,"例 2 · 3 千米 → 米","ex",0,ex===0,{fs:13.5});
+ btn(g,340,494,264,30,"例 2 · 5000 米 → 千米","ex",1,ex===1,{fs:13.5});
+ const {kx,ky}=ctrl(g,"换算要点");
+ capList(g,kx,ky,CAP2,ex);
+ bar(g,ex===0?"3 千米＝3000 米：3 个 1000 米。":"5000 米＝5 千米：5000 里有 5 个 1000。",true);
+}
+/* 活动3 估测 */
+function d3(g){
+ stem(g,"先选一个长度作标准，再数有几个这样的标准。");
+ const est=state.est;
+ const labels=["步测 · 1000 步","时间 · 10 分钟","公交 · 3 站"];
+ labels.forEach((l,i)=>btn(g,60+i*180,264,172,30,l,"est",i,est===i,{fs:13}));
+ const E=EST[est];
+ rc(g,60,306,544,178,12,"#ffffff","#99f6e4",1.5);
+ tx(g,84,338,E.t,{"font-size":17,"font-weight":900,fill:"#0f766e"});
+ wt(g,E.d,84,366,496,20,13.5,"#374151");
+ rc(g,80,424,504,48,10,"#f0fdfa","#5eead4",1.4);
+ tx(g,332,455,E.f,{"font-size":21,"font-weight":900,"text-anchor":"middle",fill:"#0f766e","font-family":"Consolas,monospace"});
+ navBtns(g,"eststep",est,2);
+ const {kx,ky}=ctrl(g,"估测方法");
+ capList(g,kx,ky,CAP3,est);
+ bar(g,"估测结果是大约数；标准不同，结果可能不同，可用导航验证。",false);
+}
+/* 活动4 小结 */
+function d4(g){
+ rc(g,60,232,876,118,14,"#f0fdfa","#99f6e4",1.5);tx(g,84,264,"千米与换算",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ const cs=[["千米 km","1 km＝1000 m"],["跑道","2 圈半＝1 km"],["换算","想有几个 1000"],["估测","选标准再数个数"]];
+ cs.forEach((c,i)=>{const x=84+i*212;rc(g,x,280,196,54,10,"#fff","#99f6e4",1.3);tx(g,x+98,304,c[0],{"font-size":15.5,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});tx(g,x+98,326,c[1],{"font-size":12.5,"text-anchor":"middle",fill:"#374151","font-family":"Consolas,monospace"});});
+ rc(g,60,368,876,154,14,"#fffbeb","#fde68a",1.5);tx(g,84,400,"换算与估测小口诀",{"font-size":17,"font-weight":800,fill:"#92400e"});
+ wt(g,"路程较长用千米，千米也叫公里；千米和米进率是一千，换算想有几个千；估距离，选标准，数一数，再用导航验一验。",84,430,828,25,15,"#78350f");
+}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="run"){state.run=Math.min(10,state.run+(+v));render();}
+ else if(a==="runReset"){state.run=0;render();}
+ else if(a==="ex"){state.ex=+v;render();}
+ else if(a==="est"){state.est=+v;render();}
+ else if(a==="eststep"){if(v==="reset")state.est=0;else state.est=Math.max(0,Math.min(2,state.est+(+v)));render();}});
+render();
+</script>
+</body>
+</html>
