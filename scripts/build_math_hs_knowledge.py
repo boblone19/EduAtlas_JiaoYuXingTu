@@ -122,8 +122,20 @@ def build(book: str) -> None:
                            "file": s["file"] + ".html", "opt": s["opt"]})
         if goals:
             gids = [g["id"] for g in goals]
-            for p in points:
-                p["goals"] = gids
+            # 章级 topic 点持有全章目标（汇总用）；节级点只认 from 开头那个节号，
+            # 「2.1 正文（p44）」→ 挂 2.1。挂不上的记一笔，别悄悄挂满全节。
+            points[0]["goals"] = gids
+            bysec = {}
+            for g in goals:
+                m = re.match(r"\s*(\d+\.\d+)", g.get("from") or "")
+                if m:
+                    bysec.setdefault(m.group(1), []).append(g["id"])
+            for p in points[1:]:
+                p["goals"] = bysec.get(p["label"].split(" ")[0], [])
+            lost = [g["id"] for g in goals
+                    if not re.match(r"\s*(\d+\.\d+)", g.get("from") or "")]
+            if lost:
+                print("  ! 目标 from 里没有节号，只挂在章级：%s" % ", ".join(lost))
         units.append({
             "unit_id": uid, "index": idx, "no_cn": chap.split(" ")[0],
             "kind": "unit", "name": chap, "sections": len(own),
