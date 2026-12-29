@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""数学结构总图：只读 math_taxonomy.BLOCKS，画成一张纯分类的横向树（无条数、无对照）。
+"""数学结构总图：只读 math_taxonomy.BLOCKS / POSITIONS，画成一张带内容的分类树。
 
 产物 output/web/math-taxonomy.html —— 单文件、零 JS、零外链，双击即开。
-它和 marble.html 的分工：这一页只回答「数学怎么分、哪一格先留着」；
+它和 marble.html 的分工：这一页只回答「数学怎么分、每一格管什么、怎么做、哪一格先留着」；
 条数、判定、覆盖全在 marble.html 与三份报告里。所以这里**不读** topics.json /
-concepts.json / marble_map.json，只读名字、英文名、一句分类描述。
+concepts.json / marble_map.json，只读名字、英文名、分类描述、教学落点、概念表与结构位定义。
 """
 import io
 import os
@@ -25,80 +25,148 @@ if errs:
     raise SystemExit("分类树有洞，先修 tree 再出页：\n  " + "\n  ".join(errs))
 
 BLOCKS = MT.BLOCKS
+POSITIONS = MT.POSITIONS
 N_BRANCH = sum(len(b.get("branches") or []) for b in BLOCKS)
 N_SUB = sum(1 for _b, _br, _s in MT.iter_subs())
-N_POS = (sum(len(b.get("empty") or []) for b in BLOCKS)
-         + sum(len(br.get("empty") or []) for b in BLOCKS for br in b.get("branches", [])))
+N_POS = len(MT.collect_positions())
 
 
 def esc(s):
     return (s or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def pos_list(items, cls=""):
-    return ('<ul class="pos %s">%s</ul>'
-            % (cls, "".join("<li>%s</li>" % esc(x) for x in items)))
+def slug(prefix, i):
+    return "%s%d" % (prefix, i)
 
 
-def branch_card(br):
+def pos_cells(names):
+    h = ['<div class="posx">']
+    for n in names:
+        d = POSITIONS[n]
+        h.append('<div class="px"><h5>%s<i>%s</i></h5><p class="pd">%s</p>'
+                 '<p class="pe"><b>我方最近的入口</b>%s</p></div>'
+                 % (esc(n), esc(d.get("en", "")), esc(d.get("desc", "")), esc(d.get("entry", ""))))
+    h.append("</div>")
+    return "".join(h)
+
+
+def covers_list(items):
+    if not items:
+        return ""
+    return ('<div class="covers"><span class="lbl">本学段落点</span><ul>%s</ul></div>'
+            % "".join("<li>%s</li>" % esc(x) for x in items))
+
+
+def concept_table(rows):
+    if not rows:
+        return ""
+    h = ['<div class="tbl"><table class="cx">',
+         '<caption>概念 · 归属 · 做法</caption>',
+         '<thead><tr><th>概念</th><th>归属</th><th>做法</th></tr></thead><tbody>']
+    for r in rows:
+        h.append('<tr><td class="c1">%s</td><td class="c2">%s</td><td class="c3">%s</td></tr>'
+                 % (esc(r[0]), esc(r[1]), esc(r[2])))
+    h.append("</tbody></table></div>")
+    return "".join(h)
+
+
+def sub_body(s):
+    h = ['<p class="sb">%s</p>' % esc(s.get("brief", ""))]
+    if s.get("desc"):
+        h.append('<p class="sd">%s</p>' % esc(s["desc"]))
+    h.append(covers_list(s.get("covers")))
+    h.append(concept_table(s.get("concepts")))
+    return "".join(h)
+
+
+def sub_card(s, i):
+    tag = '<span class="filltag">补位</span>' if s.get("fill") else ""
+    return ('<div class="card subc" id="%s">'
+            '<span class="lvl">子分支</span>'
+            '<h4><span class="dot fill"></span>%s<i>%s</i>%s</h4>%s</div>'
+            % (slug("s", i), esc(s["cn"]), esc(s.get("en", "")), tag, sub_body(s)))
+
+
+def void_box(names, label, tag):
+    if not names:
+        return ""
+    return ('<div class="voidbox"><span class="lbl">结构位 %d · %s</span>'
+            '<p class="vb">%s</p>%s</div>'
+            % (len(names), esc(label), esc(tag), pos_cells(names)))
+
+
+def branch_card(br, i, sub_i):
     subs = br.get("subs") or []
-    h = ['<div class="card br">',
+    h = ['<div class="card br" id="%s">' % slug("br", i),
          '<span class="lvl">分支</span>',
          '<h3>%s<i>%s</i></h3>' % (esc(br["cn"]), esc(br.get("en", "")))]
     if br.get("brief"):
         h.append('<p class="cb">%s</p>' % esc(br["brief"]))
+    if br.get("desc"):
+        h.append('<p class="cd">%s</p>' % esc(br["desc"]))
     if subs:
         h.append('<div class="subs">')
-        for s in subs:
-            h.append('<div class="sub"><h4><span class="dot fill"></span>%s<i>%s</i></h4>'
-                     % (esc(s["cn"]), esc(s.get("en", ""))))
-            if s.get("brief"):
-                h.append('<p>%s</p>' % esc(s["brief"]))
-            h.append("</div>")
+        for k, s in enumerate(subs):
+            h.append(sub_card(s, sub_i + k))
         h.append("</div>")
-    if br.get("empty"):
-        h.append('<div class="stack"><span class="lbl">结构位 %d</span>%s</div>'
-                 % (len(br["empty"]), pos_list(br["empty"])))
+    h.append(void_box(br.get("empty") or [],
+                      "本学段没有内容，位置先留着",
+                      "它不是一个缺口，是学段还没到；每条给一句定义和离我们最近的入口，"
+                      "将来开高中册、大学先修册就往里填。"))
     h.append("</div>")
-    return "".join(h)
+    return "".join(h), sub_i + len(subs)
 
 
-def sub_card(s):
-    h = ['<div class="card br solo">',
-         '<span class="lvl">子分支</span>',
-         '<h3>%s<i>%s</i></h3>' % (esc(s["cn"]), esc(s.get("en", "")))]
-    if s.get("brief"):
-        h.append('<p class="cb">%s</p>' % esc(s["brief"]))
-    h.append("</div>")
-    return "".join(h)
-
-
-def block_section(b):
-    subs, branches, empty = b.get("subs") or [], b.get("branches") or [], b.get("empty") or []
+def block_section(b, i, br_i, sub_i):
+    branches, subs, empty = b.get("branches") or [], b.get("subs") or [], b.get("empty") or []
     n_s = len(subs) + sum(len(br.get("subs") or []) for br in branches)
     n_p = len(empty) + sum(len(br.get("empty") or []) for br in branches)
     tail = []
     if n_s:
         tail.append("%d 子分支" % n_s)
+    if branches:
+        tail.append("%d 分支" % len(branches))
     if n_p:
         tail.append("%d 结构位" % n_p)
 
-    h = ['<section class="blk">',
+    h = ['<section class="blk" id="%s">' % slug("b", i),
          '<div class="bhead"><span class="bno">%s</span><h2>%s</h2><i>%s</i>'
          % (esc(b.get("no", "")), esc(b["cn"]), esc(b.get("en", "")))]
     if b.get("brief"):
         h.append('<p class="bb">%s</p>' % esc(b["brief"]))
+    if b.get("desc"):
+        h.append('<p class="bd">%s</p>' % esc(b["desc"]))
     h.append('<span class="bmeta">%s</span></div>' % " · ".join(tail))
     h.append('<div class="bwrap">')
     for br in branches:
-        h.append(branch_card(br))
+        html, sub_i = branch_card(br, br_i, sub_i)
+        h.append(html)
+        br_i += 1
     for s in subs:
-        h.append(sub_card(s))
-    if empty:
-        h.append('<div class="card void"><span class="lvl">结构位</span>'
-                 '<h3>%d 个分支先留着<i>本学段没有内容，不占条数</i></h3>'
-                 '<div class="stack">%s</div></div>' % (len(empty), pos_list(empty)))
+        h.append(sub_card(s, sub_i))
+        sub_i += 1
+    h.append(void_box(empty,
+                      "本学段没有内容，位置先留着",
+                      "理由同上：先占位、给定义、标最近的入口，不占条数。"))
     h.append("</div></section>")
+    return "".join(h), br_i, sub_i
+
+
+def toc():
+    h = ['<nav class="toc">']
+    br_i = 1
+    for i, b in enumerate(BLOCKS, 1):
+        brs = b.get("branches") or []
+        sub_n = len(b.get("subs") or []) + sum(len(x.get("subs") or []) for x in brs)
+        pos_n = len(b.get("empty") or []) + sum(len(x.get("empty") or []) for x in brs)
+        h.append('<div class="trow"><a class="tno" href="#%s"><span>%s</span>%s</a>'
+                 '<ul class="tbr">' % (slug("b", i), esc(b.get("no", "")), esc(b["cn"])))
+        for br in brs:
+            h.append('<li><a href="#%s">%s</a></li>' % (slug("br", br_i), esc(br["cn"])))
+            br_i += 1
+        h.append("</ul>")
+        h.append('<span class="tm">%d 子分支 · %d 结构位</span></div>' % (sub_n, pos_n))
+    h.append("</nav>")
     return "".join(h)
 
 
@@ -117,8 +185,25 @@ CSS = """
     color:var(--brand)}
   .top .back{font-size:12.5px;color:var(--muted);white-space:nowrap}
   h1{margin:0 0 10px;font-size:26px;line-height:1.36;letter-spacing:.005em}
-  .lede{margin:0 0 14px;max-width:88ch;font-size:13.6px;color:#5f5f67}
+  .lede{margin:0 0 16px;max-width:92ch;font-size:13.6px;color:#5f5f67}
   .lede b{color:var(--ink);font-weight:600}
+
+  .toc{display:flex;flex-direction:column;gap:6px;margin:0 0 18px;padding:13px 16px;
+    border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
+  .trow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;
+    padding:5px 0;border-top:1px dashed var(--line-soft)}
+  .trow:first-child{border-top:none;padding-top:0}
+  .tno{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;
+    color:var(--ink);min-width:186px}
+  .tno span{display:inline-flex;align-items:center;justify-content:center;
+    width:20px;height:20px;border:1px solid var(--line);border-radius:999px;
+    font-size:11px;color:var(--muted);font-weight:400}
+  .tbr{list-style:none;display:flex;flex-wrap:wrap;gap:5px 8px;margin:0;padding:0;flex:1 1 auto}
+  .tbr li a{font-size:12px;color:#5f5f67;border:1px solid var(--line-soft);border-radius:999px;
+    padding:1px 9px;background:#fbfbfc}
+  .tbr li a:hover{border-color:var(--brand);color:var(--brand);text-decoration:none}
+  .tm{margin-left:auto;font-size:11.2px;color:var(--muted);white-space:nowrap}
+
   .legend{list-style:none;padding:0;margin:0 0 26px;display:flex;flex-wrap:wrap;gap:6px 22px;
     font-size:12.2px;color:#6a6a72}
   .legend li{display:flex;align-items:center;gap:7px}
@@ -126,16 +211,17 @@ CSS = """
   .dot.fill{background:var(--brand)}
   .dot.ept{background:transparent;border:1.5px solid #b9bcc6}
 
-  .blk{display:grid;grid-template-columns:206px 1fr;gap:26px;padding:22px 0 6px;
-    border-top:1px solid var(--line-soft)}
+  .blk{display:grid;grid-template-columns:248px 1fr;gap:26px;padding:26px 0 10px;
+    border-top:1px solid var(--line-soft);scroll-margin-top:14px}
   .blk:first-of-type{border-top:none}
+  .bhead{position:sticky;top:10px;align-self:start}
   .bhead .bno{display:inline-block;font-size:11.5px;letter-spacing:.1em;color:var(--muted);
     border:1px solid var(--line);border-radius:999px;padding:1px 9px;margin-bottom:8px}
   .bhead h2{margin:0 0 2px;font-size:19px;line-height:1.3}
   .bhead i{display:block;font-style:normal;font-size:11.5px;color:var(--muted);
     letter-spacing:.03em;margin-bottom:8px}
-  .bhead p.bb{margin:0 0 8px;font-size:12.4px;color:#65656d;
-    font-family:var(--kai);line-height:1.72}
+  .bhead p{margin:0 0 7px;font-size:12.2px;color:#65656d;font-family:var(--kai);line-height:1.7}
+  .bhead p.bb{color:#4a4a52}
   .bmeta{font-size:11.5px;color:var(--muted)}
 
   .bwrap{position:relative;padding-left:24px;display:flex;flex-direction:column;gap:13px}
@@ -143,49 +229,99 @@ CSS = """
     border-left:1px solid var(--line)}
 
   .card{position:relative;background:var(--card);border:1px solid var(--line);
-    border-radius:var(--radius);padding:14px 17px 15px;box-shadow:var(--shadow)}
+    border-radius:var(--radius);padding:14px 17px 15px;box-shadow:var(--shadow);
+    scroll-margin-top:14px}
   .card:before{content:"";position:absolute;left:-17px;top:25px;width:17px;
     border-top:1px solid var(--line)}
   .card:after{content:"";position:absolute;left:-22px;top:21px;width:7px;height:7px;
     border-radius:50%;background:var(--brand);box-shadow:0 0 0 2px var(--paper)}
-  .card.void:after{background:var(--paper);border:1.5px solid #b9bcc6}
   .card h3{margin:0 0 4px;font-size:15px;line-height:1.4}
   .card h3 i{font-style:normal;font-weight:400;font-size:11.2px;color:var(--muted);
     margin-left:8px;letter-spacing:.02em}
   .card .lvl{display:inline-block;font-size:10.4px;letter-spacing:.1em;color:var(--muted);
     text-transform:uppercase;margin-bottom:5px}
-  .card p.cb{margin:0 0 11px;font-size:12.2px;color:#6a6a72;
-    font-family:var(--kai);line-height:1.7}
+  .card p.cb{margin:0 0 6px;font-size:12.2px;color:#4a4a52;font-family:var(--kai);line-height:1.72}
+  .card p.cd{margin:0;font-size:12.1px;color:#6a6a72;font-family:var(--kai);line-height:1.74}
 
-  .subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(212px,1fr));
-    gap:12px 20px;margin:2px 0 0}
-  .sub{padding-left:12px;border-left:1px dashed var(--line)}
-  .sub h4{margin:0 0 2px;font-size:13.4px;font-weight:600;display:flex;
+  .subs{display:flex;flex-direction:column;gap:12px;margin-top:12px;
+    padding-top:11px;border-top:1px dashed var(--line-soft)}
+  .subc{box-shadow:none;padding:11px 13px 12px;background:#fdfdfe;border-color:var(--line-soft)}
+  .subc:before,.subc:after{display:none}
+  .subc h4{margin:0 0 4px;font-size:13.8px;font-weight:600;display:flex;
     align-items:center;gap:7px;line-height:1.5}
-  .sub h4 i{font-style:normal;font-weight:400;font-size:10.6px;color:var(--muted)}
-  .sub p{margin:0;font-size:11.9px;color:#6a6a72;font-family:var(--kai);line-height:1.66}
+  .subc h4 i{font-style:normal;font-weight:400;font-size:10.6px;color:var(--muted)}
+  .filltag{font-size:10px;font-weight:400;color:#8a6a2e;background:#fbf3e2;
+    border:1px solid #ecd9b4;border-radius:999px;padding:0 6px;line-height:1.6}
+  .subc p.sb{margin:0 0 5px;font-size:12.2px;color:#4a4a52;font-family:var(--kai);line-height:1.72}
+  .subc p.sd{margin:0;font-size:11.9px;color:#6a6a72;font-family:var(--kai);line-height:1.74}
 
-  .stack{margin-top:10px;padding-top:9px;border-top:1px dashed var(--line-soft)}
-  .lbl{display:block;font-size:10.6px;letter-spacing:.08em;color:var(--muted);
-    margin-bottom:5px;text-transform:uppercase}
-  .pos{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:5px}
-  .pos li{font-size:11.4px;color:#7b7b84;border:1px dashed #d9dbe2;
-    border-radius:999px;padding:1px 8px;background:#fbfbfc}
-  .card.void h3{color:#6a6a72}
+  .covers{margin:7px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px}
+  .covers .lbl{margin:0 4px 0 0;display:inline}
+  .covers ul{list-style:none;display:flex;flex-wrap:wrap;gap:4px 6px;margin:0;padding:0}
+  .covers li{font-size:11.2px;color:#6a6a72;background:#f3f3f6;border-radius:4px;padding:1px 7px}
+  .lbl{display:inline-block;font-size:10.6px;letter-spacing:.08em;color:var(--muted);
+    text-transform:uppercase}
 
-  footer{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);
-    font-size:11.6px;color:var(--muted);max-width:92ch}
+  .tbl{margin-top:9px;overflow-x:auto}
+  .cx{width:100%;border-collapse:collapse;font-size:12px;line-height:1.62}
+  .cx caption{caption-side:top;text-align:left;font-size:10.6px;letter-spacing:.06em;
+    color:var(--muted);padding:0 0 5px}
+  .cx caption span{display:block;letter-spacing:0;text-transform:none;
+    font-size:10.6px;color:#8b8b93;margin-top:2px}
+  .cx th{text-align:left;font-weight:600;font-size:11px;letter-spacing:.05em;color:#6a6a72;
+    padding:3px 8px;border-bottom:1px solid var(--line);background:#fafafb}
+  .cx td{vertical-align:top;padding:5px 8px;border-bottom:1px solid var(--line-soft)}
+  .cx tr:last-child td{border-bottom:none}
+  .cx td.c1{width:23%;font-weight:600;color:var(--ink)}
+  .cx td.c2{width:26%;color:#5f5f67}
+  .cx td.c3{width:51%;color:#4a4a52}
+
+  .voidbox{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line-soft)}
+  .voidbox .lbl{display:block;margin-bottom:3px}
+  .voidbox p.vb{margin:0 0 9px;font-size:11.5px;color:#7b7b84;line-height:1.7}
+  .posx{display:grid;grid-template-columns:repeat(auto-fit,minmax(292px,1fr));gap:9px 18px}
+  .px{padding:9px 11px;border:1px dashed #d9dbe2;border-radius:8px;background:#fbfbfc}
+  .px h5{margin:0 0 3px;font-size:12.6px;font-weight:600;line-height:1.5}
+  .px h5 i{font-style:normal;font-weight:400;font-size:10.2px;color:var(--muted);margin-left:7px}
+  .px p.pd{margin:0 0 5px;font-size:11.5px;color:#5f5f67;line-height:1.68}
+  .px p.pe{margin:0;font-size:11.3px;color:#7b7b84;line-height:1.66}
+  .px p.pe b{color:var(--brand);font-weight:600;margin-right:5px}
+
+  .notes{margin-top:34px;padding:16px 18px;border:1px solid var(--line);
+    border-radius:var(--radius);background:var(--card)}
+  .notes h2{margin:0 0 8px;font-size:16px}
+  .notes p{margin:0 0 7px;font-size:12.3px;color:#5f5f67;line-height:1.76}
+  .notes p:last-child{margin-bottom:0}
+  .notes b{color:var(--ink);font-weight:600}
+
+  footer{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+    font-size:11.6px;color:var(--muted);max-width:96ch}
   footer code{font-size:11px}
   @media print{
     body{background:#fff}
-    .top .back{display:none}
-    .card{box-shadow:none;break-inside:avoid}
-    .blk{break-inside:avoid}
+    .top .back,.toc{display:none}
+    .blk{display:block}
+    .bhead{position:static;margin-bottom:12px}
+    .bwrap{padding-left:0}
+    .bwrap:before{display:none}
+    .card:before,.card:after,.subc:before,.subc:after{display:none}
+    .card,.subc{box-shadow:none}
+    .cx{font-size:10.4px}
+    .cx thead{display:table-header-group}
+    .cx tr{break-inside:avoid}
+    .px{break-inside:avoid}
+    .notes,footer{break-inside:avoid}
+    .wrap{padding-bottom:0}
   }
-  @media (max-width:780px){
+  @media (max-width:820px){
     .blk{grid-template-columns:1fr;gap:14px}
+    .bhead{position:static}
     .bwrap{padding-left:16px}
     .card{flex:1 1 100%;min-width:0}
+    .tno{min-width:0}
+    .tm{margin-left:0}
+    .posx{grid-template-columns:1fr}
+    .cx{min-width:560px}
   }
 """
 
@@ -196,7 +332,7 @@ HTML = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>数学结构总图 · 3 块 / %d 分支 / %d 子分支</title>
+<title>数学结构总图 · 3 块 / %d 分支 / %d 子分支 / %d 结构位</title>
 <style>
 %s
 %s
@@ -210,36 +346,64 @@ HTML = """<!DOCTYPE html>
   <a class="back" href="marble.html">← 回对照页（看条数与判定）</a>
 </div>
 
-<h1>数学分成 3 个块、%d 个分支、%d 个子分支</h1>
-<p class="lede">这一页只画结构：<b>谁在谁下面、哪一格先留着</b>。没有一个条数、没有一个判定——
-那些在 <a href="marble.html">对照页</a> 与三份报告里。分类口径与扩展办法见
-<code>docs/math-taxonomy.md</code>，改这棵树要先过 <code>python scripts/math_taxonomy.py</code> 的自检。
+<h1>数学分成 3 个块、%d 个分支、%d 个子分支，还留着 %d 个结构位</h1>
+<p class="lede">这一页回答四个问题：<b>数学分成哪几块</b>、每一格<b>管什么</b>、里面那些概念
+<b>怎么做</b>、哪一格<b>先留着</b>。没有一个条数、没有一个判定——那些在
+<a href="marble.html">对照页</a>与三份报告里。分类口径、扩展办法与自检见
+<code>docs/math-taxonomy.md</code> 与 <code>scripts/math_taxonomy.py</code>。
 %s</p>
+%s
 <ul class="legend">
   <li><span class="dot fill"></span>子分支：本学段有内容，实际挂数据的是这一层</li>
   <li><span class="dot ept"></span>结构位：位置先留着，本学段没有内容（不占条数）</li>
+  <li>灰色小牌：本学段的教学落点（册·单元），只写位置、不写条数</li>
 </ul>
 
 %s
 
+<div class="notes">
+<h2>三个块怎么咬合，第三列怎么读</h2>
+<p><b>一 → 二 → 三 是一条从「规则」到「结构」再到「用途」的路。</b>第一块给语言（怎么推理、集合是什么、
+结构怎么互相翻译），第二块用这套语言在数学内部盖楼（代数、几何与拓扑、分析、离散），
+第三块把楼搬到别的领域去用（不确定、数据、最优、计算、信息、风险）。所以同一个概念会在块之间挪窝：
+「含未知数的比例式」在算术里是内项积等于外项积的算法，到了初等代数就只是「解方程」的一个特例——
+这就是概念表<b>归属列</b>要写「算术过渡到代数」的原因。</p>
+<p><b>归属列写的是位置，不是难度。</b>「算术核心」「代数入口」「几何·度量」「统计·推断」「结构位·本学段不设」
+都用同一套记号：<b>管辖的子分支 + 在这一支里的角色</b>。「偏应用」表示它在数学上属这一支、但出场是为了解决
+别的问题；「过渡」「入口」「接口」表示它站在两格之间，是缝不是块。</p>
+<p><b>做法列是可执行的动作，不是教学法建议。</b>一行只写「拿到这类题先做什么、再做什么」，
+比如分数写通分约分与四则、比例式写设未知数再用内项积解——照着做能算出结果，且每一步都能说清依据。</p>
+<p><b>实心圆与虚线框的区别只有一件事：本学段有没有内容。</b>结构位那 20 格不是待办缺口，是学段还没到：
+每条都给了一句定义和「我方最近的入口」，将来开高中册、大学先修册，它们从虚线框升成实心子分支，
+这一页的结构不用改。</p>
+</div>
+
 <footer>
   三块是数学的三大部门：<b>基础与逻辑</b>研究数学自身的规则、<b>纯数学</b>研究结构与空间、
   <b>应用与交叉</b>把数学用在不确定、数据、最优、计算、信息与风险上。
-  分支从属关系按学科惯例排，子分支是能挂教学内容的那一层；虚线胶囊是本学段还没开的分支，
-  位置留着，将来开高中册、大学先修册就往里填，不用改结构。
+  分支从属关系按学科惯例排，子分支是能挂教学内容的那一层；虚线框是本学段还没开的分支，
+  位置留着，将来往里填。
   这一页由 <code>scripts/build_math_taxonomy_page.py</code> 从 <code>scripts/math_taxonomy.py</code>
-  的 <code>BLOCKS</code> 直接生成——只读名字与一句分类描述，不读任何条数。
+  的 <code>BLOCKS</code> 与 <code>POSITIONS</code> 直接生成——只读名字、描述、落点、概念表与结构位定义，
+  不读任何条数。改树先跑 <code>python scripts/math_taxonomy.py</code>，六道闸门过了再出页。
 </footer>
 </div>
 </body>
 </html>
 """
 
-body = "\n".join(block_section(b) for b in BLOCKS)
-html = HTML % (N_BRANCH, N_SUB, tokens, CSS, N_BRANCH, N_SUB,
-               "现在树上有 <b>%d 个子分支</b>、<b>%d 个结构位</b>。" % (N_SUB, N_POS), body)
+body_parts, br_i, sub_i = [], 1, 1
+for i, b in enumerate(BLOCKS, 1):
+    html, br_i, sub_i = block_section(b, i, br_i, sub_i)
+    body_parts.append(html)
+body = "\n".join(body_parts)
+
+html = HTML % (N_BRANCH, N_SUB, N_POS, tokens, CSS, N_BRANCH, N_SUB, N_POS,
+               "现在树上有 <b>%d 个子分支</b>、<b>%d 个结构位</b>；下面按块排，块内先分支、后子分支。"
+               % (N_SUB, N_POS), toc(), body)
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 open(OUT, "w", encoding="utf-8").write(html)
-print("写出 %s（%d 字节）· 块 %d / 分支 %d / 子分支 %d / 结构位 %d"
-      % (OUT, len(html.encode("utf-8")), len(BLOCKS), N_BRANCH, N_SUB, N_POS))
+print("写出 %s（%d 字节）· 块 %d / 分支 %d / 子分支 %d / 结构位 %d / 概念行 %d"
+      % (OUT, len(html.encode("utf-8")), len(BLOCKS), N_BRANCH, N_SUB, N_POS,
+         sum(len(s.get("concepts") or []) for _b, _br, s in MT.iter_subs())))
