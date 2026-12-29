@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三位数除以一位数（首位不够除）· 互动课件（三年级下册 2.6）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--orange:#c2410c;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>2.6 三位数除以一位数（首位不够除）· 互动课件</h1>
+ <div class="sub">人教版三年级下册 · 第二单元 除数是一位数的除法 教材第 17 页 ｜ 以 148÷6 为例，理解百位不够除时先看前两位，把 1 个百拆成 10 个十，竖式分步得到 24……4</div></div>
+ <div class="crumb">配套节页：《2.6 三位数除以一位数（首位不够除）》（三年级下册） ｜ 纸笔练习不在课件内作答</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 三年级下册 · 2.6 三位数除以一位数（首位不够除）（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,10,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||15)/2-1,label,{"font-size":o.fs||15,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+function hundred(p,x,y,s){rc(p,x,y,s,s,3,"#fed7aa","#c2410c",1.8);for(let i=1;i<10;i++){el("line",{x1:x+i*s/10,y1:y,x2:x+i*s/10,y2:y+s,stroke:"#fdba74","stroke-width":1},p);el("line",{x1:x,y1:y+i*s/10,x2:x+s,y2:y+i*s/10,stroke:"#fdba74","stroke-width":1},p);}}
+function tenBar(p,x,y,w,h){rc(p,x,y,w,h,2,"#fdba74","#c2410c",1.4);for(let i=1;i<10;i++)el("line",{x1:x,y1:y+i*h/10,x2:x+w,y2:y+i*h/10,stroke:"#fb923c","stroke-width":0.8},p);}
+function oneCube(p,x,y,s){rc(p,x,y,s,s,2,"#fed7aa","#c2410c",1.2);}
+const STEPS=[
+ {tab:"1 百不够分",title:"活动 1 · 把 1 个百拆成 10 个十",pill:"直观算理",desc:"148 个石榴平均分给 6 个年级，先看 1 个百够不够分。",tips:"百位不够除，就把 1 个百看成 10 个十，和十位的 4 个十合起来。",expr:"1 个百 ＝ 10 个十",ruleTitle:"首位不够除",rule:"148 的百位是 1，1 个百除以 6，商不够 1 个百。可以把 1 个百看成 10 个十，和十位上的 4 个十合起来是 14 个十，先分 14 个十。",scope:"对应教材第 17 页例 3 方块图与旁注。"},
+ {tab:"2 竖式分步",title:"活动 2 · 148 ÷ 6 竖式",pill:"笔算过程",desc:"逐步出现竖式，先分 14 个十，再分 28 个一。",tips:"除到哪一位，商就写在那一位上面；余数要比除数小。",expr:"14÷6 商2个十 → 28÷6 商4个一",ruleTitle:"试除前两位",rule:"先用除数试除被除数的最高位，1<6 不够除，就试除前两位 14；14 个十除以 6 商 2 个十，写在十位；余 2 个十，与个位 8 合成 28 个一，再商 4，余 4。",scope:"对应教材第 17 页竖式三步图。"},
+ {tab:"3 位数与余数",title:"活动 3 · 商是几位数、余数多大",pill:"法则辨析",desc:"先判断商是两位数还是三位数，再看余数和除数的关系。",tips:"百位够除商三位，不够除看前两位商两位；余数必须小于除数。",expr:"余数 < 除数",ruleTitle:"商的位数与余数",rule:"被除数百位上的数大于或等于除数，商是三位数；小于除数，商是两位数。每一步余下的数都要比除数小，148÷6 余 4，4<6。",scope:"对应教材第 17 页结论与第 18 页计算法则。"},
+ {tab:"4 小结核对",title:"活动 4 · 随堂核对",pill:"4 题",desc:"完成 4 题核对，答完显示得分。",tips:"先看百位够不够，再决定从哪一位试除。",expr:"不够除，看前两位",ruleTitle:"核对建议",rule:"牢记首位不够除时试除前两位，商的位置随除到的数位确定，余数一定比除数小。",scope:"核对题依据第 17 页编制。"}
+];
+const state={step:0,s1:0,s2:0,dig:{},score:0,picks:{}};
+const S1CAP=[
+ "148 由 1 个百、4 个十和 8 个一组成。",
+ "1 个百平均分给 6 个年级，不够每份 1 个百，怎么办？",
+ "把 1 个百拆成 10 个十，与 4 个十合成 14 个十；还有 8 个一。"
+];
+const S2=[
+ {t:"百位不够除",d:"百位上是 1，1÷6 不够商 1 个百，商的最高位不在百位。"},
+ {t:"试除前两位",d:"把 1 个百看成 10 个十，与 4 个十合成 14 个十，14÷6。"},
+ {t:"十位商 2",d:"14 个十÷6，商 2 个十，2 写在十位；2×6＝12。"},
+ {t:"余 2 个十，落 8",d:"14−12＝2，余 2 个十；把个位 8 落下来，合成 28 个一。"},
+ {t:"个位商 4",d:"28÷6 商 4，4 写在个位；4×6＝24。"},
+ {t:"余 4，比 6 小",d:"28−24＝4，余数 4 小于除数 6；148÷6＝24……4。"},
+ {t:"商是两位数",d:"商 24 的最高位在十位，是两位数；每个年级 24 个，还剩 4 个。"}
+];
+const DIG=[
+ {q:"148 ÷ 6",a:2,why:"百位 1<6，要看前两位，商是两位数。"},
+ {q:"256 ÷ 2",a:3,why:"百位 2≥2，百位够除，商是三位数。"},
+ {q:"327 ÷ 4",a:2,why:"百位 3<4，要看前两位，商是两位数。"}
+];
+const QUIZ=[
+ {q:"计算 148÷6 时，百位上的 1 不够除以 6，应该（ ）。",opts:["在百位商 0","试除前两位 14 个十","只除个位上的 8","先把 148 分成 1 和 48"],ans:1,why:"最高位不够除，就试除前两位，把 1 个百化成 10 个十。"},
+ {q:"14 个十除以 6，商 2 表示（ ）。",opts:["2 个十，写在十位上","2 个一，写在个位上","2 个百，写在百位上","2 个六"],ans:0,why:"14 个十÷6 得到 2 个十，所以 2 写在十位。"},
+ {q:"148÷6 的结果是（ ）。",opts:["24……6","24……4","23……10","25……2"],ans:1,why:"24×6＝144，144＋4＝148，余数是 4。"},
+ {q:"关于有余数除法，下面正确的是（ ）。",opts:["余数可以等于除数","余数必须比除数小","余数一定比除数大","余数和除数没有关系"],ans:1,why:"余数若等于或大于除数，还能再分，所以余数必须比除数小。"}
+];
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,34,10,"#fff","#99f6e4",1.5);tx(g,78,245,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*17:567,l,{"font-size":14,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function navBtns(g,act,idx,max){
+ btn(g,60,494,96,30,"上一步",act,"-1",false,{fs:13.5});
+ btn(g,164,494,96,30,"下一步",act,"1",false,{fs:13.5});
+ btn(g,268,494,96,30,"重置",act+"reset",null,false,{fs:13.5});
+ tx(g,380,514,"第 "+(idx+1)+" / "+(max+1)+" 步",{"font-size":13,fill:"#64748b"});
+}
+function draw(g,i){card(g);if(i===0)d1(g);if(i===1)d2(g);if(i===2)d3(g);if(i===3)d4(g);}
+/* 活动1 拆百 */
+function d1(g){
+ stem(g,"148 个石榴，平均分给 6 个年级。");
+ const s=state.s1;
+ if(s<2){
+  /* 1 百 */
+  hundred(g,80,312,76);
+  tx(g,118,414,"1 个百",{"font-size":13,"text-anchor":"middle",fill:"#9a3412"});
+  if(s===1)rc(g,74,306,88,88,6,"none","#dc2626",3);
+  /* 4 十 */
+  for(let i=0;i<4;i++)tenBar(g,196+i*20,320,13,60);
+  tx(g,226,404,"4 个十",{"font-size":13,"text-anchor":"middle",fill:"#9a3412"});
+  /* 8 一 */
+  for(let i=0;i<8;i++)oneCube(g,312+(i%4)*20,318+Math.floor(i/4)*22,16);
+  tx(g,342,386,"8 个一",{"font-size":13,"text-anchor":"middle",fill:"#9a3412"});
+  if(s===0){
+   rc(g,60,430,544,44,10,"#f0fdfa","#99f6e4",1.4);
+   tx(g,332,458,"1 个百平均分成 6 份，每份不够 1 个百",{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+  }else{
+   rc(g,60,430,544,44,10,"#fef2f2","#fecaca",1.4);
+   tx(g,332,458,"1 < 6，不够商 1 个百，要把 1 个百拆开",{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:"#991b1b"});
+  }
+ }else{
+  /* 14 个十 */
+  for(let i=0;i<14;i++)tenBar(g,66+i*18,318,12,64);
+  tx(g,192,404,"10 个十 ＋ 4 个十 ＝ 14 个十",{"font-size":14,"font-weight":800,"text-anchor":"middle",fill:"#9a3412"});
+  /* 8 一 */
+  for(let i=0;i<8;i++)oneCube(g,352+(i%4)*20,318+Math.floor(i/4)*22,16);
+  tx(g,382,386,"8 个一",{"font-size":13,"text-anchor":"middle",fill:"#9a3412"});
+  rc(g,60,430,544,44,10,"#f0fdfa","#99f6e4",1.4);
+  tx(g,332,458,"先分 14 个十，再分 8 个一",{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ }
+ navBtns(g,"s1step",s,2);
+ const {kx,ky}=ctrl(g,"拆百道理");
+ rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);
+ S1CAP.forEach((c,i)=>{const on=i===s;el("circle",{cx:kx+36,cy:ky+86+i*52,r:11,fill:on?"#0d9488":"#ccfbf1"},g);tx(g,kx+36,ky+91+i*52,String(i+1),{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:on?"#fff":"#0f766e"});wt(g,c,kx+54,ky+82+i*52,200,17,11.5,on?"#0f766e":"#64748b");});
+ bar(g,S1CAP[s],s===2);
+}
+/* 活动2 竖式 */
+function d2(g){
+ stem(g,"148 ÷ 6：先分 14 个十，再分 28 个一。");
+ const s=state.s2;
+ const B=300,T=356,U=412;
+ tx(g,B,266,"百",{"font-size":12.5,"font-weight":800,"text-anchor":"middle",fill:"#dc2626"});
+ tx(g,T,266,"十",{"font-size":12.5,"font-weight":800,"text-anchor":"middle",fill:"#dc2626"});
+ tx(g,U,266,"个",{"font-size":12.5,"font-weight":800,"text-anchor":"middle",fill:"#dc2626"});
+ const N=(x,y,t,sz,col)=>tx(g,x,y,t,{"font-size":sz||28,"font-weight":800,"text-anchor":"middle",fill:col||"#1f2937","font-family":"Consolas,monospace"});
+ if(s>=2)N(T,290,"2",28,"#0f766e");
+ if(s>=4)N(U,290,"4",28,"#0f766e");
+ el("line",{x1:276,y1:300,x2:448,y2:300,stroke:"#1f2937","stroke-width":2.4},g);
+ N(236,330,"6",28);
+ tx(g,262,330,")",{"font-size":30,"font-weight":800,fill:"#1f2937","font-family":"Consolas,monospace"});
+ N(B,330,"1",28);N(T,330,"4",28);N(U,330,"8",28);
+ if(s>=1){el("ellipse",{cx:(B+T)/2,cy:321,rx:40,ry:20,fill:"none",stroke:"#dc2626","stroke-width":1.8,"stroke-dasharray":"4 3"},g);}
+ if(s>=2){N(B,360,"1",26);N(T,360,"2",26);el("line",{x1:286,y1:370,x2:366,y2:370,stroke:"#1f2937","stroke-width":2},g);}
+ if(s>=3){N(T,398,"2",26,"#9a3412");N(U,398,"8",26,"#9a3412");}
+ if(s>=4){N(T,430,"2",26);N(U,430,"4",26);el("line",{x1:336,y1:440,x2:424,y2:440,stroke:"#1f2937","stroke-width":2},g);}
+ if(s>=5)N(U,470,"4",28,"#166534");
+ const {kx,ky}=ctrl(g,"竖式步骤");
+ rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);
+ tx(g,kx+34,ky+88,S2[s].t,{"font-size":16,"font-weight":900,fill:"#0f766e"});
+ wt(g,S2[s].d,kx+34,ky+116,222,22,13.5,"#374151");
+ for(let i=0;i<7;i++)el("circle",{cx:kx+34+i*34,cy:ky+270,r:7,fill:i<=s?"#0d9488":"#ccfbf1"},g);
+ tx(g,kx+34,ky+298,"第 "+(s+1)+" / 7 步",{"font-size":12.5,fill:"#64748b"});
+ navBtns(g,"s2step",s,6);
+ bar(g,S2[s].d,s===6);
+}
+/* 活动3 位数与余数 */
+function d3(g){
+ stem(g,"先判断商是几位数，再看余数。");
+ DIG.forEach((d,i)=>{
+  const y=292+i*52;
+  rc(g,60,y,544,44,10,"#fff","#e5e7eb",1.3);
+  tx(g,80,y+29,d.q,{"font-size":18,"font-weight":800,fill:"#1f2937","font-family":"Consolas,monospace"});
+  const res=state.dig[i];
+  btn(g,330,y+7,84,30,"两位","dig",i+":2",res===2,{fs:13.5});
+  btn(g,424,y+7,84,30,"三位","dig",i+":3",res===3,{fs:13.5});
+  if(res!==undefined){const ok=res===d.a;tx(g,530,y+29,ok?"✓":"✗",{"font-size":18,"font-weight":900,"text-anchor":"middle",fill:ok?"#166534":"#dc2626"});}
+ });
+ /* 余数卡 */
+ rc(g,60,452,544,74,12,"#fff7ed","#fdba74",1.5);
+ tx(g,80,480,"148 ÷ 6 ＝ 24 …… 4",{"font-size":19,"font-weight":900,fill:"#9a3412","font-family":"Consolas,monospace"});
+ tx(g,80,508,"余数 4 ＜ 除数 6；若余 6，还能再分 1 个。",{"font-size":13.5,fill:"#7c2d12"});
+ const {kx,ky}=ctrl(g,"判断方法");
+ rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);
+ wt(g,"百位够除（≥除数）→ 商三位数\n百位不够除（<除数）→ 看前两位，商两位数\n\n每一步余数都要比除数小。",kx+34,ky+88,224,23,13.5,"#374151");
+ const done=Object.keys(state.dig).length;
+ bar(g,done===3?"三个判断完成：百位够除商三位，不够除商两位。":"点“两位/三位”判断每个算式的商。",done===3);
+}
+/* 活动4 */
+function d4(g){
+ rc(g,60,232,876,120,14,"#f0fdfa","#99f6e4",1.5);tx(g,84,266,"笔算要点",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ const cs=[["看最高位","不够除看前两位"],["商的位置","除到哪位写哪位"],["余数","必须比除数小"],["验算","商×除数＋余数"]];
+ cs.forEach((c,i)=>{const x=84+i*212;rc(g,x,282,196,52,10,"#fff","#99f6e4",1.3);tx(g,x+98,305,c[0],{"font-size":15.5,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});tx(g,x+98,326,c[1],{"font-size":12,"text-anchor":"middle",fill:"#374151"});});
+ rc(g,60,372,876,150,14,"#fffbeb","#fde68a",1.5);tx(g,84,404,"计算口诀",{"font-size":17,"font-weight":800,fill:"#92400e"});
+ wt(g,"除数一位看一位，一位不够看两位；除到哪位商哪位，每次除后比一比，余数要比除数小；有余数时验算：商乘除数再加余数。",84,432,828,24,15,"#78350f");
+}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="s1step"){if(v==="reset")state.s1=0;else state.s1=Math.max(0,Math.min(2,state.s1+(+v)));render();}
+ else if(a==="s2step"){if(v==="reset")state.s2=0;else state.s2=Math.max(0,Math.min(6,state.s2+(+v)));render();}
+ else if(a==="dig"){const[i,k]=v.split(":");state.dig[i]=+k;render();}});
+render();
+</script>
+</body>
+</html>
