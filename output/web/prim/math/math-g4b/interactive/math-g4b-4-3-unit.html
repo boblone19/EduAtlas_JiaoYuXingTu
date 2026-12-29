@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小数与单位换算 · 互动课件（四年级下册 4.3）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--orange:#c2410c;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>4.3 小数与单位换算 · 互动课件</h1>
+ <div class="sub">人教版四年级下册 · 第四单元 教材第 48–51 页 ｜ 低级↔高级单位换算、小数点移动、复名数改写、统一单位后比较排序</div></div>
+ <div class="crumb">配套节页：《4.3 小数与单位换算》（四年级下册） ｜ 练习十二保持纸笔</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 四年级下册 · 4.3 小数与单位换算（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²]+[0-9A-Za-z°′%/……()（）℃³²]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,10,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||15)/2-1,label,{"font-size":o.fs||15,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+const STEPS=[
+ {tab:"1 低级→高级",title:"活动 1 · 厘米改写成米（例 1）",pill:"÷进率",desc:"把 80 cm、1 m 45 cm 改写成用“米”作单位，除以进率 100，小数点向左移动。",tips:"低级单位→高级单位：除以进率。",expr:"80 cm ＝ 0.8 m",ruleTitle:"低级单位改高级单位",rule:"先想两个单位间的进率，再用低级单位的数除以进率；除以 10、100、1000，小数点分别向左移动一位、两位、三位。复名数中高级单位的数作整数部分，低级单位的数除以进率作小数部分。",scope:"对应教材第 48–49 页例 1 与“想一想”。"},
+ {tab:"2 高级→低级",title:"活动 2 · 米改写成厘米（例 2）",pill:"×进率",desc:"把 0.95 m、1.32 m 改写成用“厘米”作单位，乘进率 100，小数点向右移动。",tips:"高级单位→低级单位：乘进率。",expr:"0.95 m ＝ 95 cm",ruleTitle:"高级单位改低级单位",rule:"用高级单位的数乘进率；乘 10、100、1000，小数点分别向右移动一位、两位、三位，位数不够时用 0 补足。",scope:"对应教材第 49 页例 2 与“想一想”。"},
+ {tab:"3 统一后排序",title:"活动 3 · 身高从高到低排队",pill:"比较",desc:"先把 4 个身高统一成以米为单位，再按从高到低依次点击卡片。",tips:"单位不同不能直接比较，先统一单位。",expr:"1.45 ＞ 1.32 ＞ 0.95 ＞ 0.80",ruleTitle:"统一单位再比较",rule:"不同计量单位的数据比较大小时，先改写成相同单位，再比较数值大小；排序后可换回原单位表述。",scope:"对应教材第 48 页排队情境；动物体重排序与练习十二保持纸笔。"},
+ {tab:"4 小结核对",title:"活动 4 · 随堂核对",pill:"4 题",desc:"完成 4 题核对，答完显示得分。",tips:"先判断进率与移动方向。",expr:"左移 ÷，右移 ×",ruleTitle:"核对建议",rule:"看清单位方向：低级→高级除以进率、小数点左移；高级→低级乘进率、小数点右移。复名数先拆分再合并。",scope:"核对题依据第 48–49 页编制。"}
+];
+const LOW={
+ "80":{cards:["80 cm","8.0","0.80 m"],sub:["原数","÷10，左移 1 位","÷100，左移 2 位"],expr:"80 ÷ 100 ＝ 0.80（m）",final:"0.80 m ＝ 0.8 m（小数末尾的 0 可化简）"},
+ "145":{cards:["1 m 45 cm","1 m ＋ 0.45 m","1.45 m"],sub:["复名数","45 cm ＝ 0.45 m","合并"],expr:"1 m 45 cm ＝ 1 m ＋ 0.45 m ＝ 1.45 m",final:"1 m 45 cm ＝ 1.45 m"}
+};
+const HIGH={
+ "095":{cards:["0.95 m","9.5","95 cm"],sub:["原数","×10，右移 1 位","×100，右移 2 位"],expr:"0.95 × 100 ＝ 95（cm）",final:"0.95 m ＝ 95 cm（也可拆成 9 dm 5 cm）"},
+ "132":{cards:["1.32 m","13.2","132 cm"],sub:["原数","×10，右移 1 位","×100，右移 2 位"],expr:"1.32 × 100 ＝ 132（cm）",final:"1.32 m ＝ 132 cm"}
+};
+const KIDS=[{id:"a",raw:"80 cm",m:0.80},{id:"b",raw:"1 m 45 cm",m:1.45},{id:"c",raw:"1.32 m",m:1.32},{id:"d",raw:"0.95 m",m:0.95}];
+const ANS=["b","c","d","a"];
+const state={step:0,lc:"80",ls:0,hc:"095",hs:0,order:[],wrong:0,msg:"",score:0,picks:{}};
+const QUIZ=[
+ {q:"80 cm ＝（ ）m。",opts:["0.8","8","0.08","80"],ans:0,why:"80÷100＝0.80，小数点左移两位，化简为 0.8 m。"},
+ {q:"0.95 m ＝（ ）cm。",opts:["9.5","95","950","0.095"],ans:1,why:"0.95×100＝95，小数点右移两位。"},
+ {q:"1 m 45 cm ＝（ ）m。",opts:["1.45","1.045","14.5","1.405"],ans:0,why:"45 cm＝0.45 m，与 1 m 合并得 1.45 m。"},
+ {q:"下面最重的是（ ）。",opts:["海豚 228 kg","北极熊 0.75 t","企鹅 35 kg","海豹 0.35 t"],ans:1,why:"统一成 kg：228、750、35、350，0.75 t＝750 kg 最重。"}
+];
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,36,10,"#fff","#99f6e4",1.5);tx(g,78,246,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14.5);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*18:567,l,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function draw(g,i){card(g);if(i===0)d1(g);if(i===1)d2(g);if(i===2)d3(g);if(i===3)d4(g);}
+function stageCards(g,data,s,color){
+ const xs=[60,237,414],y=312,w=150,h=96;
+ xs.forEach((x,i)=>{
+  const on=i<=s;
+  rc(g,x,y,w,h,12,on?"#f0fdf4":"#f8fafc",on?"#16a34a":"#e2e8f0",on?2:1.4);
+  tx(g,x+w/2,y+44,on?data.cards[i]:"？",{"font-size":i===1&&data.cards[i].length>5?19:22,"font-weight":900,"text-anchor":"middle",fill:on?"#166534":"#cbd5e1"});
+  tx(g,x+w/2,y+74,on?data.sub[i]:"待揭示",{"font-size":12.5,"text-anchor":"middle",fill:on?"#0f766e":"#94a3b8"});
+  if(i<2){const ax=x+w+7,ay=y+h/2;el("path",{d:`M${ax},${ay-7} L${ax+16},${ay} L${ax},${ay+7} Z`,fill:i<s?"#16a34a":"#cbd5e1"},g);}
+ });
+}
+function stepPanel(g,s,total,actNext,actReset,lines){
+ const {kx,ky}=ctrl(g,"分步");
+ btn(g,kx+18,ky+58,252,40,s>=total?"已完成":"下一步 →",actNext,null,s>=total,{fs:14});
+ btn(g,kx+18,ky+108,252,34,"重置",actReset,null,false,{fs:13});
+ rc(g,kx+18,ky+156,252,184,10,"#fff","#99f6e4",1.3);
+ let yy=ky+184;
+ lines.forEach((t,i)=>{if(i<=s)yy=wt(g,t,kx+34,yy,224,21,13.5,"#374151")+8;});
+}
+function d1(g){
+ stem(g,"把数据改成用“米”作单位（1 m＝100 cm）。");
+ btn(g,60,268,150,34,"80 cm","lc","80",state.lc==="80",{fs:13.5});
+ btn(g,222,268,170,34,"1 m 45 cm","lc","145",state.lc==="145",{fs:13.5});
+ const D=LOW[state.lc],s=state.ls;
+ stageCards(g,D,s);
+ rc(g,60,424,544,100,12,"#fff","#99f6e4",1.4);
+ tx(g,332,462,s>=2?D.expr:"点击“下一步”逐步换算",{"font-size":s>=2?21:16,"font-weight":900,"text-anchor":"middle",fill:s>=2?"#166534":"#94a3b8"});
+ if(s>=2)tx(g,332,498,D.final,{"font-size":14.5,"font-weight":700,"text-anchor":"middle",fill:"#0f766e"});
+ stepPanel(g,s,2,"lnext","lreset",state.lc==="80"?["① 1 m＝100 cm。","② 80÷100，小数点左移两位。","③ 80 cm＝0.80 m＝0.8 m。"]:["① 1 m 45 cm 是复名数。","② 45 cm＝0.45 m。","③ 1 m 与 0.45 m 合并。"]);
+ bar(g,"低级单位 → 高级单位：除以进率，小数点左移。",s>=2);
+}
+function d2(g){
+ stem(g,"把数据改成用“厘米”作单位（1 m＝100 cm）。");
+ btn(g,60,268,150,34,"0.95 m","hc","095",state.hc==="095",{fs:13.5});
+ btn(g,222,268,150,34,"1.32 m","hc","132",state.hc==="132",{fs:13.5});
+ const D=HIGH[state.hc],s=state.hs;
+ stageCards(g,D,s);
+ rc(g,60,424,544,100,12,"#fff","#fed7aa",1.4);
+ tx(g,332,462,s>=2?D.expr:"点击“下一步”逐步换算",{"font-size":s>=2?21:16,"font-weight":900,"text-anchor":"middle",fill:s>=2?"#9a3412":"#94a3b8"});
+ if(s>=2)tx(g,332,498,D.final,{"font-size":14.5,"font-weight":700,"text-anchor":"middle",fill:"#9a3412"});
+ stepPanel(g,s,2,"hnext","hreset",["① 1 m＝100 cm。","② 0.95×100，小数点右移两位。","③ 0.95 m＝95 cm。"]);
+ bar(g,"高级单位 → 低级单位：乘进率，小数点右移。",s>=2);
+}
+function d3(g){
+ stem(g,"先统一成以“米”为单位，再按从高到低点击。");
+ /* 统一结果 2×2 */
+ const chipX=[60,302],chipY=[272,318];
+ KIDS.forEach((k,i)=>{const x=chipX[i%2],y=chipY[Math.floor(i/2)];rc(g,x,y,262,38,10,"#f0fdfa","#99f6e4",1.3);
+  tx(g,x+16,y+25,k.raw+" ＝ "+k.m.toFixed(2)+" m",{"font-size":15,"font-weight":800,fill:"#0f766e"});});
+ tx(g,60,384,"从高到低依次点击下面的卡片：",{"font-size":14.5,"font-weight":800,fill:"#334155"});
+ if(state.msg)tx(g,604,384,state.msg,{"font-size":13.5,"font-weight":800,"text-anchor":"end",fill:"#dc2626"});
+ /* 槽位 */
+ const sx=[60,196,332,468],sw=128;
+ for(let i=0;i<4;i++){const id=state.order[i];const k=KIDS.find(x=>x.id===id);
+  rc(g,sx[i],394,sw,52,10,k?"#dcfce7":"#f8fafc",k?"#16a34a":"#cbd5e1",k?2:1.4);
+  if(k){tx(g,sx[i]+sw/2,416,"第 "+(i+1)+" 名",{"font-size":11.5,fill:"#166534","text-anchor":"middle"});tx(g,sx[i]+sw/2,436,k.raw,{"font-size":14,"font-weight":900,fill:"#166534","text-anchor":"middle"});}
+  else{tx(g,sx[i]+sw/2,425,"第 "+(i+1)+" 名",{"font-size":13,fill:"#94a3b8","text-anchor":"middle"});}}
+ /* 待选卡 */
+ KIDS.forEach((k,i)=>{const x=sx[i],picked=state.order.includes(k.id);
+  const gg=el("g",{"data-act":"pick","data-id":k.id,style:picked?"":"cursor:pointer"},g);
+  rc(gg,x,462,sw,52,10,picked?"#f1f5f9":"#fff",picked?"#e2e8f0":"#0d9488",picked?1.2:1.8);
+  tx(gg,x+sw/2,484,k.raw,{"font-size":14.5,"font-weight":800,"text-anchor":"middle",fill:picked?"#cbd5e1":"#0f766e"});
+  tx(gg,x+sw/2,504,k.m.toFixed(2)+" m",{"font-size":12.5,"text-anchor":"middle",fill:picked?"#cbd5e1":"#64748b"});});
+ const done=state.order.length===4;
+ bar(g,done?"1 m 45 cm ＞ 1.32 m ＞ 0.95 m ＞ 80 cm":"单位统一后，数值大的身高更高。",done);
+ const {kx,ky}=ctrl(g,"排序提示");
+ rc(g,kx+18,ky+58,252,252,10,"#fff","#99f6e4",1.3);
+ wt(g,"先把 80 cm、1 m 45 cm 都化成米：0.80 m、1.45 m，再和 1.32 m、0.95 m 比较。",kx+34,ky+90,224,23,14,"#374151");
+ wt(g,"点错不会清空，继续按正确顺序点即可；完成后对照槽位。",kx+34,ky+210,224,23,14,"#0f766e");
+}
+function d4(g){rc(g,60,232,876,120,14,"#f0fdfa","#99f6e4",1.5);tx(g,84,266,"换算方向",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ rc(g,84,282,410,52,10,"#fff","#99f6e4",1.3);tx(g,100,305,"低级 → 高级：除以进率",{"font-size":14.5,"font-weight":800,fill:"#0f766e"});tx(g,100,326,"小数点向左移动（÷10、÷100…）",{"font-size":13.5,fill:"#374151"});
+ rc(g,510,282,410,52,10,"#fff","#fed7aa",1.3);tx(g,526,305,"高级 → 低级：乘进率",{"font-size":14.5,"font-weight":800,fill:"#9a3412"});tx(g,526,326,"小数点向右移动（×10、×100…）",{"font-size":13.5,fill:"#374151"});
+ rc(g,60,372,876,150,14,"#fffbeb","#fde68a",1.5);tx(g,84,404,"复名数与比较",{"font-size":17,"font-weight":800,fill:"#92400e"});
+ wt(g,"复名数先拆分：高级单位的数作整数部分，低级单位的数除以进率作小数部分，再合并。比较不同单位的数量时，先统一单位，再比较数值。",84,432,828,24,15,"#78350f");}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val,id=b.dataset.id;
+ if(a==="lc"){state.lc=v;state.ls=0;render();}
+ else if(a==="lnext"){if(state.ls<2){state.ls++;render();}}
+ else if(a==="lreset"){state.ls=0;render();}
+ else if(a==="hc"){state.hc=v;state.hs=0;render();}
+ else if(a==="hnext"){if(state.hs<2){state.hs++;render();}}
+ else if(a==="hreset"){state.hs=0;render();}
+ else if(a==="pick"){if(state.order.includes(id))return;
+  if(id===ANS[state.order.length]){state.order.push(id);state.msg="";}
+  else{state.wrong++;state.msg="再想想：当前应选最高的";}
+  render();}});
+render();
+</script>
+</body>
+</html>
