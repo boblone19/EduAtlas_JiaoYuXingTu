@@ -279,6 +279,7 @@ def chn_author_tail(domain_cn, word):
 
 # ---------------- 各块自己的文案 ----------------
 def panel_math(s):
+    import collections
     import json
     import build_marble_compare as M
     import math_taxonomy as MT
@@ -317,22 +318,55 @@ def panel_math(s):
                 + sum(len(br.get("empty") or [])
                       for b in MT.BLOCKS for br in b.get("branches", [])))
     n_leaf = len([r for r in s["tree"] if r.get("kind") == "leaf"])
+    # 高中带（D-737）：它侧 104 条按域、我侧 214 条按节判出来的域，两边都摊在同一张表上。
+    # 判域表是 data/derived/marble_map_hs.json（按节判，一章跨域的情形在那一层就分好了）。
+    hs_of_dom = collections.Counter(x["domain"] for x in hs)
+    hs_map = json.load(open(os.path.join(ROOT, "data", "derived", "marble_map_hs.json"),
+                            encoding="utf-8"))
+    our_by_dom = collections.Counter()
+    n_hs_sec = 0
+    for _b in hs_map["books"].values():
+        for _u in _b["units"]:
+            for _s in _u["sections"]:
+                n_hs_sec += 1
+                our_by_dom[_s["domain"]] += _s.get("goals") or 0
+    n_hs_our = sum(our_by_dom.values())
+    n_hs_books = len(hs_map["books"])
+    n_hs_units = sum(len(b["units"]) for b in hs_map["books"].values())
+    hs_rows = []
+    for d, nn in hs_of_dom.most_common():
+        hs_rows.append((d, nn, our_by_dom.get(d, 0)))
+    # 高中带的域中文名：Marble 的 Number 在高中指的是「数系与运算」（复数、根式），
+    # 不能沿用 K-9 那张表里的「数的表示与位值」，否则读者会以为是位值那一块。
+    HS_CN = {"Number": "数系与运算"}
+    hs_tbl = "".join(
+        '<tr><td class="d">%s <i>%s</i></td><td>%d</td><td>%d</td></tr>'
+        % (HS_CN.get(d) or M.DOMAIN_CN.get(d, d), d, nn, o)
+        for d, nn, o in hs_rows)
+    hs_band = ('<table class="hstb"><thead><tr><th>高中带 · 域</th><th>它</th><th>我</th></tr></thead>'
+               '<tbody>%s<tr class="sum"><td>合计</td><td>%d</td><td>%d</td></tr></tbody></table>'
+               % (hs_tbl, len(hs), n_hs_our))
     lede = (
         "这一块不再切小学 / 初中。同一套 taxonomy、同一个科目，切两段只是换年龄带，"
         "同一个领域在小学段说「它细」、在初中段说「我细」——那是尺子被截成两段，不是两个结论。"
-        "Marble 数学上游 <b>%d 条</b>（高中扩展另有 %d 条，未并入），我们人教 %d 册 %d 个单元切出 <b>%d 条</b>"
-        "（小学 %d 条 / 初中 %d 条，其中活动页补录 %d 条），换算率 <b>%.2f</b>。"
+        "Marble 数学上游 <b>%d 条</b>（3–15 岁），高中扩展另有 <b>%d 条</b>（14–18 岁，单列成下面<b>高中带</b>那张小表，"
+        "不并进上面的图与换算率），我们人教 %d 册 %d 个单元切出 <b>%d 条</b>"
+        "（小学 %d 条 / 初中 %d 条，其中活动页补录 %d 条），换算率 <b>%.2f</b>；"
+        "高中另有 %d 册 %d 章 %d 节切出 <b>%d 条</b>（15–18 岁）。"
         "两张原表都只有<b>一层</b>：它 %d 个平级 domain、我们 %d 个主题，中间没有父级——"
         "所以加减、乘除、分数会跟几何、代数并排成六格，看着像六个平级学科。"
         "本页在那层上面补了两级：<b>%d 个块</b>（基础与逻辑 / 纯数学 / 应用与交叉）→"
         "<b>%d 个分支</b>（代数学 / 几何学与拓扑学 / 分析学 / 离散数学 …）→"
-        "<b>8 个子分支</b>（算术 / 数论 / 初等代数 / 欧几里得几何 / 解析几何 / 概率论 / 数理统计 / 数学思维与推理）。"
-        "子分支里有多个域的（算术 6 格、欧几里得几何 2 格）再展开成<b>域行</b>，一个域一行、各自两条；"
-        "本学段确实没有内容的 %d 个分支（线性代数、微积分、拓扑学 …）压成一行结构位小字，不占条数。"
+        "<b>%d 个子分支</b>（算术 / 数论 / 初等代数 / 线性代数 / 几何 / 解析几何 / 微积分 / 微分方程 /"
+        " 组合数学 / 概率论 / 数理统计 / 数学思维与推理）。"
+        "子分支里有多个域的（算术 6 格、几何 2 格）再展开成<b>域行</b>，一个域一行、各自两条；"
+        "K-9 这 18 册确实没有内容的 <b>%d 个结构位</b>（拓扑学、微分几何、代数几何 …）压成一行小字，不占条数。"
         % (s["n_mar"], n_hs, s["n_books"], s["n_units"], s["n_our"], s["n_pri"], s["n_jun"],
-           s["n_sup"], s["rate"], len(rows), 23,
+           s["n_sup"], s["rate"], n_hs_books, n_hs_units, n_hs_sec, n_hs_our,
+           len(rows), 23,
            len(MT.BLOCKS),
-           sum(len(b.get("branches") or []) for b in MT.BLOCKS), n_struct))
+           sum(len(b.get("branches") or []) for b in MT.BLOCKS),
+           len(list(MT.iter_subs())), n_struct))
     notes = "\n".join([
         note("加减、乘除为什么不再各占一行",
              "Marble 把「数与运算」这一族切成六格<b>平级</b>域：数数与基数 %d、数的表示与位值 %d、"
@@ -380,17 +414,22 @@ def panel_math(s):
              "几乎每册都开一块，合起来就是我们条数多。"
              % (geo["mar"], geo["our"], mea["mar"], mea["our"],
                 geo["mar"], n_geo_pri, n_geo_jun)),
-        note("学段：它铺到 %d 岁，我们到 15 岁" % hs_hi,
-             "Marble 这 %d 条在 %d–%d 岁（整条落在 6 岁前的 %d 条，但从 6 岁前起编的有 %d 条）。"
-             "它能铺到 %d 岁，靠的是官方高中扩展 <code>data/marble_hs/topics_hs.json</code> 里的 "
-             "<b>Mathematics %d 条</b>（9–12 年级、%d–%d 岁、复用 %d 个域，锚点是 ccss-math 高中码"
-             "加 AP 微积分 / AP 预科 / IB 数学 AA HL），所以「它覆盖 3–18 岁到预科」在这科<b>成立</b>。"
-             "我们这边只到 15 岁：人教小学数学 12 册 + 初中 6 册；高中数学（人教 A 版 5 册、131 页）"
-             "已经有节页，但<b>概念层还没做</b>，没进这张图。所以高中这一段是<b>它有我没有</b>，"
-             "不是双方都空——这棵树上面那 %d 个结构位里，微积分、线性代数（矩阵与行列式）、"
-             "组合数学、微分方程它都已经有内容；我们补上高中概念层之后，它们会从结构位升成子分支。"
-             % (s["n_mar"], lo_mar, hi_mar, n_pre6, n_pre6_start, hs_hi, n_hs, hs_lo, hs_hi,
-                n_hs_dom, n_struct)),
+        note("学段两带：它 3–15 岁 ＋ 14–18 岁，我 6–15 岁 ＋ 15–18 岁",
+             "Marble 这条线是<b>两段</b>接起来的：上游 <b>%d 条</b>落在 %d–%d 岁（整条落在 6 岁前的 %d 条，"
+             "但从 6 岁前起编的有 %d 条），官方高中扩展 <code>data/marble_hs/topics_hs.json</code> 再补 "
+             "<b>Mathematics %d 条</b>（9–12 年级、%d–%d 岁、复用 %d 个域，锚点是 ccss-math 高中码加 "
+             "AP 微积分 / AP 预科 / IB 数学 AA HL）。我们这边同样是两段：人教小学数学 12 册 + 初中 6 册 = "
+             "<b>%d 条</b>（6–15 岁），高中数学人教 A 版 <b>%d 册 %d 章 %d 节</b> 已建概念层、切出 "
+             "<b>%d 条</b>（15–18 岁，D-730~736 落盘）。所以这科不再是「它有我没有」——现在两边都是两带，"
+             "高中段该逐域比一次，结果就在下面这张高中带上。"
+             % (s["n_mar"], lo_mar, hi_mar, n_pre6, n_pre6_start, n_hs, hs_lo, hs_hi,
+                n_hs_dom, s["n_our"], n_hs_books, n_hs_units, n_hs_sec, n_hs_our)),
+        note("高中带：六域逐条比，几何 2.5×、概率 3.5×、统计 2.5×",
+             "高中这一段它 104 条、我 214 条，但分布很不均匀（见下表）：%s。"
+             "读法同上面那张图——条数多不等于更深，只说明我们把同一块切得更碎（人教一册一章一节地切目标，"
+             "Marble 一条主题往往盖住一整章）。<b>微分方程</b>这一格是它有我无：人教 A 版没有独立的微分方程章，"
+             "斜率场与可分离方程只在导数应用里点到为止。"
+             % ("、".join("%s 它 %d 对我 %d" % (M.DOMAIN_CN.get(d, d), nn, o) for d, nn, o in hs_rows))),
         note("结构差异",
              "Marble 的 %d 条之间有 %s 条前置边（hard/soft + 一句理由），同一个概念可以跨年龄反复出现；"
              "我们一条概念绑一册教材的一条目标，没有前置边，先后关系只能从册次读。"
@@ -398,27 +437,30 @@ def panel_math(s):
              % (s["n_all"], "{:,}".format(s["n_edges"]))),
     ])
     return dict(
-        kicker="对照 ① · 人教版数学（小学 + 初中 18 册）× Marble Mathematics"
+        kicker="对照 ① · 人教版数学（小学 + 初中 18 册 ＋ 高中 5 册）× Marble Mathematics"
                "（上游 %d 条 + 高中扩展 %d 条）" % (s["n_mar"], n_hs),
-        h1="Marble 数学上游 %d 条，我们 18 册切成 %d 条" % (s["n_mar"], s["n_our"]),
+        h1="Marble 数学上游 %d 条 ＋ 高中 %d 条，我们 18 册 %d 条 ＋ 高中 %d 条"
+           % (s["n_mar"], n_hs, s["n_our"], n_hs_our),
         lede=lede,
         scope=("口径五条，改任何一条结论都会翻：<b>①</b> 每个教材主题只挂一个 Marble 域，"
                "挂法按 Marble 的切法（小数并进 Fractions、百分数并进 Ratio &amp; Proportion、"
                "运算律进 Mathematical Thinking），不按教材的切法；"
                "<b>②</b> Marble 侧取上游 Mathematics 全部 %d 条，<b>不切年龄带</b>——"
-               "因为我方是 18 册全域，切年龄就没有可比的一边；高中扩展那 %d 条不并入（我方高中"
-               "概念层未做，并进来只会变成单向的「它有我没有」），高中段单独一轮做；"
+               "因为我方是 18 册全域，切年龄就没有可比的一边；高中扩展那 %d 条不并进这张图与换算率"
+               "（图只画 K-9 那一层），高中段单列成上面那张<b>高中带</b>小表，逐域对 %d 对我 %d；"
                "<b>③</b> 我方 = 进图 %d 条 + 活动页补录 %d 条 = <b>%d 条</b>，activity / review 不入，"
                "「整理和复习」这类跨主题单元不挂域；<b>④</b> 湘教补充册（hn）不算「人教版数学」，"
                "单列在口径里、不进分母；<b>⑤</b> 块 / 分支 / 子分支三层与那 %d 个结构位是本页加的"
                "<b>展示层</b>，Marble 原表 %d 个 domain 平级无父级——三层只做小计与归位，"
                "条数、换算率、判定阈值一个字没改（唯一一处归位改动：因数与倍数→数论、位置与方向→解析几何）。"
-               % (s["n_mar"], n_hs, s["n_orig"], s["n_sup"], s["n_our"], n_struct, len(rows))),
+               % (s["n_mar"], n_hs, n_hs, n_hs_our, s["n_orig"], s["n_sup"], s["n_our"],
+                  n_struct, len(rows))),
         stats=[("Marble 数学", "上游 %d 条 + 高中 %d 条" % (s["n_mar"], n_hs)),
-               ("本项目人教", "%d 册 %d 条" % (s["n_books"], s["n_our"])),
-               ("学段", "它 3–18 岁 / 我 6–15 岁"),
-               ("树的层级", "3 块 / 8 子分支 / %d 行" % n_leaf),
+               ("本项目人教", "18 册 %d 条 + 高中 5 册 %d 条" % (s["n_our"], n_hs_our)),
+               ("学段", "它 3–15 ＋ 14–18 岁 / 我 6–15 ＋ 15–18 岁"),
+               ("树的层级", "3 块 / %d 子分支 / %d 行" % (len(list(MT.iter_subs())), n_leaf)),
                ("粒度换算率", "%.2f" % s["rate"])],
+        extra=hs_band,
         pill=("↗ 数学结构总图", "math-taxonomy.html", "只看分类、不含任何条数的纯结构页"),
         legend=[("light", "Marble Mathematics"), ("dark", "本项目（人教 18 册）"),
                 ("hatch", "斜纹 = 活动页补录"),
@@ -709,6 +751,7 @@ for i, s in enumerate(S.SCOPES):
   <p class="lede">%(lede)s</p>
   <p class="scope">%(scope)s</p>
   <ul class="stats">%(stats)s</ul>
+  %(extra)s
   %(chartbox)s
   %(legend)s
   <div class="notes">
@@ -717,7 +760,7 @@ for i, s in enumerate(S.SCOPES):
   </div>
   </div>""" % dict(on="" if i == 0 else " hidden", id=s["id"], kicker=p["kicker"], h1=p["h1"],
                     lede=p["lede"], scope=p["scope"], stats=stat_html,
-                    chartbox=chartbox, legend=legend_html, notes=p["notes"]))
+                    chartbox=chartbox, extra=p.get("extra", ""), legend=legend_html, notes=p["notes"]))
 
 # 页签照首页那副骨架：role=tab + aria-selected，右上角一枚 <em> 记 Marble 侧条数
 tab_html = "".join(
@@ -778,6 +821,17 @@ HTML = """<!DOCTYPE html>
   font:400 13px/1.9 "Microsoft YaHei",sans-serif;color:#5c5c64;
   border-top:1px solid var(--line-soft)}
 .note:first-of-type{border-top:none}
+/* 高中带小表（D-737）：图只画 K-9 那一层，高中 104 对 214 摆成一张窄表，跟着图后面 */
+.hstb{margin:10px 0 0;border-collapse:collapse;font:400 12px/1.7 "Microsoft YaHei",sans-serif;
+  width:auto;max-width:560px}
+.hstb th{font:600 10.6px/1.8 "Microsoft YaHei",sans-serif;letter-spacing:.1em;color:#9a9aa2;
+  text-align:left;padding:0 10px 4px;border-bottom:1px solid var(--line)}
+.hstb th:nth-child(2),.hstb th:nth-child(3){text-align:right;width:64px}
+.hstb td{padding:4px 10px;border-bottom:1px solid var(--line-soft);color:#5c5c64}
+.hstb td.d{color:#2b2b33}
+.hstb td.d i{font-style:normal;color:#9a9aa2;font-size:10.6px;margin-left:6px}
+.hstb td:nth-child(2),.hstb td:nth-child(3){text-align:right;font-variant-numeric:tabular-nums}
+.hstb tr.sum td{border-bottom:none;font-weight:600;color:#2b2b33}
 .note b{font-weight:600;color:var(--blue-deep)}
 footer code{font-size:11.5px;color:#6a6a72}
 footer a{border-bottom:1px solid var(--blue-tag)}

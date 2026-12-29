@@ -280,7 +280,8 @@ def build_math():
                      "ratio": r["ratio"], "want": r["want"]})
     rows.sort(key=lambda x: (-x["mar"], x["domain"]))
     return dict(
-        id="math", kind="math", title="数学（人教 18 册）", band="它 3–18 岁 · 我 6–15 岁",
+        id="math", kind="math", title="数学（人教 18 册 ＋ 高中 5 册）",
+        band="它 3–15 岁 ＋ 14–18 岁 · 我 6–15 岁 ＋ 15–18 岁",
         tree=tree, leaves=leaves, blocks=blocks, rows=rows,
         n_mar=len(M.mall), n_our=len(main) + len(sup),
         n_orig=len(main), n_sup=len(sup), rate=rate,
