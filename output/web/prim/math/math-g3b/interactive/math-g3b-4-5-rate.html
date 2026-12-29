@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>面积单位间的进率 · 互动课件（三年级下册 4.5）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--orange:#c2410c;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>4.5 面积单位间的进率 · 互动课件</h1>
+ <div class="sub">人教版三年级下册 · 第四单元 图形的面积 教材第 58–59 页 ｜ 1 平方分米＝100 平方厘米、1 平方米＝100 平方分米的算理与换算</div></div>
+ <div class="crumb">配套节页：《4.5 面积单位间的进率》（三年级下册） ｜ “做一做”保持纸笔</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 三年级下册 · 4.5 面积单位进率（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,10,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||15)/2-1,label,{"font-size":o.fs||15,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+const STEPS=[
+ {tab:"1 平方分米→平方厘米",title:"活动 1 · 1 平方分米等于多少平方厘米",pill:"算理",desc:"同一个正方形，用分米量和用厘米量，面积单位不同、数也不同。",tips:"边长 10 厘米，就是 10×10＝100 个 1 平方厘米。",expr:"1 dm²＝100 cm²",ruleTitle:"进率 100 的由来",rule:"边长 1 分米的正方形，面积是 1 平方分米；换成厘米，边长是 10 厘米，面积是 10×10＝100 平方厘米。所以 1 平方分米＝100 平方厘米。",scope:"对应教材第 58 页例（边长 1 分米 / 10 厘米的大正方形）。"},
+ {tab:"2 平方米→平方分米",title:"活动 2 · 类推 1 平方米＝100 平方分米",pill:"类推",desc:"按照上一页的方法，把米换成分米，自己推一推。",tips:"1 米＝10 分米，10×10＝100。",expr:"1 m²＝100 dm²",ruleTitle:"相邻面积单位进率",rule:"因为 1 米＝10 分米、1 分米＝10 厘米，相邻两个长度单位进率是 10；面积是边长×边长，所以相邻两个面积单位的进率是 10×10＝100。",scope:"对应教材第 58–59 页“1 平方米等于多少平方分米”。"},
+ {tab:"3 换算与对比",title:"活动 3 · 单位换算，分清长度与面积",pill:"换算",desc:"用“几个 100”想换算；再比一比长度进率 10 和面积进率 100。",tips:"大单位→小单位乘 100；小单位→大单位除以 100。",expr:"4 m²＝400 dm²　600 cm²＝6 dm²",ruleTitle:"换算方法",rule:"1 平方米是 100 平方分米，4 平方米就是 4 个 100；100 平方厘米是 1 平方分米，600 平方厘米里有 6 个 100。长度相邻进率是 10，面积相邻进率是 100。",scope:"对应教材第 59 页 4 m²、600 cm² 换算与“想一想”。"},
+ {tab:"4 小结核对",title:"活动 4 · 随堂核对",pill:"4 题",desc:"完成 4 题核对，答完显示得分。",tips:"面积进率是 100，别和长度的 10 混淆。",expr:"dm²—100→cm²　m²—100→dm²",ruleTitle:"核对建议",rule:"相邻面积单位进率为 100；换算时先想“1 个大单位等于多少个小单位”，再乘或除以 100。",scope:"核对题依据第 58–59 页编制。"}
+];
+const state={step:0,s1:0,s2:0,cs:0,sub:"conv",score:0,picks:{}};
+const QUIZ=[
+ {q:"1 平方分米＝（ ）平方厘米。",opts:["10","100","1000","1"],ans:1,why:"边长 10 厘米，10×10＝100。"},
+ {q:"1 平方米＝（ ）平方分米。",opts:["10","100","1000","10000"],ans:1,why:"1 米＝10 分米，10×10＝100。"},
+ {q:"4 平方米＝（ ）平方分米。",opts:["40","400","4000","4"],ans:1,why:"4 个 100 平方分米是 400。"},
+ {q:"600 平方厘米＝（ ）平方分米。",opts:["6","60","600","6000"],ans:0,why:"600 里有 6 个 100，即 6 平方分米。"}
+];
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,34,10,"#fff","#99f6e4",1.5);tx(g,78,245,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*17:567,l,{"font-size":14,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function grid10(g,gx,gy,cell,fillAll,lineColor){
+ for(let r=0;r<10;r++)for(let c=0;c<10;c++){if(fillAll)rc(g,gx+c*cell+1,gy+r*cell+1,cell-2,cell-2,1,"#ccfbf1","#99f6e4",0.8);}
+ rc(g,gx,gy,cell*10,cell*10,2,"none","#0f766e",2);
+ for(let c=1;c<10;c++)el("line",{x1:gx+c*cell,y1:gy,x2:gx+c*cell,y2:gy+cell*10,stroke:lineColor||"#5eead4","stroke-width":1},g);
+ for(let r=1;r<10;r++)el("line",{x1:gx,y1:gy+r*cell,x2:gx+cell*10,y2:gy+r*cell,stroke:lineColor||"#5eead4","stroke-width":1},g);
+}
+function draw(g,i){card(g);if(i===0)d1(g);if(i===1)d2(g);if(i===2)d3(g);if(i===3)d4(g);}
+function nextBtn(g,act,s,max){btn(g,470,262,134,32,s>=max?"已完成":"下一步",act,null,s<max,{fs:13});btn(g,380,262,82,32,"重置",act==="n1"?"r1":"r2",null,false,{fs:13});}
+/* 活动1 */
+function d1(g){
+ stem(g,"同一个大正方形，两种单位来量。");
+ nextBtn(g,"n1",state.s1,3);
+ const gx=84,gy=308,cell=19;
+ if(state.s1>=2)grid10(g,gx,gy,cell,state.s1>=3);
+ else{rc(g,gx,gy,cell*10,cell*10,2,state.s1>=1?"#ccfbf1":"#fff","#0f766e",2);}
+ tx(g,gx+95,520,"边长 1 分米 ＝ 10 厘米",{"font-size":14,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ /* 算法卡 A */
+ rc(g,296,306,308,86,12,"#fff","#99f6e4",1.4);
+ tx(g,314,332,"用分米算",{"font-size":14,"font-weight":800,fill:"#0f766e"});
+ if(state.s1>=1){tx(g,314,368,"1×1＝1（平方分米）",{"font-size":19,"font-weight":900,fill:"#166534"});}else{tx(g,314,366,"先想：边长是 1 分米",{"font-size":14,fill:"#94a3b8"});}
+ /* 算法卡 B */
+ rc(g,296,404,308,104,12,"#fff","#fed7aa",1.4);
+ tx(g,314,430,"用厘米算",{"font-size":14,"font-weight":800,fill:"#9a3412"});
+ if(state.s1>=2){tx(g,314,462,"10×10＝100",{"font-size":20,"font-weight":900,fill:"#9a3412"});if(state.s1>=3)tx(g,314,490,"＝100（平方厘米）",{"font-size":16,"font-weight":800,fill:"#166534"});else tx(g,314,490,"每行 10 个，有 10 行",{"font-size":13,fill:"#94a3b8"});}
+ else{tx(g,314,464,"换成厘米，边长是多少？",{"font-size":14,fill:"#94a3b8"});}
+ if(state.s1>=3){tx(g,gx+95,gy+95,"100",{"font-size":30,"font-weight":900,"text-anchor":"middle",fill:"#0f766e",opacity:.55});}
+ const {kx,ky}=ctrl(g,"算理");
+ rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);
+ wt(g,"边长 1 分米的正方形：\n· 用分米：1×1＝1 dm²\n· 用厘米：10×10＝100 cm²\n同一个面，所以 1 dm²＝100 cm²。",kx+34,ky+86,224,23,13.5,"#374151");
+ bar(g,state.s1>=3?"1 平方分米＝100 平方厘米。":"点“下一步”，先看用分米算，再换成厘米数格。",state.s1>=3);
+}
+/* 活动2 */
+function d2(g){
+ stem(g,"把米换成分米，用同样的方法推一推。");
+ nextBtn(g,"n2",state.s2,3);
+ const gx=84,gy=308,cell=19;
+ if(state.s2>=1)grid10(g,gx,gy,cell,state.s2>=3);
+ else rc(g,gx,gy,cell*10,cell*10,2,"#fff","#0f766e",2);
+ tx(g,gx+95,520,"边长 1 米 ＝ 10 分米",{"font-size":14,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ const rows=[["① 1 米＝10 分米",state.s2>=1],["② 10×10＝100（平方分米）",state.s2>=2],["③ 1 平方米＝100 平方分米",state.s2>=3]];
+ rows.forEach((r,i)=>{const y=306+i*68;rc(g,296,y,308,58,12,r[1]?"#f0fdfa":"#fff",r[1]?"#5eead4":"#e5e7eb",1.4);tx(g,314,y+36,r[1]?r[0]:"？",{"font-size":16,"font-weight":800,fill:r[1]?"#166534":"#cbd5e1"});});
+ if(state.s2>=3)tx(g,gx+95,gy+95,"100",{"font-size":30,"font-weight":900,"text-anchor":"middle",fill:"#0f766e",opacity:.55});
+ const {kx,ky}=ctrl(g,"类推");
+ rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);
+ wt(g,"相邻长度单位进率是 10：\n1 m＝10 dm，1 dm＝10 cm。\n面积要“长×宽”，所以进率是 10×10＝100。",kx+34,ky+86,224,23,13.5,"#374151");
+ bar(g,state.s2>=3?"1 平方米＝100 平方分米；相邻面积单位进率都是 100。":"点“下一步”，自己推出 1 平方米等于多少平方分米。",state.s2>=3);
+}
+/* 活动3 */
+function d3(g){
+ btn(g,60,262,150,32,"单位换算","sub","conv",state.sub==="conv",{fs:13});
+ btn(g,220,262,150,32,"长度 vs 面积","sub","cmp",state.sub==="cmp",{fs:13});
+ if(state.sub==="conv"){
+  btn(g,470,262,134,32,state.cs>=2?"已完成":"下一步","n3",null,state.cs<2,{fs:13});
+  /* 左例 4m² */
+  rc(g,60,306,262,200,12,"#fff","#99f6e4",1.4);
+  tx(g,191,332,"4 平方米＝（ ）平方分米",{"font-size":14.5,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+  if(state.cs>=1){
+   const bs=48,x0=138,y0=348;
+   for(let i=0;i<4;i++){const x=x0+(i%2)*(bs+10),y=y0+Math.floor(i/2)*(bs+10);rc(g,x,y,bs,bs,8,"#ccfbf1","#0f766e",1.5);tx(g,x+bs/2,y+bs/2+5,"100",{"font-size":15,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});}
+   tx(g,191,470,"每个 1 m²＝100 dm²",{"font-size":12.5,"text-anchor":"middle",fill:"#64748b"});
+  }else tx(g,191,408,"先想：1 平方米＝？平方分米",{"font-size":13.5,"text-anchor":"middle",fill:"#94a3b8"});
+  if(state.cs>=2)tx(g,191,494,"4×100＝400（平方分米）",{"font-size":16,"font-weight":900,"text-anchor":"middle",fill:"#166534"});
+  /* 右例 600cm² */
+  rc(g,342,306,262,200,12,"#fff","#fed7aa",1.4);
+  tx(g,473,332,"600 平方厘米＝（ ）平方分米",{"font-size":14.5,"font-weight":800,"text-anchor":"middle",fill:"#9a3412"});
+  if(state.cs>=1){
+   const bs=48,x0=395,y0=348;
+   for(let i=0;i<6;i++){const x=x0+(i%3)*(bs+6),y=y0+Math.floor(i/3)*(bs+10);rc(g,x,y,bs,bs,8,"#ffedd5","#c2410c",1.5);tx(g,x+bs/2,y+bs/2+5,"100",{"font-size":14,"font-weight":900,"text-anchor":"middle",fill:"#9a3412"});}
+   tx(g,473,470,"每 100 cm²＝1 dm²",{"font-size":12.5,"text-anchor":"middle",fill:"#64748b"});
+  }else tx(g,473,408,"先想：100 平方厘米＝1 平方分米",{"font-size":13.5,"text-anchor":"middle",fill:"#94a3b8"});
+  if(state.cs>=2)tx(g,473,494,"600 里有 6 个 100 → 6",{"font-size":16,"font-weight":900,"text-anchor":"middle",fill:"#166534"});
+  const {kx,ky}=ctrl(g,"换算");
+  rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);
+  wt(g,"大单位 → 小单位：乘 100。\n小单位 → 大单位：除以 100。\n先找“1 个大单位＝多少个小单位”，再数有几个。",kx+34,ky+86,224,23,13.5,"#374151");
+  bar(g,state.cs>=2?"4 m²＝400 dm²；600 cm²＝6 dm²。":"点“下一步”，用“几个 100”来想。",state.cs>=2);
+ }else{
+  /* 长度 vs 面积 */
+  rc(g,60,306,258,200,12,"#fff","#99f6e4",1.4);
+  tx(g,189,330,"长度：1 分米＝10 厘米",{"font-size":14,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+  const lx=82,ly=386,seg=21;
+  for(let i=0;i<10;i++){rc(g,lx+i*seg,ly,seg,26,0,i%2?"#ccfbf1":"#f0fdfa","#0f766e",1);}
+  tx(g,lx+105,440,"10 个 1 厘米",{"font-size":13,"text-anchor":"middle",fill:"#374151"});
+  tx(g,189,478,"长度相邻进率是 10",{"font-size":15,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+  rc(g,338,306,266,200,12,"#fff","#fed7aa",1.4);
+  tx(g,471,330,"面积：1 平方分米＝100 平方厘米",{"font-size":13.5,"font-weight":800,"text-anchor":"middle",fill:"#9a3412"});
+  grid10(g,401,340,14,true);
+  tx(g,471,498,"10×10＝100 个 1 平方厘米",{"font-size":12,"text-anchor":"middle",fill:"#374151"});
+  const {kx,ky}=ctrl(g,"对比");
+  rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);
+  wt(g,"长度是“一条线”，1 分米里有 10 个 1 厘米，进率 10。\n面积是“一个面”，1 平方分米里有 10×10 个 1 平方厘米，进率 100。",kx+34,ky+86,224,23,13.5,"#374151");
+  bar(g,"长度进率 10，面积进率 100，不要混淆。",true);
+ }
+}
+/* 活动4 */
+function d4(g){
+ rc(g,60,232,876,120,14,"#f0fdfa","#99f6e4",1.5);tx(g,84,266,"进率链",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ rc(g,84,282,250,52,10,"#fff","#99f6e4",1.3);tx(g,209,314,"1 dm² ＝ 100 cm²",{"font-size":16,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ rc(g,355,282,250,52,10,"#fff","#99f6e4",1.3);tx(g,480,314,"1 m² ＝ 100 dm²",{"font-size":16,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ rc(g,626,282,250,52,10,"#fff","#fed7aa",1.3);tx(g,751,314,"相邻面积进率 100",{"font-size":16,"font-weight":800,"text-anchor":"middle",fill:"#9a3412"});
+ rc(g,60,372,876,150,14,"#fffbeb","#fde68a",1.5);tx(g,84,404,"换算口诀",{"font-size":17,"font-weight":800,fill:"#92400e"});
+ wt(g,"大单位化小单位，乘进率 100（如 4 m²＝400 dm²）；小单位化大单位，除以进率 100（如 600 cm²＝6 dm²）。注意：长度相邻单位进率是 10，面积相邻单位进率是 100。",84,432,828,24,15,"#78350f");
+}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="n1"){state.s1=Math.min(3,state.s1+1);render();}
+ else if(a==="r1"){state.s1=0;render();}
+ else if(a==="n2"){state.s2=Math.min(3,state.s2+1);render();}
+ else if(a==="r2"){state.s2=0;render();}
+ else if(a==="n3"){state.cs=Math.min(2,state.cs+1);render();}
+ else if(a==="sub"){state.sub=v;render();}});
+render();
+</script>
+</body>
+</html>
