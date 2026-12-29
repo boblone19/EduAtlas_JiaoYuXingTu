@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小数的近似数 · 互动课件（四年级下册 4.4）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--orange:#c2410c;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>4.4 小数的近似数 · 互动课件</h1>
+ <div class="sub">人教版四年级下册 · 第四单元 教材第 50–53 页 ｜ 四舍五入保留小数位数、末尾 0 与精确度、改写成“万/亿”作单位</div></div>
+ <div class="crumb">配套节页：《4.4 小数的近似数》（四年级下册） ｜ 练习十三保持纸笔</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 四年级下册 · 4.4 小数的近似数（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,10,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||15)/2-1,label,{"font-size":o.fs||15,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+const STEPS=[
+ {tab:"1 四舍五入",title:"活动 1 · 0.984 怎样取近似数（例 1）",pill:"保留位数",desc:"选择保留几位小数，先看尾数最高位，再决定“舍”还是“入”。",tips:"保留两位看千分位，保留一位看百分位。",expr:"0.984 ≈ 0.98 / 1.0 / 1",ruleTitle:"四舍五入法",rule:"求小数的近似数与整数相似，按需要用“四舍五入”法保留一定的小数位数：保留整数表示精确到个位，保留一位小数表示精确到十分位，保留两位小数表示精确到百分位。表示近似数时，小数末尾的 0 不能去掉。",scope:"对应教材第 50 页例 1 与“想一想”。"},
+ {tab:"2 改写万/亿",title:"活动 2 · 改写成“万”或“亿”作单位（例 2、3）",pill:"改写",desc:"在万位或亿位右边点上小数点，再添上单位；需要近似数时再四舍五入。",tips:"改写用等号，求近似数用约等号。",expr:"384400＝38.44 万",ruleTitle:"改写与求近似",rule:"把不是整万、整亿的数改写成用“万”或“亿”作单位的数，在万位或亿位右边点上小数点，添上“万”或“亿”字，大小不变，用等号；若还要保留一定小数位数，则再四舍五入，用约等号。",scope:"对应教材第 51 页例 2、例 3。"},
+ {tab:"3 精确度",title:"活动 3 · 1.0 和 1 一样精确吗？",pill:"末尾 0",desc:"观察数轴上近似数对应的取值范围，理解末尾的 0 表示精确度。",tips:"1.0 精确到十分位，1 精确到个位。",expr:"1.0 ≠ 1 的精确程度",ruleTitle:"末尾的 0 不能去掉",rule:"近似数 1.0 表示精确到十分位，取值范围更窄；1 表示精确到个位，范围更宽。因此 1.0 末尾的 0 不能去掉。",scope:"对应教材第 50 页“注意”；练习十三第 6 题。"},
+ {tab:"4 小结核对",title:"活动 4 · 随堂核对",pill:"4 题",desc:"完成 4 题核对，答完显示得分。",tips:"先定保留位数，再看后一位。",expr:"改写＝，近似≈",ruleTitle:"核对建议",rule:"保留到哪一位，就看它后一位上的数：小于 5 舍去，大于或等于 5 向前一位进 1；连续进位时注意末尾的 0。改写单位不改变大小用“＝”，取近似值用“≈”。",scope:"核对题依据第 50–51 页编制。"}
+];
+const DIG={
+ two:{watch:3,judge:"千分位上是 4，4＜5，把千分位及后面的数舍去。",res:"0.984 ≈ 0.98",note:"保留两位小数，精确到百分位。"},
+ one:{watch:2,judge:"百分位上是 8，8＞5，向十分位进 1；9＋1＝10，再向个位进 1。",res:"0.984 ≈ 1.0",note:"保留一位小数；十分位上的 0 不能去掉。"},
+ int:{watch:1,judge:"十分位上是 9，9＞5，向个位进 1。",res:"0.984 ≈ 1",note:"保留整数，精确到个位。"}
+};
+const REWRITE={
+ wan:{cards:["38 4400","38.4400 万","38.44 万"],sub:["分级：38 万 4400","万位右边点小数点","化简末尾的 0"],expr:"384400 km ＝ 38.44 万千米",note:"改写不改变大小，用等号。"},
+ yi:{cards:["7 7833 0000","7.7833 亿","≈ 7.8 亿"],sub:["分级：7 亿 7833 万","亿位右边点小数点","保留一位小数，四舍五入"],expr:"778330000 km ＝ 7.7833 亿千米 ≈ 7.8 亿千米",note:"先改写（＝），再求近似数（≈）。"}
+};
+const state={step:0,target:"two",ds:0,rw:"wan",rs:0,focus:"one",score:0,picks:{}};
+const QUIZ=[
+ {q:"0.984 保留两位小数约是（ ）。",opts:["0.99","0.98","1.0","0.9"],ans:1,why:"看千分位 4，小于 5 舍去，得 0.98。"},
+ {q:"0.984 保留一位小数约是（ ）。",opts:["0.9","1","0.98","1.0"],ans:3,why:"百分位 8 进 1，连续进位得 1.0；末尾的 0 表示精确到十分位，不能去掉。"},
+ {q:"384400 km 改写成用“万”作单位的数是（ ）万千米。",opts:["384.4","38.44","3.844","3844"],ans:1,why:"在万位右边点小数点：384400＝38.44 万。"},
+ {q:"778330000 km 保留一位小数约是（ ）亿千米。",opts:["7.7","8.0","7.8","7.78"],ans:2,why:"778330000＝7.7833 亿，百分位 8 进 1，得 7.8 亿。"}
+];
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,36,10,"#fff","#99f6e4",1.5);tx(g,78,246,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14.5);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*18:567,l,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function draw(g,i){card(g);if(i===0)d1(g);if(i===1)d2(g);if(i===2)d3(g);if(i===3)d4(g);}
+function d1(g){
+ stem(g,"小欣身高 0.984 m，按要求取近似数。");
+ const targets=[["two","保留两位"],["one","保留一位"],["int","保留整数"]];
+ targets.forEach(([k,l],i)=>btn(g,60+i*172,268,160,34,l,"tg",k,state.target===k,{fs:14}));
+ const D=DIG[state.target],s=state.ds;
+ /* 数位表 */
+ const xs=[104,224,344,464],w=96,y=312,h=66,names=["个位","十分位","百分位","千分位"],digits=["0","9","8","4"];
+ xs.forEach((x,i)=>{const watch=s>=1&&i===D.watch;
+  rc(g,x,y,w,h,10,watch?"#fff7ed":"#fff",watch?"#ea580c":"#99f6e4",watch?2.4:1.5);
+  tx(g,x+w/2,y+44,digits[i],{"font-size":30,"font-weight":900,"text-anchor":"middle",fill:watch?"#c2410c":"#0f766e"});
+  tx(g,x+w/2,y+88,names[i],{"font-size":13.5,"font-weight":700,"text-anchor":"middle",fill:"#475569"});});
+ tx(g,212,360,".",{"font-size":30,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+ /* 判定/结果卡 */
+ rc(g,60,416,544,108,12,"#fff","#99f6e4",1.4);
+ if(s===0){tx(g,332,462,"点击“下一步”，先找要观察的那一位。",{"font-size":16,"font-weight":700,"text-anchor":"middle",fill:"#94a3b8"});}
+ else if(s===1){tx(g,332,456,D.judge,{"font-size":15.5,"font-weight":800,"text-anchor":"middle",fill:"#9a3412"});tx(g,332,492,"再点一次，写出近似数。",{"font-size":13.5,"text-anchor":"middle",fill:"#64748b"});}
+ else{tx(g,332,458,D.res,{"font-size":27,"font-weight":900,"text-anchor":"middle",fill:"#166534"});tx(g,332,494,D.note,{"font-size":14,"font-weight":700,"text-anchor":"middle",fill:"#0f766e"});}
+ const {kx,ky}=ctrl(g,"分步");
+ btn(g,kx+18,ky+58,252,40,s>=2?"已完成":"下一步 →","dnext",null,s>=2,{fs:14});
+ btn(g,kx+18,ky+108,252,34,"重置","dreset",null,false,{fs:13});
+ rc(g,kx+18,ky+156,252,184,10,"#fff","#99f6e4",1.3);
+ let yy=ky+184;
+ ["① 确定保留几位。","② 看尾数最高位，判断舍或入。","③ 写出近似数，注意末尾 0。"].forEach((t,i)=>{if(i<=s)yy=wt(g,t,kx+34,yy,224,21,13.5,"#374151")+8;});
+ bar(g,s>=2?"四舍五入：小于 5 舍去，满 5 进 1。":"保留到哪一位，就看它后一位。",s>=2);
+}
+function stageCards(g,data,s){
+ const xs=[60,237,414],y=312,w=150,h=96;
+ xs.forEach((x,i)=>{const on=i<=s;
+  rc(g,x,y,w,h,12,on?"#f0fdf4":"#f8fafc",on?"#16a34a":"#e2e8f0",on?2:1.4);
+  tx(g,x+w/2,y+42,on?data.cards[i]:"？",{"font-size":data.cards[i].length>9?17:21,"font-weight":900,"text-anchor":"middle",fill:on?"#166534":"#cbd5e1"});
+  tx(g,x+w/2,y+74,on?data.sub[i]:"待揭示",{"font-size":12,"text-anchor":"middle",fill:on?"#0f766e":"#94a3b8"});
+  if(i<2){const ax=x+w+7,ay=y+h/2;el("path",{d:`M${ax},${ay-7} L${ax+16},${ay} L${ax},${ay+7} Z`,fill:i<s?"#16a34a":"#cbd5e1"},g);}});
+}
+function d2(g){
+ stem(g,"把不是整万、整亿的数改写成用“万”或“亿”作单位。");
+ btn(g,60,268,170,34,"384400 → 万","rw","wan",state.rw==="wan",{fs:13.5});
+ btn(g,242,268,180,34,"778330000 → 亿","rw","yi",state.rw==="yi",{fs:13.5});
+ const D=REWRITE[state.rw],s=state.rs;
+ stageCards(g,D,s);
+ rc(g,60,424,544,100,12,"#fff","#99f6e4",1.4);
+ tx(g,332,462,s>=2?D.expr:"点击“下一步”逐步改写",{"font-size":s>=2?18:16,"font-weight":900,"text-anchor":"middle",fill:s>=2?"#166534":"#94a3b8"});
+ if(s>=2)tx(g,332,498,D.note,{"font-size":14,"font-weight":700,"text-anchor":"middle",fill:"#0f766e"});
+ const {kx,ky}=ctrl(g,"分步");
+ btn(g,kx+18,ky+58,252,40,s>=2?"已完成":"下一步 →","rnext",null,s>=2,{fs:14});
+ btn(g,kx+18,ky+108,252,34,"重置","rreset",null,false,{fs:13});
+ rc(g,kx+18,ky+156,252,184,10,"#fff","#99f6e4",1.3);
+ let yy=ky+184;
+ (state.rw==="wan"?["① 四位一级分级：38 4400。","② 万位右边点小数点。","③ 38.4400 万化简为 38.44 万。"]:["① 分级：7 7833 0000。","② 亿位右边点小数点得 7.7833 亿。","③ 保留一位：7.7833 亿≈7.8 亿。"]).forEach((t,i)=>{if(i<=s)yy=wt(g,t,kx+34,yy,224,21,13.5,"#374151")+8;});
+ bar(g,"改写用“＝”，再取近似数用“≈”。",s>=2);
+}
+function numberLine(g,y,lo,hi,range,point,color,focus,label,rangeLabel){
+ const x0=70,x1=584,W=x1-x0;const X=v=>x0+(v-lo)/(hi-lo)*W;
+ el("line",{x1:x0,y1:y,x2:x1,y2:y,stroke:"#94a3b8","stroke-width":2},g);
+ [lo,range[0],range[1],hi].forEach(v=>{el("line",{x1:X(v),y1:y-7,x2:X(v),y2:y+7,stroke:"#64748b","stroke-width":1.5},g);tx(g,X(v),y+24,String(v),{"font-size":12.5,"text-anchor":"middle",fill:"#64748b"});});
+ el("rect",{x:X(range[0]),y:y-9,width:X(range[1])-X(range[0]),height:18,rx:5,fill:color,opacity:focus?0.28:0.1},g);
+ el("line",{x1:X(range[0]),y1:y,x2:X(range[1]),y2:y,stroke:color,"stroke-width":6,"stroke-linecap":"round",opacity:focus?1:0.3},g);
+ el("circle",{cx:X(point),cy:y,r:7,fill:"#dc2626",stroke:"#fff","stroke-width":2},g);
+ tx(g,X(point),y-16,"0.984",{"font-size":13,"font-weight":900,"text-anchor":"middle",fill:"#dc2626"});
+ tx(g,x0,y-20,label,{"font-size":14.5,"font-weight":800,fill:focus?color:"#94a3b8"});
+ tx(g,x1,y-20,rangeLabel,{"font-size":12.5,"text-anchor":"end",fill:focus?color:"#94a3b8"});
+}
+function d3(g){
+ stem(g,"同一个 0.984，保留位数不同，精确度也不同。");
+ btn(g,60,268,200,34,"保留一位 → 1.0","focus","one",state.focus==="one",{fs:13.5});
+ btn(g,272,268,200,34,"保留整数 → 1","focus","int",state.focus==="int",{fs:13.5});
+ numberLine(g,350,0.5,1.5,[0.95,1.05],0.984,"#0d9488",state.focus==="one","近似数 1.0（精确到十分位）","范围 0.95 ≤ x ＜ 1.05");
+ numberLine(g,452,0.5,1.5,[0.5,1.5],0.984,"#ea580c",state.focus==="int","近似数 1（精确到个位）","范围 0.5 ≤ x ＜ 1.5");
+ rc(g,60,492,544,32,10,"#fffbeb","#fde68a",1.4);
+ tx(g,332,514,"1.0 的范围更窄，所以末尾的 0 不能去掉。",{"font-size":14.5,"font-weight":800,"text-anchor":"middle",fill:"#92400e"});
+ const {kx,ky}=ctrl(g,"符号与做一做");
+ rc(g,kx+18,ky+58,252,252,10,"#fff","#99f6e4",1.3);
+ let yy=ky+86;
+ ["改写单位：大小不变，用“＝”。","取近似数：大小变化，用“≈”。","89921000 台＝8992.1 万台。","184965000 台≈1.85 亿台（保留两位）。"].forEach(t=>{yy=wt(g,t,kx+34,yy,224,22,13.5,"#374151")+10;});
+}
+function d4(g){rc(g,60,232,876,120,14,"#f0fdfa","#99f6e4",1.5);tx(g,84,266,"两步区分",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ rc(g,84,282,410,52,10,"#fff","#99f6e4",1.3);tx(g,100,305,"四舍五入取近似值",{"font-size":14.5,"font-weight":800,fill:"#0f766e"});tx(g,100,326,"看后一位：＜5 舍，≥5 入，用 ≈",{"font-size":13.5,fill:"#374151"});
+ rc(g,510,282,410,52,10,"#fff","#fed7aa",1.3);tx(g,526,305,"改写万 / 亿作单位",{"font-size":14.5,"font-weight":800,fill:"#9a3412"});tx(g,526,326,"点小数点加单位，大小不变，用 ＝",{"font-size":13.5,fill:"#374151"});
+ rc(g,60,372,876,150,14,"#fffbeb","#fde68a",1.5);tx(g,84,404,"精确度",{"font-size":17,"font-weight":800,fill:"#92400e"});
+ wt(g,"保留整数精确到个位，保留一位小数精确到十分位，保留两位小数精确到百分位。近似数末尾的 0 表示精确度，不能随意去掉。",84,432,828,24,15,"#78350f");}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="tg"){state.target=v;state.ds=0;render();}
+ else if(a==="dnext"){if(state.ds<2){state.ds++;render();}}
+ else if(a==="dreset"){state.ds=0;render();}
+ else if(a==="rw"){state.rw=v;state.rs=0;render();}
+ else if(a==="rnext"){if(state.rs<2){state.rs++;render();}}
+ else if(a==="rreset"){state.rs=0;render();}
+ else if(a==="focus"){state.focus=v;render();}});
+render();
+</script>
+</body>
+</html>
