@@ -23,7 +23,10 @@ OUT_CSV = os.path.join(ROOT, "data", "derived", "concepts.csv")
 # 初中三册按同一「入学 6 周岁、每年级一岁」的口径往外推：12–13 / 13–14 / 14–15。
 # 不加这一段，七年级概念的 age_start/age_end 会是 None，桥里 mid_unbridged（age_end≥12）就对不上。
 AGE = {1: (6, 7), 2: (7, 8), 3: (8, 9), 4: (9, 10), 5: (10, 11), 6: (11, 12),
-       7: (12, 13), 8: (13, 14), 9: (14, 15)}
+       7: (12, 13), 8: (13, 14), 9: (14, 15),
+       # 高中三册段（D-730）：高一 15–16、高二 16–17、高三 17–18，同一「入学 6 周岁」口径往外推。
+       # 这三档现在只在 math-a-* 的知识层里用到，接进对照是高中线单独一轮的事。
+       10: (15, 16), 11: (16, 17), 12: (17, 18)}
 PAGE_PATS = (r"[（(]\s*p\.?\s*(\d+)", r"p\.?\s*(\d+)", r"第\s*(\d+)\s*页", r"P(\d+)")
 SEM_CN = {"a": "上", "b": "下"}
 GR_CN = "一二三四五六七八九"          # 册次写法统一成「三年级上」，不用「3上」
@@ -86,11 +89,18 @@ def base(c, subject, name, text, typ, bid, grade, sem, page, source, origin, uni
 # ---------------- 数学 ----------------
 def collect_math():
     out = []
+    hs_on = bool(os.environ.get("MATH_HS"))
     for book in sorted(glob.glob(os.path.join(ROOT, "data", "derived", "math", "math-*"))):
         idx = os.path.join(book, "knowledge_index.json")
         if not os.path.exists(idx):
             continue
         d = json.load(open(idx, encoding="utf-8"))
+        # 高中 5 册（math-a-*）的知识层由 build_math_hs_knowledge.py 产出，最小字段里带 stage="hs"。
+        # 2026-12-29（D-730）：概念层先单独建好、默认不进总表——它一进来，所有吃 concepts.json
+        # 的页面（星图、链、判域、三份 Marble 报告）都会跟着动，那是高中线单独一轮的活。
+        # 要验高中这条链能不能通，临时跑：$env:MATH_HS=1; python scripts/build_concepts.py
+        if d.get("stage") == "hs" and not hs_on:
+            continue
         bid, grade, sem = d.get("book_id"), d.get("grade"), d.get("semester")
         for u in d.get("units", []) or []:
             for g in u.get("goals", []) or []:

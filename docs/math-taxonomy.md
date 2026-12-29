@@ -134,3 +134,40 @@ Marble 原表（`data/cache/marble/topics.json`）只有一层：12 个平级 do
   子分支 / 结构位」的横向树，**不含任何条数与对照**，单文件零 JS；`build_math_taxonomy_page.py`
   生成，`marble.html` 数学面板的口径行末尾有药丸链过去。
 
+
+## 八、高中段（10–12 年级）：怎么接进来（D-730 起）
+
+数学这条线原来只有 K-9（我方 18 册 / 6–15 岁）。高中段两边都有料，但**接法不一样**，先把话说清：
+
+- **Marble 侧已经现成**：`data/marble_hs/topics_hs.json` = Mathematics **104 条**，9–12 年级、
+  14–18 岁，复用上游 12 个域里的 6 个（Algebra 51 / Geometry 33 / Probability 7 /
+  Number Representation & Place Value 6 / Data & Statistics 6 / Mathematical Thinking 1），
+  每条至少认领一个 ccss-math 高中码或 AP 微积分 / AP 预科 / IB AA HL 锚点。它**不**并进
+  上游 514 条，也不改 `marble.html` 那 514 的条数与换算率。
+- **我方侧要自己建概念层**：人教 A 版 5 册共 **131 页 = 113 节 + 18 个章末小结**（必修一 24 节、
+  必修二 29 节、选必一 26 节、选必二 13 节、选必三 21 节）。这 5 册有节页、没有 `unit_goals.json`，
+  所以概念层是空的。
+
+接的顺序（每一步都能单独验收）：
+
+1. **底盘**（已做）：`scripts/build_math_hs_knowledge.py` 从节页的 `<h1 class="sec">` 与
+   `.sec-meta` 反推「章 → 节 → 印刷页」，产出 `data/derived/math/math-a-*/knowledge_index.json`，
+   与 `build_math_knowledge.py` 同构。章 = 单元（u1…un），节 = 课时点。一轮跑完 18 章 113 节。
+2. **写目标**：`data/knowledge/math-a-<code>/unit_goals.json`，按章编号 `u1/u2/…`，一条一句
+   「会 / 能 / 知道 / 理解」，`from` 写「节号 + 正文/例N（印刷页）」。样板 = 必修一第一章 26 条。
+3. **进总表**：`build_concepts.collect_math()` 认 `stage="hs"`，默认**跳过**（跑一次会把星图、链、
+   判域、三份 Marble 报告全带歪）；验链路时用 `$env:MATH_HS=1; python scripts/build_concepts.py`。
+   正式接入时删掉这条闸、同时重建全部下游页面，一次做完。
+4. **判域**：高中概念挂 Marble 域不能沿用 `unit_theme.UNIT_THEME`（那是 23 个小学 / 初中主题）。
+   新建 `data/derived/marble_map_hs.json`：章 / 节 → 6 个域之一（先章级别，再按节细化）。
+5. **改树**：20 个结构位里有 4 个该升成子分支——微积分（导数 / 极限 / 定积分 / 级数 13 条）、
+   线性代数（矩阵 / 行列式 / 线性变换 3 条）、组合数学（排列组合 / 二项式）、微分方程（斜率场与
+   可分离方程）。解析几何从「补位」变成双边都有（直线 / 圆 / 圆锥曲线 / 参数方程 / 极坐标）。
+   树一旦加子分支，`check()` 的口径 ①②（12 域、23 主题全覆盖）要扩成「K-9 + 高中」两段。
+6. **改面板与报告**：学段不再是一句话，而是两带（它 3–15 + 14–18，我 6–15 + 15–18）；判定阈值
+   按带给，不能把「小学段我粗」的结论套到高中段。
+
+**已知的坑**：① `AGE` 只到 9 年级，高中要 10–12（15–18 岁），已补；`GR_CN` 只有九个汉字，
+`lab()` 对 ≥10 年级会越界（现在数学侧不走 `lab()`，接英语/语文高中时才会踩到）。
+② `build_concepts` 的 `book_grade_sem` 只认 `x-g\d(a|b)`，`math-a-g1a` 这种册号匹配不上，
+所以高中册的 grade 一律从 `knowledge_index.json` 里读，不从册号推。
