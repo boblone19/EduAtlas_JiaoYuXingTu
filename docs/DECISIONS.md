@@ -17975,3 +17975,34 @@ marble.html 数学面板仍是「同样六年」的 K-9 口径（我 18 册 422 
 
 **没动的东西**：514 条的判定表 `marble_coverage.json`、`marble.html` 的面板两带表、`math-taxonomy.html`、
 concepts.json 一律未碰；`marble-cover.html` 原有 12 域区块的 CSS/JS 未改，只加了 tab 与区块。
+## D-739 概念表加第四格溯源：算术 8 行先标「出处（册·节·页）+ Marble 域·主题·evidence」（2026-12-29）
+
+**为什么要这一格**：做法列原先只写动作，读者分不清哪句来自人教例题、哪句是我照 Marble 的说法转的。
+设一格三栏各管一件事：做法＝可执行步骤（人教那套解法）；出处＝册·节·页；它那侧＝Marble 的域·主题名
+＋一句 `evidence` 意译。两样都上，不偏一边；对不上的就只留出处，不硬凑。
+
+**schema**：概念行从 3 元素扩到可选 4 元素，第 4 格 `{"src": "四上 1.1 …（p3–8）／…", "mr": {"d": 中文域名,
+"n": 英文主题名, "ev": 中文意译}}`。`check()` ⑥ 随之放宽：前三格照旧不许空；带第 4 格时 `src` 不许空，
+`mr` 若有则 `d`/`n`/`ev` 三项齐，缺一项报错（防页面上出现半行字）。
+
+**出处怎么核**：`data/sections/math-*.json` 的 `sections[].meta` 原文就是「X年级X册 · 单元 · 教材 第 a–b 页」，
+直接照着写；例题号只在 `interactive`/`addl` 的 `desc` 真写了「例 N」时才标，不推。算术 8 行落点：
+四上 1.1/1.3、二上 2.1/3.3、四下 3.1/3.2、五下 4.4/4.6/4.8/6.2、三下 7.1＋四下 4.1＋五上 3.2、
+六上 5.1/5.2、六下 4.1/4.8、六下 4.2/4.3。
+
+**Marble 怎么对**：`data/cache/marble/topics.json`（数学 514 条）挑域内最贴的主题，`evidence` 只意译不扩写。
+8 条：数与位值·Place value of each digit；乘除·All times tables to 12×12；乘除·Properties of Operations；
+分数·Fractions of a whole (age 10+)；分数·Decimal Notation；比与比例·Calculating Percentages；
+比与比例·Dividing Quantities by Ratio；代数·Solving Linear Equations（解比例本是内项积＝外项积的一元一次，
+故这一行落到代数，正好印证归属列写的「算术过渡到代数」）。
+
+**渲染**：`concept_table()` 在行下加一条 `tr.cxm`（`colspan=3`），两行小字「出处 …」「Marble 域 · 主题『…』」，
+10.7px 灰字，上一行的下边框让给这条（`tr.cxr.hasmeta`），读起来是「一行三格 + 脚注」而不是多开一列；
+打印时 9.6px、`break-before:avoid`，跟着上一行不拆页。
+
+**产物**：`scripts/math_taxonomy.py`（schema + ⑥）、`scripts/build_math_taxonomy_page.py`（`concept_meta()`
+／`concept_table()`／CSS 与打印）、`output/web/math-taxonomy.html`（74 KB、A4 14 页，比 D-735 多一页）、
+`docs/math-taxonomy.md`（字段表加第 4 格、七节加第 5 条写法规矩、⑥ 口径、八节现状）。
+
+**范围**：只动算术一张表（8 行）当样板，其余 11 张表仍是三格，按同一 schema 往后补（P1 例题号、P2 其余 11 表）。
+`marble.html` 与三份下游报告不读第 4 格，本轮未重建；经典定理那一条仍未落数据。

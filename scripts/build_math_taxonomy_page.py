@@ -67,6 +67,22 @@ def steps(text):
             % "".join("<li>%s</li>" % esc(p) for p in parts))
 
 
+def concept_meta(m):
+    """行下小字：教材出处 + Marble 对接（它那侧叫什么、落在什么能力上）。两样都缺就整行不出。"""
+    if not isinstance(m, dict):
+        return ""
+    bits = []
+    if (m.get("src") or "").strip():
+        bits.append('<span class="csrc">出处 %s</span>' % esc(m["src"]))
+    mr = m.get("mr") or {}
+    if mr:
+        bits.append('<span class="cmr">Marble %s · %s<i>「%s」</i></span>'
+                    % (esc(mr.get("d", "")), esc(mr.get("n", "")), esc(mr.get("ev", ""))))
+    if not bits:
+        return ""
+    return "".join(bits)
+
+
 def concept_table(rows):
     if not rows:
         return ""
@@ -74,8 +90,11 @@ def concept_table(rows):
          '<caption>概念 · 归属 · 做法</caption>',
          '<thead><tr><th>概念</th><th>归属</th><th>做法</th></tr></thead><tbody>']
     for r in rows:
-        h.append('<tr><td class="c1">%s</td><td class="c2">%s</td><td class="c3">%s</td></tr>'
-                 % (esc(r[0]), esc(r[1]), steps(r[2])))
+        meta = concept_meta(r[3]) if len(r) > 3 else ""
+        h.append('<tr class="cxr%s"><td class="c1">%s</td><td class="c2">%s</td><td class="c3">%s</td></tr>'
+                 % (" hasmeta" if meta else "", esc(r[0]), esc(r[1]), steps(r[2])))
+        if meta:
+            h.append('<tr class="cxm"><td colspan="3"><span class="cmeta">%s</span></td></tr>' % meta)
     h.append("</tbody></table></div>")
     return "".join(h)
 
@@ -296,6 +315,14 @@ CSS = """
   .cx td.c1{width:21%;font-weight:600;color:var(--ink)}
   .cx td.c2{width:24%;color:#5f5f67}
   .cx td.c3{width:55%;color:#4a4a52}
+  .cx tr.cxr.hasmeta td{border-bottom:none}
+  .cx tr.cxm td{padding:0 8px 7px;border-bottom:1px solid var(--line-soft);background:#fcfcfd}
+  .cx tr.cxm:last-child td{border-bottom:none}
+  .cmeta{display:block;font-size:10.7px;line-height:1.7;color:#8a8a92}
+  .cmeta span{display:block}
+  .cmeta .csrc{color:#6f6f77}
+  .cmeta .cmr{color:#5d6b7a}
+  .cmeta i{font-style:normal;color:#8a8a92}
   .st{margin:0;padding:0;list-style:none}
   .st li{position:relative;padding-left:13px;text-indent:0}
   .st li+li{margin-top:3px}
@@ -337,6 +364,8 @@ CSS = """
     .cx{font-size:10.4px}
     .cx thead{display:table-header-group}
     .cx tr{break-inside:avoid}
+    .cx tr.cxm{break-before:avoid;background:#fff}
+    .cmeta{font-size:9.6px;line-height:1.55;color:#6f6f77}
     .px{break-inside:avoid}
     .notes,footer{break-inside:avoid}
     .wrap{padding-bottom:0}
