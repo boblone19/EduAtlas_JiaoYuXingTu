@@ -18160,3 +18160,21 @@ K-9 那三行用 514 条里的 Coordinates (age 8+)／Coordinates in All Four Qu
 
 **坑**：`data/sections/math-*.json` 里六上与六下都有「鸽巢问题」一节（六上 6.3 在「复习与关联」下 p116–117、六下 5.1 在「数学广角」下 p67–70），组合表那行照实写了两处，未做取舍。DECISIONS 号已被并发线占到 D-743，本笔用 D-744。
 
+
+## D-745 三张表与覆盖率带的「我方节」都点得进节页：113/113 有页、474 条链接零断（2026-12-30）
+
+**背景**：D-742/D-743 把「我方节」从合成改成账本、又给表 C 补了这一列，但那一列只是文字——读者看到「必修第一册 2.3」，还得自己去 hs/math 里翻册找页。对位页的用处正是「从课标条目一路点到教材页」，所以补链接。
+
+**做法**（`scripts/marble_hs_view.py`）：
+
+- 新增 `sec_links()`：节 key（`g2c:7.4.1`）→ 页相对路径（`hs/math/math-a-g2c/math-a-g2c-18-4-1.html`）。**路径不靠拼常量**：按册目录里实际存在的文件名反推，章号在选必三册沿用全书连续编号（选必一 11–13、选必二 14–15、选必三 16–18），偏移量按 `min(文件章号) − min(节章号)` 现算，再逐节验文件存在。
+- 新增 `sec_item(s)`：有页给 `<a class="secs">`，无页退成 `<span>`，**宁缺不 404**。
+- 换三处：`secs_cell()`（表 A / 表 B）、表 C 的单元格、`_secs_cell()`（覆盖率页「高中带」逐条节列）——覆盖率页与对位页共用这一套，不各写一份。
+- 链接样式进共享 CSS：`a.secs` 下边一条 1px 实线 `#dfe3ea`，hover 转蓝；`a.secs i` 保留灰色小字。
+- 构建时打一行 `节页链接：113/113`，缺哪个节会列出来。
+
+**读数**：113 节全部有页；`marble-curriculum.html` 474 处链接（113 个唯一点）、`marble-cover.html` 96 处（67 个唯一点），两页断链均为 0（脚本 `E:\Temp\marble-skin\check_links_two.py` 逐个 `os.path.exists` 验）。
+
+**坑**：原先给整条 `.secs` 加 `white-space:nowrap`，1440px 下好看，窗口一窄（1000px×2 缩放）节名就顶出「我方节」列、压到 Marble 主题上；改成只有册·节号（`.secs i`）nowrap，节名允许折行。另：`md_section_curric()` 里表 C 那段一度丢了 `% (...)`，md 里印出字面 `%d`，已补。
+
+**影响面**：`marble-cover.html`、`marble-curriculum.html`、`marble_hs_view.py`、`marble-curriculum-map.md`；数据层不动，节页本身不动。

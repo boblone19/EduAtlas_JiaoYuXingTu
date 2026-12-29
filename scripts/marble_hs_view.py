@@ -198,7 +198,9 @@ CSS = """
 .hsb .st-junior{background:#e7f3ee;color:#2f7d5f}
 .hsb .st-none{background:#f2f3f5;color:#8a8d96}
 .hsb .secs{color:#3c4657}
-.hsb .secs i{color:#8f939c;font-style:normal;font-size:11.4px;padding-left:6px}
+.hsb a.secs{color:inherit;text-decoration:none;border-bottom:1px solid #dfe3ea}
+.hsb a.secs:hover{color:#1e63b0;border-bottom-color:#1e63b0}
+.hsb .secs i{color:#8f939c;font-style:normal;font-size:11.4px;padding-left:6px;white-space:nowrap}
 .hsb .basis{color:#9a9aa2;font-size:11.2px;white-space:nowrap}
 .hsb .sum td.tot{font-weight:600}
 </style>
@@ -219,11 +221,8 @@ def _age(a):
 def _secs_cell(r):
     if not r["sections"]:
         return "—"
-    parts = []
-    for s in r["sections"]:
-        parts.append('<span class="secs">%s <i>%s %s</i></span>'
-                     % (_esc(s["title"]), _esc(s["book"]), _esc(s["no"])))
-    return "<br>".join(parts)
+    # 覆盖率页这一带也点得进节页（D-744），与课标对位页同一套 sec_item()
+    return "<br>".join(sec_item(s) for s in r["sections"])
 
 
 def summary_table(d):
@@ -319,8 +318,7 @@ def secs_cell(row):
             _esc(EMPTY_KIND_CN.get(row.get("empty", ""), "无对应节")), _esc(why))
     out = []
     for s in row["sections"]:
-        out.append('<span class="secs">%s <i>%s %s</i></span>'
-                   % (_esc(s["title"]), _esc(s["book"]), _esc(s["no"])))
+        out.append(sec_item(s))
     if row.get("basis") == "单元对位":
         out.append('<i class="pg">按课标单元结构对位</i>')
     return "<br>".join(out)
@@ -328,6 +326,52 @@ def secs_cell(row):
 
 EMPTY_KIND_CN = {"activity": "教材以活动呈现", "reading": "教材作阅读材料",
                  "none": "教材不单列"}
+
+# ── 节 → 节页链接（D-744） ───────────────────────────────────────────────
+# 页里凡出现「我方节」，都点得进去。路径不靠猜：按册目录里实际存在的文件名反推，
+# 章号在选必三册沿用全书连续编号（选必一 11–13、选必二 14–15、选必三 16–18），
+# 偏移量按 min(文件章号) − min(节章号) 现算，算不出或不存在的节就不给链接（宁缺不 404）。
+MATH_WEB = os.path.join(ROOT, "output", "web", "hs", "math")
+_SEC_LINK = None
+
+
+def sec_links():
+    global _SEC_LINK
+    if _SEC_LINK is not None:
+        return _SEC_LINK
+    idx = {}
+    for bid, b in _load(MAPHS)["books"].items():
+        d = os.path.join(MATH_WEB, bid)
+        if not os.path.isdir(d):
+            continue
+        chs = []
+        for f in os.listdir(d):
+            if not f.endswith(".html") or f.endswith("-sum.html"):
+                continue
+            part = f[len(bid) + 1:-5].split("-")[0]
+            if part.isdigit():
+                chs.append(int(part))
+        mine = [int(s["no"].split(".")[0]) for u in b["units"] for s in u["sections"]]
+        if not chs or not mine:
+            continue
+        off = min(chs) - min(mine)
+        for u in b["units"]:
+            for s in u["sections"]:
+                parts = s["no"].split(".")
+                stem = "%s-%d-%s.html" % (bid, int(parts[0]) + off, "-".join(parts[1:]))
+                if os.path.exists(os.path.join(d, stem)):
+                    idx[s["key"]] = "hs/math/%s/%s" % (bid, stem)
+    _SEC_LINK = idx
+    return idx
+
+
+def sec_item(s):
+    """一个我方节 → 带链接的名字 + 册·节号；没有对应页就退成纯文字。"""
+    tail = "%s <i>%s %s</i>" % (_esc(s["title"]), _esc(s.get("book") or ""), _esc(s["no"]))
+    href = sec_links().get(s.get("key") or "")
+    if href:
+        return '<a class="secs" href="%s">%s</a>' % (_esc(href), tail)
+    return '<span class="secs">%s</span>' % tail
 
 
 def section_curric(cnmap, d):
@@ -377,7 +421,7 @@ def section_curric(cnmap, d):
 .hsb table.tB th:nth-child(2),.hsb table.tB td:nth-child(2){width:112px}
 .hsb table.tB th:nth-child(4),.hsb table.tB td:nth-child(4){width:24%}
 .hsb table.tB th:nth-child(5),.hsb table.tB td:nth-child(5){width:56px}
-.hsb table.tB .secs,.hsb table.tA .secs{white-space:nowrap}
+
 .hsb table.tB .basis,.hsb table.tA .basis{word-break:keep-all}
 .hsb table.tC{table-layout:fixed}
 .hsb table.tC th:nth-child(1),.hsb table.tC td:nth-child(1){width:116px}
@@ -385,7 +429,7 @@ def section_curric(cnmap, d):
 .hsb table.tC th:nth-child(3),.hsb table.tC td:nth-child(3){width:66px}
 .hsb table.tC th:nth-child(4),.hsb table.tC td:nth-child(4){width:24%}
 .hsb table.tC th:nth-child(6),.hsb table.tC td:nth-child(6){width:70px}
-.hsb table.tC .secs{white-space:nowrap}
+
 </style>"""]
     h.append('<h2>高中 · 必修 ＋ 选择性必修：课标 %d 条 → Marble %d 条 → 我方 %d 节 %d 条'
              '<span class="n">课标层已补</span></h2>'
@@ -484,9 +528,7 @@ def section_curric(cnmap, d):
         r = cov.get(t["id"]) or {}
         secs = r.get("sections") or []
         if secs:
-            cell = "<br>".join('<span class="secs">%s <i>%s %s</i></span>'
-                               % (_esc(s["title"]), _esc(s.get("book") or ""), _esc(s["no"]))
-                               for s in secs)
+            cell = "<br>".join(sec_item(s) for s in secs)
         elif r.get("state") == "junior":
             cell = '<i class="pg">初中已编，高中不复编</i>'
         else:
@@ -499,7 +541,13 @@ def section_curric(cnmap, d):
     h.append('</tbody></table>')
     h.append('<p class="lead">逐条覆盖判定（谁领走哪条、我方 113 节归 6 个域）在 '
              '<a href="marble-cover.html#hs">marble-cover.html</a> 的「高中 9–12 年级 / 预科」一带；'
-             '本节只做课标这一层。</p></section>')
+             '本节只做课标这一层。表里每个「我方节」都点得进节页，没对应页的退成纯文字。</p></section>')
+    keys = [s["key"] for b in _load(MAPHS)["books"].values()
+            for u in b["units"] for s in u["sections"]]
+    idx = sec_links()
+    miss = [k for k in keys if k not in idx]
+    print("节页链接：%d/%d%s" % (len(keys) - len(miss), len(keys),
+                            "" if not miss else "，缺 " + ", ".join(miss[:8])))
     return "".join(h)
 
 
@@ -534,7 +582,11 @@ def md_section_curric(cnmap, d):
          "课标不要求、教材却编了，这一列才是这张表的用处。"
          % (len(none_t), sum(1 for t in none_t if (cov.get(t["id"]) or {}).get("sections")),
             sum(1 for t in none_t if (cov.get(t["id"]) or {}).get("state") == "has"),
-            sum(1 for t in none_t if (cov.get(t["id"]) or {}).get("state") == "form")), ""]
+            sum(1 for t in none_t if (cov.get(t["id"]) or {}).get("state") == "form")),
+         "",
+         "三张表的「我方节」都是链接：113 节在 `output/web/hs/math/<册>/` 都有页，"
+         "路径按册目录实际文件名反推（选必三册章号沿用全书连续编号 11–18，偏移量现算），"
+         "找不到页就退成纯文字，不给 404。覆盖率页「高中带」的逐条节列走同一套。", ""]
     led = _load(SECS_LEDGER) if os.path.exists(SECS_LEDGER) else {"stats": {}}
     ls = led.get("stats") or {}
     L = [x % (ls.get("items", 0), (ls.get("byBasis") or {}).get("单元对位", 0),
