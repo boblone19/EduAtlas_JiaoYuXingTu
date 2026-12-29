@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>搭配问题· 互动课件（三年级上册 9.3）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--orange:#c2410c;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>9.3 搭配问题 · 互动课件</h1>
+ <div class="sub">人教版三年级上册 · 复习与关联（数学广角）教材第 101–103 页 ｜ 出行选择用加法（分类），服装搭配用乘法（分步），在连线与搭配树中数出 2×3＝6 种搭配</div></div>
+ <div class="crumb">配套节页：《9.3 搭配问题》（三年级上册） ｜ 挑战题与自我评价不在课件内作答</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 三年级上册 · 9.3 搭配问题（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,9,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||14)/2-1,label,{"font-size":o.fs||14,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+const STEPS=[
+ {tab:"1 出行选择",title:"活动 1 · 分类选择用加法",pill:"加法原理",desc:"从家到 A 市有 2 班飞机和 3 班高铁，只选一种方式，数一数一共有几种选择。",tips:"飞机和高铁是两类，把两类的数量合起来：2＋3＝5。",expr:"2 ＋ 3 ＝ 5（种）",ruleTitle:"分类用加法",rule:"完成一件事有几类不同的办法，每类办法都能独立完成，把各类办法的数量相加。出行时飞机有 2 班、高铁有 3 班，2＋3＝5（种）。",scope:"对应教材第 101 页出行情境与加法算式。"},
+ {tab:"2 服装搭配",title:"活动 2 · 分步搭配用乘法",pill:"乘法原理",desc:"2 件上装、3 件下装，上装和下装各选 1 件；先点一件上装，再点一件下装，连出所有搭配。",tips:"每件上装都能配 3 件下装，2 个 3 是 6：2×3＝6（种）。",expr:"2 × 3 ＝ 6（种）",ruleTitle:"分步用乘法",rule:"搭配服装要分两步：先选上装有 2 种，再选下装有 3 种；每件上装都对应 3 件下装，一共有 2 个 3，用乘法 2×3＝6（种）。可以用连线或搭配树不重不漏地数出来。",scope:"对应教材第 101–102 页服装图、尝试、搭配树与连线图。"},
+ {tab:"3 加法还是乘法",title:"活动 3 · 辨析思路",pill:"方法对比",desc:"先判断每件事是「分类选择」还是「分步完成」，再选加法或乘法。",tips:"分类相加，分步相乘。",expr:"分类 → 加　分步 → 乘",ruleTitle:"加法与乘法的区别",rule:"分类选择（选一种即可）用加法；需要先后完成几步、每步都有若干选择时用乘法。例如出行选交通方式是分类，服装搭配要先选上装再选下装是分步。",scope:"对应教材第 102 页「反思」。"},
+ {tab:"4 小结核对",title:"活动 4 · 随堂核对",pill:"4 题",desc:"完成 4 题核对，答完显示得分。",tips:"先想是分类还是分步。",expr:"分类加，分步乘",ruleTitle:"核对建议",rule:"数搭配时按顺序连线或画搭配树，做到不重复、不遗漏；分类问题用加法，分步问题用乘法。",scope:"核对题依据第 101–103 页编制。"}
+];
+const state={step:0,trip:0,u:null,combos:{},judge:{},score:0,picks:{}};
+const CAP1=["飞机 2 班、高铁 3 班，是两类方式。","只选其中一种，把两类数量合起来。","2＋3＝5（种），分类选择用加法。"];
+const CAP2=["先选 1 件上装，再选 1 件下装。","每件上装都能配 3 件下装。","2 个 3 是 6，2×3＝6（种）。"];
+const CAP3=["分类完成一件事，用加法。","分两步完成搭配，用乘法。","先想「分类」还是「分步」。"];
+const JUDGE=[
+ {q:"从家到公园有 3 条公交、2 条地铁，选一种乘坐。",a:0,why:"公交和地铁是两类方式，选一种即可，用加法 3＋2。"},
+ {q:"3 件上衣和 4 条裤子，上衣和裤子各选一件搭配。",a:1,why:"先选上衣再选裤子，分两步，用乘法 3×4。"},
+ {q:"2 种主食和 3 种菜，各选一种组成套餐。",a:1,why:"选主食、选菜是两步，用乘法 2×3。"}
+];
+const QUIZ=[
+ {q:"2 班飞机和 3 班高铁都可以到达 A 市，一共有（ ）种出行选择。",opts:["5","6","4","3"],ans:0,why:"两类方式选一种，用加法 2＋3＝5。"},
+ {q:"2 件上装和 3 件下装，各选 1 件，一共有（ ）种搭配。",opts:["5","6","3","2"],ans:1,why:"每件上装配 3 件下装，2 个 3，2×3＝6。"},
+ {q:"服装搭配用乘法计算，是因为（ ）。",opts:["要分两步选择，有 2 个 3","把两类数量合起来","随便选一种","用减法更简单"],ans:0,why:"搭配分选上装、选下装两步，是 2 个 3，所以用乘法。"},
+ {q:"用 2、5、7 组成没有重复数字的两位数，一共能组成（ ）个。",opts:["6","3","4","5"],ans:0,why:"25、27、52、57、72、75，共 6 个（3×2）。"}
+];
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,34,10,"#fff","#99f6e4",1.5);tx(g,78,245,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*17:567,l,{"font-size":14,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function capList(g,kx,ky,caps,on){
+ rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);
+ caps.forEach((c,i)=>{const y=ky+92+i*72;const active=i===on;el("circle",{cx:kx+38,cy:y-5,r:11,fill:active?"#0d9488":"#ccfbf1"},g);tx(g,kx+38,y,String(i+1),{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:active?"#fff":"#0f766e"});wt(g,c,kx+58,y-12,196,18,12.5,active?"#0f766e":"#64748b");});
+}
+function draw(g,i){card(g);if(i===0)d1(g);if(i===1)d2(g);if(i===2)d3(g);if(i===3)d4(g);}
+/* 活动1 出行加法 */
+function d1(g){
+ stem(g,"从家到 A 市：2 班飞机、3 班高铁，只选一种。");
+ const n=state.trip;
+ /* 两类卡片 */
+ tx(g,78,286,"飞机（2 班）",{"font-size":14,"font-weight":800,fill:"#1d4ed8"});
+ for(let i=0;i<2;i++){const x=78+i*150,y=298;const on=n>i;rc(g,x,y,138,42,10,on?"#dbeafe":"#fff",on?"#2563eb":"#cbd5e1",1.5);tx(g,x+69,y+27,"飞机 "+(i+1),{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:on?"#1d4ed8":"#94a3b8"});}
+ tx(g,78,372,"高铁（3 班）",{"font-size":14,"font-weight":800,fill:"#c2410c"});
+ for(let i=0;i<3;i++){const x=78+i*150,y=384;const on=n>2+i;rc(g,x,y,138,42,10,on?"#ffedd5":"#fff",on?"#ea580c":"#cbd5e1",1.5);tx(g,x+69,y+27,"高铁 "+(i+1),{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:on?"#c2410c":"#94a3b8"});}
+ const done=n>=5;
+ rc(g,60,446,544,42,10,done?"#f0fdf4":"#f0fdfa",done?"#86efac":"#99f6e4",1.4);
+ tx(g,332,473,done?"2 ＋ 3 ＝ 5（种），分类选择用加法":"已数 "+n+" / 5 种方式，点「数一种」",{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:done?"#166534":"#0f766e"});
+ btn(g,60,494,120,30,"数一种","tripStep","1",false,{fs:14});
+ btn(g,190,494,96,30,"重置","tripReset",null,false,{fs:13.5});
+ tx(g,306,514,"飞机和高铁是两类，合起来数",{"font-size":13,fill:"#64748b"});
+ const {kx,ky}=ctrl(g,"加法要点");
+ capList(g,kx,ky,CAP1,done?2:(n>0?1:0));
+ bar(g,done?"2＋3＝5（种）：分类选择，用加法。":"一类一类数，再把两类数量相加。",done);
+}
+/* 活动2 搭配乘法 */
+const UPOS=[{x:90,y:290,c:"#fef3c7",s:"#d97706",t:"上装 1（黄）"},{x:90,y:380,c:"#fce7f3",s:"#db2777",t:"上装 2（粉）"}];
+const DPOS=[{x:430,y:280,c:"#dcfce7",s:"#16a34a",t:"下装 1（绿裙）"},{x:430,y:332,c:"#dbeafe",s:"#2563eb",t:"下装 2（蓝裤）"},{x:430,y:384,c:"#fce7f3",s:"#db2777",t:"下装 3（粉裙）"}];
+function d2(g){
+ stem(g,"先点一件上装，再点一件下装，连出所有搭配。");
+ const keys=Object.keys(state.combos);
+ /* 连线层（先画，压在卡片下） */
+ keys.forEach(k=>{const[u,d]=k.split("-").map(Number);const U=UPOS[u],D=DPOS[d];el("line",{x1:U.x+120,y1:U.y+27,x2:D.x,y2:D.y+20,stroke:"#0d9488","stroke-width":2.2,opacity:.75},g);});
+ /* 上装卡 */
+ UPOS.forEach((U,i)=>{const on=state.u===i;const gg=el("g",{"data-act":"pickU","data-val":i,style:"cursor:pointer"},g);rc(gg,U.x,U.y,120,54,10,U.c,on?U.s:"#cbd5e1",on?3:1.5);tx(gg,U.x+60,U.y+33,U.t,{"font-size":14,"font-weight":800,"text-anchor":"middle",fill:U.s});});
+ /* 下装卡 */
+ DPOS.forEach((D,i)=>{const gg=el("g",{"data-act":"pickD","data-val":i,style:"cursor:pointer"},g);const used=state.u!==null&&state.combos[state.u+"-"+i];rc(gg,D.x,D.y,130,40,10,D.c,used?"#0d9488":"#cbd5e1",used?2.6:1.5);tx(gg,D.x+65,D.y+25,D.t,{"font-size":13.5,"font-weight":800,"text-anchor":"middle",fill:D.s});});
+ /* 中间提示 */
+ tx(g,315,300,"搭配",{"font-size":13,fill:"#94a3b8","text-anchor":"middle"});
+ tx(g,315,320,"连线",{"font-size":13,fill:"#94a3b8","text-anchor":"middle"});
+ const n=keys.length,done=n>=6;
+ rc(g,60,446,544,42,10,done?"#f0fdf4":"#f0fdfa",done?"#86efac":"#99f6e4",1.4);
+ tx(g,332,473,done?"2 × 3 ＝ 6（种），每件上装配 3 件下装":"已搭配 "+n+" / 6；先选上装，再选下装",{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:done?"#166534":"#0f766e"});
+ btn(g,60,494,120,30,"全部连完","allCombo",null,false,{fs:14});
+ btn(g,190,494,96,30,"清空","clearCombo",null,false,{fs:13.5});
+ tx(g,306,514,state.u===null?"当前未选上装":"已选："+UPOS[state.u].t,{"font-size":13,"font-weight":700,fill:"#64748b"});
+ const {kx,ky}=ctrl(g,"乘法要点");
+ capList(g,kx,ky,CAP2,done?2:(n>0?1:0));
+ bar(g,done?"2×3＝6（种）：分步搭配，用乘法。":"按顺序连线，做到不重复、不遗漏。",done);
+}
+/* 活动3 辨析 */
+function d3(g){
+ stem(g,"先判断是「分类选择」还是「分步完成」。");
+ rc(g,60,262,262,76,12,"#eff6ff","#93c5fd",1.5);
+ tx(g,191,290,"分类选择",{"font-size":16,"font-weight":900,"text-anchor":"middle",fill:"#1d4ed8"});
+ tx(g,191,318,"出行 2＋3＝5",{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:"#1e40af","font-family":"Consolas,monospace"});
+ rc(g,342,262,262,76,12,"#f0fdfa","#5eead4",1.5);
+ tx(g,473,290,"分步搭配",{"font-size":16,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+ tx(g,473,318,"服装 2×3＝6",{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:"#115e59","font-family":"Consolas,monospace"});
+ JUDGE.forEach((it,i)=>{
+  const y=352+i*38;
+  rc(g,60,y,544,34,9,"#fff","#e5e7eb",1.3);
+  tx(g,78,y+22,(i+1)+". "+it.q,{"font-size":13.5,"font-weight":700,fill:"#1f2937"});
+  const pick=state.judge[i];
+  if(pick!==undefined){const ok=pick===it.a;tx(g,404,y+22,ok?"✓":"✗",{"font-size":16,"font-weight":900,"text-anchor":"middle",fill:ok?"#166534":"#dc2626"});}
+  btn(g,424,y+4,72,26,"加法","judge",i+":0",pick===0,{fs:13});
+  btn(g,504,y+4,80,26,"乘法","judge",i+":1",pick===1,{fs:13});
+ });
+ const done=JUDGE.every((it,i)=>state.judge[i]===it.a);
+ btn(g,60,494,96,30,"重置","judgeReset",null,false,{fs:13.5});
+ tx(g,172,514,"已判断 "+Object.keys(state.judge).length+" / 3",{"font-size":13,fill:"#64748b"});
+ const {kx,ky}=ctrl(g,"辨析方法");
+ capList(g,kx,ky,CAP3,done?2:(Object.keys(state.judge).length>0?1:0));
+ bar(g,done?"判断完成：分类用加法，分步用乘法。":"想一想每件事需要一步还是几步。",done);
+}
+/* 活动4 小结 */
+function d4(g){
+ rc(g,60,232,876,118,14,"#f0fdfa","#99f6e4",1.5);tx(g,84,264,"搭配问题",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ const cs=[["出行选择","分类相加 2＋3＝5"],["服装搭配","分步相乘 2×3＝6"],["数的方法","连线 / 搭配树"],["关键","分类 vs 分步"]];
+ cs.forEach((c,i)=>{const x=84+i*212;rc(g,x,280,196,54,10,"#fff","#99f6e4",1.3);tx(g,x+98,304,c[0],{"font-size":15.5,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});tx(g,x+98,326,c[1],{"font-size":12,"text-anchor":"middle",fill:"#374151","font-family":"Consolas,monospace"});});
+ rc(g,60,368,876,154,14,"#fffbeb","#fde68a",1.5);tx(g,84,400,"记忆小口诀",{"font-size":17,"font-weight":800,fill:"#92400e"});
+ wt(g,"分类完成用加法，分步搭配用乘法；数搭配，按顺序，连线画树不遗漏；先想分类还是分步，再选加法或乘法。",84,430,828,25,15,"#78350f");
+}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="tripStep"){state.trip=Math.min(5,state.trip+1);render();}
+ else if(a==="tripReset"){state.trip=0;render();}
+ else if(a==="pickU"){state.u=+v;render();}
+ else if(a==="pickD"){if(state.u!==null){state.combos[state.u+"-"+v]=true;}render();}
+ else if(a==="allCombo"){for(let u=0;u<2;u++)for(let d=0;d<3;d++)state.combos[u+"-"+d]=true;render();}
+ else if(a==="clearCombo"){state.combos={};state.u=null;render();}
+ else if(a==="judge"){const[i,k]=v.split(":");state.judge[i]=+k;render();}
+ else if(a==="judgeReset"){state.judge={};render();}});
+render();
+</script>
+</body>
+</html>
