@@ -32,6 +32,7 @@ BAR_W = 452
 BADGE_X = 760
 BADGE_W = 96
 ROW_H = 58
+GROUP_H = 46        # 一级分组带的高度（D-722：数学那块「父级小计 + 缩进子域」）
 TOP = 22
 
 M_LIGHT = "#bfe0f4"   # 它那条：浅蓝，取首页 --blue-tag
@@ -66,33 +67,46 @@ def chart(rows):
     """一张双条图。左 = Marble，右 = 我方；斜纹那段 = 活动页补录（只有小学那块有）。"""
     # 刻度必须按两侧最大取，不能只看 Marble 侧：
     # 科学那块物质与材料 82 条 > Marble 最大 59，只按 59 定标尺，我方那条会冲出图外压住徽章
-    mx = max(max(r["mar"] for r in rows), max(r["our"] for r in rows)) or 1
+    leaf = [r for r in rows if not r.get("group")]
+    mx = max(max(r["mar"] for r in leaf), max(r["our"] for r in leaf)) or 1
     unit = BAR_W / float(mx)
-    h = TOP + ROW_H * len(rows) + 46
+    h = TOP + sum(GROUP_H if r.get("group") else ROW_H for r in rows) + 46
     out = []
     A = out.append
     A('<defs><pattern id="hsup" width="8" height="8" patternUnits="userSpaceOnUse" '
       'patternTransform="rotate(45)">'
       '<line x1="0" y1="0" x2="0" y2="8" stroke="#f6f6f8" stroke-width="2.4" opacity=".75"/>'
       '</pattern></defs>')
+    y = TOP
     for i, r in enumerate(rows):
-        y = TOP + i * ROW_H
+        if r.get("group"):
+            # 一级分组带：只做小计，不画双条（父级的条数=几个孩子相加，画成条会和子域混读）
+            A('<rect x="0" y="%d" width="%d" height="%d" rx="4" fill="#f0f1f4"/>'
+              % (y + 6, W, GROUP_H - 14))
+            A('<text x="12" y="%d" font-size="13.5" font-weight="600" fill="%s">%s · %s</text>'
+              % (y + 26, INK, esc(r["cn"]), esc(r["en"])))
+            A('<text x="%d" y="%d" text-anchor="end" font-size="12" fill="#5f5f67">'
+              '它 %d 条 · 我 %d 条 · %d 个子域</text>'
+              % (W - 12, y + 26, r["mar"], r["our"], r["n"]))
+            y += GROUP_H
+            continue
+        tx = 18 if r.get("child") else 0
         ml = r["mar"] * unit
         ol = r["our"] * unit
         nm = wrap_name(r["domain"])
         sub = r["cn"] + ("（补录 %d）" % r["sup"] if r["sup"] else "")
         if len(nm) == 1:
-            A('<text x="0" y="%d" font-size="13.5" font-weight="600" fill="%s">%s</text>'
-              % (y + 14, INK, esc(nm[0])))
-            A('<text x="0" y="%d" font-size="12.5" fill="%s">%s</text>'
-              % (y + 32, SUB, esc(sub)))
+            A('<text x="%d" y="%d" font-size="13.5" font-weight="600" fill="%s">%s</text>'
+              % (tx, y + 14, INK, esc(nm[0])))
+            A('<text x="%d" y="%d" font-size="12.5" fill="%s">%s</text>'
+              % (tx, y + 32, SUB, esc(sub)))
         else:
-            A('<text x="0" y="%d" font-size="12.5" font-weight="600" fill="%s">%s</text>'
-              % (y + 11, INK, esc(nm[0])))
-            A('<text x="0" y="%d" font-size="12.5" font-weight="600" fill="%s">%s</text>'
-              % (y + 26, INK, esc(nm[1])))
-            A('<text x="0" y="%d" font-size="12.5" fill="%s">%s</text>'
-              % (y + 43, SUB, esc(sub)))
+            A('<text x="%d" y="%d" font-size="12.5" font-weight="600" fill="%s">%s</text>'
+              % (tx, y + 11, INK, esc(nm[0])))
+            A('<text x="%d" y="%d" font-size="12.5" font-weight="600" fill="%s">%s</text>'
+              % (tx, y + 26, INK, esc(nm[1])))
+            A('<text x="%d" y="%d" font-size="12.5" fill="%s">%s</text>'
+              % (tx, y + 43, SUB, esc(sub)))
         A('<rect x="%d" y="%d" width="%.1f" height="11" rx="3" fill="%s"/>'
           % (BAR_X, y + 8, max(ml, 2), M_LIGHT))
         if r["our"]:
@@ -138,13 +152,14 @@ def chart(rows):
           % (BADGE_X, y + 6, BADGE_W, bg, bd))
         A('<text x="%d" y="%d" text-anchor="middle" font-size="11.5" fill="%s">%s</text>'
           % (BADGE_X + BADGE_W / 2, y + 21, fg, txt))
-        if i:
+        if i and not rows[i - 1].get("group"):
             A('<line x1="0" y1="%d" x2="%d" y2="%d" stroke="%s"/>'
               % (y - 6, W, y - 6, LINE))
-    ay = TOP + ROW_H * len(rows) - 6
+        y += ROW_H
+    ay = y - 6
     A('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s"/>'
       % (BAR_X, ay, BAR_X + BAR_W, ay, LINE))
-    st = ticks(rows)
+    st = ticks(leaf)
     t = 0
     while t * unit <= BAR_W:
         x = BAR_X + t * unit
@@ -202,9 +217,25 @@ def panel_math(s):
         "Marble 数学全量 <b>%d 条</b>，我们人教 %d 册 %d 个单元切出 <b>%d 条</b>"
         "（小学 %d 条 / 初中 %d 条，其中活动页补录 %d 条），换算率 <b>%.2f</b>："
         "两边颗粒差不多一样粗，所以这一块可以逐个领域直接比，不用先做年龄折算。"
+        "它的 %d 个 domain 里同族的归在两道路组带下：数与运算 %d 个子域、测量·数据·概率 %d 个子域；"
+        "几何 / 代数 / 数学思维不成组，仍各自一行。"
         % (s["n_mar"], s["n_books"], s["n_units"], s["n_our"], s["n_pri"], s["n_jun"],
-           s["n_sup"], s["rate"]))
+           s["n_sup"], s["rate"], len(s["rows"]),
+           len(s["groups"][0]["kids"]), len(s["groups"][1]["kids"])))
     notes = "\n".join([
+        note("为什么上面多了两道分组带",
+             "Marble 原表（<code>topics.json</code>）的 %d 个数学 domain 是<b>平级</b>的，没有父级；"
+             "可它把「数与运算」这一个家族切成了六格（数数与基数 / 数的表示与位值 / 加减 / 乘除 / 分数 / 比与比例），"
+             "六格并排看着像六个平级学科。本页在上面加一层组带，把同族的合到一起："
+             "组带只做<b>小计</b>（它 %d 条 / 我 %d 条），子域下面仍然是它自己那两行条数与判定，"
+             "条数、换算率、徽章阈值一个字没改。"
+             % (len(s["rows"]), s["groups"][0]["mar"], s["groups"][0]["our"])),
+        note("两个可以翻的分组判断",
+             "「比与比例」挂在数与运算下——它讲的是数量之间的关系（倍数、单价、按比分配），不是式的运算；"
+             "若按「比例是函数的前置」把它挪到代数下，代数那行会从 %d 条变成 %d 条。"
+             "「概率」和测量、数据放在一组——小学到初中它都跟统计一起教；"
+             "要单列成第 6 个一级域也只动摆法，不动数。"
+             % (alg["mar"], alg["mar"] + rows["Ratio & Proportion"]["mar"])),
         note("几何那一行",
              "它 %d 条，我们 %d 条，判「我细得多」。它这 %d 条里有 %d 条落在 5–13 岁段、"
              "11–16 岁段只剩 %d 条；而教材的几何是逐年累加的（一年级认图形、四年级角与平行、"
@@ -232,13 +263,15 @@ def panel_math(s):
         kicker="对照 ① · 人教版数学（小学 + 初中 18 册）× Marble Mathematics（全量 514 条）",
         h1="Marble 数学切成 %d 条，我们 18 册切成 %d 条" % (s["n_mar"], s["n_our"]),
         lede=lede,
-        scope=("口径四条，改任何一条结论都会翻：<b>①</b> 每个教材主题只挂一个 Marble domain，"
+        scope=("口径五条，改任何一条结论都会翻：<b>①</b> 每个教材主题只挂一个 Marble domain，"
                "挂法按 Marble 的切法（小数并进 Fractions、运算律进 Mathematical Thinking），不按教材的切法；"
                "<b>②</b> Marble 侧取 Mathematics 全部 %d 条，<b>不切年龄带</b>——"
                "因为我方是 18 册全域，切年龄就没有可比的一边；"
                "<b>③</b> 我方 = 进图 %d 条 + 活动页补录 %d 条 = <b>%d 条</b>，activity / review 不入，"
                "「整理和复习」这类跨主题单元不挂域；<b>④</b> 湘教补充册（hn）不算「人教版数学」，"
-               "单列在口径里、不进分母。" % (s["n_mar"], s["n_orig"], s["n_sup"], s["n_our"])),
+               "单列在口径里、不进分母；<b>⑤</b> 两条分组带是本页加的<b>展示层</b>，"
+               "Marble 原表 %d 个 domain 平级无父级，组带只做小计，不新增、不合并任何一条。"
+               % (s["n_mar"], s["n_orig"], s["n_sup"], s["n_our"], len(s["rows"]))),
         stats=[("Marble 数学", "%d 条" % s["n_mar"]),
                ("本项目人教", "%d 册 %d 条" % (s["n_books"], s["n_our"])),
                ("小学 / 初中", "%d / %d 条" % (s["n_pri"], s["n_jun"])),
@@ -510,7 +543,7 @@ panels = []
 for i, s in enumerate(S.SCOPES):
     p = {"math": panel_math, "sci": panel_sci,
          "hist": panel_hist, "chn": panel_chn, "eng": panel_eng}[s["id"]](s)
-    h, svg = chart(s["rows"])
+    h, svg = chart(s.get("drawn") or s["rows"])
     chartbox = ('<div class="chart"><svg viewBox="0 0 %d %d" role="img" '
                 'aria-label="%s 的 domain 双条对照">\n%s\n  </svg></div>'
                 % (W, h, s["id"], svg))

@@ -115,6 +115,59 @@ def _finish(rows):
 
 
 # ---------------- 数学（人教 18 册 × Marble Mathematics 全量） ----------------
+#: 数学的父级分组（D-722：本页自己加的一层，Marble 原表 topics.json 只有 12 个平级
+#: domain，没有父级）。只给「真有多子域」的成组；单域不成组，仍按原样平铺，免得出现
+#: 「一个父级下面只有一个孩子」的空壳。组内顺序按学段先后排，不按条数排。
+MATH_GROUPS = [
+    (("Number & Operations", "数与运算"), [
+        "Counting & Cardinality",                 # 数数与基数（3–6 岁前数学）
+        "Number Representation & Place Value",    # 数的表示与位值
+        "Addition & Subtraction",                 # 加减
+        "Multiplication & Division",              # 乘除
+        "Fractions",                              # 分数（小数并在这里）
+        "Ratio & Proportion",                     # 比与比例：讲数量关系，不归代数
+    ]),
+    (("Measurement, Data & Probability", "测量 · 数据 · 概率"), [
+        "Measurement",                            # 测量
+        "Data & Statistics",                      # 数据与统计
+        "Probability",                            # 概率
+    ]),
+]
+
+
+def _math_draw(flat):
+    """把平铺的 12 个 domain 排成「组带 + 缩进子域」的绘制序列。
+
+    只重排、不合并：每一条子域的条数与判定原样带过去，父级那行只是它几个孩子的小计。
+    12 个域必须恰好覆盖一次——Marble 上游加域或改域名时这里会直接报错停下，
+    不静默漏画一格。
+    """
+    by = {r["domain"]: r for r in flat}
+    kids_all = [d for _, ks in MATH_GROUPS for d in ks]
+    missing = [d for d in by if d not in kids_all]
+    unknown = [d for d in kids_all if d not in by]
+    if unknown:
+        raise SystemExit("MATH_GROUPS 里的域在 Marble 表里找不到：%s" % "、".join(unknown))
+    if len(kids_all) != len(set(kids_all)):
+        raise SystemExit("MATH_GROUPS 里有域被挂进了两个组")
+    drawn, groups = [], []
+    for (en, cn), ks in MATH_GROUPS:
+        rs = [by[d] for d in ks if d in by]
+        if not rs:
+            continue
+        for r in rs:
+            r["child"] = True          # 画的时候缩进一等，跟「没成组的单域」区分开
+        g = {"group": True, "en": en, "cn": cn, "n": len(rs),
+             "mar": sum(r["mar"] for r in rs), "our": sum(r["our"] for r in rs),
+             "kids": [r["domain"] for r in rs]}
+        groups.append(g)
+        drawn.append(g)
+        drawn.extend(rs)
+    # 剩下的单域（几何 / 代数 / 数学思维）保持原排序，接在组后面
+    drawn.extend([r for r in flat if r["domain"] in missing])
+    return drawn, groups
+
+
 def _n_edges():
     deps = json.load(open(os.path.join(M.os.path.dirname(M.MARBLE), "dependencies.json"),
                           encoding="utf-8"))["dependencies"]
@@ -149,9 +202,11 @@ def build_math():
                "sup": sum(1 for c in sup if dom(c) == d)}
         row.update(judge(m, o, rate))
         rows.append(row)
+    flat = _finish(rows)
+    drawn, groups = _math_draw(flat)
     return dict(
         id="math", kind="math", title="数学（人教 18 册）", band="5–16 岁",
-        rows=_finish(rows), n_mar=len(M.mall), n_our=len(main) + len(sup),
+        rows=flat, drawn=drawn, groups=groups, n_mar=len(M.mall), n_our=len(main) + len(sup),
         n_orig=len(main), n_sup=len(sup), rate=rate,
         n_all=len(M.mall), n_edges=_n_edges(),
         n_books=len({c["book_id"] for c in main}),
