@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>除法· 互动课件（二年级上册 3.2）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>3.2 除法 · 互动课件</h1>
+ <div class="sub">人教版二年级上册 · 第三单元 1～6 的表内除法（教材第 37–38 页）｜ 平均分可以用除法表示；认识除号、被除数、除数和商，会读除法算式</div></div>
+ <div class="crumb">配套节页：《3.2 除法》（二年级上册） ｜ 求商用乘法口诀在 3.3，本课件只解决「除法是什么、各部分叫什么」</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 二年级上册 · 3.2 除法（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,9,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||14)/2-1,label,{"font-size":o.fs||14,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+const STEPS=[
+ {tab:"1 分竹笋引除法",title:"12 个竹笋，每 4 个放一盘",pill:"连减→除法",desc:"每放一盘就减去 4 个，看 12 里有几个 4；放完 3 盘，认识除法算式。",tips:"连减几次正好减完，商就是几。",ruleTitle:"除法是平均分的简便写法",rule:"12 个竹笋每 4 个放一盘：12−4−4−4＝0，放了 3 盘。可以用除法 12÷4＝3 表示，读作「12 除以 4 等于 3」。",scope:"对应教材第 37 页（g2a-3-2-p37）。",cap:["每盘放 4 个。","连减 3 次到 0。","12÷4＝3。"]},
+ {tab:"2 算式各部分",title:"除法算式各部分的名称",pill:"被除数·商",desc:"点一点算式中的 12、÷、4、3，认识被除数、除号、除数和商。",tips:"除号前面是被除数，后面是除数，结果是商。",ruleTitle:"名称与读法",rule:"在 12÷4＝3 中，12 是被除数，4 是除数，3 是商，「÷」叫除号；算式读作「12 除以 4 等于 3」。",scope:"对应教材第 38 页（g2a-3-2-p38）。",cap:["÷ 是除号。","12 被除数、4 除数。","3 是商。"]},
+ {tab:"3 两种平均分",title:"两种分法，都用除法",pill:"意义统一",desc:"切换两种平均分：知道份数求每份、知道每份求份数，都可以写除法算式。",tips:"只要是平均分，就可以用除法表示。",ruleTitle:"两种问法同一个除法",rule:"15 个竹笋平均放在 3 个盘里，每盘 5 个：15÷3＝5；12 个竹笋每 4 个放一盘，能放 3 盘：12÷4＝3。",scope:"对应教材第 37–38 页。",cap:["知份数：15÷3＝5。","知每份：12÷4＝3。","都是平均分。"]},
+ {tab:"4 随堂核对",title:"活动 4 · 随堂核对",pill:"4 题",desc:"完成 4 题核对，答完显示得分。",tips:"先读准算式，再分清被除数、除数和商。",ruleTitle:"核对建议",rule:"读除法算式时「÷」读作「除以」；除号前是被除数，除号后是除数，等号后的结果是商。",scope:"核对题依据第 37–38 页编制。"}
+];
+const QUIZ=[
+ {q:"12÷4＝3 正确的读法是（ ）。",opts:["4 除以 12 等于 3","12 除以 4 等于 3","12 除 4 等于 3","12 乘 4 等于 3"],ans:1,why:"「÷」读作「除以」，从左往右读：12 除以 4 等于 3。"},
+ {q:"在 12÷4＝3 中，被除数是（ ）。",opts:["4","3","12","÷"],ans:2,why:"除号前面的 12 是被除数。"},
+ {q:"15 个竹笋平均放在 3 个盘子里，每盘 5 个，算式是（ ）。",opts:["15÷5＝3","15÷3＝5","3×5＝15","15－3＝5"],ans:1,why:"平均分成 3 份，用总数 15 除以份数 3，得每份 5。"},
+ {q:"除法是（ ）的简便写法。",opts:["加法","减法","乘法","平均分"],ans:3,why:"把一些物品平均分，可以用除法简便表示。"}
+];
+const state={step:0,p:0,part:"a",c:0,score:0,picks:{}};
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title,{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,34,10,"#fff","#99f6e4",1.5);tx(g,78,245,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*17:567,l,{"font-size":14,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function capList(g,kx,ky,caps,on){rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);caps.forEach((c,i)=>{const y=ky+92+i*72;const active=i===on;el("circle",{cx:kx+38,cy:y-5,r:11,fill:active?"#0d9488":"#ccfbf1"},g);tx(g,kx+38,y,String(i+1),{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:active?"#fff":"#0f766e"});wt(g,c,kx+58,y-12,196,18,12.5,active?"#0f766e":"#64748b");});}
+function shoot(g,cx,cy){el("rect",{x:cx-7,y:cy-12,width:14,height:24,rx:6,fill:"#65a30d",stroke:"#3f6212","stroke-width":1.2},g);el("path",{d:`M${cx-7} ${cy-8} L${cx} ${cy-18} L${cx+7} ${cy-8} Z`,fill:"#84cc16",stroke:"#3f6212","stroke-width":1.1},g);}
+function d1(g){
+ stem(g,"12 个竹笋，每 4 个放一盘");
+ const p=state.p;
+ for(let i=0;i<3;i++){const x=80+i*175,on=i<p;
+  rc(g,x,262,160,128,12,on?"#f0fdfa":"#f8fafc",on?"#5eead4":"#e2e8f0",1.6);
+  tx(g,x+80,284,"第 "+(i+1)+" 盘",{"font-size":12.5,"text-anchor":"middle",fill:"#64748b","font-weight":700});
+  if(on){shoot(g,x+58,312);shoot(g,x+102,312);shoot(g,x+58,352);shoot(g,x+102,352);}
+  else tx(g,x+80,340,"（还没放）",{"font-size":13,"text-anchor":"middle",fill:"#94a3b8"});
+ }
+ rc(g,60,396,544,36,10,"#fff","#99f6e4",1.5);
+ let sub;
+ if(p===0)sub="12 个竹笋，准备每 4 个放一盘。";
+ else if(p===1)sub="12－4＝8（放了 1 盘）";
+ else if(p===2)sub="12－4－4＝4（放了 2 盘）";
+ else sub="12－4－4－4＝0（放了 3 盘）";
+ tx(g,332,420,sub,{"font-size":16,"font-weight":800,"text-anchor":"middle",fill:p===3?"#166534":"#0f766e","font-family":"Consolas,Microsoft YaHei,monospace"});
+ rc(g,60,438,544,40,10,p===3?"#f0fdf4":"#f0fdfa",p===3?"#86efac":"#99f6e4",1.4);
+ tx(g,332,464,p===3?"12÷4＝3，能放 3 盘（读作：12 除以 4 等于 3）":"继续放：看 12 里有几个 4",{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:p===3?"#166534":"#0f766e"});
+ btn(g,60,486,110,30,"上一盘","pprev",null,false,{fs:13.5});
+ btn(g,180,486,130,30,p===3?"再分一遍":"放一盘","pnext",null,p===3,{fs:14});
+ btn(g,320,486,96,30,"重置","preset",null,false,{fs:13.5});
+ tx(g,432,506,"已放 "+p+" / 3 盘",{"font-size":13,"font-weight":700,fill:"#64748b"});
+ const {kx,ky}=ctrl(g,"连减到除法");capList(g,kx,ky,STEPS[0].cap,Math.min(p,2));
+ bar(g,p===3?"连减 3 次到 0，商就是 3：12÷4＝3。":"每放一盘减去 4，减到 0 就放完了。",p===3);
+}
+const PARTS={
+ a:{label:"被除数",name:"12 是被除数",desc:"除号前面的数，表示要平均分的总数（12 个竹笋）。"},
+ op:{label:"除号",name:"÷ 是除号",desc:"「÷」叫除号，读作「除以」。"},
+ b:{label:"除数",name:"4 是除数",desc:"除号后面的数，表示每 4 个放一盘（每份的个数）。"},
+ eq:{label:"等号",name:"＝ 是等号",desc:"等号表示两边相等，后面的 3 是计算结果。"},
+ c:{label:"商",name:"3 是商",desc:"除法的结果叫商，表示能放 3 盘。"}
+};
+function d2(g){
+ stem(g,"点一点算式中的各部分");
+ const layout=[["a","12",172],["op","÷",252],["b","4",324],["eq","=",396],["c","3",470]];
+ layout.forEach(([k,t,x])=>{const active=state.part===k;
+  const pg=el("g",{"data-act":"part","data-val":k,style:"cursor:pointer"},g);
+  rc(pg,x-36,286,72,66,12,active?"#ccfbf1":"#f8fafc",active?"#0d9488":"#e2e8f0",active?2.4:1.4);
+  tx(pg,x,334,t,{"font-size":44,"font-weight":900,"text-anchor":"middle",fill:active?"#0f766e":"#334155","font-family":"Consolas,Microsoft YaHei,monospace"});
+  tx(pg,x,372,PARTS[k].label,{"font-size":13.5,"font-weight":800,"text-anchor":"middle",fill:active?"#0f766e":"#94a3b8"});
+  rc(pg,x-44,280,88,100,12,"transparent","none",0);
+ });
+ const p=PARTS[state.part];
+ rc(g,60,392,544,72,12,"#fff","#99f6e4",1.5);
+ tx(g,80,421,p.name,{"font-size":17,"font-weight":900,fill:"#0f766e"});
+ wt(g,p.desc,80,447,512,18,14,"#374151");
+ const {kx,ky}=ctrl(g,"名称要点");capList(g,kx,ky,STEPS[1].cap,state.part==="c"?2:(state.part==="op"?1:0));
+ bar(g,"除号前是被除数，除号后是除数，结果是商。",true);
+}
+function d3(g){
+ stem(g,"两种平均分，都用除法表示");
+ const c=state.c;
+ btn(g,60,262,220,30,"平均放 3 盘：15÷3","case",0,c===0,{fs:13.5});
+ btn(g,292,262,220,30,"每 4 个一盘：12÷4","case",1,c===1,{fs:13.5});
+ const data=c===0
+  ?{n:5,plates:3,total:15,eq:"15÷3＝5",line1:"15 个竹笋，平均放在 3 个盘里",line2:"每盘 5 个",cap:"知份数，求每份"}
+  :{n:4,plates:3,total:12,eq:"12÷4＝3",line1:"12 个竹笋，每 4 个放一盘",line2:"能放 3 盘",cap:"知每份，求份数"};
+ for(let i=0;i<3;i++){const x=70+i*118;
+  rc(g,x,298,104,140,12,"#f8fafc","#cbd5e1",1.4);
+  tx(g,x+52,320,"第"+(i+1)+"盘",{"font-size":12.5,"text-anchor":"middle",fill:"#64748b","font-weight":700});
+  const spots=data.n===5?[[-22,-6],[22,-6],[-22,22],[22,22],[0,8]]:[[-22,-2],[22,-2],[-22,28],[22,28]];
+  spots.forEach(([dx,dy])=>{el("circle",{cx:x+52+dx,cy:352+dy,r:10,fill:"#84cc16",stroke:"#3f6212","stroke-width":1.2},g);});
+  tx(g,x+52,424,data.n+" 个",{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ }
+ rc(g,430,298,174,140,12,"#fff","#99f6e4",1.5);
+ tx(g,517,324,data.cap,{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ wt(g,data.line1,446,350,142,17,12.5,"#374151");
+ tx(g,517,392,data.line2,{"font-size":14,"font-weight":800,"text-anchor":"middle",fill:"#374151"});
+ tx(g,517,424,data.eq,{"font-size":24,"font-weight":900,"text-anchor":"middle",fill:"#166534","font-family":"Consolas,monospace"});
+ rc(g,60,452,544,40,10,"#f0fdf4","#86efac",1.4);
+ tx(g,332,478,"两种分法都是平均分，都可以用除法表示。",{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:"#166534"});
+ const {kx,ky}=ctrl(g,"对比");capList(g,kx,ky,STEPS[2].cap,c);
+ bar(g,"总数÷份数＝每份数；总数÷每份数＝份数。",true);
+}
+function d4(g){rc(g,60,232,876,290,14,"#f0fdfa","#99f6e4",1.5);tx(g,84,266,"除法 · 四句话",{"font-size":18,"font-weight":800,fill:"#0f766e"});
+ const cs=[["① 意义","平均分可以用除法表示"],["② 读法","12÷4＝3 读作 12 除以 4 等于 3"],["③ 名称","12 被除数，4 除数，3 商，÷ 除号"],["④ 两种分法","知份数求每份、知每份求份数，都用除法"]];
+ cs.forEach((c,i)=>{const y=286+i*56;rc(g,84,y,828,46,10,"#fff","#99f6e4",1.3);tx(g,104,y+30,c[0],{"font-size":16,"font-weight":900,fill:"#0f766e"});tx(g,230,y+30,c[1],{"font-size":15,fill:"#374151"});});
+ bar(g,"先判断是不是平均分，再写除法算式。",true);
+}
+function draw(g,i){card(g);if(i===0)d1(g);else if(i===1)d2(g);else if(i===2)d3(g);else d4(g);}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="pnext"){state.p=Math.min(3,state.p+1);render();}
+ else if(a==="pprev"){state.p=Math.max(0,state.p-1);render();}
+ else if(a==="preset"){state.p=0;render();}
+ else if(a==="part"){state.part=v;render();}
+ else if(a==="case"){state.c=+v;render();}});
+render();
+</script>
+</body>
+</html>
