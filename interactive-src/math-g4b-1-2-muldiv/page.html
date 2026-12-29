@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>乘、除法的意义和各部分间的关系 · 互动课件（四年级下册 1.2）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--orange:#c2410c;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>1.2 乘、除法的意义和各部分间的关系 · 互动课件</h1>
+ <div class="sub">人教版四年级下册 · 第一单元 教材第 5–8 页 ｜ 相同加数连加与乘法、两种除法含义、逆运算、各部分关系、有关 0 的运算</div></div>
+ <div class="crumb">配套节页：《1.2 乘、除法的意义和各部分间的关系》（四年级下册） ｜ 练习二、数学游戏保持纸笔</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 四年级下册 · 1.2 乘、除法的意义和各部分间的关系（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²]+[0-9A-Za-z°′%/……()（）℃³²]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,10,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||15)/2-1,label,{"font-size":o.fs||15,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+function chip(p,cx,cy,w,h,text,fill,stroke,col,fs){rc(p,cx-w/2,cy-h/2,w,h,9,fill,stroke,1.6);tx(p,cx,cy+(fs||14)/2-1,text,{"font-size":fs||14,"font-weight":800,"text-anchor":"middle",fill:col||"#0f766e"});}
+function flower(p,cx,cy,r,petal,core){for(let i=0;i<5;i++){const a=-Math.PI/2+i*2*Math.PI/5;el("circle",{cx:cx+Math.cos(a)*r*0.95,cy:cy+Math.sin(a)*r*0.95,r:r*0.72,fill:petal},p);}el("circle",{cx,cy,r:r*0.62,fill:core},p);}
+function vase(p,cx,baseY,lit,dim){
+ const g=el("g",{opacity:dim?0.3:1},p);
+ [[-14,-92],[0,-104],[14,-92]].forEach(([dx,dy])=>{el("line",{x1:cx,y1:baseY-58,x2:cx+dx,y2:baseY+dy+8,stroke:"#16a34a","stroke-width":2.4},g);flower(g,cx+dx,baseY+dy,8.5,"#ef4444","#fde047");});
+ el("path",{d:`M${cx-15},${baseY-60} L${cx-10},${baseY-42} Q${cx-27},${baseY-32} ${cx-24},${baseY-9} Q${cx-22},${baseY+4} ${cx},${baseY+4} Q${cx+22},${baseY+4} ${cx+24},${baseY-9} Q${cx+27},${baseY-32} ${cx+10},${baseY-42} L${cx+15},${baseY-60} Z`,fill:"#7dd3fc",stroke:lit?"#0f766e":"#0369a1","stroke-width":lit?2.6:1.6},g);
+ el("rect",{x:cx-16,y:baseY-64,width:32,height:7,rx:2.5,fill:"#38bdf8",stroke:"#0369a1","stroke-width":1.4},g);
+ return g;
+}
+const STEPS=[
+ {tab:"1 乘法的意义",title:"活动 1 · 4 个花瓶，每瓶 3 枝（例 1）",pill:"乘法",desc:"逐瓶数花，把 4 个相同加数 3 连加，再用简便的乘法表示。",tips:"乘法是求几个相同加数的和的简便运算。",expr:"3×4＝12",ruleTitle:"乘法的意义",rule:"求几个相同加数的和的简便运算，叫作乘法。相乘的两个数叫作因数，乘得的数叫作积。",scope:"对应教材第 5 页例 1（1）。"},
+ {tab:"2 除法的意义",title:"活动 2 · 12 枝花的两种分法（例 1（2）（3））",pill:"除法",desc:"每 3 枝插一瓶求瓶数，或平均插到 4 个瓶求每瓶枝数；除法是乘法的逆运算。",tips:"已知积与一个因数，求另一个因数用除法。",expr:"12÷3＝4，12÷4＝3",ruleTitle:"除法的意义",rule:"已知两个因数的积与其中一个因数，求另一个因数的运算，叫作除法。已知的积叫作被除数，除得的结果叫作商。除法是乘法的逆运算。",scope:"对应教材第 5 页例 1（2）（3）与第 6 页做一做。"},
+ {tab:"3 关系与 0",title:"活动 3 · 乘除各部分关系与有关 0 的运算",pill:"关系",desc:"点选公式用 3×4＝12 代入验证；右栏整理有关 0 的运算与有余数除法关系。",tips:"因数＝积÷另一个因数。",expr:"积＝因数×因数",ruleTitle:"关系网络",rule:"乘法：积＝因数×因数，因数＝积÷另一个因数。除法：商＝被除数÷除数，除数＝被除数÷商，被除数＝商×除数。有余数时：被除数＝商×除数＋余数。",scope:"对应教材第 6 页关系总结、“想一想”与例 3。"},
+ {tab:"4 小结核对",title:"活动 4 · 随堂核对",pill:"4 题",desc:"完成 4 题核对，答完显示得分。",tips:"先判断是求总数、份数还是每份数。",expr:"乘法 ↔ 除法",ruleTitle:"核对建议",rule:"相同加数连加用乘法；已知总数与每份数求份数、或已知总数与份数求每份数，都用除法。0 不能作除数。",scope:"核对题依据第 5–6 页编制。"}
+];
+const REL=[
+ {k:"prod",t:"积 ＝ 因数 × 因数",ex:"12 ＝ 3 × 4",grp:"mul"},
+ {k:"factor",t:"因数 ＝ 积 ÷ 另一个因数",ex:"3 ＝ 12 ÷ 4",grp:"mul"},
+ {k:"quot",t:"商 ＝ 被除数 ÷ 除数",ex:"4 ＝ 12 ÷ 3",grp:"div"},
+ {k:"divisor",t:"除数 ＝ 被除数 ÷ 商",ex:"3 ＝ 12 ÷ 4",grp:"div"},
+ {k:"be",t:"被除数 ＝ 商 × 除数",ex:"12 ＝ 4 × 3",grp:"div"}
+];
+const ZERO=[
+ "a ＋ 0 ＝ a（一个数加 0 还得原数）",
+ "a − a ＝ 0（被减数等于减数，差是 0）",
+ "a × 0 ＝ 0（一个数和 0 相乘仍得 0）",
+ "0 ÷ a ＝ 0（a≠0，0 除以非 0 的数还得 0）",
+ "0 不能作除数：5÷0 找不到商，0÷0 没有确定的商"
+];
+const state={step:0,a:0,mul:false,m:"contain",rel:"prod",score:0,picks:{}};
+const QUIZ=[
+ {q:"求几个相同加数的和的简便运算，叫作（ ）。",opts:["加法","乘法","除法","减法"],ans:1,why:"乘法是相同加数连加的简便运算，相乘的数叫因数，结果叫积。"},
+ {q:"有 12 枝花，每 3 枝插一瓶，可以插几瓶？列式是（ ）。",opts:["12÷3","12÷4","3×4","12−3"],ans:0,why:"已知总数 12 和每份数 3，求份数，用 12÷3＝4（瓶）。"},
+ {q:"根据 36×14＝504，直接写出 504÷36＝（ ）。",opts:["14","36","504","4"],ans:0,why:"积除以一个因数等于另一个因数：504÷36＝14。"},
+ {q:"下面关于 0 的说法，正确的是（ ）。",opts:["0 可以作除数","一个数乘 0 仍得原数","0 除以一个非 0 的数还得 0","0÷0 的商是 0"],ans:2,why:"0 不能作除数；a×0＝0；0÷非0数＝0。"}
+];
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,36,10,"#fff","#99f6e4",1.5);tx(g,78,246,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14.5);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*18:567,l,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function draw(g,i){card(g);if(i===0)d1(g);if(i===1)d2(g);if(i===2)d3(g);if(i===3)d4(g);}
+function d1(g){
+ stem(g,"每瓶插 3 枝，4 个花瓶一共多少枝？");
+ const cxs=[128,260,392,524],baseY=404;
+ cxs.forEach((cx,i)=>{const counted=state.mul||i<state.a;const dim=!state.mul&&state.a>0&&i>=state.a;vase(g,cx,baseY,counted,dim);});
+ /* 已数瓶下方计数 */
+ cxs.forEach((cx,i)=>{if(state.a>i||state.mul)tx(g,cx,432,"3 枝",{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});});
+ rc(g,60,446,544,78,12,"#fff","#99f6e4",1.4);
+ if(!state.mul){
+  const res=state.a>=4?"12":"？";
+  tx(g,332,482,"3 ＋ 3 ＋ 3 ＋ 3 ＝ "+res,{"font-size":26,"font-weight":900,"text-anchor":"middle",fill:state.a>=4?"#166534":"#0f766e"});
+  tx(g,332,510,state.a<4?("已数到 "+state.a+" 瓶，继续点“逐瓶相加”"):"4 个 3 相加得 12",{"font-size":13.5,"text-anchor":"middle",fill:"#64748b"});
+ }else{
+  tx(g,332,480,"3 × 4 ＝ 12",{"font-size":28,"font-weight":900,"text-anchor":"middle",fill:"#166534"});
+  chip(g,180,510,110,24,"因数 3","#ccfbf1","#0d9488","#0f766e",13);
+  chip(g,332,510,110,24,"因数 4","#ccfbf1","#0d9488","#0f766e",13);
+  chip(g,484,510,96,24,"积 12","#dcfce7","#16a34a","#166534",13);
+ }
+ const {kx,ky}=ctrl(g,"分步");
+ if(!state.mul){
+  btn(g,kx+18,ky+58,252,40,state.a>=4?"连加完成，看乘法 →":"逐瓶相加（"+state.a+"/4）","addnext",null,state.a>=4,{fs:14});
+  btn(g,kx+18,ky+108,252,34,"重置","areset",null,false,{fs:13});
+  rc(g,kx+18,ky+156,252,184,10,"#fff","#99f6e4",1.3);
+  let yy=ky+184;
+  ["① 每个花瓶都有 3 枝。","② 4 瓶就是 4 个 3 连加。","③ 连加算式较长，可用乘法简便表示。"].forEach((t,i)=>{if(i<=Math.min(state.a,2))yy=wt(g,t,kx+34,yy,224,21,13.5,"#374151")+8;});
+ }else{
+  btn(g,kx+18,ky+58,252,40,"再看一次连加","backadd",null,false,{fs:14});
+  rc(g,kx+18,ky+110,252,230,10,"#fff","#99f6e4",1.3);
+  wt(g,"3×4 表示 4 个 3 相加。相乘的 3 和 4 都叫因数，乘得的 12 叫积。",kx+34,ky+140,224,23,14,"#374151");
+  wt(g,"乘法是求几个相同加数的和的简便运算。",kx+34,ky+250,224,23,14,"#0f766e");
+ }
+ bar(g,state.mul?"因数 × 因数 ＝ 积。":"4 个相同加数 3 连加，可以用乘法。",state.mul);
+}
+function d2(g){
+ stem(g,"12 枝花，按两种方式分一分。");
+ btn(g,60,268,250,34,"每 3 枝一瓶（求瓶数）","m","contain",state.m==="contain",{fs:13.5});
+ btn(g,322,268,282,34,"平均插 4 瓶（求每瓶枝数）","m","equal",state.m==="equal",{fs:13.5});
+ /* 4 组花，每组 3 朵 */
+ const gx=[70,202,334,466],gy=296,gw=108,gh=112;
+ gx.forEach((x,i)=>{
+  rc(g,x,gy,gw,gh,12,state.m==="contain"?"#fff7ed":"#f0fdfa",state.m==="contain"?"#fdba74":"#5eead4",1.8);
+  [0,1,2].forEach(k=>flower(g,x+27+k*27,gy+44,11,"#f472b6","#fde047"));
+  const label=state.m==="contain"?("第"+(i+1)+"瓶 · 3 枝"):("第"+(i+1)+"份 · 3 枝");
+  tx(g,x+gw/2,gy+92,label,{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:state.m==="contain"?"#9a3412":"#0f766e"});
+ });
+ /* 中间大括号说明 */
+ if(state.m==="contain"){
+  tx(g,332,430,"每 3 枝圈一份，12 枝可以圈成 4 份 → 4 瓶",{"font-size":14.5,"font-weight":800,"text-anchor":"middle",fill:"#9a3412"});
+ }else{
+  tx(g,332,430,"平均分成 4 份，每份 3 枝 → 每瓶 3 枝",{"font-size":14.5,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ }
+ rc(g,60,446,544,78,12,"#fff",state.m==="contain"?"#fed7aa":"#99f6e4",1.4);
+ const expr=state.m==="contain"?"12 ÷ 3 ＝ 4（瓶）":"12 ÷ 4 ＝ 3（枝）";
+ tx(g,332,482,expr,{"font-size":27,"font-weight":900,"text-anchor":"middle",fill:state.m==="contain"?"#9a3412":"#0f766e"});
+ tx(g,332,510,state.m==="contain"?"已知总数和每份数，求份数，用除法。":"已知总数和份数，求每份数，用除法。",{"font-size":13.5,"text-anchor":"middle",fill:"#64748b"});
+ const {kx,ky}=ctrl(g,"乘除联动");
+ rc(g,kx+18,ky+56,252,258,10,"#fff","#99f6e4",1.3);
+ const forms=["3 × 4 ＝ 12","12 ÷ 3 ＝ 4","12 ÷ 4 ＝ 3"];
+ const activeIdx=state.m==="contain"?1:2;
+ forms.forEach((f,i)=>{const on=i===activeIdx;
+  rc(g,kx+32,ky+74+i*62,224,48,9,on?"#f0fdf4":"#f8fafc",on?"#16a34a":"#e2e8f0",on?2:1.3);
+  tx(g,kx+144,ky+104+i*62,f,{"font-size":15.5,"font-weight":800,"text-anchor":"middle",fill:on?"#166534":"#64748b"});});
+ tx(g,kx+144,ky+288,"除法是乘法的逆运算",{"font-size":12.5,"font-weight":700,"text-anchor":"middle",fill:"#0f766e"});
+ bar(g,"积 ÷ 一个因数 ＝ 另一个因数。",true);
+}
+function relRow(g,r,y,h,color){
+ const on=state.rel===r.k;
+ const gg=el("g",{"data-act":"rel","data-k":r.k,style:"cursor:pointer"},g);
+ rc(gg,60,y,544,h,10,on?"#f0fdf4":"#fff",on?"#16a34a":"#cbd5e1",on?2:1.4);
+ tx(gg,78,y+h/2+5,r.t,{"font-size":15,"font-weight":800,fill:color});
+ if(on)tx(gg,590,y+h/2+5,r.ex,{"font-size":13.5,"font-weight":800,"text-anchor":"end",fill:"#166534"});
+}
+function d3(g){
+ stem(g,"点一点公式，用 3×4＝12 代入验证。");
+ const mul=REL.filter(r=>r.grp==="mul"),div=REL.filter(r=>r.grp==="div");
+ tx(g,70,288,"乘法各部分间的关系",{"font-size":14.5,"font-weight":900,fill:"#0f766e"});
+ relRow(g,mul[0],294,40,"#0f766e");
+ relRow(g,mul[1],340,40,"#0f766e");
+ tx(g,70,404,"除法各部分间的关系",{"font-size":14.5,"font-weight":900,fill:"#9a3412"});
+ relRow(g,div[0],410,36,"#9a3412");
+ relRow(g,div[1],450,36,"#9a3412");
+ relRow(g,div[2],490,36,"#9a3412");
+ /* 有余数关系 */
+ const hy=534;
+ rc(g,60,hy,544,40,10,"#faf5ff","#d8b4fe",1.5);
+ tx(g,78,hy+25,"有余数：被除数 ＝ 商 × 除数 ＋ 余数",{"font-size":14.5,"font-weight":800,fill:"#7e22ce"});
+ const {kx,ky}=ctrl(g,"有关 0 的运算");
+ rc(g,kx+18,ky+56,252,306,10,"#fff","#99f6e4",1.3);
+ let yy=ky+82;
+ ZERO.forEach(t=>{yy=wt(g,t,kx+34,yy,224,19,12.5,"#374151")+7;});
+}
+function d4(g){rc(g,60,232,876,120,14,"#f0fdfa","#99f6e4",1.5);tx(g,84,266,"两个意义",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ rc(g,84,282,410,52,10,"#fff","#99f6e4",1.3);tx(g,100,305,"乘法：相同加数连加的简便运算",{"font-size":14,"font-weight":800,fill:"#0f766e"});tx(g,100,326,"因数 × 因数 ＝ 积",{"font-size":13.5,fill:"#374151"});
+ rc(g,510,282,410,52,10,"#fff","#fed7aa",1.3);tx(g,526,305,"除法：已知积求另一个因数",{"font-size":14,"font-weight":800,fill:"#9a3412"});tx(g,526,326,"被除数 ÷ 除数 ＝ 商",{"font-size":13.5,fill:"#374151"});
+ rc(g,60,372,876,150,14,"#fffbeb","#fde68a",1.5);tx(g,84,404,"逆运算与 0",{"font-size":17,"font-weight":800,fill:"#92400e"});
+ wt(g,"除法是乘法的逆运算：积是除法中的被除数，两个因数分别是除数和商。有关 0：a＋0＝a，a−a＝0，a×0＝0，0÷a＝0（a≠0）；0 不能作除数。",84,432,828,24,15,"#78350f");}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val,k=b.dataset.k;
+ if(a==="addnext"){if(state.a<4){state.a++;if(state.a===4)state.mul=false;}else{state.mul=true;}render();}
+ else if(a==="areset"){state.a=0;state.mul=false;render();}
+ else if(a==="backadd"){state.mul=false;render();}
+ else if(a==="m"){state.m=v;render();}
+ else if(a==="rel"){state.rel=k;render();}});
+render();
+</script>
+</body>
+</html>
