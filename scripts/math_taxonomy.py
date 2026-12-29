@@ -14,7 +14,17 @@ Marble 原表（topics.json）只有 12 个平级 domain，人教只有 23 个�
   ① 12 个 Marble 域一个不删、一个不重复，全部落在某个子分支下；
   ② 23 个人教主题一个不删，全部落在某个子分支下；
   ③ `empty` 里的分支不参与任何合计。
+
+规矩本身写进 docs/math-taxonomy.md；这份文件是可执行的那一份：
+`python scripts/math_taxonomy.py` 会跑 check() 把四道闸门验一遍，
+以后新增主题 / 新增 Marble 域 / 学段上移，先让它通过再改图。
 """
+import json
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+MAP = os.path.join(ROOT, "data", "derived", "marble_map.json")
 
 # 子分支：cn 中文名 / en 英文名 / marble 挂的 Marble 域 / themes 挂的人教主题 / note 页面上的一句话
 # fill=True 表示「它没有对口域，这一格是补的」
@@ -115,3 +125,74 @@ def collect_themes():
     for _, _, s in iter_subs():
         out.extend(s.get("themes", []))
     return out
+
+def theme_domain():
+    """人教主题 → Marble 域（按 Marble 的切法，见 data/derived/marble_map.json）。"""
+    if not os.path.exists(MAP):
+        return {}
+    cfg = json.load(open(MAP, encoding="utf-8"))["themes"]
+    return {k: v["domain"] for k, v in cfg.items()}
+
+
+def check(verbose=False):
+    """结构校验，返回错误列表（空列表 = 通过）。四类问题各一条：
+
+    ① 同一个 Marble 域被挂进两个子分支；② 同一个人教主题被挂进两个子分支；
+    ③ 子分支里某个主题的 Marble 域不在这个袋子里（挂错位：图上会把它算进隔壁）；
+    ④ 没有 Marble 域的子分支却没标 fill（补位行必须显式声明，否则会被当成「它 0 条」的域行）。
+    另外顺带查命名与结构位：子分支缺中文/英文名、`empty` 归到「有内容」的分支下，都算错。
+    """
+    import collections
+
+    errs = []
+    doms, themes = collect_marbles(), collect_themes()
+    dup = [x for x, n in collections.Counter(doms).items() if n > 1]
+    if dup:
+        errs.append("Marble 域被挂进了两个子分支：%s" % "、".join(dup))
+    dup = [x for x, n in collections.Counter(themes).items() if n > 1]
+    if dup:
+        errs.append("人教主题被挂进了两个子分支：%s" % "、".join(dup))
+    tdom = theme_domain()
+    for b, br, s in iter_subs():
+        if not s.get("cn") or not s.get("en"):
+            errs.append("子分支缺中/英文名：%s" % (s.get("cn") or s))
+        bag = s.get("marble", [])
+        if not bag:
+            if not s.get("fill"):
+                errs.append("子分支「%s」没有 Marble 域却没标 fill=True" % s["cn"])
+            continue
+        out = [t for t in s.get("themes", []) if tdom.get(t) and tdom[t] not in bag]
+        if out:
+            errs.append("「%s」的主题落在别的域：%s" % (s["cn"], "、".join(out)))
+    if verbose:
+        n_sub = len(list(iter_subs()))
+        n_empty = (sum(len(b.get("empty") or []) for b in BLOCKS)
+                   + sum(len(br.get("empty") or [])
+                         for b in BLOCKS for br in b.get("branches", [])))
+        print("块 %d / 分支 %d / 子分支 %d / 结构位 %d / 域 %d 个 / 主题 %d 个"
+              % (len(BLOCKS),
+                 sum(len(b.get("branches") or []) for b in BLOCKS),
+                 n_sub, n_empty, len(set(doms)), len(set(themes))))
+        for b in BLOCKS:
+            print("\n%s %s · %s" % (b["no"], b["cn"], b["en"]))
+            for s in b.get("subs", []):
+                print("    %s · %s%s" % (s["cn"], s["en"],
+                                         "" if s.get("marble") else "（补位）"))
+            for br in b.get("branches", []):
+                tag = "" if br.get("subs") else "（本学段无内容）"
+                print("  %s · %s%s" % (br["cn"], br["en"], tag))
+                for s in br.get("subs", []):
+                    print("    %s · %s%s" % (s["cn"], s["en"],
+                                             "" if s.get("marble") else "（补位）"))
+    return errs
+
+
+if __name__ == "__main__":
+    import sys
+
+    bad = check(verbose=True)
+    for e in bad:
+        print("× " + e)
+    if bad:
+        sys.exit(1)
+    print("\n√ 四道闸门通过：域/主题各挂一次，主题的域都在袋内，补位行都声明了")

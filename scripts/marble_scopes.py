@@ -131,6 +131,10 @@ def _math_tree(mar, our_theme, sup_theme, rate):
     """
     import math_taxonomy as MT
 
+    bad = MT.check()
+    if bad:
+        raise SystemExit("分类树自检不过（细则：python scripts/math_taxonomy.py）："
+                         + "；".join(bad))
     tdom = {k: v["domain"] for k, v in
             json.load(open(M.CFG, encoding="utf-8"))["themes"].items()}
     marbles, themes = MT.collect_marbles(), MT.collect_themes()
