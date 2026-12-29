@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>分数乘整数 · 互动课件（六年级上册 2.1）</title>
+<style>
+:root{--blue:#4f46e5;--teal:#0f766e;--amber:#b45309;--red:#dc2626;--green:#15803d;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}
+body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;box-shadow:0 8px 24px rgba(13,148,136,.18);}
+.head h1{margin:0 0 6px;font-size:23px;letter-spacing:.5px;}
+.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s;}
+.tab:hover{background:#f0fdfa;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 4px 12px rgba(15,118,110,.3);}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;box-shadow:0 4px 18px rgba(15,23,42,.05);}
+.panel.active{display:block;}
+.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:stretch;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px 8px 4px;min-width:0;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}
+.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}
+.scope .bt{color:#92400e;}
+.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;transition:.12s;line-height:1.5;}
+.opt:hover{border-color:var(--teal);background:#f0fdfa;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}
+.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:var(--muted);margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;line-height:1.7;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;break-inside:avoid;border:none;box-shadow:none;}.head{box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>2.1 分数乘整数 · 互动课件</h1>
+    <div class="sub">人教版六年级上册 · 教材第 16 页 ｜ 几个几分之几 · 面积累加 · 先约分再计算</div>
+  </div>
+  <div class="crumb">配套节页：《2.1 分数乘整数》教材页（六年级上册） ｜ 本课件做例 1 算理与法则归纳；“做一做”与练习在纸质教材完成</div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="panels"></div>
+  <div class="foot-note">EduAtlas 小学数学 · 六年级上册 · 2.1 分数乘整数互动课件（自包含，无外部资源）<br>建议配合教材第 16 页使用；做一做与练习请在课本上完成。</div>
+</div>
+
+<script>
+"use strict";
+const SVGNS="http://www.w3.org/2000/svg";
+const VB="32 160 936 440";
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},attrs||{}),parent);t.textContent=s;return t;}
+function mrect(parent,x,y,w,h,rx,fill,stroke,sw){return el("rect",{x,y,width:w,height:h,rx:rx||14,fill:fill||"#fbfcfe",stroke:stroke||"#e5e7eb","stroke-width":sw||1.5},parent);}
+function line(parent,x1,y1,x2,y2,stroke,sw,dash){return el("line",{x1,y1,x2,y2,stroke:stroke||"#94a3b8","stroke-width":sw||2,"stroke-dasharray":dash||""},parent);}
+function circle(parent,cx,cy,r,fill,stroke,sw){return el("circle",{cx,cy,r,fill:fill||"#fff",stroke:stroke||"#334155","stroke-width":sw||2},parent);}
+function estimateW(s,size){let w=0;for(const ch of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……]/.test(ch)?size:size*0.56;return w;}
+function wrapLines(s,maxW,size){
+  const tokens=s.match(/[0-9A-Za-z]+(?:[.．\-+×÷=^°′%/……][0-9A-Za-z°′%/……]+)*|[^\s0-9A-Za-z]|\s+/g)||[];
+  const noHead="，。、；：）】」’”";
+  const out=[];let l="";
+  for(const tk of tokens){
+    if(/^\s+$/.test(tk)){if(l&&!l.endsWith(" "))l+=" ";continue;}
+    if(estimateW(l+tk,size)>maxW&&l.trim()!==""){
+      if(noHead.includes(tk)){l+=tk;continue;}
+      out.push(l.replace(/\s+$/,""));l=tk;
+    }else l+=tk;
+  }
+  if(l.trim())out.push(l.replace(/\s+$/,""));
+  return out;
+}
+function wrapText(parent,s,x,y,maxW,lh,size,fill){let yy=y;wrapLines(s,maxW,size).forEach(ln=>{txt(parent,x,yy,ln,{"font-size":size,fill});yy+=lh;});return yy;}
+function svgBtn(g,x,y,w,h,label,act,val,on,opts){
+  opts=opts||{};
+  const gg=el("g",{"data-act":act,style:"cursor:pointer"},g);
+  if(val!==undefined&&val!==null)gg.setAttribute("data-val",val);
+  const main=opts.main||"#0d9488",bd=opts.bd||"#5eead4",fg=opts.fg||"#0f766e";
+  mrect(gg,x,y,w,h,10,on?main:"#fff",on?main:bd,1.6);
+  txt(gg,x+w/2,y+h/2+(opts.fs||15.5)/2-1,label,{"font-size":opts.fs||15.5,"font-weight":700,fill:on?"#fff":fg,"text-anchor":"middle"});
+  return gg;
+}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a||1;}
+function frac(num,den){const g=gcd(num,den);num/=g;den/=g;return {n:num,d:den,text:den===1?String(num):num+"/"+den};}
+
+const STEPS=[
+ {tab:"1 面积累加",title:"活动 1 · 做 n 朵花用多少张纸（教材 P16 例 1）",pill:"3/8 × n",
+  desc:"做一朵花用 3/8 张纸。改变朵数 n，看几个 3/8 怎样累加，结果怎样约分。",
+  tips:"分数乘整数的意义和整数乘法相同：求几个相同分数的和，用乘法更简便。",expr:"3/8 × n = (3×n)/8，能约分先约分",
+  ruleTitle:"例 1（P16）",rule:"做一朵花用 3/8 张纸。做 2 朵就是 2 个 3/8 相加：3/8×2＝3/8＋3/8＝(3+3)/8＝(3×2)/8＝6/8＝3/4（张）。做 8 朵：3/8×8＝(3×8)/8＝3（张），可以先把整数 8 与分母 8 约分。",
+  scope:"对应教材第 16 页例 1 与“讨论”。页底“做一做”（3/10 kg 面包 3 袋）在纸质教材完成。"},
+ {tab:"2 先约分",title:"活动 2 · 先约分再计算更简便（教材 P16 例 1(2)）",pill:"约分策略",
+  desc:"对比“先乘后约”和“先约分再乘”两种算法，分步看清楚。",
+  tips:"能约分的可以先约分，再计算；整数与分母约分后，数字变小、不容易错。",expr:"3/8 × 8：8 与分母 8 约成 1 → 3",
+  ruleTitle:"两种算法",rule:"方法一：分子乘整数，分母不变，得到 24/8，再约分成 3。方法二：先把整数 8 和分母 8 同时除以 8，再用分子 3 乘约分后的 1，直接得 3。两种方法结果相同，先约分更简便。",
+  scope:"覆盖 P16 例 1(2) 与法则中“能约分的可先约分”。练习在课本完成。"},
+ {tab:"3 法则网络",title:"活动 3 · 分数乘整数的意义与法则",pill:"知识网络",
+  desc:"把意义、算法和约分策略连成一张网。",
+  tips:"先想“求几个几分之几”，再按法则计算；最后检查结果是否最简。",expr:"分子乘整数的积作分子，分母不变",
+  ruleTitle:"本节要点",rule:"①意义：求几个相同分数的和，或求一个分数的几倍，用乘法；②算法：用分子乘整数的积作分子，分母不变；③约分：能约分的先约分再计算，结果化成最简分数。",
+  scope:"小结覆盖第 16 页。做一做与练习请在纸质教材完成。"},
+ {tab:"4 小结核对",title:"活动 4 · 随堂核对",pill:"4 题",
+  desc:"完成 4 题核对，答完显示得分，可反复修改。",
+  tips:"先判断意义，再用“分子乘整数、分母不变”，最后约成最简。",expr:"意义 → 算法 → 约分",
+  ruleTitle:"核对建议",rule:"每题先口头说清“求几个几分之几”，再列式计算；注意结果要化成最简分数，整数与分母能约时优先先约分。",
+  scope:"核对题依据 P16 例 1 与法则编制；课本做一做、练习请在纸质教材完成。"}
+];
+
+const state={step:0,score:0,picks:{},n1:2,ex2:0,s2:0};
+
+const QUIZ=[
+ {q:"3/8 × 2 的最简结果是（ ）。",opts:["6/8","3/4","5/8","3/16"],ans:1,why:"3/8×2＝6/8，约分成最简分数 3/4。"},
+ {q:"分数乘整数，用分子乘整数的积作（ ），分母不变。",opts:["分母","分子","整数","1"],ans:1,why:"法则：分子乘整数的积作分子，分母不变。"},
+ {q:"计算 3/8 × 8 时，最简便的方法是（ ）。",opts:["先算 3×8=24 再约","通分后计算","先把整数 8 和分母 8 约分","化成小数再乘"],ans:2,why:"8 与分母 8 约成 1，直接得 3，数字更小。"},
+ {q:"一袋面包重 3/10 kg，3 袋重多少千克？列式与结果正确的是（ ）。",opts:["3/10 kg","6/10 kg","9/30 kg","9/10 kg"],ans:3,why:"3/10×3＝9/10（kg）；9/30 未约分，不是最简结果。"}
+];
+
+const tabsEl=document.getElementById("tabs"),panelsEl=document.getElementById("panels");
+STEPS.forEach((s,i)=>{
+ const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.dataset.step=i;
+ b.addEventListener("click",()=>{state.step=i;render();});tabsEl.appendChild(b);
+ const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panelsEl.appendChild(p);
+});
+
+function render(){
+ [...tabsEl.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panelsEl.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);
+ panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const goal=document.createElement("p");goal.className="goal";goal.textContent=s.desc;panel.appendChild(goal);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":s.title});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ drawCanvas(svg,state.step);
+ drawRight(side,state.step);
+ if(state.step===3)drawQuiz(panel);
+}
+
+function drawCanvas(g,i){
+ mrect(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);
+ txt(g,64,202,STEPS[i].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700,fill:"#0f172a"});
+ if(i===0)drawS1(g);
+ if(i===1)drawS2(g);
+ if(i===2)drawS3(g);
+ if(i===3)drawS4(g);
+}
+function stemCard(g,text){mrect(g,60,224,544,42,10,"#ffffff","#99f6e4",1.5);txt(g,78,252,text,{"font-size":17,"font-weight":800,fill:"#0f766e"});}
+function bottomBar(g,text,ok){
+ mrect(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);
+ const lines=wrapLines(text,512,14.5);
+ const ys=lines.length>1?[557,575]:[567];
+ lines.slice(0,2).forEach((ln,i)=>txt(g,76,ys[i],ln,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));
+}
+function ctrlCard(g,title,sub){
+ const kx=628,ky=222,kw=288,kh=358;
+ mrect(g,kx,ky,kw,kh,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,kx+18,ky+32,title,{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ if(sub)wrapText(g,sub,kx+18,ky+54,kw-36,19,13,"#0f766e");
+ return {kx,ky,kw,kh};
+}
+function readCard(g,title,lines,formula,sub2){
+ line(g,392,340,392,512,"#e5e7eb",1.2);
+ txt(g,404,352,title,{"font-size":13.5,"font-weight":800,fill:"#0f766e"});
+ let y=376;
+ lines.forEach(ln=>{y=wrapText(g,ln,404,y,176,19,13.5,"#334155")+2;});
+ mrect(g,400,452,184,56,10,"#f0fdf4","#86efac",1.4);
+ txt(g,492,476,formula,{"font-size":15,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ if(sub2)txt(g,492,499,sub2,{"font-size":12.5,"font-weight":700,fill:"#15803d","text-anchor":"middle"});
+}
+function bar8(g,x,y,w,h,filled,fill){
+ const cw=w/8;
+ for(let i=0;i<8;i++){
+  mrect(g,x+i*cw,y,cw,h,0,i<filled?fill:"#ffffff","#cbd5e1",1);
+ }
+}
+
+/* ============ S1 面积累加 ============ */
+function drawS1(g){
+ const n=state.n1,total=3*n,fb=frac(total,8),bars=Math.ceil(total/8);
+ stemCard(g,"做一朵花用 3/8 张纸；n 朵就是 n 个 3/8 相加。");
+ mrect(g,60,276,544,40,10,"#f8fafc","#e2e8f0",1.3);
+ txt(g,332,302,"右侧调朵数 n（1–8）；每格是 1/8 张纸",{"font-size":14,"font-weight":700,fill:"#64748b","text-anchor":"middle"});
+ mrect(g,60,328,544,196,12,"#ffffff","#cbd5e1",1.4);
+ txt(g,76,347,"一朵：3/8 张（3 个 1/8）",{"font-size":12.5,"font-weight":800,fill:"#0f766e"});
+ bar8(g,76,354,256,26,3,"#99f6e4");
+ txt(g,344,372,"3 格",{"font-size":12.5,"font-weight":800,fill:"#0f766e"});
+ txt(g,76,402,"n 朵合并：共 "+total+" 个 1/8 张",{"font-size":12.5,"font-weight":800,fill:"#0f766e"});
+ const by0=410,bh=24,gap=6;
+ for(let k=0;k<bars;k++){
+  const fill=Math.max(0,Math.min(8,total-k*8));
+  bar8(g,76,by0+k*(bh+gap),256,bh,fill,"#5eead4");
+ }
+ txt(g,76,512,"("+3+"×"+n+") 个 1/8 张 → "+fb.text+" 张",{"font-size":13,"font-weight":800,fill:"#15803d"});
+ readCard(g,"累加与约分",[n+" 个 3/8 相加，等于 "+total+" 个 1/8。"], "3/8 × "+n+" = "+fb.text, fb.d===1?"整数结果":"最简分数");
+ bottomBar(g,"3/8×"+n+"＝(3×"+n+")/8＝"+total+"/8"+(fb.text!==total+"/8"?"＝"+fb.text:"")+"（张）。",true);
+ const {kx,ky}=ctrlCard(g,"朵数 n","做 n 朵花需要多少张纸。");
+ txt(g,kx+18,ky+80,"朵数 n（1–8）",{"font-size":12.5,"font-weight":800,fill:"#0f766e"});
+ svgBtn(g,kx+18,ky+88,44,30,"−","n1m",null,false,{fs:18});
+ txt(g,kx+144,ky+109,n+" 朵",{"font-size":18,"font-weight":800,fill:"#0f766e","text-anchor":"middle"});
+ svgBtn(g,kx+226,ky+88,44,30,"＋","n1p",null,false,{fs:18});
+ svgBtn(g,kx+18,ky+138,120,32,"做 2 朵","n1set",2,n===2,{fs:13});
+ svgBtn(g,kx+150,ky+138,120,32,"做 8 朵","n1set",8,n===8,{fs:13});
+ svgBtn(g,kx+18,ky+182,252,32,"重置为 2 朵","s1reset",null,false,{fs:13});
+ mrect(g,kx+18,ky+232,252,114,10,"#fffbeb","#fde68a",1.3);
+ wrapText(g,"n=2 时 6/8 约成 3/4；n=8 时 24/8 直接约成 3。能约分的先约分更方便。",kx+32,ky+254,228,19,12.5,"#78350f");
+}
+
+/* ============ S2 先约分 ============ */
+const EXS=[
+ {a:3,b:8,k:8,title:"例 1(2)：3/8 × 8"},
+ {a:2,b:9,k:3,title:"迁移：2/9 × 3"}
+];
+function drawS2(g){
+ const ex=EXS[state.ex2],s=state.s2;
+ const g0=gcd(ex.k,ex.b),kb=ex.k/g0,bb=ex.b/g0;
+ const direct=frac(ex.a*ex.k,ex.b);
+ const first=frac(ex.a*kb,bb);
+ stemCard(g,"同一道题，比较“先乘后约”和“先约分再乘”。");
+ mrect(g,60,276,544,40,10,"#f8fafc","#e2e8f0",1.3);
+ txt(g,332,302,"点“下一步”逐步展开；右侧可切换例题",{"font-size":14,"font-weight":700,fill:"#64748b","text-anchor":"middle"});
+ mrect(g,60,328,544,196,12,"#ffffff","#cbd5e1",1.4);
+ const rows=[
+  ex.title,
+  "方法一（先乘后约）：",
+  ex.a+"/"+ex.b+" × "+ex.k+" = ("+ex.a+"×"+ex.k+")/"+ex.b+" = "+(ex.a*ex.k)+"/"+ex.b,
+  "约分："+(ex.a*ex.k)+"/"+ex.b+" = "+direct.text,
+  "方法二：整数 "+ex.k+" 与分母 "+ex.b+" 同除以 "+g0,
+  "→ "+ex.a+"/"+bb+" × "+kb+" = "+first.text
+ ];
+ const show=s===0?[rows[0],rows[1],rows[2]]
+  :s===1?[rows[0],rows[1],rows[2],rows[3]]
+  :s===2?[rows[0],rows[4],rows[5]]
+  :[rows[0],rows[4],rows[5],"结果相同："+first.text+"，先约分更简便。"];
+ let y=356;
+ show.forEach((r,i)=>{
+  const big=/=/.test(r)&&r.length<26;
+  txt(g,80,y,r,{"font-size":big?17:14.5,"font-weight":i===0?800:700,fill:i===0?"#0f766e":(r.indexOf("方法二")===0?"#92400e":"#1f2937")});
+  y+=big?34:28;
+ });
+ const stepLines=[
+  "先看题目，两种方法都能算。",
+  "方法一：分子乘整数、分母不变，得到假分数后再约分。",
+  "方法二：先把整数与分母的公因数约掉，数字变小。",
+  "两种方法结果相同；能约分先约分，计算更简便。"
+ ];
+ readCard(g,"当前步骤",[stepLines[s]], ex.a+"/"+ex.b+"×"+ex.k+" = "+first.text, s>=2?"先约分 ✓":"分步进行");
+ bottomBar(g, s===3?("3/8×8＝3；先把 8 与 8 约成 1，再乘。"):("点击“下一步”，比较两种算法。"), s===3);
+ const {kx,ky}=ctrlCard(g,"例题与步骤","切换例题，逐步看约分。");
+ svgBtn(g,kx+18,ky+80,120,32,"3/8 × 8","ex2set",0,state.ex2===0,{fs:13});
+ svgBtn(g,kx+150,ky+80,120,32,"2/9 × 3","ex2set",1,state.ex2===1,{fs:13});
+ svgBtn(g,kx+18,ky+132,158,34,s>=3?"已到结论 ✓":"下一步","s2next",null,s>=3,{fs:14});
+ svgBtn(g,kx+184,ky+132,68,34,"重置","s2reset",null,false,{fs:13.5});
+ mrect(g,kx+18,ky+186,252,140,10,"#fffbeb","#fde68a",1.3);
+ txt(g,kx+32,ky+210,"约分小提示",{"font-size":13.5,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"整数只和分母约分；约完后用分子乘约分后的整数，分母不变。",kx+32,ky+232,228,20,12.5,"#78350f");
+}
+
+/* ============ S3 法则网络 ============ */
+function drawS3(g){
+ mrect(g,48,222,372,358,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,64,248,"本节三条主线",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ const nets=[
+  {t:"① 意义",d:"求几个相同分数的和，或求一个分数的几倍，用乘法。",c:"#0f766e",bg:"#ffffff",bd:"#99f6e4"},
+  {t:"② 算法",d:"分子乘整数的积作分子，分母不变：a/b×n＝(a×n)/b。",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"③ 约分",d:"能约分的先约分再计算，结果化成最简分数。",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"}
+ ];
+ nets.forEach((n,k)=>{
+  const y=260+k*99;
+  mrect(g,64,y,340,93,12,n.bg,n.bd,1.5);
+  txt(g,80,y+28,n.t,{"font-size":15.5,"font-weight":800,fill:n.c});
+  wrapText(g,n.d,80,y+50,308,17.5,12.8,"#374151");
+ });
+ const cards=[
+  {t:"纸花情境",d:"一朵 3/8 张，2 朵 3/4 张，8 朵 3 张。",c:"#0f766e",bg:"#f0fdfa",bd:"#99f6e4"},
+  {t:"面包情境",d:"一袋 3/10 kg，3 袋：3/10×3＝9/10 kg。",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"检查习惯",d:"先看能否约分，再计算；最后确认结果是最简分数。",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"}
+ ];
+ cards.forEach((cc2,k)=>{
+  const y=216+k*120;
+  mrect(g,436,y,480,108,14,cc2.bg,cc2.bd,1.6);
+  txt(g,458,y+30,cc2.t,{"font-size":17,"font-weight":800,fill:cc2.c});
+  wrapText(g,cc2.d,458,y+54,440,20,14.5,"#374151");
+ });
+}
+
+/* ============ S4 核对引导 ============ */
+function drawS4(g){
+ mrect(g,60,232,876,120,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,84,266,"做题三步",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ const steps=["1. 想意义：求几个几分之几","2. 用法则：分子乘整数、分母不变","3. 先约分，结果化最简"];
+ steps.forEach((t,i)=>{
+  const x=84+i*286;
+  mrect(g,x,282,268,52,10,"#ffffff","#99f6e4",1.3);
+  txt(g,x+16,314,t,{"font-size":14.5,"font-weight":800,fill:"#0f766e"});
+ });
+ mrect(g,60,372,876,150,14,"#fffbeb","#fde68a",1.5);
+ txt(g,84,404,"核对要点",{"font-size":17,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"① 6/8 不是最简，要约成 3/4；② 整数只与分母约分；③ 3/10×3＝9/10，9/30 要继续约成 3/10。下方 4 题答完显示得分，可反复修改。",84,432,828,24,15,"#78350f");
+}
+
+/* ================= 右栏 HTML ================= */
+function drawRight(side,i){
+ const s=STEPS[i];
+ const rule=document.createElement("div");rule.className="box rule";
+ rule.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";
+ side.appendChild(rule);
+ const scope=document.createElement("div");scope.className="box scope";
+ scope.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";
+ side.appendChild(scope);
+ const tip=document.createElement("div");tip.className="box";
+ tip.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";
+ side.appendChild(tip);
+}
+
+/* ================= 测验 ================= */
+function drawQuiz(panel){
+ const qb=document.createElement("div");qb.className="quiz";
+ const qtitle=document.createElement("div");qtitle.className="q";
+ qtitle.textContent="随堂核对（4 题，答完显示得分；可反复修改）";qb.appendChild(qtitle);
+ QUIZ.forEach((item,qi)=>{
+   const qd=document.createElement("div");qd.style.marginBottom="14px";
+   const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+item.q;qd.appendChild(qq);
+   const opts=document.createElement("div");opts.className="opts";
+   item.opts.forEach((op,oi)=>{
+     const b=document.createElement("button");b.className="opt";b.textContent=op;b.dataset.q=qi;b.dataset.o=oi;
+     b.addEventListener("click",()=>answer(qi,oi,opts,qd));
+     opts.appendChild(b);
+   });
+   qd.appendChild(opts);
+   const fb=document.createElement("div");fb.className="feedback";fb.dataset.fb=qi;qd.appendChild(fb);
+   qb.appendChild(qd);
+ });
+ const score=document.createElement("div");score.className="score";score.id="score";
+ score.textContent="当前得分："+state.score+" / 4（选择答案后即时反馈）";
+ qb.appendChild(score);
+ panel.appendChild(qb);
+}
+function answer(qi,oi,opts,qd){
+ const item=QUIZ[qi];const fb=qd.querySelector("[data-fb]");
+ [...opts.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;
+   if(k===item.ans)b.classList.add("correct");
+   if(k===oi&&oi!==item.ans)b.classList.add("wrong");
+   if(k!==item.ans)b.disabled=true;
+ });
+ if(oi===item.ans){
+   if(state.picks[qi]===undefined)state.score++;
+   state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+item.why;
+ }else{
+   state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+item.why;
+ }
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4（答错可点正确项继续）";
+}
+
+/* ================= 事件委托 ================= */
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");
+ if(!b)return;
+ const a=b.dataset.act,v=b.dataset.val;
+ if(a==="n1m"){state.n1=Math.max(1,state.n1-1);render();}
+ else if(a==="n1p"){state.n1=Math.min(8,state.n1+1);render();}
+ else if(a==="n1set"){state.n1=+v;render();}
+ else if(a==="s1reset"){state.n1=2;render();}
+ else if(a==="ex2set"){state.ex2=+v;state.s2=0;render();}
+ else if(a==="s2next"){state.s2=Math.min(3,state.s2+1);render();}
+ else if(a==="s2reset"){state.s2=0;render();}
+});
+
+render();
+</script>
+</body>
+</html>
