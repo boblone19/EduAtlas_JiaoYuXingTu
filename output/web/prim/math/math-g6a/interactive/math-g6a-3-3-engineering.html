@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>分数混合运算 · 工程问题（栈道合修）互动课件（六年级上册 3.3）</title>
+<style>
+:root{--teal:#0f766e;--amber:#b45309;--red:#dc2626;--green:#15803d;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}
+body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;box-shadow:0 8px 24px rgba(13,148,136,.18);}
+.head h1{margin:0 0 6px;font-size:23px;letter-spacing:.5px;}
+.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s;}
+.tab:hover{background:#f0fdfa;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 4px 12px rgba(15,118,110,.3);}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;box-shadow:0 4px 18px rgba(15,23,42,.05);}
+.panel.active{display:block;}
+.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:stretch;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px 8px 4px;min-width:0;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}
+.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}
+.scope .bt{color:#92400e;}
+.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;transition:.12s;line-height:1.5;}
+.opt:hover{border-color:var(--teal);background:#f0fdfa;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}
+.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:var(--muted);margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;line-height:1.7;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;break-inside:avoid;border:none;box-shadow:none;}.head{box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>3.3 分数混合运算 · 工程问题（栈道合修）互动课件</h1>
+    <div class="sub">人教版六年级上册 · 教材第 39 页例 3 ｜ 假设法 · 单位“1” · 合作效率 ｜ 甲 1/12、乙 1/18，合修几天？</div>
+  </div>
+  <div class="crumb">配套节页：《3.3 分数混合运算》教材页（六年级上册） ｜ 本课件只做 P39 例 3 工程问题；P38 练习七尾、P40 做一做与练习八在纸质教材完成</div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="panels"></div>
+  <div class="foot-note">EduAtlas 小学数学 · 六年级上册 · 3.3 工程问题互动课件（自包含，无外部资源）<br>建议配合教材第 39 页使用；练习与做一做请在课本上完成。</div>
+</div>
+
+<script>
+"use strict";
+const SVGNS="http://www.w3.org/2000/svg";
+const VB="32 160 936 440";
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},attrs||{}),parent);t.textContent=s;return t;}
+function mrect(parent,x,y,w,h,rx,fill,stroke,sw){return el("rect",{x,y,width:w,height:h,rx:rx||14,fill:fill||"#fbfcfe",stroke:stroke||"#e5e7eb","stroke-width":sw||1.5},parent);}
+function estimateW(s,size){let w=0;for(const ch of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……]/.test(ch)?size:size*0.56;return w;}
+function wrapLines(s,maxW,size){
+  const tokens=s.match(/[0-9A-Za-z]+(?:[.．\-+×÷=^°′%/……()（）]+[0-9A-Za-z°′%/……()（）]+)*|[^\s0-9A-Za-z]|\s+/g)||[];
+  const noHead="，。、；：）】」’”";
+  const out=[];let l="";
+  for(const tk of tokens){
+    if(/^\s+$/.test(tk)){if(l&&!l.endsWith(" "))l+=" ";continue;}
+    if(estimateW(l+tk,size)>maxW&&l.trim()!==""){
+      if(noHead.includes(tk)){l+=tk;continue;}
+      out.push(l.replace(/\s+$/,""));l=tk;
+    }else l+=tk;
+  }
+  if(l.trim())out.push(l.replace(/\s+$/,""));
+  return out;
+}
+function wrapText(parent,s,x,y,maxW,lh,size,fill){let yy=y;wrapLines(s,maxW,size).forEach(ln=>{txt(parent,x,yy,ln,{"font-size":size,fill});yy+=lh;});return yy;}
+function svgBtn(g,x,y,w,h,label,act,val,on,opts){
+  opts=opts||{};
+  const gg=el("g",{"data-act":act,style:"cursor:pointer"},g);
+  if(val!==undefined&&val!==null)gg.setAttribute("data-val",val);
+  const main=opts.main||"#0d9488",bd=opts.bd||"#5eead4",fg=opts.fg||"#0f766e";
+  mrect(gg,x,y,w,h,10,on?main:"#fff",on?main:bd,1.6);
+  txt(gg,x+w/2,y+h/2+(opts.fs||15.5)/2-1,label,{"font-size":opts.fs||15.5,"font-weight":700,fill:on?"#fff":fg,"text-anchor":"middle"});
+  return gg;
+}
+
+const STEPS=[
+ {tab:"1 假设18km",title:"活动 1 · 假设全长 18 km，分步算（教材 P39 例 3）",pill:"假设法",
+  desc:"不知道栈道多长，先假设一个好算的长度，分步求出合修天数。",
+  tips:"甲队每天修全长的 1/12，乙队每天修全长的 1/18；假设长度后，先算两队每天各修多少千米。",expr:"18×1/12=1.5，18×1/18=1",
+  ruleTitle:"假设法四步",rule:"①假设全长 18 km；②分别求甲、乙每天修的千米数；③相加得合修每天的长度；④用总长÷合修效率得到天数。",
+  scope:"只做 P39 例 3 栈道工程问题。P38 练习七尾（梯形玻璃、楼房、计算链、《九章算术》经分术阅读）与 P40 做一做、练习八保持纸笔。"},
+ {tab:"2 换长度验证",title:"活动 2 · 换 36 km、看作单位“1”，结果变吗？",pill:"不变",
+  desc:"切换三种假设，比较合修天数，找出不变的东西。",
+  tips:"不管假设全长是多少，两队每天合修的占全长的几分之几不变，所以天数不变。",expr:"1/12+1/18=5/36",
+  ruleTitle:"为什么天数不变",rule:"假设的具体长度在“总量÷效率和”里约掉了：每天合修占全长的 1/12+1/18=5/36，与全长是 18 km、36 km 还是单位“1”无关。",
+  scope:"单位“1”档里的 1 表示整条栈道，不是 1 km；此时效率用“全长的几分之几/天”表示。"},
+ {tab:"3 模型网络",title:"活动 3 · 回顾反思：三种列式一个结果",pill:"工程模型",
+  desc:"把教材回顾反思里的三个算式连起来，抽象出工程问题模型。",
+  tips:"合作时间 = 工作总量 ÷ 合作效率（效率和）；把总量看作单位“1”时，效率就是每天完成几分之几。",expr:"1÷(1/12+1/18)=7.2（天）",
+  ruleTitle:"工程问题模型",rule:"总量看作单位“1”；甲效率 1/12、乙效率 1/18；合作效率＝效率和 5/36；合作时间＝1÷5/36＝7.2 天。",
+  scope:"P39 回顾反思的三个等价算式：18÷(18/12+18/18)、36÷(36/12+36/18)、1÷(1/12+1/18)。"},
+ {tab:"4 小结核对",title:"活动 4 · 随堂核对",pill:"4 题",
+  desc:"完成 4 题核对，答完显示得分，可反复修改。",
+  tips:"先求效率和，再用总量除以效率和；注意单位“1”和具体长度两种算法一致。",expr:"效率和 = 1/12 + 1/18 = 5/36",
+  ruleTitle:"核对建议",rule:"合作效率是两队效率相加；合作时间＝总量÷效率和；假设长度不影响结果。",
+  scope:"核对题依据 P39 例 3 与工程问题模型编制；课本做一做请在纸质教材完成。"}
+];
+
+const state={step:0,s1:0,len:18,score:0,picks:{}};
+
+const S1STEPS=[
+ {h:"假设这条栈道全长 18 km。",d:"18 是 12 和 18 的公倍数，方便计算。"},
+ {h:"甲每天：18×1/12＝1.5（km）；乙每天：18×1/18＝1（km）。",d:"分别用全长乘各自每天修全长的几分之几。"},
+ {h:"两队合修每天：1.5＋1＝2.5（km）。",d:"从两端同时开工，每天修的长度相加。"},
+ {h:"合修需要：18÷2.5＝7.2（天）。",d:"总长度 ÷ 每天合修长度 = 天数。"}
+];
+const LEN_DATA={
+ 18:{a:"18×1/12＝1.5（km）",b:"18×1/18＝1（km）",c:"1.5＋1＝2.5（km/天）",d:"18÷2.5＝7.2（天）",tag:"假设 18 km"},
+ 36:{a:"36×1/12＝3（km）",b:"36×1/18＝2（km）",c:"3＋2＝5（km/天）",d:"36÷5＝7.2（天）",tag:"假设 36 km"},
+ 1:{a:"甲每天修全长的 1/12",b:"乙每天修全长的 1/18",c:"合修每天 1/12＋1/18＝5/36",d:"1÷5/36＝36/5＝7.2（天）",tag:"看作单位“1”"}
+};
+
+const QUIZ=[
+ {q:"甲队单独修 12 天完成、乙队单独修 18 天完成，两队合修每天完成全长的（ ）。",opts:["5/36","1/30","2/30","1/6"],ans:0,why:"1/12＋1/18＝3/36＋2/36＝5/36。"},
+ {q:"接上题，两队合修需要（ ）天修完。",opts:["7.2","6","15","30"],ans:0,why:"1÷5/36＝36/5＝7.2（天）。"},
+ {q:"把栈道全长假设成 18 km、36 km 或单位“1”，算出的合修天数（ ）。",opts:["随长度变长","不变，都是 7.2 天","随长度变短","无法确定"],ans:1,why:"每天合修占全长的 5/36 不变，具体长度被约掉。"},
+ {q:"一项工程甲单独做 10 天完成、乙单独做 15 天完成，两队合做需要（ ）天。",opts:["6","12.5","5","25"],ans:0,why:"1÷(1/10＋1/15)＝1÷1/6＝6（天）。"}
+];
+
+const tabsEl=document.getElementById("tabs"),panelsEl=document.getElementById("panels");
+STEPS.forEach((s,i)=>{
+ const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.dataset.step=i;
+ b.addEventListener("click",()=>{state.step=i;render();});tabsEl.appendChild(b);
+ const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panelsEl.appendChild(p);
+});
+
+function render(){
+ [...tabsEl.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panelsEl.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);
+ panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const goal=document.createElement("p");goal.className="goal";goal.textContent=s.desc;panel.appendChild(goal);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":s.title});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ drawCanvas(svg,state.step);
+ drawRight(side,state.step);
+ if(state.step===3)drawQuiz(panel);
+}
+
+function drawCanvas(g,i){
+ mrect(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);
+ txt(g,64,202,STEPS[i].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700,fill:"#0f172a"});
+ if(i===0)drawS1(g);
+ if(i===1)drawS2(g);
+ if(i===2)drawS3(g);
+ if(i===3)drawS4(g);
+}
+function stemCard(g,text){mrect(g,60,224,544,42,10,"#ffffff","#99f6e4",1.5);txt(g,78,252,text,{"font-size":16.5,"font-weight":800,fill:"#0f766e"});}
+function bottomBar(g,text,ok){
+ mrect(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);
+ const lines=wrapLines(text,512,14.5);
+ const ys=lines.length>1?[557,575]:[567];
+ lines.slice(0,2).forEach((ln,i)=>txt(g,76,ys[i],ln,{"font-size":14.5,"font-weight":700,fill:ok?"#166534":"#0f766e"}));
+}
+function ctrlCard(g,title,sub){
+ const kx=628,ky=222,kw=288,kh=358;
+ mrect(g,kx,ky,kw,kh,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,kx+18,ky+32,title,{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ if(sub)wrapText(g,sub,kx+18,ky+54,kw-36,19,13,"#0f766e");
+ return {kx,ky,kw,kh};
+}
+
+/* ============ S1 分步 ============ */
+function drawS1(g){
+ stemCard(g,"甲每天修 1/12，乙每天修 1/18，两队合修几天？");
+ S1STEPS.forEach((st,i)=>{
+  const y=278+i*62,done=i<=state.s1,cur=i===state.s1;
+  mrect(g,76,y,528,54,12,done?(cur?"#f0fdfa":"#ffffff"):"#f8fafc",cur?"#0d9488":(done?"#99f6e4":"#e2e8f0"),cur?2.2:1.5);
+  el("circle",{cx:102,cy:y+27,r:14,fill:done?"#0d9488":"#cbd5e1"},g);
+  txt(g,102,y+33,String(i+1),{"font-size":15,"font-weight":800,fill:"#fff","text-anchor":"middle"});
+  if(done){
+   txt(g,126,y+24,st.h,{"font-size":15.5,"font-weight":800,fill:"#1f2937"});
+   txt(g,126,y+44,st.d,{"font-size":12.5,fill:"#6b7280"});
+  }else{
+   txt(g,126,y+33,"第 "+(i+1)+" 步（点“下一步”揭开）",{"font-size":14,fill:"#94a3b8"});
+  }
+ });
+ bottomBar(g, state.s1>=3 ? "四步完成：18÷2.5＝7.2（天），两队合修 7.2 天修完。" : "当前第 "+(state.s1+1)+" 步，点右侧“下一步”继续。", state.s1>=3);
+ const {kx,ky}=ctrlCard(g,"分步操作","按顺序揭开假设法四步。");
+ svgBtn(g,kx+18,ky+86,252,38,state.s1>=3?"已到最后一步":"下一步","s1next",null,state.s1>=3,{fs:15});
+ svgBtn(g,kx+18,ky+134,252,34,"上一步","s1prev",null,false,{fs:13.5});
+ svgBtn(g,kx+18,ky+180,252,34,"重置","s1reset",null,false,{fs:13.5});
+ mrect(g,kx+18,ky+232,252,104,10,"#fffbeb","#fde68a",1.3);
+ txt(g,kx+32,ky+256,"为什么假设 18？",{"font-size":13.5,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"18 同时是 12 和 18 的倍数，算出来的每天长度都是整数或简单小数。",kx+32,ky+278,228,19,12.5,"#78350f");
+}
+
+/* ============ S2 换长度 ============ */
+function drawS2(g){
+ stemCard(g,"切换假设长度，比较合修天数（注意单位）。");
+ const keys=[18,36,1];
+ keys.forEach((k,i)=>{
+  const x=76+i*178,on=state.len===k;
+  svgBtn(g,x,280,166,42,LEN_DATA[k].tag,"len",k,on,{fs:14});
+ });
+ const d=LEN_DATA[state.len];
+ mrect(g,76,338,528,180,14,"#ffffff","#99f6e4",1.6);
+ txt(g,98,372,d.tag+"：",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ const rows=[d.a,d.b,d.c,d.d];
+ rows.forEach((r,i)=>{
+  const y=404+i*30;
+  el("circle",{cx:104,cy:y-6,r:4,fill:i===3?"#15803d":"#0d9488"},g);
+  txt(g,120,y,r,{"font-size":i===3?18:16,"font-weight":i===3?800:600,fill:i===3?"#15803d":"#1f2937"});
+ });
+ bottomBar(g,"三种假设都得 7.2 天：每天合修占全长的 5/36 不变。",true);
+ const {kx,ky}=ctrlCard(g,"比较结论","换长度，天数不变。");
+ mrect(g,kx+18,ky+84,252,120,10,"#f0fdf4","#86efac",1.4);
+ txt(g,kx+32,ky+110,"不变的量",{"font-size":14,"font-weight":800,fill:"#166534"});
+ wrapText(g,"两队每天合修占全长的几分之几：1/12＋1/18＝5/36。",kx+32,ky+132,228,20,13,"#166534");
+ mrect(g,kx+18,ky+220,252,116,10,"#fffbeb","#fde68a",1.3);
+ txt(g,kx+32,ky+246,"单位提醒",{"font-size":14,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"选“单位 1”时，1 表示整条栈道，效率是分率（几分之几/天），不再写 km。",kx+32,ky+268,228,19,12.5,"#78350f");
+}
+
+/* ============ S3 网络 ============ */
+function drawS3(g){
+ mrect(g,48,222,372,358,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,64,248,"三种列式，同一个结果",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ const eqs=[
+  {t:"假设 18 km",e:"18÷(18/12＋18/18)＝7.2"},
+  {t:"假设 36 km",e:"36÷(36/12＋36/18)＝7.2"},
+  {t:"看作单位“1”",e:"1÷(1/12＋1/18)＝7.2"}
+ ];
+ eqs.forEach((q,i)=>{
+  const y=262+i*98;
+  mrect(g,64,y,340,86,12,"#ffffff","#99f6e4",1.5);
+  txt(g,80,y+27,q.t,{"font-size":13.5,"font-weight":800,fill:"#0f766e"});
+  txt(g,80,y+58,q.e,{"font-size":15.5,"font-weight":700,fill:"#1f2937"});
+ });
+ const cards=[
+  {t:"① 总量",d:"把整条栈道看作单位“1”（或假设一个具体长度）。",c:"#0f766e",bg:"#f0fdfa",bd:"#99f6e4"},
+  {t:"② 效率",d:"甲 1/12、乙 1/18；合作效率＝效率和 5/36。",c:"#92400e",bg:"#fffbeb",bd:"#fde68a"},
+  {t:"③ 时间",d:"合作时间＝总量÷合作效率：1÷5/36＝7.2（天）。",c:"#4338ca",bg:"#eef2ff",bd:"#c7d2fe"}
+ ];
+ cards.forEach((cc2,k)=>{
+  const y=216+k*120;
+  mrect(g,436,y,480,108,14,cc2.bg,cc2.bd,1.6);
+  txt(g,458,y+30,cc2.t,{"font-size":17,"font-weight":800,fill:cc2.c});
+  wrapText(g,cc2.d,458,y+54,440,20,14.5,"#374151");
+ });
+}
+
+/* ============ S4 引导 ============ */
+function drawS4(g){
+ mrect(g,60,232,876,120,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,84,266,"工程问题三步",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ const steps=["1. 总量看作单位“1”","2. 求各队效率与效率和","3. 总量÷效率和＝时间"];
+ steps.forEach((t,i)=>{
+  const x=84+i*286;
+  mrect(g,x,282,268,52,10,"#ffffff","#99f6e4",1.3);
+  txt(g,x+16,314,t,{"font-size":14,"font-weight":800,fill:"#0f766e"});
+ });
+ mrect(g,60,372,876,150,14,"#fffbeb","#fde68a",1.5);
+ txt(g,84,404,"核对要点",{"font-size":17,"font-weight":800,fill:"#92400e"});
+ wrapText(g,"① 单独完成时间的倒数就是每天的工作效率（甲 1/12、乙 1/18）；② 合作效率是效率相加，不是时间相加；③ 总量用单位“1”时，结果是分率相除，不带长度单位；④ 假设不同具体长度，天数相同。下方 4 题答完显示得分。",84,432,828,24,15,"#78350f");
+}
+
+/* ================= 右栏 ================= */
+function drawRight(side,i){
+ const s=STEPS[i];
+ const rule=document.createElement("div");rule.className="box rule";
+ rule.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";
+ side.appendChild(rule);
+ const scope=document.createElement("div");scope.className="box scope";
+ scope.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";
+ side.appendChild(scope);
+ const tip=document.createElement("div");tip.className="box";
+ tip.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";
+ side.appendChild(tip);
+}
+
+/* ================= 测验 ================= */
+function drawQuiz(panel){
+ const qb=document.createElement("div");qb.className="quiz";
+ const qtitle=document.createElement("div");qtitle.className="q";
+ qtitle.textContent="随堂核对（4 题，答完显示得分；可反复修改）";qb.appendChild(qtitle);
+ QUIZ.forEach((item,qi)=>{
+   const qd=document.createElement("div");qd.style.marginBottom="14px";
+   const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+item.q;qd.appendChild(qq);
+   const opts=document.createElement("div");opts.className="opts";
+   item.opts.forEach((op,oi)=>{
+     const b=document.createElement("button");b.className="opt";b.textContent=op;b.dataset.q=qi;b.dataset.o=oi;
+     b.addEventListener("click",()=>answer(qi,oi,opts,qd));
+     opts.appendChild(b);
+   });
+   qd.appendChild(opts);
+   const fb=document.createElement("div");fb.className="feedback";fb.dataset.fb=qi;qd.appendChild(fb);
+   qb.appendChild(qd);
+ });
+ const score=document.createElement("div");score.className="score";score.id="score";
+ score.textContent="当前得分："+state.score+" / 4（选择答案后即时反馈）";
+ qb.appendChild(score);
+ panel.appendChild(qb);
+}
+function answer(qi,oi,opts,qd){
+ const item=QUIZ[qi];const fb=qd.querySelector("[data-fb]");
+ [...opts.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;
+   if(k===item.ans)b.classList.add("correct");
+   if(k===oi&&oi!==item.ans)b.classList.add("wrong");
+   if(k!==item.ans)b.disabled=true;
+ });
+ if(oi===item.ans){
+   if(state.picks[qi]===undefined)state.score++;
+   state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+item.why;
+ }else{
+   state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+item.why;
+ }
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4（答错可点正确项继续）";
+}
+
+/* ================= 事件 ================= */
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");
+ if(!b)return;
+ const a=b.dataset.act,v=b.dataset.val;
+ if(a==="s1next"){if(state.s1<3)state.s1++;render();}
+ else if(a==="s1prev"){if(state.s1>0)state.s1--;render();}
+ else if(a==="s1reset"){state.s1=0;render();}
+ else if(a==="len"){state.len=+v;render();}
+});
+
+render();
+</script>
+</body>
+</html>
