@@ -18822,6 +18822,37 @@ K-9 那三行用 514 条里的 Coordinates (age 8+)／Coordinates in All Four Qu
 落到「数学思维与推理」那一行是 27%（14/52）；改名就是为了让这两个数不撞名。
 `docs/marble-coverage.md` 第 43 行补了这段结构说明。
 
+### 补记五：Marble 条目英文名下面补一行中文（2026-12-30）
+
+用户：「Marble 的一条 下面都是英文，是否可以有英文同时也带上对应的中文翻译」。原有页面里
+`Marble 的一条`（四态表）与 `Marble 条目`（②G9＋③ 段表）两列都只有英文原词，读的时候要自己译一遍
+才知道这一条讲什么。数据层（`marble_coverage.json` 的 item、`marble_coverage_hs.json` 的 rows、
+`marble_curriculum_map.json`）**全库没有任何现成中文名**，无可复用——只能新写一份对照表。
+
+做法：
+
+- **译名单独一层，不动判定表**：新建手写源 `data/marble_name_zh.json`（`{_note, zh:{英文名: 中文}}`），
+  674 条＝池内 506 ＋ 高中扩展层 168（两边无一条重名，合计正好 674）。判定表是权威口径，不往里塞展示用字段。
+- **一份表两个渲染器共用**：`scripts/marble_name_zh.py` 提供 `zh(name)` / `zh_line(name)` / `audit(names)`，
+  `build_marble_coverage.py` 的 `rows_html()`（四态表）与 `marble_hs_view.py` 的 `rows_table()`（②G9＋③ 段表）
+  都调它。页面上英文名照旧加粗，中文一行灰小字（`i.zh`，12.4px / 11.8px，色 `#55555e`，行高 1.45）压在英文下面、
+  年龄上面，三行一格的层次是「名字 → 译名 → 年龄」。
+- **断层列表也带中文**：`dom_block()` 的「真断层 / 半断层」`<li>` 原来只有 `<b>英文</b>`，现补成
+  `<b>英文</b><i class="inzh">中文</i>`（同行浅小字），读起来是「缺 **Order of operations** 运算顺序 → 却教了 …」。
+- **缺失即报错**：构建末尾扫一遍本页实际写出的 `<td class="nm">`，`MZ.audit()` 缺一条就抛 `KeyError` 并列出名字。
+  这一条踩过一次坑：`课标全无` 那个 `span` 前自带一个空格，导致抓到的名字带尾空格、误判 6 条缺失，
+  audit 里 `unescape(x).strip()` 兜住；比对取的是**页面里的名字**而不是数据层的名字，页面漏写也会被抓出来。
+- **译名口径**：跟人教用语对齐（`place value` 位值、`regrouping` 重组、`improper fraction` 假分数、
+  `mixed number` 带分数、`percentage` 百分数、`tessellation` 镶嵌、`antiderivative` 原函数）；
+  带年龄后缀的条目连后缀一起译（`2-D shapes (age 10+)` → 二维图形（10 岁以上））；
+  `Real-World Maths Modelling` 与 `Real-World Mathematical Modelling` 是两条同义条目，中文都写「真实情境数学建模」。
+
+读数：本页 674 个英文名全部有译名；页面 313,195 → 348,082 字节（＋34.9KB，全页 ＋11%，静态多语言文本的代价）。
+目检：`E:\Temp\marble-sub\zh_tbl.png`（四态表，三行一格）、`zh_hs.png`（②G9＋③ 段表）、
+`zh_brk.png`（断层列表）、`zh_top.png`（1662 宽全页尾段）；900 宽可见 5 张表 `td.nm` 无横向溢出、`body.scrollWidth` 885。
+未铺开：`marble.html` / `marble-curriculum.html` / `marble-hs.html` 同类英文名暂未接（`marble_curriculum_map.py`
+的 `td.nm` 是独立渲染器，接的时候直接复用 `marble_name_zh`，译名表已覆盖那 514 条）。
+
 ## D-776 教材从行下脚注搬进表格第 5 列：概念｜归属｜做法｜建议掌握｜教材（2026-12-30）
 
 用户拍了形态：甲案的出处信息不留行下脚注，改成概念表右侧的一列，「放这个后面」（列序 概念／归属／做法／

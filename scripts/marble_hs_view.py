@@ -25,6 +25,7 @@ import json
 import os
 
 import math_taxonomy as MT  # noqa: E402
+import marble_name_zh as MZ  # noqa: E402  D-772 补记五：英文条目名下补中文
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -442,6 +443,9 @@ CSS = """
 .hsb a.secs:hover{color:#1e63b0;border-bottom-color:#1e63b0}
 .hsb .secs i{color:#8f939c;font-style:normal;font-size:11.4px;padding-left:6px;white-space:nowrap}
 .hsb .basis{color:#9a9aa2;font-size:11.2px;white-space:nowrap}
+/* D-772 补记五：Marble 条目英文名下面那行中文译名 */
+.hsb td.nm i.zh{display:block;font-style:normal;font-weight:400;font-size:11.8px;
+                color:#55555e;margin-top:2px;line-height:1.45}
 .hsb .sum td.tot{font-weight:600}
 /* 跨域表的点名条目：条目名是英文长串，必须允许折行，不能 nowrap 顶出表格 */
 .hsb .basis.items{white-space:normal;font-size:11px;line-height:1.6}
@@ -501,11 +505,11 @@ def rows_table(rows):
         mark = (' <span class="nokb" title="必修、选必、选修 A–E 都没有这条要求——'
                 '不是「教材没编」，是「课标就没写」">课标全无</span>'
                 if r["code"] in nokb else "")
-        h.append('<tr><td>%s%s</td><td class="ct num">%s</td>'
+        h.append('<tr><td class="nm">%s%s%s</td><td class="ct num">%s</td>'
                  '<td class="ct"><span class="st st-%s">%s</span></td>'
                  '<td>%s</td><td class="basis">%s</td></tr>'
-                 % (_esc(r["name"]), mark, _age(r["age"]), r["state"], STATE_CN[r["state"]],
-                    _secs_cell(r), _esc(r["basis"])))
+                 % (_esc(r["name"]), mark, MZ.zh_line(r["name"]), _age(r["age"]),
+                    r["state"], STATE_CN[r["state"]], _secs_cell(r), _esc(r["basis"])))
     h.append('</tbody></table>')
     return "".join(h)
 

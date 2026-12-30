@@ -12,7 +12,9 @@ guide 只对 6 岁前条目成立（指南只覆盖 3–6 岁），且只从 non
 import io
 import json
 import os
+import re
 import sys
+from html import unescape
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -22,6 +24,8 @@ sys.path.insert(0, HERE)
 # D-738：②G9＋③ 段（Marble G9–G12 ＋ 大学预科 104 条 ↔ 人教A版五册）单列一带，
 # 不并进下面 514 条那张表，也不参与换算率。判定表与区块都在 marble_hs_view.py。
 import marble_hs_view as hsv  # noqa: E402
+# D-772 补记五：英文条目名下面补一行中文，数据源 data/marble_name_zh.json（674 条）
+import marble_name_zh as MZ  # noqa: E402
 
 HS = hsv.write_json()
 
@@ -533,9 +537,9 @@ def rows_html(xs):
         else:
             ours = "—"
         out.append(
-            '<tr class="s-%s"><td class="nm">%s<span class="age">%s</span></td>'
+            '<tr class="s-%s"><td class="nm">%s%s<span class="age">%s</span></td>'
             '<td class="ours">%s</td><td class="why">%s</td></tr>'
-            % (x["state"], esc(x["name"]), age_txt(x), ours, note_html(x)))
+            % (x["state"], esc(x["name"]), MZ.zh_line(x["name"]), age_txt(x), ours, note_html(x)))
     return "\n".join(out)
 
 
@@ -550,13 +554,14 @@ def barhtml(r):
 
 
 def dom_block(r):
-    brk = "".join('<li>缺 <b>%s</b> → 却教了 <b>%s</b></li>'
-                  % (esc(next((x["name"] for x in r["items"] if x["id"] == e["prerequisiteId"]), e["prerequisiteId"])),
-                     esc(next((x["name"] for x in r["items"] if x["id"] == e["topicId"]), e["topicId"])))
+    def pick(eid, xs):
+        n = next((x["name"] for x in xs if x["id"] == eid), eid)
+        return '<b>%s</b><i class="inzh">%s</i>' % (esc(n), esc(MZ.zh(n)))
+    brk = "".join('<li>缺 %s → 却教了 %s</li>' % (pick(e["prerequisiteId"], r["items"]),
+                                                pick(e["topicId"], r["items"]))
                   for e in sorted(r["breaks"], key=lambda e: e["prerequisiteId"])) or "<li>（无）</li>"
-    half = "".join('<li><b>%s</b>（形有）→ <b>%s</b>（有）</li>'
-                   % (esc(next((x["name"] for x in r["items"] if x["id"] == e["prerequisiteId"]), e["prerequisiteId"])),
-                      esc(next((x["name"] for x in r["items"] if x["id"] == e["topicId"]), e["topicId"])))
+    half = "".join('<li>%s（形有）→ %s（有）</li>' % (pick(e["prerequisiteId"], r["items"]),
+                                                   pick(e["topicId"], r["items"]))
                    for e in sorted(r["halfs"], key=lambda e: e["prerequisiteId"])) or "<li>（无）</li>"
     h = ['<div class="db">']
     h.append('<h3 class="dd">Marble 域：%s<i class="en">%s</i><span class="n">%d–%d 岁 · %d 条 · 教材覆盖 %.0f%% · 概念化 %.0f%%</span></h3>'
@@ -937,7 +942,12 @@ __TOKENS__
   td{padding:8px 10px;border-bottom:1px solid rgba(0,0,0,.05);vertical-align:top;line-height:1.6}
   tr:last-child td{border-bottom:none}
   td.nm{width:31%;font-weight:600;color:#1b1b1f}
+  /* D-772 补记五：英文条目名下面那行中文译名（比年龄重一档，别抢英文的位置） */
+  td.nm i.zh{display:block;font-style:normal;font-weight:400;font-size:12.4px;
+             color:#55555e;margin-top:2px;line-height:1.45}
   td.nm .age{display:block;font-weight:400;font-size:11.3px;color:#9a9aa2;margin-top:2px}
+  /* 断层列表里的英文点名后面跟中文（同行，浅一点） */
+  i.inzh{font-style:normal;font-weight:400;font-size:11.4px;color:#7a7a83;margin-left:5px}
   /* D-215 / D-232：领域中文旁边带英文原词（Marble 的 domain 名），省得读者自己去对英文 */
   i.en{display:block;font-style:normal;font-size:11px;color:#c9ccd4;margin-top:1px}
   /* 节标题里英文跟在中文后面同一行，不占一行高度 */
@@ -1211,5 +1221,8 @@ repl = {"__TOKENS__": tokens_css, "__CROSS__": CROSS,
 html = TPL
 for k, v in repl.items():
     html = html.replace(k, v)
+# D-772 补记五：这一页实际写出来的每个 Marble 英文名都得有中文，缺一条就停
+_zh_names = set(unescape(x).strip() for x in re.findall(r'<td class="nm">([^<]+)', html))
+print("条目中文核对：%d 个英文名，译名表 %d 条" % (len(_zh_names), MZ.audit(_zh_names)))
 open(OUT_HTML, "w", encoding="utf-8").write(html)
 print("写出 %s（%d 字节）" % (OUT_HTML, len(html.encode("utf-8"))))
