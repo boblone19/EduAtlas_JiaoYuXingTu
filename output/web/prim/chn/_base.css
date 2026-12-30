@@ -365,6 +365,26 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
 .toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
+/* 课时行尾「内容拓展」小签：只挂在有练习题纸的课上，点它直接开这一课的练习纸。
+   绿底是「内容拓展」这对名字的既有色（探究 / 说一说同色系），与蓝色「互动」胶囊、
+   金色「总表」卡并排也能一眼分开。左栏只有 212px，签与课时名同行放不下时整枚落到
+   下一行右端，不压课时名；打印时左栏整块隐藏，签不进纸面。 */
+.toc .toc-row{flex-wrap:wrap}
+.toc a.toc-adn{display:inline-flex;flex:0 0 auto;align-items:center;gap:3px;
+  margin:3px 2px 3px auto;padding:0 7px;font-size:11.5px;font-weight:600;line-height:1.75;
+  color:var(--green-ink);background:var(--green-soft);border:1px solid var(--green-tag);
+  border-left-width:1px;border-radius:999px;white-space:nowrap}
+.toc a.toc-adn:hover{background:var(--green-ink);border-color:var(--green-ink);color:#fff}
+.toc a.toc-adn b{font-family:"Times New Roman",serif;font-size:12.5px;font-weight:700}
+/* 页底「本单元」条同名小签：纯标记（整行本身已链到那一节） */
+.unit-nav ol li .ad-n{margin-left:6px;padding:0 6px;font-size:11px;font-weight:600;
+  font-style:normal;color:var(--green-ink);background:var(--green-soft);
+  border:1px solid var(--green-tag);border-radius:999px;white-space:nowrap}
+/* 单元组头的小签：单元折叠着也能看出「这一单元有几讲」，免得翻到没有讲解的那一课以为内容丢了 */
+.toc .ch .ch-ad{flex:0 0 auto;margin-right:6px;padding:0 5px;font-size:10.5px;font-weight:600;
+  font-style:normal;letter-spacing:0;color:var(--green-ink);background:var(--green-soft);
+  border:1px solid var(--green-tag);border-radius:999px;white-space:nowrap}
+
 /* 小学数学节页补丁层 —— 必须与 section_page.css 一起内联（通用壳在前，本文件在后，顺序不可颠倒）。
  *
  * 这里只放「小学数学跟高中数学不一样、而通用壳也不该管」的部分：
@@ -582,3 +602,31 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 @media (max-width:760px){.addl-group .ag-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
   .addl-group .ag-go{margin-left:calc(3.4em + 12px)}}
 @media print{.addl-group{display:none}}
+/* 能力点组卡（语文节页）：与内容拓展卡同一套靛青壳，靠图标与抬头区分；条目只露栏目
+   名与前半句，整卡点开落到 prim/chn/skills.html?b=<册>&owner=<课>。打印时链接行藏掉，
+   正文行仍在（纸件上能力点清单比链接有用）。 */
+.skl-group{margin:20px 0 24px;border:1px solid #dbe1e6;border-left:3px solid #2e4b6b;border-radius:4px;
+  background:#fff;overflow:hidden}
+.skl-group .sg-head{display:flex;align-items:center;gap:9px;padding:9px 15px 9px 14px;
+  background:#f4f7fa;border-bottom:1px solid #e4e9ee}
+.skl-group .sg-ico{flex:none;display:flex;color:#2e4b6b;opacity:.9}
+.skl-group .sg-t{font-family:"Microsoft YaHei",sans-serif;font-size:15px;font-weight:600;color:#2b3a48;
+  letter-spacing:.02em}
+.skl-group .sg-all{margin-left:auto;flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:13px;
+  font-weight:600;color:#2e4b6b;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.skl-group .sg-all:hover{color:#1b3450;text-decoration:underline}
+.skl-group .sg-list{list-style:none;margin:0;padding:0}
+.skl-group .sg-list li+li{border-top:1px dashed #e0e6ec}
+.skl-group .sg-list a{display:flex;align-items:baseline;gap:12px;padding:8px 15px;text-decoration:none;
+  color:#1b1b1f;transition:background .12s ease}
+.skl-group .sg-list a:hover{background:#f4f7fa}
+.skl-group .sg-no{flex:none;min-width:6.4em;font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;
+  font-weight:600;color:#2f5a7a;letter-spacing:.03em}
+.skl-group .sg-tt{flex:1 1 auto;font-size:15px;line-height:1.6}
+.skl-group .sg-tag{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#46667d;
+  opacity:.92}
+.skl-group .sg-more a{font-size:13.5px;color:#2e4b6b}
+@media (max-width:760px){.skl-group .sg-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
+  .skl-group .sg-tag{margin-left:calc(6.4em + 12px)}}
+@media print{.skl-group .sg-all,.skl-group .sg-more{display:none}
+  .skl-group .sg-list a{padding:6px 12px}}

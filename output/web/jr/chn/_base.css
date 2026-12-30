@@ -365,6 +365,26 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
 .toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
+/* 课时行尾「内容拓展」小签：只挂在有练习题纸的课上，点它直接开这一课的练习纸。
+   绿底是「内容拓展」这对名字的既有色（探究 / 说一说同色系），与蓝色「互动」胶囊、
+   金色「总表」卡并排也能一眼分开。左栏只有 212px，签与课时名同行放不下时整枚落到
+   下一行右端，不压课时名；打印时左栏整块隐藏，签不进纸面。 */
+.toc .toc-row{flex-wrap:wrap}
+.toc a.toc-adn{display:inline-flex;flex:0 0 auto;align-items:center;gap:3px;
+  margin:3px 2px 3px auto;padding:0 7px;font-size:11.5px;font-weight:600;line-height:1.75;
+  color:var(--green-ink);background:var(--green-soft);border:1px solid var(--green-tag);
+  border-left-width:1px;border-radius:999px;white-space:nowrap}
+.toc a.toc-adn:hover{background:var(--green-ink);border-color:var(--green-ink);color:#fff}
+.toc a.toc-adn b{font-family:"Times New Roman",serif;font-size:12.5px;font-weight:700}
+/* 页底「本单元」条同名小签：纯标记（整行本身已链到那一节） */
+.unit-nav ol li .ad-n{margin-left:6px;padding:0 6px;font-size:11px;font-weight:600;
+  font-style:normal;color:var(--green-ink);background:var(--green-soft);
+  border:1px solid var(--green-tag);border-radius:999px;white-space:nowrap}
+/* 单元组头的小签：单元折叠着也能看出「这一单元有几讲」，免得翻到没有讲解的那一课以为内容丢了 */
+.toc .ch .ch-ad{flex:0 0 auto;margin-right:6px;padding:0 5px;font-size:10.5px;font-weight:600;
+  font-style:normal;letter-spacing:0;color:var(--green-ink);background:var(--green-soft);
+  border:1px solid var(--green-tag);border-radius:999px;white-space:nowrap}
+
 /* 小学数学节页补丁层 —— 必须与 section_page.css 一起内联（通用壳在前，本文件在后，顺序不可颠倒）。
  *
  * 这里只放「小学数学跟高中数学不一样、而通用壳也不该管」的部分：

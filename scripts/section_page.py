@@ -1805,13 +1805,15 @@ def unit_href(book: dict, sec: dict, out_dir: Path) -> str:
     return os.path.relpath(idx_p, out_dir).replace("\\", "/") + "?u=" + uid
 
 
-def unit_nav(book: dict, sec: dict, out_dir: Path) -> str:
+def unit_nav(book: dict, sec: dict, out_dir: Path, addl_map: dict | None = None) -> str:
     """节页脚上的「本单元」条：回单元页看单元目标/知识点，或在同单元各节之间横跳。
 
     数据来自 data/derived/math/<book>/section_links.json —— 那张桥由
     scripts/gen_section_links.py 从「单元索引 + 节页数据」派生，两边互不加字段。
     没有桥的册（高中数学节页、节页还没做的册）返回空串，页面与以前完全一致。
+    addl_map 与本单元条同源：有讲解的节在一行末尾挂「拓展 N」小签（纯标记）。
     """
+    addl_map = addl_map or {}
     book_id = book["book_id"]
     link_p = derived_dir(book) / "section_links.json"
     if not link_p.exists():
@@ -1830,8 +1832,10 @@ def unit_nav(book: dict, sec: dict, out_dir: Path) -> str:
         if s.get("pages"):
             a, b = s["pages"]
             pg = f'<em>教材 p{a}' + (f'–{b}' if b != a else "") + "</em>"
+        ad = addl_map.get(s["no"])
+        tag = f'<i class="ad-n">拓展 {ad["n"]}</i>' if ad else ""
         lis.append(f'<li><a href="{s["href"]}"{on}><span class="n">{e(s["no"])}</span>'
-                   f'{e(s["title"])}{pg}</a></li>')
+                   f'{e(s["title"])}{pg}{tag}</a></li>')
     no_cn = ""   # 教材印刷的单元号（六 / 七）与节页的「第八单元」不是一套编号，导航条里不显示，免得同屏两个编号
     # 生物一条单元里除节之外还有综合实践项目（4.6.p1）与单元小结（4.r），导航条的「共 N 节」只数节
     cnt = len(u["sections"])
@@ -1861,20 +1865,36 @@ def shell(*, home_href, home_label, book_label, chapter_label, sec_label, sec_no
     toc_html = []
     for g in toc:
         em = f'<em>　{e(g["em"])}</em>' if g.get("em") else ""
+        # 折叠着的单元看不到行尾签：组头自己报一句「有几讲内容拓展」，翻到任何一课都不至于以为内容丢了
+        ad = (f'<i class="ch-ad" title="这一单元共 {g["adn"]} 讲内容拓展练习纸">'
+              f'拓展 {g["adn"]}</i>') if g.get("adn") else ""
         # 当前所在的这一章：组头也做成到单元页的入口（其余章组头保持纯文字，免得处处可点）
         cur = bool(chapter_href) and any(it.get("on") for it in g["items"])
         if cur:
             head = (f'<summary class="ch"><span class="ch-mark" aria-hidden="true"></span>'
                     f'<a href="{chapter_href}"'
-                    f' title="看本单元的单元目标、知识图谱、跨册来龙去脉">{e(g["ch"])} ↗</a>{em}</summary>')
+                    f' title="看本单元的单元目标、知识图谱、跨册来龙去脉">{e(g["ch"])} ↗</a>{ad}{em}</summary>')
         else:
             head = (f'<summary class="ch"><span class="ch-mark" aria-hidden="true"></span>'
-                    f'<span class="ch-label">{e(g["ch"])}</span>{em}</summary>')
+                    f'<span class="ch-label">{e(g["ch"])}</span>{ad}{em}</summary>')
         links = []
         for it in g["items"]:
             cls = ' class="on"' if it.get("on") else ""
             href = it.get("href", "#")
-            links.append(f'<a href="{href}"{cls}><span class="n">{e(it["no"])}</span>{e(it["title"])}</a>')
+            row = f'<a href="{href}"{cls}><span class="n">{e(it["no"])}</span>{e(it["title"])}</a>'
+            ad = it.get("addl")
+            if ad:
+                # 签是可点的第二枚链接：直接开那一课的练习题纸（带 ?v=sec 进「按课」那套目录）
+                base, _, frag = (ad["src"] or "").partition("#")
+                frag = frag or ad.get("frag") or ""
+                ahref = html.escape(
+                    _safe_internal_src(base or "addl-print.html", "toc_addl") + "?v=sec"
+                    + (("#" + frag) if frag else ""), quote=True)
+                row = (f'<div class="toc-row">{row}'
+                       f'<a class="toc-adn" href="{ahref}" target="_blank" rel="noopener"'
+                       f' title="这一课挂 {ad["n"]} 讲内容拓展练习纸，点开直接看那一课">'
+                       f'拓展<b>{ad["n"]}</b></a></div>')
+            links.append(row)
         toc_html.append(f'<details class="grp{" open" if cur else ""}"{" open" if cur else ""}>'
                         f'{head}<div class="ubody">{"".join(links)}</div></details>')
     # 顶栏章节名：能点就点，右边挂一个小「单元页」标记，一眼看出点进去不是本节内容
@@ -1972,16 +1992,21 @@ set(on);b.onclick=function(){set(!document.body.classList.contains("md-read"));}
 """
 
 
-def toc_for(book: dict, fname: str) -> list:
+def toc_for(book: dict, fname: str, addl_map: dict | None = None) -> list:
     """左栏高亮跟着「正在渲染的这一页」走，不靠人工在 JSON 里写 on。
 
     内容层只写目录结构；哪一项是当前页由渲染器按文件名判断，避免每加一节就要
     回头去改上一节的 on 标记（漏改就会出现两个高亮或没有高亮）。
+    addl_map 只把「这一课挂几讲」带进目录项，没有讲解的课不带这个键。
     """
+    addl_map = addl_map or {}
     out = []
     for g in book["toc"]:
-        items = [{**it, "on": it.get("href") == fname} for it in g["items"]]
-        out.append({**g, "items": items})
+        items = [{**it, "on": it.get("href") == fname, "addl": addl_map.get(it.get("no") or "")}
+                 for it in g["items"]]
+        # 组头也报一次：折叠着的单元看不到行尾签，组名旁边得能看出「这一单元有几讲」
+        adn = sum((it["addl"] or {}).get("n", 0) for it in items)
+        out.append({**g, "items": items, "adn": adn})
     return out
 
 
@@ -2035,6 +2060,20 @@ def build(book: dict, only: str | None = None) -> list[Path]:
         css = f"<style>{css_base}{css_extra}{audio_css_txt}</style>"
     # 图在页面里写成相对本册目录的路径，`_img()` 要按同一处去找同名 .webp
     _IMG["dir"] = out_dir
+    # 有练习题纸的课：报「本课挂几讲」，左栏课时行尾与页底「本单元」条各挂一枚签。
+    # 唯一来源是本册内容层里该节的 addl / addl_group 块（讲数 = topics 条数），
+    # 不另读 addl_lessons.json —— 卡片与签必须指向同一批讲，两处各算一次迟早打架。
+    addl_map = {}
+    for s in book["sections"]:
+        for b in (s.get("blocks") or []):
+            if not isinstance(b, dict) or b.get("kind") not in ("addl", "addl_group"):
+                continue
+            ts = b.get("topics") or []
+            addl_map[s["no"]] = {
+                "n": len(ts) or 1,
+                "src": b.get("src") or "addl-print.html",
+                "frag": (ts[0].get("id") if ts and ts[0].get("id") else ""),
+            }
     written = []
     for sec in book["sections"]:
         if only and sec["no"] != only:
@@ -2062,9 +2101,9 @@ def build(book: dict, only: str | None = None) -> list[Path]:
             chapter_label=sec["chapter"],
             sec_label=f'{num} {sec["title"]}',
             sec_no=num, sec_title=sec["title"],
-            meta=sec["meta"], toc=toc_for(book, fname), body=body,
+            meta=sec["meta"], toc=toc_for(book, fname, addl_map), body=body,
             footer=sec.get("footer", book.get("footer", "")),
-            nav=unit_nav(book, sec, out_dir),
+            nav=unit_nav(book, sec, out_dir, addl_map),
             chapter_href=unit_href(book, sec, out_dir),
             view_toggle=pf and not nr, no_read=nr, pf=pf,
             sec_audio=audio_card(sec),
