@@ -317,7 +317,7 @@ def align_table(jur_rows, topics):
         for s in r["standards"]:
             by_t[r["topicId"]][slug].append(s.split(":", 1)[1])
     rows = []
-    for t in sorted(topics, key=lambda x: (x["ageRangeStart"], x["domain"], x["name"])):
+    for t in sorted(topics, key=lambda x: (x["ageRangeStart"], x["ageRangeEnd"], x["domain"], x["name"])):
         got = by_t.get(t["id"], {})
         cells = []
         order = {s: i for i, s in enumerate(CUR_N)}
@@ -448,19 +448,20 @@ def main():
         # 组一：Marble 原表（PreK–G8 四段）
         if bts:
             blocks.append(grp_head("Marble 原表 · PreK–G8 · %d 条" % len(bts),
-                                   "Marble 自己编的那部分原样搬来、一个字没改；按条目起点归段，同一条会横跨两三段"))
+                                   "Marble 自己编的那部分原样搬来、一个字没改；按条目起点归段，段内按起点年龄从低到高排"
+                                   "（起点相同的再按终点年龄，同域的挨在一起），同一条会横跨两三段"))
         for lo, hi, grade in BANDS:
             grp = [t for t in bts if lo <= t["ageRangeStart"] <= hi]
             if not grp:
                 continue
             cards = []
-            for t in sorted(grp, key=lambda x: (x["domain"], x["name"])):
+            for t in sorted(grp, key=lambda x: (x["ageRangeStart"], x["ageRangeEnd"], x["domain"], x["name"])):
                 zh = MZ.zh(t["name"])
                 pre = (bpre.get(t["id"]) or [])[:2]
                 cards.append(base_card(t, pre, cov_by_id.get(t["id"]), zh, me=(subj == "Mathematics")))
             end = max(t["ageRangeEnd"] for t in grp)
             blocks.append(band_block("%s · %d 条" % (grade, len(grp)),
-                                     "起点 %d–%d 岁 · 段内条目最晚读到 %d 岁" % (lo, hi, end), cards))
+                                     "起点 %d–%d 岁 · 段内条目最晚读到 %d 岁 · 按起点年龄升序" % (lo, hi, end), cards))
 
         # 组二：扩展层（G9–G12 ＋ 大学预科）；一门科可能有多个 cfg（Science 的物理/化学/生物）
         ext_blocks = []
@@ -477,7 +478,7 @@ def main():
                 if e.get("strength") == "hard":
                     xpre.setdefault(e["topicId"], []).append(nm)
             cards = []
-            for t in sorted(topics, key=lambda x: (x["ageRangeStart"], x["domain"], x["name"])):
+            for t in sorted(topics, key=lambda x: (x["ageRangeStart"], x["ageRangeEnd"], x["domain"], x["name"])):
                 zh = MZ.zh(t["name"]) if subj == "Mathematics" else None
                 pre = list(dict.fromkeys(xpre.get(t["id"], [])))[:2]
                 trd = tr_details(tr_by_topic[t["id"]]) if t["id"] in tr_by_topic else None
@@ -488,7 +489,7 @@ def main():
             label_cn = SUBJCN.get(label_cn, label_cn)
             head = "逐条卡 · %d 条" % len(topics) if subj == "Mathematics" \
                 else "逐条卡 · %s · %d 条" % (label_cn, len(topics))
-            ext_blocks.append(band_block(head, "14–18 岁 · Marble 没有这一段，我们按同一套字段补的", cards))
+            ext_blocks.append(band_block(head, "14–18 岁 · 按起点年龄升序 · Marble 没有这一段，我们按同一套字段补的", cards))
 
         if cfgs:
             blocks.append(grp_head("Marble 没编、我们补的 · 14–18 岁 · G9–G12 ＋ 大学预科 · %d 条" % ext_n,
