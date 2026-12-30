@@ -430,6 +430,11 @@ Marble 原表（`data/cache/marble/topics.json`）只有一层：12 个平级 do
   UK KS3 Alg.7，即 Algebra 1 的 Solving Linear Inequalities。前一轮判空是因为只在主题名里找
   inequal，而这条名字讲数轴。该名在基础层跨域出现 4 次，故 `mr` 新增 `dm`（域名），`std_short`
   按（名, 域）取课标并加闸：跨域重名不写 `dm` 直接报错。
+- 反比例函数图象不是空白（D-803）：Marble 不用 Reciprocal Functions／Inverse Variation 这两个
+  教材叫法（两层全字段零命中），它按数学对象命名——高中扩展 `Graphing Rational Functions`
+  （16–17，F-IF.7d／AP Precalc）讲画有理函数、零点、垂直与水平渐近线，y=k/x 的双曲线正是其中
+  最简一例；基础层 `Proportion`（12–14，7.RP.2d）也写 inverse proportion「including graphical
+  representations」，但主体是关系判断，故只作说明不挂。
 
 ## 九、高中段（10–12 年级）：怎么接进来（D-730 起）
 

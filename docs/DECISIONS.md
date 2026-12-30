@@ -19621,3 +19621,39 @@ Solving Linear Inequalities 单元。
 
 **验收**：14 个旧版页本地链接 0 缺失；Edge 全新缓存截图确认 2.3 主课时左栏四个小三角默认收起、
 打开 2.3.1 时 2.3 展开且 2.3.1 暖棕高亮；g1a/g4a/g5b 标题已进页面。
+
+## D-803 反比例函数图象不是空白：Marble 叫它 `Graphing Rational Functions`，不叫 Reciprocal（2026-12-31）
+
+**用户的判断方向**：这格应该在 Functions and Graphs 里，英文常见单元名 Reciprocal Functions 或
+Inverse Variation。**核查结果**：`Reciprocal Functions`／`Inverse Variation` 这两个名字在两层
+（基础 514 条 + 高中扩展 169 条）全字段里**零命中**——Marble 不用这两个教材叫法，它用
+**有理函数**的说法。但内容不是空白，分在两处：
+
+**（一）高中扩展 `Graphing Rational Functions`**（Algebra，16–17，`ccss-math:F-IF.7d` ＋
+`ap-precalculus:U1/polynomial-rational`）
+
+> Graph rational functions, identifying zeros, vertical asymptotes, horizontal asymptotes and
+> removable discontinuities.
+
+y = k/x 是最简的一类有理函数：图象是双曲线，两条渐近线就是 x 轴与 y 轴，「两支永不相交」讲的
+正是两支各自贴着渐近线走。本行的做法（列表—描点—连线得双曲线；k 的符号定象限）逐项对得上它。
+**挂进这一行**。
+
+**（二）基础层 `Proportion`**（Ratio & Proportion，12–14，`ccss-math:7.RP.2`／`7.RP.2d`）
+
+> …direct proportion … and inverse proportion …, **including graphical and algebraic representations**
+
+年龄比本行（14–15）还贴，但主体是「判断这份关系是正比例还是反比例、求值」，图形只占一句；讲画
+双曲线与渐近线还是（一）。故 (二) 不挂，只在此记明——免得下次又当漏网。它也不带
+Reciprocal／Inverse Variation 的名字。
+
+**为什么不是标成初中**：Marble 的教学序列把有理函数图象排在 16–17（Algebra 2／Precalc 层），
+14–15 只到 `Graphing Linear and Quadratic Functions`。所以按既有惯例标「海外 高中扩展」，不假装
+是同龄主题。
+
+**这次的教训（与 D-798／799／802 同族，但换了个方向）**：前三次是「名字看不出内容，要读描述」，
+这次是「教材单元名和课程标准名不一致」——Reciprocal Functions 是英美教材的章节名，Marble 按数学
+对象（有理函数、双曲线、渐近线）命名。查名要按对象查，不能按教材章节名查。
+
+**读数**：`海外 无对应` 2 行 → **1 行**（假设法）；行仍 99、四视图 38／16／45、书 32 行不动；
+页面 267,369 → 267,591 字节，`check()` 0 错。
