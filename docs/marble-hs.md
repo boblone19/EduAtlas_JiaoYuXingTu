@@ -1,6 +1,6 @@
 # Marble 高中扩展层（Mathematics · Grade 9-12）
 
-**一句话**：Marble 上游的公开数据止于 15 岁（美式 G8 / 英式 Year 9 前段），本项目在 `data/marble_hs/` 下按同一 schema 写了一层 **Grade 9-12 数学**（104 条微知识点 / 210 条先修边 / 认领 CCSS 高中数学全部 185 条课标码 + 31 条预科锚点，覆盖到 AP 微积分 BC 与 AP Precalculus），**上游 base 一个字节不改**。
+**一句话**：Marble 上游的公开数据止于 15 岁（美式 G8 / 英式 Year 9 前段），本项目在 `data/marble_hs/` 下按同一 schema 写了一层 **Grade 9-12 数学**（169 条微知识点 / 329 条先修边 / 认领 CCSS 高中数学全部 185 条课标码 + 31 条预科锚点，覆盖到 AP 微积分 BC 与 AP Precalculus），**上游 base 一个字节不改**。
 
 - 编写账本：`scripts/author_marble_hs.py`
 - 四道闸门：`scripts/validate_marble_hs.py`
@@ -76,16 +76,16 @@ data/marble_hs/dependencies_hs.json    version / baseSha256 / edgeCount / depend
 
 | 项 | 值 |
 | --- | --- |
-| 主题 | **104**（`mtx_` 前缀） |
-| 先修边 | **210**（hard 160 / soft 50） |
+| 主题 | **169**（`mtx_` 前缀；含 D-759 的 65 条预科细条目） |
+| 先修边 | **329**（hard 224 / soft 105） |
 | 带接缝边的主题 | 40（接缝边 48 条） |
-| 可回溯到 base | 104 / 104 |
+| 可回溯到 base | 169 / 169 |
 | CCSS 高中数学码认领 | **185 / 185**（100%） |
 | 预科锚点认领（AP / IB） | **31 / 31**（AB 15 · BC 5 · Precalc 6 · IB 5，D-340） |
 | 中国课标条目认领 | 0 / 157（本层已不挂中国锚点） |
-| 按域 | Algebra 51 · Geometry 33 · Probability 7 · Number Representation & Place Value 6 · Data & Statistics 6 · Mathematical Thinking 1 |
-| 按年级 | G9 22 · G10 32 · G11 35 · G12 15 |
-| 合并全图 | 1,914 主题 / 4,006 边 |
+| 按域 | Algebra 99 · Geometry 48 · Probability 8 · Number Representation & Place Value 6 · Data & Statistics 6 · Mathematical Thinking 2 |
+| 按年级 | G9 22 · G10 40 · G11 55 · G12 52 |
+| 合并全图 | 2,339 主题 / 4,632 边（八科合计） |
 | base 是否改动 | 未动（1,810 / 3,796，sha 一致） |
 
 **G12 涨到 15 条是第三批预科内容顶上来的**：CCSS 高中课标本身不按年级分（只有 HS 整体），本项目按常见教学序列（Algebra I → Geometry → Algebra II → Precalculus）估的年级归属；而微积分不在 CCSS 里，所以 G12 自然薄。这一栏是**教学序列标签，不是课标规定**，页面上引用时应这么写。
@@ -103,7 +103,7 @@ data/marble_hs/dependencies_hs.json    version / baseSha256 / edgeCount / depend
 | `ap-precalculus` | AP Precalculus CED (2023) | Unit 1 多项式与有理函数 / Unit 2 指数对数 / Unit 3 三角与极坐标 / Unit 4 参数·向量·矩阵（6 条） |
 | `ib-math-aa-hl` | IB DP Math AA HL (2021 首考) | T1 数学归纳法 / T3 点积与投影 / T3 三维向量 / T3 直线与平面方程 / T3 叉积（5 条） |
 
-对应关系：三个导数话题 → AP Calculus AB（`cal_deriv_def` 另留 `F-IF.6` 平均变化率作 CCSS 侧的部分锚）；`v2_dot`、`v3_coords`、`v3_ops`、`v3_app` → IB AA HL 的 T3；`sq_induction` → IB AA HL 的 T1。**扩展层现在 104 / 104 条都有非中国锚点，`cn-hs` 认领数归 0。**
+对应关系：三个导数话题 → AP Calculus AB（`cal_deriv_def` 另留 `F-IF.6` 平均变化率作 CCSS 侧的部分锚）；`v2_dot`、`v3_coords`、`v3_ops`、`v3_app` → IB AA HL 的 T3；`sq_induction` → IB AA HL 的 T1。**扩展层现在 169 / 169 条都有非中国锚点，`cn-hs` 认领数归 0。**
 
 为什么 3D 向量和归纳法只能用 IB 而不是 AP：AP Calculus BC 的 Unit 9 是**平面**向量值函数（运动学），没有三维坐标与平面方程；AP Precalculus 的向量单元不含点积。北美 K-12 体系里这两块本就不教，IB AA HL 是唯一在高中阶段覆盖它们的公开大纲（北美私立/国际学校普遍开设）。
 
@@ -120,6 +120,20 @@ data/marble_hs/dependencies_hs.json    version / baseSha256 / edgeCount / depend
 
 **年龄轴的上界是 18，不是 19**：G12 的年龄带是 17–18，AP 课程也在 16–18 内；18–19 已属大学一年级，闸门对 14–18 之外的年龄直接报错（本轮把 logistic 从 18-19 改回 17-18 就是被这道闸门拦下的）。
 
+### 4.2 预科细条目：31 个单元锚从「一单元一条」拆到「一单元 2–5 条」（D-759）
+
+第三批（D-340）把预科做成了 26 条**大伞**：31 个单元锚里 27 个只被 1 条主题认领，单元页上看不出细节。D-759 另立账本 `scripts/marble_precollege_topics.py`（在 `author_marble_hs.py` 里 `TOPICS += TOPICS_PRE` 并入），按单元把伞拆成细条目：
+
+| 大纲 | 单元锚 | 拆后认领次数 | 细条目举例 |
+| --- | ---: | ---: | --- |
+| `ap-calculus-ab` | 15 | 47 | U6 累积：黎曼和与 Σ 记号、定积分性质、累积函数；U6 基本定理：变上限求导、用原函数求值 |
+| `ap-calculus-bc` | 5 | 16 | U9 参数：参数曲线一阶/二阶导、弧长与速率；U10：几何级数与 p 级数、比较/比值/积分判别、交错级数与误差界、泰勒多项式、收敛半径、拉格朗日余项 |
+| `ap-precalculus` | 6 | 18 | U1：多项式端行为与零点、多项式/分式不等式的符号表；U4：向量加减与数乘、方位角与合力、消参、矩阵运算与逆、用矩阵解线性方程组 |
+| `ib-math-aa-hl` | 5 | 21 | 计数原理与排列组合、二项式定理及其归纳证明、强归纳与不等式归纳、点积在几何与做功、空间直线方程、平面法式与距离、线面交与夹角、叉积与面积体积 |
+
+口径：字段与 `TOPICS` 元组完全同构；域仍复用 12 域（微积分归 Algebra、向量与参数极坐标归 Geometry、计数归 Probability、强归纳归 Mathematical Thinking）；每条只挂预科池里真实存在的单元码；细条目一律以「指向本单元大伞」的先修边挂回主图，**根话题与接缝不变**（接缝主题仍 40 条、接缝边仍 48 条）。31 条锚现全部 2–5 条认领，条目侧共 102 次认领。
+
+**判域账本同步**：`marble_hs_view.py` 的 `MANUAL` 为这 65 条逐条补了人教A版五册对位——导数族在选必二第五章、空间向量族在选必一第一章、计数族在选必三第六章判「有」；定积分、级数、极坐标/参数方程、矩阵、二阶导与中值定理判「无」（2019 版五册不编，属**超纲**不是漏编）；教材出现记号但没有对应节的判「形有」。覆盖表因此从 104 条（有 66／形有 8／初中 13／无 17）变成 **169 条（有 85／形有 19／初中 13／无 52）**，每行新增 `track`（`hs` 83 条带 CCSS 高中码、`pre` 86 条只挂预科锚），页面上写明「pre 段的『无』是超纲不是漏编」。
 ---
 
 ## 5 四道闸门（`scripts/validate_marble_hs.py`）

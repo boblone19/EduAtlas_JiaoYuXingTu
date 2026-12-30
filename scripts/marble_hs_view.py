@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""高中带：Marble 9–12 年级（14–18 岁，含预科）104 条 ↔ 我方高中数学（人教A版五册 113 节 214 条）。
+"""高中带：Marble 9–12 年级（14–18 岁，含预科）169 条 ↔ 我方高中数学（人教A版五册 113 节 214 条）。
 
 为什么要单独做一张表：Marble 的高中段和 3–15 岁那 514 条不是同一个池子——
-它按年级排出 104 条，我方的五册是 2019 课标教材，两边颗粒度、深浅都不同，
+它按年级排出这些条目（D-759 预科细条目并入前是 104 条），我方的五册是 2019 课标教材，两边颗粒度、深浅都不同，
 所以不并进 514 条那张覆盖率表，也不参与 1.22 那类换算率，只单列一带来比。
 
 判定沿用四个状态，但「学前有」换成「初中已编」：
@@ -98,6 +98,75 @@ MANUAL = {
     "Polar Coordinates and Polar Curves": ("none", []),
     "Vector-Valued Functions and Motion in the Plane": ("form", ["g1b:6.4"]),
     "Expected Payoff and Fair Decisions": ("has", ["g2c:7.3.1"]),
+    # ===== 预科细条目（D-759）：人教A版五册逐条判域 =====
+    # 导数族在选必二第五章，空间向量族在选必一第一章，计数族在选必三第六章；
+    # 定积分、级数、极坐标/参数方程、矩阵、二阶导与中值定理在 2019 版五册里不列，
+    # 判 none 不硬凑；教材出现记号但没有对应节的判 form。
+    "Evaluating Limits by Algebra": ("form", ["g2b:5.1.2"]),
+    "Infinite Limits and Limits at Infinity": ("none", []),
+    "Continuity on a Closed Interval and the Extreme Value Theorem": ("form", ["g2b:5.3.2"]),
+    "Derivative Notation and Differentiability": ("has", ["g2b:5.1.2"]),
+    "Tangent Lines and Linear Approximation": ("has", ["g2b:5.1.2"]),
+    "Reading a Derivative from a Graph": ("has", ["g2b:5.1.2", "g2b:5.3.1"]),
+    "Product and Quotient Rules": ("has", ["g2b:5.2.2"]),
+    "The Chain Rule for Composite Functions": ("has", ["g2b:5.2.3"]),
+    "Implicit Differentiation": ("none", []),
+    "Higher-Order Derivatives and What They Report": ("none", []),
+    "Derivatives of Inverse Functions": ("none", []),
+    "Related Rates": ("form", ["g2b:5.1.1"]),
+    "Straight-Line Motion: Position, Velocity and Acceleration": ("form", ["g2b:5.1.1"]),
+    "Interpreting Rates in Context with Units": ("form", ["g2b:5.1.1"]),
+    "The Mean Value Theorem and Its Consequences": ("none", []),
+    "Candidates Test and Absolute Extrema": ("has", ["g2b:5.3.2"]),
+    "Concavity, Inflection Points and Curve Sketching": ("none", []),
+    "Standard Antiderivatives and the Reversed Power Rule": ("none", []),
+    "Fixing the Constant from an Initial Condition": ("none", []),
+    "Riemann Sums and Sigma Notation": ("none", []),
+    "Properties of the Definite Integral": ("none", []),
+    "The Accumulation Function and Net Change": ("none", []),
+    "Differentiating an Accumulation Function": ("none", []),
+    "Evaluating Definite Integrals from Antiderivatives": ("none", []),
+    "Slope Fields and Solution Curves": ("none", []),
+    "Solving Separable Differential Equations": ("none", []),
+    "Exponential Growth and Decay Models": ("has", ["g1a:4.5"]),
+    "The Logistic Differential Equation": ("none", []),
+    "Solving the Logistic Equation": ("none", []),
+    "Area Between Curves": ("none", []),
+    "Volumes by Discs and Washers": ("none", []),
+    "Volumes with Known Cross-Sections": ("form", ["g1b:8.3"]),
+    "Net Change from a Rate": ("none", []),
+    "Average Value of a Function": ("none", []),
+    "Slopes and Second Derivatives of Parametric Curves": ("none", []),
+    "Arc Length and Speed of Parametric Curves": ("none", []),
+    "Slopes of Polar Curves": ("none", []),
+    "Area and Arc Length in Polar Coordinates": ("none", []),
+    "Integrating Vector-Valued Functions": ("none", []),
+    "Geometric and p-Series": ("form", ["g2b:4.3.2"]),
+    "Comparison, Ratio and Integral Tests": ("none", []),
+    "Alternating Series and Error Bounds": ("none", []),
+    "Taylor and Maclaurin Polynomials": ("none", []),
+    "Radius and Interval of Convergence": ("none", []),
+    "The Lagrange Error Bound": ("none", []),
+    "Polynomial End Behaviour and Zeros": ("form", ["g1a:3.2"]),
+    "Solving Polynomial and Rational Inequalities with Sign Charts": ("form", ["g1a:2.3"]),
+    "Comparing Linear, Exponential and Logarithmic Growth": ("form", ["g1a:4.5"]),
+    "Logarithm Laws and Solving Exponential Equations": ("has", ["g1a:4.3", "g1a:4.4"]),
+    "Exponential Modelling: Compound Interest and Half-Life": ("has", ["g1a:4.5"]),
+    "Sinusoidal Functions and Periodic Modelling": ("has", ["g1a:5.6"]),
+    "Solving Trigonometric Equations": ("form", ["g1a:5.4"]),
+    "Vector Addition, Subtraction and Scalar Multiplication": ("has", ["g1b:6.2"]),
+    "Vectors in Applications: Bearings, Forces and Resultants": ("has", ["g1b:6.4"]),
+    "Eliminating the Parameter": ("none", []),
+    "Matrix Operations and Inverses": ("none", []),
+    "Solving Linear Systems with Matrices": ("none", []),
+    "Counting Principles, Permutations and Combinations": ("has", ["g2c:6.1"]),
+    "The Binomial Theorem and Its Proof": ("has", ["g2c:6.3.1"]),
+    "Strong Induction and Induction on Inequalities": ("has", ["g2b:4.4"]),
+    "The Dot Product in Geometry and Work": ("has", ["g2a:1.1.2"]),
+    "Lines in Space: Vector Equations": ("has", ["g2a:1.4.1"]),
+    "Planes in Space: Normal Form and Distance": ("has", ["g2a:1.4.1"]),
+    "Intersections and Angles between Lines and Planes": ("has", ["g2a:1.4.2"]),
+    "Cross Product, Areas and Volumes": ("none", []),
 }
 
 
@@ -154,6 +223,9 @@ def build():
             state, keys, basis = "none", [], "未判"
         rows.append({
             "code": t["id"], "name": n, "domain": t["domain"],
+            # track：带 ccss-math 高中码的算「教材带」（人教A版五册该管），
+            # 只挂预科大纲锚的算「预科带」（五册本就不编，判 none 是超纲不是漏编，D-759）。
+            "track": "hs" if any(x.startswith("ccss-math:") for x in t["standards"]) else "pre",
             "domain_cn": DOMAIN_CN.get(t["domain"], t["domain"]),
             "type": t.get("type"), "centrality": t.get("centrality"),
             "age": [t.get("ageRangeStart"), t.get("ageRangeEnd")],
@@ -177,9 +249,11 @@ def build():
     tot = {s: sum(1 for r in rows if r["state"] == s) for s in STATE_ORDER}
     return {
         "version": 1,
-        "note": "Marble 9–12 年级（14–18 岁，含预科）104 条 ↔ 我方高中数学五册；"
+        "note": "Marble 9–12 年级（14–18 岁，含预科）%d 条 ↔ 我方高中数学五册；" % len(rows) +
                 "四态 has/form/junior/none；不并进 514 条那张表、不参与换算率。",
-        "band": {"label": "高中 · 9–12 年级 / 预科", "age": [14, 18], "total": len(rows)},
+        "band": {"label": "高中 · 9–12 年级 / 预科", "age": [14, 18], "total": len(rows),
+                 "hs": sum(1 for r in rows if r["track"] == "hs"),
+                 "pre": sum(1 for r in rows if r["track"] == "pre")},
         "totals": tot,
         "mine": {"sections": sum(v["sections"] for v in mine.values()),
                  "goals": sum(v["goals"] for v in mine.values())},
@@ -301,6 +375,10 @@ def section(d, mode="tab", lead=None):
         h.append('<p class="lead">这一带拿 Marble 的 <b>%d 条</b>（14–18 岁，9–12 年级含预科）逐条问我方'
                  '<b>高中数学五册</b>（人教A版 2019，113 节 214 条）。它<b>不并进上面的 514 条</b>——'
                  '两带年龄、颗粒度都不同，也不参与 1.22 那类换算率，只单列。</p>' % d["band"]["total"])
+    h.append('<p class="lead">这 %d 条里 <b>%d 条只挂预科大纲锚</b>（AP 微积分 AB/BC、AP 预科、IB 数学 AA HL 的单元码，'
+             'D-759 起按单元拆成细条目）；人教A版五册<b>本来就不编</b>这块——定积分、无穷级数、极坐标与参数方程、'
+             '矩阵、二阶导与中值定理都在 2019 版五册之外。所以这部分判「无」是<b>超纲</b>，不是漏编。</p>'
+             % (d["band"]["total"], d["band"]["pre"]))
     h.append('<p class="lead">判定四态同上面的口径，只把「学前有」换成 <b>初中已编</b>：'
              'Marble 的 9 年级在我们是初三，那部分内容七–九年级已经编过，高中不复编——'
              '这不算缺口，但也不算高中教材的活，所以单列一态，不混进「有」里去凑覆盖率。</p>')

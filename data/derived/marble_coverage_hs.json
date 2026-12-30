@@ -1,19 +1,21 @@
 {
  "version": 1,
- "note": "Marble 9–12 年级（14–18 岁，含预科）104 条 ↔ 我方高中数学五册；四态 has/form/junior/none；不并进 514 条那张表、不参与换算率。",
+ "note": "Marble 9–12 年级（14–18 岁，含预科）169 条 ↔ 我方高中数学五册；四态 has/form/junior/none；不并进 514 条那张表、不参与换算率。",
  "band": {
   "label": "高中 · 9–12 年级 / 预科",
   "age": [
    14,
    18
   ],
-  "total": 104
+  "total": 169,
+  "hs": 83,
+  "pre": 86
  },
  "totals": {
-  "has": 66,
-  "form": 8,
+  "has": 85,
+  "form": 19,
   "junior": 13,
-  "none": 17
+  "none": 52
  },
  "mine": {
   "sections": 113,
@@ -23,21 +25,22 @@
   {
    "name": "Algebra",
    "cn": "代数",
-   "total": 51,
+   "total": 99,
    "counts": {
-    "has": 25,
-    "form": 5,
+    "has": 35,
+    "form": 15,
     "junior": 7,
-    "none": 14
+    "none": 42
    },
    "rows": [
     {
      "code": "mtx_sq_arith",
      "name": "Arithmetic Sequences",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "PROCEDURAL",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       15,
       16
@@ -58,12 +61,40 @@
      ]
     },
     {
+     "code": "mtx_cal_extrema_candidates",
+     "name": "Candidates Test and Absolute Extrema",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "PROCEDURAL",
+     "centrality": 0.006,
+     "age": [
+      17,
+      18
+     ],
+     "state": "has",
+     "basis": "人工对位",
+     "sections": [
+      {
+       "key": "g2b:5.3.2",
+       "title": "函数的极值与最大（小）值",
+       "book": "选择性必修第二册",
+       "no": "5.3.2",
+       "goals": 2
+      }
+     ],
+     "keys": [
+      "g2b:5.3.2"
+     ]
+    },
+    {
      "code": "mtx_fn_compare",
      "name": "Comparing Functions in Different Representations",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "META",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       15,
       16
@@ -87,6 +118,7 @@
      "code": "mtx_fn_linear_rate",
      "name": "Constant Rate of Change",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "CONCEPTUAL",
      "centrality": 0.0,
@@ -113,6 +145,7 @@
      "code": "mtx_a_create_eq",
      "name": "Creating Equations from Context",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "META",
      "centrality": 0.0,
@@ -136,12 +169,40 @@
      ]
     },
     {
+     "code": "mtx_cal_deriv_notation",
+     "name": "Derivative Notation and Differentiability",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "CONCEPTUAL",
+     "centrality": 0.006,
+     "age": [
+      16,
+      17
+     ],
+     "state": "has",
+     "basis": "人工对位",
+     "sections": [
+      {
+       "key": "g2b:5.1.2",
+       "title": "导数的概念及其几何意义",
+       "book": "选择性必修第二册",
+       "no": "5.1.2",
+       "goals": 2
+      }
+     ],
+     "keys": [
+      "g2b:5.1.2"
+     ]
+    },
+    {
      "code": "mtx_cal_deriv_apply",
      "name": "Derivatives and the Shape of a Graph",
      "domain": "Algebra",
+     "track": "pre",
      "domain_cn": "代数",
      "type": "PROCEDURAL",
-     "centrality": 0.0291,
+     "centrality": 0.0179,
      "age": [
       17,
       18
@@ -165,9 +226,10 @@
      "code": "mtx_cal_deriv_rules",
      "name": "Differentiation Rules",
      "domain": "Algebra",
+     "track": "pre",
      "domain_cn": "代数",
      "type": "PROCEDURAL",
-     "centrality": 0.0291,
+     "centrality": 0.0179,
      "age": [
       16,
       17
@@ -191,9 +253,10 @@
      "code": "mtx_a_equiv_forms",
      "name": "Equivalent Forms of Expressions",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "PROCEDURAL",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       15,
       16
@@ -225,9 +288,10 @@
      "code": "mtx_fn_exp_vs_poly",
      "name": "Exponential Growth Compared with Polynomial Growth",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "CONCEPTUAL",
-     "centrality": 0.0388,
+     "centrality": 0.0238,
      "age": [
       16,
       17
@@ -259,9 +323,10 @@
      "code": "mtx_fn_exp_growth",
      "name": "Exponential Growth and Decay Models",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "META",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       15,
       16
@@ -275,16 +340,87 @@
        "book": "必修第一册",
        "no": "4.2",
        "goals": 3
+      },
+      {
+       "key": "g1a:4.2",
+       "title": "指数函数",
+       "book": "必修第一册",
+       "no": "4.2",
+       "goals": 3
       }
      ],
      "keys": [
+      "g1a:4.2",
       "g1a:4.2"
+     ]
+    },
+    {
+     "code": "mtx_cal_exp_model",
+     "name": "Exponential Growth and Decay Models",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "has",
+     "basis": "判域点名",
+     "sections": [
+      {
+       "key": "g1a:4.2",
+       "title": "指数函数",
+       "book": "必修第一册",
+       "no": "4.2",
+       "goals": 3
+      },
+      {
+       "key": "g1a:4.2",
+       "title": "指数函数",
+       "book": "必修第一册",
+       "no": "4.2",
+       "goals": 3
+      }
+     ],
+     "keys": [
+      "g1a:4.2",
+      "g1a:4.2"
+     ]
+    },
+    {
+     "code": "mtx_pre_exp_model",
+     "name": "Exponential Modelling: Compound Interest and Half-Life",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "META",
+     "centrality": 0.0119,
+     "age": [
+      16,
+      17
+     ],
+     "state": "has",
+     "basis": "人工对位",
+     "sections": [
+      {
+       "key": "g1a:4.5",
+       "title": "函数的应用（二）",
+       "book": "必修第一册",
+       "no": "4.5",
+       "goals": 3
+      }
+     ],
+     "keys": [
+      "g1a:4.5"
      ]
     },
     {
      "code": "mtx_fn_def",
      "name": "Function Definition and Notation",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "CONCEPTUAL",
      "centrality": 0.0,
@@ -311,9 +447,10 @@
      "code": "mtx_fn_graph_exp_log",
      "name": "Graphing Exponential and Logarithmic Functions",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "REPRESENTATIONAL",
-     "centrality": 0.0291,
+     "centrality": 0.0179,
      "age": [
       16,
       17
@@ -345,9 +482,10 @@
      "code": "mtx_fn_graph_lin_quad",
      "name": "Graphing Linear and Quadratic Functions",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "REPRESENTATIONAL",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       14,
       15
@@ -371,9 +509,10 @@
      "code": "mtx_a_ineq_two_var",
      "name": "Inequalities in Two Variables",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "REPRESENTATIONAL",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       14,
       15
@@ -397,9 +536,10 @@
      "code": "mtx_fn_exp_params",
      "name": "Interpreting Parameters of Exponential Functions",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "CONCEPTUAL",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       15,
       16
@@ -431,9 +571,10 @@
      "code": "mtx_fn_features",
      "name": "Key Features, Domain and Average Rate of Change",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "REPRESENTATIONAL",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       14,
       15
@@ -454,12 +595,48 @@
      ]
     },
     {
+     "code": "mtx_pre_log_solve",
+     "name": "Logarithm Laws and Solving Exponential Equations",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      15,
+      16
+     ],
+     "state": "has",
+     "basis": "人工对位",
+     "sections": [
+      {
+       "key": "g1a:4.3",
+       "title": "对数",
+       "book": "必修第一册",
+       "no": "4.3",
+       "goals": 3
+      },
+      {
+       "key": "g1a:4.4",
+       "title": "对数函数",
+       "book": "必修第一册",
+       "no": "4.4",
+       "goals": 2
+      }
+     ],
+     "keys": [
+      "g1a:4.3",
+      "g1a:4.4"
+     ]
+    },
+    {
      "code": "mtx_fn_log",
      "name": "Logarithms as Inverses of Exponentials",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "CONCEPTUAL",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       16,
       17
@@ -483,9 +660,10 @@
      "code": "mtx_fn_graph_poly_piece",
      "name": "Polynomial and Piecewise Function Graphs",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "REPRESENTATIONAL",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       15,
       16
@@ -506,12 +684,40 @@
      ]
     },
     {
+     "code": "mtx_cal_product_quotient",
+     "name": "Product and Quotient Rules",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "PROCEDURAL",
+     "centrality": 0.006,
+     "age": [
+      16,
+      17
+     ],
+     "state": "has",
+     "basis": "人工对位",
+     "sections": [
+      {
+       "key": "g2b:5.2.2",
+       "title": "导数的四则运算法则",
+       "book": "选择性必修第二册",
+       "no": "5.2.2",
+       "goals": 1
+      }
+     ],
+     "keys": [
+      "g2b:5.2.2"
+     ]
+    },
+    {
      "code": "mtx_a_quad_vertex",
      "name": "Quadratic Functions in Vertex Form",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "REPRESENTATIONAL",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       14,
       15
@@ -532,9 +738,45 @@
      ]
     },
     {
+     "code": "mtx_cal_deriv_graph",
+     "name": "Reading a Derivative from a Graph",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "REPRESENTATIONAL",
+     "centrality": 0.0119,
+     "age": [
+      16,
+      17
+     ],
+     "state": "has",
+     "basis": "人工对位",
+     "sections": [
+      {
+       "key": "g2b:5.1.2",
+       "title": "导数的概念及其几何意义",
+       "book": "选择性必修第二册",
+       "no": "5.1.2",
+       "goals": 2
+      },
+      {
+       "key": "g2b:5.3.1",
+       "title": "函数的单调性",
+       "book": "选择性必修第二册",
+       "no": "5.3.1",
+       "goals": 1
+      }
+     ],
+     "keys": [
+      "g2b:5.1.2",
+      "g2b:5.3.1"
+     ]
+    },
+    {
      "code": "mtx_fn_sequences",
      "name": "Sequences as Functions",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "REPRESENTATIONAL",
      "centrality": 0.0,
@@ -561,9 +803,10 @@
      "code": "mtx_a_graph_solve",
      "name": "Solving Equations Graphically",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "CONCEPTUAL",
-     "centrality": 0.0291,
+     "centrality": 0.0179,
      "age": [
       15,
       16
@@ -587,6 +830,7 @@
      "code": "mtx_a_reason_steps",
      "name": "Solving Equations as Reasoning",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "META",
      "centrality": 0.0,
@@ -621,6 +865,7 @@
      "code": "mtx_a_quad_solve",
      "name": "Solving Quadratic Equations",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "PROCEDURAL",
      "centrality": 0.0,
@@ -647,9 +892,10 @@
      "code": "mtx_a_series",
      "name": "Summing Geometric Series",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "PROCEDURAL",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       16,
       17
@@ -678,12 +924,94 @@
      ]
     },
     {
+     "code": "mtx_cal_tangent_line",
+     "name": "Tangent Lines and Linear Approximation",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      16,
+      17
+     ],
+     "state": "has",
+     "basis": "人工对位",
+     "sections": [
+      {
+       "key": "g2b:5.1.2",
+       "title": "导数的概念及其几何意义",
+       "book": "选择性必修第二册",
+       "no": "5.1.2",
+       "goals": 2
+      }
+     ],
+     "keys": [
+      "g2b:5.1.2"
+     ]
+    },
+    {
+     "code": "mtx_ib_binomial",
+     "name": "The Binomial Theorem and Its Proof",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      16,
+      17
+     ],
+     "state": "has",
+     "basis": "人工对位",
+     "sections": [
+      {
+       "key": "g2c:6.3.1",
+       "title": "二项式定理",
+       "book": "选择性必修第三册",
+       "no": "6.3.1",
+       "goals": 1
+      }
+     ],
+     "keys": [
+      "g2c:6.3.1"
+     ]
+    },
+    {
+     "code": "mtx_cal_chain_rule",
+     "name": "The Chain Rule for Composite Functions",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      16,
+      17
+     ],
+     "state": "has",
+     "basis": "人工对位",
+     "sections": [
+      {
+       "key": "g2b:5.2.3",
+       "title": "简单复合函数的导数",
+       "book": "选择性必修第二册",
+       "no": "5.2.3",
+       "goals": 1
+      }
+     ],
+     "keys": [
+      "g2b:5.2.3"
+     ]
+    },
+    {
      "code": "mtx_cal_deriv_def",
      "name": "The Derivative as an Instantaneous Rate",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "CONCEPTUAL",
-     "centrality": 0.0388,
+     "centrality": 0.0238,
      "age": [
       16,
       17
@@ -715,9 +1043,10 @@
      "code": "mtx_fn_transform",
      "name": "Transformations of Function Graphs",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "REPRESENTATIONAL",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       15,
       16
@@ -749,9 +1078,10 @@
      "code": "mtx_cal_int_avg",
      "name": "Average Value and Net Change",
      "domain": "Algebra",
+     "track": "pre",
      "domain_cn": "代数",
      "type": "PROCEDURAL",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       17,
       18
@@ -775,9 +1105,10 @@
      "code": "mtx_fn_compose",
      "name": "Combining and Composing Functions",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "PROCEDURAL",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       15,
       16
@@ -806,12 +1137,94 @@
      ]
     },
     {
+     "code": "mtx_pre_exp_vs_linear",
+     "name": "Comparing Linear, Exponential and Logarithmic Growth",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "CONCEPTUAL",
+     "centrality": 0.0119,
+     "age": [
+      15,
+      16
+     ],
+     "state": "form",
+     "basis": "人工对位",
+     "sections": [
+      {
+       "key": "g1a:4.5",
+       "title": "函数的应用（二）",
+       "book": "必修第一册",
+       "no": "4.5",
+       "goals": 3
+      }
+     ],
+     "keys": [
+      "g1a:4.5"
+     ]
+    },
+    {
+     "code": "mtx_cal_evt",
+     "name": "Continuity on a Closed Interval and the Extreme Value Theorem",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "CONCEPTUAL",
+     "centrality": 0.006,
+     "age": [
+      17,
+      18
+     ],
+     "state": "form",
+     "basis": "人工对位",
+     "sections": [
+      {
+       "key": "g2b:5.3.2",
+       "title": "函数的极值与最大（小）值",
+       "book": "选择性必修第二册",
+       "no": "5.3.2",
+       "goals": 2
+      }
+     ],
+     "keys": [
+      "g2b:5.3.2"
+     ]
+    },
+    {
+     "code": "mtx_cal_limit_algebra",
+     "name": "Evaluating Limits by Algebra",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "PROCEDURAL",
+     "centrality": 0.006,
+     "age": [
+      15,
+      16
+     ],
+     "state": "form",
+     "basis": "人工对位",
+     "sections": [
+      {
+       "key": "g2b:5.1.2",
+       "title": "导数的概念及其几何意义",
+       "book": "选择性必修第二册",
+       "no": "5.1.2",
+       "goals": 2
+      }
+     ],
+     "keys": [
+      "g2b:5.1.2"
+     ]
+    },
+    {
      "code": "mtx_cal_logistic",
      "name": "Exponential and Logistic Growth Models",
      "domain": "Algebra",
+     "track": "pre",
      "domain_cn": "代数",
      "type": "CONCEPTUAL",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       17,
       18
@@ -840,12 +1253,67 @@
      ]
     },
     {
+     "code": "mtx_ser_geometric",
+     "name": "Geometric and p-Series",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "form",
+     "basis": "人工对位",
+     "sections": [
+      {
+       "key": "g2b:4.3.2",
+       "title": "等比数列的前 n 项和公式",
+       "book": "选择性必修第二册",
+       "no": "4.3.2",
+       "goals": 2
+      }
+     ],
+     "keys": [
+      "g2b:4.3.2"
+     ]
+    },
+    {
+     "code": "mtx_cal_rates_units",
+     "name": "Interpreting Rates in Context with Units",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "META",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "form",
+     "basis": "人工对位",
+     "sections": [
+      {
+       "key": "g2b:5.1.1",
+       "title": "变化率问题",
+       "book": "选择性必修第二册",
+       "no": "5.1.1",
+       "goals": 1
+      }
+     ],
+     "keys": [
+      "g2b:5.1.1"
+     ]
+    },
+    {
      "code": "mtx_fn_inverse",
      "name": "Inverse Functions",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "CONCEPTUAL",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       16,
       17
@@ -874,9 +1342,37 @@
      ]
     },
     {
+     "code": "mtx_pre_poly_end",
+     "name": "Polynomial End Behaviour and Zeros",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "REPRESENTATIONAL",
+     "centrality": 0.0119,
+     "age": [
+      15,
+      16
+     ],
+     "state": "form",
+     "basis": "人工对位",
+     "sections": [
+      {
+       "key": "g1a:3.2",
+       "title": "函数的基本性质",
+       "book": "必修第一册",
+       "no": "3.2",
+       "goals": 3
+      }
+     ],
+     "keys": [
+      "g1a:3.2"
+     ]
+    },
+    {
      "code": "mtx_a_structure",
      "name": "Reading the Structure of Expressions",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "CONCEPTUAL",
      "centrality": 0.0,
@@ -900,9 +1396,118 @@
      ]
     },
     {
+     "code": "mtx_cal_related_rates",
+     "name": "Related Rates",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "form",
+     "basis": "人工对位",
+     "sections": [
+      {
+       "key": "g2b:5.1.1",
+       "title": "变化率问题",
+       "book": "选择性必修第二册",
+       "no": "5.1.1",
+       "goals": 1
+      }
+     ],
+     "keys": [
+      "g2b:5.1.1"
+     ]
+    },
+    {
+     "code": "mtx_pre_poly_ineq",
+     "name": "Solving Polynomial and Rational Inequalities with Sign Charts",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      16,
+      17
+     ],
+     "state": "form",
+     "basis": "人工对位",
+     "sections": [
+      {
+       "key": "g1a:2.3",
+       "title": "二次函数与一元二次方程、不等式",
+       "book": "必修第一册",
+       "no": "2.3",
+       "goals": 4
+      }
+     ],
+     "keys": [
+      "g1a:2.3"
+     ]
+    },
+    {
+     "code": "mtx_cal_motion_rates",
+     "name": "Straight-Line Motion: Position, Velocity and Acceleration",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "form",
+     "basis": "人工对位",
+     "sections": [
+      {
+       "key": "g2b:5.1.1",
+       "title": "变化率问题",
+       "book": "选择性必修第二册",
+       "no": "5.1.1",
+       "goals": 1
+      }
+     ],
+     "keys": [
+      "g2b:5.1.1"
+     ]
+    },
+    {
+     "code": "mtx_cal_volume_xsec",
+     "name": "Volumes with Known Cross-Sections",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "form",
+     "basis": "人工对位",
+     "sections": [
+      {
+       "key": "g1b:8.3",
+       "title": "简单几何体的表面积与体积",
+       "book": "必修第二册",
+       "no": "8.3",
+       "goals": 2
+      }
+     ],
+     "keys": [
+      "g1b:8.3"
+     ]
+    },
+    {
      "code": "mtx_a_poly_arith",
      "name": "Arithmetic of Polynomials",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "PROCEDURAL",
      "centrality": 0.0,
@@ -919,9 +1524,10 @@
      "code": "mtx_a_systems_nonlinear",
      "name": "Linear and Quadratic Systems",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "PROCEDURAL",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       15,
       16
@@ -935,9 +1541,10 @@
      "code": "mtx_a_poly_identity",
      "name": "Polynomial Identities",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "CONCEPTUAL",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       15,
       16
@@ -951,9 +1558,10 @@
      "code": "mtx_a_radical_eq",
      "name": "Radical and Simple Rational Equations",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "PROCEDURAL",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       15,
       16
@@ -967,9 +1575,10 @@
      "code": "mtx_a_rational_expr",
      "name": "Rational Expressions and Their Operations",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "PROCEDURAL",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       15,
       16
@@ -983,6 +1592,7 @@
      "code": "mtx_a_rearrange",
      "name": "Rearranging Formulas",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "PROCEDURAL",
      "centrality": 0.0,
@@ -999,6 +1609,7 @@
      "code": "mtx_a_systems_linear",
      "name": "Solving Linear Systems Algebraically",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "PROCEDURAL",
      "centrality": 0.0,
@@ -1015,12 +1626,30 @@
      "code": "mtx_cal_integral_accum",
      "name": "Accumulation and the Definite Integral",
      "domain": "Algebra",
+     "track": "pre",
      "domain_cn": "代数",
      "type": "CONCEPTUAL",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       16,
       17
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_ser_alternating",
+     "name": "Alternating Series and Error Bounds",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "CONCEPTUAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
      ],
      "state": "none",
      "basis": "人工对位",
@@ -1031,9 +1660,10 @@
      "code": "mtx_cal_antideriv",
      "name": "Antiderivatives and Indefinite Integrals",
      "domain": "Algebra",
+     "track": "pre",
      "domain_cn": "代数",
      "type": "PROCEDURAL",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       16,
       17
@@ -1044,12 +1674,81 @@
      "keys": []
     },
     {
+     "code": "mtx_cal_area_between",
+     "name": "Area Between Curves",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
      "code": "mtx_cal_int_apply",
      "name": "Areas and Volumes by Integration",
      "domain": "Algebra",
+     "track": "pre",
      "domain_cn": "代数",
      "type": "PROCEDURAL",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_cal_average_value",
+     "name": "Average Value of a Function",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_ser_tests",
+     "name": "Comparison, Ratio and Integral Tests",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_cal_concavity",
+     "name": "Concavity, Inflection Points and Curve Sketching",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "REPRESENTATIONAL",
+     "centrality": 0.0119,
      "age": [
       17,
       18
@@ -1063,12 +1762,30 @@
      "code": "mtx_cal_continuity",
      "name": "Continuity and the Intermediate Value Theorem",
      "domain": "Algebra",
+     "track": "pre",
      "domain_cn": "代数",
      "type": "CONCEPTUAL",
-     "centrality": 0.0291,
+     "centrality": 0.0179,
      "age": [
       16,
       17
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_cal_inverse_fn_deriv",
+     "name": "Derivatives of Inverse Functions",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "CONCEPTUAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
      ],
      "state": "none",
      "basis": "人工对位",
@@ -1079,12 +1796,64 @@
      "code": "mtx_calc_matrix_det",
      "name": "Determinants and Linear Transformations",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "PROCEDURAL",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       16,
       17
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_cal_ftc_part1",
+     "name": "Differentiating an Accumulation Function",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "CONCEPTUAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_cal_ftc_eval",
+     "name": "Evaluating Definite Integrals from Antiderivatives",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_cal_initial_condition",
+     "name": "Fixing the Constant from an Initial Condition",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
      ],
      "state": "none",
      "basis": "人工对位",
@@ -1095,9 +1864,10 @@
      "code": "mtx_fn_graph_rational",
      "name": "Graphing Rational Functions",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "REPRESENTATIONAL",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       16,
       17
@@ -1108,12 +1878,64 @@
      "keys": []
     },
     {
+     "code": "mtx_cal_higher_deriv",
+     "name": "Higher-Order Derivatives and What They Report",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "CONCEPTUAL",
+     "centrality": 0.006,
+     "age": [
+      16,
+      17
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_cal_implicit",
+     "name": "Implicit Differentiation",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "PROCEDURAL",
+     "centrality": 0.006,
+     "age": [
+      16,
+      17
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_cal_limit_infinite",
+     "name": "Infinite Limits and Limits at Infinity",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "CONCEPTUAL",
+     "centrality": 0.0119,
+     "age": [
+      15,
+      16
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
      "code": "mtx_ser_converge",
      "name": "Infinite Series and Convergence Tests",
      "domain": "Algebra",
+     "track": "pre",
      "domain_cn": "代数",
      "type": "CONCEPTUAL",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       17,
       18
@@ -1127,9 +1949,10 @@
      "code": "mtx_cal_limit_intro",
      "name": "Limits and How to Estimate Them",
      "domain": "Algebra",
+     "track": "pre",
      "domain_cn": "代数",
      "type": "CONCEPTUAL",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       15,
       16
@@ -1143,9 +1966,10 @@
      "code": "mtx_a_systems_matrix",
      "name": "Matrices and Linear Systems",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "REPRESENTATIONAL",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       16,
       17
@@ -1159,9 +1983,10 @@
      "code": "mtx_g_matrices",
      "name": "Matrices and Their Operations",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "PROCEDURAL",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       16,
       17
@@ -1172,12 +1997,30 @@
      "keys": []
     },
     {
-     "code": "mtx_ser_power",
-     "name": "Power Series and Taylor Polynomials",
+     "code": "mtx_pre_matrix_ops",
+     "name": "Matrix Operations and Inverses",
      "domain": "Algebra",
+     "track": "pre",
      "domain_cn": "代数",
      "type": "PROCEDURAL",
-     "centrality": 0.0194,
+     "centrality": 0.006,
+     "age": [
+      16,
+      17
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_cal_net_change",
+     "name": "Net Change from a Rate",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
      "age": [
       17,
       18
@@ -1188,12 +2031,200 @@
      "keys": []
     },
     {
+     "code": "mtx_ser_power",
+     "name": "Power Series and Taylor Polynomials",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_cal_integral_props",
+     "name": "Properties of the Definite Integral",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "CONCEPTUAL",
+     "centrality": 0.006,
+     "age": [
+      17,
+      18
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_ser_radius",
+     "name": "Radius and Interval of Convergence",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_cal_riemann_sums",
+     "name": "Riemann Sums and Sigma Notation",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      16,
+      17
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
      "code": "mtx_cal_diffeq",
      "name": "Slope Fields and Separable Equations",
      "domain": "Algebra",
+     "track": "pre",
      "domain_cn": "代数",
      "type": "PROCEDURAL",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_cal_slope_fields",
+     "name": "Slope Fields and Solution Curves",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "REPRESENTATIONAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_pre_matrix_systems",
+     "name": "Solving Linear Systems with Matrices",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      16,
+      17
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_cal_separable",
+     "name": "Solving Separable Differential Equations",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_cal_logistic_solve",
+     "name": "Solving the Logistic Equation",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_cal_antideriv_basic",
+     "name": "Standard Antiderivatives and the Reversed Power Rule",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "PROCEDURAL",
+     "centrality": 0.006,
+     "age": [
+      16,
+      17
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_ser_taylor_poly",
+     "name": "Taylor and Maclaurin Polynomials",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_cal_accum_function",
+     "name": "The Accumulation Function and Net Change",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "REPRESENTATIONAL",
+     "centrality": 0.0119,
      "age": [
       17,
       18
@@ -1207,9 +2238,78 @@
      "code": "mtx_cal_ftc",
      "name": "The Fundamental Theorem of Calculus",
      "domain": "Algebra",
+     "track": "pre",
      "domain_cn": "代数",
      "type": "CONCEPTUAL",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_ser_error",
+     "name": "The Lagrange Error Bound",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "CONCEPTUAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_cal_logistic_eq",
+     "name": "The Logistic Differential Equation",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "CONCEPTUAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_cal_mvt",
+     "name": "The Mean Value Theorem and Its Consequences",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "CONCEPTUAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_cal_volume_disc",
+     "name": "Volumes by Discs and Washers",
+     "domain": "Algebra",
+     "track": "pre",
+     "domain_cn": "代数",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
      "age": [
       17,
       18
@@ -1223,9 +2323,10 @@
      "code": "mtx_a_poly_zeros",
      "name": "Zeros, Factors and the Remainder Theorem",
      "domain": "Algebra",
+     "track": "hs",
      "domain_cn": "代数",
      "type": "CONCEPTUAL",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       14,
       15
@@ -1242,21 +2343,22 @@
   {
    "name": "Geometry",
    "cn": "几何",
-   "total": 33,
+   "total": 48,
    "counts": {
-    "has": 23,
-    "form": 2,
+    "has": 30,
+    "form": 3,
     "junior": 5,
-    "none": 3
+    "none": 10
    },
    "rows": [
     {
      "code": "mtx_g_parabola_eq",
      "name": "A Parabola as a Locus",
      "domain": "Geometry",
+     "track": "hs",
      "domain_cn": "几何",
      "type": "REPRESENTATIONAL",
-     "centrality": 0.0291,
+     "centrality": 0.0179,
      "age": [
       16,
       17
@@ -1288,9 +2390,10 @@
      "code": "mtx_g_arc_sector",
      "name": "Arc Length and Sector Area",
      "domain": "Geometry",
+     "track": "hs",
      "domain_cn": "几何",
      "type": "PROCEDURAL",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       16,
       17
@@ -1314,9 +2417,10 @@
      "code": "mtx_v2_basis",
      "name": "Bases and Coordinates for Plane Vectors",
      "domain": "Geometry",
+     "track": "hs",
      "domain_cn": "几何",
      "type": "CONCEPTUAL",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       15,
       16
@@ -1356,9 +2460,10 @@
      "code": "mtx_g_coord_proof",
      "name": "Coordinate Proof and Segment Partitioning",
      "domain": "Geometry",
+     "track": "hs",
      "domain_cn": "几何",
      "type": "META",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       16,
       17
@@ -1382,9 +2487,10 @@
      "code": "mtx_v3_coords",
      "name": "Coordinates in Space",
      "domain": "Geometry",
+     "track": "pre",
      "domain_cn": "几何",
      "type": "REPRESENTATIONAL",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       16,
       17
@@ -1408,9 +2514,10 @@
      "code": "mtx_g_cross_section",
      "name": "Cross-Sections and Solids of Revolution",
      "domain": "Geometry",
+     "track": "hs",
      "domain_cn": "几何",
      "type": "REPRESENTATIONAL",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       16,
       17
@@ -1434,9 +2541,10 @@
      "code": "mtx_g_trig_ratios",
      "name": "Defining Trigonometric Ratios",
      "domain": "Geometry",
+     "track": "hs",
      "domain_cn": "几何",
      "type": "CONCEPTUAL",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       15,
       16
@@ -1460,9 +2568,10 @@
      "code": "mtx_g_conics",
      "name": "Ellipses and Hyperbolas",
      "domain": "Geometry",
+     "track": "hs",
      "domain_cn": "几何",
      "type": "CONCEPTUAL",
-     "centrality": 0.0485,
+     "centrality": 0.0298,
      "age": [
       17,
       18
@@ -1494,9 +2603,10 @@
      "code": "mtx_g_circle_tangent",
      "name": "Inscribed, Circumscribed and Tangent Circles",
      "domain": "Geometry",
+     "track": "hs",
      "domain_cn": "几何",
      "type": "PROCEDURAL",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       16,
       17
@@ -1517,12 +2627,40 @@
      ]
     },
     {
+     "code": "mtx_ib_v3_intersect",
+     "name": "Intersections and Angles between Lines and Planes",
+     "domain": "Geometry",
+     "track": "pre",
+     "domain_cn": "几何",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "has",
+     "basis": "人工对位",
+     "sections": [
+      {
+       "key": "g2a:1.4.2",
+       "title": "用空间向量研究距离、夹角问题",
+       "book": "选择性必修第一册",
+       "no": "1.4.2",
+       "goals": 2
+      }
+     ],
+     "keys": [
+      "g2a:1.4.2"
+     ]
+    },
+    {
      "code": "mtx_g_laws",
      "name": "Laws of Sines and Cosines",
      "domain": "Geometry",
+     "track": "hs",
      "domain_cn": "几何",
      "type": "PROCEDURAL",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       16,
       17
@@ -1546,9 +2684,10 @@
      "code": "mtx_g_line_eq",
      "name": "Lines and Their Equations",
      "domain": "Geometry",
+     "track": "hs",
      "domain_cn": "几何",
      "type": "PROCEDURAL",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       15,
       16
@@ -1569,12 +2708,40 @@
      ]
     },
     {
+     "code": "mtx_ib_v3_lines",
+     "name": "Lines in Space: Vector Equations",
+     "domain": "Geometry",
+     "track": "pre",
+     "domain_cn": "几何",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      16,
+      17
+     ],
+     "state": "has",
+     "basis": "人工对位",
+     "sections": [
+      {
+       "key": "g2a:1.4.1",
+       "title": "用空间向量研究直线、平面的位置关系",
+       "book": "选择性必修第一册",
+       "no": "1.4.1",
+       "goals": 2
+      }
+     ],
+     "keys": [
+      "g2a:1.4.1"
+     ]
+    },
+    {
      "code": "mtx_trig_model",
      "name": "Modelling Periodic Phenomena",
      "domain": "Geometry",
+     "track": "hs",
      "domain_cn": "几何",
      "type": "META",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       16,
       17
@@ -1603,9 +2770,37 @@
      ]
     },
     {
+     "code": "mtx_ib_v3_planes",
+     "name": "Planes in Space: Normal Form and Distance",
+     "domain": "Geometry",
+     "track": "pre",
+     "domain_cn": "几何",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "has",
+     "basis": "人工对位",
+     "sections": [
+      {
+       "key": "g2a:1.4.1",
+       "title": "用空间向量研究直线、平面的位置关系",
+       "book": "选择性必修第一册",
+       "no": "1.4.1",
+       "goals": 2
+      }
+     ],
+     "keys": [
+      "g2a:1.4.1"
+     ]
+    },
+    {
      "code": "mtx_g_defs",
      "name": "Precise Geometric Definitions",
      "domain": "Geometry",
+     "track": "hs",
      "domain_cn": "几何",
      "type": "LANGUAGE",
      "centrality": 0.0,
@@ -1632,9 +2827,10 @@
      "code": "mtx_g_proof_congruence",
      "name": "Proving Theorems about Lines, Angles and Triangles",
      "domain": "Geometry",
+     "track": "hs",
      "domain_cn": "几何",
      "type": "META",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       15,
       16
@@ -1658,9 +2854,10 @@
      "code": "mtx_trig_unit_circle",
      "name": "Radians and the Unit Circle",
      "domain": "Geometry",
+     "track": "hs",
      "domain_cn": "几何",
      "type": "CONCEPTUAL",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       15,
       16
@@ -1684,6 +2881,7 @@
      "code": "mtx_g_volume_reason",
      "name": "Reasoning about Area and Volume Formulas",
      "domain": "Geometry",
+     "track": "hs",
      "domain_cn": "几何",
      "type": "META",
      "centrality": 0.0,
@@ -1707,12 +2905,40 @@
      ]
     },
     {
+     "code": "mtx_pre_sinusoidal",
+     "name": "Sinusoidal Functions and Periodic Modelling",
+     "domain": "Geometry",
+     "track": "pre",
+     "domain_cn": "几何",
+     "type": "REPRESENTATIONAL",
+     "centrality": 0.0119,
+     "age": [
+      16,
+      17
+     ],
+     "state": "has",
+     "basis": "人工对位",
+     "sections": [
+      {
+       "key": "g1a:5.6",
+       "title": "函数 y=Asin（ωx＋φ）",
+       "book": "必修第一册",
+       "no": "5.6",
+       "goals": 1
+      }
+     ],
+     "keys": [
+      "g1a:5.6"
+     ]
+    },
+    {
      "code": "mtx_g_right_tri",
      "name": "Solving Right Triangles",
      "domain": "Geometry",
+     "track": "hs",
      "domain_cn": "几何",
      "type": "PROCEDURAL",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       15,
       16
@@ -1736,9 +2962,10 @@
      "code": "mtx_v3_app",
      "name": "Space Vectors Applied to Solids",
      "domain": "Geometry",
+     "track": "pre",
      "domain_cn": "几何",
      "type": "PROCEDURAL",
-     "centrality": 0.0291,
+     "centrality": 0.0179,
      "age": [
       16,
       17
@@ -1759,12 +2986,40 @@
      ]
     },
     {
+     "code": "mtx_ib_dot_app",
+     "name": "The Dot Product in Geometry and Work",
+     "domain": "Geometry",
+     "track": "pre",
+     "domain_cn": "几何",
+     "type": "META",
+     "centrality": 0.0119,
+     "age": [
+      16,
+      17
+     ],
+     "state": "has",
+     "basis": "人工对位",
+     "sections": [
+      {
+       "key": "g2a:1.1.2",
+       "title": "空间向量的数量积运算",
+       "book": "选择性必修第一册",
+       "no": "1.1.2",
+       "goals": 2
+      }
+     ],
+     "keys": [
+      "g2a:1.1.2"
+     ]
+    },
+    {
      "code": "mtx_v2_dot",
      "name": "The Dot Product, Projection and Angle",
      "domain": "Geometry",
+     "track": "pre",
      "domain_cn": "几何",
      "type": "PROCEDURAL",
-     "centrality": 0.0291,
+     "centrality": 0.0179,
      "age": [
       15,
       16
@@ -1788,9 +3043,10 @@
      "code": "mtx_g_circle_eq",
      "name": "The Equation of a Circle",
      "domain": "Geometry",
+     "track": "hs",
      "domain_cn": "几何",
      "type": "REPRESENTATIONAL",
-     "centrality": 0.0291,
+     "centrality": 0.0179,
      "age": [
       16,
       17
@@ -1814,9 +3070,10 @@
      "code": "mtx_trig_identity",
      "name": "Trigonometric Identities",
      "domain": "Geometry",
+     "track": "hs",
      "domain_cn": "几何",
      "type": "META",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       17,
       18
@@ -1845,12 +3102,67 @@
      ]
     },
     {
+     "code": "mtx_pre_vector_ops",
+     "name": "Vector Addition, Subtraction and Scalar Multiplication",
+     "domain": "Geometry",
+     "track": "pre",
+     "domain_cn": "几何",
+     "type": "PROCEDURAL",
+     "centrality": 0.006,
+     "age": [
+      15,
+      16
+     ],
+     "state": "has",
+     "basis": "人工对位",
+     "sections": [
+      {
+       "key": "g1b:6.2",
+       "title": "平面向量的运算",
+       "book": "必修第二册",
+       "no": "6.2",
+       "goals": 6
+      }
+     ],
+     "keys": [
+      "g1b:6.2"
+     ]
+    },
+    {
+     "code": "mtx_pre_vector_app",
+     "name": "Vectors in Applications: Bearings, Forces and Resultants",
+     "domain": "Geometry",
+     "track": "pre",
+     "domain_cn": "几何",
+     "type": "META",
+     "centrality": 0.0119,
+     "age": [
+      15,
+      16
+     ],
+     "state": "has",
+     "basis": "人工对位",
+     "sections": [
+      {
+       "key": "g1b:6.4",
+       "title": "平面向量的应用",
+       "book": "必修第二册",
+       "no": "6.4",
+       "goals": 5
+      }
+     ],
+     "keys": [
+      "g1b:6.4"
+     ]
+    },
+    {
      "code": "mtx_v3_ops",
      "name": "Vectors in Space",
      "domain": "Geometry",
+     "track": "pre",
      "domain_cn": "几何",
      "type": "PROCEDURAL",
-     "centrality": 0.0291,
+     "centrality": 0.0179,
      "age": [
       16,
       17
@@ -1874,9 +3186,10 @@
      "code": "mtx_g_vectors",
      "name": "Vectors: Representation and Operations",
      "domain": "Geometry",
+     "track": "hs",
      "domain_cn": "几何",
      "type": "REPRESENTATIONAL",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       15,
       16
@@ -1900,9 +3213,10 @@
      "code": "mtx_g_geo_model",
      "name": "Modelling with Geometry and Density",
      "domain": "Geometry",
+     "track": "hs",
      "domain_cn": "几何",
      "type": "META",
-     "centrality": 0.0485,
+     "centrality": 0.0298,
      "age": [
       16,
       17
@@ -1923,12 +3237,40 @@
      ]
     },
     {
+     "code": "mtx_pre_trig_equations",
+     "name": "Solving Trigonometric Equations",
+     "domain": "Geometry",
+     "track": "pre",
+     "domain_cn": "几何",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      16,
+      17
+     ],
+     "state": "form",
+     "basis": "人工对位",
+     "sections": [
+      {
+       "key": "g1a:5.4",
+       "title": "三角函数的图象与性质",
+       "book": "必修第一册",
+       "no": "5.4",
+       "goals": 3
+      }
+     ],
+     "keys": [
+      "g1a:5.4"
+     ]
+    },
+    {
      "code": "mtx_calc_vec_motion",
      "name": "Vector-Valued Functions and Motion in the Plane",
      "domain": "Geometry",
+     "track": "pre",
      "domain_cn": "几何",
      "type": "PROCEDURAL",
-     "centrality": 0.0291,
+     "centrality": 0.0179,
      "age": [
       17,
       18
@@ -1952,9 +3294,10 @@
      "code": "mtx_g_circle_angles",
      "name": "Circle Angle Relationships",
      "domain": "Geometry",
+     "track": "hs",
      "domain_cn": "几何",
      "type": "CONCEPTUAL",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       15,
       16
@@ -1968,6 +3311,7 @@
      "code": "mtx_g_constructions",
      "name": "Formal Constructions and Inscribed Polygons",
      "domain": "Geometry",
+     "track": "hs",
      "domain_cn": "几何",
      "type": "PROCEDURAL",
      "centrality": 0.0,
@@ -1984,6 +3328,7 @@
      "code": "mtx_g_rigid",
      "name": "Rigid Motions and Congruence",
      "domain": "Geometry",
+     "track": "hs",
      "domain_cn": "几何",
      "type": "CONCEPTUAL",
      "centrality": 0.0,
@@ -2000,6 +3345,7 @@
      "code": "mtx_g_similarity",
      "name": "Similarity Transformations and the AA Criterion",
      "domain": "Geometry",
+     "track": "hs",
      "domain_cn": "几何",
      "type": "CONCEPTUAL",
      "centrality": 0.0,
@@ -2016,9 +3362,10 @@
      "code": "mtx_g_similar_apply",
      "name": "Using Similarity Criteria",
      "domain": "Geometry",
+     "track": "hs",
      "domain_cn": "几何",
      "type": "PROCEDURAL",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       15,
       16
@@ -2029,12 +3376,98 @@
      "keys": []
     },
     {
+     "code": "mtx_calc_param_arclen",
+     "name": "Arc Length and Speed of Parametric Curves",
+     "domain": "Geometry",
+     "track": "pre",
+     "domain_cn": "几何",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_calc_polar_area",
+     "name": "Area and Arc Length in Polar Coordinates",
+     "domain": "Geometry",
+     "track": "pre",
+     "domain_cn": "几何",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_ib_cross_area",
+     "name": "Cross Product, Areas and Volumes",
+     "domain": "Geometry",
+     "track": "pre",
+     "domain_cn": "几何",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_pre_param_eliminate",
+     "name": "Eliminating the Parameter",
+     "domain": "Geometry",
+     "track": "pre",
+     "domain_cn": "几何",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      16,
+      17
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_calc_vec_integrate",
+     "name": "Integrating Vector-Valued Functions",
+     "domain": "Geometry",
+     "track": "pre",
+     "domain_cn": "几何",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
      "code": "mtx_trig_inverse",
      "name": "Inverse Trigonometric Functions and Equations",
      "domain": "Geometry",
+     "track": "hs",
      "domain_cn": "几何",
      "type": "PROCEDURAL",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       16,
       17
@@ -2048,9 +3481,10 @@
      "code": "mtx_calc_param",
      "name": "Parametric Equations and Curves",
      "domain": "Geometry",
+     "track": "pre",
      "domain_cn": "几何",
      "type": "REPRESENTATIONAL",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       16,
       17
@@ -2064,12 +3498,47 @@
      "code": "mtx_calc_polar",
      "name": "Polar Coordinates and Polar Curves",
      "domain": "Geometry",
+     "track": "pre",
      "domain_cn": "几何",
      "type": "REPRESENTATIONAL",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       16,
       17
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_calc_param_deriv",
+     "name": "Slopes and Second Derivatives of Parametric Curves",
+     "domain": "Geometry",
+     "track": "pre",
+     "domain_cn": "几何",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
+     ],
+     "state": "none",
+     "basis": "人工对位",
+     "sections": [],
+     "keys": []
+    },
+    {
+     "code": "mtx_calc_polar_deriv",
+     "name": "Slopes of Polar Curves",
+     "domain": "Geometry",
+     "track": "pre",
+     "domain_cn": "几何",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      17,
+      18
      ],
      "state": "none",
      "basis": "人工对位",
@@ -2083,9 +3552,9 @@
   {
    "name": "Probability",
    "cn": "概率论",
-   "total": 7,
+   "total": 8,
    "counts": {
-    "has": 7,
+    "has": 8,
     "form": 0,
     "junior": 0,
     "none": 0
@@ -2095,9 +3564,10 @@
      "code": "mtx_p_conditional",
      "name": "Conditional Probability and Independence",
      "domain": "Probability",
+     "track": "hs",
      "domain_cn": "概率论",
      "type": "CONCEPTUAL",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       15,
       16
@@ -2126,9 +3596,37 @@
      ]
     },
     {
+     "code": "mtx_ib_counting",
+     "name": "Counting Principles, Permutations and Combinations",
+     "domain": "Probability",
+     "track": "pre",
+     "domain_cn": "概率论",
+     "type": "PROCEDURAL",
+     "centrality": 0.0119,
+     "age": [
+      15,
+      16
+     ],
+     "state": "has",
+     "basis": "人工对位",
+     "sections": [
+      {
+       "key": "g2c:6.1",
+       "title": "分类加法计数原理与分步乘法计数原理",
+       "book": "选择性必修第三册",
+       "no": "6.1",
+       "goals": 2
+      }
+     ],
+     "keys": [
+      "g2c:6.1"
+     ]
+    },
+    {
      "code": "mtx_p_events",
      "name": "Events as Subsets of a Sample Space",
      "domain": "Probability",
+     "track": "hs",
      "domain_cn": "概率论",
      "type": "CONCEPTUAL",
      "centrality": 0.0,
@@ -2155,9 +3653,10 @@
      "code": "mtx_p_decision",
      "name": "Expected Payoff and Fair Decisions",
      "domain": "Probability",
+     "track": "hs",
      "domain_cn": "概率论",
      "type": "META",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       17,
       18
@@ -2181,9 +3680,10 @@
      "code": "mtx_p_perm_comb",
      "name": "Permutations and Combinations",
      "domain": "Probability",
+     "track": "hs",
      "domain_cn": "概率论",
      "type": "PROCEDURAL",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       16,
       17
@@ -2207,9 +3707,10 @@
      "code": "mtx_p_random_var",
      "name": "Random Variables and Expected Value",
      "domain": "Probability",
+     "track": "hs",
      "domain_cn": "概率论",
      "type": "REPRESENTATIONAL",
-     "centrality": 0.0291,
+     "centrality": 0.0179,
      "age": [
       16,
       17
@@ -2233,9 +3734,10 @@
      "code": "mtx_p_rules",
      "name": "The Addition and Multiplication Rules",
      "domain": "Probability",
+     "track": "hs",
      "domain_cn": "概率论",
      "type": "PROCEDURAL",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       15,
       16
@@ -2267,9 +3769,10 @@
      "code": "mtx_p_normal",
      "name": "The Normal Distribution",
      "domain": "Probability",
+     "track": "hs",
      "domain_cn": "概率论",
      "type": "CONCEPTUAL",
-     "centrality": 0.0291,
+     "centrality": 0.0179,
      "age": [
       17,
       18
@@ -2308,9 +3811,10 @@
      "code": "mtx_n_complex_arith",
      "name": "Arithmetic with Complex Numbers",
      "domain": "Number Representation & Place Value",
+     "track": "hs",
      "domain_cn": "数的表示与位值",
      "type": "PROCEDURAL",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       16,
       17
@@ -2334,9 +3838,10 @@
      "code": "mtx_n_irr_ops",
      "name": "Operations with Rational and Irrational Numbers",
      "domain": "Number Representation & Place Value",
+     "track": "hs",
      "domain_cn": "数的表示与位值",
      "type": "CONCEPTUAL",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       14,
       15
@@ -2360,6 +3865,7 @@
      "code": "mtx_n_rat_exp",
      "name": "Rational Exponents and Radicals",
      "domain": "Number Representation & Place Value",
+     "track": "hs",
      "domain_cn": "数的表示与位值",
      "type": "PROCEDURAL",
      "centrality": 0.0,
@@ -2386,9 +3892,10 @@
      "code": "mtx_n_complex_plane",
      "name": "The Complex Plane and Modulus",
      "domain": "Number Representation & Place Value",
+     "track": "hs",
      "domain_cn": "数的表示与位值",
      "type": "REPRESENTATIONAL",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       16,
       17
@@ -2412,9 +3919,10 @@
      "code": "mtx_n_complex_roots",
      "name": "Complex Solutions of Polynomial Equations",
      "domain": "Number Representation & Place Value",
+     "track": "hs",
      "domain_cn": "数的表示与位值",
      "type": "CONCEPTUAL",
-     "centrality": 0.0291,
+     "centrality": 0.0179,
      "age": [
       17,
       18
@@ -2446,6 +3954,7 @@
      "code": "mtx_n_quantity",
      "name": "Reasoning with Quantities and Units",
      "domain": "Number Representation & Place Value",
+     "track": "hs",
      "domain_cn": "数的表示与位值",
      "type": "META",
      "centrality": 0.0,
@@ -2477,6 +3986,7 @@
      "code": "mtx_d_dist",
      "name": "Distributions, Centre, Spread and Standard Deviation",
      "domain": "Data & Statistics",
+     "track": "hs",
      "domain_cn": "数据与统计",
      "type": "CONCEPTUAL",
      "centrality": 0.0,
@@ -2503,9 +4013,10 @@
      "code": "mtx_d_experiment",
      "name": "Estimating from Samples and Comparing Treatments",
      "domain": "Data & Statistics",
+     "track": "hs",
      "domain_cn": "数据与统计",
      "type": "META",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       17,
       18
@@ -2529,9 +4040,10 @@
      "code": "mtx_d_linear_model",
      "name": "Interpreting Linear Models",
      "domain": "Data & Statistics",
+     "track": "hs",
      "domain_cn": "数据与统计",
      "type": "META",
-     "centrality": 0.0097,
+     "centrality": 0.006,
      "age": [
       15,
       16
@@ -2555,9 +4067,10 @@
      "code": "mtx_d_scatter",
      "name": "Scatter Plots and Fitting Functions",
      "domain": "Data & Statistics",
+     "track": "hs",
      "domain_cn": "数据与统计",
      "type": "REPRESENTATIONAL",
-     "centrality": 0.0291,
+     "centrality": 0.0179,
      "age": [
       15,
       16
@@ -2589,9 +4102,10 @@
      "code": "mtx_d_inference",
      "name": "Statistics as a Process of Inference",
      "domain": "Data & Statistics",
+     "track": "hs",
      "domain_cn": "数据与统计",
      "type": "META",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       16,
       17
@@ -2615,6 +4129,7 @@
      "code": "mtx_d_two_way",
      "name": "Two-Way Frequency Tables",
      "domain": "Data & Statistics",
+     "track": "hs",
      "domain_cn": "数据与统计",
      "type": "REPRESENTATIONAL",
      "centrality": 0.0,
@@ -2644,9 +4159,9 @@
   {
    "name": "Mathematical Thinking",
    "cn": "数学思维",
-   "total": 1,
+   "total": 2,
    "counts": {
-    "has": 1,
+    "has": 2,
     "form": 0,
     "junior": 0,
     "none": 0
@@ -2656,9 +4171,10 @@
      "code": "mtx_sq_induction",
      "name": "Mathematical Induction",
      "domain": "Mathematical Thinking",
+     "track": "pre",
      "domain_cn": "数学思维",
      "type": "PROCEDURAL",
-     "centrality": 0.0194,
+     "centrality": 0.0119,
      "age": [
       16,
       17
@@ -2685,6 +4201,33 @@
       "g1a:4.4",
       "g2b:4.4"
      ]
+    },
+    {
+     "code": "mtx_ib_strong_induction",
+     "name": "Strong Induction and Induction on Inequalities",
+     "domain": "Mathematical Thinking",
+     "track": "pre",
+     "domain_cn": "数学思维",
+     "type": "CONCEPTUAL",
+     "centrality": 0.0119,
+     "age": [
+      16,
+      17
+     ],
+     "state": "has",
+     "basis": "人工对位",
+     "sections": [
+      {
+       "key": "g2b:4.4",
+       "title": "数学归纳法",
+       "book": "选择性必修第二册",
+       "no": "4.4",
+       "goals": 1
+      }
+     ],
+     "keys": [
+      "g2b:4.4"
+     ]
     }
    ],
    "mine_sections": 6,
@@ -2696,9 +4239,10 @@
    "code": "mtx_sq_arith",
    "name": "Arithmetic Sequences",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "PROCEDURAL",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     15,
     16
@@ -2719,12 +4263,40 @@
    ]
   },
   {
+   "code": "mtx_cal_extrema_candidates",
+   "name": "Candidates Test and Absolute Extrema",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "PROCEDURAL",
+   "centrality": 0.006,
+   "age": [
+    17,
+    18
+   ],
+   "state": "has",
+   "basis": "人工对位",
+   "sections": [
+    {
+     "key": "g2b:5.3.2",
+     "title": "函数的极值与最大（小）值",
+     "book": "选择性必修第二册",
+     "no": "5.3.2",
+     "goals": 2
+    }
+   ],
+   "keys": [
+    "g2b:5.3.2"
+   ]
+  },
+  {
    "code": "mtx_fn_compare",
    "name": "Comparing Functions in Different Representations",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "META",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     15,
     16
@@ -2748,6 +4320,7 @@
    "code": "mtx_fn_linear_rate",
    "name": "Constant Rate of Change",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "CONCEPTUAL",
    "centrality": 0.0,
@@ -2774,6 +4347,7 @@
    "code": "mtx_a_create_eq",
    "name": "Creating Equations from Context",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "META",
    "centrality": 0.0,
@@ -2797,12 +4371,40 @@
    ]
   },
   {
+   "code": "mtx_cal_deriv_notation",
+   "name": "Derivative Notation and Differentiability",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "CONCEPTUAL",
+   "centrality": 0.006,
+   "age": [
+    16,
+    17
+   ],
+   "state": "has",
+   "basis": "人工对位",
+   "sections": [
+    {
+     "key": "g2b:5.1.2",
+     "title": "导数的概念及其几何意义",
+     "book": "选择性必修第二册",
+     "no": "5.1.2",
+     "goals": 2
+    }
+   ],
+   "keys": [
+    "g2b:5.1.2"
+   ]
+  },
+  {
    "code": "mtx_cal_deriv_apply",
    "name": "Derivatives and the Shape of a Graph",
    "domain": "Algebra",
+   "track": "pre",
    "domain_cn": "代数",
    "type": "PROCEDURAL",
-   "centrality": 0.0291,
+   "centrality": 0.0179,
    "age": [
     17,
     18
@@ -2826,9 +4428,10 @@
    "code": "mtx_cal_deriv_rules",
    "name": "Differentiation Rules",
    "domain": "Algebra",
+   "track": "pre",
    "domain_cn": "代数",
    "type": "PROCEDURAL",
-   "centrality": 0.0291,
+   "centrality": 0.0179,
    "age": [
     16,
     17
@@ -2852,9 +4455,10 @@
    "code": "mtx_a_equiv_forms",
    "name": "Equivalent Forms of Expressions",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "PROCEDURAL",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     15,
     16
@@ -2886,9 +4490,10 @@
    "code": "mtx_fn_exp_vs_poly",
    "name": "Exponential Growth Compared with Polynomial Growth",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "CONCEPTUAL",
-   "centrality": 0.0388,
+   "centrality": 0.0238,
    "age": [
     16,
     17
@@ -2920,9 +4525,10 @@
    "code": "mtx_fn_exp_growth",
    "name": "Exponential Growth and Decay Models",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "META",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     15,
     16
@@ -2936,16 +4542,87 @@
      "book": "必修第一册",
      "no": "4.2",
      "goals": 3
+    },
+    {
+     "key": "g1a:4.2",
+     "title": "指数函数",
+     "book": "必修第一册",
+     "no": "4.2",
+     "goals": 3
     }
    ],
    "keys": [
+    "g1a:4.2",
     "g1a:4.2"
+   ]
+  },
+  {
+   "code": "mtx_cal_exp_model",
+   "name": "Exponential Growth and Decay Models",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "has",
+   "basis": "判域点名",
+   "sections": [
+    {
+     "key": "g1a:4.2",
+     "title": "指数函数",
+     "book": "必修第一册",
+     "no": "4.2",
+     "goals": 3
+    },
+    {
+     "key": "g1a:4.2",
+     "title": "指数函数",
+     "book": "必修第一册",
+     "no": "4.2",
+     "goals": 3
+    }
+   ],
+   "keys": [
+    "g1a:4.2",
+    "g1a:4.2"
+   ]
+  },
+  {
+   "code": "mtx_pre_exp_model",
+   "name": "Exponential Modelling: Compound Interest and Half-Life",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "META",
+   "centrality": 0.0119,
+   "age": [
+    16,
+    17
+   ],
+   "state": "has",
+   "basis": "人工对位",
+   "sections": [
+    {
+     "key": "g1a:4.5",
+     "title": "函数的应用（二）",
+     "book": "必修第一册",
+     "no": "4.5",
+     "goals": 3
+    }
+   ],
+   "keys": [
+    "g1a:4.5"
    ]
   },
   {
    "code": "mtx_fn_def",
    "name": "Function Definition and Notation",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "CONCEPTUAL",
    "centrality": 0.0,
@@ -2972,9 +4649,10 @@
    "code": "mtx_fn_graph_exp_log",
    "name": "Graphing Exponential and Logarithmic Functions",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "REPRESENTATIONAL",
-   "centrality": 0.0291,
+   "centrality": 0.0179,
    "age": [
     16,
     17
@@ -3006,9 +4684,10 @@
    "code": "mtx_fn_graph_lin_quad",
    "name": "Graphing Linear and Quadratic Functions",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "REPRESENTATIONAL",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     14,
     15
@@ -3032,9 +4711,10 @@
    "code": "mtx_a_ineq_two_var",
    "name": "Inequalities in Two Variables",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "REPRESENTATIONAL",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     14,
     15
@@ -3058,9 +4738,10 @@
    "code": "mtx_fn_exp_params",
    "name": "Interpreting Parameters of Exponential Functions",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "CONCEPTUAL",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     15,
     16
@@ -3092,9 +4773,10 @@
    "code": "mtx_fn_features",
    "name": "Key Features, Domain and Average Rate of Change",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "REPRESENTATIONAL",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     14,
     15
@@ -3115,12 +4797,48 @@
    ]
   },
   {
+   "code": "mtx_pre_log_solve",
+   "name": "Logarithm Laws and Solving Exponential Equations",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    15,
+    16
+   ],
+   "state": "has",
+   "basis": "人工对位",
+   "sections": [
+    {
+     "key": "g1a:4.3",
+     "title": "对数",
+     "book": "必修第一册",
+     "no": "4.3",
+     "goals": 3
+    },
+    {
+     "key": "g1a:4.4",
+     "title": "对数函数",
+     "book": "必修第一册",
+     "no": "4.4",
+     "goals": 2
+    }
+   ],
+   "keys": [
+    "g1a:4.3",
+    "g1a:4.4"
+   ]
+  },
+  {
    "code": "mtx_fn_log",
    "name": "Logarithms as Inverses of Exponentials",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "CONCEPTUAL",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     16,
     17
@@ -3144,9 +4862,10 @@
    "code": "mtx_fn_graph_poly_piece",
    "name": "Polynomial and Piecewise Function Graphs",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "REPRESENTATIONAL",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     15,
     16
@@ -3167,12 +4886,40 @@
    ]
   },
   {
+   "code": "mtx_cal_product_quotient",
+   "name": "Product and Quotient Rules",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "PROCEDURAL",
+   "centrality": 0.006,
+   "age": [
+    16,
+    17
+   ],
+   "state": "has",
+   "basis": "人工对位",
+   "sections": [
+    {
+     "key": "g2b:5.2.2",
+     "title": "导数的四则运算法则",
+     "book": "选择性必修第二册",
+     "no": "5.2.2",
+     "goals": 1
+    }
+   ],
+   "keys": [
+    "g2b:5.2.2"
+   ]
+  },
+  {
    "code": "mtx_a_quad_vertex",
    "name": "Quadratic Functions in Vertex Form",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "REPRESENTATIONAL",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     14,
     15
@@ -3193,9 +4940,45 @@
    ]
   },
   {
+   "code": "mtx_cal_deriv_graph",
+   "name": "Reading a Derivative from a Graph",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "REPRESENTATIONAL",
+   "centrality": 0.0119,
+   "age": [
+    16,
+    17
+   ],
+   "state": "has",
+   "basis": "人工对位",
+   "sections": [
+    {
+     "key": "g2b:5.1.2",
+     "title": "导数的概念及其几何意义",
+     "book": "选择性必修第二册",
+     "no": "5.1.2",
+     "goals": 2
+    },
+    {
+     "key": "g2b:5.3.1",
+     "title": "函数的单调性",
+     "book": "选择性必修第二册",
+     "no": "5.3.1",
+     "goals": 1
+    }
+   ],
+   "keys": [
+    "g2b:5.1.2",
+    "g2b:5.3.1"
+   ]
+  },
+  {
    "code": "mtx_fn_sequences",
    "name": "Sequences as Functions",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "REPRESENTATIONAL",
    "centrality": 0.0,
@@ -3222,9 +5005,10 @@
    "code": "mtx_a_graph_solve",
    "name": "Solving Equations Graphically",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "CONCEPTUAL",
-   "centrality": 0.0291,
+   "centrality": 0.0179,
    "age": [
     15,
     16
@@ -3248,6 +5032,7 @@
    "code": "mtx_a_reason_steps",
    "name": "Solving Equations as Reasoning",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "META",
    "centrality": 0.0,
@@ -3282,6 +5067,7 @@
    "code": "mtx_a_quad_solve",
    "name": "Solving Quadratic Equations",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "PROCEDURAL",
    "centrality": 0.0,
@@ -3308,9 +5094,10 @@
    "code": "mtx_a_series",
    "name": "Summing Geometric Series",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "PROCEDURAL",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     16,
     17
@@ -3339,12 +5126,94 @@
    ]
   },
   {
+   "code": "mtx_cal_tangent_line",
+   "name": "Tangent Lines and Linear Approximation",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    16,
+    17
+   ],
+   "state": "has",
+   "basis": "人工对位",
+   "sections": [
+    {
+     "key": "g2b:5.1.2",
+     "title": "导数的概念及其几何意义",
+     "book": "选择性必修第二册",
+     "no": "5.1.2",
+     "goals": 2
+    }
+   ],
+   "keys": [
+    "g2b:5.1.2"
+   ]
+  },
+  {
+   "code": "mtx_ib_binomial",
+   "name": "The Binomial Theorem and Its Proof",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    16,
+    17
+   ],
+   "state": "has",
+   "basis": "人工对位",
+   "sections": [
+    {
+     "key": "g2c:6.3.1",
+     "title": "二项式定理",
+     "book": "选择性必修第三册",
+     "no": "6.3.1",
+     "goals": 1
+    }
+   ],
+   "keys": [
+    "g2c:6.3.1"
+   ]
+  },
+  {
+   "code": "mtx_cal_chain_rule",
+   "name": "The Chain Rule for Composite Functions",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    16,
+    17
+   ],
+   "state": "has",
+   "basis": "人工对位",
+   "sections": [
+    {
+     "key": "g2b:5.2.3",
+     "title": "简单复合函数的导数",
+     "book": "选择性必修第二册",
+     "no": "5.2.3",
+     "goals": 1
+    }
+   ],
+   "keys": [
+    "g2b:5.2.3"
+   ]
+  },
+  {
    "code": "mtx_cal_deriv_def",
    "name": "The Derivative as an Instantaneous Rate",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "CONCEPTUAL",
-   "centrality": 0.0388,
+   "centrality": 0.0238,
    "age": [
     16,
     17
@@ -3376,9 +5245,10 @@
    "code": "mtx_fn_transform",
    "name": "Transformations of Function Graphs",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "REPRESENTATIONAL",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     15,
     16
@@ -3410,9 +5280,10 @@
    "code": "mtx_cal_int_avg",
    "name": "Average Value and Net Change",
    "domain": "Algebra",
+   "track": "pre",
    "domain_cn": "代数",
    "type": "PROCEDURAL",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     17,
     18
@@ -3436,9 +5307,10 @@
    "code": "mtx_fn_compose",
    "name": "Combining and Composing Functions",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "PROCEDURAL",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     15,
     16
@@ -3467,12 +5339,94 @@
    ]
   },
   {
+   "code": "mtx_pre_exp_vs_linear",
+   "name": "Comparing Linear, Exponential and Logarithmic Growth",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "CONCEPTUAL",
+   "centrality": 0.0119,
+   "age": [
+    15,
+    16
+   ],
+   "state": "form",
+   "basis": "人工对位",
+   "sections": [
+    {
+     "key": "g1a:4.5",
+     "title": "函数的应用（二）",
+     "book": "必修第一册",
+     "no": "4.5",
+     "goals": 3
+    }
+   ],
+   "keys": [
+    "g1a:4.5"
+   ]
+  },
+  {
+   "code": "mtx_cal_evt",
+   "name": "Continuity on a Closed Interval and the Extreme Value Theorem",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "CONCEPTUAL",
+   "centrality": 0.006,
+   "age": [
+    17,
+    18
+   ],
+   "state": "form",
+   "basis": "人工对位",
+   "sections": [
+    {
+     "key": "g2b:5.3.2",
+     "title": "函数的极值与最大（小）值",
+     "book": "选择性必修第二册",
+     "no": "5.3.2",
+     "goals": 2
+    }
+   ],
+   "keys": [
+    "g2b:5.3.2"
+   ]
+  },
+  {
+   "code": "mtx_cal_limit_algebra",
+   "name": "Evaluating Limits by Algebra",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "PROCEDURAL",
+   "centrality": 0.006,
+   "age": [
+    15,
+    16
+   ],
+   "state": "form",
+   "basis": "人工对位",
+   "sections": [
+    {
+     "key": "g2b:5.1.2",
+     "title": "导数的概念及其几何意义",
+     "book": "选择性必修第二册",
+     "no": "5.1.2",
+     "goals": 2
+    }
+   ],
+   "keys": [
+    "g2b:5.1.2"
+   ]
+  },
+  {
    "code": "mtx_cal_logistic",
    "name": "Exponential and Logistic Growth Models",
    "domain": "Algebra",
+   "track": "pre",
    "domain_cn": "代数",
    "type": "CONCEPTUAL",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     17,
     18
@@ -3501,12 +5455,67 @@
    ]
   },
   {
+   "code": "mtx_ser_geometric",
+   "name": "Geometric and p-Series",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "form",
+   "basis": "人工对位",
+   "sections": [
+    {
+     "key": "g2b:4.3.2",
+     "title": "等比数列的前 n 项和公式",
+     "book": "选择性必修第二册",
+     "no": "4.3.2",
+     "goals": 2
+    }
+   ],
+   "keys": [
+    "g2b:4.3.2"
+   ]
+  },
+  {
+   "code": "mtx_cal_rates_units",
+   "name": "Interpreting Rates in Context with Units",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "META",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "form",
+   "basis": "人工对位",
+   "sections": [
+    {
+     "key": "g2b:5.1.1",
+     "title": "变化率问题",
+     "book": "选择性必修第二册",
+     "no": "5.1.1",
+     "goals": 1
+    }
+   ],
+   "keys": [
+    "g2b:5.1.1"
+   ]
+  },
+  {
    "code": "mtx_fn_inverse",
    "name": "Inverse Functions",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "CONCEPTUAL",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     16,
     17
@@ -3535,9 +5544,37 @@
    ]
   },
   {
+   "code": "mtx_pre_poly_end",
+   "name": "Polynomial End Behaviour and Zeros",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "REPRESENTATIONAL",
+   "centrality": 0.0119,
+   "age": [
+    15,
+    16
+   ],
+   "state": "form",
+   "basis": "人工对位",
+   "sections": [
+    {
+     "key": "g1a:3.2",
+     "title": "函数的基本性质",
+     "book": "必修第一册",
+     "no": "3.2",
+     "goals": 3
+    }
+   ],
+   "keys": [
+    "g1a:3.2"
+   ]
+  },
+  {
    "code": "mtx_a_structure",
    "name": "Reading the Structure of Expressions",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "CONCEPTUAL",
    "centrality": 0.0,
@@ -3561,9 +5598,118 @@
    ]
   },
   {
+   "code": "mtx_cal_related_rates",
+   "name": "Related Rates",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "form",
+   "basis": "人工对位",
+   "sections": [
+    {
+     "key": "g2b:5.1.1",
+     "title": "变化率问题",
+     "book": "选择性必修第二册",
+     "no": "5.1.1",
+     "goals": 1
+    }
+   ],
+   "keys": [
+    "g2b:5.1.1"
+   ]
+  },
+  {
+   "code": "mtx_pre_poly_ineq",
+   "name": "Solving Polynomial and Rational Inequalities with Sign Charts",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    16,
+    17
+   ],
+   "state": "form",
+   "basis": "人工对位",
+   "sections": [
+    {
+     "key": "g1a:2.3",
+     "title": "二次函数与一元二次方程、不等式",
+     "book": "必修第一册",
+     "no": "2.3",
+     "goals": 4
+    }
+   ],
+   "keys": [
+    "g1a:2.3"
+   ]
+  },
+  {
+   "code": "mtx_cal_motion_rates",
+   "name": "Straight-Line Motion: Position, Velocity and Acceleration",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "form",
+   "basis": "人工对位",
+   "sections": [
+    {
+     "key": "g2b:5.1.1",
+     "title": "变化率问题",
+     "book": "选择性必修第二册",
+     "no": "5.1.1",
+     "goals": 1
+    }
+   ],
+   "keys": [
+    "g2b:5.1.1"
+   ]
+  },
+  {
+   "code": "mtx_cal_volume_xsec",
+   "name": "Volumes with Known Cross-Sections",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "form",
+   "basis": "人工对位",
+   "sections": [
+    {
+     "key": "g1b:8.3",
+     "title": "简单几何体的表面积与体积",
+     "book": "必修第二册",
+     "no": "8.3",
+     "goals": 2
+    }
+   ],
+   "keys": [
+    "g1b:8.3"
+   ]
+  },
+  {
    "code": "mtx_a_poly_arith",
    "name": "Arithmetic of Polynomials",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "PROCEDURAL",
    "centrality": 0.0,
@@ -3580,9 +5726,10 @@
    "code": "mtx_a_systems_nonlinear",
    "name": "Linear and Quadratic Systems",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "PROCEDURAL",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     15,
     16
@@ -3596,9 +5743,10 @@
    "code": "mtx_a_poly_identity",
    "name": "Polynomial Identities",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "CONCEPTUAL",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     15,
     16
@@ -3612,9 +5760,10 @@
    "code": "mtx_a_radical_eq",
    "name": "Radical and Simple Rational Equations",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "PROCEDURAL",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     15,
     16
@@ -3628,9 +5777,10 @@
    "code": "mtx_a_rational_expr",
    "name": "Rational Expressions and Their Operations",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "PROCEDURAL",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     15,
     16
@@ -3644,6 +5794,7 @@
    "code": "mtx_a_rearrange",
    "name": "Rearranging Formulas",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "PROCEDURAL",
    "centrality": 0.0,
@@ -3660,6 +5811,7 @@
    "code": "mtx_a_systems_linear",
    "name": "Solving Linear Systems Algebraically",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "PROCEDURAL",
    "centrality": 0.0,
@@ -3676,12 +5828,30 @@
    "code": "mtx_cal_integral_accum",
    "name": "Accumulation and the Definite Integral",
    "domain": "Algebra",
+   "track": "pre",
    "domain_cn": "代数",
    "type": "CONCEPTUAL",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     16,
     17
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_ser_alternating",
+   "name": "Alternating Series and Error Bounds",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "CONCEPTUAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
    ],
    "state": "none",
    "basis": "人工对位",
@@ -3692,9 +5862,10 @@
    "code": "mtx_cal_antideriv",
    "name": "Antiderivatives and Indefinite Integrals",
    "domain": "Algebra",
+   "track": "pre",
    "domain_cn": "代数",
    "type": "PROCEDURAL",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     16,
     17
@@ -3705,12 +5876,81 @@
    "keys": []
   },
   {
+   "code": "mtx_cal_area_between",
+   "name": "Area Between Curves",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
    "code": "mtx_cal_int_apply",
    "name": "Areas and Volumes by Integration",
    "domain": "Algebra",
+   "track": "pre",
    "domain_cn": "代数",
    "type": "PROCEDURAL",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_cal_average_value",
+   "name": "Average Value of a Function",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_ser_tests",
+   "name": "Comparison, Ratio and Integral Tests",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_cal_concavity",
+   "name": "Concavity, Inflection Points and Curve Sketching",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "REPRESENTATIONAL",
+   "centrality": 0.0119,
    "age": [
     17,
     18
@@ -3724,12 +5964,30 @@
    "code": "mtx_cal_continuity",
    "name": "Continuity and the Intermediate Value Theorem",
    "domain": "Algebra",
+   "track": "pre",
    "domain_cn": "代数",
    "type": "CONCEPTUAL",
-   "centrality": 0.0291,
+   "centrality": 0.0179,
    "age": [
     16,
     17
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_cal_inverse_fn_deriv",
+   "name": "Derivatives of Inverse Functions",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "CONCEPTUAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
    ],
    "state": "none",
    "basis": "人工对位",
@@ -3740,12 +5998,64 @@
    "code": "mtx_calc_matrix_det",
    "name": "Determinants and Linear Transformations",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "PROCEDURAL",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     16,
     17
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_cal_ftc_part1",
+   "name": "Differentiating an Accumulation Function",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "CONCEPTUAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_cal_ftc_eval",
+   "name": "Evaluating Definite Integrals from Antiderivatives",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_cal_initial_condition",
+   "name": "Fixing the Constant from an Initial Condition",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
    ],
    "state": "none",
    "basis": "人工对位",
@@ -3756,9 +6066,10 @@
    "code": "mtx_fn_graph_rational",
    "name": "Graphing Rational Functions",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "REPRESENTATIONAL",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     16,
     17
@@ -3769,12 +6080,64 @@
    "keys": []
   },
   {
+   "code": "mtx_cal_higher_deriv",
+   "name": "Higher-Order Derivatives and What They Report",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "CONCEPTUAL",
+   "centrality": 0.006,
+   "age": [
+    16,
+    17
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_cal_implicit",
+   "name": "Implicit Differentiation",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "PROCEDURAL",
+   "centrality": 0.006,
+   "age": [
+    16,
+    17
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_cal_limit_infinite",
+   "name": "Infinite Limits and Limits at Infinity",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "CONCEPTUAL",
+   "centrality": 0.0119,
+   "age": [
+    15,
+    16
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
    "code": "mtx_ser_converge",
    "name": "Infinite Series and Convergence Tests",
    "domain": "Algebra",
+   "track": "pre",
    "domain_cn": "代数",
    "type": "CONCEPTUAL",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     17,
     18
@@ -3788,9 +6151,10 @@
    "code": "mtx_cal_limit_intro",
    "name": "Limits and How to Estimate Them",
    "domain": "Algebra",
+   "track": "pre",
    "domain_cn": "代数",
    "type": "CONCEPTUAL",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     15,
     16
@@ -3804,9 +6168,10 @@
    "code": "mtx_a_systems_matrix",
    "name": "Matrices and Linear Systems",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "REPRESENTATIONAL",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     16,
     17
@@ -3820,9 +6185,10 @@
    "code": "mtx_g_matrices",
    "name": "Matrices and Their Operations",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "PROCEDURAL",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     16,
     17
@@ -3833,12 +6199,30 @@
    "keys": []
   },
   {
-   "code": "mtx_ser_power",
-   "name": "Power Series and Taylor Polynomials",
+   "code": "mtx_pre_matrix_ops",
+   "name": "Matrix Operations and Inverses",
    "domain": "Algebra",
+   "track": "pre",
    "domain_cn": "代数",
    "type": "PROCEDURAL",
-   "centrality": 0.0194,
+   "centrality": 0.006,
+   "age": [
+    16,
+    17
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_cal_net_change",
+   "name": "Net Change from a Rate",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
    "age": [
     17,
     18
@@ -3849,12 +6233,200 @@
    "keys": []
   },
   {
+   "code": "mtx_ser_power",
+   "name": "Power Series and Taylor Polynomials",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_cal_integral_props",
+   "name": "Properties of the Definite Integral",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "CONCEPTUAL",
+   "centrality": 0.006,
+   "age": [
+    17,
+    18
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_ser_radius",
+   "name": "Radius and Interval of Convergence",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_cal_riemann_sums",
+   "name": "Riemann Sums and Sigma Notation",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    16,
+    17
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
    "code": "mtx_cal_diffeq",
    "name": "Slope Fields and Separable Equations",
    "domain": "Algebra",
+   "track": "pre",
    "domain_cn": "代数",
    "type": "PROCEDURAL",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_cal_slope_fields",
+   "name": "Slope Fields and Solution Curves",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "REPRESENTATIONAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_pre_matrix_systems",
+   "name": "Solving Linear Systems with Matrices",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    16,
+    17
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_cal_separable",
+   "name": "Solving Separable Differential Equations",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_cal_logistic_solve",
+   "name": "Solving the Logistic Equation",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_cal_antideriv_basic",
+   "name": "Standard Antiderivatives and the Reversed Power Rule",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "PROCEDURAL",
+   "centrality": 0.006,
+   "age": [
+    16,
+    17
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_ser_taylor_poly",
+   "name": "Taylor and Maclaurin Polynomials",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_cal_accum_function",
+   "name": "The Accumulation Function and Net Change",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "REPRESENTATIONAL",
+   "centrality": 0.0119,
    "age": [
     17,
     18
@@ -3868,9 +6440,78 @@
    "code": "mtx_cal_ftc",
    "name": "The Fundamental Theorem of Calculus",
    "domain": "Algebra",
+   "track": "pre",
    "domain_cn": "代数",
    "type": "CONCEPTUAL",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_ser_error",
+   "name": "The Lagrange Error Bound",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "CONCEPTUAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_cal_logistic_eq",
+   "name": "The Logistic Differential Equation",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "CONCEPTUAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_cal_mvt",
+   "name": "The Mean Value Theorem and Its Consequences",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "CONCEPTUAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_cal_volume_disc",
+   "name": "Volumes by Discs and Washers",
+   "domain": "Algebra",
+   "track": "pre",
+   "domain_cn": "代数",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
    "age": [
     17,
     18
@@ -3884,9 +6525,10 @@
    "code": "mtx_a_poly_zeros",
    "name": "Zeros, Factors and the Remainder Theorem",
    "domain": "Algebra",
+   "track": "hs",
    "domain_cn": "代数",
    "type": "CONCEPTUAL",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     14,
     15
@@ -3900,9 +6542,10 @@
    "code": "mtx_g_parabola_eq",
    "name": "A Parabola as a Locus",
    "domain": "Geometry",
+   "track": "hs",
    "domain_cn": "几何",
    "type": "REPRESENTATIONAL",
-   "centrality": 0.0291,
+   "centrality": 0.0179,
    "age": [
     16,
     17
@@ -3934,9 +6577,10 @@
    "code": "mtx_g_arc_sector",
    "name": "Arc Length and Sector Area",
    "domain": "Geometry",
+   "track": "hs",
    "domain_cn": "几何",
    "type": "PROCEDURAL",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     16,
     17
@@ -3960,9 +6604,10 @@
    "code": "mtx_v2_basis",
    "name": "Bases and Coordinates for Plane Vectors",
    "domain": "Geometry",
+   "track": "hs",
    "domain_cn": "几何",
    "type": "CONCEPTUAL",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     15,
     16
@@ -4002,9 +6647,10 @@
    "code": "mtx_g_coord_proof",
    "name": "Coordinate Proof and Segment Partitioning",
    "domain": "Geometry",
+   "track": "hs",
    "domain_cn": "几何",
    "type": "META",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     16,
     17
@@ -4028,9 +6674,10 @@
    "code": "mtx_v3_coords",
    "name": "Coordinates in Space",
    "domain": "Geometry",
+   "track": "pre",
    "domain_cn": "几何",
    "type": "REPRESENTATIONAL",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     16,
     17
@@ -4054,9 +6701,10 @@
    "code": "mtx_g_cross_section",
    "name": "Cross-Sections and Solids of Revolution",
    "domain": "Geometry",
+   "track": "hs",
    "domain_cn": "几何",
    "type": "REPRESENTATIONAL",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     16,
     17
@@ -4080,9 +6728,10 @@
    "code": "mtx_g_trig_ratios",
    "name": "Defining Trigonometric Ratios",
    "domain": "Geometry",
+   "track": "hs",
    "domain_cn": "几何",
    "type": "CONCEPTUAL",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     15,
     16
@@ -4106,9 +6755,10 @@
    "code": "mtx_g_conics",
    "name": "Ellipses and Hyperbolas",
    "domain": "Geometry",
+   "track": "hs",
    "domain_cn": "几何",
    "type": "CONCEPTUAL",
-   "centrality": 0.0485,
+   "centrality": 0.0298,
    "age": [
     17,
     18
@@ -4140,9 +6790,10 @@
    "code": "mtx_g_circle_tangent",
    "name": "Inscribed, Circumscribed and Tangent Circles",
    "domain": "Geometry",
+   "track": "hs",
    "domain_cn": "几何",
    "type": "PROCEDURAL",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     16,
     17
@@ -4163,12 +6814,40 @@
    ]
   },
   {
+   "code": "mtx_ib_v3_intersect",
+   "name": "Intersections and Angles between Lines and Planes",
+   "domain": "Geometry",
+   "track": "pre",
+   "domain_cn": "几何",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "has",
+   "basis": "人工对位",
+   "sections": [
+    {
+     "key": "g2a:1.4.2",
+     "title": "用空间向量研究距离、夹角问题",
+     "book": "选择性必修第一册",
+     "no": "1.4.2",
+     "goals": 2
+    }
+   ],
+   "keys": [
+    "g2a:1.4.2"
+   ]
+  },
+  {
    "code": "mtx_g_laws",
    "name": "Laws of Sines and Cosines",
    "domain": "Geometry",
+   "track": "hs",
    "domain_cn": "几何",
    "type": "PROCEDURAL",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     16,
     17
@@ -4192,9 +6871,10 @@
    "code": "mtx_g_line_eq",
    "name": "Lines and Their Equations",
    "domain": "Geometry",
+   "track": "hs",
    "domain_cn": "几何",
    "type": "PROCEDURAL",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     15,
     16
@@ -4215,12 +6895,40 @@
    ]
   },
   {
+   "code": "mtx_ib_v3_lines",
+   "name": "Lines in Space: Vector Equations",
+   "domain": "Geometry",
+   "track": "pre",
+   "domain_cn": "几何",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    16,
+    17
+   ],
+   "state": "has",
+   "basis": "人工对位",
+   "sections": [
+    {
+     "key": "g2a:1.4.1",
+     "title": "用空间向量研究直线、平面的位置关系",
+     "book": "选择性必修第一册",
+     "no": "1.4.1",
+     "goals": 2
+    }
+   ],
+   "keys": [
+    "g2a:1.4.1"
+   ]
+  },
+  {
    "code": "mtx_trig_model",
    "name": "Modelling Periodic Phenomena",
    "domain": "Geometry",
+   "track": "hs",
    "domain_cn": "几何",
    "type": "META",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     16,
     17
@@ -4249,9 +6957,37 @@
    ]
   },
   {
+   "code": "mtx_ib_v3_planes",
+   "name": "Planes in Space: Normal Form and Distance",
+   "domain": "Geometry",
+   "track": "pre",
+   "domain_cn": "几何",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "has",
+   "basis": "人工对位",
+   "sections": [
+    {
+     "key": "g2a:1.4.1",
+     "title": "用空间向量研究直线、平面的位置关系",
+     "book": "选择性必修第一册",
+     "no": "1.4.1",
+     "goals": 2
+    }
+   ],
+   "keys": [
+    "g2a:1.4.1"
+   ]
+  },
+  {
    "code": "mtx_g_defs",
    "name": "Precise Geometric Definitions",
    "domain": "Geometry",
+   "track": "hs",
    "domain_cn": "几何",
    "type": "LANGUAGE",
    "centrality": 0.0,
@@ -4278,9 +7014,10 @@
    "code": "mtx_g_proof_congruence",
    "name": "Proving Theorems about Lines, Angles and Triangles",
    "domain": "Geometry",
+   "track": "hs",
    "domain_cn": "几何",
    "type": "META",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     15,
     16
@@ -4304,9 +7041,10 @@
    "code": "mtx_trig_unit_circle",
    "name": "Radians and the Unit Circle",
    "domain": "Geometry",
+   "track": "hs",
    "domain_cn": "几何",
    "type": "CONCEPTUAL",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     15,
     16
@@ -4330,6 +7068,7 @@
    "code": "mtx_g_volume_reason",
    "name": "Reasoning about Area and Volume Formulas",
    "domain": "Geometry",
+   "track": "hs",
    "domain_cn": "几何",
    "type": "META",
    "centrality": 0.0,
@@ -4353,12 +7092,40 @@
    ]
   },
   {
+   "code": "mtx_pre_sinusoidal",
+   "name": "Sinusoidal Functions and Periodic Modelling",
+   "domain": "Geometry",
+   "track": "pre",
+   "domain_cn": "几何",
+   "type": "REPRESENTATIONAL",
+   "centrality": 0.0119,
+   "age": [
+    16,
+    17
+   ],
+   "state": "has",
+   "basis": "人工对位",
+   "sections": [
+    {
+     "key": "g1a:5.6",
+     "title": "函数 y=Asin（ωx＋φ）",
+     "book": "必修第一册",
+     "no": "5.6",
+     "goals": 1
+    }
+   ],
+   "keys": [
+    "g1a:5.6"
+   ]
+  },
+  {
    "code": "mtx_g_right_tri",
    "name": "Solving Right Triangles",
    "domain": "Geometry",
+   "track": "hs",
    "domain_cn": "几何",
    "type": "PROCEDURAL",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     15,
     16
@@ -4382,9 +7149,10 @@
    "code": "mtx_v3_app",
    "name": "Space Vectors Applied to Solids",
    "domain": "Geometry",
+   "track": "pre",
    "domain_cn": "几何",
    "type": "PROCEDURAL",
-   "centrality": 0.0291,
+   "centrality": 0.0179,
    "age": [
     16,
     17
@@ -4405,12 +7173,40 @@
    ]
   },
   {
+   "code": "mtx_ib_dot_app",
+   "name": "The Dot Product in Geometry and Work",
+   "domain": "Geometry",
+   "track": "pre",
+   "domain_cn": "几何",
+   "type": "META",
+   "centrality": 0.0119,
+   "age": [
+    16,
+    17
+   ],
+   "state": "has",
+   "basis": "人工对位",
+   "sections": [
+    {
+     "key": "g2a:1.1.2",
+     "title": "空间向量的数量积运算",
+     "book": "选择性必修第一册",
+     "no": "1.1.2",
+     "goals": 2
+    }
+   ],
+   "keys": [
+    "g2a:1.1.2"
+   ]
+  },
+  {
    "code": "mtx_v2_dot",
    "name": "The Dot Product, Projection and Angle",
    "domain": "Geometry",
+   "track": "pre",
    "domain_cn": "几何",
    "type": "PROCEDURAL",
-   "centrality": 0.0291,
+   "centrality": 0.0179,
    "age": [
     15,
     16
@@ -4434,9 +7230,10 @@
    "code": "mtx_g_circle_eq",
    "name": "The Equation of a Circle",
    "domain": "Geometry",
+   "track": "hs",
    "domain_cn": "几何",
    "type": "REPRESENTATIONAL",
-   "centrality": 0.0291,
+   "centrality": 0.0179,
    "age": [
     16,
     17
@@ -4460,9 +7257,10 @@
    "code": "mtx_trig_identity",
    "name": "Trigonometric Identities",
    "domain": "Geometry",
+   "track": "hs",
    "domain_cn": "几何",
    "type": "META",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     17,
     18
@@ -4491,12 +7289,67 @@
    ]
   },
   {
+   "code": "mtx_pre_vector_ops",
+   "name": "Vector Addition, Subtraction and Scalar Multiplication",
+   "domain": "Geometry",
+   "track": "pre",
+   "domain_cn": "几何",
+   "type": "PROCEDURAL",
+   "centrality": 0.006,
+   "age": [
+    15,
+    16
+   ],
+   "state": "has",
+   "basis": "人工对位",
+   "sections": [
+    {
+     "key": "g1b:6.2",
+     "title": "平面向量的运算",
+     "book": "必修第二册",
+     "no": "6.2",
+     "goals": 6
+    }
+   ],
+   "keys": [
+    "g1b:6.2"
+   ]
+  },
+  {
+   "code": "mtx_pre_vector_app",
+   "name": "Vectors in Applications: Bearings, Forces and Resultants",
+   "domain": "Geometry",
+   "track": "pre",
+   "domain_cn": "几何",
+   "type": "META",
+   "centrality": 0.0119,
+   "age": [
+    15,
+    16
+   ],
+   "state": "has",
+   "basis": "人工对位",
+   "sections": [
+    {
+     "key": "g1b:6.4",
+     "title": "平面向量的应用",
+     "book": "必修第二册",
+     "no": "6.4",
+     "goals": 5
+    }
+   ],
+   "keys": [
+    "g1b:6.4"
+   ]
+  },
+  {
    "code": "mtx_v3_ops",
    "name": "Vectors in Space",
    "domain": "Geometry",
+   "track": "pre",
    "domain_cn": "几何",
    "type": "PROCEDURAL",
-   "centrality": 0.0291,
+   "centrality": 0.0179,
    "age": [
     16,
     17
@@ -4520,9 +7373,10 @@
    "code": "mtx_g_vectors",
    "name": "Vectors: Representation and Operations",
    "domain": "Geometry",
+   "track": "hs",
    "domain_cn": "几何",
    "type": "REPRESENTATIONAL",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     15,
     16
@@ -4546,9 +7400,10 @@
    "code": "mtx_g_geo_model",
    "name": "Modelling with Geometry and Density",
    "domain": "Geometry",
+   "track": "hs",
    "domain_cn": "几何",
    "type": "META",
-   "centrality": 0.0485,
+   "centrality": 0.0298,
    "age": [
     16,
     17
@@ -4569,12 +7424,40 @@
    ]
   },
   {
+   "code": "mtx_pre_trig_equations",
+   "name": "Solving Trigonometric Equations",
+   "domain": "Geometry",
+   "track": "pre",
+   "domain_cn": "几何",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    16,
+    17
+   ],
+   "state": "form",
+   "basis": "人工对位",
+   "sections": [
+    {
+     "key": "g1a:5.4",
+     "title": "三角函数的图象与性质",
+     "book": "必修第一册",
+     "no": "5.4",
+     "goals": 3
+    }
+   ],
+   "keys": [
+    "g1a:5.4"
+   ]
+  },
+  {
    "code": "mtx_calc_vec_motion",
    "name": "Vector-Valued Functions and Motion in the Plane",
    "domain": "Geometry",
+   "track": "pre",
    "domain_cn": "几何",
    "type": "PROCEDURAL",
-   "centrality": 0.0291,
+   "centrality": 0.0179,
    "age": [
     17,
     18
@@ -4598,9 +7481,10 @@
    "code": "mtx_g_circle_angles",
    "name": "Circle Angle Relationships",
    "domain": "Geometry",
+   "track": "hs",
    "domain_cn": "几何",
    "type": "CONCEPTUAL",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     15,
     16
@@ -4614,6 +7498,7 @@
    "code": "mtx_g_constructions",
    "name": "Formal Constructions and Inscribed Polygons",
    "domain": "Geometry",
+   "track": "hs",
    "domain_cn": "几何",
    "type": "PROCEDURAL",
    "centrality": 0.0,
@@ -4630,6 +7515,7 @@
    "code": "mtx_g_rigid",
    "name": "Rigid Motions and Congruence",
    "domain": "Geometry",
+   "track": "hs",
    "domain_cn": "几何",
    "type": "CONCEPTUAL",
    "centrality": 0.0,
@@ -4646,6 +7532,7 @@
    "code": "mtx_g_similarity",
    "name": "Similarity Transformations and the AA Criterion",
    "domain": "Geometry",
+   "track": "hs",
    "domain_cn": "几何",
    "type": "CONCEPTUAL",
    "centrality": 0.0,
@@ -4662,9 +7549,10 @@
    "code": "mtx_g_similar_apply",
    "name": "Using Similarity Criteria",
    "domain": "Geometry",
+   "track": "hs",
    "domain_cn": "几何",
    "type": "PROCEDURAL",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     15,
     16
@@ -4675,12 +7563,98 @@
    "keys": []
   },
   {
+   "code": "mtx_calc_param_arclen",
+   "name": "Arc Length and Speed of Parametric Curves",
+   "domain": "Geometry",
+   "track": "pre",
+   "domain_cn": "几何",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_calc_polar_area",
+   "name": "Area and Arc Length in Polar Coordinates",
+   "domain": "Geometry",
+   "track": "pre",
+   "domain_cn": "几何",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_ib_cross_area",
+   "name": "Cross Product, Areas and Volumes",
+   "domain": "Geometry",
+   "track": "pre",
+   "domain_cn": "几何",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_pre_param_eliminate",
+   "name": "Eliminating the Parameter",
+   "domain": "Geometry",
+   "track": "pre",
+   "domain_cn": "几何",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    16,
+    17
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_calc_vec_integrate",
+   "name": "Integrating Vector-Valued Functions",
+   "domain": "Geometry",
+   "track": "pre",
+   "domain_cn": "几何",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
    "code": "mtx_trig_inverse",
    "name": "Inverse Trigonometric Functions and Equations",
    "domain": "Geometry",
+   "track": "hs",
    "domain_cn": "几何",
    "type": "PROCEDURAL",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     16,
     17
@@ -4694,9 +7668,10 @@
    "code": "mtx_calc_param",
    "name": "Parametric Equations and Curves",
    "domain": "Geometry",
+   "track": "pre",
    "domain_cn": "几何",
    "type": "REPRESENTATIONAL",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     16,
     17
@@ -4710,9 +7685,10 @@
    "code": "mtx_calc_polar",
    "name": "Polar Coordinates and Polar Curves",
    "domain": "Geometry",
+   "track": "pre",
    "domain_cn": "几何",
    "type": "REPRESENTATIONAL",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     16,
     17
@@ -4723,12 +7699,47 @@
    "keys": []
   },
   {
+   "code": "mtx_calc_param_deriv",
+   "name": "Slopes and Second Derivatives of Parametric Curves",
+   "domain": "Geometry",
+   "track": "pre",
+   "domain_cn": "几何",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
+   "code": "mtx_calc_polar_deriv",
+   "name": "Slopes of Polar Curves",
+   "domain": "Geometry",
+   "track": "pre",
+   "domain_cn": "几何",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    17,
+    18
+   ],
+   "state": "none",
+   "basis": "人工对位",
+   "sections": [],
+   "keys": []
+  },
+  {
    "code": "mtx_p_conditional",
    "name": "Conditional Probability and Independence",
    "domain": "Probability",
+   "track": "hs",
    "domain_cn": "概率论",
    "type": "CONCEPTUAL",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     15,
     16
@@ -4757,9 +7768,37 @@
    ]
   },
   {
+   "code": "mtx_ib_counting",
+   "name": "Counting Principles, Permutations and Combinations",
+   "domain": "Probability",
+   "track": "pre",
+   "domain_cn": "概率论",
+   "type": "PROCEDURAL",
+   "centrality": 0.0119,
+   "age": [
+    15,
+    16
+   ],
+   "state": "has",
+   "basis": "人工对位",
+   "sections": [
+    {
+     "key": "g2c:6.1",
+     "title": "分类加法计数原理与分步乘法计数原理",
+     "book": "选择性必修第三册",
+     "no": "6.1",
+     "goals": 2
+    }
+   ],
+   "keys": [
+    "g2c:6.1"
+   ]
+  },
+  {
    "code": "mtx_p_events",
    "name": "Events as Subsets of a Sample Space",
    "domain": "Probability",
+   "track": "hs",
    "domain_cn": "概率论",
    "type": "CONCEPTUAL",
    "centrality": 0.0,
@@ -4786,9 +7825,10 @@
    "code": "mtx_p_decision",
    "name": "Expected Payoff and Fair Decisions",
    "domain": "Probability",
+   "track": "hs",
    "domain_cn": "概率论",
    "type": "META",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     17,
     18
@@ -4812,9 +7852,10 @@
    "code": "mtx_p_perm_comb",
    "name": "Permutations and Combinations",
    "domain": "Probability",
+   "track": "hs",
    "domain_cn": "概率论",
    "type": "PROCEDURAL",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     16,
     17
@@ -4838,9 +7879,10 @@
    "code": "mtx_p_random_var",
    "name": "Random Variables and Expected Value",
    "domain": "Probability",
+   "track": "hs",
    "domain_cn": "概率论",
    "type": "REPRESENTATIONAL",
-   "centrality": 0.0291,
+   "centrality": 0.0179,
    "age": [
     16,
     17
@@ -4864,9 +7906,10 @@
    "code": "mtx_p_rules",
    "name": "The Addition and Multiplication Rules",
    "domain": "Probability",
+   "track": "hs",
    "domain_cn": "概率论",
    "type": "PROCEDURAL",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     15,
     16
@@ -4898,9 +7941,10 @@
    "code": "mtx_p_normal",
    "name": "The Normal Distribution",
    "domain": "Probability",
+   "track": "hs",
    "domain_cn": "概率论",
    "type": "CONCEPTUAL",
-   "centrality": 0.0291,
+   "centrality": 0.0179,
    "age": [
     17,
     18
@@ -4924,9 +7968,10 @@
    "code": "mtx_n_complex_arith",
    "name": "Arithmetic with Complex Numbers",
    "domain": "Number Representation & Place Value",
+   "track": "hs",
    "domain_cn": "数的表示与位值",
    "type": "PROCEDURAL",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     16,
     17
@@ -4950,9 +7995,10 @@
    "code": "mtx_n_irr_ops",
    "name": "Operations with Rational and Irrational Numbers",
    "domain": "Number Representation & Place Value",
+   "track": "hs",
    "domain_cn": "数的表示与位值",
    "type": "CONCEPTUAL",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     14,
     15
@@ -4976,6 +8022,7 @@
    "code": "mtx_n_rat_exp",
    "name": "Rational Exponents and Radicals",
    "domain": "Number Representation & Place Value",
+   "track": "hs",
    "domain_cn": "数的表示与位值",
    "type": "PROCEDURAL",
    "centrality": 0.0,
@@ -5002,9 +8049,10 @@
    "code": "mtx_n_complex_plane",
    "name": "The Complex Plane and Modulus",
    "domain": "Number Representation & Place Value",
+   "track": "hs",
    "domain_cn": "数的表示与位值",
    "type": "REPRESENTATIONAL",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     16,
     17
@@ -5028,9 +8076,10 @@
    "code": "mtx_n_complex_roots",
    "name": "Complex Solutions of Polynomial Equations",
    "domain": "Number Representation & Place Value",
+   "track": "hs",
    "domain_cn": "数的表示与位值",
    "type": "CONCEPTUAL",
-   "centrality": 0.0291,
+   "centrality": 0.0179,
    "age": [
     17,
     18
@@ -5062,6 +8111,7 @@
    "code": "mtx_n_quantity",
    "name": "Reasoning with Quantities and Units",
    "domain": "Number Representation & Place Value",
+   "track": "hs",
    "domain_cn": "数的表示与位值",
    "type": "META",
    "centrality": 0.0,
@@ -5078,6 +8128,7 @@
    "code": "mtx_d_dist",
    "name": "Distributions, Centre, Spread and Standard Deviation",
    "domain": "Data & Statistics",
+   "track": "hs",
    "domain_cn": "数据与统计",
    "type": "CONCEPTUAL",
    "centrality": 0.0,
@@ -5104,9 +8155,10 @@
    "code": "mtx_d_experiment",
    "name": "Estimating from Samples and Comparing Treatments",
    "domain": "Data & Statistics",
+   "track": "hs",
    "domain_cn": "数据与统计",
    "type": "META",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     17,
     18
@@ -5130,9 +8182,10 @@
    "code": "mtx_d_linear_model",
    "name": "Interpreting Linear Models",
    "domain": "Data & Statistics",
+   "track": "hs",
    "domain_cn": "数据与统计",
    "type": "META",
-   "centrality": 0.0097,
+   "centrality": 0.006,
    "age": [
     15,
     16
@@ -5156,9 +8209,10 @@
    "code": "mtx_d_scatter",
    "name": "Scatter Plots and Fitting Functions",
    "domain": "Data & Statistics",
+   "track": "hs",
    "domain_cn": "数据与统计",
    "type": "REPRESENTATIONAL",
-   "centrality": 0.0291,
+   "centrality": 0.0179,
    "age": [
     15,
     16
@@ -5190,9 +8244,10 @@
    "code": "mtx_d_inference",
    "name": "Statistics as a Process of Inference",
    "domain": "Data & Statistics",
+   "track": "hs",
    "domain_cn": "数据与统计",
    "type": "META",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     16,
     17
@@ -5216,6 +8271,7 @@
    "code": "mtx_d_two_way",
    "name": "Two-Way Frequency Tables",
    "domain": "Data & Statistics",
+   "track": "hs",
    "domain_cn": "数据与统计",
    "type": "REPRESENTATIONAL",
    "centrality": 0.0,
@@ -5242,9 +8298,10 @@
    "code": "mtx_sq_induction",
    "name": "Mathematical Induction",
    "domain": "Mathematical Thinking",
+   "track": "pre",
    "domain_cn": "数学思维",
    "type": "PROCEDURAL",
-   "centrality": 0.0194,
+   "centrality": 0.0119,
    "age": [
     16,
     17
@@ -5269,6 +8326,33 @@
    ],
    "keys": [
     "g1a:4.4",
+    "g2b:4.4"
+   ]
+  },
+  {
+   "code": "mtx_ib_strong_induction",
+   "name": "Strong Induction and Induction on Inequalities",
+   "domain": "Mathematical Thinking",
+   "track": "pre",
+   "domain_cn": "数学思维",
+   "type": "CONCEPTUAL",
+   "centrality": 0.0119,
+   "age": [
+    16,
+    17
+   ],
+   "state": "has",
+   "basis": "人工对位",
+   "sections": [
+    {
+     "key": "g2b:4.4",
+     "title": "数学归纳法",
+     "book": "选择性必修第二册",
+     "no": "4.4",
+     "goals": 1
+    }
+   ],
+   "keys": [
     "g2b:4.4"
    ]
   }

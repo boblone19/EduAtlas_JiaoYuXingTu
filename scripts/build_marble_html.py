@@ -302,7 +302,7 @@ def panel_math(s):
     n_pre6_start = sum(1 for x in M.mall if x["ageRangeStart"] < 6)
     hi_mar = max(x["ageRangeEnd"] for x in M.mall)
     lo_mar = min(x["ageRangeStart"] for x in M.mall)
-    # 高中扩展（data/marble_hs/topics_hs.json）：104 条 9–12 年级数学。它不在 topics.json 的
+    # 高中扩展（data/marble_hs/topics_hs.json）：9–12 年级数学，D-759 预科细条目并入后 169 条。它不在 topics.json 的
     # 514 条里，本面板的图表也只画 514 条，所以这里只取「几个域、多大年龄、共几条」用于说明，
     # 绝不并进 s["n_mar"]，否则条数、换算率、图上的行全会跟着动（并入是高中线单独一轮的事）。
     hs = json.load(open(os.path.join(ROOT, "data", "marble_hs", "topics_hs.json"),
@@ -424,12 +424,13 @@ def panel_math(s):
              "高中段该逐域比一次，结果就在下面这张高中带上。"
              % (s["n_mar"], lo_mar, hi_mar, n_pre6, n_pre6_start, n_hs, hs_lo, hs_hi,
                 n_hs_dom, s["n_our"], n_hs_books, n_hs_units, n_hs_sec, n_hs_our)),
-        note("高中带：六域逐条比，几何 2.5×、概率 3.5×、统计 2.5×",
-             "高中这一段它 104 条、我 214 条，但分布很不均匀（见下表）：%s。"
+        note("高中带：六域逐条比，我侧按教材切得更碎",
+             "高中这一段它 %d 条（含预科细条目）、我 %d 条，但分布很不均匀（见下表）：%s。"
              "读法同上面那张图——条数多不等于更深，只说明我们把同一块切得更碎（人教一册一章一节地切目标，"
              "Marble 一条主题往往盖住一整章）。<b>微分方程</b>这一格是它有我无：人教 A 版没有独立的微分方程章，"
              "斜率场与可分离方程只在导数应用里点到为止。"
-             % ("、".join("%s 它 %d 对我 %d" % (M.DOMAIN_CN.get(d, d), nn, o) for d, nn, o in hs_rows))),
+             % (n_hs, n_hs_our,
+                "、".join("%s 它 %d 对我 %d" % (M.DOMAIN_CN.get(d, d), nn, o) for d, nn, o in hs_rows))),
         note("结构差异",
              "Marble 的 %d 条之间有 %s 条前置边（hard/soft + 一句理由），同一个概念可以跨年龄反复出现；"
              "我们一条概念绑一册教材的一条目标，没有前置边，先后关系只能从册次读。"

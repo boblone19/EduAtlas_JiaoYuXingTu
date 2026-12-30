@@ -2,7 +2,7 @@
  "version": "hs-v1",
  "note": "扩展层先修边。指向 mt_ 的边是接缝（挂回 Marble 原库），指向 mtx_ 的边是层内边。hard 边要求前置的年龄上界不超过本主题的起点。",
  "baseSha256": "f81676d305ecdaaff44e958747dc454c225debd431ecfd6a56c88ba0e12cf63e",
- "edgeCount": 210,
+ "edgeCount": 329,
  "dependencies": [
   {
    "topicId": "mtx_n_rat_exp",
@@ -1263,6 +1263,720 @@
    "prerequisiteId": "mtx_v2_basis",
    "strength": "soft",
    "reason": "A determinant measures how a transformation scales area, which is read through basis vectors"
+  },
+  {
+   "topicId": "mtx_cal_limit_algebra",
+   "prerequisiteId": "mtx_cal_limit_intro",
+   "strength": "soft",
+   "reason": "Substitution and algebraic rewriting are the first two moves once a limit is being estimated"
+  },
+  {
+   "topicId": "mtx_cal_limit_infinite",
+   "prerequisiteId": "mtx_cal_limit_intro",
+   "strength": "hard",
+   "reason": "Unbounded behaviour is described with the same limit language"
+  },
+  {
+   "topicId": "mtx_cal_limit_infinite",
+   "prerequisiteId": "mtx_cal_continuity",
+   "strength": "soft",
+   "reason": "Infinite limits are where the vertical asymptote and the discontinuity meet"
+  },
+  {
+   "topicId": "mtx_cal_evt",
+   "prerequisiteId": "mtx_cal_continuity",
+   "strength": "hard",
+   "reason": "The guarantee of a maximum needs continuity on the closed interval first"
+  },
+  {
+   "topicId": "mtx_cal_deriv_notation",
+   "prerequisiteId": "mtx_cal_deriv_def",
+   "strength": "hard",
+   "reason": "The notation only makes sense after the difference quotient has been read as a rate"
+  },
+  {
+   "topicId": "mtx_cal_tangent_line",
+   "prerequisiteId": "mtx_cal_deriv_def",
+   "strength": "hard",
+   "reason": "The tangent slope is the derivative evaluated at a point"
+  },
+  {
+   "topicId": "mtx_cal_tangent_line",
+   "prerequisiteId": "mtx_g_line_eq",
+   "strength": "soft",
+   "reason": "The tangent line is written with the point-slope form already met"
+  },
+  {
+   "topicId": "mtx_cal_deriv_graph",
+   "prerequisiteId": "mtx_cal_deriv_def",
+   "strength": "soft",
+   "reason": "Reading a slope off a picture is the visual form of the same rate"
+  },
+  {
+   "topicId": "mtx_cal_deriv_graph",
+   "prerequisiteId": "mtx_fn_features",
+   "strength": "soft",
+   "reason": "Feature reading is what turns a slope picture into statements about the function"
+  },
+  {
+   "topicId": "mtx_cal_product_quotient",
+   "prerequisiteId": "mtx_cal_deriv_rules",
+   "strength": "hard",
+   "reason": "The product and quotient rules are the pair left out of the basic rule table"
+  },
+  {
+   "topicId": "mtx_cal_chain_rule",
+   "prerequisiteId": "mtx_cal_deriv_rules",
+   "strength": "hard",
+   "reason": "The chain rule multiplies the derivative of the outer function by that of the inner one"
+  },
+  {
+   "topicId": "mtx_cal_chain_rule",
+   "prerequisiteId": "mtx_fn_def",
+   "strength": "soft",
+   "reason": "Naming the inner and outer function needs composition notation"
+  },
+  {
+   "topicId": "mtx_cal_implicit",
+   "prerequisiteId": "mtx_cal_chain_rule",
+   "strength": "hard",
+   "reason": "Implicit differentiation applies the chain rule to the dependent variable"
+  },
+  {
+   "topicId": "mtx_cal_higher_deriv",
+   "prerequisiteId": "mtx_cal_deriv_rules",
+   "strength": "hard",
+   "reason": "Repeated differentiation only repeats rules that must already be fluent"
+  },
+  {
+   "topicId": "mtx_cal_inverse_fn_deriv",
+   "prerequisiteId": "mtx_cal_chain_rule",
+   "strength": "hard",
+   "reason": "The inverse-function rule is derived by applying the chain rule to a composition that equals x"
+  },
+  {
+   "topicId": "mtx_cal_inverse_fn_deriv",
+   "prerequisiteId": "mtx_trig_inverse",
+   "strength": "soft",
+   "reason": "The inverse trigonometric functions are the case where the rule is most used"
+  },
+  {
+   "topicId": "mtx_cal_related_rates",
+   "prerequisiteId": "mtx_cal_chain_rule",
+   "strength": "hard",
+   "reason": "Every related-rate equation is differentiated with respect to time through the chain rule"
+  },
+  {
+   "topicId": "mtx_cal_related_rates",
+   "prerequisiteId": "mtx_cal_deriv_apply",
+   "strength": "soft",
+   "reason": "Interpreting a rate in a situation is the same reading already practised on graphs"
+  },
+  {
+   "topicId": "mtx_cal_motion_rates",
+   "prerequisiteId": "mtx_cal_deriv_def",
+   "strength": "hard",
+   "reason": "Velocity is the derivative of position, so the definition must come first"
+  },
+  {
+   "topicId": "mtx_cal_motion_rates",
+   "prerequisiteId": "mtx_cal_higher_deriv",
+   "strength": "soft",
+   "reason": "Acceleration is the second derivative already introduced"
+  },
+  {
+   "topicId": "mtx_cal_rates_units",
+   "prerequisiteId": "mtx_cal_deriv_apply",
+   "strength": "soft",
+   "reason": "Attaching meaning and units is the contextual side of reading a derivative"
+  },
+  {
+   "topicId": "mtx_cal_rates_units",
+   "prerequisiteId": "mtx_n_quantity",
+   "strength": "soft",
+   "reason": "Units and significant figures are decided with the quantity reasoning already met"
+  },
+  {
+   "topicId": "mtx_cal_mvt",
+   "prerequisiteId": "mtx_cal_continuity",
+   "strength": "hard",
+   "reason": "The theorem needs continuity on the closed interval and differentiability inside it"
+  },
+  {
+   "topicId": "mtx_cal_mvt",
+   "prerequisiteId": "mtx_cal_deriv_def",
+   "strength": "hard",
+   "reason": "Its conclusion is a statement about an instantaneous rate"
+  },
+  {
+   "topicId": "mtx_cal_extrema_candidates",
+   "prerequisiteId": "mtx_cal_deriv_apply",
+   "strength": "hard",
+   "reason": "The candidates test collects exactly the stationary points already located"
+  },
+  {
+   "topicId": "mtx_cal_concavity",
+   "prerequisiteId": "mtx_cal_higher_deriv",
+   "strength": "hard",
+   "reason": "Concavity is read from the second derivative"
+  },
+  {
+   "topicId": "mtx_cal_concavity",
+   "prerequisiteId": "mtx_cal_deriv_apply",
+   "strength": "soft",
+   "reason": "The finished sketch combines both derivative signs"
+  },
+  {
+   "topicId": "mtx_cal_antideriv_basic",
+   "prerequisiteId": "mtx_cal_antideriv",
+   "strength": "hard",
+   "reason": "The standard table is the reversal of the standard derivative table"
+  },
+  {
+   "topicId": "mtx_cal_initial_condition",
+   "prerequisiteId": "mtx_cal_antideriv",
+   "strength": "hard",
+   "reason": "One stated function value chooses among the antiderivative family"
+  },
+  {
+   "topicId": "mtx_cal_initial_condition",
+   "prerequisiteId": "mtx_a_systems_linear",
+   "strength": "soft",
+   "reason": "Solving for the constant is a one-equation linear solve"
+  },
+  {
+   "topicId": "mtx_cal_riemann_sums",
+   "prerequisiteId": "mtx_cal_integral_accum",
+   "strength": "hard",
+   "reason": "The sum is the approximation whose limit defines the integral"
+  },
+  {
+   "topicId": "mtx_cal_riemann_sums",
+   "prerequisiteId": "mtx_a_series",
+   "strength": "soft",
+   "reason": "Sigma notation and summation formulas are already in use"
+  },
+  {
+   "topicId": "mtx_cal_integral_props",
+   "prerequisiteId": "mtx_cal_integral_accum",
+   "strength": "hard",
+   "reason": "The properties are stated about the definite integral just defined as a limit"
+  },
+  {
+   "topicId": "mtx_cal_accum_function",
+   "prerequisiteId": "mtx_cal_integral_accum",
+   "strength": "hard",
+   "reason": "The accumulation function is the integral read as a running total"
+  },
+  {
+   "topicId": "mtx_cal_accum_function",
+   "prerequisiteId": "mtx_fn_features",
+   "strength": "soft",
+   "reason": "Sketching a running total uses the growing and falling reading already met"
+  },
+  {
+   "topicId": "mtx_cal_ftc_part1",
+   "prerequisiteId": "mtx_cal_accum_function",
+   "strength": "hard",
+   "reason": "The first part differentiates the accumulation function just defined"
+  },
+  {
+   "topicId": "mtx_cal_ftc_part1",
+   "prerequisiteId": "mtx_cal_chain_rule",
+   "strength": "soft",
+   "reason": "A composite upper limit needs the chain rule on top of the theorem"
+  },
+  {
+   "topicId": "mtx_cal_ftc_eval",
+   "prerequisiteId": "mtx_cal_ftc",
+   "strength": "hard",
+   "reason": "Evaluation is the second half of the theorem"
+  },
+  {
+   "topicId": "mtx_cal_ftc_eval",
+   "prerequisiteId": "mtx_cal_antideriv_basic",
+   "strength": "hard",
+   "reason": "Any antiderivative will do, so the standard table is the working tool"
+  },
+  {
+   "topicId": "mtx_cal_slope_fields",
+   "prerequisiteId": "mtx_cal_diffeq",
+   "strength": "hard",
+   "reason": "The field is drawn from the differential equation itself"
+  },
+  {
+   "topicId": "mtx_cal_slope_fields",
+   "prerequisiteId": "mtx_cal_deriv_graph",
+   "strength": "soft",
+   "reason": "Reading a field is the same skill as reading slopes off a curve"
+  },
+  {
+   "topicId": "mtx_cal_separable",
+   "prerequisiteId": "mtx_cal_diffeq",
+   "strength": "hard",
+   "reason": "Separation is the solving step of the equation already read qualitatively"
+  },
+  {
+   "topicId": "mtx_cal_separable",
+   "prerequisiteId": "mtx_cal_antideriv_basic",
+   "strength": "hard",
+   "reason": "Both sides are integrated with the standard table"
+  },
+  {
+   "topicId": "mtx_cal_exp_model",
+   "prerequisiteId": "mtx_cal_diffeq",
+   "strength": "hard",
+   "reason": "The proportional-rate equation is the simplest separable case"
+  },
+  {
+   "topicId": "mtx_cal_exp_model",
+   "prerequisiteId": "mtx_fn_exp_growth",
+   "strength": "soft",
+   "reason": "The growth family is already met as a function shape"
+  },
+  {
+   "topicId": "mtx_cal_logistic_eq",
+   "prerequisiteId": "mtx_cal_logistic",
+   "strength": "hard",
+   "reason": "The equation is the formal statement of the model already described verbally"
+  },
+  {
+   "topicId": "mtx_cal_logistic_eq",
+   "prerequisiteId": "mtx_cal_diffeq",
+   "strength": "soft",
+   "reason": "Reading equilibria is the qualitative side of the same equation"
+  },
+  {
+   "topicId": "mtx_cal_logistic_solve",
+   "prerequisiteId": "mtx_cal_logistic_eq",
+   "strength": "hard",
+   "reason": "Solving presupposes the equation and its equilibria"
+  },
+  {
+   "topicId": "mtx_cal_logistic_solve",
+   "prerequisiteId": "mtx_cal_separable",
+   "strength": "hard",
+   "reason": "The method is separation plus a partial-fraction step"
+  },
+  {
+   "topicId": "mtx_cal_area_between",
+   "prerequisiteId": "mtx_cal_int_apply",
+   "strength": "hard",
+   "reason": "The area integral is the first case of the applications already set up"
+  },
+  {
+   "topicId": "mtx_cal_area_between",
+   "prerequisiteId": "mtx_cal_ftc_eval",
+   "strength": "soft",
+   "reason": "The integral is finished with the evaluation step"
+  },
+  {
+   "topicId": "mtx_cal_volume_disc",
+   "prerequisiteId": "mtx_cal_int_apply",
+   "strength": "hard",
+   "reason": "Disc and washer volumes are the solid cases of the same setup"
+  },
+  {
+   "topicId": "mtx_cal_volume_disc",
+   "prerequisiteId": "mtx_g_volume_reason",
+   "strength": "soft",
+   "reason": "Slice reasoning about volume is already established geometrically"
+  },
+  {
+   "topicId": "mtx_cal_volume_xsec",
+   "prerequisiteId": "mtx_cal_volume_disc",
+   "strength": "hard",
+   "reason": "Known cross-sections generalise the disc whose radius is read from the region"
+  },
+  {
+   "topicId": "mtx_cal_volume_xsec",
+   "prerequisiteId": "mtx_g_volume_reason",
+   "strength": "soft",
+   "reason": "Reading a cross-section from a base region is the geometry already met"
+  },
+  {
+   "topicId": "mtx_cal_net_change",
+   "prerequisiteId": "mtx_cal_int_avg",
+   "strength": "hard",
+   "reason": "Net change is the accumulated statement of the same integral"
+  },
+  {
+   "topicId": "mtx_cal_net_change",
+   "prerequisiteId": "mtx_cal_integral_props",
+   "strength": "soft",
+   "reason": "Splitting the interval at a sign change uses the additivity property"
+  },
+  {
+   "topicId": "mtx_cal_average_value",
+   "prerequisiteId": "mtx_cal_int_avg",
+   "strength": "hard",
+   "reason": "The average value is the integral divided by the interval length"
+  },
+  {
+   "topicId": "mtx_cal_average_value",
+   "prerequisiteId": "mtx_cal_evt",
+   "strength": "soft",
+   "reason": "Reaching the average value is an existence question of the same kind"
+  },
+  {
+   "topicId": "mtx_calc_param_deriv",
+   "prerequisiteId": "mtx_calc_param",
+   "strength": "hard",
+   "reason": "The slope is read from the parametrisation already written"
+  },
+  {
+   "topicId": "mtx_calc_param_deriv",
+   "prerequisiteId": "mtx_cal_chain_rule",
+   "strength": "soft",
+   "reason": "Dividing the two rates is a chain-rule computation"
+  },
+  {
+   "topicId": "mtx_calc_param_arclen",
+   "prerequisiteId": "mtx_calc_param_deriv",
+   "strength": "hard",
+   "reason": "Arc length integrates the speed that the parametric derivative supplies"
+  },
+  {
+   "topicId": "mtx_calc_param_arclen",
+   "prerequisiteId": "mtx_calc_vec_motion",
+   "strength": "soft",
+   "reason": "Speed as the magnitude of velocity is already defined there"
+  },
+  {
+   "topicId": "mtx_calc_polar_deriv",
+   "prerequisiteId": "mtx_calc_polar",
+   "strength": "hard",
+   "reason": "The slope is taken on the polar curve already plotted"
+  },
+  {
+   "topicId": "mtx_calc_polar_deriv",
+   "prerequisiteId": "mtx_calc_param_deriv",
+   "strength": "soft",
+   "reason": "A polar curve is differentiated as a parametrisation in the angle"
+  },
+  {
+   "topicId": "mtx_calc_polar_area",
+   "prerequisiteId": "mtx_calc_polar",
+   "strength": "hard",
+   "reason": "The sector integral needs the polar curve and its angular range"
+  },
+  {
+   "topicId": "mtx_calc_polar_area",
+   "prerequisiteId": "mtx_cal_area_between",
+   "strength": "soft",
+   "reason": "Bounding a region between two curves carries over to two polar curves"
+  },
+  {
+   "topicId": "mtx_calc_vec_integrate",
+   "prerequisiteId": "mtx_calc_vec_motion",
+   "strength": "hard",
+   "reason": "The velocity vector is the object being integrated"
+  },
+  {
+   "topicId": "mtx_calc_vec_integrate",
+   "prerequisiteId": "mtx_cal_initial_condition",
+   "strength": "soft",
+   "reason": "Fixing the constants is the same initial-condition move in each component"
+  },
+  {
+   "topicId": "mtx_ser_geometric",
+   "prerequisiteId": "mtx_ser_converge",
+   "strength": "hard",
+   "reason": "The geometric series is the reference case every test is compared against"
+  },
+  {
+   "topicId": "mtx_ser_geometric",
+   "prerequisiteId": "mtx_a_series",
+   "strength": "soft",
+   "reason": "The finite sum formula is already known"
+  },
+  {
+   "topicId": "mtx_ser_tests",
+   "prerequisiteId": "mtx_ser_converge",
+   "strength": "hard",
+   "reason": "Choosing a test presupposes the vocabulary of convergence"
+  },
+  {
+   "topicId": "mtx_ser_tests",
+   "prerequisiteId": "mtx_ser_geometric",
+   "strength": "soft",
+   "reason": "Comparison needs a known series to compare against"
+  },
+  {
+   "topicId": "mtx_ser_alternating",
+   "prerequisiteId": "mtx_ser_converge",
+   "strength": "hard",
+   "reason": "The shrinking-term condition is a convergence criterion"
+  },
+  {
+   "topicId": "mtx_ser_alternating",
+   "prerequisiteId": "mtx_ser_tests",
+   "strength": "soft",
+   "reason": "Absolute convergence is decided with the tests already chosen"
+  },
+  {
+   "topicId": "mtx_ser_taylor_poly",
+   "prerequisiteId": "mtx_ser_power",
+   "strength": "hard",
+   "reason": "The polynomial is the partial sum of the power series already built"
+  },
+  {
+   "topicId": "mtx_ser_taylor_poly",
+   "prerequisiteId": "mtx_cal_higher_deriv",
+   "strength": "hard",
+   "reason": "The coefficients are successive derivatives at the centre"
+  },
+  {
+   "topicId": "mtx_ser_radius",
+   "prerequisiteId": "mtx_ser_power",
+   "strength": "hard",
+   "reason": "Where the series converges is the question the power series raises"
+  },
+  {
+   "topicId": "mtx_ser_radius",
+   "prerequisiteId": "mtx_ser_tests",
+   "strength": "soft",
+   "reason": "The ratio test supplies the radius"
+  },
+  {
+   "topicId": "mtx_ser_error",
+   "prerequisiteId": "mtx_ser_taylor_poly",
+   "strength": "hard",
+   "reason": "The remainder bounds the error of the polynomial already written"
+  },
+  {
+   "topicId": "mtx_ser_error",
+   "prerequisiteId": "mtx_cal_mvt",
+   "strength": "soft",
+   "reason": "The remainder theorem behind the bound is a mean-value statement"
+  },
+  {
+   "topicId": "mtx_pre_poly_end",
+   "prerequisiteId": "mtx_a_poly_zeros",
+   "strength": "hard",
+   "reason": "End behaviour and multiplicity build on the zero-factor reading already met"
+  },
+  {
+   "topicId": "mtx_pre_poly_end",
+   "prerequisiteId": "mtx_fn_features",
+   "strength": "soft",
+   "reason": "Describing a graph by its features is the habit being extended"
+  },
+  {
+   "topicId": "mtx_pre_poly_ineq",
+   "prerequisiteId": "mtx_a_ineq_two_var",
+   "strength": "soft",
+   "reason": "Sign reasoning extends the inequality work already done"
+  },
+  {
+   "topicId": "mtx_pre_poly_ineq",
+   "prerequisiteId": "mtx_pre_poly_end",
+   "strength": "hard",
+   "reason": "The chart is built from the zeros and their multiplicity"
+  },
+  {
+   "topicId": "mtx_pre_exp_vs_linear",
+   "prerequisiteId": "mtx_fn_exp_vs_poly",
+   "strength": "soft",
+   "reason": "The comparison of growth families is already established"
+  },
+  {
+   "topicId": "mtx_pre_exp_vs_linear",
+   "prerequisiteId": "mtx_fn_linear_rate",
+   "strength": "soft",
+   "reason": "Constant difference is the linear case being contrasted"
+  },
+  {
+   "topicId": "mtx_pre_log_solve",
+   "prerequisiteId": "mtx_fn_graph_exp_log",
+   "strength": "soft",
+   "reason": "Solving needs the logarithm as the inverse already graphed"
+  },
+  {
+   "topicId": "mtx_pre_log_solve",
+   "prerequisiteId": "mtx_a_radical_eq",
+   "strength": "soft",
+   "reason": "Isolating and undoing an operation is the same solving habit"
+  },
+  {
+   "topicId": "mtx_pre_exp_model",
+   "prerequisiteId": "mtx_fn_exp_growth",
+   "strength": "hard",
+   "reason": "The model is a growth function fitted to a rate"
+  },
+  {
+   "topicId": "mtx_pre_exp_model",
+   "prerequisiteId": "mtx_pre_log_solve",
+   "strength": "soft",
+   "reason": "Reading a doubling time back out of the model needs logarithms"
+  },
+  {
+   "topicId": "mtx_pre_sinusoidal",
+   "prerequisiteId": "mtx_trig_model",
+   "strength": "hard",
+   "reason": "Amplitude and period are read off the sine graph already drawn"
+  },
+  {
+   "topicId": "mtx_pre_sinusoidal",
+   "prerequisiteId": "mtx_trig_unit_circle",
+   "strength": "soft",
+   "reason": "The periodic reading comes from the circle"
+  },
+  {
+   "topicId": "mtx_pre_trig_equations",
+   "prerequisiteId": "mtx_trig_unit_circle",
+   "strength": "hard",
+   "reason": "Every extra solution is found by symmetry on the circle"
+  },
+  {
+   "topicId": "mtx_pre_trig_equations",
+   "prerequisiteId": "mtx_pre_sinusoidal",
+   "strength": "soft",
+   "reason": "Reading a period tells how many solutions to expect"
+  },
+  {
+   "topicId": "mtx_pre_vector_ops",
+   "prerequisiteId": "mtx_v2_basis",
+   "strength": "hard",
+   "reason": "Component arithmetic is done in the coordinates already established"
+  },
+  {
+   "topicId": "mtx_pre_vector_app",
+   "prerequisiteId": "mtx_pre_vector_ops",
+   "strength": "hard",
+   "reason": "A resultant is an addition of the vectors already handled"
+  },
+  {
+   "topicId": "mtx_pre_vector_app",
+   "prerequisiteId": "mtx_v2_dot",
+   "strength": "soft",
+   "reason": "Resolving along a direction is a projection"
+  },
+  {
+   "topicId": "mtx_pre_param_eliminate",
+   "prerequisiteId": "mtx_calc_param",
+   "strength": "hard",
+   "reason": "Eliminating is done on a parametrisation that is already written"
+  },
+  {
+   "topicId": "mtx_pre_param_eliminate",
+   "prerequisiteId": "mtx_fn_def",
+   "strength": "soft",
+   "reason": "Two functions of the same parameter are what is being combined"
+  },
+  {
+   "topicId": "mtx_pre_matrix_ops",
+   "prerequisiteId": "mtx_calc_matrix_det",
+   "strength": "hard",
+   "reason": "The determinant is defined on the operations established here"
+  },
+  {
+   "topicId": "mtx_pre_matrix_systems",
+   "prerequisiteId": "mtx_pre_matrix_ops",
+   "strength": "hard",
+   "reason": "Solving with an inverse presupposes matrix multiplication and inverses"
+  },
+  {
+   "topicId": "mtx_pre_matrix_systems",
+   "prerequisiteId": "mtx_a_systems_linear",
+   "strength": "soft",
+   "reason": "The solution set is the one already described for linear systems"
+  },
+  {
+   "topicId": "mtx_ib_counting",
+   "prerequisiteId": "mtx_p_perm_comb",
+   "strength": "soft",
+   "reason": "Counting principles are the reasoning behind the permutation formula already used"
+  },
+  {
+   "topicId": "mtx_ib_counting",
+   "prerequisiteId": "mtx_a_series",
+   "strength": "soft",
+   "reason": "Summing counts uses the summation notation already met"
+  },
+  {
+   "topicId": "mtx_ib_binomial",
+   "prerequisiteId": "mtx_a_poly_identity",
+   "strength": "hard",
+   "reason": "The theorem is the general form of the binomial identities already proved"
+  },
+  {
+   "topicId": "mtx_ib_binomial",
+   "prerequisiteId": "mtx_ib_counting",
+   "strength": "soft",
+   "reason": "The coefficients are counting statements about choosing terms"
+  },
+  {
+   "topicId": "mtx_ib_strong_induction",
+   "prerequisiteId": "mtx_sq_induction",
+   "strength": "hard",
+   "reason": "Strong induction is the same scheme with a widened hypothesis"
+  },
+  {
+   "topicId": "mtx_ib_strong_induction",
+   "prerequisiteId": "mtx_a_reason_steps",
+   "strength": "soft",
+   "reason": "Justifying each step is the proof habit being extended"
+  },
+  {
+   "topicId": "mtx_ib_dot_app",
+   "prerequisiteId": "mtx_v2_dot",
+   "strength": "hard",
+   "reason": "Angles and projections are read from the dot product already defined"
+  },
+  {
+   "topicId": "mtx_ib_dot_app",
+   "prerequisiteId": "mtx_v2_basis",
+   "strength": "soft",
+   "reason": "Resolving a vector into components is the projection in coordinates"
+  },
+  {
+   "topicId": "mtx_ib_v3_lines",
+   "prerequisiteId": "mtx_v3_coords",
+   "strength": "hard",
+   "reason": "A line in space is a point plus a direction in the coordinates already set"
+  },
+  {
+   "topicId": "mtx_ib_v3_lines",
+   "prerequisiteId": "mtx_g_line_eq",
+   "strength": "soft",
+   "reason": "The Cartesian form generalises the plane line equation"
+  },
+  {
+   "topicId": "mtx_ib_v3_planes",
+   "prerequisiteId": "mtx_v3_app",
+   "strength": "hard",
+   "reason": "The normal vector of a plane is the object already used in solids"
+  },
+  {
+   "topicId": "mtx_ib_v3_planes",
+   "prerequisiteId": "mtx_ib_v3_lines",
+   "strength": "soft",
+   "reason": "Lines are the comparison case for planes"
+  },
+  {
+   "topicId": "mtx_ib_v3_intersect",
+   "prerequisiteId": "mtx_ib_v3_planes",
+   "strength": "hard",
+   "reason": "Intersecting needs both the line and the plane written in normal form"
+  },
+  {
+   "topicId": "mtx_ib_v3_intersect",
+   "prerequisiteId": "mtx_a_systems_linear",
+   "strength": "soft",
+   "reason": "The intersection is a linear system in the parameter"
+  },
+  {
+   "topicId": "mtx_ib_cross_area",
+   "prerequisiteId": "mtx_v3_ops",
+   "strength": "hard",
+   "reason": "The cross product is an operation on space vectors already handled"
+  },
+  {
+   "topicId": "mtx_ib_cross_area",
+   "prerequisiteId": "mtx_calc_matrix_det",
+   "strength": "soft",
+   "reason": "The scalar triple product is a determinant"
   }
  ]
 }

@@ -18366,3 +18366,21 @@ K-9 那三行用 514 条里的 Coordinates (age 8+)／Coordinates in All Four Qu
 **未做（B／C 批）**：初等代数 4 行（函数与性质／指对函数／数列／不等式）、几何 4 行（三角／解三角形／立体几何位置关系／空间角与距离）、推理 2、算术 1（复数，顺带把「指数」从算术归回代数）、线性代数 2、解析几何 3、组合 1；现有小学初中行的年龄值随批补。
 
 **影响面**：`scripts/math_taxonomy.py`、`scripts/build_math_taxonomy_page.py`、`output/web/math-taxonomy.html`、`docs/math-taxonomy.md`、`docs/DECISIONS.md`。未 push。
+
+## D-759 预科 31 个单元锚拆成 65 条细条目：一单元一条大伞改成 2–5 条（2026-12-30）
+
+**背景**。D-338/D-340 把预科从「锚点」做成「内容」时只给了 26 条大伞：31 个单元锚里 27 个只被 1 条主题认领，`ap-calculus-ab` 的 15 个单元几乎全是「一单元一条」。用户要看的是「Marble 数学覆盖到 3 岁→预科」，而预科这一段在页面上只剩单元名，看不到细节，等于没覆盖。
+
+**先查清的两件事（这一轮的事实基础）**。① 上游 `data/cache/marble/topics.json` 数学 514 条按域统计，6 个域本身就是早期闭域：计数止 9 岁、数学思维止 12 岁、测量/分数/乘除/加减止 13 岁、数与位值/比与比例/概率/代数止 14 岁、几何到 15 岁，**15 岁以上 0 条**。② 6 个「高中零条目」域不是数据缺口：把 CCSS 高中数学 185 码逐条查谁认领，G-GMD/G-MG 的 7 条码全在几何（`Reasoning about Area and Volume Formulas`、`Cross-Sections and Solids of Revolution`、`Modelling with Geometry and Density`），G-SRT/F-LE/F-TF 16 条在几何 9/代数 7，A-APR 7 条全在代数，S-CP 计数在概率（`Permutations and Combinations` 等）。也就是说这 6 域的「零条目」是**域边界**，不是没补。
+
+**数据可得性结论**。「找一份和 Marble 数学类似的数据来补」这条路走不通：本地 `curriculum-standards.json` 里 21 套课标（CCSS 数学 503、UK 1117、ACARA 620 有正文，安省/NCERT/CBSE 等 17 套只有码）给的只是「码 + 描述 + 年级」，没有 `ageRangeStart/evidence/assessmentPrompt` 三件；上游带三件的条目全集就是那 514 条且止于 15 岁。可下载的只有锚，没有可抄的条目。所以补条目只能自写，锚用现成的。
+
+**做法**。另立账本 `scripts/marble_precollege_topics.py`（`TOPICS_PRE` / `EDGES_PRE`），在 `author_marble_hs.py` 里 `TOPICS += TOPICS_PRE`、`EDGES += EDGES_PRE` 并入，产出物与四道闸门链路一个不变：① 字段与 `TOPICS` 元组同构，`mtx_` 前缀由 `build()` 统一补；② 域仍复用 12 域（微积分归 Algebra、向量/参数/极坐标归 Geometry、计数归 Probability、强归纳归 Mathematical Thinking）；③ 每条只挂 `standards_precollege.json` 里真实存在的单元码（`ap-calculus-ab:U6/riemann` 这种），31 条锚现在全部 2–5 条认领；④ 细条目一律以「指向本单元大伞」的先修边挂回主图，**不新增根话题**，接缝主题仍 40 条、接缝边仍 48 条。
+
+**读数**。数学扩展层 104 → **169 条**，边 210 → **329**（hard 224 / soft 105）；按域 Algebra 99 · Geometry 48 · Probability 8 · 数与位值 6 · 数据统计 6 · 数学思维 2；按年级 G9 22 / G10 40 / G11 55 / G12 52；`reachable 169 / 169`；`ccss-math 185 / 185`；预科四池 `ap-calculus-ab 15/15`、`ap-calculus-bc 5/5`、`ap-precalculus 6/6`、`ib-math-aa-hl 5/5`；`cn-hs 0/157`；四道闸门 OK，base 1,810 条 / 3,796 边未动，合并全图 2,339 条 / 4,632 边。
+
+**判域账本同步（必须一起改，否则覆盖表会说谎）**。`marble_hs_view.py` 的 `MANUAL` 给这 65 条逐条补人教A版五册对位：导数族（导数记号、切线、读导数图、积商法则、链式、最值候选）在选必二第五章判「有」；空间向量族（向量加减、方位角与合力、空间直线、平面法式、线面交与夹角、点积应用）在选必一第一章判「有」；计数族（计数原理、二项式定理）与强归纳在选必三第六章、选必二 4.4 判「有」；定积分、级数、极坐标/参数方程、矩阵、二阶导、中值定理、隐函数求导判「无」——2019 版五册**本来就不编**，这是**超纲不是漏编**；教材出现记号但没有对应节的（极限运算、EVT、相关变化率、一元运动学、几何级数、幂函数端行为、多项式不等式、三角度量方程）判「形有」。覆盖表 104 条（有 66／形有 8／初中 13／无 17）→ **169 条（有 85／形有 19／初中 13／无 52）**。
+
+**坑**。① 每行新增 `track`：带 `ccss-math:` 高中码的算 `hs`（83 条），只挂预科锚的算 `pre`（86 条）；不加这个字段，`无` 从 17 涨到 52 会被读成「我方教材退化」，页面上必须写明 pre 段的「无」是超纲。② 硬边的闸门只看**起点年龄**，细条目比大伞早一年就会报 `hard edge goes backwards in age`——本轮到过 4 次（`pre_exp_vs_linear`、`pre_log_solve`、`ib_counting`、`ib_cross_area`），改 soft 或改挂同带对象即可，别去改年龄凑。③ 预科条目名必须与 `MANUAL` 的键逐字一致，否则静默落到「未判/none」，覆盖表看不出来但判据错了。④ 决策号：D-757/D-758 已被同日的结构页去噪与 A 批覆盖评估占掉，本轮顺延 D-759，写号前必须 grep。
+
+**影响面**。`data/marble_hs/topics_hs.json`、`dependencies_hs.json`、`data/derived/marble_coverage_hs.json`、`marble_hs_merge.json`、`marble_hs_codes.json`、`docs/marble-hs-coverage.svg`；页面 `marble-hs.html`（8 科 / 529 主题）、`marble-cover.html`、`marble.html` 高中带表、`map3d-pair.html` 全部重跑。**没做**：6 个空白域的跨域标注（要用户拍板口径）、任何下游 `build_marble_compare.py` 的换算率（跑它会刷 `docs/marble-compare.md`，本轮不需要）。

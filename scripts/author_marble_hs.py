@@ -21,6 +21,7 @@
 """
 import json
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -942,6 +943,16 @@ EDGES = [
 ]
 
 TYPE_DEFAULT = "CONCEPTUAL"
+
+# ---------------------------------------------------------------- 预科细条目
+# 第三批（D-339）的 26 条预科大伞只做到「一个单元一条」，31 个锚里 27 个只有 1 条。
+# 预科带的细条目另立一份账本 scripts/marble_precollege_topics.py（D-759），
+# 在这里并入同一份 TOPICS / EDGES，产出物与闸门链路不变。
+sys.path.insert(0, HERE)
+from marble_precollege_topics import TOPICS_PRE, EDGES_PRE  # noqa: E402
+
+TOPICS = TOPICS + TOPICS_PRE
+EDGES = EDGES + EDGES_PRE
 
 
 def build():

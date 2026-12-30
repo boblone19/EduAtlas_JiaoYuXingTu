@@ -13,8 +13,8 @@
    "subject": "Mathematics",
    "topics": "topics_hs.json",
    "deps": "dependencies_hs.json",
-   "topicCount": 104,
-   "edgeCount": 210
+   "topicCount": 169,
+   "edgeCount": 329
   },
   {
    "subject": "English",
@@ -68,11 +68,11 @@
  ],
  "counts": {
   "baseTopics": 1810,
-  "extTopics": 464,
-  "mergedTopics": 2274,
+  "extTopics": 529,
+  "mergedTopics": 2339,
   "baseEdges": 3796,
-  "extEdges": 717,
-  "mergedEdges": 4513
+  "extEdges": 836,
+  "mergedEdges": 4632
  },
  "baseByAgeEnd": {
   "<=8": 488,
@@ -82,8 +82,8 @@
   ">15": 0
  },
  "extBySubject": {
+  "Mathematics": 169,
   "Science": 165,
-  "Mathematics": 104,
   "English": 88,
   "History": 45,
   "Computing": 43,
@@ -91,15 +91,15 @@
  },
  "extByGrade": {
   "G9": 69,
-  "G10": 120,
-  "G11": 151,
-  "G12": 124
+  "G10": 128,
+  "G11": 171,
+  "G12": 161
  },
  "extByDomain": {
-  "Algebra": 51,
+  "Algebra": 99,
+  "Geometry": 48,
   "Reading Comprehension": 38,
   "Chemical Reactions": 34,
-  "Geometry": 33,
   "Matter & Materials": 30,
   "Organisms & Life Processes": 29,
   "Energy": 26,
@@ -112,7 +112,7 @@
   "Places & Environments": 13,
   "Data Representation": 11,
   "Electricity & Magnetism": 10,
-  "Probability": 7,
+  "Probability": 8,
   "Waves, Light & Sound": 7,
   "Number Representation & Place Value": 6,
   "Data & Statistics": 6,
@@ -124,34 +124,61 @@
   "Ecosystems & Habitats": 5,
   "Atomic & Nuclear Physics": 3,
   "Privacy & Security": 3,
+  "Mathematical Thinking": 2,
   "Ancient Egypt": 2,
   "Ancient Greece & Rome": 2,
   "Family & Community History": 2,
   "Digital Tools & Collaboration": 2,
   "Digital Systems": 2,
-  "Mathematical Thinking": 1,
   "The Human Body": 1,
   "Designing Digital Solutions": 1
  },
  "extRoots": [],
  "extLeaves": [
   "mtx_n_complex_roots",
-  "mtx_a_ineq_two_var",
   "mtx_g_geo_model",
-  "mtx_trig_model",
-  "mtx_trig_inverse",
   "mtx_trig_identity",
   "mtx_d_experiment",
   "mtx_p_decision",
-  "mtx_cal_deriv_apply",
-  "mtx_v3_app",
-  "mtx_cal_int_apply",
-  "mtx_cal_int_avg",
-  "mtx_cal_logistic",
-  "mtx_calc_polar",
-  "mtx_calc_vec_motion",
-  "mtx_ser_power",
-  "mtx_calc_matrix_det",
+  "mtx_cal_limit_algebra",
+  "mtx_cal_limit_infinite",
+  "mtx_cal_deriv_notation",
+  "mtx_cal_tangent_line",
+  "mtx_cal_product_quotient",
+  "mtx_cal_implicit",
+  "mtx_cal_inverse_fn_deriv",
+  "mtx_cal_related_rates",
+  "mtx_cal_motion_rates",
+  "mtx_cal_rates_units",
+  "mtx_cal_extrema_candidates",
+  "mtx_cal_concavity",
+  "mtx_cal_riemann_sums",
+  "mtx_cal_ftc_part1",
+  "mtx_cal_slope_fields",
+  "mtx_cal_exp_model",
+  "mtx_cal_logistic_solve",
+  "mtx_cal_volume_xsec",
+  "mtx_cal_net_change",
+  "mtx_cal_average_value",
+  "mtx_calc_param_arclen",
+  "mtx_calc_polar_deriv",
+  "mtx_calc_polar_area",
+  "mtx_calc_vec_integrate",
+  "mtx_ser_alternating",
+  "mtx_ser_radius",
+  "mtx_ser_error",
+  "mtx_pre_poly_ineq",
+  "mtx_pre_exp_vs_linear",
+  "mtx_pre_exp_model",
+  "mtx_pre_trig_equations",
+  "mtx_pre_vector_app",
+  "mtx_pre_param_eliminate",
+  "mtx_pre_matrix_systems",
+  "mtx_ib_binomial",
+  "mtx_ib_strong_induction",
+  "mtx_ib_dot_app",
+  "mtx_ib_v3_intersect",
+  "mtx_ib_cross_area",
   "mtx_en_lit_source",
   "mtx_en_lit_band",
   "mtx_en_lit_choices_adv",
@@ -330,7 +357,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 1,
-   "out": 1,
+   "out": 2,
    "seam": 1,
    "codes": [
     "ccss-math:N-Q.1",
@@ -428,7 +455,7 @@
    "grade": "G9",
    "source": "ext",
    "in": 2,
-   "out": 3,
+   "out": 4,
    "seam": 1,
    "codes": [
     "ccss-math:A-APR.2",
@@ -447,7 +474,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 1,
-   "out": 2,
+   "out": 3,
    "seam": 0,
    "codes": [
     "ccss-math:A-APR.4",
@@ -505,7 +532,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 2,
-   "out": 1,
+   "out": 2,
    "seam": 0,
    "codes": [
     "ccss-math:A-REI.2"
@@ -523,7 +550,7 @@
    "grade": "G9",
    "source": "ext",
    "in": 1,
-   "out": 1,
+   "out": 2,
    "seam": 1,
    "codes": [
     "ccss-math:A-REI.1",
@@ -542,7 +569,7 @@
    "grade": "G9",
    "source": "ext",
    "in": 1,
-   "out": 0,
+   "out": 1,
    "seam": 0,
    "codes": [
     "ccss-math:A-REI.12"
@@ -579,7 +606,7 @@
    "grade": "G9",
    "source": "ext",
    "in": 1,
-   "out": 3,
+   "out": 6,
    "seam": 1,
    "codes": [
     "ccss-math:A-REI.5",
@@ -733,7 +760,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 2,
-   "out": 2,
+   "out": 5,
    "seam": 0,
    "codes": [
     "ccss-math:A-SSE.4",
@@ -752,7 +779,7 @@
    "grade": "G9",
    "source": "ext",
    "in": 1,
-   "out": 7,
+   "out": 9,
    "seam": 1,
    "codes": [
     "ccss-math:F-IF.1",
@@ -771,7 +798,7 @@
    "grade": "G9",
    "source": "ext",
    "in": 1,
-   "out": 3,
+   "out": 6,
    "seam": 0,
    "codes": [
     "ccss-math:F-IF.4",
@@ -865,7 +892,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 3,
-   "out": 1,
+   "out": 2,
    "seam": 0,
    "codes": [
     "ccss-math:F-IF.7e",
@@ -980,7 +1007,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 3,
-   "out": 4,
+   "out": 6,
    "seam": 1,
    "codes": [
     "ccss-math:F-LE.1a",
@@ -1001,7 +1028,7 @@
    "grade": "G9",
    "source": "ext",
    "in": 1,
-   "out": 4,
+   "out": 5,
    "seam": 1,
    "codes": [
     "ccss-math:F-LE.1b"
@@ -1019,7 +1046,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 4,
-   "out": 1,
+   "out": 2,
    "seam": 0,
    "codes": [
     "ccss-math:F-LE.3"
@@ -1366,7 +1393,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 2,
-   "out": 3,
+   "out": 5,
    "seam": 2,
    "codes": [
     "ccss-math:HSG-GMD.A.1",
@@ -1473,7 +1500,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 2,
-   "out": 7,
+   "out": 9,
    "seam": 1,
    "codes": [
     "ccss-math:F-TF.1",
@@ -1494,7 +1521,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 2,
-   "out": 0,
+   "out": 1,
    "seam": 0,
    "codes": [
     "ccss-math:F-TF.5"
@@ -1512,7 +1539,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 2,
-   "out": 0,
+   "out": 1,
    "seam": 0,
    "codes": [
     "ccss-math:F-TF.6",
@@ -1729,7 +1756,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 1,
-   "out": 1,
+   "out": 2,
    "seam": 0,
    "codes": [
     "ccss-math:S-CP.9"
@@ -1809,7 +1836,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 2,
-   "out": 1,
+   "out": 2,
    "seam": 0,
    "codes": [
     "ib-math-aa-hl:T1/induction"
@@ -1827,7 +1854,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 4,
-   "out": 2,
+   "out": 7,
    "seam": 0,
    "codes": [
     "ccss-math:F-IF.6",
@@ -1846,7 +1873,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 3,
-   "out": 3,
+   "out": 6,
    "seam": 0,
    "codes": [
     "ap-calculus-ab:U2/rules",
@@ -1865,7 +1892,7 @@
    "grade": "G12",
    "source": "ext",
    "in": 3,
-   "out": 0,
+   "out": 4,
    "seam": 0,
    "codes": [
     "ap-calculus-ab:U5/analyze",
@@ -1885,7 +1912,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 2,
-   "out": 4,
+   "out": 6,
    "seam": 0,
    "codes": [
     "ccss-math:N-VM.1",
@@ -1906,7 +1933,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 3,
-   "out": 1,
+   "out": 3,
    "seam": 0,
    "codes": [
     "ib-math-aa-hl:T3/dot-product",
@@ -1925,7 +1952,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 2,
-   "out": 1,
+   "out": 2,
    "seam": 0,
    "codes": [
     "ib-math-aa-hl:T3/space-vectors"
@@ -1943,7 +1970,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 3,
-   "out": 1,
+   "out": 2,
    "seam": 0,
    "codes": [
     "ib-math-aa-hl:T3/space-vectors",
@@ -1962,7 +1989,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 3,
-   "out": 0,
+   "out": 1,
    "seam": 0,
    "codes": [
     "ib-math-aa-hl:T3/planes-lines",
@@ -1981,7 +2008,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 2,
-   "out": 2,
+   "out": 4,
    "seam": 1,
    "codes": [
     "ccss-math:HSG-GPE.B.4",
@@ -2019,7 +2046,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 2,
-   "out": 2,
+   "out": 4,
    "seam": 0,
    "codes": [
     "ap-calculus-ab:U1/limits"
@@ -2037,7 +2064,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 3,
-   "out": 1,
+   "out": 4,
    "seam": 0,
    "codes": [
     "ap-calculus-ab:U1/continuity"
@@ -2055,7 +2082,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 2,
-   "out": 2,
+   "out": 4,
    "seam": 0,
    "codes": [
     "ap-calculus-ab:U6/antideriv"
@@ -2073,7 +2100,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 2,
-   "out": 1,
+   "out": 4,
    "seam": 0,
    "codes": [
     "ap-calculus-ab:U6/riemann"
@@ -2091,7 +2118,7 @@
    "grade": "G12",
    "source": "ext",
    "in": 2,
-   "out": 2,
+   "out": 3,
    "seam": 0,
    "codes": [
     "ap-calculus-ab:U6/ftc"
@@ -2109,7 +2136,7 @@
    "grade": "G12",
    "source": "ext",
    "in": 2,
-   "out": 0,
+   "out": 2,
    "seam": 0,
    "codes": [
     "ap-calculus-ab:U8/area-volume"
@@ -2127,7 +2154,7 @@
    "grade": "G12",
    "source": "ext",
    "in": 2,
-   "out": 0,
+   "out": 2,
    "seam": 0,
    "codes": [
     "ap-calculus-ab:U8/average"
@@ -2145,7 +2172,7 @@
    "grade": "G12",
    "source": "ext",
    "in": 2,
-   "out": 1,
+   "out": 5,
    "seam": 0,
    "codes": [
     "ap-calculus-ab:U7/diffeq"
@@ -2163,7 +2190,7 @@
    "grade": "G12",
    "source": "ext",
    "in": 2,
-   "out": 0,
+   "out": 1,
    "seam": 0,
    "codes": [
     "ap-calculus-ab:U7/logistic"
@@ -2181,7 +2208,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 2,
-   "out": 1,
+   "out": 3,
    "seam": 0,
    "codes": [
     "ap-calculus-bc:U9/param",
@@ -2200,7 +2227,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 2,
-   "out": 0,
+   "out": 2,
    "seam": 0,
    "codes": [
     "ap-calculus-bc:U9/polar",
@@ -2219,7 +2246,7 @@
    "grade": "G12",
    "source": "ext",
    "in": 3,
-   "out": 0,
+   "out": 2,
    "seam": 0,
    "codes": [
     "ap-calculus-bc:U9/vector-motion"
@@ -2237,7 +2264,7 @@
    "grade": "G12",
    "source": "ext",
    "in": 2,
-   "out": 1,
+   "out": 4,
    "seam": 0,
    "codes": [
     "ap-calculus-bc:U10/convergence"
@@ -2255,7 +2282,7 @@
    "grade": "G12",
    "source": "ext",
    "in": 2,
-   "out": 0,
+   "out": 2,
    "seam": 0,
    "codes": [
     "ap-calculus-bc:U10/taylor"
@@ -2273,12 +2300,1185 @@
    "grade": "G11",
    "source": "ext",
    "in": 2,
-   "out": 0,
+   "out": 2,
    "seam": 0,
    "codes": [
     "ccss-math:N-VM.10",
     "ccss-math:N-VM.12",
     "ap-precalculus:U4/matrices"
+   ]
+  },
+  {
+   "id": "mtx_cal_limit_algebra",
+   "name": "Evaluating Limits by Algebra",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U1/limits"
+   ]
+  },
+  {
+   "id": "mtx_cal_limit_infinite",
+   "name": "Infinite Limits and Limits at Infinity",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U1/limits"
+   ]
+  },
+  {
+   "id": "mtx_cal_evt",
+   "name": "Continuity on a Closed Interval and the Extreme Value Theorem",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U1/continuity"
+   ]
+  },
+  {
+   "id": "mtx_cal_deriv_notation",
+   "name": "Derivative Notation and Differentiability",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U2/deriv-def"
+   ]
+  },
+  {
+   "id": "mtx_cal_tangent_line",
+   "name": "Tangent Lines and Linear Approximation",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U2/deriv-def",
+    "ap-calculus-ab:U4/context"
+   ]
+  },
+  {
+   "id": "mtx_cal_deriv_graph",
+   "name": "Reading a Derivative from a Graph",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U2/deriv-def"
+   ]
+  },
+  {
+   "id": "mtx_cal_product_quotient",
+   "name": "Product and Quotient Rules",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U2/rules"
+   ]
+  },
+  {
+   "id": "mtx_cal_chain_rule",
+   "name": "The Chain Rule for Composite Functions",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 5,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U2/rules",
+    "ap-calculus-ab:U3/chain-rule"
+   ]
+  },
+  {
+   "id": "mtx_cal_implicit",
+   "name": "Implicit Differentiation",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U3/chain-rule"
+   ]
+  },
+  {
+   "id": "mtx_cal_higher_deriv",
+   "name": "Higher-Order Derivatives and What They Report",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 3,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U3/chain-rule"
+   ]
+  },
+  {
+   "id": "mtx_cal_inverse_fn_deriv",
+   "name": "Derivatives of Inverse Functions",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U3/chain-rule"
+   ]
+  },
+  {
+   "id": "mtx_cal_related_rates",
+   "name": "Related Rates",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U4/context"
+   ]
+  },
+  {
+   "id": "mtx_cal_motion_rates",
+   "name": "Straight-Line Motion: Position, Velocity and Acceleration",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U4/context"
+   ]
+  },
+  {
+   "id": "mtx_cal_rates_units",
+   "name": "Interpreting Rates in Context with Units",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U4/context"
+   ]
+  },
+  {
+   "id": "mtx_cal_mvt",
+   "name": "The Mean Value Theorem and Its Consequences",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U5/analyze"
+   ]
+  },
+  {
+   "id": "mtx_cal_extrema_candidates",
+   "name": "Candidates Test and Absolute Extrema",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U5/optimize"
+   ]
+  },
+  {
+   "id": "mtx_cal_concavity",
+   "name": "Concavity, Inflection Points and Curve Sketching",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U5/analyze"
+   ]
+  },
+  {
+   "id": "mtx_cal_antideriv_basic",
+   "name": "Standard Antiderivatives and the Reversed Power Rule",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U6/antideriv"
+   ]
+  },
+  {
+   "id": "mtx_cal_initial_condition",
+   "name": "Fixing the Constant from an Initial Condition",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U6/antideriv",
+    "ap-calculus-ab:U7/diffeq"
+   ]
+  },
+  {
+   "id": "mtx_cal_riemann_sums",
+   "name": "Riemann Sums and Sigma Notation",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U6/riemann"
+   ]
+  },
+  {
+   "id": "mtx_cal_integral_props",
+   "name": "Properties of the Definite Integral",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U6/riemann"
+   ]
+  },
+  {
+   "id": "mtx_cal_accum_function",
+   "name": "The Accumulation Function and Net Change",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U6/riemann"
+   ]
+  },
+  {
+   "id": "mtx_cal_ftc_part1",
+   "name": "Differentiating an Accumulation Function",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U6/ftc"
+   ]
+  },
+  {
+   "id": "mtx_cal_ftc_eval",
+   "name": "Evaluating Definite Integrals from Antiderivatives",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U6/ftc"
+   ]
+  },
+  {
+   "id": "mtx_cal_slope_fields",
+   "name": "Slope Fields and Solution Curves",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U7/diffeq"
+   ]
+  },
+  {
+   "id": "mtx_cal_separable",
+   "name": "Solving Separable Differential Equations",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U7/diffeq"
+   ]
+  },
+  {
+   "id": "mtx_cal_exp_model",
+   "name": "Exponential Growth and Decay Models",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U7/diffeq"
+   ]
+  },
+  {
+   "id": "mtx_cal_logistic_eq",
+   "name": "The Logistic Differential Equation",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U7/logistic"
+   ]
+  },
+  {
+   "id": "mtx_cal_logistic_solve",
+   "name": "Solving the Logistic Equation",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U7/logistic"
+   ]
+  },
+  {
+   "id": "mtx_cal_area_between",
+   "name": "Area Between Curves",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U8/area-volume"
+   ]
+  },
+  {
+   "id": "mtx_cal_volume_disc",
+   "name": "Volumes by Discs and Washers",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U8/area-volume"
+   ]
+  },
+  {
+   "id": "mtx_cal_volume_xsec",
+   "name": "Volumes with Known Cross-Sections",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U8/area-volume"
+   ]
+  },
+  {
+   "id": "mtx_cal_net_change",
+   "name": "Net Change from a Rate",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U8/average"
+   ]
+  },
+  {
+   "id": "mtx_cal_average_value",
+   "name": "Average Value of a Function",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-ab:U8/average"
+   ]
+  },
+  {
+   "id": "mtx_calc_param_deriv",
+   "name": "Slopes and Second Derivatives of Parametric Curves",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-bc:U9/param"
+   ]
+  },
+  {
+   "id": "mtx_calc_param_arclen",
+   "name": "Arc Length and Speed of Parametric Curves",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-bc:U9/param"
+   ]
+  },
+  {
+   "id": "mtx_calc_polar_deriv",
+   "name": "Slopes of Polar Curves",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-bc:U9/polar"
+   ]
+  },
+  {
+   "id": "mtx_calc_polar_area",
+   "name": "Area and Arc Length in Polar Coordinates",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-bc:U9/polar"
+   ]
+  },
+  {
+   "id": "mtx_calc_vec_integrate",
+   "name": "Integrating Vector-Valued Functions",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-bc:U9/vector-motion"
+   ]
+  },
+  {
+   "id": "mtx_ser_geometric",
+   "name": "Geometric and p-Series",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-bc:U10/convergence"
+   ]
+  },
+  {
+   "id": "mtx_ser_tests",
+   "name": "Comparison, Ratio and Integral Tests",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-bc:U10/convergence"
+   ]
+  },
+  {
+   "id": "mtx_ser_alternating",
+   "name": "Alternating Series and Error Bounds",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-bc:U10/convergence"
+   ]
+  },
+  {
+   "id": "mtx_ser_taylor_poly",
+   "name": "Taylor and Maclaurin Polynomials",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-bc:U10/taylor"
+   ]
+  },
+  {
+   "id": "mtx_ser_radius",
+   "name": "Radius and Interval of Convergence",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-bc:U10/taylor"
+   ]
+  },
+  {
+   "id": "mtx_ser_error",
+   "name": "The Lagrange Error Bound",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-calculus-bc:U10/taylor"
+   ]
+  },
+  {
+   "id": "mtx_pre_poly_end",
+   "name": "Polynomial End Behaviour and Zeros",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-precalculus:U1/polynomial-rational"
+   ]
+  },
+  {
+   "id": "mtx_pre_poly_ineq",
+   "name": "Solving Polynomial and Rational Inequalities with Sign Charts",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-precalculus:U1/polynomial-rational"
+   ]
+  },
+  {
+   "id": "mtx_pre_exp_vs_linear",
+   "name": "Comparing Linear, Exponential and Logarithmic Growth",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-precalculus:U2/exponential-log"
+   ]
+  },
+  {
+   "id": "mtx_pre_log_solve",
+   "name": "Logarithm Laws and Solving Exponential Equations",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-precalculus:U2/exponential-log"
+   ]
+  },
+  {
+   "id": "mtx_pre_exp_model",
+   "name": "Exponential Modelling: Compound Interest and Half-Life",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-precalculus:U2/exponential-log"
+   ]
+  },
+  {
+   "id": "mtx_pre_sinusoidal",
+   "name": "Sinusoidal Functions and Periodic Modelling",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-precalculus:U3/trig-polar"
+   ]
+  },
+  {
+   "id": "mtx_pre_trig_equations",
+   "name": "Solving Trigonometric Equations",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-precalculus:U3/trig-polar"
+   ]
+  },
+  {
+   "id": "mtx_pre_vector_ops",
+   "name": "Vector Addition, Subtraction and Scalar Multiplication",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-precalculus:U4/vectors"
+   ]
+  },
+  {
+   "id": "mtx_pre_vector_app",
+   "name": "Vectors in Applications: Bearings, Forces and Resultants",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-precalculus:U4/vectors"
+   ]
+  },
+  {
+   "id": "mtx_pre_param_eliminate",
+   "name": "Eliminating the Parameter",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-precalculus:U4/parametric"
+   ]
+  },
+  {
+   "id": "mtx_pre_matrix_ops",
+   "name": "Matrix Operations and Inverses",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-precalculus:U4/matrices"
+   ]
+  },
+  {
+   "id": "mtx_pre_matrix_systems",
+   "name": "Solving Linear Systems with Matrices",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-precalculus:U4/matrices"
+   ]
+  },
+  {
+   "id": "mtx_ib_counting",
+   "name": "Counting Principles, Permutations and Combinations",
+   "subject": "Mathematics",
+   "domain": "Probability",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ib-math-aa-hl:T1/induction"
+   ]
+  },
+  {
+   "id": "mtx_ib_binomial",
+   "name": "The Binomial Theorem and Its Proof",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ib-math-aa-hl:T1/induction"
+   ]
+  },
+  {
+   "id": "mtx_ib_strong_induction",
+   "name": "Strong Induction and Induction on Inequalities",
+   "subject": "Mathematics",
+   "domain": "Mathematical Thinking",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ib-math-aa-hl:T1/induction"
+   ]
+  },
+  {
+   "id": "mtx_ib_dot_app",
+   "name": "The Dot Product in Geometry and Work",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ib-math-aa-hl:T3/dot-product"
+   ]
+  },
+  {
+   "id": "mtx_ib_v3_lines",
+   "name": "Lines in Space: Vector Equations",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ib-math-aa-hl:T3/space-vectors"
+   ]
+  },
+  {
+   "id": "mtx_ib_v3_planes",
+   "name": "Planes in Space: Normal Form and Distance",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ib-math-aa-hl:T3/planes-lines"
+   ]
+  },
+  {
+   "id": "mtx_ib_v3_intersect",
+   "name": "Intersections and Angles between Lines and Planes",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ib-math-aa-hl:T3/planes-lines"
+   ]
+  },
+  {
+   "id": "mtx_ib_cross_area",
+   "name": "Cross Product, Areas and Volumes",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ib-math-aa-hl:T3/cross-product"
    ]
   },
   {
