@@ -21,10 +21,12 @@ import sys
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from section_page import addl_map_of  # noqa: E402  签的讲数与节页同一份来源
 
 ROOT = Path(__file__).resolve().parents[1]
 TPL = ROOT / "web" / "templates"
-SRC = ROOT / "output" / "web" / "chn"           # 老册页在这里（改造完即可删 index.html）
+SRC = ROOT / "output" / "web" / "chn"           # 老册页在这里（已随 D-547 系列退役删除，见 refresh()）
 # 新出口与节页同目录：小学 prim/chn/<book>/，初中 jr/chn/<book>/（与数学同一套分段口径）
 OUT_WEB = ROOT / "output" / "web" / "prim" / "chn"
 OUT_WEB_JR = ROOT / "output" / "web" / "jr" / "chn"
@@ -49,7 +51,10 @@ UNIT_TOC_SKIN = """<style>
 :root{--paper:#f6f6f8;--paper-2:#fbfbfc;--card:#fff;--ink:#1b1b1f;--muted:#7a7a82;
 --sub:#6a6a72;--mute:#9a9aa2;--blue:#0b63b6;--brand:#0b63b6;--brand-soft:#eef4fb;
 --line:#e3e3e8;--line-soft:#f0f0f3;--dim:#a0a0a8;--radius:3px;
---shadow:0 1px 2px rgba(27,27,31,.06)}
+--shadow:0 1px 2px rgba(27,27,31,.06);
+/* 「内容拓展」这一对名字的绿：与节页 section_page.css 的 :root 同值。
+   单元页只注入 section_toc.css，不注入节页那份大 CSS，不在这里补一遍小签就是透明的 */
+--green-soft:#e8f2f0;--green-tag:#c3ddd7;--green-ink:#1f5d52}
 html,body{background-image:none;background:#f6f6f8}
 body{font-family:"Songti SC","Source Han Serif SC",SimSun,serif}
 .book-head .in{max-width:1240px;margin:0 auto;padding:12px 28px;display:flex;
@@ -97,6 +102,16 @@ main.layout{max-width:1240px;margin:0 auto;padding:18px 28px 90px;
   font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.05)}
 .layout .toc a .n{color:#a9a9b3;font-family:"Times New Roman",serif;margin-right:7px;
   font-size:13px}
+/* 行尾「拓展 N」小签：section_toc.css 那份规则与本文件上面这排 `.layout .toc a`
+   特异性相同，会被后出现的 padding / border-left 复位吃掉；这里补一条更具体的，
+   让单元页与节页的签长得一模一样（尺寸、绿、圆角都取同一组取值）。 */
+.layout .toc .toc-row>a.toc-adn{display:inline-flex;flex:0 0 auto;align-items:center;gap:3px;
+  margin:3px 2px 3px auto;padding:0 7px;font-size:11.5px;font-weight:600;line-height:1.75;
+  color:var(--green-ink);background:var(--green-soft);border:1px solid var(--green-tag);
+  border-radius:999px;white-space:nowrap}
+.layout .toc .toc-row>a.toc-adn:hover{background:var(--green-ink);border-color:var(--green-ink);
+  color:#fff}
+.layout .toc .toc-row>a.toc-adn b{font-family:"Times New Roman",serif;font-size:12.5px}
 .layout .toc a.on .n{color:var(--blue)}
 /* 正文卡与节页 article 同宽同内边距 */
 .lesson-stage{background:var(--card);border:1px solid var(--line);border-radius:3px;
@@ -109,7 +124,49 @@ main.layout{max-width:1240px;margin:0 auto;padding:18px 28px 90px;
   font-family:inherit}
 #l-sub{font-family:"Microsoft YaHei",sans-serif;color:#a0a0a8;font-size:12.5px}
 .tabs button{font-family:"Microsoft YaHei",sans-serif}
+/* 右栏页签分两类：学一学 / 想一想 / 玩一玩 / 辨一辨 是教材本体，保持灰底那套不动；
+   「内容拓展」（课外专项练习，D-265/D-274）换成绿、「知识扩展」（课本知识卡，D-273）
+   换成紫——与左栏行尾小签同一对颜色，一眼看出这两枚不是教材内容、是课后选修。
+   选中时整枚反色，仍看得出属于同一类。 */
+#l-tabs button[data-tab="addl"]{color:var(--green-ink);background:var(--green-soft);
+  box-shadow:inset 0 0 0 1px var(--green-tag)}
+#l-tabs button[data-tab="addl"]:hover{background:var(--green-tag)}
+#l-tabs button[data-tab="addl"].on{background:var(--green-ink);color:#fff;box-shadow:none}
+#l-tabs button[data-tab="ex"]{color:#6d55a8;background:#efe9fb;
+  box-shadow:inset 0 0 0 1px #ddd0f2}
+#l-tabs button[data-tab="ex"]:hover{background:#e3d8f7}
+#l-tabs button[data-tab="ex"].on{background:#6d55a8;color:#fff;box-shadow:none}
+/* 窄屏：上面 main.layout 的 212px 双列写在注入块里、位置最靠后，会把老册页原本的
+   单列媒体查询压掉——520px 宽时会撑出约 146px 横向滚动，行尾签也被挤出视口。
+   这里按节页的窄屏口径补回来：左栏并到正文上方、目录横排折行，当前单元自动展开。 */
+@media (max-width:1080px){
+  main.layout{grid-template-columns:1fr;gap:0;padding:12px 16px 70px}
+  .layout .toc{position:static;top:auto;display:flex;flex-wrap:wrap;gap:4px 6px;padding:0 0 6px}
+  .layout .toc .grp{margin:0 0 4px;flex:0 0 100%}
+  .layout .toc .grp>.ubody{flex:0 0 100%}
+}
 </style>"""
+
+
+def head_inject(toc_css: str, def_lesson: str, no: str, lno: dict) -> str:
+    """</head> 前那段注入：左栏 CSS + 单元页皮肤 + 开屏课 + 课号表。
+
+    课号（标题前那个「5.1」）原来写死成开屏课那一个：从别处带 ?l= 切进来时，
+    左栏跳到那一课、标题却还挂着 0.1（「0.1 秋天」）。这里把课号表交给页面，
+    进来后按 ?l= 重设 --lno；没有 ?l= 就还落开屏课那一个。
+    """
+    num_css = (f'<style>#l-title::before{{content:var(--lno,"{no} ");color:var(--blue)}}'
+               f'#l-title>span{{}}</style>') if no else ""
+    js = ("<script>window.__SIDE_STATIC=1;"
+          f"window.__DEF_L={json.dumps(def_lesson)};"
+          f"window.__LNO={json.dumps(lno, ensure_ascii=False)};</script>"
+          + '<script>(function(){var M=window.__LNO||{},d=window.__DEF_L||"";'
+            'function ap(){var m=/[?&]l=([^&]*)/.exec(location.search);'
+            'var no=M[m?decodeURIComponent(m[1]):d]||"";'
+            'try{document.documentElement.style.setProperty("--lno",'
+            'no?\'"\'+no+\' "\':"none")}catch(e){}}'
+            'ap();document.addEventListener("DOMContentLoaded",ap);})();</script>')
+    return "<style>" + toc_css + "</style>" + UNIT_TOC_SKIN + num_css + js
 
 
 def esc(s) -> str:
@@ -117,18 +174,39 @@ def esc(s) -> str:
             .replace(">", "&gt;").replace('"', "&quot;"))
 
 
-def sections_toc(book: str, cur_uid: str) -> str:
-    """节页那一份左栏：组 = 单元，项 = 课（href 就是节页文件名）。"""
+def sections_toc(book: str, cur_uid: str, addl: dict | None = None) -> str:
+    """节页那一份左栏：组 = 单元，项 = 课（href 就是节页文件名）。
+
+    有内容拓展练习纸的课在行尾挂「拓展 N」小签（点开直接看那一课），组头再报该单元
+    合计——签的讲数取自 section_page.addl_map_of()，与节页左栏同一份，不各算一次。
+    """
     data = json.loads((SEC / f"{book}.json").read_text(encoding="utf-8"))
+    addl = addl if addl is not None else addl_map_of(data)
     s2u = json.loads((DER / book / "section_links.json").read_text(encoding="utf-8"))["section_to_unit"]
     out = []
     for g in data["toc"]:
         em = f'<em>\u3000{esc(g["em"])}</em>' if g.get("em") else ""
         cur = any(s2u.get(it.get("no")) == cur_uid for it in g["items"])
+        adn = sum((addl.get(it.get("no") or "") or {}).get("n", 0) for it in g["items"])
+        adt = (f'<i class="ch-ad" title="这一单元共 {adn} 讲内容拓展练习纸">拓展 {adn}</i>'
+               if adn else "")
         head = (f'<summary class="{"ch cur" if cur else "ch"}"><span class="ch-mark" aria-hidden="true"></span>'
-                f'<span class="ch-label">{esc(g["ch"])}</span>{em}</summary>')
-        links = "".join(f'<a href="{esc(it["href"])}"><span class="n">{esc(it["no"])}</span>'
-                        f'{esc(it["title"])}</a>' for it in g["items"])
+                f'<span class="ch-label">{esc(g["ch"])}</span>{adt}{em}</summary>')
+        links = ""
+        for it in g["items"]:
+            row = (f'<a href="{esc(it["href"])}"><span class="n">{esc(it["no"])}</span>'
+                   f'{esc(it["title"])}</a>')
+            ad = addl.get(it.get("no") or "")
+            if ad:
+                # 签是可点的第二枚链接：直接开那一课的练习纸（?v=sec 进「按课」那套目录）
+                base = (ad["src"] or "addl-print.html").split("#")[0]
+                frag = ad.get("frag") or ""
+                ahref = base + "?v=sec" + (("#" + frag) if frag else "")
+                row = (f'<div class="toc-row">{row}'
+                       f'<a class="toc-adn" href="{esc(ahref)}" target="_blank" rel="noopener"'
+                       f' title="这一课挂 {ad["n"]} 讲内容拓展练习纸，点开直接看那一课">'
+                       f'拓展<b>{ad["n"]}</b></a></div>')
+            links += row
         op = " open" if cur else ""
         out.append(f'<details class="grp{op}"{op}>{head}<div class="ubody">{links}</div></details>')
     return '<nav class="toc" id="units">' + "".join(out) + "</nav>"
@@ -180,6 +258,7 @@ def build_book(book: str) -> None:
     out_dir = out_dir_of(book)
     out_dir.mkdir(parents=True, exist_ok=True)
     toc_css = (TPL / "section_toc.css").read_text(encoding="utf-8")
+    addl = addl_map_of(data)   # 左栏行尾「拓展 N」小签：与节页同一份
 
     def make(fname: str, cur_uid: str, def_lesson: str) -> Path:
         body = h
@@ -194,13 +273,9 @@ def build_book(book: str) -> None:
                             f'<span class="book">{esc(data.get("book_label") or BOOK_SHORT[book])}</span>')
         body = body.replace('<span class="cur">语文 ' + esc(short) + '</span>',
                             f'<span class="cur">{esc(cur_name)}</span>')
-        body = body.replace('<nav class="units" id="units"></nav>', sections_toc(book, cur_uid))
+        body = body.replace('<nav class="units" id="units"></nav>', sections_toc(book, cur_uid, addl))
         no = no_of.get(def_lesson, "")
-        num_css = (f"<style>#l-title::before{{content:\"{no} \";color:var(--blue);}}#l-title>span{{}}</style>"
-                   if no else "")
-        inject = ("<style>" + toc_css + "</style>" + UNIT_TOC_SKIN + num_css
-                  + "<script>window.__SIDE_STATIC=1;"
-                  + f'window.__DEF_L={json.dumps(def_lesson)};</script>')
+        inject = head_inject(toc_css, def_lesson, no, no_of)
         body = body.replace("</head>", inject + "</head>", 1)
         p = out_dir / fname
         p.write_text(body, encoding="utf-8")
@@ -223,6 +298,62 @@ def build_book(book: str) -> None:
     print(f"{book}: 册桥 1 + 单元页 {len(made)}")
 
 
+NAV_RE = re.compile(r'<nav class="toc" id="units">.*?</nav>', re.S)
+# 注入块从 section_toc.css 那段注释起，到 </head> 为止（块里现在有两个 <script>，
+# 不能再用「到第一个 </script>」当结束点，否则会截掉后半个块）
+INJ_RE = re.compile(r'<style>/\* 左栏目录.*?(?=</head>)', re.S)
+FOOT_OLD = "带「拓展」页签的课"
+FOOT_NEW = "带绿色「内容拓展」页签（左栏同名小签）的课"
+
+
+def refresh(book: str) -> None:
+    """老册页已退役（output/web/chn 已删），unit 页改不动源头，就地重刷三块静态件。
+
+      · 左栏 <nav class="toc"> 整块重出：签与节页同一份 addl_map_of()，讲数永远同数；
+      · </head> 前那段注入（section_toc.css + UNIT_TOC_SKIN + 开屏课）重出；
+      · 页脚那句「带『拓展』页签」改成与新签一致的说法（绿页签 / 左栏同名小签）。
+
+    开屏课（window.__DEF_L）原样保留：目录里哪个组 open、哪个组 cur 仍按它算，
+    册桥页不开任何组、单元页 uN 开第 N 组。
+    """
+    data = json.loads((SEC / f"{book}.json").read_text(encoding="utf-8"))
+    addl = addl_map_of(data)
+    ids = lesson_ids(book)
+    no_of = {}
+    for gi, g in enumerate(data["toc"], 1):
+        for k, it in enumerate(g["items"], 1):
+            lid = ids.get((f"u{gi}", k))
+            if lid:
+                no_of[lid] = it["no"]
+    toc_css = (TPL / "section_toc.css").read_text(encoding="utf-8")
+    out_dir = out_dir_of(book)
+    pages = sorted(p for p in out_dir.glob("*.html")
+                   if p.name == f"{book}-unit.html" or re.fullmatch(r"u\d+\.html", p.name))
+    if not pages:
+        raise SystemExit(f"没有 unit/册桥页可刷：{out_dir}")
+    n = 0
+    for p in pages:
+        body = p.read_text(encoding="utf-8")
+        if not INJ_RE.search(body) or not NAV_RE.search(body):
+            raise SystemExit(f"注入孔/目录块没找到（页已变）：{p.name}")
+        m = re.search(r'window\.__DEF_L="([^"]*)"', body)
+        def_l = m.group(1) if m else ""
+        cur_uid = "" if p.name == f"{book}-unit.html" else p.stem
+        inject = head_inject(toc_css, def_l, no_of.get(def_l, ""), no_of)
+        new = NAV_RE.sub(lambda _: sections_toc(book, cur_uid, addl), body, count=1)
+        new = INJ_RE.sub(lambda _: inject, new, count=1)
+        new = new.replace(FOOT_OLD, FOOT_NEW)
+        if new == body:      # 幂等：已经是这一版（重跑不该算错）
+            n += 1
+            continue
+        p.write_text(new, encoding="utf-8", newline="\n")
+        n += 1
+    print(f"{book}: 刷 {n} 页（册桥 1 + 单元页 {n - 1}）")
+
+
 if __name__ == "__main__":
-    for b in sys.argv[1:] or ["chn-g1a"]:
-        build_book(b)
+    args = sys.argv[1:]
+    do_ref = "--refresh" in args
+    run = (refresh if do_ref else build_book)
+    for b in [a for a in args if not a.startswith("--")] or ["chn-g1a"]:
+        run(b)

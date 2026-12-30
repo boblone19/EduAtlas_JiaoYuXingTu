@@ -174,6 +174,9 @@ def build(book_id: str) -> None:
     # 内容拓展（练习纸）：讲 → 节 → 单元。没有 addl_lessons.json 的册整块不出现，
     # 页面与从前逐字一致（小学 12 册不走这个脚本，不受影响）。
     addl_by_uid, addl_sec, addl_all = addl_map(book_id, book, units)
+    # 左栏行尾「拓展 N」小签：与节页同一份（section_page.addl_map_of），
+    # 单元页/册桥的左栏因此能和节页对齐，不各算一次
+    amap = sp.addl_map_of(book)
 
     skl_by_uid = skl_map(book_id)
     stats_secs = len(book["sections"])
@@ -229,7 +232,7 @@ def build(book_id: str) -> None:
             book_label=book["book_label"], chapter_label=u["name"],
             sec_label=u["name"], sec_no="", sec_title=u["name"],
             meta=f'{book["book_label"]} · {pages_txt(u["pages"]["printed_start"], u["pages"]["printed_end"])}',
-            toc=sp.toc_for(book, fname), body=body,
+            toc=sp.toc_for(book, fname, amap), body=body,
             footer=book.get("footer", ""), nav="", chapter_href="",
         ).replace("@@CSS@@", css)
         (out_dir / fname).write_text(page, encoding="utf-8", newline="\n")
@@ -280,7 +283,7 @@ def build(book_id: str) -> None:
         book_label=book["book_label"], chapter_label="全册总览",
         sec_label="全册总览", sec_no="", sec_title="全册总览",
         meta=f'{book["book_label"]} · {len(order)} 单元 · {stats_secs} 节',
-        toc=sp.toc_for(book, fname), body=body,
+        toc=sp.toc_for(book, fname, amap), body=body,
         footer=book.get("footer", ""), nav="", chapter_href="",
     ).replace("@@CSS@@", css)
     (out_dir / fname).write_text(page, encoding="utf-8", newline="\n")
@@ -291,3 +294,4 @@ def build(book_id: str) -> None:
 if __name__ == "__main__":
     for b in sys.argv[1:]:
         build(b)
+

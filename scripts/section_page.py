@@ -1992,6 +1992,28 @@ set(on);b.onclick=function(){set(!document.body.classList.contains("md-read"));}
 """
 
 
+def addl_map_of(book: dict) -> dict:
+    """{节号: {"n": 讲数, "src": 练习纸, "frag": 首讲 id}}——有内容拓展练习纸的课。
+
+    唯一来源是本册内容层里该节的 addl / addl_group 块（讲数 = topics 条数），不另读
+    addl_lessons.json：卡片与签必须指向同一批讲，两处各算一次迟早打架。
+    节页左栏（本文件）与册桥 / 单元页左栏（build_chn_web.py）共用这一份，
+    三处签因此永远同数。
+    """
+    out = {}
+    for s in book["sections"]:
+        for b in (s.get("blocks") or []):
+            if not isinstance(b, dict) or b.get("kind") not in ("addl", "addl_group"):
+                continue
+            ts = b.get("topics") or []
+            out[s["no"]] = {
+                "n": len(ts) or 1,
+                "src": b.get("src") or "addl-print.html",
+                "frag": (ts[0].get("id") if ts and ts[0].get("id") else ""),
+            }
+    return out
+
+
 def toc_for(book: dict, fname: str, addl_map: dict | None = None) -> list:
     """左栏高亮跟着「正在渲染的这一页」走，不靠人工在 JSON 里写 on。
 
@@ -2061,19 +2083,9 @@ def build(book: dict, only: str | None = None) -> list[Path]:
     # 图在页面里写成相对本册目录的路径，`_img()` 要按同一处去找同名 .webp
     _IMG["dir"] = out_dir
     # 有练习题纸的课：报「本课挂几讲」，左栏课时行尾与页底「本单元」条各挂一枚签。
-    # 唯一来源是本册内容层里该节的 addl / addl_group 块（讲数 = topics 条数），
-    # 不另读 addl_lessons.json —— 卡片与签必须指向同一批讲，两处各算一次迟早打架。
-    addl_map = {}
-    for s in book["sections"]:
-        for b in (s.get("blocks") or []):
-            if not isinstance(b, dict) or b.get("kind") not in ("addl", "addl_group"):
-                continue
-            ts = b.get("topics") or []
-            addl_map[s["no"]] = {
-                "n": len(ts) or 1,
-                "src": b.get("src") or "addl-print.html",
-                "frag": (ts[0].get("id") if ts and ts[0].get("id") else ""),
-            }
+    # 唯一来源见 addl_map_of()：本册内容层里该节的 addl / addl_group 块，
+    # 册桥与单元页左栏读的是同一份。
+    addl_map = addl_map_of(book)
     written = []
     for sec in book["sections"]:
         if only and sec["no"] != only:

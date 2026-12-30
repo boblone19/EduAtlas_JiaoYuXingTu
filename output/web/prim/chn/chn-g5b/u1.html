@@ -1387,13 +1387,57 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
+
+/* 课时行尾「内容拓展」小签：只挂在有练习题纸的课上，点它直接开这一课的练习纸。
+   绿底是「内容拓展」这对名字的既有色（探究 / 说一说同色系），与蓝色「互动」胶囊、
+   金色「总表」卡并排也能一眼分开。左栏只有 212px，签与课时名同行放不下时整枚落到
+   下一行右端，不压课时名；打印时左栏整块隐藏，签不进纸面。 */
+.toc .toc-row{flex-wrap:wrap}
+.toc a.toc-adn{display:inline-flex;flex:0 0 auto;align-items:center;gap:3px;
+  margin:3px 2px 3px auto;padding:0 7px;font-size:11.5px;font-weight:600;line-height:1.75;
+  color:var(--green-ink);background:var(--green-soft);border:1px solid var(--green-tag);
+  border-left-width:1px;border-radius:999px;white-space:nowrap}
+.toc a.toc-adn:hover{background:var(--green-ink);border-color:var(--green-ink);color:#fff}
+.toc a.toc-adn b{font-family:"Times New Roman",serif;font-size:12.5px;font-weight:700}
+/* 页底「本单元」条同名小签：纯标记（整行本身已链到那一节） */
+.unit-nav ol li .ad-n{margin-left:6px;padding:0 6px;font-size:11px;font-weight:600;
+  font-style:normal;color:var(--green-ink);background:var(--green-soft);
+  border:1px solid var(--green-tag);border-radius:999px;white-space:nowrap}
+/* 单元组头的小签：单元折叠着也能看出「这一单元有几讲」，免得翻到没有讲解的那一课以为内容丢了 */
+.toc .ch .ch-ad{flex:0 0 auto;margin-right:6px;padding:0 5px;font-size:10.5px;font-weight:600;
+  font-style:normal;letter-spacing:0;color:var(--green-ink);background:var(--green-soft);
+  border:1px solid var(--green-tag);border-radius:999px;white-space:nowrap}
 </style><style>
 /* 单元页/册桥对齐节页壳层：纸色、版心、白卡、左栏宽度、字体层级都取节页那一套取值，
    从节页点回单元页时底色、卡片、左栏位置都不跳。色号与节页同一组（--blue #0b63b6）。 */
 :root{--paper:#f6f6f8;--paper-2:#fbfbfc;--card:#fff;--ink:#1b1b1f;--muted:#7a7a82;
 --sub:#6a6a72;--mute:#9a9aa2;--blue:#0b63b6;--brand:#0b63b6;--brand-soft:#eef4fb;
 --line:#e3e3e8;--line-soft:#f0f0f3;--dim:#a0a0a8;--radius:3px;
---shadow:0 1px 2px rgba(27,27,31,.06)}
+--shadow:0 1px 2px rgba(27,27,31,.06);
+/* 「内容拓展」这一对名字的绿：与节页 section_page.css 的 :root 同值。
+   单元页只注入 section_toc.css，不注入节页那份大 CSS，不在这里补一遍小签就是透明的 */
+--green-soft:#e8f2f0;--green-tag:#c3ddd7;--green-ink:#1f5d52}
 html,body{background-image:none;background:#f6f6f8}
 body{font-family:"Songti SC","Source Han Serif SC",SimSun,serif}
 .book-head .in{max-width:1240px;margin:0 auto;padding:12px 28px;display:flex;
@@ -1441,6 +1485,16 @@ main.layout{max-width:1240px;margin:0 auto;padding:18px 28px 90px;
   font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.05)}
 .layout .toc a .n{color:#a9a9b3;font-family:"Times New Roman",serif;margin-right:7px;
   font-size:13px}
+/* 行尾「拓展 N」小签：section_toc.css 那份规则与本文件上面这排 `.layout .toc a`
+   特异性相同，会被后出现的 padding / border-left 复位吃掉；这里补一条更具体的，
+   让单元页与节页的签长得一模一样（尺寸、绿、圆角都取同一组取值）。 */
+.layout .toc .toc-row>a.toc-adn{display:inline-flex;flex:0 0 auto;align-items:center;gap:3px;
+  margin:3px 2px 3px auto;padding:0 7px;font-size:11.5px;font-weight:600;line-height:1.75;
+  color:var(--green-ink);background:var(--green-soft);border:1px solid var(--green-tag);
+  border-radius:999px;white-space:nowrap}
+.layout .toc .toc-row>a.toc-adn:hover{background:var(--green-ink);border-color:var(--green-ink);
+  color:#fff}
+.layout .toc .toc-row>a.toc-adn b{font-family:"Times New Roman",serif;font-size:12.5px}
 .layout .toc a.on .n{color:var(--blue)}
 /* 正文卡与节页 article 同宽同内边距 */
 .lesson-stage{background:var(--card);border:1px solid var(--line);border-radius:3px;
@@ -1453,7 +1507,28 @@ main.layout{max-width:1240px;margin:0 auto;padding:18px 28px 90px;
   font-family:inherit}
 #l-sub{font-family:"Microsoft YaHei",sans-serif;color:#a0a0a8;font-size:12.5px}
 .tabs button{font-family:"Microsoft YaHei",sans-serif}
-</style><style>#l-title::before{content:"1.1 ";color:var(--blue);}#l-title>span{}</style><script>window.__SIDE_STATIC=1;window.__DEF_L="chn-g5b-u1-l1";</script></head>
+/* 右栏页签分两类：学一学 / 想一想 / 玩一玩 / 辨一辨 是教材本体，保持灰底那套不动；
+   「内容拓展」（课外专项练习，D-265/D-274）换成绿、「知识扩展」（课本知识卡，D-273）
+   换成紫——与左栏行尾小签同一对颜色，一眼看出这两枚不是教材内容、是课后选修。
+   选中时整枚反色，仍看得出属于同一类。 */
+#l-tabs button[data-tab="addl"]{color:var(--green-ink);background:var(--green-soft);
+  box-shadow:inset 0 0 0 1px var(--green-tag)}
+#l-tabs button[data-tab="addl"]:hover{background:var(--green-tag)}
+#l-tabs button[data-tab="addl"].on{background:var(--green-ink);color:#fff;box-shadow:none}
+#l-tabs button[data-tab="ex"]{color:#6d55a8;background:#efe9fb;
+  box-shadow:inset 0 0 0 1px #ddd0f2}
+#l-tabs button[data-tab="ex"]:hover{background:#e3d8f7}
+#l-tabs button[data-tab="ex"].on{background:#6d55a8;color:#fff;box-shadow:none}
+/* 窄屏：上面 main.layout 的 212px 双列写在注入块里、位置最靠后，会把老册页原本的
+   单列媒体查询压掉——520px 宽时会撑出约 146px 横向滚动，行尾签也被挤出视口。
+   这里按节页的窄屏口径补回来：左栏并到正文上方、目录横排折行，当前单元自动展开。 */
+@media (max-width:1080px){
+  main.layout{grid-template-columns:1fr;gap:0;padding:12px 16px 70px}
+  .layout .toc{position:static;top:auto;display:flex;flex-wrap:wrap;gap:4px 6px;padding:0 0 6px}
+  .layout .toc .grp{margin:0 0 4px;flex:0 0 100%}
+  .layout .toc .grp>.ubody{flex:0 0 100%}
+}
+</style><style>#l-title::before{content:var(--lno,"1.1 ");color:var(--blue)}#l-title>span{}</style><script>window.__SIDE_STATIC=1;window.__DEF_L="chn-g5b-u1-l1";window.__LNO={"chn-g5b-u1-l1": "1.1", "chn-g5b-u1-l2": "1.2", "chn-g5b-u1-l3": "1.3", "chn-g5b-u1-l4": "1.4", "chn-g5b-u1-o1": "1.5", "chn-g5b-u1-w1": "1.6", "chn-g5b-u1-r1": "1.r", "chn-g5b-u2-l1": "2.1", "chn-g5b-u2-l2": "2.2", "chn-g5b-u2-l3": "2.3", "chn-g5b-u2-l4": "2.4", "chn-g5b-u2-o1": "2.5", "chn-g5b-u2-w1": "2.6", "chn-g5b-u2-r1": "2.r", "chn-g5b-u2-b1": "2.b", "chn-g5b-u3-r1": "3.r", "chn-g5b-u3-r2": "3.r2", "chn-g5b-u4-l1": "4.1", "chn-g5b-u4-l2": "4.2", "chn-g5b-u4-l3": "4.3", "chn-g5b-u4-l4": "4.4", "chn-g5b-u4-w1": "4.5", "chn-g5b-u4-r1": "4.r", "chn-g5b-u5-l1": "5.1", "chn-g5b-u5-l2": "5.2", "chn-g5b-u5-w1": "5.3", "chn-g5b-u5-w2": "5.4", "chn-g5b-u6-l1": "6.1", "chn-g5b-u6-l2": "6.2", "chn-g5b-u6-l3": "6.3", "chn-g5b-u6-w1": "6.4", "chn-g5b-u6-r1": "6.r", "chn-g5b-u7-l1": "7.1", "chn-g5b-u7-l2": "7.2", "chn-g5b-u7-l3": "7.3", "chn-g5b-u7-o1": "7.4", "chn-g5b-u7-w1": "7.5", "chn-g5b-u7-r1": "7.r", "chn-g5b-u8-l1": "8.1", "chn-g5b-u8-l2": "8.2", "chn-g5b-u8-l3": "8.3", "chn-g5b-u8-o1": "8.4", "chn-g5b-u8-w1": "8.5", "chn-g5b-u8-r1": "8.r"};</script><script>(function(){var M=window.__LNO||{},d=window.__DEF_L||"";function ap(){var m=/[?&]l=([^&]*)/.exec(location.search);var no=M[m?decodeURIComponent(m[1]):d]||"";try{document.documentElement.style.setProperty("--lno",no?'"'+no+' "':"none")}catch(e){}}ap();document.addEventListener("DOMContentLoaded",ap);})();</script></head>
 <body class="subj-chn" data-page="book">
 <header class="book-head">
   <div class="in">
@@ -1469,7 +1544,7 @@ main.layout{max-width:1240px;margin:0 auto;padding:18px 28px 90px;
 </header>
 
 <main class="layout">
-  <nav class="toc" id="units"><details class="grp open" open><summary class="ch cur"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第一单元</span><em>　7 课</em></summary><div class="ubody"><a href="chn-g5b-1-1.html"><span class="n">1.1</span>古诗三首</a><a href="chn-g5b-1-2.html"><span class="n">1.2</span>祖父的园子</a><a href="chn-g5b-1-3.html"><span class="n">1.3</span>月是故乡明</a><a href="chn-g5b-1-4.html"><span class="n">1.4</span>梅花魂</a><a href="chn-g5b-1-5.html"><span class="n">1.5</span>走进他们的童年岁月</a><a href="chn-g5b-1-6.html"><span class="n">1.6</span>那一刻，我长大了</a><a href="chn-g5b-1-r.html"><span class="n">1.r</span>语文园地</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第二单元</span><em>　8 课</em></summary><div class="ubody"><a href="chn-g5b-2-1.html"><span class="n">2.1</span>草船借箭</a><a href="chn-g5b-2-2.html"><span class="n">2.2</span>景阳冈</a><a href="chn-g5b-2-3.html"><span class="n">2.3</span>猴王出世</a><a href="chn-g5b-2-4.html"><span class="n">2.4</span>红楼春趣</a><a href="chn-g5b-2-5.html"><span class="n">2.5</span>怎么表演课本剧</a><a href="chn-g5b-2-6.html"><span class="n">2.6</span>写读后感</a><a href="chn-g5b-2-r.html"><span class="n">2.r</span>语文园地</a><a href="chn-g5b-2-b.html"><span class="n">2.b</span>快乐读书吧：读古典名著，品百味人生</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第三单元</span><em>　2 课</em></summary><div class="ubody"><a href="chn-g5b-3-r.html"><span class="n">3.r</span>汉字真有趣</a><a href="chn-g5b-3-r2.html"><span class="n">3.r2</span>我爱你，汉字</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第四单元</span><em>　6 课</em></summary><div class="ubody"><a href="chn-g5b-4-1.html"><span class="n">4.1</span>古诗三首</a><a href="chn-g5b-4-2.html"><span class="n">4.2</span>青山处处埋忠骨</a><a href="chn-g5b-4-3.html"><span class="n">4.3</span>军神</a><a href="chn-g5b-4-4.html"><span class="n">4.4</span>清贫</a><a href="chn-g5b-4-5.html"><span class="n">4.5</span>他了</a><a href="chn-g5b-4-r.html"><span class="n">4.r</span>语文园地</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第五单元</span><em>　4 课</em></summary><div class="ubody"><a href="chn-g5b-5-1.html"><span class="n">5.1</span>人物描写一组</a><a href="chn-g5b-5-2.html"><span class="n">5.2</span>刷子李</a><a href="chn-g5b-5-3.html"><span class="n">5.3</span>我的朋友容容</a><a href="chn-g5b-5-4.html"><span class="n">5.4</span>形形色色的人</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第六单元</span><em>　5 课</em></summary><div class="ubody"><a href="chn-g5b-6-1.html"><span class="n">6.1</span>自相矛盾</a><a href="chn-g5b-6-2.html"><span class="n">6.2</span>田忌赛马</a><a href="chn-g5b-6-3.html"><span class="n">6.3</span>跳水</a><a href="chn-g5b-6-4.html"><span class="n">6.4</span>神奇的探险之旅</a><a href="chn-g5b-6-r.html"><span class="n">6.r</span>语文园地</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第七单元</span><em>　6 课</em></summary><div class="ubody"><a href="chn-g5b-7-1.html"><span class="n">7.1</span>威尼斯的小艇</a><a href="chn-g5b-7-2.html"><span class="n">7.2</span>牧场之国</a><a href="chn-g5b-7-3.html"><span class="n">7.3</span>金字塔</a><a href="chn-g5b-7-4.html"><span class="n">7.4</span>我是小小讲解员</a><a href="chn-g5b-7-5.html"><span class="n">7.5</span>中国的世界文化遗产</a><a href="chn-g5b-7-r.html"><span class="n">7.r</span>语文园地</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第八单元</span><em>　6 课</em></summary><div class="ubody"><a href="chn-g5b-8-1.html"><span class="n">8.1</span>杨氏之子</a><a href="chn-g5b-8-2.html"><span class="n">8.2</span>手指</a><a href="chn-g5b-8-3.html"><span class="n">8.3</span>童年的发现</a><a href="chn-g5b-8-4.html"><span class="n">8.4</span>我们都来讲笑话</a><a href="chn-g5b-8-5.html"><span class="n">8.5</span>漫画的启示</a><a href="chn-g5b-8-r.html"><span class="n">8.r</span>语文园地</a></div></details></nav>
+  <nav class="toc" id="units"><details class="grp open" open><summary class="ch cur"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第一单元</span><i class="ch-ad" title="这一单元共 1 讲内容拓展练习纸">拓展 1</i><em>　7 课</em></summary><div class="ubody"><a href="chn-g5b-1-1.html"><span class="n">1.1</span>古诗三首</a><a href="chn-g5b-1-2.html"><span class="n">1.2</span>祖父的园子</a><a href="chn-g5b-1-3.html"><span class="n">1.3</span>月是故乡明</a><a href="chn-g5b-1-4.html"><span class="n">1.4</span>梅花魂</a><a href="chn-g5b-1-5.html"><span class="n">1.5</span>走进他们的童年岁月</a><div class="toc-row"><a href="chn-g5b-1-6.html"><span class="n">1.6</span>那一刻，我长大了</a><a class="toc-adn" href="addl-print.html?v=sec#addl-g5b-03" target="_blank" rel="noopener" title="这一课挂 1 讲内容拓展练习纸，点开直接看那一课">拓展<b>1</b></a></div><a href="chn-g5b-1-r.html"><span class="n">1.r</span>语文园地</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第二单元</span><i class="ch-ad" title="这一单元共 3 讲内容拓展练习纸">拓展 3</i><em>　8 课</em></summary><div class="ubody"><a href="chn-g5b-2-1.html"><span class="n">2.1</span>草船借箭</a><a href="chn-g5b-2-2.html"><span class="n">2.2</span>景阳冈</a><div class="toc-row"><a href="chn-g5b-2-3.html"><span class="n">2.3</span>猴王出世</a><a class="toc-adn" href="addl-print.html?v=sec#addl-g5b-05" target="_blank" rel="noopener" title="这一课挂 1 讲内容拓展练习纸，点开直接看那一课">拓展<b>1</b></a></div><a href="chn-g5b-2-4.html"><span class="n">2.4</span>红楼春趣</a><a href="chn-g5b-2-5.html"><span class="n">2.5</span>怎么表演课本剧</a><div class="toc-row"><a href="chn-g5b-2-6.html"><span class="n">2.6</span>写读后感</a><a class="toc-adn" href="addl-print.html?v=sec#addl-g5b-06" target="_blank" rel="noopener" title="这一课挂 1 讲内容拓展练习纸，点开直接看那一课">拓展<b>1</b></a></div><a href="chn-g5b-2-r.html"><span class="n">2.r</span>语文园地</a><div class="toc-row"><a href="chn-g5b-2-b.html"><span class="n">2.b</span>快乐读书吧：读古典名著，品百味人生</a><a class="toc-adn" href="addl-print.html?v=sec#addl-g5b-04" target="_blank" rel="noopener" title="这一课挂 1 讲内容拓展练习纸，点开直接看那一课">拓展<b>1</b></a></div></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第三单元</span><em>　2 课</em></summary><div class="ubody"><a href="chn-g5b-3-r.html"><span class="n">3.r</span>汉字真有趣</a><a href="chn-g5b-3-r2.html"><span class="n">3.r2</span>我爱你，汉字</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第四单元</span><i class="ch-ad" title="这一单元共 3 讲内容拓展练习纸">拓展 3</i><em>　6 课</em></summary><div class="ubody"><a href="chn-g5b-4-1.html"><span class="n">4.1</span>古诗三首</a><a href="chn-g5b-4-2.html"><span class="n">4.2</span>青山处处埋忠骨</a><div class="toc-row"><a href="chn-g5b-4-3.html"><span class="n">4.3</span>军神</a><a class="toc-adn" href="addl-print.html?v=sec#addl-g5b-08" target="_blank" rel="noopener" title="这一课挂 1 讲内容拓展练习纸，点开直接看那一课">拓展<b>1</b></a></div><a href="chn-g5b-4-4.html"><span class="n">4.4</span>清贫</a><div class="toc-row"><a href="chn-g5b-4-5.html"><span class="n">4.5</span>他了</a><a class="toc-adn" href="addl-print.html?v=sec#addl-g5b-09" target="_blank" rel="noopener" title="这一课挂 1 讲内容拓展练习纸，点开直接看那一课">拓展<b>1</b></a></div><div class="toc-row"><a href="chn-g5b-4-r.html"><span class="n">4.r</span>语文园地</a><a class="toc-adn" href="addl-print.html?v=sec#addl-g5b-01" target="_blank" rel="noopener" title="这一课挂 1 讲内容拓展练习纸，点开直接看那一课">拓展<b>1</b></a></div></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第五单元</span><i class="ch-ad" title="这一单元共 2 讲内容拓展练习纸">拓展 2</i><em>　4 课</em></summary><div class="ubody"><div class="toc-row"><a href="chn-g5b-5-1.html"><span class="n">5.1</span>人物描写一组</a><a class="toc-adn" href="addl-print.html?v=sec#addl-g5b-11" target="_blank" rel="noopener" title="这一课挂 1 讲内容拓展练习纸，点开直接看那一课">拓展<b>1</b></a></div><a href="chn-g5b-5-2.html"><span class="n">5.2</span>刷子李</a><a href="chn-g5b-5-3.html"><span class="n">5.3</span>我的朋友容容</a><div class="toc-row"><a href="chn-g5b-5-4.html"><span class="n">5.4</span>形形色色的人</a><a class="toc-adn" href="addl-print.html?v=sec#addl-g5b-12" target="_blank" rel="noopener" title="这一课挂 1 讲内容拓展练习纸，点开直接看那一课">拓展<b>1</b></a></div></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第六单元</span><i class="ch-ad" title="这一单元共 2 讲内容拓展练习纸">拓展 2</i><em>　5 课</em></summary><div class="ubody"><a href="chn-g5b-6-1.html"><span class="n">6.1</span>自相矛盾</a><a href="chn-g5b-6-2.html"><span class="n">6.2</span>田忌赛马</a><a href="chn-g5b-6-3.html"><span class="n">6.3</span>跳水</a><div class="toc-row"><a href="chn-g5b-6-4.html"><span class="n">6.4</span>神奇的探险之旅</a><a class="toc-adn" href="addl-print.html?v=sec#addl-g5b-15" target="_blank" rel="noopener" title="这一课挂 1 讲内容拓展练习纸，点开直接看那一课">拓展<b>1</b></a></div><div class="toc-row"><a href="chn-g5b-6-r.html"><span class="n">6.r</span>语文园地</a><a class="toc-adn" href="addl-print.html?v=sec#addl-g5b-14" target="_blank" rel="noopener" title="这一课挂 1 讲内容拓展练习纸，点开直接看那一课">拓展<b>1</b></a></div></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第七单元</span><i class="ch-ad" title="这一单元共 5 讲内容拓展练习纸">拓展 5</i><em>　6 课</em></summary><div class="ubody"><div class="toc-row"><a href="chn-g5b-7-1.html"><span class="n">7.1</span>威尼斯的小艇</a><a class="toc-adn" href="addl-print.html?v=sec#addl-g5b-02" target="_blank" rel="noopener" title="这一课挂 2 讲内容拓展练习纸，点开直接看那一课">拓展<b>2</b></a></div><div class="toc-row"><a href="chn-g5b-7-2.html"><span class="n">7.2</span>牧场之国</a><a class="toc-adn" href="addl-print.html?v=sec#addl-g5b-17" target="_blank" rel="noopener" title="这一课挂 1 讲内容拓展练习纸，点开直接看那一课">拓展<b>1</b></a></div><a href="chn-g5b-7-3.html"><span class="n">7.3</span>金字塔</a><a href="chn-g5b-7-4.html"><span class="n">7.4</span>我是小小讲解员</a><div class="toc-row"><a href="chn-g5b-7-5.html"><span class="n">7.5</span>中国的世界文化遗产</a><a class="toc-adn" href="addl-print.html?v=sec#addl-g5b-18" target="_blank" rel="noopener" title="这一课挂 1 讲内容拓展练习纸，点开直接看那一课">拓展<b>1</b></a></div><div class="toc-row"><a href="chn-g5b-7-r.html"><span class="n">7.r</span>语文园地</a><a class="toc-adn" href="addl-print.html?v=sec#addl-g5b-10" target="_blank" rel="noopener" title="这一课挂 1 讲内容拓展练习纸，点开直接看那一课">拓展<b>1</b></a></div></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第八单元</span><i class="ch-ad" title="这一单元共 4 讲内容拓展练习纸">拓展 4</i><em>　6 课</em></summary><div class="ubody"><div class="toc-row"><a href="chn-g5b-8-1.html"><span class="n">8.1</span>杨氏之子</a><a class="toc-adn" href="addl-print.html?v=sec#addl-g5b-19" target="_blank" rel="noopener" title="这一课挂 1 讲内容拓展练习纸，点开直接看那一课">拓展<b>1</b></a></div><div class="toc-row"><a href="chn-g5b-8-2.html"><span class="n">8.2</span>手指</a><a class="toc-adn" href="addl-print.html?v=sec#addl-g5b-07" target="_blank" rel="noopener" title="这一课挂 1 讲内容拓展练习纸，点开直接看那一课">拓展<b>1</b></a></div><a href="chn-g5b-8-3.html"><span class="n">8.3</span>童年的发现</a><a href="chn-g5b-8-4.html"><span class="n">8.4</span>我们都来讲笑话</a><div class="toc-row"><a href="chn-g5b-8-5.html"><span class="n">8.5</span>漫画的启示</a><a class="toc-adn" href="addl-print.html?v=sec#addl-g5b-20" target="_blank" rel="noopener" title="这一课挂 1 讲内容拓展练习纸，点开直接看那一课">拓展<b>1</b></a></div><div class="toc-row"><a href="chn-g5b-8-r.html"><span class="n">8.r</span>语文园地</a><a class="toc-adn" href="addl-print.html?v=sec#addl-g5b-13" target="_blank" rel="noopener" title="这一课挂 1 讲内容拓展练习纸，点开直接看那一课">拓展<b>1</b></a></div></div></details></nav>
   <section class="lesson-stage">
     <div class="lhead">
       <h2 id="l-title">…</h2>
