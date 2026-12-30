@@ -343,14 +343,14 @@ def panel_math(s):
         '<tr><td class="d">%s <i>%s</i></td><td>%d</td><td>%d</td></tr>'
         % (HS_CN.get(d) or M.DOMAIN_CN.get(d, d), d, nn, o)
         for d, nn, o in hs_rows)
-    hs_band = ('<table class="hstb"><thead><tr><th>G9–12＋大学预科带 · 域</th><th>它</th><th>我</th></tr></thead>'
+    hs_band = ('<table class="hstb"><thead><tr><th>②G9＋③ 带 · 域</th><th>它</th><th>我</th></tr></thead>'
                '<tbody>%s<tr class="sum"><td>合计</td><td>%d</td><td>%d</td></tr></tbody></table>'
                % (hs_tbl, len(hs), n_hs_our))
     lede = (
         "这一块不再切学段（小学 / 七–九年级）。同一套 taxonomy、同一个科目，切两段只是换年龄带，"
         "同一个领域在小学段说「它细」、在七–九年级段说「我细」——那是尺子被截成两段，不是两个结论。"
-        "Marble 数学上游 <b>%d 条</b>（3–15 岁；按 6＋3＋3 归段，480 条在 ① PreK–G6、34 条在 ② G7–G9），G9–12＋大学预科扩展另有 <b>%d 条</b>（14–18 岁；按起点归段，起点 14 岁（G9）的 22 条在 ② G7–G9、15–18 岁的 147 条在 ③ G10–G12 / AP，单列成下面<b>G9–12＋大学预科带</b>那张小表，"
-        "不并进上面的图与换算率），我们人教 %d 册 %d 个单元切出 <b>%d 条</b>"
+        "Marble 数学上游 <b>%d 条</b>（3–15 岁；按 6＋3＋3 归段，480 条在 ① PreK–G6、34 条在 ② G7–G9），另有 <b>②G9＋③ 段 %d 条</b>（14–18 岁；按起点归段，起点 14 岁（G9）的 22 条在 ② G7–G9、15–18 岁的 147 条在 ③ G10–G12 / AP）"
+        "——下面凡写<b>「②G9＋③」</b>就是 ② 里的 G9 那一年 ＋ ③ 整段；这一块单列成下面<b>②G9＋③ 带</b>那张小表，不并进上面的图与换算率。我们人教 %d 册 %d 个单元切出 <b>%d 条</b>"
         "（小学 %d 条 / 七–九年级 %d 条，其中活动页补录 %d 条），换算率 <b>%.2f</b>；"
         "人教 A 版另有 %d 册 %d 章 %d 节切出 <b>%d 条</b>（15–18 岁）。"
         "两张原表都只有<b>一层</b>：它 %d 个平级 domain、我们 %d 个主题，中间没有父级——"
@@ -416,15 +416,15 @@ def panel_math(s):
                 geo["mar"], n_geo_pri, n_geo_jun)),
         note("学段两带：它 3–15 岁 ＋ 14–18 岁，我 6–15 岁 ＋ 15–18 岁",
              "Marble 这条线是<b>两段</b>接起来的：上游 <b>%d 条</b>落在 %d–%d 岁（整条落在 6 岁前的 %d 条，"
-             "但从 6 岁前起编的有 %d 条），自建 G9–12＋大学预科扩展 <code>data/marble_hs/topics_hs.json</code> 再补 "
+             "但从 6 岁前起编的有 %d 条），自建 ②G9＋③ 扩展 <code>data/marble_hs/topics_hs.json</code> 再补 "
              "<b>Mathematics %d 条</b>（G9–G12、%d–%d 岁、复用 %d 个域，锚点是 ccss-math 9–12 码加 "
              "AP 微积分 / AP Precalculus / IB 数学 AA HL）。我们这边同样是两段：人教小学数学 12 册 + 七–九年级 6 册 = "
              "<b>%d 条</b>（6–15 岁），人教 A 版 <b>%d 册 %d 章 %d 节</b> 已建概念层、切出 "
              "<b>%d 条</b>（15–18 岁，D-730~736 落盘）。所以这科不再是「它有我没有」——现在两边都是两带，"
-             "G9–12＋大学预科这一段该逐域比一次，结果就在下面这张带上。"
+             "②G9＋③ 这一段该逐域比一次，结果就在下面这张带上。"
              % (s["n_mar"], lo_mar, hi_mar, n_pre6, n_pre6_start, n_hs, hs_lo, hs_hi,
                 n_hs_dom, s["n_our"], n_hs_books, n_hs_units, n_hs_sec, n_hs_our)),
-        note("G9–12＋大学预科带：六域逐条比，我侧按教材切得更碎",
+        note("②G9＋③ 带：六域逐条比，我侧按教材切得更碎",
              "这一段它 %d 条（含大学预科细条目）、我 %d 条，但分布很不均匀（见下表）：%s。"
              "读法同上面那张图——条数多不等于更深，只说明我们把同一块切得更碎（人教一册一章一节地切目标，"
              "Marble 一条主题往往盖住一整章）。<b>微分方程</b>这一格是它有我无：人教 A 版没有独立的微分方程章，"
@@ -439,16 +439,16 @@ def panel_math(s):
     ])
     return dict(
         kicker="对照 ① · 人教版数学（一至九年级 18 册 ＋ 人教A版五册）× Marble Mathematics"
-               "（上游 %d 条 + G9–12＋大学预科 %d 条）" % (s["n_mar"], n_hs),
-        h1="Marble 数学上游 %d 条 ＋ G9–12＋大学预科 %d 条，我们 18 册 %d 条 ＋ 人教A版 %d 条"
+               "（上游 %d 条 + ②G9＋③ 段 %d 条）" % (s["n_mar"], n_hs),
+        h1="Marble 数学上游 %d 条 ＋ ②G9＋③ 段 %d 条，我们 18 册 %d 条 ＋ 人教A版 %d 条"
            % (s["n_mar"], n_hs, s["n_our"], n_hs_our),
         lede=lede,
         scope=("口径五条，改任何一条结论都会翻：<b>①</b> 每个教材主题只挂一个 Marble 域，"
                "挂法按 Marble 的切法（小数并进 Fractions、百分数并进 Ratio &amp; Proportion、"
                "运算律进 Mathematical Thinking），不按教材的切法；"
                "<b>②</b> Marble 侧取上游 Mathematics 全部 %d 条，<b>不切年龄带</b>——"
-               "因为我方是 18 册全域，切年龄就没有可比的一边；G9–12＋大学预科扩展那 %d 条不并进这张图与换算率"
-               "（图只画基础带那一层），G9–12＋大学预科带单列成上面那张小表，逐域对 %d 对我 %d（两段合起来就是 <b>PreK–G12 ＋ 大学预科</b>整段 3–18 岁）；"
+               "因为我方是 18 册全域，切年龄就没有可比的一边；②G9＋③ 扩展那 %d 条不并进这张图与换算率"
+               "（图只画基础带那一层），②G9＋③ 带单列成上面那张小表，逐域对 %d 对我 %d（<b>①</b> ＋ <b>②G9＋③</b> 合起来就是 <b>PreK–G12 ＋ 大学预科</b>整段 3–18 岁）；"
                "<b>③</b> 我方 = 进图 %d 条 + 活动页补录 %d 条 = <b>%d 条</b>，activity / review 不入，"
                "「整理和复习」这类跨主题单元不挂域；<b>④</b> 湘教补充册（hn）不算「人教版数学」，"
                "单列在口径里、不进分母；<b>⑤</b> 块 / 分支 / 子分支三层与那 %d 个结构位是本页加的"
@@ -456,7 +456,7 @@ def panel_math(s):
                "条数、换算率、判定阈值一个字没改（唯一一处归位改动：因数与倍数→数论、位置与方向→解析几何）。"
                % (s["n_mar"], n_hs, n_hs, n_hs_our, s["n_orig"], s["n_sup"], s["n_our"],
                   n_struct, len(rows))),
-        stats=[("Marble 数学", "上游 %d 条 + G9–12＋大学预科 %d 条" % (s["n_mar"], n_hs)),
+        stats=[("Marble 数学", "上游 %d 条 + ②G9＋③ 段 %d 条" % (s["n_mar"], n_hs)),
                ("本项目人教", "18 册 %d 条 + 人教A版 %d 条" % (s["n_our"], n_hs_our)),
                ("学段", "它 3–15 ＋ 14–18 岁 / 我 6–15 ＋ 15–18 岁"),
                ("树的层级", "3 块 / %d 子分支 / %d 行" % (len(list(MT.iter_subs())), n_leaf)),
@@ -655,7 +655,7 @@ def panel_eng(s):
         st[k] = st.get(k, 0) + 1
     lede = (
         "这一块对的是 <b>Marble English 全部 %d 条</b>：base %d 条（3–14 岁，英国国家课程识字路线）"
-        "+ G9–12＋大学预科扩展 %d 条（14–18 岁，CCSS ELA）。（语文那块只取 base %d 条——母语课对 K–8，"
+        "+ ②G9＋③ 扩展 %d 条（14–18 岁，CCSS ELA）。（语文那块只取 base %d 条——母语课对 K–8，"
         "两块从 D-663 起<b>不是同一批条目</b>了。）"
         "它 %d 条对我们的 %d 条单元目标，<b>但这不是同一把尺子量两遍</b>：它一条 = 一个能力点，"
         "我们一条 = 一个单元目标（每单元 2–4 条「能做什么」）。所以这条块的徽章改成两侧<b>条数比</b>，"
@@ -678,10 +678,10 @@ def panel_eng(s):
              "学科读写属内容学科，英语课不承担；文献与文学史是课程语境，换一门课就不成立。"
              "<b>这一格空着是结论。</b>"
              % (spell["na"], hand["na"])),
-        note("G9–12＋大学预科只借 %d 条" % st.get(("hs", "transferable"), 0),
+        note("②G9＋③ 段只借 %d 条" % st.get(("hs", "transferable"), 0),
              "年龄带落在 14–18 岁那 %d 条里，%d 条是文学分析、修辞三诉求、研究论文与引用规范——"
              "方向可用，但载体是母语课，要降到「短文本 + 观点加理由」才挂得上（判需改造 %d 条）。"
-             "所以 G9–12＋大学预科能直接借的只有 %d 条。"
+             "所以 ②G9＋③ 段能直接借的只有 %d 条。"
              % (st.get(("hs", "transferable"), 0) + st.get(("hs", "adapt"), 0)
                 + st.get(("hs", "not_applicable"), 0),
                 st.get(("hs", "adapt"), 0), st.get(("hs", "adapt"), 0),
@@ -698,7 +698,7 @@ def panel_eng(s):
                % (s["n_books"], s["n_mar"]),
         h1="它的 English 切成 %d 条，我们的英语切成 %d 条单元目标" % (s["n_mar"], s["n_our"]),
         lede=lede,
-        scope=("口径五条：<b>①</b> Marble 侧 = base %d + G9–12＋大学预科扩展 %d = <b>%d 条</b> / %d 个域（%s）；"
+        scope=("口径五条：<b>①</b> Marble 侧 = base %d + ②G9＋③ 扩展 %d = <b>%d 条</b> / %d 个域（%s）；"
                "语文那块只用 base %d 条，两块分母不同、<b>不可比</b>；"
                "<b>②</b> 我方 = <code>concepts.json</code> 里 subject=en 的 <b>%d 条</b>单元目标"
                "（小学 %d + 七–九年级 %d），只覆盖 %d 册 %d 单元；全站 %d 册 %d 单元；"

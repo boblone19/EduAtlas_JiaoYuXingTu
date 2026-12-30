@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-# D-738：G9–G12＋大学预科带（Marble G9–G12 ＋ 大学预科 104 条 ↔ 人教A版五册）单列一带，
+# D-738：②G9＋③ 段（Marble G9–G12 ＋ 大学预科 104 条 ↔ 人教A版五册）单列一带，
 # 不并进下面 514 条那张表，也不参与换算率。判定表与区块都在 marble_hs_view.py。
 import marble_hs_view as hsv  # noqa: E402
 
@@ -200,7 +200,7 @@ DOM_PATH = {r["domain"]: _path(r["domain"]) for r in res}
 _ix = {d: i for i, d in enumerate(d for g in _gs if g["kind"] == "sub" for d in g["domains"])}
 res.sort(key=lambda r: (_ix.get(r["domain"], 999), r["alo"], r["ahi"], -r["n"], r["cn"]))
 
-# ---- 按 12 个子分支成节：Marble 域降为节内小标题，G9–12＋大学预科 169 条并进同一节（D-763）----
+# ---- 按 12 个子分支成节：Marble 域降为节内小标题，②G9＋③ 段 169 条并进同一节（D-763）----
 # 原来 13 个 tab ＝ Marble 12 个域 + 高中单独一带；现在 12 个 tab ＝ math_taxonomy 的 12 个子分支，
 # 一个子分支里可能并着 1–6 个 Marble 域（算术 6 个、几何 2 个），高中条目按 HS_SUB 落进来。
 SLUG = {"数学思维与推理": "thinking", "算术": "arithmetic", "数论": "number-theory",
@@ -321,10 +321,10 @@ for _g in _gs:
                  r["cnt"]["form"], r["cnt"]["guide"], r["cnt"]["none"],
                  r["cover"] * 100, r["concept"] * 100, r["pcover"] * 100))
 A("")
-A("### G9–12＋大学预科 169 条按子分支（D-763）")
+A("### ②G9＋③ 段 169 条按子分支（D-763）")
 A("")
 A("页面上不再单独开一带：这 %d 条按<br>我方的节 / 概念族归到 12 个子分支，和基础池条目同节并列。"
-  "数论那格 Marble 侧本来就没有条目，组合数学只有 3 条、微分方程 6 条，全在 G9–G12＋大学预科带才出现。" % len(HS_ROW))
+  "数论那格 Marble 侧本来就没有条目，组合数学只有 3 条、微分方程 6 条，全在 ②G9＋③ 段才出现。" % len(HS_ROW))
 A("")
 A("三段按 6＋3＋3 切，条目**按起点归段**：① PreK–G6（3–11 岁）② G7–G9（12–14 岁）"
   "③ G10–G12 / AP（15–18 岁）。页面② 融合显示（基础池 34 ＋ 自建 22 ＝ 56）、③ 只写 G10–G12 / AP，"
@@ -585,7 +585,7 @@ def sub_section(name, first):
         h.append('<p class="sub">Marble 那侧<b>没有这个域</b>——它的 3–15 岁条目里没有一格落在这里；'
                  '这一节里的内容全部来自 ③ G10–G12 / AP 这一段（我方 %d 节）。</p>' % _HS_SEC.get(name, 0))
     else:
-        h.append('<p class="sub">Marble 那侧<b>没有这个域</b>，G9–12＋大学预科 169 条也<b>没有一条</b>落进来——'
+        h.append('<p class="sub">Marble 那侧<b>没有这个域</b>，②G9＋③ 段 169 条也<b>没有一条</b>落进来——'
                  '这一枝在本页只是登记位，不占条目；我方教材里这一块的主题见'
                  '<a href="marble-curriculum.html">对照页</a>第 2.2 节的补位子分支。</p>')
     for r in rows:
@@ -840,7 +840,7 @@ __TOKENS__
   <p class="sub">一级单元是<b>我方 12 个子分支</b>（<code>docs/math-taxonomy.md</code> 那棵树），
   不是 Marble 的 12 个域：Marble 的「代数」仍只对应初等代数，但「算术」那 6 个域（数数与基数、
   数的表示与位值、加减、乘除、分数、比与比例）在这一节里合成一格，几何那 2 个（几何、测量）合成一格。
-  节内先按域排（域内四态照旧），G9–12＋大学预科 169 条按我方节 / 概念族落到各自子分支，排在域之后。
+  节内先按域排（域内四态照旧），②G9＋③ 段 169 条按我方节 / 概念族落到各自子分支，排在域之后。
   数论那格 Marble 侧本来就没有域，只有我方教材主题（见对照页第 2.2 节）。</p>
   <p class="sub">比的是什么池子：我方基数 <b>__OURS__ 条</b>＝教材概念 __CON__（一至六年级 __CONP__ ·
   七至九年级 __CONJ__）+ 活动页补录 __SUP__；判定表实际引用到 <b>__USED__ 条</b>

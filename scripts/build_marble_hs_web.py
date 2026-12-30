@@ -126,9 +126,9 @@ def main():
 
         nav.append('<a href="#%s"><i style="background:%s"></i>%s <b>%d</b></a>'
                    % (sec_slug, COLOR.get(label, "#999"), label, len(topics)))
-        meta = ("%d 主题 · %d 条先修边（hard %d / soft %d）· 接缝 %d 条 · 年级 %s · 锚点 %s"
+        meta = ("%d 主题 · %d 条先修边（hard %d / soft %d）· 接缝 %d 条 · 起点年龄 %s · 锚点 %s"
                 % (len(topics), len(deps), hard, len(deps) - hard, seam,
-                   " ".join("G%d %d" % (g, grades[g]) for g in sorted(grades)),
+                   " ".join("%d 岁 %d 条" % (g, grades[g]) for g in sorted(grades)),
                    "、".join("%s %d/%d" % (s, len(c), len(c)) for s, c in sorted(codes.items()))))
         cards = []
         for t in sorted(topics, key=lambda x: (x["ageRangeStart"], x["domain"], x["name"])):
@@ -154,7 +154,7 @@ def main():
              t["description"], preline, cts))
         secs.append("""<section class="subj" id="%s">
   <div class="subj-h"><span class="dot" style="background:%s"></span><h2>%s</h2>
-    <span class="tag">%s · G9–G12 ＋ 大学预科</span></div>
+    <span class="tag">%s · ②G9＋③</span></div>
   <div class="subj-meta">%s<br>锚点来源：%s</div>
   <div class="tgrid">%s</div>
 </section>""" % (sec_slug, COLOR.get(label, "#999"), label,
@@ -177,7 +177,7 @@ def main():
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>海外课程 · G9–G12 ＋ 大学预科（自建扩展层）</title>
+<title>海外课程 · ②G9＋③（G9–G12 ＋ 大学预科，自建扩展层）</title>
 <style>
 %s
 </style>
@@ -186,9 +186,9 @@ def main():
 <div class="wrap">
   <div class="hero">
     <div>
-      <h1>海外课程 <span>G9–G12 ＋ 大学预科</span></h1>
+      <h1>海外课程 <span>②G9＋③ · G9–G12 ＋ 大学预科</span></h1>
       <p>Marble 上游只编到 13–14 岁：科学止于 14 岁、计算止于 13 岁，G9–G12 ＋ 大学预科这一段一条锚点都没有。
-         这一层是我们按同一条数据口径自己接上去的 —— 学段、域、先修边都沿用 Marble 的写法，
+         按 6＋3＋3 三段口径，这一页就是 <b>②G9＋③</b>（② G7–G9 里 G9 那一年 ＋ ③ G10–G12 / AP 整段，14–18 岁）。这一层是我们按同一条数据口径自己接上去的 —— 学段、域、先修边都沿用 Marble 的写法，
          锚点换成公开预科大纲的单元编号。</p>
     </div>
     <div class="stats">
