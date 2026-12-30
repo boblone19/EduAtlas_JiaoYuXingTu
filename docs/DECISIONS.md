@@ -18340,3 +18340,15 @@ K-9 那三行用 514 条里的 Coordinates (age 8+)／Coordinates in All Four Qu
 
 **影响面**：`scripts/unit_theme.py`、`output/web/mathematics.html`、`docs/DECISIONS.md`。未 push。
 
+
+## D-757 结构页去噪：只留分类体系本身，把条数带、Marble 映射、补位标签全部撤出页面（2026-12-30）
+
+**背景**：用户要求「清理不必要的其他数据的噪音，只专注一个目的，完善数学分类体系和结构」。`math-taxonomy.html` 本来定位是纯结构页，但实际混了三类对照产物：① 每个有高中落点的子分支都印「高中 我 N 节 M 条／它侧高中 N 条」；② 概念行下印「Marble 域 · 主题「evidence」」；③ `fill=True` 的格挂「补位」标签；④ 页首链接写「回对照页（看条数与判定）」。加上三处 `desc` 正文在讲「矩阵只在 Marble 的高中扩展里」「极限与级数只在 Marble 的高中扩展里」「它有一点点、我没有」，整页读起来像对照页的附庸，不像分类体系。
+
+**做法**：`build_math_taxonomy_page.py` 删 `sub_card` 里的 `hsband` 与 `filltag`、删 `concept_meta` 里的 `mr` 渲染、删 `HS = MT.hs_sub_counts()`、删对应 CSS（`.hsband`／`.filltag`／`.cmeta .cmr`）；页首改「回数学总览」，导语与页脚改成「只谈分类体系本身」。`math_taxonomy.py` 改三处 `desc`：线性代数「属大学与竞赛层（16 岁以上）」、微积分「教材里没有对应正文，属大学先修层」、微分方程「课标也只到导数与定积分，这一格先给定义与入口」，并把「定积分与累积」的归属列「微积分（它侧）」改成「微积分（教材外·选修层）」。字段（`mr`／`marble_hs`／`hs_sections`／`fill`）全部保留，对照页与报告照旧读。
+
+**读数**：102,717 → **94,688 字节**、A4 17 → **16 页**；概念行 69、块 3／分支 4／子分支 12／结构位 16 不变；页面里 `Marble`／`它侧`／`补位`／`条数`／`对照` 五个词出现次数全为 0；六道闸门 exit=0。
+
+**坑**：只改模板不够——`desc` 正文本身在写对照结论，不改数据页面照样出现「Marble」；验收要用 `h.count('Marble') == 0` 这种硬指标，不能只看模板有没有删。
+
+**影响面**：`scripts/math_taxonomy.py`、`scripts/build_math_taxonomy_page.py`、`output/web/math-taxonomy.html`、`docs/math-taxonomy.md`、`docs/DECISIONS.md`。未 push。

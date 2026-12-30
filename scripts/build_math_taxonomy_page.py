@@ -29,7 +29,6 @@ POSITIONS = MT.POSITIONS
 N_BRANCH = sum(len(b.get("branches") or []) for b in BLOCKS)
 N_SUB = sum(1 for _b, _br, _s in MT.iter_subs())
 N_POS = len(MT.collect_positions())
-HS = MT.hs_sub_counts()
 
 
 def esc(s):
@@ -68,16 +67,16 @@ def steps(text):
 
 
 def concept_meta(m):
-    """行下小字：教材出处 + Marble 对接（它那侧叫什么、落在什么能力上）。两样都缺就整行不出。"""
+    """行下小字：教材出处 + 选修口径。两样都缺就整行不出。
+
+    D-755：不再渲染 Marble 域/主题/evidence —— 那是「两边对照」的数据，
+    本页只做分类体系本身。数据字段（m['mr']）原样留在树里，给对照页继续用。
+    """
     if not isinstance(m, dict):
         return ""
     bits = []
     if (m.get("src") or "").strip():
         bits.append('<span class="csrc">出处 %s</span>' % esc(m["src"]))
-    mr = m.get("mr") or {}
-    if mr:
-        bits.append('<span class="cmr">Marble %s · %s<i>「%s」</i></span>'
-                    % (esc(mr.get("d", "")), esc(mr.get("n", "")), esc(mr.get("ev", ""))))
     el = (m.get("el") or "").strip()
     if el:
         bits.append('<span class="cel">选修 %s</span>' % esc(el))
@@ -119,18 +118,10 @@ def sub_body(s):
 
 
 def sub_card(s, i):
-    tag = '<span class="filltag">补位</span>' if s.get("fill") else ""
-    hs = HS.get(s["cn"])
-    band = ""
-    if hs:
-        band = '<div class="hsband"><span>高中 我 %d 节 %d 条</span>' % (hs[0], hs[1])
-        if s.get("marble_hs"):
-            band += '<span class="its">它侧高中 %d 条</span>' % len(s["marble_hs"])
-        band += "</div>"
     return ('<div class="card subc" id="%s">'
             '<span class="lvl">子分支</span>'
-            '<h4><span class="dot fill"></span>%s<i>%s</i>%s</h4>%s%s</div>'
-            % (slug("s", i), esc(s["cn"]), esc(s.get("en", "")), tag, band, sub_body(s)))
+            '<h4><span class="dot fill"></span>%s<i>%s</i></h4>%s</div>'
+            % (slug("s", i), esc(s["cn"]), esc(s.get("en", "")), sub_body(s)))
 
 
 def void_box(names, label, tag):
@@ -193,7 +184,7 @@ def block_section(b, i, br_i, sub_i):
         sub_i += 1
     h.append(void_box(empty,
                       "本学段没有内容，位置先留着",
-                      "理由同上：先占位、给定义、标最近的入口，不占条数。"))
+                      "理由同上：先占位、给定义、标最近的入口。"))
     h.append("</div></section>")
     return "".join(h), br_i, sub_i
 
@@ -296,14 +287,8 @@ CSS = """
   .subc h4{margin:0 0 4px;font-size:13.8px;font-weight:600;display:flex;
     align-items:center;gap:7px;line-height:1.5}
   .subc h4 i{font-style:normal;font-weight:400;font-size:10.6px;color:var(--muted)}
-  .filltag{font-size:10px;font-weight:400;color:#8a6a2e;background:#fbf3e2;
-    border:1px solid #ecd9b4;border-radius:999px;padding:0 6px;line-height:1.6}
   .subc p.sb{margin:0 0 5px;font-size:12.2px;color:#4a4a52;font-family:var(--kai);line-height:1.72}
   .subc p.sd{margin:0;font-size:11.9px;color:#6a6a72;font-family:var(--kai);line-height:1.74}
-  .hsband{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
-  .hsband span{font-size:10.6px;color:#2c5d63;background:#eef5f4;border:1px solid #d3e4e1;
-    border-radius:999px;padding:1px 7px;line-height:1.7;letter-spacing:.02em}
-  .hsband span.its{color:#7a4a2e;background:#fbf1ea;border-color:#ecd8cb}
 
   .covers{margin:7px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px}
   .covers .lbl{margin:0 4px 0 0;display:inline}
@@ -336,7 +321,6 @@ CSS = """
   .cmeta{display:block;font-size:10.7px;line-height:1.7;color:#8a8a92}
   .cmeta span{display:block}
   .cmeta .csrc{color:#6f6f77}
-  .cmeta .cmr{color:#5d6b7a}
   .cmeta .cel{color:#4b6b52}
   .cmeta i{font-style:normal;color:#8a8a92}
   .st{margin:0;padding:0;list-style:none}
@@ -407,7 +391,7 @@ HTML = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>数学结构总图 · 3 块 / %d 分支 / %d 子分支 / %d 结构位</title>
+<title>数学分类体系 · 3 块 / %d 分支 / %d 子分支 / %d 结构位</title>
 <style>
 %s
 %s
@@ -417,21 +401,20 @@ HTML = """<!DOCTYPE html>
 <div class="wrap">
 
 <div class="top">
-  <p class="kicker">数学 · 结构总图</p>
-  <a class="back" href="marble.html">← 回对照页（看条数与判定）</a>
+  <p class="kicker">数学 · 分类体系</p>
+  <a class="back" href="marble.html">← 回数学总览</a>
 </div>
 
 <h1>数学分成 3 个块、%d 个分支、%d 个子分支，还留着 %d 个结构位</h1>
-<p class="lede">这一页回答四个问题：<b>数学分成哪几块</b>、每一格<b>管什么</b>、里面那些概念
-<b>怎么做</b>、哪一格<b>先留着</b>。没有一个条数、没有一个判定——那些在
-<a href="marble.html">对照页</a>与三份报告里。分类口径、扩展办法与自检见
-<code>docs/math-taxonomy.md</code> 与 <code>scripts/math_taxonomy.py</code>。
+<p class="lede">这一页只回答一件事：<b>数学怎么分成块、分支、子分支</b>，每一格<b>管什么</b>、
+里面那些概念<b>怎么做</b>、哪一格<b>先留着</b>。这里只谈分类体系本身，不谈两边多少。
+分类口径、扩展办法与自检见 <code>docs/math-taxonomy.md</code> 与 <code>scripts/math_taxonomy.py</code>。
 %s</p>
 %s
 <ul class="legend">
-  <li><span class="dot fill"></span>子分支：本学段有内容，实际挂数据的是这一层</li>
-  <li><span class="dot ept"></span>结构位：位置先留着，本学段没有内容（不占条数）</li>
-  <li>灰色小牌：本学段的教学落点（册·单元），只写位置、不写条数</li>
+  <li><span class="dot fill"></span>子分支：本学段有内容，实际挂概念表的是这一层</li>
+  <li><span class="dot ept"></span>结构位：位置先留着，本学段没有内容</li>
+  <li>灰色小牌：本学段的教学落点（册·单元），只写位置</li>
 </ul>
 
 %s
@@ -463,8 +446,8 @@ HTML = """<!DOCTYPE html>
   分支从属关系按学科惯例排，子分支是能挂教学内容的那一层；虚线框是本学段还没开的分支，
   位置留着，将来往里填。
   这一页由 <code>scripts/build_math_taxonomy_page.py</code> 从 <code>scripts/math_taxonomy.py</code>
-  的 <code>BLOCKS</code> 与 <code>POSITIONS</code> 直接生成——只读名字、描述、落点、概念表与结构位定义，
-  不读任何条数。改树先跑 <code>python scripts/math_taxonomy.py</code>，六道闸门过了再出页。
+  的 <code>BLOCKS</code> 与 <code>POSITIONS</code> 直接生成——只读这一棵树本身：
+  名字、描述、落点、概念表与结构位定义。改树先跑 <code>python scripts/math_taxonomy.py</code>，六道闸门过了再出页。
 </footer>
 </div>
 </body>
