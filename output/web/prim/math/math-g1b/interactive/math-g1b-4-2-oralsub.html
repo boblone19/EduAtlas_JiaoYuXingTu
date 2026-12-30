@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>口算减法 · 互动课件（一年级下册 4.2）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>4.2 口算减法 · 互动课件</h1>
+ <div class="sub">人教版一年级下册 · 第四单元 100 以内的口算加、减法（教材第 47–49 页）｜ 减几个一在个位、减几个十在十位；个位不够减时，从十位借 1 个十（拆开一捆）</div></div>
+ <div class="crumb">配套节页：《4.2 口算减法》（一年级下册） ｜ “做一做”“小马过河”保留纸面，本课件用小棒与拆分演示算理</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 一年级下册 · 4.2 口算减法（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw,dash){const o={x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5};if(dash)o["stroke-dasharray"]=dash;return el("rect",o,p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const dis=!!o.dis;const g=el("g",{"data-act":act,style:"cursor:"+(dis?"default":"pointer")},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);if(dis)g.setAttribute("data-dis","1");rc(g,x,y,w,h,9,dis?"#f1f5f9":(on?"#0d9488":"#fff"),dis?"#e2e8f0":(on?"#0d9488":"#5eead4"),1.6);tx(g,x+w/2,y+h/2+(o.fs||14)/2-1,label,{"font-size":o.fs||14,"font-weight":700,fill:dis?"#94a3b8":(on?"#fff":"#0f766e"),"text-anchor":"middle"});return g;}
+function bundle(g,x,y,opt){opt=opt||{};const hl=opt.hl, gray=opt.gray;
+ rc(g,x,y,30,40,4,gray?"#e5e7eb":"#fde68a",hl?"#dc2626":(gray?"#9ca3af":"#b45309"),hl?2.4:1.4);
+ for(let i=0;i<5;i++)el("line",{x1:x+6+i*4.4,y1:y+6,x2:x+6+i*4.4,y2:y+33,stroke:gray?"#9ca3af":"#b45309","stroke-width":1.3},g);
+ el("line",{x1:x+2.5,y1:y+20,x2:x+27.5,y2:y+20,stroke:gray?"#6b7280":"#92400e","stroke-width":2.2},g);
+ if(gray)el("line",{x1:x+6,y1:y+34,x2:x+24,y2:y+6,stroke:"#dc2626","stroke-width":2.2},g);
+}
+function stick(g,x,y,opt){opt=opt||{};const hl=opt.hl, gray=opt.gray;
+ el("line",{x1:x,y1:y+3,x2:x,y2:y+37,stroke:gray?"#9ca3af":"#0284c7","stroke-width":hl?4.6:3.4,"stroke-linecap":"round"},g);
+ if(gray)el("line",{x1:x-4,y1:y+34,x2:x+4,y2:y+6,stroke:"#dc2626","stroke-width":2},g);
+ if(hl)el("circle",{cx:x,cy:y+20,r:9,fill:"none",stroke:"#dc2626","stroke-width":1.6,"stroke-dasharray":"3 2"},g);
+}
+function infoCard(g,x,y,w,h,title){rc(g,x,y,w,h,12,"#ffffff","#99f6e4",1.5);tx(g,x+16,y+25,title,{"font-size":14,"font-weight":900,fill:"#0f766e"});return y;}
+const COMP=[{a:35,b:2,kind:"one"},{a:35,b:20,kind:"ten"}];
+const SPLIT=[{a:35,b:22,tA:30,oA:5,tB:20,oB:2,ta:10,ob:3,res:13},{a:76,b:45,tA:70,oA:6,tB:40,oB:5,ta:30,ob:1,res:31}];
+const STEPS=[
+ {tab:"1 减在哪一位",title:"35−2 与 35−20：减几个一还是几个十",pill:"对比",desc:"选一道算式，点“下一步”，看小棒拿走的是个位的根、还是十位的捆。",tips:"减几个一在个位减，减几个十在十位减。",ruleTitle:"个位减 / 十位减",rule:"35−2：从 5 个一里拿走 2 个一，5−2=3，十位还是 3，得 33；35−20：从 3 个十里拿走 2 个十，3−2=1，个位还是 5，得 15。",scope:"对应教材第 47 页例 1：借书情境 35−2、35−20，“说一说有什么不同”。",cap:["看拿走什么","对数位","说得数"]},
+ {tab:"2 拆分口算",title:"35−22：拆成整十数和一位数",pill:"拆分",desc:"选 35−22 或 76−45，分步看个位相减、十位相减，再把两部分合起来。",tips:"个位够减时，可分别减再合。",ruleTitle:"拆分三步",rule:"35−22：个位 5−2=3，十位 30−20=10，再 10+3=13；76−45：6−5=1，70−40=30，30+1=31。",scope:"对应教材第 47 页“试一试”：35−22、76−45；“做一做”口算保留纸面。",cap:["拆成十和一","分别相减","合起来"]},
+ {tab:"3 退位减法",title:"36−8：个位不够减，拆开一捆",pill:"退位",desc:"看足球小棒：6 根减 8 根不够，拆开 1 捆变成 16 根，16−8=8，再和 2 捆合起来。",tips:"个位不够减，从十位借 1 个十（拆开一捆）。",ruleTitle:"借十当十",rule:"36−8：6 减 8 不够，从 30 里分出 10，与 6 合成 16；16−8=8，剩下 20，20+8=28。",scope:"对应教材第 48–49 页例 2：36 个足球借走 8 个，36−8=28。",cap:["个位不够","拆捆成16","合起来"]},
+ {tab:"4 随堂核对",title:"随堂核对（4 题）",pill:"练习",desc:"完成 4 道小题，答完显示得分与讲解。",tips:"看清减在个位还是十位；个位不够减要拆捆。",ruleTitle:"核对要点",rule:"一位数减在个位，整十数减在十位；两位数减两位数可拆分；个位不够减，从十位退 1 当 10。",scope:"对应本节日算理，第 48–49 页“做一做”“小马过河”保留纸面。",cap:["会对位","会拆分","会退位"]}
+];
+const QUIZ=[
+ {q:"35 - 2 =（ ）。",opts:["33","15","37"],ans:0,why:"从个位 5 里减 2：5-2=3，十位不变，得 33。"},
+ {q:"35 - 20 =（ ）。",opts:["55","15","33"],ans:1,why:"从十位 3 个十里减 2 个十：3-2=1，个位不变，得 15。"},
+ {q:"35 - 22 =（ ）。",opts:["13","17","23"],ans:0,why:"个位 5-2=3，十位 30-20=10，10+3=13。"},
+ {q:"36 - 8 =（ ）。",opts:["26","32","28"],ans:2,why:"6 减 8 不够，拆 1 捆成 16，16-8=8，20+8=28。"}
+];
+const state={step:0,m0:0,k0:0,m1:0,k1:0,k2:0,score:0,picks:{}};
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title,{"font-size":21,"font-weight":700});}
+function stem(g,t,step){rc(g,60,222,544,34,10,"#fff","#99f6e4",1.5);tx(g,78,245,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});if(step){btn(g,430,225,88,28,step.k>=step.max?"已完成":"下一步",step.next,null,false,{fs:13,dis:step.k>=step.max});btn(g,524,225,36,28,"重置",step.reset,null,false,{fs:13});}}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*17:567,l,{"font-size":14,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function msg(g,t,ok){rc(g,60,484,544,38,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);tx(g,332,509,t,{"font-size":14.5,"font-weight":900,"text-anchor":"middle",fill:ok?"#166534":"#0f766e"});}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function capList(g,kx,ky,caps,on){rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);caps.forEach((c,i)=>{const y=ky+92+i*72;const active=i===on;el("circle",{cx:kx+38,cy:y-5,r:11,fill:active?"#0d9488":"#ccfbf1"},g);tx(g,kx+38,y,String(i+1),{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:active?"#fff":"#0f766e"});wt(g,c,kx+58,y-12,196,18,12.5,active?"#0f766e":"#64748b");});}
+function decompCard(g,x,y,num,tens,ones,k,hi){
+ rc(g,x,y,280,58,10,"#f8fafc","#cbd5e1",1.4);
+ tx(g,x+16,y+37,String(num),{"font-size":20,"font-weight":900,fill:"#0f766e"});
+ tx(g,x+58,y+37,"=",{"font-size":18,"font-weight":800,fill:"#94a3b8"});
+ const tCol=(hi&&k>=2)?"#15803d":"#334155",oCol=(hi&&k>=1)?"#15803d":"#334155";
+ tx(g,x+80,y+37,String(tens),{"font-size":19,"font-weight":900,fill:tCol});
+ tx(g,x+122,y+37,"+",{"font-size":17,"font-weight":800,fill:"#94a3b8"});
+ tx(g,x+142,y+37,String(ones),{"font-size":19,"font-weight":900,fill:oCol});
+}
+/* Tab1 减在哪一位 */
+function d0(g){
+ const O=COMP[state.m0],k=state.k0,ten=O.kind==="ten";
+ stem(g,"选算式，看拿走的是根还是捆",{next:"next0",reset:"reset0",k,max:3});
+ COMP.forEach((e,i)=>btn(g,60+i*150,262,140,30,`35 - ${e.b}`,"m0",String(i),i===state.m0,{fs:14}));
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ const top=330;
+ if(!ten){
+  [84,120,156].forEach(x=>bundle(g,x,top));
+  for(let i=0;i<5;i++){const taken=k>=1&&i>=3;stick(g,192+i*11,top,{gray:taken,slash:taken});}
+  if(k>=1)rc(g,216,320,34,58,8,"none","#dc2626",2,"5 4");
+  if(k===0){tx(g,135,424,"3 个十",{"font-size":12.5,"font-weight":800,"text-anchor":"middle",fill:"#b45309"});tx(g,214,424,"5 个一",{"font-size":12.5,"font-weight":800,"text-anchor":"middle",fill:"#0284c7"});}
+  else tx(g,214,424,"5 个一拿走 2 个一",{"font-size":12.5,"font-weight":800,"text-anchor":"middle",fill:"#dc2626"});
+  if(k>=3)tx(g,216,452,"3 捆 3 根，就是 33",{"font-size":13.5,"font-weight":900,"text-anchor":"middle",fill:"#15803d"});
+ }else{
+  [84,120,156].forEach((x,i)=>{const taken=k>=1&&(i===1||i===2);bundle(g,x,top,{gray:taken});});
+  for(let i=0;i<5;i++)stick(g,192+i*11,top);
+  if(k>=1)rc(g,114,320,78,58,8,"none","#dc2626",2,"5 4");
+  if(k===0){tx(g,135,424,"3 个十",{"font-size":12.5,"font-weight":800,"text-anchor":"middle",fill:"#b45309"});tx(g,214,424,"5 个一",{"font-size":12.5,"font-weight":800,"text-anchor":"middle",fill:"#0284c7"});}
+  else tx(g,153,424,"3 个十拿走 2 个十",{"font-size":12.5,"font-weight":800,"text-anchor":"middle",fill:"#dc2626"});
+  if(k>=3)tx(g,216,452,"1 捆 5 根，就是 15",{"font-size":13.5,"font-weight":900,"text-anchor":"middle",fill:"#15803d"});
+ }
+ const y0=infoCard(g,372,304,212,160,"算式与算理");
+ const ans=ten?15:33;
+ tx(g,478,y0+54,k>=3?`35 - ${O.b} = ${ans}`:`35 - ${O.b} = ？`,{"font-size":20,"font-weight":900,"text-anchor":"middle",fill:k>=3?"#15803d":"#0f766e"});
+ const note=ten?(k===0?"20 是 2 个十，要从十位减。":(k===1?"十位 3 - 2 = 1，个位不变。":(k===2?"剩 1 个十和 5 个一。":"10 + 5 = 15。")))
+                     :(k===0?"2 是 2 个一，要从个位减。":(k===1?"个位 5 - 2 = 3，十位不变。":(k===2?"剩 3 个十和 3 个一。":"30 + 3 = 33。")));
+ wt(g,note,388,y0+86,184,18,13,k>=3?"#15803d":"#374151");
+ msg(g,k===0?(ten?"先看清 20 是 2 个十。":"先看清 2 是 2 个一。"):(k===1?(ten?"从十位拿走 2 捆。":"从个位拿走 2 根。"):(k===2?(ten?"十位剩 1 个十。":"个位剩 3 个一。"):`35-${O.b}=${ans}，相同数位相减。`)),k>=3);
+ const {kx,ky}=ctrl(g,"减在哪一位");capList(g,kx,ky,STEPS[0].cap,Math.min(k,2));
+ bar(g,"减几个一在个位，减几个十在十位；相同数位才能直接相减。",true);
+}
+/* Tab2 拆分口算 */
+function d1(g){
+ const S=SPLIT[state.m1],k=state.k1;
+ stem(g,"把两个数拆成整十数和一位数",{next:"next1",reset:"reset1",k,max:3});
+ SPLIT.forEach((e,i)=>btn(g,60+i*150,262,140,30,`${e.a} - ${e.b}`,"m1",String(i),i===state.m1,{fs:14}));
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ decompCard(g,76,312,S.a,S.tA,S.oA,k,true);
+ decompCard(g,76,382,S.b,S.tB,S.oB,k,true);
+ if(k>=3)tx(g,216,462,`${S.ta} + ${S.ob} = ${S.res}`,{"font-size":15,"font-weight":900,"text-anchor":"middle",fill:"#15803d"});
+ else tx(g,216,462,"先拆，再分别减，最后合起来",{"font-size":12.5,"text-anchor":"middle",fill:"#94a3b8"});
+ const y0=infoCard(g,372,304,212,160,"拆分三步");
+ let expr,note;
+ if(k===0){expr=`${S.a} - ${S.b} = ？`;note="把两个数都拆成整十数和一位数。";}
+ else if(k===1){expr=`${S.oA} - ${S.oB} = ${S.ob}`;note="先把个位上的数相减。";}
+ else if(k===2){expr=`${S.tA} - ${S.tB} = ${S.ta}`;note="再把整十数相减。";}
+ else{expr=`${S.ta} + ${S.ob} = ${S.res}`;note=`两部分合起来，得 ${S.res}。`;}
+ tx(g,478,y0+54,expr,{"font-size":19,"font-weight":900,"text-anchor":"middle",fill:k>=3?"#15803d":"#0f766e"});
+ wt(g,note,388,y0+84,184,18,13,k>=3?"#15803d":"#374151");
+ if(k>=1)wt(g,`个位：${S.oA}-${S.oB}=${S.ob}`,388,y0+110,184,17,12.5,"#0f766e");
+ if(k>=2)wt(g,`十位：${S.tA}-${S.tB}=${S.ta}`,388,y0+132,184,17,12.5,"#0f766e");
+ msg(g,k===0?"拆成整十数和一位数。":(k===1?"个位相减。":(k===2?"整十数相减。":`${S.a}-${S.b}=${S.res}。`)),k>=3);
+ const {kx,ky}=ctrl(g,"拆分口算");capList(g,kx,ky,STEPS[1].cap,Math.min(k,2));
+ bar(g,"个位够减时：个位减个位、整十减整十，再把得数合起来。",true);
+}
+/* Tab3 退位 36-8 */
+function d2(g){
+ const k=state.k2;
+ stem(g,"36 个足球，借走 8 个",{next:"next2",reset:"reset2",k,max:3});
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ const top=334;
+ const tenCount=k>=1?2:3;
+ const tenCx=80+(30+(tenCount-1)*36)/2;
+ tx(g,tenCx,322,"十位",{"font-size":12,"font-weight":800,"text-anchor":"middle",fill:"#b45309"});
+ for(let i=0;i<tenCount;i++)bundle(g,80+i*36,top);
+ rc(g,190,306,166,128,10,"#fff",k===0?"#f59e0b":(k===1?"#dc2626":"#f59e0b"),k===1?2.2:1.6,k===1?"6 4":"");
+ tx(g,273,322,"个位",{"font-size":12,"font-weight":800,"text-anchor":"middle",fill:"#b45309"});
+ if(k===0){
+  for(let i=0;i<6;i++)stick(g,214+i*11,top);
+  tx(g,241,402,"6 根，不够减 8",{"font-size":12,"font-weight":800,"text-anchor":"middle",fill:"#dc2626"});
+  tx(g,tenCx,402,"3 个十",{"font-size":12,"font-weight":800,"text-anchor":"middle",fill:"#b45309"});
+ }else if(k===1){
+  for(let i=0;i<16;i++)stick(g,200+i*8.2,top);
+  tx(g,273,402,"拆开 1 捆 → 16 根",{"font-size":11.5,"font-weight":800,"text-anchor":"middle",fill:"#b45309"});
+  tx(g,tenCx,402,"从 30 里分出 10",{"font-size":11,"font-weight":800,"text-anchor":"middle",fill:"#b45309"});
+ }else if(k===2){
+  for(let i=0;i<16;i++){const taken=i<8;stick(g,200+i*8.2,top,{gray:taken,slash:taken});}
+  rc(g,194,320,72,58,8,"none","#dc2626",2,"5 4");
+  tx(g,273,402,"16 - 8 = 8",{"font-size":14,"font-weight":900,"text-anchor":"middle",fill:"#15803d"});
+  tx(g,tenCx,402,"剩 2 个十",{"font-size":12,"font-weight":800,"text-anchor":"middle",fill:"#b45309"});
+ }else{
+  for(let i=0;i<8;i++)stick(g,224+i*11,top);
+  tx(g,273,402,"个位 8 根",{"font-size":12,"font-weight":800,"text-anchor":"middle",fill:"#0284c7"});
+  tx(g,tenCx,402,"2 个十",{"font-size":12,"font-weight":800,"text-anchor":"middle",fill:"#15803d"});
+  tx(g,216,456,"2 捆 8 根，就是 28",{"font-size":13.5,"font-weight":900,"text-anchor":"middle",fill:"#15803d"});
+ }
+ const y0=infoCard(g,372,304,212,160,"退位算理");
+ const expr=k===0?"36 - 8 = ？":(k===1?"36 = 20 + 16":(k===2?"16 - 8 = 8":"20 + 8 = 28"));
+ tx(g,478,y0+54,expr,{"font-size":19,"font-weight":900,"text-anchor":"middle",fill:k>=3?"#15803d":"#0f766e"});
+ const note=k===0?"个位 6 减 8，不够减。":(k===1?"从 30 里分出 10，和 6 合成 16。":(k===2?"16 减 8 得 8，拿走 8 根。":"2 个十和 8 个一，是 28。"));
+ wt(g,note,388,y0+84,184,18,13,k>=3?"#15803d":"#374151");
+ if(k>=3)wt(g,"36 - 8 = 28。",388,y0+130,184,18,14,"#15803d");
+ msg(g,k===0?"个位不够减，怎么办？":(k===1?"拆开 1 捆，变成 16 根。":(k===2?"16-8=8。":"20+8=28。")),k>=3);
+ const {kx,ky}=ctrl(g,"退位减");capList(g,kx,ky,STEPS[2].cap,Math.min(k,2));
+ bar(g,"个位不够减，从十位退 1 当 10；十位退 1 后要少 1 个十。",true);
+}
+function draw(g,i){card(g);if(i===0)d0(g);else if(i===1)d1(g);else if(i===2)d2(g);else d3(g);}
+function d3(g){
+ stem(g,"随堂核对在下方，答完看得分");
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ tx(g,332,372,"请向下滚动，完成 4 道小题",{"font-size":18,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ tx(g,332,404,"看清数位，不够减就拆捆。",{"font-size":14,"text-anchor":"middle",fill:"#64748b"});
+ msg(g,"减几个一在个位，减几个十在十位，退位别忘十位少 1。",true);
+ const {kx,ky}=ctrl(g,"核对");capList(g,kx,ky,STEPS[3].cap,0);
+ bar(g,"做完后可切回前三个标签再动手摆一摆。",true);
+}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.dataset.dis==="1")return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="m0"){state.m0=Number(v);state.k0=0;render();}
+ else if(a==="next0"){if(state.k0<3){state.k0++;render();}}
+ else if(a==="reset0"){state.k0=0;render();}
+ else if(a==="m1"){state.m1=Number(v);state.k1=0;render();}
+ else if(a==="next1"){if(state.k1<3){state.k1++;render();}}
+ else if(a==="reset1"){state.k1=0;render();}
+ else if(a==="next2"){if(state.k2<3){state.k2++;render();}}
+ else if(a==="reset2"){state.k2=0;render();}
+});
+render();
+</script>
+</body>
+</html>
