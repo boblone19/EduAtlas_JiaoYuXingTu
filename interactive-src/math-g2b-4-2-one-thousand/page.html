@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一千 · 互动课件（二年级下册 4.2）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>4.2 一千</h1>
+ <div class="sub">人教版二年级下册 · 万以内数的认识（教材第 43 页）｜ 999 再添 1 是一千；10 个一百是一千；一千写作 1000、读作一千，千位上的 1 表示 1 个千，三个 0 分别占百位、十位、个位。</div></div>
+ <div class="crumb">配套节页：《4.2 一千》（二年级下册） ｜ 纸面练习保留</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 二年级下册 · 4.2 一千（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw,dash){const o={x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5};if(dash)o["stroke-dasharray"]=dash;return el("rect",o,p);}
+function circ(p,cx,cy,r,f,s,sw){return el("circle",{cx,cy,r,fill:f||"#fff",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const dis=!!o.dis;const g=el("g",{"data-act":act,style:"cursor:"+(dis?"default":"pointer")},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);if(dis)g.setAttribute("data-dis","1");rc(g,x,y,w,h,9,dis?"#f1f5f9":(on?"#0d9488":"#fff"),dis?"#e2e8f0":(on?"#0d9488":"#5eead4"),1.6);tx(g,x+w/2,y+h/2+(o.fs||14)/2-1,label,{"font-size":o.fs||14,"font-weight":700,fill:dis?"#94a3b8":(on?"#fff":"#0f766e"),"text-anchor":"middle"});return g;}
+const STEPS=[
+ {tab:"1 连续进位",title:"999 添 1 是一千",pill:"拨一拨",desc:"在计数器上看 999 添 1：个位、十位、百位依次满十进一，最后千位上拨 1 个珠。",tips:"哪一位满 10，就向前一位进 1；进位后这一位写 0。",ruleTitle:"连续进位",rule:"999 + 1 = 1000；个、十、百三位连续满十进一。",scope:"对应教材第 43 页计数器图。",cap:["999","个位进一","十位进一","百位进一"]},
+ {tab:"2 百与十",title:"10 个一百、100 个十都是一千",pill:"数一数",desc:"切换两种数法，看 10 个一百是 1000，100 个十也是 1000。",tips:"一百一百地数 10 次，和一十一十地数 100 次，结果相同。",ruleTitle:"计数单位",rule:"10 个 100 = 1000；100 个 10 = 1000。",scope:"对应教材第 43 页做一做。",cap:["10个百","100个十"]},
+ {tab:"3 读写与位值",title:"1000 的写作、读作与 0",pill:"认数位",desc:"点选千、百、十、个位，看 1000 中“1”和三个“0”分别表示什么。",tips:"千位的 1 表示 1 个千；其余数位没有珠子，要用 0 占位。",ruleTitle:"位值",rule:"1000 写作 1000，读作一千；1 在千位。",scope:"对应教材第 43 页。",cap:["千位1","百位0","十位0","个位0"]},
+ {tab:"4 随堂核对",title:"随堂核对（4 题）",pill:"练习",desc:"完成 4 道小题，答完显示得分与讲解。",tips:"想连续进位、计数单位和读数。",ruleTitle:"核对要点",rule:"进位、组成、读数。",scope:"对应本节日与练习，纸面练习保留。",cap:["会进位","懂单位","会读数"]}
+];
+const QUIZ=[
+ {q:"999 再添 1 是多少？",opts:["999","1001","1000"],ans:2,why:"个位、十位、百位连续满十进一，得到 1000。"},
+ {q:"10 个一百是多少？",opts:["一千","一百","一万"],ans:0,why:"一百一百地数，10 个一百是一千。"},
+ {q:"1000 里面有多少个 10？",opts:["100 个","10 个","1000 个"],ans:0,why:"100 个十是 1000（100×10=1000）。"},
+ {q:"1000 读作什么？",opts:["一零零零","1000","一千"],ans:2,why:"读数用汉字，1000 读作一千；1000 是写法。"}
+];
+const DIG=[["千位",3],["百位",2],["十位",1],["个位",0]];
+const MEAN=[
+ "千位上的 1 表示 1 个千，就是 1000。",
+ "百位上是 0：一个百也没有，0 用来占位。",
+ "十位上是 0：一个十也没有，0 用来占位。",
+ "个位上是 0：一个一也没有，0 用来占位。"
+];
+const state={step:0,k0:0,m1:0,d3:0,score:0,picks:{}};
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title,{"font-size":21,"font-weight":700});}
+function stem(g,t,step){rc(g,60,222,544,34,10,"#fff","#99f6e4",1.5);tx(g,78,245,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});if(step){btn(g,430,225,88,28,step.k>=step.max?"已完成":"下一步",step.next,null,false,{fs:13,dis:step.k>=step.max});btn(g,524,225,36,28,"重置",step.reset,null,false,{fs:13});}}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*17:567,l,{"font-size":14,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function msg(g,t,ok){rc(g,60,484,544,38,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);tx(g,332,509,t,{"font-size":14,"font-weight":900,"text-anchor":"middle",fill:ok?"#166534":"#0f766e"});}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function capList(g,kx,ky,caps,on){rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);caps.forEach((c,i)=>{const y=ky+92+i*60;const active=i===on;el("circle",{cx:kx+38,cy:y-5,r:11,fill:active?"#0d9488":"#ccfbf1"},g);tx(g,kx+38,y,String(i+1),{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:active?"#fff":"#0f766e"});wt(g,c,kx+58,y-12,196,18,12.5,active?"#0f766e":"#64748b");});}
+/* 四档计数器：digits=[千,百,十,个]，hl 高亮档（-1无），tenRed 临时满十档 */
+function counter4(g,cx,digits,hl,tenRed){
+ const xs=[cx-105,cx-35,cx+35,cx+105],base=432;
+ if(hl>=0){rc(g,xs[hl]-25,306,50,138,10,"#fffbeb","#f59e0b",1.8);}
+ xs.forEach((x,di)=>{
+  el("line",{x1:x,y1:312,x2:x,y2:base,stroke:"#94a3b8","stroke-width":3},g);
+  const cnt=digits[di];
+  for(let j=0;j<cnt;j++){const cy=base-10-j*13;const red=(tenRed===di&&j===cnt-1);circ(g,x,cy,7.5,red?"#dc2626":"#fb923c",red?"#991b1b":"#c2410c",1.3);}
+  rc(g,x-27,446,54,22,5,"#fef3c7","#d97706",1.3);
+  tx(g,x,462,DIG[di][0],{"font-size":12.5,"font-weight":800,"text-anchor":"middle",fill:"#92400e"});
+ });
+}
+/* Tab1 连续进位 */
+function d0(g){
+ const k=state.k0;
+ stem(g,"999 添 1，看连续进位",{next:"next0",reset:"reset0",k,max:3});
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ let digits,hl=-1,ten=-1,txt;
+ if(k===0){digits=[0,9,9,9];txt="999：百位 9、十位 9、个位 9，再添 1 个一。";}
+ if(k===1){digits=[0,9,9,10];hl=3;ten=3;txt="个位 9+1=10，满十向十位进 1，个位写 0。";}
+ if(k===2){digits=[0,9,10,0];hl=2;ten=2;txt="十位 9+1=10，满十向百位进 1，十位写 0。";}
+ if(k===3){digits=[1,0,0,0];hl=0;txt="百位 9+1=10，向千位进 1：1000。";}
+ counter4(g,200,digits,hl,ten);
+ msg(g,txt,k===3);
+ const {kx,ky}=ctrl(g,"连续进位");capList(g,kx,ky,STEPS[0].cap,k);
+ bar(g,"哪一位满 10，就向前一位进 1，本位写 0。",true);
+}
+/* 百板 */
+function board(g,x,y,s){rc(g,x,y,s,s,3,"#fff","#0d9488",1.4);for(let i=1;i<10;i++){const p=x+i*s/10;el("line",{x1:p,y1:y+2,x2:p,y2:y+s-2,stroke:"#99f6e4","stroke-width":0.7},g);const q=y+i*s/10;el("line",{x1:x+2,y1:q,x2:x+s-2,y2:q,stroke:"#99f6e4","stroke-width":0.7},g);}}
+/* Tab2 */
+function d1(g){
+ stem(g,"换一种数法");
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ btn(g,80,308,130,28,"10 个 100","m1","0",state.m1===0,{fs:13});
+ btn(g,220,308,130,28,"100 个 10","m1","1",state.m1===1,{fs:13});
+ if(state.m1===0){
+  const s=34,gap=10,tw=10*s+9*gap,x0=(604-tw)/2,y=344;
+  for(let i=0;i<10;i++)board(g,x0+i*(s+gap),y,s);
+  rc(g,96,392,472,42,10,"#f0fdfa","#99f6e4",1.4);
+  tx(g,332,419,"10 个一百是 1000，也就是一千",{"font-size":16,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+  tx(g,332,455,"一百、二百……一千，一共数 10 次。",{"font-size":13,"font-weight":700,"text-anchor":"middle",fill:"#64748b"});
+ }else{
+  const x0=108,y0=344;
+  for(let r=0;r<10;r++)for(let c=0;c<10;c++){
+    circ(g,x0+c*15,y0+r*11,2.8,"#16a34a","#15803d",0.8);
+  }
+  tx(g,175,462,"100 个十（每点表示 1 个十）",{"font-size":12.5,"font-weight":800,"text-anchor":"middle",fill:"#15803d"});
+  rc(g,272,332,304,112,12,"#f0fdfa","#99f6e4",1.5);
+  tx(g,424,360,"10 行 × 每行 10 个十",{"font-size":13.5,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+  tx(g,424,394,"100 × 10 = 1000",{"font-size":19,"font-weight":900,"text-anchor":"middle",fill:"#15803d"});
+  tx(g,424,424,"100 个十合起来是一千",{"font-size":13,"font-weight":700,"text-anchor":"middle",fill:"#374151"});
+ }
+ msg(g,state.m1===0?"10 个 100 合起来是 1000。":"100 个 10 合起来也是 1000。",true);
+ const {kx,ky}=ctrl(g,"计数单位");capList(g,kx,ky,STEPS[1].cap,state.m1);
+ bar(g,"10 个一百是一千；100 个十也是一千。",true);
+}
+/* Tab3 */
+function d2(g){
+ stem(g,"点数位，看“1”和“0”");
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ counter4(g,180,[1,0,0,0],state.d3,-1);
+ DIG.forEach((d,i)=>{const x=330+(i%2)*122,y=310+Math.floor(i/2)*34;btn(g,x,y,112,28,d[0],"d3",String(i),state.d3===i,{fs:13});});
+ rc(g,330,382,234,84,12,"#fffbeb","#fde68a",1.5);
+ tx(g,447,408,DIG[state.d3][0]+"上的数",{"font-size":14,"font-weight":900,"text-anchor":"middle",fill:"#92400e"});
+ wt(g,MEAN[state.d3],344,430,208,17,12.5,"#78350f");
+ msg(g,"写作 1000，读作一千。",true);
+ const {kx,ky}=ctrl(g,"位值");capList(g,kx,ky,STEPS[2].cap,state.d3);
+ bar(g,"1 在千位表示 1 个千；三个 0 占位。",true);
+}
+function d3(g){
+ stem(g,"随堂核对在下方，答完看得分");
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ tx(g,332,372,"请向下滚动，完成 4 道小题",{"font-size":18,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ tx(g,332,404,"想连续进位和计数单位。",{"font-size":14,"text-anchor":"middle",fill:"#64748b"});
+ msg(g,"做完后可切回前面再拨一拨。",true);
+ const {kx,ky}=ctrl(g,"核对");capList(g,kx,ky,STEPS[3].cap,0);
+ bar(g,"999 添 1 是 1000，10 个百是一千。",true);
+}
+function draw(g,i){card(g);if(i===0)d0(g);else if(i===1)d1(g);else if(i===2)d2(g);else d3(g);}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.dataset.dis==="1")return;const a=b.dataset.act;
+ if(a==="next0"){if(state.k0<3){state.k0++;render();}}
+ else if(a==="reset0"){state.k0=0;render();}
+ else if(a==="m1"){state.m1=Number(b.dataset.val);render();}
+ else if(a==="d3"){state.d3=Number(b.dataset.val);render();}
+});
+render();
+</script>
+</body>
+</html>
