@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>读一读时间 · 互动课件（二年级下册 1.2）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>1.2 读一读时间</h1>
+ <div class="sub">人教版二年级下册 · 时间在哪里（教材第 4 页）｜ 先看时针走过几，就是几时；再看分针从 12 起转了多少个小格，就是几时多少分。4:05、4:30（4 时半）、4:45；时针快到下一个数时，还没走满一大格，仍是前一个时。</div></div>
+ <div class="crumb">配套节页：《1.2 读一读》（二年级下册） ｜ 纸面练习保留</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 二年级下册 · 1.2 读一读（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw,dash){const o={x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5};if(dash)o["stroke-dasharray"]=dash;return el("rect",o,p);}
+function circ(p,cx,cy,r,f,s,sw){return el("circle",{cx,cy,r,fill:f||"#fff",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const dis=!!o.dis;const g=el("g",{"data-act":act,style:"cursor:"+(dis?"default":"pointer")},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);if(dis)g.setAttribute("data-dis","1");rc(g,x,y,w,h,9,dis?"#f1f5f9":(on?"#0d9488":"#fff"),dis?"#e2e8f0":(on?"#0d9488":"#5eead4"),1.6);tx(g,x+w/2,y+h/2+(o.fs||14)/2-1,label,{"font-size":o.fs||14,"font-weight":700,fill:dis?"#94a3b8":(on?"#fff":"#0f766e"),"text-anchor":"middle"});return g;}
+const STEPS=[
+ {tab:"1 从4时数起",title:"从 4 时开始数分钟",pill:"读一读",desc:"分针从 12 起转了多少个小格，就是 4 时多少分；拨到 5 分、30 分、45 分看一看。",tips:"先看时针走过 4，再数分针小格。",ruleTitle:"读时方法",rule:"先读时（时针），再读分（分针小格数）。",scope:"对应教材第 4 页读一读。",cap:["4:05 走5小格","4:30 走30小格","4:45 走45小格","4时半=30分"]},
+ {tab:"2 试一试",title:"读出下面四个钟",pill:"试一试",desc:"选一个钟，先自己读，再点“显示答案”核对。",tips:"时针在两个数之间，取走过的前一个数。",ruleTitle:"读时要点",rule:"时针走过几就是几时，分针数小格。",scope:"对应教材第 4 页试一试。",cap:["9:10","3:15","10:55","4:05"]},
+ {tab:"3 快到整时",title:"快到下一个整时",pill:"易错",desc:"时针快到 11、分针指 11，还没走到 11，仍是 10 时多；对比正好 11 时。",tips:"时针没走过 11，就不能读成 11 时。",ruleTitle:"易错提醒",rule:"快到整时，仍是前一个时的几十几分。",scope:"对应教材第 4 页试一试左下钟。",cap:["10:55 快到11","11:00 正好11"]},
+ {tab:"4 随堂核对",title:"随堂核对（4 题）",pill:"练习",desc:"完成 4 道小题，答完显示得分与讲解。",tips:"先看时针，再数分针。",ruleTitle:"核对要点",rule:"认时针、数小格、辨整时。",scope:"对应本节日与练习，纸面练习保留。",cap:["会读时","会数格","辨陷阱"]}
+];
+const QUIZ=[
+ {q:"时针在 9 和 10 之间，分针指向 2，这时是？",opts:["10 时 10 分","9 时 10 分","9 时 2 分"],ans:1,why:"时针走过 9 是 9 时多；分针指 2 是 2×5=10 分，即 9:10。"},
+ {q:"时针在 3 和 4 之间，分针指向 3，这时是？",opts:["3 时 3 分","4 时 15 分","3 时 15 分"],ans:2,why:"时针走过 3 是 3 时多；分针指 3 是 3×5=15 分，即 3:15。"},
+ {q:"时针快到 11，分针指向 11，这时是？",opts:["11 时 55 分","10 时 55 分","11 时"],ans:1,why:"时针还没走过 11，仍是 10 时多；分针 11×5=55 分，即 10:55。"},
+ {q:"4 时 45 分时，分针指向几？",opts:["9","6","4"],ans:0,why:"45÷5=9，分针指向 9；指向 6 是 30 分。"}
+];
+const CLOCKS=[{h:9,m:10,a:"9 时 10 分"},{h:3,m:15,a:"3 时 15 分"},{h:10,m:55,a:"10 时 55 分"},{h:4,m:5,a:"4 时 05 分"}];
+const state={step:0,k1:5,p2:0,show2:false,score:0,picks:{}};
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title,{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,34,10,"#fff","#99f6e4",1.5);tx(g,78,245,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*17:567,l,{"font-size":14,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function msg(g,t,ok){rc(g,60,484,544,38,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);tx(g,332,509,t,{"font-size":14.5,"font-weight":900,"text-anchor":"middle",fill:ok?"#166534":"#0f766e"});}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function capList(g,kx,ky,caps,on){rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);caps.forEach((c,i)=>{const y=ky+92+i*60;const active=i===on;el("circle",{cx:kx+38,cy:y-5,r:11,fill:active?"#0d9488":"#ccfbf1"},g);tx(g,kx+38,y,String(i+1),{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:active?"#fff":"#0f766e"});wt(g,c,kx+58,y-12,196,18,12.5,active?"#0f766e":"#64748b");});}
+function polar(cx,cy,r,deg){const a=deg*Math.PI/180;return [cx+r*Math.sin(a),cy-r*Math.cos(a)];}
+function hand(g,cx,cy,deg,len,w,color){const [x,y]=polar(cx,cy,len,deg);el("line",{x1:cx,y1:cy,x2:x,y2:y,stroke:color,"stroke-width":w,"stroke-linecap":"round"},g);}
+function clock(g,cx,cy,R,h,m,o){
+ o=o||{};
+ circ(g,cx,cy,R+7,"#ffedd5","#fdba74",1.5);
+ circ(g,cx,cy,R,"#ffffff","#7dd3fc",3);
+ for(let i=0;i<60;i++){const a=i*6,major=i%5===0;const [x1,y1]=polar(cx,cy,major?R-11:R-6,a);const [x2,y2]=polar(cx,cy,R-2,a);el("line",{x1,y1,x2,y2,stroke:major?"#334155":"#94a3b8","stroke-width":major?2:1},g);}
+ for(let n=1;n<=12;n++){const [x,y]=polar(cx,cy,R-24,n*30);tx(g,x,y+4.5,String(n),{"font-size":R<50?10:13,"font-weight":800,"text-anchor":"middle",fill:"#1f2937"});}
+ hand(g,cx,cy,(h%12)*30+m*0.5,R-34,5,"#dc2626");
+ hand(g,cx,cy,m*6,R-18,3.6,"#1d4ed8");
+ circ(g,cx,cy,5,"#fbbf24","#b45309",1.4);
+}
+function d0(g){
+ const m=state.k1;
+ stem(g,"从 4 时开始，分针走了多少小格");
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ clock(g,172,386,74,4,m);
+ btn(g,272,310,96,30,"4:05","k1","5",m===5,{fs:13});
+ btn(g,380,310,96,30,"4:30","k1","30",m===30,{fs:13});
+ btn(g,488,310,102,30,"4:45","k1","45",m===45,{fs:13});
+ rc(g,272,352,318,56,12,"#f0fdfa","#99f6e4",1.5);
+ tx(g,431,389,"4:"+String(m).padStart(2,"0"),{"font-size":28,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+ const note=m===5?"分针走 5 个小格，是 4 时 5 分。":(m===30?"分针走 30 个小格到 6，是 4 时 30 分，也叫 4 时半。":"分针走 45 个小格到 9，是 4 时 45 分。");
+ wt(g,note,272,425,318,18,12.5,"#374151");
+ msg(g,"分针从 12 转了几个小格，就是 4 时多少分。",true);
+ const {kx,ky}=ctrl(g,"读一读");capList(g,kx,ky,STEPS[0].cap,m===5?0:(m===30?1:2));
+ bar(g,"先看时针走过 4，再数分针小格。",true);
+}
+function d1(g){
+ const i=state.p2,c=CLOCKS[i];
+ stem(g,"先自己读，再点显示答案");
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ clock(g,170,386,72,c.h,c.m);
+ const xs=[262,420],ys=[310,346];
+ CLOCKS.forEach((cc,k)=>{const x=xs[k%2],y=ys[Math.floor(k/2)];btn(g,x,y,150,30,"第 "+(k+1)+" 个钟","p2",String(k),i===k,{fs:13});});
+ rc(g,262,380,308,44,12,state.show2?"#f0fdf4":"#f8fafc",state.show2?"#86efac":"#cbd5e1",1.5);
+ if(state.show2){tx(g,416,410,c.a,{"font-size":21,"font-weight":900,"text-anchor":"middle",fill:"#15803d"});}
+ else{tx(g,416,408,"先读一读，再点下方按钮",{"font-size":13.5,"text-anchor":"middle",fill:"#94a3b8"});}
+ btn(g,262,430,308,30,state.show2?"隐藏答案":"显示答案","show2",null,false,{fs:14});
+ msg(g,state.show2?("答案："+c.a+"。时针走过几就是几时。"):"选一个钟，读出时间后点“显示答案”。",state.show2);
+ const {kx,ky}=ctrl(g,"试一试");capList(g,kx,ky,STEPS[1].cap,i);
+ bar(g,"时针在两数之间，取走过的前一个数。",true);
+}
+function d2(g){
+ stem(g,"比一比：10:55 和 11:00");
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ clock(g,170,380,56,10,55);
+ clock(g,430,380,56,11,0);
+ tx(g,170,452,"10:55（快到 11 时）",{"font-size":14,"font-weight":900,"text-anchor":"middle",fill:"#b45309"});
+ tx(g,430,452,"11:00（正好 11 时）",{"font-size":14,"font-weight":900,"text-anchor":"middle",fill:"#15803d"});
+ msg(g,"时针还没走过 11，仍是 10 时多；分针指 11 是 55 分。",true);
+ const {kx,ky}=ctrl(g,"易错提醒");capList(g,kx,ky,STEPS[2].cap,0);
+ bar(g,"快到下一个整时，也还是前一个时的几十几分。",true);
+}
+function draw(g,i){card(g);if(i===0)d0(g);else if(i===1)d1(g);else if(i===2)d2(g);else d3(g);}
+function d3(g){
+ stem(g,"随堂核对在下方，答完看得分");
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ tx(g,332,372,"请向下滚动，完成 4 道小题",{"font-size":18,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ tx(g,332,404,"先看时针，再数分针。",{"font-size":14,"text-anchor":"middle",fill:"#64748b"});
+ msg(g,"读完后可切回前面再拨一拨。",true);
+ const {kx,ky}=ctrl(g,"核对");capList(g,kx,ky,STEPS[3].cap,0);
+ bar(g,"注意“快到整时”的陷阱。",true);
+}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.dataset.dis==="1")return;const a=b.dataset.act;
+ if(a==="k1"){state.k1=Number(b.dataset.val);render();}
+ else if(a==="p2"){state.p2=Number(b.dataset.val);state.show2=false;render();}
+ else if(a==="show2"){state.show2=!state.show2;render();}
+});
+render();
+</script>
+</body>
+</html>
