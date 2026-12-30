@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>购物方案（打折与满减） · 互动课件（六年级下册 2.5）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>2.5 解决问题：购物方案（百分数（二））</h1>
+ <div class="sub">人教版六年级下册 · 第二单元 百分数（二）（教材第 12–14 页例 5 与练习二）｜ 同样一件商品，“打折”和“每满 100 元减 50 元”是两种不同算法：打折按全部价格乘折扣率，满减先数整百元、零头不优惠，要分别算出实付再比较。</div></div>
+ <div class="crumb">配套节页：《2.5 解决问题》（六年级下册） ｜ 教材练习二纸面保留</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 六年级下册 · 2.5 购物方案（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw,dash){const o={x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5};if(dash)o["stroke-dasharray"]=dash;return el("rect",o,p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈−✗✓]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const dis=!!o.dis;const g=el("g",{"data-act":act,style:"cursor:"+(dis?"default":"pointer")},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);if(dis)g.setAttribute("data-dis","1");rc(g,x,y,w,h,9,dis?"#f1f5f9":(on?"#0d9488":"#fff"),dis?"#e2e8f0":(on?"#0d9488":"#5eead4"),1.6);tx(g,x+w/2,y+h/2+(o.fs||14)/2-1,label,{"font-size":o.fs||14,"font-weight":700,fill:dis?"#94a3b8":(on?"#fff":"#0f766e"),"text-anchor":"middle"});return g;}
+const STEPS=[
+ {tab:"1 读懂两种优惠",title:"打折 与 每满100减50",pill:"模型",desc:"先弄清两种促销各自怎么算：打折按比例，满减只减整百部分。",tips:"“每满100减50”不是全场打五折。",ruleTitle:"两种算法",rule:"打折：现价 = 原价 × 折扣率；满减：先数总价里有几个整百，每个 100 减固定金额，不足 100 的零头不减。",scope:"教材第 12 页例 5 阅读与理解。",cap:["打折","满减","零头"]},
+ {tab:"2 例5 算一算",title:"230 元裙子，两个商场",pill:"例题",desc:"A 商场打五五折，B 商场“每满100元减50元”，各应付多少？选哪个更省？",tips:"满减先看有几个 100，再减几个 50。",ruleTitle:"例 5 解答",rule:"A：230×55%=126.5（元）；B：230−50×2=130（元）；126.5＜130，选 A 商场。",scope:"教材第 12 页例 5。",cap:["算 A","算 B","比较"]},
+ {tab:"3 换个价格比一比",title:"同一套规则，换标价",pill:"探究",desc:"点上方标价，比较 A 五五折与 B 每满100减50 的实付，看谁更省。",tips:"谁更划算随标价变化，不能一概而论。",ruleTitle:"换价探究",rule:"打折对全部金额按 55% 付款；满减只减整百部分。分别算出实付，再比较差额。",scope:"课件探究，非教材原题。",cap:["选标价","比实付","看规律"]},
+ {tab:"4 随堂核对",title:"随堂核对（4 题）",pill:"练习",desc:"完成 4 道小题，答完显示得分与讲解。",tips:"先分清是打折还是满减，再列式。",ruleTitle:"核对要点",rule:"满减数整百、零头不优惠；打折用原价乘折扣率；比较后再选商场。",scope:"课件内核对；教材练习二纸面保留。",cap:["读题","列式","选择"]}
+];
+const QUIZ=[
+ {q:"“每满 100 元减 50 元”，标价 230 元时一共减（　）元。",opts:["50","100","150","115"],ans:1,why:"230 里有 2 个 100，减 2×50=100 元；余下 30 元是零头，不优惠。"},
+ {q:"230 元的裙子在 A 商场打五五折，应付（　）元。",opts:["126.5","115","130","120"],ans:0,why:"五五折就是按原价的 55% 付款：230×55%=126.5（元）。"},
+ {q:"例 5 中，选择（　）更省钱。",opts:["A 商场（126.5 元）","B 商场（130 元）","两个商场一样","无法比较"],ans:0,why:"126.5＜130，A 商场少付 3.5 元，所以选 A。"},
+ {q:"做一做：120 元运动鞋，A 店每满100减40、B 店打六折，两店相差（　）元。",opts:["8","12","40","48"],ans:0,why:"A：120−40=80 元（1 个 100）；B：120×60%=72 元；80−72=8 元，B 店更便宜。"}
+];
+const state={step:0,k0:0,k1:0,price:230,score:0,picks:{}};
+const PRICES=[100,120,200,230];
+function fmt(v){return Number.isInteger(v)?String(v):v.toFixed(1);}
+function calc(p){const A=+(p*0.55).toFixed(2);const n=Math.floor(p/100);const B=p-50*n;const diff=+Math.abs(A-B).toFixed(2);const winner=A<B?"A":(B<A?"B":"同");return {A,B,n,diff,winner};}
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title,{"font-size":21,"font-weight":700});}
+function stem(g,t,step){rc(g,60,222,544,34,10,"#fff","#99f6e4",1.5);tx(g,78,245,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});if(step){btn(g,430,225,88,28,step.k>=step.max?"已完成":"下一步",step.next,null,false,{fs:13,dis:step.k>=step.max});btn(g,524,225,36,28,"重置",step.reset,null,false,{fs:13});}}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*17:567,l,{"font-size":14,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function msg(g,t,ok){rc(g,60,484,544,38,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);tx(g,332,509,t,{"font-size":13.5,"font-weight":900,"text-anchor":"middle",fill:ok?"#166534":"#0f766e"});}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function capList(g,kx,ky,caps,on){rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);caps.forEach((c,i)=>{const y=ky+92+i*58;const active=i===on;el("circle",{cx:kx+38,cy:y-5,r:11,fill:active?"#0d9488":"#ccfbf1"},g);tx(g,kx+38,y,String(i+1),{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:active?"#fff":"#0f766e"});wt(g,c,kx+58,y-12,196,17,12.5,active?"#0f766e":"#64748b");});}
+function panel(g){rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);}
+function d0(g){
+ const k=state.k0;
+ stem(g,"两种促销，各有各的算法",{next:"next0",reset:"reset0",k,max:3});
+ panel(g);
+ /* 左卡：打折 */
+ rc(g,80,304,246,124,10,k>=1?"#f0fdfa":"#f8fafc",k>=1?"#0d9488":"#e2e8f0",1.7);
+ tx(g,203,328,"打折 · 五五折",{"font-size":15.5,"font-weight":900,"text-anchor":"middle",fill:k>=1?"#0f766e":"#94a3b8"});
+ tx(g,203,354,"现价 = 原价 × 55%",{"font-size":14,"font-weight":800,"text-anchor":"middle",fill:k>=1?"#1f2937":"#cbd5e1"});
+ tx(g,203,382,k>=1?"230 × 55% = 126.5（元）":"点“下一步”看算式",{"font-size":13.5,"font-weight":900,"text-anchor":"middle",fill:k>=1?"#166534":"#cbd5e1"});
+ tx(g,203,410,"几折 = 十分之几 = 百分之几十",{"font-size":11,"text-anchor":"middle",fill:"#94a3b8"});
+ /* 右卡：满减分段 */
+ rc(g,342,304,246,124,10,k>=2?"#f0fdfa":"#f8fafc",k>=2?"#0d9488":"#e2e8f0",1.7);
+ tx(g,465,328,"每满100减50",{"font-size":15.5,"font-weight":900,"text-anchor":"middle",fill:k>=2?"#0f766e":"#94a3b8"});
+ const segs=[{w:84,t:"100",d:"−50",ok:true},{w:84,t:"100",d:"−50",ok:true},{w:34,t:"30",d:"不减",ok:false}];
+ let sx=359;
+ segs.forEach(s=>{rc(g,sx,338,s.w,34,7,s.ok?(k>=2?"#ccfbf1":"#f1f5f9"):(k>=2?"#fef3c7":"#f1f5f9"),s.ok?"#0d9488":"#d97706",1.3);
+   tx(g,sx+s.w/2,353,s.t,{"font-size":12.5,"font-weight":900,"text-anchor":"middle",fill:k>=2?"#0f766e":"#cbd5e1"});
+   tx(g,sx+s.w/2,367,s.d,{"font-size":10.5,"font-weight":800,"text-anchor":"middle",fill:k<2?"#cbd5e1":(s.ok?"#166534":"#92400e")});
+   sx+=s.w+5;});
+ tx(g,465,398,k>=2?"230 − 50×2 = 130（元）":"先把总价按 100 分段",{"font-size":13.5,"font-weight":900,"text-anchor":"middle",fill:k>=2?"#166534":"#cbd5e1"});
+ tx(g,465,420,"零头 30 元不参加满减",{"font-size":11.5,"font-weight":700,"text-anchor":"middle",fill:k>=2?"#92400e":"#cbd5e1"});
+ /* 底部提醒 */
+ rc(g,80,436,504,28,8,k>=3?"#fffbeb":"#f8fafc",k>=3?"#fcd34d":"#e2e8f0",1.4);
+ tx(g,332,455,k>=3?"满减只减整百部分、零头不优惠，所以“每满100减50”不等于打五折。":"满减和打折，是两种不同的算法",{"font-size":12.5,"font-weight":800,"text-anchor":"middle",fill:k>=3?"#92400e":"#94a3b8"});
+ msg(g,["先认识打折。","打折按全部价格乘 55%。","再看满减怎样分段。","关键：零头不优惠。"][k],k===3);
+ const {kx,ky}=ctrl(g,"两种优惠");capList(g,kx,ky,STEPS[0].cap,k);
+ bar(g,"打折乘折扣率；满减先数整百，再减几个固定金额。",true);
+}
+function stepCard(g,y,tag,text,on,col,bg,st){
+ rc(g,80,y,504,42,9,on?bg:"#f8fafc",on?st:"#e2e8f0",1.5);
+ tx(g,98,y+27,tag,{"font-size":13,"font-weight":900,fill:on?col:"#94a3b8"});
+ tx(g,150,y+27,text,{"font-size":14.5,"font-weight":900,fill:on?"#1f2937":"#cbd5e1"});
+}
+function d1(g){
+ const k=state.k1;
+ stem(g,"例5：230 元裙子，A、B 商场各付多少",{next:"next1",reset:"reset1",k,max:2});
+ panel(g);
+ stepCard(g,302,"① A","五五折：230 × 55% = 126.5（元）",k>=1,"#0f766e","#f0fdfa","#5eead4");
+ stepCard(g,350,"② B","每满100减50：230 − 50×2 = 130（元）",k>=2,"#0f766e","#f0fdfa","#5eead4");
+ rc(g,80,398,504,40,10,k>=2?"#f0fdf4":"#f8fafc",k>=2?"#86efac":"#e2e8f0",1.6);
+ tx(g,332,424,k>=2?"126.5 ＜ 130，A 商场更省，省 3.5 元":"分别算出两个商场的实付",{"font-size":15,"font-weight":900,"text-anchor":"middle",fill:k>=2?"#166534":"#94a3b8"});
+ tx(g,332,458,k>=2?"230 里有 2 个 100，余下 30 元不参加满减。":"",{"font-size":12,"text-anchor":"middle",fill:"#64748b"});
+ msg(g,["先算 A 商场。","再算 B 商场。","比较后选 A，省 3.5 元。"][k],k===2);
+ const {kx,ky}=ctrl(g,"例5 解答");capList(g,kx,ky,STEPS[1].cap,k);
+ bar(g,"先分别求实付，再比较大小，选出更省钱的商场。",true);
+}
+function priceBtn(g,x,y,w,h,label,on,val){
+ const gg=el("g",{"data-act":"price","data-val":val,style:"cursor:pointer"},g);
+ rc(gg,x,y,w,h,9,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);
+ tx(gg,x+w/2,y+h/2+5,label,{"font-size":14,"font-weight":800,"text-anchor":"middle",fill:on?"#fff":"#0f766e"});
+}
+function d2(g){
+ const p=state.price,r=calc(p),pi=PRICES.indexOf(p);
+ stem(g,"同一套规则：A 五五折，B 每满100减50",null);
+ panel(g);
+ PRICES.forEach((v,i)=>priceBtn(g,80+i*128,304,118,30,v+" 元",v===state.price,v));
+ /* A 行 */
+ tx(g,80,352,"A 五五折",{"font-size":13,"font-weight":900,fill:"#0f766e"});
+ rc(g,170,338,300,20,8,"#f1f5f9","#e2e8f0",1);
+ rc(g,170,338,Math.max(10,300*0.55),20,8,"#0d9488","#0d9488",1);
+ tx(g,478,354,fmt(r.A)+" 元",{"font-size":14,"font-weight":900,fill:"#0f766e"});
+ /* B 行 */
+ tx(g,80,404,"B 满减",{"font-size":13,"font-weight":900,fill:"#0f766e"});
+ rc(g,170,390,300,20,8,"#f1f5f9","#e2e8f0",1);
+ rc(g,170,390,Math.max(10,300*(r.B/p)),20,8,"#14b8a6","#0d9488",1);
+ tx(g,478,406,fmt(r.B)+" 元",{"font-size":14,"font-weight":900,fill:"#0f766e"});
+ tx(g,170,430,"条越长，表示实付越多（按原价比例）",{"font-size":11,"fill":"#94a3b8"});
+ const winA=r.winner==="A";
+ rc(g,80,438,504,28,8,winA?"#f0fdf4":"#f0fdfa",winA?"#86efac":"#5eead4",1.5);
+ tx(g,332,457,r.winner==="同"
+   ? p+" 元时两家实付相同"
+   : p+" 元："+(winA?"A":"B")+" 更省，相差 "+fmt(r.diff)+" 元",
+   {"font-size":13.5,"font-weight":900,"text-anchor":"middle",fill:winA?"#166534":"#0f766e"});
+ const hint = p===100 ? "100 元：A 55 元、B 50 元，B 更便宜（整百时满减相当于减一半）。"
+   : p===120 ? "120 元：A 66 元、B 70 元；零头 20 元不减，A 更便宜。"
+   : p===200 ? "200 元：A 110 元、B 100 元，B 更便宜。"
+   : "230 元：A 126.5 元、B 130 元，A 更便宜（例 5）。";
+ msg(g,hint,true);
+ const {kx,ky}=ctrl(g,"换价比较");capList(g,kx,ky,STEPS[2].cap,pi===3?2:pi===0?0:1);
+ bar(g,"标价不同，两种优惠的划算程度会变；先算实付再比较。",true);
+}
+function d3(g){
+ stem(g,"随堂核对在下方，答完看得分");
+ panel(g);
+ tx(g,332,372,"请向下滚动，完成 4 道小题",{"font-size":18,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ tx(g,332,404,"看清是打折还是满减，满减记得数整百。",{"font-size":14,"text-anchor":"middle",fill:"#64748b"});
+ msg(g,"做完后可切回前面再看例题与比较器。",true);
+ const {kx,ky}=ctrl(g,"核对");capList(g,kx,ky,STEPS[3].cap,0);
+ bar(g,"打折乘折扣率，满减数整百，比较后再选择。",true);
+}
+function draw(g,i){card(g);if(i===0)d0(g);else if(i===1)d1(g);else if(i===2)d2(g);else d3(g);}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.dataset.dis==="1")return;const a=b.dataset.act;
+ if(a==="next0"){if(state.k0<3){state.k0++;render();}}
+ else if(a==="reset0"){state.k0=0;render();}
+ else if(a==="next1"){if(state.k1<2){state.k1++;render();}}
+ else if(a==="reset1"){state.k1=0;render();}
+ else if(a==="price"){state.price=Number(b.dataset.val);render();}
+});
+render();
+</script>
+</body>
+</html>
