@@ -339,10 +339,10 @@ def block_section(b, i, br_i, sub_i):
     n_p = (len(empty) + sum(len(br.get("empty") or []) for br in branches)) if BAND == "all" else 0
 
     tail = []
-    if n_sub:
-        tail.append("%d 子分支" % n_sub)
     if len(branches):
         tail.append("%d 分支" % len(branches))
+    if n_sub:
+        tail.append("%d 子分支" % n_sub)
     if n_p:
         tail.append("%d 结构位" % n_p)
     if BAND != "all":
