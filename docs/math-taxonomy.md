@@ -435,6 +435,11 @@ Marble 原表（`data/cache/marble/topics.json`）只有一层：12 个平级 do
   （16–17，F-IF.7d／AP Precalc）讲画有理函数、零点、垂直与水平渐近线，y=k/x 的双曲线正是其中
   最简一例；基础层 `Proportion`（12–14，7.RP.2d）也写 inverse proportion「including graphical
   representations」，但主体是关系判断，故只作说明不挂。
+- 数理统计补两行（D-805）：①「箱线图与四分位数」13–14 初中——人教八下 24.3（p176–181）就讲四分位
+  数、四分位距与箱线图，2022 课标 p.74 亦有；海外挂基础层 `Box plots`（11–14，6.SP.4）。上一轮把
+  它列成「中国没有」是错的，中国没有的是点图与茎叶图。②「两个总体的比较」16–18（估）——中国侧
+  无（课标只到单总体估计与两分类变量独立性检验），海外挂高中扩展 `Estimating from Samples and
+  Comparing Treatments`（17–18，S-IC.4/5/6）。
 
 ## 九、高中段（10–12 年级）：怎么接进来（D-730 起）
 
