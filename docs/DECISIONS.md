@@ -19147,3 +19147,45 @@ D-779 补出来的 `clusters_hs` / `teaching_research_hs` / `curriculum_alignmen
 - **没做**：11 学科的中文译名（`data/marble_name_zh.json` 674 条只有数学），页面明写「这是数据现状，
   不硬凑」；`marble-cover.html` / `marble-curriculum.html` / `marble.html` 本轮不动（它们分别管
   覆盖口径、课标对位、五块汇总，与本页「逐条摊卡」不是一件事）。
+
+## D-784 「教材」列接上 Marble 高中扩展层：43 个空格降到 0，只剩 8 行如实写「海外 无对应」（2026-12-30）
+
+用户看到第 5 列有「海外 —」，问是不是「预科以前都不涉及」，并提出能否反推／搜到对应教材。诊断结论与
+用户猜测相反：**高中段是它切得最细的一段**，只是页面没读。
+
+- **诊断（三层，实测）**：第 5 列只读 `mr`（基础层 `data/cache/marble/topics.json`，514 条数学主题，
+  年龄上限 **15 岁**，课标代码全是 K–8 的 `1.NBT.1` 一类）；而高中那份在 `data/marble_hs/topics_hs.json`，
+  **169 条数学主题，每条都带课标**——`A-REI.8`／`HSG-GPE.A.3`／`S-CP.3`／`N-CN.1` 这类 CCSS 高中代码，
+  外加 `ap-calculus-ab`／`ap-calculus-bc`／`ap-precalculus`／`ib-math-aa-hl`／`uk-a-level-maths` 锚点。
+  99 行里 43 行海外空格：16 行子分支已挂高中扩展但不显示、19 行高中且两层都没接、7 行义教段基础层只有近邻。
+- **做法：行级新字段 `mr_hs`。** 不给行硬塞 `mr`（那会与「补位」「一域一袋」的口径打架），而是新增
+  `"mr_hs": "主题名"` 挂高中扩展；渲染器第 5 列按「`mr` → `mr_hs` → 无对应」三级取字，高中那一行标
+  「海外 高中扩展 · 主题名」，课标代码（含 AP／IB／A-level）进 `title` 悬停，颜色比基础层那行偏冷。
+  闸门加两条：`mr_hs` 必须是 `topics_hs` 里真有的数学主题名；一行不许同时挂 `mr` 与 `mr_hs`。
+- **32 行挂上高中扩展**：数学归纳法→Mathematical Induction；复数→Arithmetic with Complex Numbers；
+  一元二次方程→Solving Quadratic Equations；函数概念与基本性质→Function Definition and Notation；
+  指数对数→Graphing Exponential and Logarithmic Functions；等差等比→Arithmetic Sequences；
+  数量积与夹角→The Dot Product, Projection and Angle；空间向量坐标与法向量→Planes in Space: Normal Form
+  and Distance；矩阵与线性方程组→Matrices and Linear Systems；行列式与线性变换→Determinants and Linear
+  Transformations；圆的性质→Circle Angle Relationships；三角恒等→Trigonometric Identities；正余弦定理→Laws of
+  Sines and Cosines；空间几何体与度量→Reasoning about Area and Volume Formulas；空间位置关系→Intersections
+  and Angles between Lines and Planes；用向量算空间角→Space Vectors Applied to Solids；直线与圆→The Equation
+  of a Circle；圆锥曲线→Ellipses and Hyperbolas；导数的几何意义→Tangent Lines and Linear Approximation；
+  定积分与累积→Accumulation and the Definite Integral；斜率场→Slope Fields and Solution Curves；可分离变量→
+  Solving Separable Differential Equations；初值问题→Fixing the Constant from an Initial Condition；计数原理→
+  Counting Principles, Permutations and Combinations；二项式定理→The Binomial Theorem and Its Proof；事件的
+  关系→Events as Subsets of a Sample Space；条件概率与全概率→Conditional Probability and Independence；随机
+  变量与分布列→Random Variables and Expected Value；二项／超几何／正态→The Normal Distribution；频率分布与
+  百分位数→Distributions, Centre, Spread and Standard Deviation；相关与回归→Scatter Plots and Fitting
+  Functions；列联表与独立性检验→Two-Way Frequency Tables。
+- **3 行补基础层 `mr`**：判断游戏是否公平→Equally Likely Outcomes；方向与距离→Position, direction, and
+  movement；不重不漏地列举→Systematic Listing（与「有序列举」同一主题，正是我方两个名字对不上它一个主题的
+  情形，行级不禁止同主题引用）。
+- **8 行如实写「海外 无对应」**：脱式计算、假设法（方法与策略，`fill` 支，它侧没有「运算顺序／策略」这类域）、
+  公因数与公倍数（数论，`fill` 支）、集合与常用逻辑用语、不等式、不等式性质与基本不等式、幂函数与函数模型、
+  反比例函数图象。这几格是它真没切，不是我方漏了——文案也照这句写给读者。
+- **没做的**：通用教材书单（AOPS／Stewart／Singapore 章节）没加。那是我们补的推荐，不是它侧数据，
+  且 Marble 数据里没有任何书目字段；要加需另立一列并标来源。
+- **读数**：行 99 不变；`mr` 有字 56 行 + `mr_hs` 有字 32 行 = 88 行，无对应 8 行（原 43 空格降到 0）；
+  页面 260,431 字节、打印仍 **22 页**；`check()` 0 错；四视图 38／16／45 = 99 照旧；去噪词 0
+  （正文原先写了「Marble」被提到 4 次，已改成「它那份基础主题表」才回到 0）。

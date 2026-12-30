@@ -133,22 +133,44 @@ def steps(text):
 
 
 _TOPIC_STD = None
+_TOPIC_STD_HS = None
 _CODE_ABBR = (("ccss-math:", "US CCSS "),
               ("uk-nc-2013:", "UK NC "),
               ("acara-v9:", "AU ACARA "),
               ("the-ontario-curriculum-mathematics-2020:", "CA ON "),
               ("ncert-fs-2025:", "IN NCERT "),
               ("ncert-elementary-learning-outcomes-2017:", "IN NCERT "),
-              ("cbse-ctai-2026:", "IN CBSE "))
+              ("cbse-ctai-2026:", "IN CBSE "),
+              ("ap-calculus-bc:", "AP Calc BC "),
+              ("ap-calculus-ab:", "AP Calc AB "),
+              ("ap-precalculus:", "AP Precalc "),
+              ("ib-math-aa-hl:", "IB AA HL "),
+              ("uk-a-level-maths:", "UK A-level "))
 
 
-def std_short(name):
-    """海外那一行能不能「去查」：按主题名回查 Marble topics.json，取它对齐的课标代码。
+def std_short(name, hs=False):
+    """海外那一行能不能「去查」：按主题名回查 Marble 主题表，取它对齐的课标代码。
 
-    只出代码（US CCSS 3.OA.C.7 这种，可拿去找标准原文），不出 evidence、不出条数——
-    本页仍是分类体系本身，不是两边对照。
+    只出代码（US CCSS 3.OA.C.7 / AP Calc AB U2 这种，可拿去找标准原文），不出 evidence、
+    不出条数——本页仍是分类体系本身，不是两边对照。`hs=True` 查高中扩展那份
+    （data/marble_hs/topics_hs.json，带 CCSS 高中代码与 AP／IB／A-level 锚点）。
     """
-    global _TOPIC_STD
+    global _TOPIC_STD, _TOPIC_STD_HS
+    if hs:
+        if _TOPIC_STD_HS is None:
+            _TOPIC_STD_HS = {}
+            p = os.path.join(ROOT, "data", "marble_hs", "topics_hs.json")
+            if os.path.exists(p):
+                d = json.load(open(p, encoding="utf-8"))
+                for t in (d.get("topics") or d):
+                    n = (t.get("name") or "").strip().lower()
+                    if t.get("subject") == "Mathematics" and n and t.get("standards"):
+                        _TOPIC_STD_HS.setdefault(n, t["standards"])
+        codes = _TOPIC_STD_HS.get((name or "").strip().lower())
+    else:
+        codes = None
+    if hs and not codes:
+        return ""
     if _TOPIC_STD is None:
         _TOPIC_STD = {}
         p = os.path.join(ROOT, "data", "cache", "marble", "topics.json")
@@ -157,7 +179,8 @@ def std_short(name):
                 n = (t.get("name") or "").strip().lower()
                 if t.get("subject") == "Mathematics" and n and t.get("standards"):
                     _TOPIC_STD.setdefault(n, t["standards"])
-    codes = _TOPIC_STD.get((name or "").strip().lower())
+    if not hs:
+        codes = _TOPIC_STD.get((name or "").strip().lower())
     if not codes:
         return ""
     out = []
@@ -194,13 +217,18 @@ def books_cell(m):
     h.append('<span class="bk bk-cn">中国 %s</span>' % (esc(src_short(src)) if src else "—"))
     mr = m.get("mr") or {}
     n = (mr.get("n") or "").strip()
+    hsn = (m.get("mr_hs") or "").strip()
     if n:
         codes = std_short(n)
         h.append('<span class="bk bk-ov"%s>海外 %s · %s</span>'
                  % ((' title="对齐课标 %s"' % esc(codes)) if codes else "",
                     esc(mr.get("d", "")), esc(n)))
+    elif hsn:
+        codes = std_short(hsn, hs=True)
+        h.append('<span class="bk bk-ov bk-hsov"%s>海外 高中扩展 · %s</span>'
+                 % ((' title="对齐课标 %s"' % esc(codes)) if codes else "", esc(hsn)))
     else:
-        h.append('<span class="bk bk-ov bk-na">海外 —</span>')
+        h.append('<span class="bk bk-ov bk-na">海外 无对应</span>')
     el = (m.get("el") or "").strip()
     if el:
         h.append('<span class="bk bk-el">选修 %s</span>' % esc(el))
@@ -541,6 +569,7 @@ CSS = """
   .cx td.c5 .bk{display:block}
   .cx td.c5 .bk-cn{color:#6f6f77}
   .cx td.c5 .bk-ov{color:#7a6248}
+  .cx td.c5 .bk-hsov{color:#476176}
   .cx td.c5 .bk-na{color:#a0a0a8}
   .cx td.c5 .bk-el{color:#4b6b52}
   .cx td.c5 i{font-style:normal;color:#94949c}
@@ -672,6 +701,9 @@ TPL = """<!DOCTYPE html>
 <p><b>归属列写的是位置，不是难度。</b>「算术核心」「代数入口」「几何·度量」「统计·推断」「结构位·本学段不设」
 都用同一套记号：<b>管辖的子分支 + 在这一支里的角色</b>。「偏应用」表示它在数学上属这一支、但出场是为了解决
 别的问题；「过渡」「入口」「接口」表示它站在两格之间，是缝不是块。</p>
+<p><b>「教材」列的中国版是人教册·节·页，海外版分两层看：</b>义务教育段那一行是「域 · 主题名」，
+15 岁以后改标「高中扩展」，后面挂的是 US CCSS 高中代码或 AP／IB／A-level 锚点，鼠标停在字上
+看代码。两层都没有对应的行写「海外 无对应」——那几格是它真没切，不是我方漏了。</p>
 <p><b>做法列是可执行的动作，不是教学法建议。</b>一行只写「拿到这类题先做什么、再做什么」，
 比如分数写通分约分与四则、比例式写设未知数再用内项积解——照着做能算出结果，且每一步都能说清依据。</p>
 <p><b>表里的行序按册序排，不按「难度打分」。</b>先出现的册先读，同册内再按依赖排：先度量后证明、
