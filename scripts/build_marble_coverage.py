@@ -726,8 +726,13 @@ def _cell_pc(a, b, label, tip):
 def _cell_four(c, tot, n1, n2, n3, sl=None):
     if not tot:
         return '<td class="ct">—</td>'
+    # 每组「色点＋条数」各自成块：宽窗口一行排开，窄窗口只在组与组之间折行，
+    # 不会把「●449」拆成两行（D-772 补记二：列宽一摊满，900px 下合计行会顶到邻格）
     return ('<td class="ct"><span class="pc" tabindex="0" data-tip="%s">'
-            '<i class="d h"></i>%d <i class="d f"></i>%d <i class="d j"></i>%d <i class="d n"></i>%d'
+            '<span class="g"><i class="d h"></i>%d</span> '
+            '<span class="g"><i class="d f"></i>%d</span> '
+            '<span class="g"><i class="d j"></i>%d</span> '
+            '<span class="g"><i class="d n"></i>%d</span>'
             '</span></td>'
             % (esc(_tip_four(c, tot, n1, n2, n3, sl)),
                c["has"], c["form"], c["junior"], c["none"]))
@@ -829,14 +834,38 @@ EXTRA_CSS = hsv.css().strip().removeprefix("<style>").removesuffix("</style>") +
   table.ov2{table-layout:fixed}
   table.ov2 th{white-space:normal;line-height:1.35;font-size:11px}
   table.ov2 td:not(:first-child){white-space:nowrap}
-  table.ov2 th:nth-child(1),table.ov2 td:nth-child(1){width:20%}
-  table.ov2 th:nth-child(2),table.ov2 td:nth-child(2){width:9%}
-  table.ov2 th:nth-child(3),table.ov2 td:nth-child(3){width:9%}
-  table.ov2 th:nth-child(4),table.ov2 td:nth-child(4){width:9.5%}
+  table.ov2 th:nth-child(1),table.ov2 td:nth-child(1){width:17%}
+  table.ov2 th:nth-child(2),table.ov2 td:nth-child(2){width:10%}
+  table.ov2 th:nth-child(3),table.ov2 td:nth-child(3){width:10%}
+  table.ov2 th:nth-child(4),table.ov2 td:nth-child(4){width:12%}
   /* 四态是整行口径，一位数会变三位（合计 449·118·13·103） */
   table.ov2 th:nth-child(5),table.ov2 td:nth-child(5){width:18%}
-  table.ov2 th:nth-child(6),table.ov2 td:nth-child(6){width:17.5%}
-  table.ov2 th:nth-child(7),table.ov2 td:nth-child(7){width:17%}
+  table.ov2 th:nth-child(6),table.ov2 td:nth-child(6){width:16.5%}
+  table.ov2 th:nth-child(7),table.ov2 td:nth-child(7){width:16.5%}
+  /* 第一列表头：中文一行、来源一行小字，省得括号把那行挤到换行 */
+  table.ov2 th .src{display:block;font-weight:400;font-size:10px;letter-spacing:0;
+    color:#c2c5cd;margin-top:2px}
+  /* 数字列一律右对齐：一位数与三位数共用同一条右缘，眼睛只扫一列竖线，
+     不会出现「数都堆在格子左边、右边留一大片白」的错位感；表头跟着右对齐。
+     四态是色点成组，居中比靠左更像一格图例；最右列 14px 内缩，不贴边框。 */
+  table.ov2 th:nth-child(2),table.ov2 td:nth-child(2),
+  table.ov2 th:nth-child(3),table.ov2 td:nth-child(3),
+  table.ov2 th:nth-child(4),table.ov2 td:nth-child(4),
+  table.ov2 th:nth-child(6),table.ov2 td:nth-child(6),
+  table.ov2 th:nth-child(7),table.ov2 td:nth-child(7){text-align:right}
+  table.ov2 th:nth-child(5),table.ov2 td:nth-child(5){text-align:center}
+  table.ov2 td:nth-child(5){white-space:normal}
+  table.ov2 span.g{display:inline-block;white-space:nowrap}
+  /* 窄窗口（笔记本半屏、900 上下）：把子分支与四态的余量让一点给两个百分比列，
+     表头字号降 0.6px，「① PreK–G6」这类两段式标题就不在连字符处断行了 */
+  @media (max-width:1040px){
+    table.ov2 th{font-size:10.4px}
+    table.ov2 th:nth-child(1),table.ov2 td:nth-child(1){width:21%}
+    table.ov2 th:nth-child(5),table.ov2 td:nth-child(5){width:16%}
+    table.ov2 th:nth-child(6),table.ov2 td:nth-child(6){width:15.5%}
+    table.ov2 th:nth-child(7),table.ov2 td:nth-child(7){width:15.5%}
+  }
+  table.ov2 tr.tot td:nth-child(1) .n{white-space:nowrap}
   table.ov2 th[data-tip]{cursor:help}
   table.ov2 th[data-tip]:after{content:"?";display:inline-block;width:11px;height:11px;
     margin-left:4px;border-radius:50%;border:1px solid #c9ccd4;color:#9a9aa2;font-size:8.5px;
@@ -858,12 +887,16 @@ EXTRA_CSS = hsv.css().strip().removeprefix("<style>").removesuffix("</style>") +
     box-shadow:0 12px 30px rgba(0,0,0,.24);pointer-events:none}
   tr.tot td{font-weight:600;background:var(--paper-2)}
   table.ov3{table-layout:fixed}
-  table.ov3 th:nth-child(1),table.ov3 td:nth-child(1){width:29%}
-  table.ov3 th:nth-child(2),table.ov3 td:nth-child(2){width:25%}
+  table.ov3 th:nth-child(1),table.ov3 td:nth-child(1){width:30%}
+  table.ov3 th:nth-child(2),table.ov3 td:nth-child(2){width:22%}
   table.ov3 th:nth-child(3),table.ov3 td:nth-child(3){width:13%}
-  table.ov3 th:nth-child(4),table.ov3 td:nth-child(4){width:11%}
-  table.ov3 th:nth-child(5),table.ov3 td:nth-child(5){width:11%}
-  table.ov3 th:nth-child(6),table.ov3 td:nth-child(6){width:11%}
+  table.ov3 th:nth-child(4),table.ov3 td:nth-child(4){width:17.5%}
+  table.ov3 th:nth-child(5),table.ov3 td:nth-child(5){width:17.5%}
+  /* 同 ov2：域级这张表原来五列加起来只 89%，右半张空着、数挤在左边；
+     条数与两个百分比一律右对齐，最后两列的百分数落在同一条右缘上 */
+  table.ov3 th:nth-child(3),table.ov3 td:nth-child(3),
+  table.ov3 th:nth-child(4),table.ov3 td:nth-child(4),
+  table.ov3 th:nth-child(5),table.ov3 td:nth-child(5){text-align:right}
 """
 tokens_css = (open(TOKENS, encoding="utf-8").read() if os.path.exists(TOKENS) else "") + EXTRA_CSS
 
@@ -1007,7 +1040,7 @@ __TOKENS__
   <span class="use">把鼠标移到<b>百分比</b>或<b>四态</b>那格上（键盘 Tab 也行），会浮出这一格怎么算、差在哪</span></p>
 
   <table class="ov2"><thead><tr>
-    <th>子分支（<code>math-taxonomy</code> 的树）</th>
+    <th>子分支<span class="src">math-taxonomy 的树</span></th>
     <th class="ct" data-tip="「① PreK–G6」＝起点年龄 ≤11 岁的条目数（只数起点，跨段的长条目只算一次）">① PreK–G6<br><i>3–11 岁</i></th>
     <th class="ct" data-tip="「② G7–G9」＝起点 12–14 岁的条目&#10;＝上游基础池里起点在这一段的 34 条 ＋ 扩展层起点 14 岁的 22 条">② G7–G9<br><i>12–14 岁</i></th>
     <th class="ct" data-tip="「③ G10–G12 / AP」＝起点 15–18 岁的条目（G10–G12 ＋ 大学预科）">③ G10–G12 / AP<br><i>15–18 岁</i></th>

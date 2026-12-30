@@ -290,14 +290,38 @@ button { font-family: inherit; cursor: pointer; }
   table.ov2{table-layout:fixed}
   table.ov2 th{white-space:normal;line-height:1.35;font-size:11px}
   table.ov2 td:not(:first-child){white-space:nowrap}
-  table.ov2 th:nth-child(1),table.ov2 td:nth-child(1){width:20%}
-  table.ov2 th:nth-child(2),table.ov2 td:nth-child(2){width:9%}
-  table.ov2 th:nth-child(3),table.ov2 td:nth-child(3){width:9%}
-  table.ov2 th:nth-child(4),table.ov2 td:nth-child(4){width:9.5%}
+  table.ov2 th:nth-child(1),table.ov2 td:nth-child(1){width:17%}
+  table.ov2 th:nth-child(2),table.ov2 td:nth-child(2){width:10%}
+  table.ov2 th:nth-child(3),table.ov2 td:nth-child(3){width:10%}
+  table.ov2 th:nth-child(4),table.ov2 td:nth-child(4){width:12%}
   /* 四态是整行口径，一位数会变三位（合计 449·118·13·103） */
   table.ov2 th:nth-child(5),table.ov2 td:nth-child(5){width:18%}
-  table.ov2 th:nth-child(6),table.ov2 td:nth-child(6){width:17.5%}
-  table.ov2 th:nth-child(7),table.ov2 td:nth-child(7){width:17%}
+  table.ov2 th:nth-child(6),table.ov2 td:nth-child(6){width:16.5%}
+  table.ov2 th:nth-child(7),table.ov2 td:nth-child(7){width:16.5%}
+  /* 第一列表头：中文一行、来源一行小字，省得括号把那行挤到换行 */
+  table.ov2 th .src{display:block;font-weight:400;font-size:10px;letter-spacing:0;
+    color:#c2c5cd;margin-top:2px}
+  /* 数字列一律右对齐：一位数与三位数共用同一条右缘，眼睛只扫一列竖线，
+     不会出现「数都堆在格子左边、右边留一大片白」的错位感；表头跟着右对齐。
+     四态是色点成组，居中比靠左更像一格图例；最右列 14px 内缩，不贴边框。 */
+  table.ov2 th:nth-child(2),table.ov2 td:nth-child(2),
+  table.ov2 th:nth-child(3),table.ov2 td:nth-child(3),
+  table.ov2 th:nth-child(4),table.ov2 td:nth-child(4),
+  table.ov2 th:nth-child(6),table.ov2 td:nth-child(6),
+  table.ov2 th:nth-child(7),table.ov2 td:nth-child(7){text-align:right}
+  table.ov2 th:nth-child(5),table.ov2 td:nth-child(5){text-align:center}
+  table.ov2 td:nth-child(5){white-space:normal}
+  table.ov2 span.g{display:inline-block;white-space:nowrap}
+  /* 窄窗口（笔记本半屏、900 上下）：把子分支与四态的余量让一点给两个百分比列，
+     表头字号降 0.6px，「① PreK–G6」这类两段式标题就不在连字符处断行了 */
+  @media (max-width:1040px){
+    table.ov2 th{font-size:10.4px}
+    table.ov2 th:nth-child(1),table.ov2 td:nth-child(1){width:21%}
+    table.ov2 th:nth-child(5),table.ov2 td:nth-child(5){width:16%}
+    table.ov2 th:nth-child(6),table.ov2 td:nth-child(6){width:15.5%}
+    table.ov2 th:nth-child(7),table.ov2 td:nth-child(7){width:15.5%}
+  }
+  table.ov2 tr.tot td:nth-child(1) .n{white-space:nowrap}
   table.ov2 th[data-tip]{cursor:help}
   table.ov2 th[data-tip]:after{content:"?";display:inline-block;width:11px;height:11px;
     margin-left:4px;border-radius:50%;border:1px solid #c9ccd4;color:#9a9aa2;font-size:8.5px;
@@ -319,12 +343,16 @@ button { font-family: inherit; cursor: pointer; }
     box-shadow:0 12px 30px rgba(0,0,0,.24);pointer-events:none}
   tr.tot td{font-weight:600;background:var(--paper-2)}
   table.ov3{table-layout:fixed}
-  table.ov3 th:nth-child(1),table.ov3 td:nth-child(1){width:29%}
-  table.ov3 th:nth-child(2),table.ov3 td:nth-child(2){width:25%}
+  table.ov3 th:nth-child(1),table.ov3 td:nth-child(1){width:30%}
+  table.ov3 th:nth-child(2),table.ov3 td:nth-child(2){width:22%}
   table.ov3 th:nth-child(3),table.ov3 td:nth-child(3){width:13%}
-  table.ov3 th:nth-child(4),table.ov3 td:nth-child(4){width:11%}
-  table.ov3 th:nth-child(5),table.ov3 td:nth-child(5){width:11%}
-  table.ov3 th:nth-child(6),table.ov3 td:nth-child(6){width:11%}
+  table.ov3 th:nth-child(4),table.ov3 td:nth-child(4){width:17.5%}
+  table.ov3 th:nth-child(5),table.ov3 td:nth-child(5){width:17.5%}
+  /* 同 ov2：域级这张表原来五列加起来只 89%，右半张空着、数挤在左边；
+     条数与两个百分比一律右对齐，最后两列的百分数落在同一条右缘上 */
+  table.ov3 th:nth-child(3),table.ov3 td:nth-child(3),
+  table.ov3 th:nth-child(4),table.ov3 td:nth-child(4),
+  table.ov3 th:nth-child(5),table.ov3 td:nth-child(5){text-align:right}
 
   *{box-sizing:border-box}
   body{background:var(--paper)}
@@ -458,7 +486,7 @@ button { font-family: inherit; cursor: pointer; }
   <span class="use">把鼠标移到<b>百分比</b>或<b>四态</b>那格上（键盘 Tab 也行），会浮出这一格怎么算、差在哪</span></p>
 
   <table class="ov2"><thead><tr>
-    <th>子分支（<code>math-taxonomy</code> 的树）</th>
+    <th>子分支<span class="src">math-taxonomy 的树</span></th>
     <th class="ct" data-tip="「① PreK–G6」＝起点年龄 ≤11 岁的条目数（只数起点，跨段的长条目只算一次）">① PreK–G6<br><i>3–11 岁</i></th>
     <th class="ct" data-tip="「② G7–G9」＝起点 12–14 岁的条目&#10;＝上游基础池里起点在这一段的 34 条 ＋ 扩展层起点 14 岁的 22 条">② G7–G9<br><i>12–14 岁</i></th>
     <th class="ct" data-tip="「③ G10–G12 / AP」＝起点 15–18 岁的条目（G10–G12 ＋ 大学预科）">③ G10–G12 / AP<br><i>15–18 岁</i></th>
@@ -469,7 +497,7 @@ button { font-family: inherit; cursor: pointer; }
   <tbody><tr><td>数学思维与推理<i class="en">Mathematical Reasoning</i></td><td class="ct">50</td><td class="ct">1</td><td class="ct">1</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 52 条 ＝ ① 50 ＋ ② 1 ＋ ③ 1（右边的覆盖 / 概念化就从这四态算）
 有 14＝我方概念层有这条｜形有 36＝教材有内容、概念层空｜已编 0＝我方七–九年级册编过、高中册不单列｜无 2＝两边都不列
 做加法：14 ＋ 36 ＋ 0 ＋ 2 ＝ 52
-只看 14–18 岁这一段：100%（2/2）＝（有 2 ＋ 形有 0）÷ 2 条"><i class="d h"></i>14 <i class="d f"></i>36 <i class="d j"></i>0 <i class="d n"></i>2</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 96%＝（有 14 ＋ 形有 36）÷ 整行 52 条
+只看 14–18 岁这一段：100%（2/2）＝（有 2 ＋ 形有 0）÷ 2 条"><span class="g"><i class="d h"></i>14</span> <span class="g"><i class="d f"></i>36</span> <span class="g"><i class="d j"></i>0</span> <span class="g"><i class="d n"></i>2</span></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 96%＝（有 14 ＋ 形有 36）÷ 整行 52 条
 分母 ＝ ① 50 ＋ ② 1 ＋ ③ 1，是这一子分支 PreK 到 AP 的全部条目
 说的是「教材讲到没有」；讲到的 50 条里有 36 条只是讲过、没编成概念
 没讲到的 2 条：教材与《指南》都不列
@@ -478,7 +506,7 @@ button { font-family: inherit; cursor: pointer; }
 差的 38 条＝形有 36 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 2 条">27%<i>（14/52）</i></span></td></tr><tr><td>算术<i class="en">Arithmetic</i></td><td class="ct">227</td><td class="ct">7</td><td class="ct">4</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 238 条 ＝ ① 227 ＋ ② 7 ＋ ③ 4（右边的覆盖 / 概念化就从这四态算）
 有 189＝我方概念层有这条｜形有 34＝教材有内容、概念层空｜已编 1＝我方七–九年级册编过、高中册不单列｜无 14＝两边都不列
 做加法：189 ＋ 34 ＋ 1 ＋ 14 ＝ 238
-只看 14–18 岁这一段：75%（3/4）＝（有 2 ＋ 形有 1）÷ 4 条"><i class="d h"></i>189 <i class="d f"></i>34 <i class="d j"></i>1 <i class="d n"></i>14</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 94%＝（有 189 ＋ 形有 34）÷ 整行 238 条
+只看 14–18 岁这一段：75%（3/4）＝（有 2 ＋ 形有 1）÷ 4 条"><span class="g"><i class="d h"></i>189</span> <span class="g"><i class="d f"></i>34</span> <span class="g"><i class="d j"></i>1</span> <span class="g"><i class="d n"></i>14</span></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 94%＝（有 189 ＋ 形有 34）÷ 整行 238 条
 分母 ＝ ① 227 ＋ ② 7 ＋ ③ 4，是这一子分支 PreK 到 AP 的全部条目
 说的是「教材讲到没有」；讲到的 223 条里有 34 条只是讲过、没编成概念
 没讲到的 14 条：教材与《指南》都不列
@@ -487,7 +515,7 @@ button { font-family: inherit; cursor: pointer; }
 差的 49 条＝形有 34 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 14 条＋ 已编 1 条（我方七–九年级册编过、高中册不单列）">79%<i>（189/238）</i></span></td></tr><tr><td>数论<i class="en">Number Theory</i></td><td class="ct">0</td><td class="ct">0</td><td class="ct">0</td><td class="ct">—</td><td class="ct">—</td><td class="ct">—</td></tr><tr><td>初等代数<i class="en">Elementary Algebra</i></td><td class="ct">23</td><td class="ct">21</td><td class="ct">26</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 70 条 ＝ ① 23 ＋ ② 21 ＋ ③ 26（右边的覆盖 / 概念化就从这四态算）
 有 46＝我方概念层有这条｜形有 9＝教材有内容、概念层空｜已编 7＝我方七–九年级册编过、高中册不单列｜无 8＝两边都不列
 做加法：46 ＋ 9 ＋ 7 ＋ 8 ＝ 70
-只看 14–18 岁这一段：77%（30/39）＝（有 24 ＋ 形有 6）÷ 39 条"><i class="d h"></i>46 <i class="d f"></i>9 <i class="d j"></i>7 <i class="d n"></i>8</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 79%＝（有 46 ＋ 形有 9）÷ 整行 70 条
+只看 14–18 岁这一段：77%（30/39）＝（有 24 ＋ 形有 6）÷ 39 条"><span class="g"><i class="d h"></i>46</span> <span class="g"><i class="d f"></i>9</span> <span class="g"><i class="d j"></i>7</span> <span class="g"><i class="d n"></i>8</span></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 79%＝（有 46 ＋ 形有 9）÷ 整行 70 条
 分母 ＝ ① 23 ＋ ② 21 ＋ ③ 26，是这一子分支 PreK 到 AP 的全部条目
 说的是「教材讲到没有」；讲到的 55 条里有 9 条只是讲过、没编成概念
 没讲到的 8 条：教材与《指南》都不列（「无」里另 1 条学前有：教材不编、但《指南》有目标，按没讲到计入分母）
@@ -496,7 +524,7 @@ button { font-family: inherit; cursor: pointer; }
 差的 24 条＝形有 9 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 8 条＋ 已编 7 条（我方七–九年级册编过、高中册不单列）">66%<i>（46/70）</i></span></td></tr><tr><td>线性代数<i class="en">Linear Algebra</i></td><td class="ct">0</td><td class="ct">0</td><td class="ct">13</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 13 条 ＝ ① 0 ＋ ② 0 ＋ ③ 13（右边的覆盖 / 概念化就从这四态算）
 有 7＝我方概念层有这条｜形有 0＝教材有内容、概念层空｜已编 0＝我方七–九年级册编过、高中册不单列｜无 6＝两边都不列
 做加法：7 ＋ 0 ＋ 0 ＋ 6 ＝ 13
-只看 14–18 岁这一段：54%（7/13）＝（有 7 ＋ 形有 0）÷ 13 条"><i class="d h"></i>7 <i class="d f"></i>0 <i class="d j"></i>0 <i class="d n"></i>6</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 54%＝（有 7 ＋ 形有 0）÷ 整行 13 条
+只看 14–18 岁这一段：54%（7/13）＝（有 7 ＋ 形有 0）÷ 13 条"><span class="g"><i class="d h"></i>7</span> <span class="g"><i class="d f"></i>0</span> <span class="g"><i class="d j"></i>0</span> <span class="g"><i class="d n"></i>6</span></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 54%＝（有 7 ＋ 形有 0）÷ 整行 13 条
 分母 ＝ ① 0 ＋ ② 0 ＋ ③ 13，是这一子分支 PreK 到 AP 的全部条目
 说的是「教材讲到没有」；讲到的 7 条里有 0 条只是讲过、没编成概念
 没讲到的 6 条：教材与《指南》都不列
@@ -505,7 +533,7 @@ button { font-family: inherit; cursor: pointer; }
 差的 6 条＝形有 0 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 6 条">54%<i>（7/13）</i></span></td></tr><tr><td>几何<i class="en">Euclidean Geometry</i></td><td class="ct">131</td><td class="ct">14</td><td class="ct">26</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 171 条 ＝ ① 131 ＋ ② 14 ＋ ③ 26（右边的覆盖 / 概念化就从这四态算）
 有 127＝我方概念层有这条｜形有 21＝教材有内容、概念层空｜已编 5＝我方七–九年级册编过、高中册不单列｜无 18＝两边都不列
 做加法：127 ＋ 21 ＋ 5 ＋ 18 ＝ 171
-只看 14–18 岁这一段：80%（24/30）＝（有 19 ＋ 形有 5）÷ 30 条"><i class="d h"></i>127 <i class="d f"></i>21 <i class="d j"></i>5 <i class="d n"></i>18</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 87%＝（有 127 ＋ 形有 21）÷ 整行 171 条
+只看 14–18 岁这一段：80%（24/30）＝（有 19 ＋ 形有 5）÷ 30 条"><span class="g"><i class="d h"></i>127</span> <span class="g"><i class="d f"></i>21</span> <span class="g"><i class="d j"></i>5</span> <span class="g"><i class="d n"></i>18</span></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 87%＝（有 127 ＋ 形有 21）÷ 整行 171 条
 分母 ＝ ① 131 ＋ ② 14 ＋ ③ 26，是这一子分支 PreK 到 AP 的全部条目
 说的是「教材讲到没有」；讲到的 148 条里有 21 条只是讲过、没编成概念
 没讲到的 18 条：教材与《指南》都不列（「无」里另 3 条学前有：教材不编、但《指南》有目标，按没讲到计入分母）
@@ -514,7 +542,7 @@ button { font-family: inherit; cursor: pointer; }
 差的 44 条＝形有 21 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 18 条＋ 已编 5 条（我方七–九年级册编过、高中册不单列）">74%<i>（127/171）</i></span></td></tr><tr><td>解析几何<i class="en">Analytic Geometry</i></td><td class="ct">0</td><td class="ct">0</td><td class="ct">12</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 12 条 ＝ ① 0 ＋ ② 0 ＋ ③ 12（右边的覆盖 / 概念化就从这四态算）
 有 6＝我方概念层有这条｜形有 0＝教材有内容、概念层空｜已编 0＝我方七–九年级册编过、高中册不单列｜无 6＝两边都不列
 做加法：6 ＋ 0 ＋ 0 ＋ 6 ＝ 12
-只看 14–18 岁这一段：50%（6/12）＝（有 6 ＋ 形有 0）÷ 12 条"><i class="d h"></i>6 <i class="d f"></i>0 <i class="d j"></i>0 <i class="d n"></i>6</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 50%＝（有 6 ＋ 形有 0）÷ 整行 12 条
+只看 14–18 岁这一段：50%（6/12）＝（有 6 ＋ 形有 0）÷ 12 条"><span class="g"><i class="d h"></i>6</span> <span class="g"><i class="d f"></i>0</span> <span class="g"><i class="d j"></i>0</span> <span class="g"><i class="d n"></i>6</span></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 50%＝（有 6 ＋ 形有 0）÷ 整行 12 条
 分母 ＝ ① 0 ＋ ② 0 ＋ ③ 12，是这一子分支 PreK 到 AP 的全部条目
 说的是「教材讲到没有」；讲到的 6 条里有 0 条只是讲过、没编成概念
 没讲到的 6 条：教材与《指南》都不列
@@ -523,7 +551,7 @@ button { font-family: inherit; cursor: pointer; }
 差的 6 条＝形有 0 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 6 条">50%<i>（6/12）</i></span></td></tr><tr><td>微积分<i class="en">Calculus</i></td><td class="ct">0</td><td class="ct">1</td><td class="ct">47</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 48 条 ＝ ① 0 ＋ ② 1 ＋ ③ 47（右边的覆盖 / 概念化就从这四态算）
 有 10＝我方概念层有这条｜形有 7＝教材有内容、概念层空｜已编 0＝我方七–九年级册编过、高中册不单列｜无 31＝两边都不列
 做加法：10 ＋ 7 ＋ 0 ＋ 31 ＝ 48
-只看 14–18 岁这一段：35%（17/48）＝（有 10 ＋ 形有 7）÷ 48 条"><i class="d h"></i>10 <i class="d f"></i>7 <i class="d j"></i>0 <i class="d n"></i>31</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 35%＝（有 10 ＋ 形有 7）÷ 整行 48 条
+只看 14–18 岁这一段：35%（17/48）＝（有 10 ＋ 形有 7）÷ 48 条"><span class="g"><i class="d h"></i>10</span> <span class="g"><i class="d f"></i>7</span> <span class="g"><i class="d j"></i>0</span> <span class="g"><i class="d n"></i>31</span></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 35%＝（有 10 ＋ 形有 7）÷ 整行 48 条
 分母 ＝ ① 0 ＋ ② 1 ＋ ③ 47，是这一子分支 PreK 到 AP 的全部条目
 说的是「教材讲到没有」；讲到的 17 条里有 7 条只是讲过、没编成概念
 没讲到的 31 条：教材与《指南》都不列
@@ -532,7 +560,7 @@ button { font-family: inherit; cursor: pointer; }
 差的 38 条＝形有 7 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 31 条">21%<i>（10/48）</i></span></td></tr><tr><td>微分方程<i class="en">Differential Equations</i></td><td class="ct">0</td><td class="ct">0</td><td class="ct">6</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 6 条 ＝ ① 0 ＋ ② 0 ＋ ③ 6（右边的覆盖 / 概念化就从这四态算）
 有 0＝我方概念层有这条｜形有 0＝教材有内容、概念层空｜已编 0＝我方七–九年级册编过、高中册不单列｜无 6＝两边都不列
 做加法：0 ＋ 0 ＋ 0 ＋ 6 ＝ 6
-只看 14–18 岁这一段：0%（0/6）＝（有 0 ＋ 形有 0）÷ 6 条"><i class="d h"></i>0 <i class="d f"></i>0 <i class="d j"></i>0 <i class="d n"></i>6</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 0%＝（有 0 ＋ 形有 0）÷ 整行 6 条
+只看 14–18 岁这一段：0%（0/6）＝（有 0 ＋ 形有 0）÷ 6 条"><span class="g"><i class="d h"></i>0</span> <span class="g"><i class="d f"></i>0</span> <span class="g"><i class="d j"></i>0</span> <span class="g"><i class="d n"></i>6</span></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 0%＝（有 0 ＋ 形有 0）÷ 整行 6 条
 分母 ＝ ① 0 ＋ ② 0 ＋ ③ 6，是这一子分支 PreK 到 AP 的全部条目
 说的是「教材讲到没有」；讲到的 0 条里有 0 条只是讲过、没编成概念
 没讲到的 6 条：教材与《指南》都不列
@@ -541,7 +569,7 @@ button { font-family: inherit; cursor: pointer; }
 差的 6 条＝形有 0 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 6 条">0%<i>（0/6）</i></span></td></tr><tr><td>组合数学<i class="en">Combinatorics</i></td><td class="ct">0</td><td class="ct">0</td><td class="ct">3</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 3 条 ＝ ① 0 ＋ ② 0 ＋ ③ 3（右边的覆盖 / 概念化就从这四态算）
 有 3＝我方概念层有这条｜形有 0＝教材有内容、概念层空｜已编 0＝我方七–九年级册编过、高中册不单列｜无 0＝两边都不列
 做加法：3 ＋ 0 ＋ 0 ＋ 0 ＝ 3
-只看 14–18 岁这一段：100%（3/3）＝（有 3 ＋ 形有 0）÷ 3 条"><i class="d h"></i>3 <i class="d f"></i>0 <i class="d j"></i>0 <i class="d n"></i>0</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 100%＝（有 3 ＋ 形有 0）÷ 整行 3 条
+只看 14–18 岁这一段：100%（3/3）＝（有 3 ＋ 形有 0）÷ 3 条"><span class="g"><i class="d h"></i>3</span> <span class="g"><i class="d f"></i>0</span> <span class="g"><i class="d j"></i>0</span> <span class="g"><i class="d n"></i>0</span></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 100%＝（有 3 ＋ 形有 0）÷ 整行 3 条
 分母 ＝ ① 0 ＋ ② 0 ＋ ③ 3，是这一子分支 PreK 到 AP 的全部条目
 说的是「教材讲到没有」；讲到的 3 条里有 0 条只是讲过、没编成概念
 没讲到的 0 条：教材与《指南》都不列
@@ -550,7 +578,7 @@ button { font-family: inherit; cursor: pointer; }
 差的 0 条＝形有 0 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 0 条">100%<i>（3/3）</i></span></td></tr><tr><td>概率论<i class="en">Probability Theory</i></td><td class="ct">10</td><td class="ct">5</td><td class="ct">5</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 20 条 ＝ ① 10 ＋ ② 5 ＋ ③ 5（右边的覆盖 / 概念化就从这四态算）
 有 14＝我方概念层有这条｜形有 2＝教材有内容、概念层空｜已编 0＝我方七–九年级册编过、高中册不单列｜无 4＝两边都不列
 做加法：14 ＋ 2 ＋ 0 ＋ 4 ＝ 20
-只看 14–18 岁这一段：100%（6/6）＝（有 6 ＋ 形有 0）÷ 6 条"><i class="d h"></i>14 <i class="d f"></i>2 <i class="d j"></i>0 <i class="d n"></i>4</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 80%＝（有 14 ＋ 形有 2）÷ 整行 20 条
+只看 14–18 岁这一段：100%（6/6）＝（有 6 ＋ 形有 0）÷ 6 条"><span class="g"><i class="d h"></i>14</span> <span class="g"><i class="d f"></i>2</span> <span class="g"><i class="d j"></i>0</span> <span class="g"><i class="d n"></i>4</span></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 80%＝（有 14 ＋ 形有 2）÷ 整行 20 条
 分母 ＝ ① 10 ＋ ② 5 ＋ ③ 5，是这一子分支 PreK 到 AP 的全部条目
 说的是「教材讲到没有」；讲到的 16 条里有 2 条只是讲过、没编成概念
 没讲到的 4 条：教材与《指南》都不列
@@ -559,7 +587,7 @@ button { font-family: inherit; cursor: pointer; }
 差的 6 条＝形有 2 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 4 条">70%<i>（14/20）</i></span></td></tr><tr><td>数理统计<i class="en">Mathematical Statistics</i></td><td class="ct">39</td><td class="ct">7</td><td class="ct">4</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 50 条 ＝ ① 39 ＋ ② 7 ＋ ③ 4（右边的覆盖 / 概念化就从这四态算）
 有 33＝我方概念层有这条｜形有 9＝教材有内容、概念层空｜已编 0＝我方七–九年级册编过、高中册不单列｜无 8＝两边都不列
 做加法：33 ＋ 9 ＋ 0 ＋ 8 ＝ 50
-只看 14–18 岁这一段：100%（6/6）＝（有 6 ＋ 形有 0）÷ 6 条"><i class="d h"></i>33 <i class="d f"></i>9 <i class="d j"></i>0 <i class="d n"></i>8</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 84%＝（有 33 ＋ 形有 9）÷ 整行 50 条
+只看 14–18 岁这一段：100%（6/6）＝（有 6 ＋ 形有 0）÷ 6 条"><span class="g"><i class="d h"></i>33</span> <span class="g"><i class="d f"></i>9</span> <span class="g"><i class="d j"></i>0</span> <span class="g"><i class="d n"></i>8</span></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 84%＝（有 33 ＋ 形有 9）÷ 整行 50 条
 分母 ＝ ① 39 ＋ ② 7 ＋ ③ 4，是这一子分支 PreK 到 AP 的全部条目
 说的是「教材讲到没有」；讲到的 42 条里有 9 条只是讲过、没编成概念
 没讲到的 8 条：教材与《指南》都不列
@@ -568,7 +596,7 @@ button { font-family: inherit; cursor: pointer; }
 差的 17 条＝形有 9 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 8 条">66%<i>（33/50）</i></span></td></tr><tr class="tot"><td>合计 <i class="en">480 ＋ 56 ＋ 147 ＝ 683</i></td><td class="ct">480</td><td class="ct">56</td><td class="ct">147</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 683 条 ＝ ① 480 ＋ ② 56 ＋ ③ 147（右边的覆盖 / 概念化就从这四态算）
 有 449＝我方概念层有这条｜形有 118＝教材有内容、概念层空｜已编 13＝我方七–九年级册编过、高中册不单列｜无 103＝两边都不列
 做加法：449 ＋ 118 ＋ 13 ＋ 103 ＝ 683
-只看 14–18 岁这一段：62%（104/169）＝（有 85 ＋ 形有 19）÷ 169 条"><i class="d h"></i>449 <i class="d f"></i>118 <i class="d j"></i>13 <i class="d n"></i>103</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 83%＝（有 449 ＋ 形有 118）÷ 整行 683 条
+只看 14–18 岁这一段：62%（104/169）＝（有 85 ＋ 形有 19）÷ 169 条"><span class="g"><i class="d h"></i>449</span> <span class="g"><i class="d f"></i>118</span> <span class="g"><i class="d j"></i>13</span> <span class="g"><i class="d n"></i>103</span></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 83%＝（有 449 ＋ 形有 118）÷ 整行 683 条
 分母 ＝ ① 480 ＋ ② 56 ＋ ③ 147，是这一子分支 PreK 到 AP 的全部条目
 说的是「教材讲到没有」；讲到的 567 条里有 118 条只是讲过、没编成概念
 没讲到的 103 条：教材与《指南》都不列（「无」里另 4 条学前有：教材不编、但《指南》有目标，按没讲到计入分母）
