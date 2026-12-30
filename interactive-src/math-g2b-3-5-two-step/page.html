@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>两步解决问题 · 互动课件（二年级下册 3.5）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>3.5 两步解决问题</h1>
+ <div class="sub">人教版二年级下册 · 数量间的乘除关系（教材第 33 页）｜ 兔子灯笼 7 个，金鱼灯笼是它的 3 倍：先求金鱼 7×3=21（个），再求一共 21+7=28（个）。第一步的结果要当作第二步的条件，两问有先后顺序。</div></div>
+ <div class="crumb">配套节页：《3.5 两步解决问题》（二年级下册） ｜ 纸面练习保留</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 二年级下册 · 3.5 两步解决问题（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw,dash){const o={x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5};if(dash)o["stroke-dasharray"]=dash;return el("rect",o,p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const dis=!!o.dis;const g=el("g",{"data-act":act,style:"cursor:"+(dis?"default":"pointer")},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);if(dis)g.setAttribute("data-dis","1");rc(g,x,y,w,h,9,dis?"#f1f5f9":(on?"#0d9488":"#fff"),dis?"#e2e8f0":(on?"#0d9488":"#5eead4"),1.6);tx(g,x+w/2,y+h/2+(o.fs||14)/2-1,label,{"font-size":o.fs||14,"font-weight":700,fill:dis?"#94a3b8":(on?"#fff":"#0f766e"),"text-anchor":"middle"});return g;}
+const STEPS=[
+ {tab:"1 线段图两步",title:"兔子 7 个，金鱼是它的 3 倍",pill:"例 5",desc:"先画 1 份兔子，再画 3 份金鱼；两问要分两步，第一步求出的金鱼数还要用来求总数。",tips:"线段图能看清：兔子 1 段、金鱼 3 段，一共 4 段。",ruleTitle:"两步顺序",rule:"先求金鱼 7×3=21，再求一共 21+7=28。",scope:"对应教材第 33 页例 5。",cap:["兔子 1 份 7 个","金鱼 3 份","先算金鱼 21","再算一共 28"]},
+ {tab:"2 中间结果",title:"第一步的结果，是第二步的条件",pill:"流程",desc:"第一步算出金鱼 21 个，这个中间结果要传到第二步，和兔子的 7 个合起来求总数。",tips:"两步题不要漏用第一步的结果，也不要把两个问题混成一个算式。",ruleTitle:"中间结果",rule:"21（金鱼）→ 21+7=28（一共）。",scope:"对应教材第 33 页回顾反思。",cap:["第一步求金鱼","得到中间数 21","第二步求一共"]},
+ {tab:"3 换一换",title:"同结构变式：先求几倍，再求一共",pill:"迁移",desc:"换一组数量，仍然是先求“几倍是多少”，再把两种数量相加。",tips:"先想清楚每一步分别解决哪个问题。",ruleTitle:"通用结构",rule:"A 有 a 个，B 是 A 的 k 倍：B=a×k，一共=a×k+a。",scope:"同结构练习（数字为教学自编）。",cap:["求 B：a×k","求一共：B+a"]},
+ {tab:"4 随堂核对",title:"随堂核对（4 题）",pill:"练习",desc:"完成 4 道小题，答完显示得分与讲解。",tips:"先问自己：第一步要求什么？它的结果给谁用？",ruleTitle:"核对要点",rule:"定顺序、找中间结果、列对两步算式。",scope:"对应本节日与练习，纸面练习保留。",cap:["会定顺序","会用中间结果","会验算"]}
+];
+const QUIZ=[
+ {q:"解决“金鱼有多少个？两种一共多少个？”时，第一步应该先求什么？",opts:["金鱼灯笼有多少个","两种灯笼一共多少个","兔子灯笼有多少个"],ans:0,why:"题目先问金鱼，且求总数要用金鱼数，所以先求金鱼。"},
+ {q:"算式 7×3=21（个）求出的是？",opts:["两种灯笼的总数","金鱼灯笼的个数","兔子灯笼的个数"],ans:1,why:"7 的 3 倍是金鱼数量，7×3=21 求的是金鱼 21 个。"},
+ {q:"求两种灯笼一共多少个，正确算式是？",opts:["21+7=28（个）","7×3=21（个）","7+3=10（个）"],ans:0,why:"金鱼 21 个加兔子 7 个：21+7=28（个）。"},
+ {q:"铅笔有 6 支，钢笔支数是铅笔的 4 倍。两种笔一共有多少支？",opts:["10 支","24 支","30 支"],ans:2,why:"先求钢笔 6×4=24（支），再求一共 24+6=30（支）。"}
+];
+const state={step:0,k0:0,k1:0,v3:"a",score:0,picks:{}};
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title,{"font-size":21,"font-weight":700});}
+function stem(g,t,step){rc(g,60,222,544,34,10,"#fff","#99f6e4",1.5);tx(g,78,245,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});if(step){btn(g,430,225,88,28,step.k>=step.max?"已完成":"下一步",step.next,null,false,{fs:13,dis:step.k>=step.max});btn(g,524,225,36,28,"重置",step.reset,null,false,{fs:13});}}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*17:567,l,{"font-size":14,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function msg(g,t,ok){rc(g,60,484,544,38,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);tx(g,332,509,t,{"font-size":14.5,"font-weight":900,"text-anchor":"middle",fill:ok?"#166534":"#0f766e"});}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function capList(g,kx,ky,caps,on){rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);caps.forEach((c,i)=>{const y=ky+92+i*60;const active=i===on;el("circle",{cx:kx+38,cy:y-5,r:11,fill:active?"#0d9488":"#ccfbf1"},g);tx(g,kx+38,y,String(i+1),{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:active?"#fff":"#0f766e"});wt(g,c,kx+58,y-12,196,18,12.5,active?"#0f766e":"#64748b");});}
+/* Tab1 线段图 */
+function d0(g){
+ const k=state.k0;
+ stem(g,"兔 1 段 7 个，金鱼 3 段，最后括起一共",{next:"next0",reset:"reset0",k,max:3});
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ tx(g,80,343,"兔子",{"font-size":13.5,"font-weight":800,fill:"#1d4ed8"});
+ rc(g,170,330,80,14,7,"#bfdbfe","#3b82f6",1.4);
+ tx(g,210,322,"7 个",{"font-size":12.5,"font-weight":900,"text-anchor":"middle",fill:"#1d4ed8"});
+ tx(g,262,343,"1 份",{"font-size":12.5,"font-weight":800,fill:"#1d4ed8"});
+ tx(g,80,407,"金鱼",{"font-size":13.5,"font-weight":800,fill:"#b45309"});
+ const segs=k>=1?3:0;
+ for(let i=0;i<3;i++){const x=170+i*83;if(i<segs)rc(g,x,394,80,14,7,"#fde68a","#d97706",1.4);else rc(g,x,394,80,14,7,"#f8fafc","#e2e8f0",1.2,"5 4");}
+ if(k>=1)tx(g,294,386,"？个",{"font-size":12.5,"font-weight":900,"text-anchor":"middle",fill:"#b45309"});
+ if(k>=3){
+  el("line",{x1:430,y1:326,x2:430,y2:412,stroke:"#0f766e","stroke-width":2});
+  el("line",{x1:423,y1:326,x2:437,y2:326,stroke:"#0f766e","stroke-width":2});
+  el("line",{x1:423,y1:412,x2:437,y2:412,stroke:"#0f766e","stroke-width":2});
+  tx(g,444,364,"一共",{"font-size":13,"font-weight":900,fill:"#0f766e"});
+  tx(g,444,384,"？个",{"font-size":13,"font-weight":900,fill:"#0f766e"});
+ }
+ rc(g,80,424,504,40,10,k>=3?"#f0fdf4":"#f0fdfa",k>=3?"#86efac":"#99f6e4",1.4);
+ const txt=["兔子灯笼 7 个，看作 1 份。","金鱼是兔子的 3 倍，有这样的 3 份。","第一步：7×3=21（个），先求金鱼。","第二步：21+7=28（个），两种一共。"][k];
+ tx(g,332,449,txt,{"font-size":13.5,"font-weight":900,"text-anchor":"middle",fill:k>=3?"#15803d":"#0f766e"});
+ msg(g,k===0?"先弄清 1 份是兔子的 7 个。":(k===1?"金鱼有 3 个 7。":(k===2?"第一步的 21 是金鱼数。":"用金鱼数加兔子数求总数。")),k>=3);
+ const {kx,ky}=ctrl(g,"线段图");capList(g,kx,ky,STEPS[0].cap,Math.min(k,3));
+ bar(g,"两问有先后：先求金鱼，再求一共。",true);
+}
+/* Tab2 中间结果 */
+function d1(g){
+ const k=state.k1;
+ stem(g,"两步流程：21 从第一步传到第二步",{next:"next1",reset:"reset1",k,max:2});
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ /* 卡1 */
+ rc(g,80,312,214,118,12,k>=1?"#eff6ff":"#f8fafc",k>=1?"#93c5fd":"#e2e8f0",1.5);
+ tx(g,187,338,"第一步 · 求金鱼",{"font-size":14,"font-weight":900,"text-anchor":"middle",fill:"#1d4ed8"});
+ if(k>=1){tx(g,187,372,"7 × 3 = 21（个）",{"font-size":18,"font-weight":900,"text-anchor":"middle",fill:"#1e40af"});
+  rc(g,128,388,118,28,14,"#dbeafe","#60a5fa",1.3);tx(g,187,407,"金鱼 21 个",{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:"#1d4ed8"});}
+ else tx(g,187,382,"等待第一步",{"font-size":14,"text-anchor":"middle",fill:"#94a3b8"});
+ /* 箭头 */
+ el("line",{x1:302,y1:371,x2:344,y2:371,stroke:"#0d9488","stroke-width":2.5});
+ el("path",{d:"M344 364 L356 371 L344 378 Z",fill:"#0d9488"});
+ if(k>=1)tx(g,329,358,"21",{"font-size":14,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+ /* 卡2 */
+ rc(g,362,312,222,118,12,k>=2?"#f0fdf4":"#f8fafc",k>=2?"#86efac":"#e2e8f0",1.5);
+ tx(g,473,338,"第二步 · 求一共",{"font-size":14,"font-weight":900,"text-anchor":"middle",fill:"#15803d"});
+ if(k>=2){tx(g,473,372,"21 + 7 = 28（个）",{"font-size":18,"font-weight":900,"text-anchor":"middle",fill:"#166534"});
+  rc(g,414,388,118,28,14,"#dcfce7","#4ade80",1.3);tx(g,473,407,"一共 28 个",{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:"#166534"});}
+ else tx(g,473,382,"等待第二步",{"font-size":14,"text-anchor":"middle",fill:"#94a3b8"});
+ tx(g,332,455,"中间结果 21 既是第一步的得数，也是第二步的条件。",{"font-size":13.5,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ msg(g,k===0?"点“下一步”先完成第一步。":(k===1?"把金鱼数 21 传给第二步。":"两步完成，口答：一共 28 个。"),k>=2);
+ const {kx,ky}=ctrl(g,"流程");capList(g,kx,ky,STEPS[1].cap,Math.min(k,2));
+ bar(g,"第一步的结果要参与第二步，不能算完就丢。",true);
+}
+/* Tab3 变式 */
+function d2(g){
+ const v=state.v3;
+ stem(g,"选一组数量，看同样的两步结构");
+ btn(g,84,306,220,28,"教材：兔 7、3 倍","v3","a",v==="a",{fs:13});
+ btn(g,318,306,220,28,"变式：铅笔 6、4 倍","v3","b",v==="b",{fs:13});
+ const d=v==="a"
+  ?{s1:"7 × 3 = 21（个）",n1:"金鱼 21 个",s2:"21 + 7 = 28（个）",n2:"一共 28 个",seg:"兔子 1 段 + 金鱼 3 段 = 4 段",who:"金鱼"}
+  :{s1:"6 × 4 = 24（支）",n1:"钢笔 24 支",s2:"24 + 6 = 30（支）",n2:"一共 30 支",seg:"铅笔 1 段 + 钢笔 4 段 = 5 段",who:"钢笔"};
+ rc(g,80,344,238,96,12,"#eff6ff","#93c5fd",1.5);
+ tx(g,98,370,"第一步 · 求"+d.who,{"font-size":13.5,"font-weight":900,fill:"#1d4ed8"});
+ tx(g,199,400,d.s1,{"font-size":18,"font-weight":900,"text-anchor":"middle",fill:"#1e40af"});
+ tx(g,199,426,d.n1,{"font-size":12.5,"font-weight":800,"text-anchor":"middle",fill:"#1d4ed8"});
+ rc(g,334,344,250,96,12,"#f0fdf4","#86efac",1.5);
+ tx(g,352,370,"第二步 · 求一共",{"font-size":13.5,"font-weight":900,fill:"#15803d"});
+ tx(g,459,400,d.s2,{"font-size":18,"font-weight":900,"text-anchor":"middle",fill:"#166534"});
+ tx(g,459,426,d.n2,{"font-size":12.5,"font-weight":800,"text-anchor":"middle",fill:"#166534"});
+ tx(g,332,462,d.seg,{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ msg(g,"先求几倍是多少，再把两种数量相加。",true);
+ const {kx,ky}=ctrl(g,"结构");capList(g,kx,ky,STEPS[2].cap,1);
+ bar(g,"通用：B=a×k，一共=a×k+a。",true);
+}
+function draw(g,i){card(g);if(i===0)d0(g);else if(i===1)d1(g);else if(i===2)d2(g);else d3(g);}
+function d3(g){
+ stem(g,"随堂核对在下方，答完看得分");
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ tx(g,332,372,"请向下滚动，完成 4 道小题",{"font-size":18,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ tx(g,332,404,"先定两步顺序，再找中间结果。",{"font-size":14,"text-anchor":"middle",fill:"#64748b"});
+ msg(g,"第一步结果要给第二步用。",true);
+ const {kx,ky}=ctrl(g,"核对");capList(g,kx,ky,STEPS[3].cap,0);
+ bar(g,"做完后可切回前三个标签再看线段图。",true);
+}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.dataset.dis==="1")return;const a=b.dataset.act;
+ if(a==="next0"){if(state.k0<3){state.k0++;render();}}
+ else if(a==="reset0"){state.k0=0;render();}
+ else if(a==="next1"){if(state.k1<2){state.k1++;render();}}
+ else if(a==="reset1"){state.k1=0;render();}
+ else if(a==="v3"){state.v3=b.dataset.val;render();}
+});
+render();
+</script>
+</body>
+</html>
