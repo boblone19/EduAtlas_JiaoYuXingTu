@@ -53,16 +53,21 @@ STYLE = """
 .lp-part-p{font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-size:13px;color:#9a7a3c}
 .lp-letters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px 18px;
   padding:16px 6px 6px;border-bottom:1px dashed #d9cdb6}
-.lp-lcol{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
+.lp-lcol{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;min-width:0}
 .lp-lcol .lp-let{font-size:104px}
 .lp-lcol .lp-let.sm{font-size:76px}
 .lp-lcol .lp-let.xs{font-size:58px}
-.lp-lcol .lp-tones{font-size:36px;letter-spacing:.12em}
+.lp-lcol .lp-tones{font-size:36px;letter-spacing:.12em;white-space:normal;display:flex;flex-wrap:wrap;justify-content:center;gap:0 .08em}
 .lp-sub{font-size:16px;color:#6b5a3d;letter-spacing:.04em}
 .lp-blk{padding:14px 6px;border-bottom:1px dashed #d9cdb6}
 .lp-blk:last-of-type{border-bottom:0}
 .lp-blabel{font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-size:13px;color:#9a7a3c;letter-spacing:.08em;margin:0 0 8px}
 .lp-tones-row{display:flex;flex-wrap:wrap;justify-content:space-around;gap:8px 16px}
+.lp-overall{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 30px;padding:6px 4px 2px}
+.lp-overall .lp-let{font-size:84px;line-height:1}
+.lp-overall .lp-tones-row{gap:6px 18px}
+.lp-overall .lp-tones-row b{font:500 38px/1.3 "Times New Roman",Georgia,serif;color:#22313f;letter-spacing:.04em;white-space:nowrap}
+.lp-ov-tip{flex-basis:100%;text-align:center;font-size:15px;color:#7c6a4d;letter-spacing:.04em}
 .lp-toneit{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:92px}
 .lp-toneit b{font:500 38px/1.3 "Times New Roman",Georgia,serif;color:#22313f;letter-spacing:.04em}
 .lp-toneit i{font-style:normal;font-size:15px;color:#7c6a4d}
@@ -96,6 +101,7 @@ STYLE = """
   .lp-row.rev .lp-fig{order:-1}
   .lp-fig img{max-width:220px}
   .lp-let{font-size:88px}.lp-tones{font-size:32px}
+  .lp-overall .lp-let{font-size:64px}.lp-overall .lp-tones-row b{font-size:28px}
   .lp-grid{height:108px}.lp-grid span{font-size:64px}
 }
 </style>
@@ -171,6 +177,14 @@ def _pinyin_block(b: dict, e) -> str:
                 + '</div>'
             )
         return f'<div class="lp-letters">{"".join(cols)}</div>'
+    if k == "overall":
+        # 整体认读音节（如 yuan）：不和 an/en 并排当第三个韵母，单独一行右接四声，四声不挤列
+        tones = "".join(f'<b>{e(t)}</b>' for t in b.get("tones") or [])
+        tip = f'<div class="lp-ov-tip">{e(b["tip"])}</div>' if b.get("tip") else ""
+        return (f'<div class="lp-blk">{label}<div class="lp-overall">'
+                f'<div class="lp-let">{e(b.get("letter") or "")}</div>'
+                + (f'<div class="lp-tones-row">{tones}</div>' if tones else "")
+                + tip + '</div></div>')
     if k == "tones":
         its = []
         for it in b.get("items") or []:
