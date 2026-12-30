@@ -1,0 +1,94 @@
+{
+ "dataset": "Marble Skill Taxonomy — HS extension (EduAtlas)",
+ "taxonomyVersion": "hs-v1",
+ "base": {
+  "repo": "https://github.com/withmarbleapp/os-taxonomy",
+  "file": "data/topics.json",
+  "sha256": "f81676d305ecdaaff44e958747dc454c225debd431ecfd6a56c88ba0e12cf63e",
+  "topicCount": 1810,
+  "edgeCount": 3796
+ },
+ "counts": {
+  "topics": 169,
+  "dependencies": 329,
+  "clusters": 21,
+  "curriculumAlignments": 465,
+  "teachingResearch": 169,
+  "topicsByDomain": {
+   "Algebra": 99,
+   "Geometry": 48,
+   "Probability": 8,
+   "Number Representation & Place Value": 6,
+   "Data & Statistics": 6,
+   "Mathematical Thinking": 2
+  },
+  "topicsByType": {
+   "PROCEDURAL": 79,
+   "CONCEPTUAL": 43,
+   "META": 19,
+   "REPRESENTATIONAL": 27,
+   "LANGUAGE": 1
+  },
+  "topicsByGradeBand": {
+   "G9": 22,
+   "G10": 40,
+   "G11": 55,
+   "G12": 52
+  },
+  "anchorLinksByCurriculum": {
+   "ccss-math": 198,
+   "uk-a-level-maths": 54,
+   "on-math-g12": 52,
+   "ap-calculus-ab": 52,
+   "ap-precalculus": 19,
+   "ap-calculus-bc": 16,
+   "ib-math-aa-hl": 15,
+   "ap-statistics": 14
+  }
+ },
+ "coverageAges": {
+  "start": 14,
+  "end": 18,
+  "bands": "G9 14–15 / G10 15–16 / G11 16–17 / G12 17–18"
+ },
+ "files": {
+  "topics_hs.json": {
+   "bytes": 143452,
+   "sha256": "3680eb193a38929cecd5ca6cb1c13c3faab10b5104dcf2b61777b79514c01fa1"
+  },
+  "dependencies_hs.json": {
+   "bytes": 64384,
+   "sha256": "78b5bb8d8b770bee3b6e80cf2188cb80e1ac444f0eb5032a31cee13af130c882"
+  },
+  "standards_precollege.json": {
+   "bytes": 12057,
+   "sha256": "76c0aacf3f043d76c40d8f3e9373d3945e7d7dd7e0bd3ff6f425ad81b18e70c9"
+  },
+  "standards_precollege_science.json": {
+   "bytes": 38851,
+   "sha256": "480941e4d0954ee48dfc08d98a3d9fca629a5c3f8b2043cac9684195d67288be"
+  },
+  "curriculum_alignments_hs.json": {
+   "bytes": 91125,
+   "sha256": "b6dd15ebd5adefaf8995f1ef341b81c68dd82757a1dd9b0a01bfe59b2d745886"
+  },
+  "clusters_hs.json": {
+   "bytes": 8667,
+   "sha256": "4f4aa49132a9eb48b004c9f8d90b6c517d76a2a6b64c953a3e3b269e27a8f2a8"
+  },
+  "teaching_research_hs.json": {
+   "bytes": 589451,
+   "sha256": "b8443820c2b811a54cfe3d7c24ecc502c653e53216c2fd678bc1d570119e87f6"
+  }
+ },
+ "teachingResearch": {
+  "schemaVersion": 2,
+  "topicFileSha256": "3680eb193a38929cecd5ca6cb1c13c3faab10b5104dcf2b61777b79514c01fa1",
+  "coverage": {
+   "topicCount": 169,
+   "withResearch": 169,
+   "withoutResearch": 0
+  }
+ },
+ "note": "对应上游 data/manifest.json（计数 + 逐文件 sha256）。上游那一份只统计基础层（1810 条 / 3–15 岁）；本文件只统计扩展层，两份并存，互不覆盖。files 的 sha256 每次重建都会变，是「这一版」的指纹。"
+}

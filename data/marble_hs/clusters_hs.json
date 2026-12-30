@@ -1,0 +1,175 @@
+{
+ "version": "hs-v1",
+ "note": "对应上游 data/clusters.json（每 (subject, domain, ageRangeStart) 一段家长向摘要）。上游摘要为英文、覆盖 3–15 岁；本文件是 14–18 岁这一段的中文自写，按该组合实际主题写，不翻译上游。",
+ "clusterCount": 21,
+ "clusters": [
+  {
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "ageRangeStart": 14,
+   "gradeBand": "G9",
+   "topicCount": 14,
+   "summary": "孩子进入高中代数主干：多项式成为可运算的对象（含余数定理与因式判定），解一元二次方程与二元不等式，用函数记号描述变量关系，并能从情境列式、把公式变形。这一段的关键是「式」与「图」互相翻译——看到一次式想到直线，看到二次式想到顶点与开口。"
+  },
+  {
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "ageRangeStart": 15,
+   "gradeBand": "G10",
+   "topicCount": 20,
+   "summary": "函数的家族扩到指数与对数，数列第一次被当作定义在自然数上的函数；表达式开始在不同形式之间来回变形（恒等式、分式、根式）。同时引入极限的直观：用表格与图像估计、用代数化简求值、看无穷远处怎么走——这是后面微积分的入口。"
+  },
+  {
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "ageRangeStart": 16,
+   "gradeBand": "G11",
+   "topicCount": 28,
+   "summary": "这一年是微积分的门槛：导数被定义为瞬时变化率，求导法则（幂、积、商、链、隐函数）逐一建立，并用切线做线性近似；反向开始出现原函数与定积分，黎曼和被写成求和记号。另一条线是线性代数入门：矩阵、行列式与线性方程组，以及把它们当作变换来读。"
+  },
+  {
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "ageRangeStart": 17,
+   "gradeBand": "G12",
+   "topicCount": 37,
+   "summary": "第二年微积分：从导数读图象形状（单调、极值、凹凸、拐点），中值定理与最值定理把结论坐实，再由微积分基本定理把导数与积分接成一条线；面积、体积、平均值、净变化都成为积分问题。最后一段是级数：几何级数与 p 级数、比较/比值/积分判别、交错级数误差界、泰勒展开与收敛半径。"
+  },
+  {
+   "subject": "Mathematics",
+   "domain": "Data & Statistics",
+   "ageRangeStart": 14,
+   "gradeBand": "G9",
+   "topicCount": 2,
+   "summary": "先学会描述一批数据：中心（均值/中位数）、离散（极差/标准差）、分布形状，以及两个分类变量怎么用双向频数表交叉看。数字之前先看图。"
+  },
+  {
+   "subject": "Mathematics",
+   "domain": "Data & Statistics",
+   "ageRangeStart": 15,
+   "gradeBand": "G10",
+   "topicCount": 2,
+   "summary": "从描述走向关系：散点图、趋势与拟合，线性模型怎么读斜率与截距、怎么判断拟合是否合适。重点是「解释」而不是「算系数」——斜率在这句话里是什么意思。"
+  },
+  {
+   "subject": "Mathematics",
+   "domain": "Data & Statistics",
+   "ageRangeStart": 16,
+   "gradeBand": "G11",
+   "topicCount": 1,
+   "summary": "统计被当成一条推断链：总体与样本、抽样变异、用样本统计量估计总体参数。这一年要把「这个结论能推到谁」说清楚，范围比精度更重要。"
+  },
+  {
+   "subject": "Mathematics",
+   "domain": "Data & Statistics",
+   "ageRangeStart": 17,
+   "gradeBand": "G12",
+   "topicCount": 1,
+   "summary": "比较与判断：由样本估计并比较两种处理的效果，理解「差异可能来自抽样波动」。这一段要求把不确定性写进结论，而不是只报一个差值。"
+  },
+  {
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "ageRangeStart": 14,
+   "gradeBand": "G9",
+   "topicCount": 3,
+   "summary": "几何先回到定义与变换：哪些性质是定义性的、哪些是推出来的；刚体变换解释全等，相似变换与 AA 判定解释相似。这一段的目标是把「看起来一样」换成「可以证明一样」。"
+  },
+  {
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "ageRangeStart": 15,
+   "gradeBand": "G10",
+   "topicCount": 14,
+   "summary": "从证明走向度量：直线、角、三角形与圆的定理要能自己写证明；三角比被定义为直角三角形边比并用于解三角形。同时引入向量——先用有向线段理解加减与数乘，再用基底与坐标把它算出来，点积给出投影与夹角。"
+  },
+  {
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "ageRangeStart": 16,
+   "gradeBand": "G11",
+   "topicCount": 20,
+   "summary": "二维与三维同时展开：正弦余弦定理、圆内接外切、弧长扇形面积、圆的方程；空间中加入坐标系、空间向量、直线与平面的向量方程；曲线开始用参数与极坐标描述。三角从「算边角」升级为函数：正弦型函数、周期现象建模、反三角与三角方程。"
+  },
+  {
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "ageRangeStart": 17,
+   "gradeBand": "G12",
+   "topicCount": 11,
+   "summary": "圆锥曲线与三角恒等式收束代数与几何；向量值函数把「运动」写进几何——位置、速度、加速度，参数曲线与极坐标曲线能求斜率、弧长与面积；三维里用叉积算面积与体积、用法向量写平面并求距离与夹角。"
+  },
+  {
+   "subject": "Mathematics",
+   "domain": "Mathematical Thinking",
+   "ageRangeStart": 16,
+   "gradeBand": "G11",
+   "topicCount": 2,
+   "summary": "数学归纳法第一次正式登场：先证基础情形，再写清归纳假设与归纳步。强归纳与不等式归纳是同一方法的变体——区别只在「假设到哪一步」。"
+  },
+  {
+   "subject": "Mathematics",
+   "domain": "Number Representation & Place Value",
+   "ageRangeStart": 14,
+   "gradeBand": "G9",
+   "topicCount": 2,
+   "summary": "数系在这里扩张：有理指数与根式让「幂」不再只对整数成立，有理数与无理数的运算规则要能分清哪些性质仍然保留。"
+  },
+  {
+   "subject": "Mathematics",
+   "domain": "Number Representation & Place Value",
+   "ageRangeStart": 15,
+   "gradeBand": "G10",
+   "topicCount": 1,
+   "summary": "量的推理：单位怎么选、换算为什么成立、结果该保留几位。这一段练的是「带单位的数」而不是纯数字。"
+  },
+  {
+   "subject": "Mathematics",
+   "domain": "Number Representation & Place Value",
+   "ageRangeStart": 16,
+   "gradeBand": "G11",
+   "topicCount": 2,
+   "summary": "复数进入数系：加减乘除、复平面与模，几何意义与代数运算同时建立。这一段要让学生接受「平方为负」不是错误而是扩张——一旦接受，前面的运算律基本照旧。"
+  },
+  {
+   "subject": "Mathematics",
+   "domain": "Number Representation & Place Value",
+   "ageRangeStart": 17,
+   "gradeBand": "G12",
+   "topicCount": 1,
+   "summary": "多项式方程的复数解把「有几个解」与「能不能解出来」分开：代数基本定理保证存在，求根则要看结构与工具。"
+  },
+  {
+   "subject": "Mathematics",
+   "domain": "Probability",
+   "ageRangeStart": 14,
+   "gradeBand": "G9",
+   "topicCount": 1,
+   "summary": "概率从「数结果」开始：把一次试验的所有结果写成一个样本空间，事件就是其中的子集，概率就是子集占的比例。这一段不急着套公式，先把「结果是否写全」变成习惯。"
+  },
+  {
+   "subject": "Mathematics",
+   "domain": "Probability",
+   "ageRangeStart": 15,
+   "gradeBand": "G10",
+   "topicCount": 3,
+   "summary": "在样本空间之上加两条规则：条件概率与独立、加法与乘法法则；同时学计数——树形图、乘法原理、排列与组合，用来算「结果有多少个」。规则与计数的分工要清楚：一个管比例，一个管个数。"
+  },
+  {
+   "subject": "Mathematics",
+   "domain": "Probability",
+   "ageRangeStart": 16,
+   "gradeBand": "G11",
+   "topicCount": 2,
+   "summary": "把随机变量当作「给每个结果赋一个数」，期望就是按概率加权的平均值；排列组合在这一年用于把复杂事件拆成可数的情形，而不是继续堆公式。"
+  },
+  {
+   "subject": "Mathematics",
+   "domain": "Probability",
+   "ageRangeStart": 17,
+   "gradeBand": "G12",
+   "topicCount": 2,
+   "summary": "进入应用与模型：用期望判断收益与「公平」，用正态分布描述大量随机量的集中与离散。这一段开始要求说清假设——模型成立的前提不写出来，结论就没有边界。"
+  }
+ ]
+}

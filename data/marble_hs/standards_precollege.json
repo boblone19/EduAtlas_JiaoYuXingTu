@@ -1,73 +1,333 @@
 {
-  "version": 2,
-  "note": "预科（pre-college）锚点池：Marble 上游 21 套课标全部止于高中毕业线（CCSS 高中数学 185 个码，无极限、无积分、无导数、无三维向量、无点积、无数学归纳法）。本文件按公开课程大纲的【单元编号】建锚，条目短名由本项目自写，不复制大纲原文，也不虚构官方细目号。code 形如 <curriculum>:<unit>/<slug>。",
-  "curricula": [
+ "version": 2,
+ "note": "预科（pre-college）锚点池：Marble 上游 21 套课标全部止于高中毕业线（CCSS 高中数学 185 个码，无极限、无积分、无导数、无三维向量、无点积、无数学归纳法）。本文件按公开课程大纲的【单元编号】建锚，条目短名由本项目自写，不复制大纲原文，也不虚构官方细目号。code 形如 <curriculum>:<unit>/<slug>。 2026-12-30 补 14–18 岁三份：AP Statistics（Fall 2026 五单元版）、UK A-Level（DfE OT/ST/MC 结构，只建被主题认领的 OT4/OT6/OT7/OT8/OT10）、Ontario G12（MHF4U/MCV4U）。只为能对上主题的单元建锚，不留空目录。",
+ "curricula": [
+  {
+   "slug": "ap-calculus-ab",
+   "name": "AP Calculus AB — Course and Exam Description (College Board, 2020)",
+   "version": "2020 CED",
+   "sourceUrl": "https://apcentral.collegeboard.org/courses/ap-calculus-ab",
+   "license": "大纲编号为公开事实；条目短名为本项目自写",
+   "topics": [
     {
-      "slug": "ap-calculus-ab",
-      "name": "AP Calculus AB — Course and Exam Description (College Board, 2020)",
-      "version": "2020 CED",
-      "sourceUrl": "https://apcentral.collegeboard.org/courses/ap-calculus-ab",
-      "license": "大纲编号为公开事实；条目短名为本项目自写",
-      "topics": [
-        {"code": "U1/limits", "unit": "Unit 1 Limits and Continuity", "title": "Estimating limits from graphs and tables; limit laws; one-sided and infinite limits", "age": 15},
-        {"code": "U1/continuity", "unit": "Unit 1 Limits and Continuity", "title": "Continuity at a point and on an interval; types of discontinuity; intermediate value theorem", "age": 16},
-        {"code": "U2/deriv-def", "unit": "Unit 2 Differentiation: Definition and Fundamental Properties", "title": "Average and instantaneous rate of change, derivative as a limit", "age": 16},
-        {"code": "U2/rules", "unit": "Unit 2 Differentiation: Definition and Fundamental Properties", "title": "Power, constant, sum, product and quotient rules; derivatives of sin, cos, e^x, ln x", "age": 16},
-        {"code": "U3/chain-rule", "unit": "Unit 3 Differentiation: Composite, Implicit, and Inverse Functions", "title": "Chain rule, implicit differentiation, higher-order derivatives", "age": 16},
-        {"code": "U4/context", "unit": "Unit 4 Contextual Applications of Differentiation", "title": "Interpret the derivative in context; straight-line motion position, velocity, acceleration", "age": 17},
-        {"code": "U5/analyze", "unit": "Unit 5 Analytical Applications of Differentiation", "title": "Increasing and decreasing intervals, first derivative test, concavity, second derivative test, curve sketching", "age": 17},
-        {"code": "U5/optimize", "unit": "Unit 5 Analytical Applications of Differentiation", "title": "Candidates test for absolute extrema; optimization problems", "age": 17},
-        {"code": "U6/antideriv", "unit": "Unit 6 Integration and Accumulation of Change", "title": "Antiderivatives and indefinite integrals; basic integration rules", "age": 16},
-        {"code": "U6/riemann", "unit": "Unit 6 Integration and Accumulation of Change", "title": "Riemann sums, accumulation functions, the definite integral as a limit", "age": 16},
-        {"code": "U6/ftc", "unit": "Unit 6 Integration and Accumulation of Change", "title": "Fundamental theorem of calculus, both parts", "age": 17},
-        {"code": "U7/diffeq", "unit": "Unit 7 Differential Equations", "title": "Slope fields; separable differential equations; particular solutions from initial conditions", "age": 17},
-        {"code": "U7/logistic", "unit": "Unit 7 Differential Equations", "title": "Exponential and logistic models with differential equations", "age": 18},
-        {"code": "U8/area-volume", "unit": "Unit 8 Applications of Integration", "title": "Area between curves; volumes with disc, washer and cross-section methods", "age": 17},
-        {"code": "U8/average", "unit": "Unit 8 Applications of Integration", "title": "Average value of a function; accumulated change and net change", "age": 17}
-      ]
+     "code": "U1/limits",
+     "unit": "Unit 1 Limits and Continuity",
+     "title": "Estimating limits from graphs and tables; limit laws; one-sided and infinite limits",
+     "age": 15
     },
     {
-      "slug": "ap-calculus-bc",
-      "name": "AP Calculus BC — Course and Exam Description (College Board, 2020)",
-      "version": "2020 CED",
-      "sourceUrl": "https://apcentral.collegeboard.org/courses/ap-calculus-bc",
-      "license": "大纲编号为公开事实；条目短名为本项目自写",
-      "topics": [
-        {"code": "U9/param", "unit": "Unit 9 Parametric Equations, Polar Coordinates, and Vector-Valued Functions", "title": "Parametric curves, derivatives of parametric functions, arc length", "age": 16},
-        {"code": "U9/polar", "unit": "Unit 9 Parametric Equations, Polar Coordinates, and Vector-Valued Functions", "title": "Polar coordinates, polar curves, area in polar form", "age": 17},
-        {"code": "U9/vector-motion", "unit": "Unit 9 Parametric Equations, Polar Coordinates, and Vector-Valued Functions", "title": "Vector-valued functions; motion in the plane with velocity and acceleration vectors", "age": 17},
-        {"code": "U10/convergence", "unit": "Unit 10 Infinite Sequences and Series", "title": "Convergence and divergence; comparison, ratio and integral tests; alternating series", "age": 17},
-        {"code": "U10/taylor", "unit": "Unit 10 Infinite Sequences and Series", "title": "Power series, radius of convergence, Taylor and Maclaurin polynomials", "age": 18}
-      ]
+     "code": "U1/continuity",
+     "unit": "Unit 1 Limits and Continuity",
+     "title": "Continuity at a point and on an interval; types of discontinuity; intermediate value theorem",
+     "age": 16
     },
     {
-      "slug": "ap-precalculus",
-      "name": "AP Precalculus — Course and Exam Description (College Board, 2023)",
-      "version": "2023 CED",
-      "sourceUrl": "https://apcentral.collegeboard.org/courses/ap-precalculus",
-      "license": "大纲编号为公开事实；条目短名为本项目自写",
-      "topics": [
-        {"code": "U1/polynomial-rational", "unit": "Unit 1 Polynomial and Rational Functions", "title": "Polynomial and rational functions, zeros, asymptotes and end behaviour", "age": 15},
-        {"code": "U2/exponential-log", "unit": "Unit 2 Exponential and Logarithmic Functions", "title": "Exponential and logarithmic functions, modelling and inverse relationship", "age": 15},
-        {"code": "U3/trig-polar", "unit": "Unit 3 Trigonometric and Polar Functions", "title": "Trigonometric functions, sinusoidal models, polar coordinates and polar functions", "age": 16},
-        {"code": "U4/vectors", "unit": "Unit 4 Functions Involving Parameters, Vectors, and Matrices", "title": "Vector components, magnitude and direction; vector arithmetic; vector-valued functions", "age": 15},
-        {"code": "U4/parametric", "unit": "Unit 4 Functions Involving Parameters, Vectors, and Matrices", "title": "Parametric functions, planar motion, parametrically defined circles and lines", "age": 16},
-        {"code": "U4/matrices", "unit": "Unit 4 Functions Involving Parameters, Vectors, and Matrices", "title": "Matrix operations, inverse and determinant, linear transformations", "age": 16}
-      ]
+     "code": "U2/deriv-def",
+     "unit": "Unit 2 Differentiation: Definition and Fundamental Properties",
+     "title": "Average and instantaneous rate of change, derivative as a limit",
+     "age": 16
     },
     {
-      "slug": "ib-math-aa-hl",
-      "name": "IB Diploma Programme Mathematics: Analysis and Approaches HL (first assessment 2021)",
-      "version": "2019 guide",
-      "sourceUrl": "https://www.ibo.org/programmes/diploma-programme/curriculum/mathematics/",
-      "license": "大纲编号为公开事实；条目短名为本项目自写",
-      "topics": [
-        {"code": "T1/induction", "unit": "Topic 1 Number and Algebra", "title": "Proof by mathematical induction", "age": 16},
-        {"code": "T3/dot-product", "unit": "Topic 3 Geometry and Trigonometry", "title": "Scalar (dot) product, angle between vectors, projection", "age": 16},
-        {"code": "T3/space-vectors", "unit": "Topic 3 Geometry and Trigonometry", "title": "Vectors in three dimensions, magnitude, distance in space", "age": 16},
-        {"code": "T3/planes-lines", "unit": "Topic 3 Geometry and Trigonometry", "title": "Vector equations of lines and planes in space; angles and distances", "age": 17},
-        {"code": "T3/cross-product", "unit": "Topic 3 Geometry and Trigonometry", "title": "Cross product; normal vectors to a plane", "age": 17}
-      ]
+     "code": "U2/rules",
+     "unit": "Unit 2 Differentiation: Definition and Fundamental Properties",
+     "title": "Power, constant, sum, product and quotient rules; derivatives of sin, cos, e^x, ln x",
+     "age": 16
+    },
+    {
+     "code": "U3/chain-rule",
+     "unit": "Unit 3 Differentiation: Composite, Implicit, and Inverse Functions",
+     "title": "Chain rule, implicit differentiation, higher-order derivatives",
+     "age": 16
+    },
+    {
+     "code": "U4/context",
+     "unit": "Unit 4 Contextual Applications of Differentiation",
+     "title": "Interpret the derivative in context; straight-line motion position, velocity, acceleration",
+     "age": 17
+    },
+    {
+     "code": "U5/analyze",
+     "unit": "Unit 5 Analytical Applications of Differentiation",
+     "title": "Increasing and decreasing intervals, first derivative test, concavity, second derivative test, curve sketching",
+     "age": 17
+    },
+    {
+     "code": "U5/optimize",
+     "unit": "Unit 5 Analytical Applications of Differentiation",
+     "title": "Candidates test for absolute extrema; optimization problems",
+     "age": 17
+    },
+    {
+     "code": "U6/antideriv",
+     "unit": "Unit 6 Integration and Accumulation of Change",
+     "title": "Antiderivatives and indefinite integrals; basic integration rules",
+     "age": 16
+    },
+    {
+     "code": "U6/riemann",
+     "unit": "Unit 6 Integration and Accumulation of Change",
+     "title": "Riemann sums, accumulation functions, the definite integral as a limit",
+     "age": 16
+    },
+    {
+     "code": "U6/ftc",
+     "unit": "Unit 6 Integration and Accumulation of Change",
+     "title": "Fundamental theorem of calculus, both parts",
+     "age": 17
+    },
+    {
+     "code": "U7/diffeq",
+     "unit": "Unit 7 Differential Equations",
+     "title": "Slope fields; separable differential equations; particular solutions from initial conditions",
+     "age": 17
+    },
+    {
+     "code": "U7/logistic",
+     "unit": "Unit 7 Differential Equations",
+     "title": "Exponential and logistic models with differential equations",
+     "age": 18
+    },
+    {
+     "code": "U8/area-volume",
+     "unit": "Unit 8 Applications of Integration",
+     "title": "Area between curves; volumes with disc, washer and cross-section methods",
+     "age": 17
+    },
+    {
+     "code": "U8/average",
+     "unit": "Unit 8 Applications of Integration",
+     "title": "Average value of a function; accumulated change and net change",
+     "age": 17
     }
-  ]
+   ]
+  },
+  {
+   "slug": "ap-calculus-bc",
+   "name": "AP Calculus BC — Course and Exam Description (College Board, 2020)",
+   "version": "2020 CED",
+   "sourceUrl": "https://apcentral.collegeboard.org/courses/ap-calculus-bc",
+   "license": "大纲编号为公开事实；条目短名为本项目自写",
+   "topics": [
+    {
+     "code": "U9/param",
+     "unit": "Unit 9 Parametric Equations, Polar Coordinates, and Vector-Valued Functions",
+     "title": "Parametric curves, derivatives of parametric functions, arc length",
+     "age": 16
+    },
+    {
+     "code": "U9/polar",
+     "unit": "Unit 9 Parametric Equations, Polar Coordinates, and Vector-Valued Functions",
+     "title": "Polar coordinates, polar curves, area in polar form",
+     "age": 17
+    },
+    {
+     "code": "U9/vector-motion",
+     "unit": "Unit 9 Parametric Equations, Polar Coordinates, and Vector-Valued Functions",
+     "title": "Vector-valued functions; motion in the plane with velocity and acceleration vectors",
+     "age": 17
+    },
+    {
+     "code": "U10/convergence",
+     "unit": "Unit 10 Infinite Sequences and Series",
+     "title": "Convergence and divergence; comparison, ratio and integral tests; alternating series",
+     "age": 17
+    },
+    {
+     "code": "U10/taylor",
+     "unit": "Unit 10 Infinite Sequences and Series",
+     "title": "Power series, radius of convergence, Taylor and Maclaurin polynomials",
+     "age": 18
+    }
+   ]
+  },
+  {
+   "slug": "ap-precalculus",
+   "name": "AP Precalculus — Course and Exam Description (College Board, 2023)",
+   "version": "2023 CED",
+   "sourceUrl": "https://apcentral.collegeboard.org/courses/ap-precalculus",
+   "license": "大纲编号为公开事实；条目短名为本项目自写",
+   "topics": [
+    {
+     "code": "U1/polynomial-rational",
+     "unit": "Unit 1 Polynomial and Rational Functions",
+     "title": "Polynomial and rational functions, zeros, asymptotes and end behaviour",
+     "age": 15
+    },
+    {
+     "code": "U2/exponential-log",
+     "unit": "Unit 2 Exponential and Logarithmic Functions",
+     "title": "Exponential and logarithmic functions, modelling and inverse relationship",
+     "age": 15
+    },
+    {
+     "code": "U3/trig-polar",
+     "unit": "Unit 3 Trigonometric and Polar Functions",
+     "title": "Trigonometric functions, sinusoidal models, polar coordinates and polar functions",
+     "age": 16
+    },
+    {
+     "code": "U4/vectors",
+     "unit": "Unit 4 Functions Involving Parameters, Vectors, and Matrices",
+     "title": "Vector components, magnitude and direction; vector arithmetic; vector-valued functions",
+     "age": 15
+    },
+    {
+     "code": "U4/parametric",
+     "unit": "Unit 4 Functions Involving Parameters, Vectors, and Matrices",
+     "title": "Parametric functions, planar motion, parametrically defined circles and lines",
+     "age": 16
+    },
+    {
+     "code": "U4/matrices",
+     "unit": "Unit 4 Functions Involving Parameters, Vectors, and Matrices",
+     "title": "Matrix operations, inverse and determinant, linear transformations",
+     "age": 16
+    }
+   ]
+  },
+  {
+   "slug": "ib-math-aa-hl",
+   "name": "IB Diploma Programme Mathematics: Analysis and Approaches HL (first assessment 2021)",
+   "version": "2019 guide",
+   "sourceUrl": "https://www.ibo.org/programmes/diploma-programme/curriculum/mathematics/",
+   "license": "大纲编号为公开事实；条目短名为本项目自写",
+   "topics": [
+    {
+     "code": "T1/induction",
+     "unit": "Topic 1 Number and Algebra",
+     "title": "Proof by mathematical induction",
+     "age": 16
+    },
+    {
+     "code": "T3/dot-product",
+     "unit": "Topic 3 Geometry and Trigonometry",
+     "title": "Scalar (dot) product, angle between vectors, projection",
+     "age": 16
+    },
+    {
+     "code": "T3/space-vectors",
+     "unit": "Topic 3 Geometry and Trigonometry",
+     "title": "Vectors in three dimensions, magnitude, distance in space",
+     "age": 16
+    },
+    {
+     "code": "T3/planes-lines",
+     "unit": "Topic 3 Geometry and Trigonometry",
+     "title": "Vector equations of lines and planes in space; angles and distances",
+     "age": 17
+    },
+    {
+     "code": "T3/cross-product",
+     "unit": "Topic 3 Geometry and Trigonometry",
+     "title": "Cross product; normal vectors to a plane",
+     "age": 17
+    }
+   ]
+  },
+  {
+   "slug": "ap-statistics",
+   "name": "AP Statistics — Course and Exam Description (College Board, Fall 2026)",
+   "version": "Fall 2026 CED (first examined May 2027)",
+   "sourceUrl": "https://apcentral.collegeboard.org/courses/ap-statistics",
+   "license": "大纲编号为公开事实；条目短名为本项目自写",
+   "topics": [
+    {
+     "code": "U1/one-var-data",
+     "unit": "Unit 1 Exploring One-Variable Data and Collecting Data",
+     "title": "单变量分布与取样、实验设计（含抽样偏倚与结论范围）",
+     "age": 15
+    },
+    {
+     "code": "U2/prob-random-var",
+     "unit": "Unit 2 Probability, Random Variables and Probability Distributions",
+     "title": "概率规则、随机变量与期望、二项与正态模型、抽样分布",
+     "age": 16
+    },
+    {
+     "code": "U3/infer-prop",
+     "unit": "Unit 3 Inference for Categorical Data: Proportions",
+     "title": "比例的估计与检验（单组、两组）、错误与功效、卡方齐性与独立性",
+     "age": 17
+    },
+    {
+     "code": "U4/infer-means",
+     "unit": "Unit 4 Inference for Quantitative Data: Means",
+     "title": "均值的 t 推断（单组、配对、两独立组）",
+     "age": 17
+    },
+    {
+     "code": "U5/regression",
+     "unit": "Unit 5 Regression Analysis",
+     "title": "双变量展示与相关系数、最小二乘回归、残差诊断",
+     "age": 17
+    }
+   ]
+  },
+  {
+   "slug": "uk-a-level-maths",
+   "name": "UK A-Level Mathematics — DfE subject content (GCE AS and A level)",
+   "version": "DfE subject content",
+   "sourceUrl": "https://www.gov.uk/government/publications/gce-as-and-a-level-mathematics",
+   "license": "内容标题为公开科目内容；条目短名为本项目自写",
+   "topics": [
+    {
+     "code": "OT4/sequences-series",
+     "unit": "OT4 Sequences and series",
+     "title": "等差等比数列、求和与收敛的直观（A-Level 主线为有限和与二项展开）",
+     "age": 16
+    },
+    {
+     "code": "OT6/exp-log",
+     "unit": "OT6 Exponentials and logarithms",
+     "title": "指数与对数函数、性质与图像、指数增长模型",
+     "age": 16
+    },
+    {
+     "code": "OT7/differentiation",
+     "unit": "OT7 Differentiation",
+     "title": "导数与变化率、求导法则、切线法线与极值",
+     "age": 17
+    },
+    {
+     "code": "OT8/integration",
+     "unit": "OT8 Integration",
+     "title": "不定积分与定积分、曲线下面积、积分技巧入门",
+     "age": 17
+    },
+    {
+     "code": "OT10/vectors",
+     "unit": "OT10 Vectors",
+     "title": "二维与三维向量、加减与数乘、点积与几何应用",
+     "age": 17
+    }
+   ]
+  },
+  {
+   "slug": "on-math-g12",
+   "name": "Ontario Grade 12 Mathematics — MHF4U / MCV4U / MDM4U",
+   "version": "Ontario Curriculum, Grades 11-12 Mathematics (2007, ongoing)",
+   "sourceUrl": "http://www.edu.gov.on.ca/eng/curriculum/secondary/math1112currb.pdf",
+   "license": "课程代码与课程名为公开事实；条目短名为本项目自写",
+   "topics": [
+    {
+     "code": "MHF4U/exp-log",
+     "unit": "MHF4U Advanced Functions",
+     "title": "多项式与有理函数、指数与对数函数、三角函数的性质与图像",
+     "age": 17
+    },
+    {
+     "code": "MCV4U/calculus",
+     "unit": "MCV4U Calculus and Vectors",
+     "title": "极限、导数及其应用、积分入门",
+     "age": 17
+    },
+    {
+     "code": "MCV4U/vectors",
+     "unit": "MCV4U Calculus and Vectors",
+     "title": "向量与三维几何、直线与平面的向量方程",
+     "age": 17
+    }
+   ]
+  }
+ ]
 }

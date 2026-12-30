@@ -24,7 +24,9 @@ SUBJECTS = [
         "deps": "dependencies_hs.json",
         "prefix": "mtx_",
         "anchors": [("ccss-math", lambda t: (t.get("data") or {}).get("gradeLevel") == "High School")],
-        "extras": ["ap-calculus-ab", "ap-calculus-bc", "ap-precalculus", "ib-math-aa-hl"],
+        "extras": ["ap-calculus-ab", "ap-calculus-bc", "ap-precalculus", "ib-math-aa-hl",
+                   # D-779：14–18 岁锚点池补三份（统计/概率、英国 A-Level 主线、安大略 G12）
+                   "ap-statistics", "uk-a-level-maths", "on-math-g12"],
         "allow_cn": True,
     },
     {

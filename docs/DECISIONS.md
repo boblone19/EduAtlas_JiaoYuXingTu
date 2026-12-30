@@ -18948,3 +18948,72 @@ wrap 右沿，+16%），1920 视口 1270；820 单列断点与打印（`.blk{dis
   初中 16/4/3、高中 45/11/6；`check()` 0 错；页首标题自动变「3 个块、6 个分支、13 个子分支」；
   打印 20 → **21 页**（块一多一层分支卡）、页面 243,376 字节、id 唯一 73、href 49 全落点。
 - **两块都三层了**：现在 3 个块各自都有分支层（块一 1 支、块二 4 支、块三 1 支）。
+
+## D-779 Marble 高中扩展层补齐五件套：锚点加到 118 处，alignments / clusters / teaching-research / manifest 四份落盘（2026-12-30）
+
+用户要求：「补齐缺的 2 个文件的内容，然后完善 curriculum-standards.json 的内容，以及相关重要的
+clusters.json 和 teaching-research.json 都扩充补齐」。目标是让 14–18 岁（G9–G12 + 预科）这层
+和上游 os-taxonomy v1 一样齐：topics / dependencies / curriculum-standards / curriculum-alignments /
+clusters / teaching-research / manifest 七份对位。
+
+**一、课标池先加厚（当前层能对上的真锚点）**
+- `standards_precollege.json` 4 份 → **7 份 / 44 条锚点**：新增 `ap-statistics`（按 2026–27 新版
+  5 单元 U1–U5，2027 年 5 月首考口径）、`uk-a-level-maths`（OT4 数列级数、OT6 指数对数、OT7 微分、
+  OT8 积分、OT10 向量）、`on-math-g12`（MHF4U 指数对数、MCV4U 微积分、MCV4U 向量）。只为能对上主题的
+  单元建锚，不留空目录。
+- `scripts/marble_hs_subjects.py` Mathematics 的 `extras` 登记这三个 slug——校验闸门按
+  `anchors|extras` 白名单判 slug，不登记就算「码不在池里」。
+
+**二、把新池真用起来：169 条主题补 118 处锚点（71 个主题）**
+- 新脚本 `scripts/add_marble_hs_anchors.py`：13 条「按主题名 + 域」的规则函数，dry run 打印逐条清单
+  才允许 `--write`。规则边界处理了三个坑：
+  - 级数判别（`Comparison, Ratio and Integral Tests`）只挂 OT4，**不挂 OT8**——名字里有 "Integral"
+    但语义是判别法不是积分技巧；
+  - `Integrating Vector-Valued Functions` 挂 OT8 不挂 OT10——是积分不是向量运算；
+  - 同主题多规则命中同一 slug 时按主题内去重（`Differentiating an Accumulation Function` 曾同时命中
+    OT7+OT8，`Slopes and Second Derivatives of Parametric Curves` 曾重复命中 MCV4U 两规则）。
+- **结果**：锚点总量 169 → 287 处。slug 分布 ccss-math 198 / uk-a-level-maths 54 / on-math-g12 52 /
+  ap-calculus-ab 52 / ap-precalculus 19 / ap-calculus-bc 16 / ib-math-aa-hl 15 / ap-statistics 14。
+  每条主题挂 1–10 个锚点（1 个 50 条、2 个 39 条、3 个 50 条、4 个 19 条、5–10 个 11 条）。无 cn-hs 码。
+- 三个新池在闸门里**满认领**：ap-statistics 5/5、uk-a-level-maths 5/5、on-math-g12 3/3；
+  169/169 条主题都至少有一个非中文锚点。
+
+**三、四份新文件与上游同构（`scripts/build_marble_hs_layers.py` 一次生成）**
+1. `curriculum_alignments_hs.json` — 按上游 v2 scoped contexts：**465 行 = 169 条 global（`ageOnly`、
+   `standards: []`）+ 296 条 jurisdiction**（ccss 83 / uk 53 / on 52 / AB 46 / precal 19 / BC 16 /
+   stats 14 / ib 13），行内共 420 条标准。年龄一律用主题自身 `ageRange`（14–18 一段），不按辖区学段换算——
+   上游契约里 `ageRangeStart/End` 是 curated core age range，与辖区学段解耦。
+2. `clusters_hs.json` — **21 条**，粒度就是上游的 `(subject, domain, ageRangeStart)`：Algebra 4 条
+   （14/15/16/17 岁）、Geometry 4、Probability 4、Data & Statistics 4、Number Representation 4、
+   Mathematical Thinking 1（只有 16 岁一条）。每条 47–134 字中文家长向摘要，按该组合实际主题写。
+   **不翻译上游英文摘要**（上游只到 15 岁），文件 `note` 里写明。
+3. `teaching_research_hs.json` — **169 条记录**，字段对上游契约（`pedagogy` / `learn` / `assess` /
+   `sources` / `confidence` / `authorship`）。三层口径，避免伪造：
+   - `learn.activities[].insight` **直接取该主题自带 evidence 原文**（不是另编），action/feedback/rationale
+     是中文教学动作；
+   - `practices` / `representations` / `misconceptions` 按 6 个域共用一份语料（不是逐条编造课堂研究）；
+   - `sources` 只列**可核锚点**：人教A版具体节（取 `marble_coverage_hs.json` 的 `sections`）＋大纲单元码，
+     `verified: false`，`confidence: "medium"`，`authorship` 写「模板派生，未经外部核验」。
+   顶层 `note` 明说「不是文献综述，也未经课堂验证」。
+4. `manifest_hs.json` — 只统计扩展层，不覆盖上游那份（上游 manifest 记的是基础层 1810 条 / 3–15 岁）。
+   含 `counts`（topics 169 / dependencies 329 / clusters 21 / alignments 465 / research 169 ＋
+   按域、按类型、按年级带、按课标四组分布）、`coverageAges` 14–18、`files` 里 7 份的 bytes + sha256。
+   `base.sha256` 保持上游 `f81676d3…` 指纹，不串。
+
+**四、校验**
+- 新脚本 `scripts/validate_marble_hs_layers.py`：22 项交叉校验全过 —— global 行数＝主题数、每主题
+  jurisdiction 行 standards 并集＝自身 standards（0 条不一致）、cluster 组合与 topics 完全对齐、
+  `topicCount` 合计 169、research 的 `sourceIds` 不越界、`activities` 条数＝evidence 条数、
+  manifest 七个 sha256 与磁盘一致、`base.sha256` 未被污染。
+- 老闸门 `validate_marble_hs.py` 仍 `gates: OK`；合并层 **2339 topics / 4632 edges**（基础 1810/3796 未动）。
+- 文件体积：alignments 89.0 KB、clusters 8.5 KB、teaching-research 575.6 KB、manifest 2.6 KB。
+
+**五、口径与边界**
+- 上游四份文件（clusters / teaching-research / alignments / archived / manifest 实体）本地从来没有，
+  只有 `data/cache/marble/manifest.json` 里的校验和记录；这次是**按上游契约新造**，不是下载搬运。
+- `clusters_hs` 用中文自写、`teaching_research_hs` 用模板派生，都在各自 `note` 里标明来源与未核验状态，
+  不冒充上游数据、不虚构文献。
+- 12 域里 6 域（Counting & Cardinality、Addition & Subtraction、Multiplication & Division、Fractions、
+  Ratio & Proportion、Measurement）在 14–18 岁没有主题，**不造空簇**：簇按实际主题生成，21 条已全覆盖。
+- 页面这一轮没动：cover 页仍是 683 条覆盖口径，`marble-hs.html` 仍按四态表展示。要在页面上露出
+  clusters / 教法 / 对齐账本，属于下一步的呈现活儿，另起一条。

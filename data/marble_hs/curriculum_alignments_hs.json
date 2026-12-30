@@ -1,0 +1,4657 @@
+{
+ "schemaVersion": 2,
+ "version": "hs-v1",
+ "note": "对应上游 data/curriculum-alignments.json（v2 scoped contexts）。global 行是主题的核心年龄段（无标准）；jurisdiction 行按锚点所属辖区拆开，年龄段用该主题自身的 ageRange（14–18 岁一段），不用辖区学段换算——上游契约里 ageRangeStart/End 是 curated core age range，与辖区学段解耦。",
+ "alignmentCount": 465,
+ "alignments": [
+  {
+   "topicId": "mtx_a_create_eq",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_a_create_eq",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:A-CED.1",
+    "ccss-math:A-CED.2",
+    "ccss-math:A-CED.3"
+   ]
+  },
+  {
+   "topicId": "mtx_a_equiv_forms",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_a_equiv_forms",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:A-SSE.2",
+    "ccss-math:A-SSE.3",
+    "ccss-math:A-SSE.3.a",
+    "ccss-math:A-SSE.3.c"
+   ]
+  },
+  {
+   "topicId": "mtx_a_graph_solve",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_a_graph_solve",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:A-REI.10",
+    "ccss-math:A-REI.11"
+   ]
+  },
+  {
+   "topicId": "mtx_a_ineq_two_var",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_a_ineq_two_var",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:A-REI.12"
+   ]
+  },
+  {
+   "topicId": "mtx_a_poly_arith",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_a_poly_arith",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:A-APR.1"
+   ]
+  },
+  {
+   "topicId": "mtx_a_poly_identity",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_a_poly_identity",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:A-APR.4",
+    "ccss-math:A-APR.5"
+   ]
+  },
+  {
+   "topicId": "mtx_a_poly_zeros",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_a_poly_zeros",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:A-APR.2",
+    "ccss-math:A-APR.3"
+   ]
+  },
+  {
+   "topicId": "mtx_a_quad_solve",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_a_quad_solve",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:A-REI.4",
+    "ccss-math:A-REI.4.a",
+    "ccss-math:A-REI.4.b"
+   ]
+  },
+  {
+   "topicId": "mtx_a_quad_vertex",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_a_quad_vertex",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:A-SSE.3.b",
+    "ccss-math:F-IF.8a"
+   ]
+  },
+  {
+   "topicId": "mtx_a_radical_eq",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_a_radical_eq",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:A-REI.2"
+   ]
+  },
+  {
+   "topicId": "mtx_a_rational_expr",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_a_rational_expr",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:A-APR.6",
+    "ccss-math:A-APR.7"
+   ]
+  },
+  {
+   "topicId": "mtx_a_rearrange",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_a_rearrange",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:A-CED.4"
+   ]
+  },
+  {
+   "topicId": "mtx_a_reason_steps",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_a_reason_steps",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:A-REI.1",
+    "ccss-math:A-REI.3"
+   ]
+  },
+  {
+   "topicId": "mtx_a_series",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_a_series",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:A-SSE.4",
+    "ccss-math:F-BF.2"
+   ]
+  },
+  {
+   "topicId": "mtx_a_series",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT4/sequences-series"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_a_structure",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_a_structure",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:A-SSE.1",
+    "ccss-math:A-SSE.1.a",
+    "ccss-math:A-SSE.1.b"
+   ]
+  },
+  {
+   "topicId": "mtx_a_systems_linear",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_a_systems_linear",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:A-REI.5",
+    "ccss-math:A-REI.6"
+   ]
+  },
+  {
+   "topicId": "mtx_a_systems_matrix",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_a_systems_matrix",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:A-REI.8",
+    "ccss-math:A-REI.9"
+   ]
+  },
+  {
+   "topicId": "mtx_a_systems_nonlinear",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_a_systems_nonlinear",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:A-REI.7"
+   ]
+  },
+  {
+   "topicId": "mtx_cal_accum_function",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_accum_function",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U6/riemann"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_accum_function",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_accum_function",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT8/integration"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_cal_antideriv",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_antideriv",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U6/antideriv"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_antideriv",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_antideriv",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT8/integration"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_cal_antideriv_basic",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_antideriv_basic",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U6/antideriv"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_antideriv_basic",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_antideriv_basic",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT8/integration"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_cal_area_between",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_area_between",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U8/area-volume"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_area_between",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_area_between",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT8/integration"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_cal_average_value",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_average_value",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U8/average"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_chain_rule",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_chain_rule",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U2/rules",
+    "ap-calculus-ab:U3/chain-rule"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_concavity",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_concavity",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U5/analyze"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_concavity",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_concavity",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT7/differentiation"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_cal_continuity",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_continuity",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U1/continuity"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_continuity",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_deriv_apply",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_deriv_apply",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U4/context",
+    "ap-calculus-ab:U5/analyze",
+    "ap-calculus-ab:U5/optimize"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_deriv_apply",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_deriv_apply",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT7/differentiation"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_cal_deriv_def",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_deriv_def",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U2/deriv-def"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_deriv_def",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:F-IF.6"
+   ]
+  },
+  {
+   "topicId": "mtx_cal_deriv_def",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_deriv_def",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT7/differentiation"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_cal_deriv_graph",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_deriv_graph",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U2/deriv-def"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_deriv_graph",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_deriv_graph",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT7/differentiation"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_cal_deriv_notation",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_deriv_notation",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U2/deriv-def"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_deriv_notation",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_deriv_notation",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT7/differentiation"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_cal_deriv_rules",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_deriv_rules",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U2/rules",
+    "ap-calculus-ab:U3/chain-rule"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_deriv_rules",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_deriv_rules",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT7/differentiation"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_cal_diffeq",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_diffeq",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U7/diffeq"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_evt",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_evt",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U1/continuity"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_evt",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_exp_model",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_exp_model",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U7/diffeq"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_exp_model",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MHF4U/exp-log"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_exp_model",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT6/exp-log"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_cal_extrema_candidates",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_extrema_candidates",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U5/optimize"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_ftc",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_ftc",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U6/ftc"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_ftc_eval",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_ftc_eval",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U6/ftc"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_ftc_eval",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_ftc_eval",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT8/integration"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_cal_ftc_part1",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_ftc_part1",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U6/ftc"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_ftc_part1",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_ftc_part1",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT7/differentiation",
+    "uk-a-level-maths:OT8/integration"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_cal_higher_deriv",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_higher_deriv",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U3/chain-rule"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_higher_deriv",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_higher_deriv",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT7/differentiation"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_cal_implicit",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_implicit",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U3/chain-rule"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_implicit",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_implicit",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT7/differentiation"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_cal_initial_condition",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_initial_condition",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U6/antideriv",
+    "ap-calculus-ab:U7/diffeq"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_int_apply",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_int_apply",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U8/area-volume"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_int_apply",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_int_apply",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT8/integration"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_cal_int_avg",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_int_avg",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U8/average"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_integral_accum",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_integral_accum",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U6/riemann"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_integral_accum",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_integral_accum",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT8/integration"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_cal_integral_props",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_integral_props",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U6/riemann"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_integral_props",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_integral_props",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT8/integration"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_cal_inverse_fn_deriv",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_inverse_fn_deriv",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U3/chain-rule"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_inverse_fn_deriv",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_inverse_fn_deriv",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT7/differentiation"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_cal_limit_algebra",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_limit_algebra",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U1/limits"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_limit_algebra",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_limit_infinite",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_limit_infinite",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U1/limits"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_limit_infinite",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_limit_intro",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_limit_intro",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U1/limits"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_limit_intro",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_logistic",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_logistic",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U7/logistic"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_logistic",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MHF4U/exp-log"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_logistic",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT6/exp-log"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_cal_logistic_eq",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_logistic_eq",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U7/logistic"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_logistic_solve",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_logistic_solve",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U7/logistic"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_motion_rates",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_motion_rates",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U4/context"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_mvt",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_mvt",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U5/analyze"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_mvt",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_mvt",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT7/differentiation"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_cal_net_change",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_net_change",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U8/average"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_product_quotient",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_product_quotient",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U2/rules"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_rates_units",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_rates_units",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U4/context"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_related_rates",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_related_rates",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U4/context"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_related_rates",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_related_rates",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT7/differentiation"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_cal_riemann_sums",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_riemann_sums",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U6/riemann"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_riemann_sums",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_riemann_sums",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT8/integration"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_cal_separable",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_separable",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U7/diffeq"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_slope_fields",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_slope_fields",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U7/diffeq"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_tangent_line",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_tangent_line",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U2/deriv-def",
+    "ap-calculus-ab:U4/context"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_tangent_line",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_tangent_line",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT7/differentiation"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_cal_volume_disc",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_volume_disc",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U8/area-volume"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_cal_volume_disc",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_cal_volume_disc",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT8/integration"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_cal_volume_xsec",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_cal_volume_xsec",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-ab:U8/area-volume"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_calc_matrix_det",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_calc_matrix_det",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-precalculus:U4/matrices"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_calc_matrix_det",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:N-VM.10",
+    "ccss-math:N-VM.12"
+   ]
+  },
+  {
+   "topicId": "mtx_calc_param",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_calc_param",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-bc:U9/param"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_calc_param",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-precalculus:U4/parametric"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_calc_param_arclen",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_calc_param_arclen",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-bc:U9/param"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_calc_param_deriv",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_calc_param_deriv",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-bc:U9/param"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_calc_param_deriv",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_calc_param_deriv",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT7/differentiation"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_calc_polar",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_calc_polar",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-bc:U9/polar"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_calc_polar",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-precalculus:U3/trig-polar"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_calc_polar_area",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_calc_polar_area",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-bc:U9/polar"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_calc_polar_deriv",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_calc_polar_deriv",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-bc:U9/polar"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_calc_vec_integrate",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_calc_vec_integrate",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-bc:U9/vector-motion"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_calc_vec_integrate",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_calc_vec_integrate",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT8/integration"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_calc_vec_motion",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_calc_vec_motion",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-bc:U9/vector-motion"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_calc_vec_motion",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/vectors"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_calc_vec_motion",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT10/vectors"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_d_dist",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_d_dist",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-statistics:U1/one-var-data"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_d_dist",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:S-ID.1",
+    "ccss-math:S-ID.2",
+    "ccss-math:S-ID.3",
+    "ccss-math:S-ID.4"
+   ]
+  },
+  {
+   "topicId": "mtx_d_experiment",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_d_experiment",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-statistics:U4/infer-means"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_d_experiment",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:S-IC.4",
+    "ccss-math:S-IC.5",
+    "ccss-math:S-IC.6"
+   ]
+  },
+  {
+   "topicId": "mtx_d_inference",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_d_inference",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-statistics:U3/infer-prop"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_d_inference",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:S-IC.1",
+    "ccss-math:S-IC.2",
+    "ccss-math:S-IC.3"
+   ]
+  },
+  {
+   "topicId": "mtx_d_linear_model",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_d_linear_model",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-statistics:U5/regression"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_d_linear_model",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:S-ID.7",
+    "ccss-math:S-ID.8",
+    "ccss-math:S-ID.9"
+   ]
+  },
+  {
+   "topicId": "mtx_d_scatter",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_d_scatter",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-statistics:U5/regression"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_d_scatter",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:S-ID.6",
+    "ccss-math:S-ID.6.a",
+    "ccss-math:S-ID.6.b",
+    "ccss-math:S-ID.6.c"
+   ]
+  },
+  {
+   "topicId": "mtx_d_two_way",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_d_two_way",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-statistics:U1/one-var-data"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_d_two_way",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:S-ID.5"
+   ]
+  },
+  {
+   "topicId": "mtx_fn_compare",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_fn_compare",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:F-IF.9"
+   ]
+  },
+  {
+   "topicId": "mtx_fn_compose",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_fn_compose",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:F-BF.1b",
+    "ccss-math:F-BF.1c"
+   ]
+  },
+  {
+   "topicId": "mtx_fn_def",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_fn_def",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:F-IF.1",
+    "ccss-math:F-IF.2"
+   ]
+  },
+  {
+   "topicId": "mtx_fn_exp_growth",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_fn_exp_growth",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:F-LE.1a",
+    "ccss-math:F-LE.1c",
+    "ccss-math:F-LE.2",
+    "ccss-math:F-LE.5"
+   ]
+  },
+  {
+   "topicId": "mtx_fn_exp_growth",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MHF4U/exp-log"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_fn_exp_growth",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT6/exp-log"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_fn_exp_params",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_fn_exp_params",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:F-IF.8b"
+   ]
+  },
+  {
+   "topicId": "mtx_fn_exp_params",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MHF4U/exp-log"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_fn_exp_params",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT6/exp-log"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_fn_exp_vs_poly",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_fn_exp_vs_poly",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:F-LE.3"
+   ]
+  },
+  {
+   "topicId": "mtx_fn_exp_vs_poly",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MHF4U/exp-log"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_fn_exp_vs_poly",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT6/exp-log"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_fn_features",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_fn_features",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:F-IF.4",
+    "ccss-math:F-IF.5",
+    "ccss-math:F-IF.6"
+   ]
+  },
+  {
+   "topicId": "mtx_fn_graph_exp_log",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_fn_graph_exp_log",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-precalculus:U2/exponential-log"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_fn_graph_exp_log",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:F-IF.7e"
+   ]
+  },
+  {
+   "topicId": "mtx_fn_graph_exp_log",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MHF4U/exp-log"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_fn_graph_exp_log",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT6/exp-log"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_fn_graph_lin_quad",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_fn_graph_lin_quad",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:F-IF.7a"
+   ]
+  },
+  {
+   "topicId": "mtx_fn_graph_poly_piece",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_fn_graph_poly_piece",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:F-IF.7b",
+    "ccss-math:F-IF.7c"
+   ]
+  },
+  {
+   "topicId": "mtx_fn_graph_rational",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_fn_graph_rational",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-precalculus:U1/polynomial-rational"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_fn_graph_rational",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:F-IF.7d"
+   ]
+  },
+  {
+   "topicId": "mtx_fn_inverse",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_fn_inverse",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:F-BF.4a",
+    "ccss-math:F-BF.4b",
+    "ccss-math:F-BF.4c",
+    "ccss-math:F-BF.4d"
+   ]
+  },
+  {
+   "topicId": "mtx_fn_linear_rate",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_fn_linear_rate",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:F-LE.1b"
+   ]
+  },
+  {
+   "topicId": "mtx_fn_log",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_fn_log",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:F-BF.5",
+    "ccss-math:F-LE.4"
+   ]
+  },
+  {
+   "topicId": "mtx_fn_log",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MHF4U/exp-log"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_fn_log",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT6/exp-log"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_fn_sequences",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_fn_sequences",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:F-BF.1a",
+    "ccss-math:F-BF.2",
+    "ccss-math:F-IF.3"
+   ]
+  },
+  {
+   "topicId": "mtx_fn_transform",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_fn_transform",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:F-BF.3"
+   ]
+  },
+  {
+   "topicId": "mtx_g_arc_sector",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_g_arc_sector",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:HSG-C.B.5"
+   ]
+  },
+  {
+   "topicId": "mtx_g_circle_angles",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_g_circle_angles",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:HSG-C.A.1",
+    "ccss-math:HSG-C.A.2"
+   ]
+  },
+  {
+   "topicId": "mtx_g_circle_eq",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_g_circle_eq",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:HSG-GPE.A.1"
+   ]
+  },
+  {
+   "topicId": "mtx_g_circle_tangent",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_g_circle_tangent",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:HSG-C.A.3",
+    "ccss-math:HSG-C.A.4"
+   ]
+  },
+  {
+   "topicId": "mtx_g_conics",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_g_conics",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:HSG-GPE.A.3"
+   ]
+  },
+  {
+   "topicId": "mtx_g_constructions",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_g_constructions",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:HSG-CO.D.12",
+    "ccss-math:HSG-CO.D.13"
+   ]
+  },
+  {
+   "topicId": "mtx_g_coord_proof",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_g_coord_proof",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:HSG-GPE.B.4",
+    "ccss-math:HSG-GPE.B.5",
+    "ccss-math:HSG-GPE.B.6",
+    "ccss-math:HSG-GPE.B.7"
+   ]
+  },
+  {
+   "topicId": "mtx_g_cross_section",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_g_cross_section",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:HSG-GMD.B.4"
+   ]
+  },
+  {
+   "topicId": "mtx_g_defs",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_g_defs",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:HSG-CO.A.1"
+   ]
+  },
+  {
+   "topicId": "mtx_g_geo_model",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_g_geo_model",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:HSG-MG.A.1",
+    "ccss-math:HSG-MG.A.2",
+    "ccss-math:HSG-MG.A.3"
+   ]
+  },
+  {
+   "topicId": "mtx_g_laws",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_g_laws",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:HSG-SRT.D.10",
+    "ccss-math:HSG-SRT.D.11",
+    "ccss-math:HSG-SRT.D.9"
+   ]
+  },
+  {
+   "topicId": "mtx_g_line_eq",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_g_line_eq",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:HSG-GPE.B.4",
+    "ccss-math:HSG-GPE.B.5",
+    "ccss-math:HSG-GPE.B.6"
+   ]
+  },
+  {
+   "topicId": "mtx_g_matrices",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_g_matrices",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:N-VM.10",
+    "ccss-math:N-VM.11",
+    "ccss-math:N-VM.12",
+    "ccss-math:N-VM.6",
+    "ccss-math:N-VM.7",
+    "ccss-math:N-VM.8",
+    "ccss-math:N-VM.9"
+   ]
+  },
+  {
+   "topicId": "mtx_g_parabola_eq",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_g_parabola_eq",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:HSG-GPE.A.2"
+   ]
+  },
+  {
+   "topicId": "mtx_g_proof_congruence",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_g_proof_congruence",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:HSG-CO.B.8",
+    "ccss-math:HSG-CO.C.10",
+    "ccss-math:HSG-CO.C.11",
+    "ccss-math:HSG-CO.C.9"
+   ]
+  },
+  {
+   "topicId": "mtx_g_right_tri",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_g_right_tri",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:HSG-SRT.C.8"
+   ]
+  },
+  {
+   "topicId": "mtx_g_rigid",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_g_rigid",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:HSG-CO.A.2",
+    "ccss-math:HSG-CO.A.3",
+    "ccss-math:HSG-CO.A.4",
+    "ccss-math:HSG-CO.A.5",
+    "ccss-math:HSG-CO.B.6",
+    "ccss-math:HSG-CO.B.7"
+   ]
+  },
+  {
+   "topicId": "mtx_g_similar_apply",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_g_similar_apply",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:HSG-SRT.B.4",
+    "ccss-math:HSG-SRT.B.5"
+   ]
+  },
+  {
+   "topicId": "mtx_g_similarity",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_g_similarity",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:HSG-SRT.A.1",
+    "ccss-math:HSG-SRT.A.1.a",
+    "ccss-math:HSG-SRT.A.1.b",
+    "ccss-math:HSG-SRT.A.2",
+    "ccss-math:HSG-SRT.A.3"
+   ]
+  },
+  {
+   "topicId": "mtx_g_trig_ratios",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_g_trig_ratios",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:HSG-SRT.C.6",
+    "ccss-math:HSG-SRT.C.7"
+   ]
+  },
+  {
+   "topicId": "mtx_g_vectors",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_g_vectors",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:N-VM.1",
+    "ccss-math:N-VM.2",
+    "ccss-math:N-VM.3",
+    "ccss-math:N-VM.4a",
+    "ccss-math:N-VM.4b",
+    "ccss-math:N-VM.4c",
+    "ccss-math:N-VM.5a",
+    "ccss-math:N-VM.5b"
+   ]
+  },
+  {
+   "topicId": "mtx_g_vectors",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/vectors"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_g_vectors",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT10/vectors"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_g_volume_reason",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_g_volume_reason",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:HSG-GMD.A.1",
+    "ccss-math:HSG-GMD.A.2",
+    "ccss-math:HSG-GMD.A.3"
+   ]
+  },
+  {
+   "topicId": "mtx_ib_binomial",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_ib_binomial",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "International",
+   "standards": [
+    "ib-math-aa-hl:T1/induction"
+   ],
+   "region": "IB"
+  },
+  {
+   "topicId": "mtx_ib_counting",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_ib_counting",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-statistics:U2/prob-random-var"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_ib_counting",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "International",
+   "standards": [
+    "ib-math-aa-hl:T1/induction"
+   ],
+   "region": "IB"
+  },
+  {
+   "topicId": "mtx_ib_cross_area",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_ib_cross_area",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "International",
+   "standards": [
+    "ib-math-aa-hl:T3/cross-product"
+   ],
+   "region": "IB"
+  },
+  {
+   "topicId": "mtx_ib_cross_area",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/vectors"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_ib_cross_area",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT10/vectors"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_ib_dot_app",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_ib_dot_app",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "International",
+   "standards": [
+    "ib-math-aa-hl:T3/dot-product"
+   ],
+   "region": "IB"
+  },
+  {
+   "topicId": "mtx_ib_dot_app",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/vectors"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_ib_dot_app",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT10/vectors"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_ib_strong_induction",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_ib_strong_induction",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "International",
+   "standards": [
+    "ib-math-aa-hl:T1/induction"
+   ],
+   "region": "IB"
+  },
+  {
+   "topicId": "mtx_ib_v3_intersect",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_ib_v3_intersect",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "International",
+   "standards": [
+    "ib-math-aa-hl:T3/planes-lines"
+   ],
+   "region": "IB"
+  },
+  {
+   "topicId": "mtx_ib_v3_lines",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_ib_v3_lines",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "International",
+   "standards": [
+    "ib-math-aa-hl:T3/space-vectors"
+   ],
+   "region": "IB"
+  },
+  {
+   "topicId": "mtx_ib_v3_lines",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/vectors"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_ib_v3_lines",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT10/vectors"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_ib_v3_planes",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_ib_v3_planes",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "International",
+   "standards": [
+    "ib-math-aa-hl:T3/planes-lines"
+   ],
+   "region": "IB"
+  },
+  {
+   "topicId": "mtx_n_complex_arith",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_n_complex_arith",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:N-CN.1",
+    "ccss-math:N-CN.2",
+    "ccss-math:N-CN.3"
+   ]
+  },
+  {
+   "topicId": "mtx_n_complex_plane",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_n_complex_plane",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:N-CN.4",
+    "ccss-math:N-CN.5",
+    "ccss-math:N-CN.6"
+   ]
+  },
+  {
+   "topicId": "mtx_n_complex_roots",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_n_complex_roots",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:N-CN.7",
+    "ccss-math:N-CN.8",
+    "ccss-math:N-CN.9"
+   ]
+  },
+  {
+   "topicId": "mtx_n_irr_ops",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_n_irr_ops",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:N-RN.3"
+   ]
+  },
+  {
+   "topicId": "mtx_n_quantity",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_n_quantity",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:N-Q.1",
+    "ccss-math:N-Q.2",
+    "ccss-math:N-Q.3"
+   ]
+  },
+  {
+   "topicId": "mtx_n_rat_exp",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_n_rat_exp",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:N-RN.1",
+    "ccss-math:N-RN.2"
+   ]
+  },
+  {
+   "topicId": "mtx_p_conditional",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_p_conditional",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-statistics:U2/prob-random-var"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_p_conditional",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:S-CP.3",
+    "ccss-math:S-CP.5",
+    "ccss-math:S-CP.6"
+   ]
+  },
+  {
+   "topicId": "mtx_p_decision",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_p_decision",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-statistics:U2/prob-random-var"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_p_decision",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:S-MD.5",
+    "ccss-math:S-MD.5.a",
+    "ccss-math:S-MD.5.b",
+    "ccss-math:S-MD.6",
+    "ccss-math:S-MD.7"
+   ]
+  },
+  {
+   "topicId": "mtx_p_events",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_p_events",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-statistics:U2/prob-random-var"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_p_events",
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:S-CP.1",
+    "ccss-math:S-CP.2",
+    "ccss-math:S-CP.4"
+   ]
+  },
+  {
+   "topicId": "mtx_p_normal",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_p_normal",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-statistics:U2/prob-random-var"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_p_normal",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:S-ID.4"
+   ]
+  },
+  {
+   "topicId": "mtx_p_perm_comb",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_p_perm_comb",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-statistics:U2/prob-random-var"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_p_perm_comb",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:S-CP.9"
+   ]
+  },
+  {
+   "topicId": "mtx_p_random_var",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_p_random_var",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-statistics:U2/prob-random-var"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_p_random_var",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:S-MD.1",
+    "ccss-math:S-MD.2",
+    "ccss-math:S-MD.3",
+    "ccss-math:S-MD.4"
+   ]
+  },
+  {
+   "topicId": "mtx_p_rules",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_p_rules",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-statistics:U2/prob-random-var"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_p_rules",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:S-CP.7",
+    "ccss-math:S-CP.8"
+   ]
+  },
+  {
+   "topicId": "mtx_pre_exp_model",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_pre_exp_model",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-precalculus:U2/exponential-log"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_pre_exp_model",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MHF4U/exp-log"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_pre_exp_model",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT6/exp-log"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_pre_exp_vs_linear",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_pre_exp_vs_linear",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-precalculus:U2/exponential-log"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_pre_exp_vs_linear",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MHF4U/exp-log"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_pre_exp_vs_linear",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT6/exp-log"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_pre_log_solve",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_pre_log_solve",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-precalculus:U2/exponential-log"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_pre_log_solve",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MHF4U/exp-log"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_pre_log_solve",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT6/exp-log"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_pre_matrix_ops",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_pre_matrix_ops",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-precalculus:U4/matrices"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_pre_matrix_systems",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_pre_matrix_systems",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-precalculus:U4/matrices"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_pre_param_eliminate",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_pre_param_eliminate",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-precalculus:U4/parametric"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_pre_poly_end",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_pre_poly_end",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-precalculus:U1/polynomial-rational"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_pre_poly_ineq",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_pre_poly_ineq",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-precalculus:U1/polynomial-rational"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_pre_sinusoidal",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_pre_sinusoidal",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-precalculus:U3/trig-polar"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_pre_trig_equations",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_pre_trig_equations",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-precalculus:U3/trig-polar"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_pre_vector_app",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_pre_vector_app",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-precalculus:U4/vectors"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_pre_vector_app",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/vectors"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_pre_vector_app",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT10/vectors"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_pre_vector_ops",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_pre_vector_ops",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-precalculus:U4/vectors"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_pre_vector_ops",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/vectors"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_pre_vector_ops",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT10/vectors"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_ser_alternating",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_ser_alternating",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-bc:U10/convergence"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_ser_alternating",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT4/sequences-series"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_ser_converge",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_ser_converge",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-bc:U10/convergence"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_ser_converge",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT4/sequences-series"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_ser_error",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_ser_error",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-bc:U10/taylor"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_ser_geometric",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_ser_geometric",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-bc:U10/convergence"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_ser_geometric",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT4/sequences-series"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_ser_power",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_ser_power",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-bc:U10/taylor"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_ser_power",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT4/sequences-series"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_ser_radius",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_ser_radius",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-bc:U10/taylor"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_ser_taylor_poly",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_ser_taylor_poly",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-bc:U10/taylor"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_ser_taylor_poly",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT4/sequences-series"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_ser_tests",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_ser_tests",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-calculus-bc:U10/convergence"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_ser_tests",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/calculus"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_ser_tests",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT4/sequences-series"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_sq_arith",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_sq_arith",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:F-BF.2",
+    "ccss-math:F-LE.2"
+   ]
+  },
+  {
+   "topicId": "mtx_sq_induction",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_sq_induction",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "International",
+   "standards": [
+    "ib-math-aa-hl:T1/induction"
+   ],
+   "region": "IB"
+  },
+  {
+   "topicId": "mtx_trig_identity",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_trig_identity",
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:F-TF.8",
+    "ccss-math:F-TF.9"
+   ]
+  },
+  {
+   "topicId": "mtx_trig_inverse",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_trig_inverse",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:F-TF.6",
+    "ccss-math:F-TF.7"
+   ]
+  },
+  {
+   "topicId": "mtx_trig_model",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_trig_model",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:F-TF.5"
+   ]
+  },
+  {
+   "topicId": "mtx_trig_unit_circle",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_trig_unit_circle",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:F-TF.1",
+    "ccss-math:F-TF.2",
+    "ccss-math:F-TF.3",
+    "ccss-math:F-TF.4"
+   ]
+  },
+  {
+   "topicId": "mtx_v2_basis",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_v2_basis",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-precalculus:U4/vectors"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_v2_basis",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ccss-math:N-VM.1",
+    "ccss-math:N-VM.4a",
+    "ccss-math:N-VM.4b"
+   ]
+  },
+  {
+   "topicId": "mtx_v2_basis",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/vectors"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_v2_basis",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT10/vectors"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_v2_dot",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_v2_dot",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "US",
+   "standards": [
+    "ap-precalculus:U4/vectors"
+   ],
+   "region": "AP"
+  },
+  {
+   "topicId": "mtx_v2_dot",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "International",
+   "standards": [
+    "ib-math-aa-hl:T3/dot-product"
+   ],
+   "region": "IB"
+  },
+  {
+   "topicId": "mtx_v2_dot",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/vectors"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_v2_dot",
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT10/vectors"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_v3_app",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_v3_app",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "International",
+   "standards": [
+    "ib-math-aa-hl:T3/cross-product",
+    "ib-math-aa-hl:T3/planes-lines"
+   ],
+   "region": "IB"
+  },
+  {
+   "topicId": "mtx_v3_app",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/vectors"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_v3_app",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT10/vectors"
+   ],
+   "region": "A-Level"
+  },
+  {
+   "topicId": "mtx_v3_coords",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_v3_coords",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "International",
+   "standards": [
+    "ib-math-aa-hl:T3/space-vectors"
+   ],
+   "region": "IB"
+  },
+  {
+   "topicId": "mtx_v3_ops",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "global",
+   "standards": [],
+   "ageOnly": true
+  },
+  {
+   "topicId": "mtx_v3_ops",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "International",
+   "standards": [
+    "ib-math-aa-hl:T3/cross-product",
+    "ib-math-aa-hl:T3/space-vectors"
+   ],
+   "region": "IB"
+  },
+  {
+   "topicId": "mtx_v3_ops",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "CA",
+   "standards": [
+    "on-math-g12:MCV4U/vectors"
+   ],
+   "region": "Ontario"
+  },
+  {
+   "topicId": "mtx_v3_ops",
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17,
+   "scope": "jurisdiction",
+   "country": "GB",
+   "standards": [
+    "uk-a-level-maths:OT10/vectors"
+   ],
+   "region": "A-Level"
+  }
+ ]
+}
