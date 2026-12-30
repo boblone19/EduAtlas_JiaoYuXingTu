@@ -637,7 +637,7 @@ def _html_sub(sn):
     hcov = ((hc["has"] + hc["form"]) / float(len(hrows)) * 100) if hrows else None
     return ('<tr><td>%s<i class="en">%s</i></td>'
             '<td class="ct">%d</td><td class="ct">%s</td><td class="ct">%s</td>'
-            '<td class="ct">%d</td><td class="ct">%d / %d</td>'
+            '<td class="ct">%d</td><td class="ct">%d</td><td class="ct">%d</td>'
             '<td class="ct">%d · %d · %d · %d</td><td class="ct">%s</td></tr>'
             % (sn, esc(_sub_by_name[sn].get("en") or ""),
                n1,
@@ -658,7 +658,7 @@ _h3 = sum(len(_band_hs(HS_ROW, 2)) for _ in [0])     # 自建 169 落在 ③
 _hc = {k: sum(1 for r in HS_ROW if r["state"] == k) for k in ("has", "form", "junior", "none")}
 over += ('<tr class="tot"><td>合计 <i class="en">%d ＋ %d ＋ %d ＋ %d ＝ %d</i></td>'
          '<td class="ct">%d</td><td class="ct">—</td><td class="ct">—</td>'
-         '<td class="ct">%d</td><td class="ct">%d / %d</td>'
+         '<td class="ct">%d</td><td class="ct">%d</td><td class="ct">%d</td>'
          '<td class="ct">%d · %d · %d · %d</td><td class="ct">—</td></tr>'
          % (_n480, _ntail, _h2, _h3, _n480 + _ntail + _h2 + _h3, _n480, _ntail, _h2, _h3,
             _hc["has"], _hc["form"], _hc["junior"], _hc["none"]))
@@ -685,14 +685,15 @@ EXTRA_CSS = hsv.css().strip().removeprefix("<style>").removesuffix("</style>") +
   table.ov2{table-layout:fixed}
   table.ov2 th{white-space:normal;line-height:1.35;font-size:11px}
   table.ov2 td:not(:first-child){white-space:nowrap}
-  table.ov2 th:nth-child(1),table.ov2 td:nth-child(1){width:22%}
-  table.ov2 th:nth-child(2),table.ov2 td:nth-child(2){width:9%}
-  table.ov2 th:nth-child(3),table.ov2 td:nth-child(3){width:10%}
-  table.ov2 th:nth-child(4),table.ov2 td:nth-child(4){width:8.5%}
-  table.ov2 th:nth-child(5),table.ov2 td:nth-child(5){width:9%}
-  table.ov2 th:nth-child(6),table.ov2 td:nth-child(6){width:8.5%}
-  table.ov2 th:nth-child(7),table.ov2 td:nth-child(7){width:23%}
-  table.ov2 th:nth-child(8),table.ov2 td:nth-child(8){width:10%}
+  table.ov2 th:nth-child(1),table.ov2 td:nth-child(1){width:19%}
+  table.ov2 th:nth-child(2),table.ov2 td:nth-child(2){width:10%}
+  table.ov2 th:nth-child(3),table.ov2 td:nth-child(3){width:7.5%}
+  table.ov2 th:nth-child(4),table.ov2 td:nth-child(4){width:7.5%}
+  table.ov2 th:nth-child(5),table.ov2 td:nth-child(5){width:11%}
+  table.ov2 th:nth-child(6),table.ov2 td:nth-child(6){width:8%}
+  table.ov2 th:nth-child(7),table.ov2 td:nth-child(7){width:11%}
+  table.ov2 th:nth-child(8),table.ov2 td:nth-child(8){width:17%}
+  table.ov2 th:nth-child(9),table.ov2 td:nth-child(9){width:9%}
   tr.tot td{font-weight:600;background:var(--paper-2)}
   table.ov3{table-layout:fixed}
   table.ov3 th:nth-child(1),table.ov3 td:nth-child(1){width:29%}
@@ -830,7 +831,7 @@ __TOKENS__
   <a href="marble.html?s=sci">marble.html</a> 第 ②③④ 块。</p>
 
   <h2>12 个子分支走到哪<span class="n">① __NB1__ 条 · ② __NB2__ ＋ __NH2__ · ③ __NH3B__</span></h2>
-  <table class="ov2"><thead><tr><th>子分支（<code>math-taxonomy</code> 的树）</th><th class="ct">① PreK–G6 条<br><i>3–11 岁</i></th><th class="ct">覆盖</th><th class="ct">概念化</th><th class="ct">② G7–G9 池条<br><i>12–14 岁</i></th><th class="ct">自建 169<br>② / ③ 分列</th><th class="ct">有·形有·G7–G9 已编·无</th><th class="ct">该带覆盖</th></tr></thead>
+  <table class="ov2"><thead><tr><th>子分支（<code>math-taxonomy</code> 的树）</th><th class="ct">① PreK–G6 条<br><i>3–11 岁 / 6 年</i></th><th class="ct">覆盖</th><th class="ct">概念化</th><th class="ct">② G7–G9 池条<br><i>12–14 岁 / 3 年</i></th><th class="ct">自建 ②<br><i>12–14 岁</i></th><th class="ct">自建 ③<br><i>15–18 岁 / 3 年</i></th><th class="ct">有·形有·G7–G9 已编·无</th><th class="ct">该带覆盖</th></tr></thead>
   <tbody>__OVER__</tbody></table>
   <p class="sub">一级单元是<b>我方 12 个子分支</b>（<code>docs/math-taxonomy.md</code> 那棵树），
   不是 Marble 的 12 个域：Marble 的「代数」仍只对应初等代数，但「算术」那 6 个域（数数与基数、
@@ -842,9 +843,9 @@ __TOKENS__
   （小学 __USEDP__ · 七至九年级 __USEDJ__）。
   剩 __UNUSED__ 条没被引用不是漏判——这层是从 Marble 的条目出发问「我方有没有」，
   Marble 没有对应提问的概念天然不在这张表上。</p>
-  <p class="sub">三段怎么算：「① PreK–G6 条」＝年龄起点 ≤11 的基础池条目，覆盖 / 概念化就按这批算；
+  <p class="sub">三段怎么算（6＋3＋3：6 年 / 3 年 / 3 年，表头各标了年数与年龄）：「① PreK–G6 条」＝年龄起点 ≤11 的基础池条目，覆盖 / 概念化就按这批算；
   「② G7–G9 池条」＝起点 12–14 的基础池条目（都是起点在小学、一路教到七至九年级的长条目）；
-  「自建 169」按起点拆成两格——起点 14 岁（G9）的归 ②、起点 15 岁以上的归 ③，
+  「自建 169」按起点拆成两列——起点 14 岁（G9）的进「自建 ②」、起点 15 岁以上的进「自建 ③」，
   四态与「该带覆盖」只对这一带 169 条算。跨段的长条目按起点只计一次，所以三段相加正好 683。
   本层判定表已含七至九年级六册，所以几何、代数、数据与统计、概率、比与比例这几个深到 14–15 岁的域，
   全量口径是拿一至九年级整条线在比，不再有「七至九年级本就不在范围」的免责。</p>
