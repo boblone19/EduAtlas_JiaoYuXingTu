@@ -26,6 +26,7 @@ if errs:
 
 BLOCKS = MT.BLOCKS
 POSITIONS = MT.POSITIONS
+GATES = MT.GATES
 N_BRANCH = sum(len(b.get("branches") or []) for b in BLOCKS)
 N_SUB = sum(1 for _b, _br, _s in MT.iter_subs())
 N_POS = len(MT.collect_positions())
@@ -43,9 +44,11 @@ def pos_cells(names):
     h = ['<div class="posx">']
     for n in names:
         d = POSITIONS[n]
+        g = (GATES.get(n) or "").strip()
+        gate = ('<p class="pg"><b>点亮门槛</b>%s</p>' % esc(g)) if g else ""
         h.append('<div class="px"><h5>%s<i>%s</i></h5><p class="pd">%s</p>'
-                 '<p class="pe"><b>我方最近的入口</b>%s</p></div>'
-                 % (esc(n), esc(d.get("en", "")), esc(d.get("desc", "")), esc(d.get("entry", ""))))
+                 '<p class="pe"><b>我方最近的入口</b>%s</p>%s</div>'
+                 % (esc(n), esc(d.get("en", "")), esc(d.get("desc", "")), esc(d.get("entry", "")), gate))
     h.append("</div>")
     return "".join(h)
 
@@ -352,8 +355,11 @@ CSS = """
   .px h5{margin:0 0 3px;font-size:12.6px;font-weight:600;line-height:1.5}
   .px h5 i{font-style:normal;font-weight:400;font-size:10.2px;color:var(--muted);margin-left:7px}
   .px p.pd{margin:0 0 5px;font-size:11.5px;color:#5f5f67;line-height:1.68}
-  .px p.pe{margin:0;font-size:11.3px;color:#7b7b84;line-height:1.66}
+  .px p.pe{margin:0 0 4px;font-size:11.3px;color:#7b7b84;line-height:1.66}
   .px p.pe b{color:var(--brand);font-weight:600;margin-right:5px}
+  .px p.pg{margin:0;font-size:11.2px;color:#6b6b74;line-height:1.66;
+    border-top:1px dashed #e2e3e9;padding-top:4px}
+  .px p.pg b{color:#8a6a3a;font-weight:600;margin-right:5px}
 
   .notes{margin-top:34px;padding:16px 18px;border:1px solid var(--line);
     border-radius:var(--radius);background:var(--card)}
