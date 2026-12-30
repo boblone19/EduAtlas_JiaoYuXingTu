@@ -219,7 +219,14 @@ def align_table(jur_rows, topics):
 
 
 def main():
-    base = {t["id"]: t["name"] for t in read(ROOT / "data" / "cache" / "marble" / "topics.json")["topics"]}
+    base_all = read(ROOT / "data" / "cache" / "marble" / "topics.json")["topics"]
+    base = {t["id"]: t["name"] for t in base_all}
+    # 3–14 岁那段（本页不含）：数学条目数与域数，用来把「本页只讲 14–18 岁」说清楚
+    mb = [t for t in base_all if t["subject"] == "Mathematics"]
+    mb_lo = min(t["ageRangeStart"] for t in mb)
+    mb_hi = max(t["ageRangeEnd"] for t in mb)
+    mb_dom = len({t["domain"] for t in mb})
+    other_n = len(base_all) - len(mb)
     merge = read(DERIVED / "marble_hs_merge.json")
     ext_by_subject = merge.get("extBySubject") or {}
     total_assert = 0
@@ -348,15 +355,21 @@ def main():
      每张卡下面的小标签是它认领的课标单元（数学/英语/史地是原课标码，理化生与计算是 AP 的单元条目）。
      数学那一段多了三样：按域的 <b>年龄段簇摘要</b>、每张卡里可以展开的 <b>教法与诊断</b>、
      以及章节末尾的 <b>课标对位账本</b>——这三份是 2026-12-30 按上游同构补出来的数据层，只在数学备齐。</p>
+  <p class="lede"><b>本页只摊 14–18 岁这一段</b>（②G9＋③）。前面那段（数学 %d–%d 岁）不在这一页：
+     Marble 数学的 %d 条、%d 个域，条目与覆盖判定在 <a href="marble-cover.html">覆盖账本</a>，
+     课标对位在 <a href="marble-curriculum.html">课标对位表</a>，总览在 <a href="marble.html">五块对照</a>；
+     其余学科的 %d 条（3–14 岁）本站目前还没有逐条摊开的文本版。</p>
   <nav class="hsbar">%s</nav>
 %s
   <p class="lede" style="margin-top:26px">数据层 ODbL-1.0、文字层 CC-BY-SA-4.0。AP 单元编号属公开大纲事实，
      条目短名由本项目自写，不复制 College Board 原文。详见 NOTICE 与 docs/marble-hs-*.md。</p>
-  <div class="section-title"><a href="index.html">← 全部科目</a> · <a href="map3d-pair.html">双星系</a></div>
+  <div class="section-title"><a href="index.html">← 全部科目</a> · <a href="map3d-pair.html">双星系</a>
+    · <a href="marble-cover.html">覆盖账本（PreK–AP）</a> · <a href="marble-curriculum.html">课标对位表</a></div>
 </div>
 </body>
 </html>
-""" % (css, len(SUBJECTS), total_assert, "".join(nav), "\n".join(secs))
+""" % (css, len(SUBJECTS), total_assert, mb_lo, mb_hi, len(mb), mb_dom, other_n,
+       "".join(nav), "\n".join(secs))
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "marble-hs.html").write_text(html, encoding="utf-8")
     print("-> output/web/marble-hs.html  %d 科 / %d 主题  %.0f KB"
