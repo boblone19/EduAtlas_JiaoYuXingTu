@@ -208,30 +208,37 @@ def block_section(b, i, br_i, sub_i):
 def toc():
     h = ['<nav class="toc">']
     br_i = 1
-    sub_i = 0
+    sub_i = 1  # 与 main() 一致：sub_card 的编号从 s1 起，toc 的锚点必须对齐同一个起点
     for i, b in enumerate(BLOCKS, 1):
         brs = b.get("branches") or []
         sub_n = len(b.get("subs") or []) + sum(len(x.get("subs") or []) for x in brs)
         pos_n = len(b.get("empty") or []) + sum(len(x.get("empty") or []) for x in brs)
-        # 顶部每行都写出「块下面那一层叫什么」：有分支层的列分支，没分支层的这一层就是子分支
-        # （块一「数学基础与逻辑」、块三「应用数学与交叉学科」都没有分支层，早年只在块二出药丸，
-        #   看起来像少了一截；药丸用虚线区分「这里是子分支」）。
+        h.append('<div class="tgrp">')
         h.append('<div class="trow"><a class="tno" href="#%s"><span>%s</span>%s</a>'
-                 '<span class="thint">%s</span><ul class="tbr">'
-                 % (slug("b", i), esc(b.get("no", "")), esc(b["cn"]), "分支" if brs else "子分支"))
+                 '<span class="tm">%d 子分支 · %d 结构位</span></div>'
+                 % (slug("b", i), esc(b.get("no", "")), esc(b["cn"]), sub_n, pos_n))
+        h.append('<ul class="tlines">')
+
+        def line(head, subs):
+            # 一行＝块下一层的一个单元：分支名做行首组头，其下的子分支做方牌
+            return ('<li>%s%s</li>'
+                    % (head, "".join('<a class="tsb" href="#%s">%s</a>'
+                                     % (slug("s", j), esc(s["cn"])) for j, s in subs)))
+
         for br in brs:
-            n_bs = len(br.get("subs") or [])
-            # 分支药丸后面带一个子分支数：纯数学一行 4 个分支，光看名字看不出 9 个子分支在哪
-            h.append('<li><a href="#%s">%s%s</a></li>'
-                     % (slug("br", br_i), esc(br["cn"]),
-                        ('<span class="tc">%d</span>' % n_bs) if n_bs else ""))
+            subs = list(br.get("subs") or [])
+            h.append(line('<span class="tbn"><em></em>%s</span>' % esc(br["cn"]),
+                          list(enumerate(subs, sub_i))))
+            sub_i += len(subs)
             br_i += 1
-            sub_i += n_bs
-        for s in (b.get("subs") or []):
-            h.append('<li class="tsub"><a href="#%s">%s</a></li>' % (slug("s", sub_i), esc(s["cn"])))
-            sub_i += 1
-        h.append("</ul>")
-        h.append('<span class="tm">%d 子分支 · %d 结构位</span></div>' % (sub_n, pos_n))
+        # 块自己的子分支（没有分支层的块一、块三就全靠这一段）：行首写「子分支」占位，对齐分支行
+        own = list(b.get("subs") or [])
+        if own:
+            head = ('<span class="tbn tbnq"><em></em>子分支</span>' if brs
+                    else '<span class="tbn tbnq"><em></em>%s</span>' % "子分支")
+            h.append(line(head, list(enumerate(own, sub_i))))
+            sub_i += len(own)
+        h.append("</ul></div>")
     h.append("</nav>")
     return "".join(h)
 
@@ -254,23 +261,30 @@ CSS = """
   .lede{margin:0 0 16px;max-width:92ch;font-size:13.6px;color:#5f5f67}
   .lede b{color:var(--ink);font-weight:600}
 
-  .toc{display:flex;flex-direction:column;gap:6px;margin:0 0 18px;padding:13px 16px;
+  .toc{display:flex;flex-direction:column;gap:0;margin:0 0 18px;padding:12px 16px 13px;
     border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
-  .trow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;
-    padding:5px 0;border-top:1px dashed var(--line-soft)}
-  .trow:first-child{border-top:none;padding-top:0}
+  .tgrp{padding:9px 0 7px;border-top:1px dashed var(--line-soft)}
+  .tgrp:first-child{border-top:none;padding-top:2px}
+  .trow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
   .tno{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;
     color:var(--ink);min-width:186px}
   .tno span{display:inline-flex;align-items:center;justify-content:center;
     width:20px;height:20px;border:1px solid var(--line);border-radius:999px;
     font-size:11px;color:var(--muted);font-weight:400}
-  .tbr{list-style:none;display:flex;flex-wrap:wrap;gap:5px 8px;margin:0;padding:0;flex:1 1 auto}
-  .tbr li a{font-size:12px;color:#5f5f67;border:1px solid var(--line-soft);border-radius:999px;
-    padding:1px 9px;background:#fbfbfc}
-  /* 药丸一律实线：页面上「虚线」只留给结构位（本学段没有内容），别把这个记号挪来标层级 */
-  .thint{font-size:10.8px;color:#a6a6ae;letter-spacing:.08em;margin-right:-8px;white-space:nowrap}
-  .tbr li a:hover{border-color:var(--brand);color:var(--brand);text-decoration:none}
-  .tbr li a .tc{font-size:10.5px;color:#a6a6ae;margin-left:5px}
+  /* 组内一行一个分支：分支名当行首组头（实心小点 + 淡字），子分支才做成方牌。
+     圆药丸不再用来装分支——形状不同，不看标签也能分出层级；虚线仍只表示结构位 */
+  .tlines{list-style:none;display:flex;flex-direction:column;gap:4px;margin:5px 0 0;
+    padding:0 0 0 28px}
+  .tlines li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px}
+  .tbn{display:inline-flex;align-items:center;gap:6px;min-width:104px;
+    font-size:11.5px;color:#6a6a72}
+  .tbn em{display:inline-block;width:5px;height:5px;border-radius:50%;background:#b9b9c2;flex:none}
+  /* 块一、块三没有分支层，那一行的行首就写「子分支」，位置与分支行对齐 */
+  .tbnq{color:#a2a2aa;font-size:10.8px;letter-spacing:.06em}
+  .tbnq em{display:none}
+  .tsb{font-size:10.5px;color:#63636b;border:1px solid var(--line-soft);border-radius:4px;
+    padding:0 6px;background:#fbfbfc}
+  .tsb:hover{border-color:var(--brand);color:var(--brand);text-decoration:none}
   .tm{margin-left:auto;font-size:11.2px;color:var(--muted);white-space:nowrap}
 
   .legend{list-style:none;padding:0;margin:0 0 26px;display:flex;flex-wrap:wrap;gap:6px 22px;
