@@ -2067,7 +2067,9 @@ def shell(*, home_href, home_label, book_label, chapter_label, sec_label, sec_no
         ad = (f'<i class="ch-ad" title="这一单元共 {g["adn"]} 讲内容拓展练习纸">'
               f'拓展 {g["adn"]}</i>') if g.get("adn") else ""
         # 当前所在的这一章：组头也做成到单元页的入口（其余章组头保持纯文字，免得处处可点）
-        cur = bool(chapter_href) and any(it.get("on") for it in g["items"])
+        cur = bool(chapter_href) and any(
+            it.get("on") or any(k.get("on") for k in (it.get("legacy_children") or []))
+            for it in g["items"])
         if cur:
             head = (f'<summary class="ch"><span class="ch-mark" aria-hidden="true"></span>'
                     f'<a href="{chapter_href}"'
@@ -2092,6 +2094,19 @@ def shell(*, home_href, home_label, book_label, chapter_label, sec_label, sec_no
                        f'<a class="toc-adn" href="{ahref}" target="_blank" rel="noopener"'
                        f' title="这一课挂 {ad["n"]} 讲内容拓展练习纸，点开直接看那一课">'
                        f'拓展<b>{ad["n"]}</b></a></div>')
+            kids = it.get("legacy_children") or []
+            if kids:
+                # 旧版对照是参考页，默认收在主课时里；点主课时旁边的小三角才展开
+                sub = []
+                for kd in kids:
+                    kcls = ' class="on"' if kd.get("on") else ""
+                    sub.append(f'<a href="{e(kd.get("href", "#"))}"{kcls}>'
+                               f'<span class="n">{e(kd["no"])}</span>{e(kd["title"])}</a>')
+                op = " open" if any(kd.get("on") for kd in kids) else ""
+                row = (f'<div class="toc-item has-leg">{row}'
+                       f'<details class="leg"{op}><summary class="leg-tog"'
+                       f' title="旧版对照（参考），点开或收起"></summary>'
+                       f'<div class="leg-sub">{"".join(sub)}</div></details></div>')
             links.append(row)
         toc_html.append(f'<details class="grp{" open" if cur else ""}"{" open" if cur else ""}>'
                         f'{head}<div class="ubody">{"".join(links)}</div></details>')
@@ -2212,6 +2227,25 @@ def addl_map_of(book: dict) -> dict:
     return out
 
 
+def group_legacy(items: list) -> list:
+    """把标了 legacy 的旧版对照页挂到它的主课时（parent）下面，主课时不单列成新课。
+
+    返回的主课时项多一个 legacy_children 列表；旧版页是参考页，左栏默认收在主课时里，
+    只有点主课时旁边的小三角才展开（section_page.shell 与 build_chn_web.sections_toc 共用）。
+    """
+    out = []
+    for it in items:
+        if not it.get("legacy"):
+            out.append({**it, "legacy_children": []})
+    idx = {it.get("no"): it for it in out}
+    for it in items:
+        if it.get("legacy"):
+            par = idx.get(it.get("parent"))
+            if par is not None:
+                par["legacy_children"].append(it)
+    return out
+
+
 def toc_for(book: dict, fname: str, addl_map: dict | None = None) -> list:
     """左栏高亮跟着「正在渲染的这一页」走，不靠人工在 JSON 里写 on。
 
@@ -2226,7 +2260,7 @@ def toc_for(book: dict, fname: str, addl_map: dict | None = None) -> list:
                  for it in g["items"]]
         # 组头也报一次：折叠着的单元看不到行尾签，组名旁边得能看出「这一单元有几讲」
         adn = sum((it["addl"] or {}).get("n", 0) for it in items)
-        out.append({**g, "items": items, "adn": adn})
+        out.append({**g, "items": group_legacy(items), "adn": adn})
     return out
 
 

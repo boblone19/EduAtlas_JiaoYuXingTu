@@ -46,6 +46,11 @@ STYLE = """
 .lp-wtip{margin:10px 0 0;font-size:14px;color:#7c6a4d;text-align:center;letter-spacing:.04em}
 .lp-hero{display:flex;justify-content:center;margin:4px 0 10px}
 .lp-hero img{max-width:100%;max-height:430px;width:auto;height:auto;border-radius:14px;display:block}
+.lp-part{display:flex;align-items:baseline;gap:10px;margin:18px 0 6px;padding:8px 12px;border-left:4px solid #c9a86a;
+  background:#fbf5e6;border-radius:0 10px 10px 0}
+.lp-part:first-of-type{margin-top:4px}
+.lp-part-t{font:700 22px/1.4 "KaiTi","STKaiti","SimSun",serif;color:#6b4a18;letter-spacing:.04em}
+.lp-part-p{font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-size:13px;color:#9a7a3c}
 .lp-letters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px 18px;
   padding:16px 6px 6px;border-bottom:1px dashed #d9cdb6}
 .lp-lcol{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
@@ -149,102 +154,121 @@ def _img_size(rel: str, book_id: str = "chn-g1a") -> tuple[int, int]:
         return (0, 0)
 
 
+def _pinyin_block(b: dict, e) -> str:
+    k = b.get("kind")
+    label = f'<div class="lp-blabel">{e(b["label"])}</div>' if b.get("label") else ""
+    if k == "letters":
+        cols = []
+        for it in b.get("items") or []:
+            let = str(it.get("letter") or "")
+            sz = " sm" if len(let) == 2 else (" xs" if len(let) > 2 else "")
+            tones = " ".join(e(t) for t in it.get("tones") or [])
+            cols.append(
+                f'<div class="lp-lcol"><div class="lp-let{sz}">{e(let)}</div>'
+                + (f'<div class="lp-sub">{e(it["sub"])}</div>' if it.get("sub") else "")
+                + (f'<div class="lp-tones">{tones}</div>' if tones else "")
+                + (f'<div class="lp-tip">{e(it["tip"])}</div>' if it.get("tip") else "")
+                + '</div>'
+            )
+        return f'<div class="lp-letters">{"".join(cols)}</div>'
+    if k == "tones":
+        its = []
+        for it in b.get("items") or []:
+            its.append(
+                f'<div class="lp-toneit"><b>{e(it["py"])}</b>'
+                + (f'<i>{e(it["gloss"])}</i>' if it.get("gloss") else "")
+                + '</div>'
+            )
+        return f'<div class="lp-blk">{label}<div class="lp-tones-row">{"".join(its)}</div></div>'
+    if k == "fan":
+        brs = []
+        for br in b.get("branches") or []:
+            lis = []
+            for it in br.get("items") or []:
+                f, o = (it if isinstance(it, (list, tuple)) else (it, ""))
+                if o:
+                    lis.append(f'<li>— {e(str(f))} → {e(str(o))}</li>')
+                else:
+                    lis.append(f'<li>— {e(str(f))}</li>')
+            brs.append(
+                f'<div class="lp-branch"><span class="lp-fhead">{e(br["head"])}</span><ul>{"".join(lis)}</ul></div>'
+            )
+        return f'<div class="lp-blk">{label}<div class="lp-fan">{"".join(brs)}</div></div>'
+    if k == "formulas":
+        its = "".join(f'<span>{e(x)}</span>' for x in b.get("items") or [])
+        return f'<div class="lp-blk">{label}<div class="lp-formulas">{its}</div></div>'
+    if k == "syl":
+        rows = "".join(
+            '<div>' + "　".join(e(x) for x in row) + '</div>' for row in (b.get("rows") or [])
+        )
+        return f'<div class="lp-blk">{label}<div class="lp-syl">{rows}</div></div>'
+    if k == "cards":
+        cs = []
+        for it in b.get("items") or []:
+            cs.append(
+                f'<div class="lp-card2"><b>{e(it["py"])}</b><em>{e(it["zi"])}</em>'
+                + (f'<i>{e(it["tip"])}</i>' if it.get("tip") else "")
+                + '</div>'
+            )
+        return f'<div class="lp-blk">{label}<div class="lp-cards">{"".join(cs)}</div></div>'
+    if k == "sentence":
+        return (
+            f'<div class="lp-blk">{label}<div class="lp-sentence"><b>{e(b["py"])}</b>'
+            + (f'<span>{e(b["zi"])}</span>' if b.get("zi") else "")
+            + '</div></div>'
+        )
+    if k == "note":
+        return f'<div class="lp-blk">{label}<div class="lp-note">{e(b["text"])}</div></div>'
+    return ""
+
+
 def pinyin_page(p: dict, book_id: str, parent_href: str, addl_href: str | None, addl_label: str | None = None) -> str:
     e = html.escape
     org = p.get("origin") or {}
     doc = org.get("doc") or "旧教材"
-    pp = org.get("printed_page")
+    parts = p.get("parts") or [dict(p)]
+    pgs = [x.get("printed_page") or org.get("printed_page") for x in parts]
+    pgs_int = [int(x) for x in pgs if x is not None]
+    if len(pgs_int) > 1 and pgs_int == list(range(pgs_int[0], pgs_int[-1] + 1)):
+        prange = f"p{pgs_int[0]}–p{pgs_int[-1]}"
+    elif len(pgs_int) > 1:
+        prange = "、".join(f"p{x}" for x in pgs_int)
+    else:
+        prange = f"p{pgs_int[0]}" if pgs_int else ""
     out = [STYLE, '<div class="lp">']
     out.append(
-        f'<div class="lp-tag"><b>旧版对照</b><span>{e(doc)} · 印刷 p{e(str(pp))}</span>'
+        f'<div class="lp-tag"><b>旧版对照</b><span>{e(doc)} · 印刷 {e(prange)}</span>'
         '<i>据原版式重排重绘</i></div>'
     )
-    hero = p.get("hero") or {}
-    if hero.get("img"):
-        w, h = _img_size(hero["img"], book_id)
-        wh = f' width="{w}" height="{h}"' if w else ""
-        out.append(
-            f'<div class="lp-hero"><img src="{e(hero["img"])}" alt="{e(hero.get("alt") or "")}"{wh}></div>'
-        )
-    for b in p.get("blocks") or []:
-        k = b.get("kind")
-        label = f'<div class="lp-blabel">{e(b["label"])}</div>' if b.get("label") else ""
-        if k == "letters":
-            cols = []
-            for it in b.get("items") or []:
-                let = str(it.get("letter") or "")
-                sz = " sm" if len(let) == 2 else (" xs" if len(let) > 2 else "")
-                tones = " ".join(e(t) for t in it.get("tones") or [])
-                cols.append(
-                    f'<div class="lp-lcol"><div class="lp-let{sz}">{e(let)}</div>'
-                    + (f'<div class="lp-sub">{e(it["sub"])}</div>' if it.get("sub") else "")
-                    + (f'<div class="lp-tones">{tones}</div>' if tones else "")
-                    + (f'<div class="lp-tip">{e(it["tip"])}</div>' if it.get("tip") else "")
-                    + '</div>'
-                )
-            out.append(f'<div class="lp-letters">{"".join(cols)}</div>')
-        elif k == "tones":
-            its = []
-            for it in b.get("items") or []:
-                its.append(
-                    f'<div class="lp-toneit"><b>{e(it["py"])}</b>'
-                    + (f'<i>{e(it["gloss"])}</i>' if it.get("gloss") else "")
-                    + '</div>'
-                )
-            out.append(f'<div class="lp-blk">{label}<div class="lp-tones-row">{"".join(its)}</div></div>')
-        elif k == "fan":
-            brs = []
-            for br in b.get("branches") or []:
-                lis = []
-                for it in br.get("items") or []:
-                    f, o = (it if isinstance(it, (list, tuple)) else (it, ""))
-                    if o:
-                        lis.append(f'<li>— {e(str(f))} → {e(str(o))}</li>')
-                    else:
-                        lis.append(f'<li>— {e(str(f))}</li>')
-                brs.append(
-                    f'<div class="lp-branch"><span class="lp-fhead">{e(br["head"])}</span><ul>{"".join(lis)}</ul></div>'
-                )
-            out.append(f'<div class="lp-blk">{label}<div class="lp-fan">{"".join(brs)}</div></div>')
-        elif k == "formulas":
-            its = "".join(f'<span>{e(x)}</span>' for x in b.get("items") or [])
-            out.append(f'<div class="lp-blk">{label}<div class="lp-formulas">{its}</div></div>')
-        elif k == "syl":
-            rows = "".join(
-                '<div>' + "　".join(e(x) for x in row) + '</div>' for row in (b.get("rows") or [])
-            )
-            out.append(f'<div class="lp-blk">{label}<div class="lp-syl">{rows}</div></div>')
-        elif k == "cards":
-            cs = []
-            for it in b.get("items") or []:
-                cs.append(
-                    f'<div class="lp-card2"><b>{e(it["py"])}</b><em>{e(it["zi"])}</em>'
-                    + (f'<i>{e(it["tip"])}</i>' if it.get("tip") else "")
-                    + '</div>'
-                )
-            out.append(f'<div class="lp-blk">{label}<div class="lp-cards">{"".join(cs)}</div></div>')
-        elif k == "sentence":
+    for part in parts:
+        if len(parts) > 1:
             out.append(
-                f'<div class="lp-blk">{label}<div class="lp-sentence"><b>{e(b["py"])}</b>'
-                + (f'<span>{e(b["zi"])}</span>' if b.get("zi") else "")
-                + '</div></div>'
+                '<div class="lp-part"><span class="lp-part-t">' + e(part.get("label") or "") + '</span>'
+                + f'<span class="lp-part-p">原书 p{e(str(part.get("printed_page") or ""))}</span></div>'
             )
-        elif k == "note":
-            out.append(f'<div class="lp-blk">{label}<div class="lp-note">{e(b["text"])}</div></div>')
-    write = "".join(f'<span>{e(x)}</span>' for x in p.get("write") or [])
-    if write:
-        out.append(
-            '<div class="lp-write"><div class="lp-grid">' + write + '</div>'
-            + (f'<p class="lp-wtip">{e(p.get("write_tip") or "")}</p>' if p.get("write_tip") else "")
-            + '</div>'
-        )
+        hero = part.get("hero") or {}
+        if hero.get("img"):
+            w, h = _img_size(hero["img"], book_id)
+            wh = f' width="{w}" height="{h}"' if w else ""
+            out.append(
+                f'<div class="lp-hero"><img src="{e(hero["img"])}" alt="{e(hero.get("alt") or "")}"{wh}></div>'
+            )
+        for b in part.get("blocks") or []:
+            out.append(_pinyin_block(b, e))
+        write = "".join(f'<span>{e(x)}</span>' for x in part.get("write") or [])
+        if write:
+            out.append(
+                '<div class="lp-write"><div class="lp-grid">' + write + '</div>'
+                + (f'<p class="lp-wtip">{e(part.get("write_tip") or "")}</p>' if part.get("write_tip") else "")
+                + '</div>'
+            )
     links = [f'<a href="{e(parent_href)}">对照现行教材 {e(p.get("parent") or "")} →</a>']
     if addl_href:
         links.append(f'<a href="{e(addl_href)}" target="_blank" rel="noopener">{e(addl_label or "配套练习纸")} →</a>')
     desc = p.get("desc") or "照原页重排：字母、声调、拼读、四声词和四线三格都按原书位置摆放；插图据原图构图重绘，不是原书扫描页。"
     out.append(
         '<div class="lp-foot">'
-        f'<div><b>这页从哪来</b>　{e(doc)} 第 {e(str(pp))} 页。{e(desc)}</div>'
+        f'<div><b>这页从哪来</b>　{e(doc)} 第 {e(prange)} 页。{e(desc)}</div>'
         f'<div class="lp-links">{"".join(links)}</div>'
         '</div>'
     )
@@ -265,10 +289,15 @@ def build(book: str) -> None:
     sec_data = json.loads(sp.read_text(encoding="utf-8"))
     pages = conf.get("pages") or []
     mine = {p["sec_no"] for p in pages}
-    # 1) 先清掉旧的对照页 section / toc 条目（幂等）
-    sec_data["sections"] = [s for s in sec_data["sections"] if s.get("no") not in mine]
+    # 1) 先清掉旧的对照页 section / toc 条目（幂等；旧版页改编号/合并后，老编号也要一起清掉）
+    old_nos = set(mine)
     for g in sec_data.get("toc") or []:
-        g["items"] = [it for it in g.get("items") or [] if it.get("no") not in mine]
+        for it in g.get("items") or []:
+            if it.get("legacy") or str(it.get("title") or "").endswith("（90年代旧版）"):
+                old_nos.add(it.get("no"))
+    sec_data["sections"] = [s for s in sec_data["sections"] if s.get("no") not in old_nos]
+    for g in sec_data.get("toc") or []:
+        g["items"] = [it for it in g.get("items") or [] if it.get("no") not in old_nos]
     # 2) 逐页插到现行节后面
     cnt: dict[str, int] = {}
     for p in pages:
@@ -300,7 +329,8 @@ def build(book: str) -> None:
         for g in sec_data.get("toc") or []:
             for k, it in enumerate(g.get("items") or []):
                 if it.get("no") == parent:
-                    g["items"].insert(k + 1 + off, {"no": no, "title": p["title"], "href": fn})
+                    g["items"].insert(k + 1 + off, {"no": no, "title": p["title"], "href": fn,
+                                                    "legacy": True, "parent": parent})
                     placed = True
                     break
             if placed:
@@ -308,10 +338,11 @@ def build(book: str) -> None:
         if not placed:
             raise SystemExit(f"{book}: 左栏目录里找不到父节 {parent}（{no} 插不进去）")
         cnt[parent] = off + 1
-    # 3) 左栏组头的课数按条目重算（加了 2.1.1 仍写「5 课」就少了一课）
+    # 3) 左栏组头的课数按现行条目重算：旧版对照是收在主课下面的参考页，不算新课
     for g in sec_data.get("toc") or []:
         if str(g.get("em") or "").endswith("课"):
-            g["em"] = f"{len(g.get('items') or [])} 课"
+            n_main = sum(1 for it in (g.get("items") or []) if not it.get("legacy"))
+            g["em"] = f"{n_main} 课"
     sp.write_text(json.dumps(sec_data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"{book}: 旧版对照页 {len(pages)} 页 → " + "、".join(p["sec_no"] for p in pages))
 

@@ -77,3 +77,28 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .ch .ch-ad{flex:0 0 auto;margin-right:6px;padding:0 5px;font-size:10.5px;font-weight:600;
   font-style:normal;letter-spacing:0;color:var(--green-ink);background:var(--green-soft);
   border:1px solid var(--green-tag);border-radius:999px;white-space:nowrap}
+
+/* 旧版对照参考页（legacy）：不单列成新课，默认收在主课时下面。
+   主课时行左内侧留一个小三角（details/summary 原生折叠，无 JS），点它才展开；
+   展开后三角朝下，子页缩进一层，颜色走旧书暖棕，和主课时蓝高亮区分开。 */
+.toc .toc-item.has-leg{position:relative}
+.toc .toc-item.has-leg>.toc-row>a:first-child{padding-left:22px}
+.toc .toc-item.has-leg .leg{margin:0}
+.toc .toc-item.has-leg .leg>.leg-tog{position:absolute;left:2px;top:8px;width:18px;height:20px;
+  display:flex;align-items:center;justify-content:center;list-style:none;cursor:pointer;
+  color:#b3a488;font-size:10px;line-height:1;z-index:2}
+.toc .toc-item.has-leg .leg>.leg-tog::-webkit-details-marker{display:none}
+.toc .toc-item.has-leg .leg>.leg-tog::before{content:"\25B8";display:inline-block;
+  transition:transform .16s ease}
+.toc .toc-item.has-leg .leg[open]>.leg-tog::before{transform:rotate(90deg)}
+.toc .toc-item.has-leg .leg>.leg-tog:hover{color:#8a5a12}
+.toc .toc-item.has-leg .leg>.leg-sub{display:none;padding:0 0 5px}
+.toc .toc-item.has-leg .leg[open]>.leg-sub{display:block}
+.toc .toc-item.has-leg .leg-sub a{display:block;margin:1px 4px 1px 20px;padding:5px 8px 5px 10px;
+  font-size:12.5px;line-height:1.5;color:#7a6240;border-left:2px solid #eadcc0;border-radius:0 6px 6px 0;
+  text-decoration:none}
+.toc .toc-item.has-leg .leg-sub a .n{font-family:"Times New Roman",serif;font-size:11.5px;
+  color:#b3a184;margin-right:5px}
+.toc .toc-item.has-leg .leg-sub a:hover{background:#fbf5e6;color:#8a5a12}
+.toc .toc-item.has-leg .leg-sub a.on{background:#fbf5e6;color:#8a5a12;border-left-color:#c9a86a;
+  font-weight:600;box-shadow:none}

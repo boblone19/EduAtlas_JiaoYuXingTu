@@ -22,7 +22,7 @@ from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from section_page import addl_map_of  # noqa: E402  签的讲数与节页同一份来源
+from section_page import addl_map_of, group_legacy  # noqa: E402  签的讲数与节页同一份来源
 
 ROOT = Path(__file__).resolve().parents[1]
 TPL = ROOT / "web" / "templates"
@@ -193,7 +193,7 @@ def sections_toc(book: str, cur_uid: str, addl: dict | None = None) -> str:
         head = (f'<summary class="{"ch cur" if cur else "ch"}"><span class="ch-mark" aria-hidden="true"></span>'
                 f'<span class="ch-label">{esc(g["ch"])}</span>{adt}{em}</summary>')
         links = ""
-        for it in g["items"]:
+        for it in group_legacy(g["items"]):
             row = (f'<a href="{esc(it["href"])}"><span class="n">{esc(it["no"])}</span>'
                    f'{esc(it["title"])}</a>')
             ad = addl.get(it.get("no") or "")
@@ -206,6 +206,15 @@ def sections_toc(book: str, cur_uid: str, addl: dict | None = None) -> str:
                        f'<a class="toc-adn" href="{esc(ahref)}" target="_blank" rel="noopener"'
                        f' title="这一课挂 {ad["n"]} 讲内容拓展练习纸，点开直接看那一课">'
                        f'拓展<b>{ad["n"]}</b></a></div>')
+            kids = it.get("legacy_children") or []
+            if kids:
+                sub = "".join(
+                    f'<a href="{esc(kd["href"])}"><span class="n">{esc(kd["no"])}</span>'
+                    f'{esc(kd["title"])}</a>' for kd in kids)
+                row = (f'<div class="toc-item has-leg">{row}'
+                       f'<details class="leg"><summary class="leg-tog"'
+                       f' title="旧版对照（参考），点开或收起"></summary>'
+                       f'<div class="leg-sub">{sub}</div></details></div>')
             links += row
         op = " open" if cur else ""
         out.append(f'<details class="grp{op}"{op}>{head}<div class="ubody">{links}</div></details>')
