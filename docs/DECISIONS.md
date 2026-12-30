@@ -18236,3 +18236,16 @@ K-9 那三行用 514 条里的 Coordinates (age 8+)／Coordinates in All Four Qu
 **坑**：① 数学结构页的自检原来写死「有第四格就必须有 src」，纯选修行（定积分、微分方程三行）本来就没有教材出处，直接被拦下——改成「src 或 el 至少一样」，错误文案也换成两项并列；② 片段目检脚本 `cut_de.py` 读的是缓存 `hs_curr.html`，没重跑 `unhide_hs.py curr` 就会看到上一轮的旧表（第一次截出来的表 E 还没有学分列，误判了一阵）；③ 为找构建入口顺手跑了 `build_marble_compare.py`，它把 `docs/marble-compare.md` 的粒度换算率刷成了 1.91（数据侧另有 191→190 的变动，与本次无关），已 `git checkout` 回滚，不留无主改动；④ 表 E 由 5 列变 6 列，CSS 的 `nth-child` 定宽要一起补第 6 列，否则「条」列会被挤成不定宽。
 
 **影响面**：`scripts/math_taxonomy.py`、`scripts/build_math_taxonomy_page.py`、`scripts/extract_curriculum_std_hs_elective.py`、`scripts/marble_hs_view.py`、`data/derived/curriculum_std_hs_elective.json`、`output/web/math-taxonomy.html`、`output/web/marble-cover.html`、`output/web/marble-curriculum.html`、`docs/marble-coverage.md`、`docs/marble-curriculum-map.md`、`docs/DECISIONS.md`。未 push。
+## D-749 选修行推到解析几何：8 行里 4 行有据、4 行不硬凑（2026-12-30）
+
+**背景**：D-748 给微积分五行补了选修页码，解析几何 8 行的溯源还停在人教出处 + Marble 对接两行。而高中主体的两行正是最容易误读的地方：选修 A 类「空间向量与代数」里有「空间中的平面与直线」，却没有圆锥曲线；B 类「模型」里有二次曲线模型、参变数模型，同样不给标准方程。不说清，读者会把「选修也讲解析几何」当成「选修有圆锥曲线」。
+
+**做法**：`scripts/math_taxonomy.py` 给 4 行补 `el`——方向与距离（明写「A、B 类都没有极坐标」，最近的选修入口是 B 类 模型·参变数模型 p72）；设点坐标解几何题（A 类 空间中的平面与直线 p63：用向量坐标立方程、判位置关系、求距离）；直线的方程（同单元，并注明「平面版在选必一，这里升到空间」；B 类只到向量求距离与夹角 p68）；圆与圆锥曲线（A、B 都没有，只有 B 类 二次曲线模型 p71 以光学、自由落体这类实例认识）。其余 4 行（数对确定位置、平面直角坐标系、一次函数图象、反比例函数图象）是小学初中的入口，选修属高中后段，不写。
+
+**文档**：`docs/math-taxonomy.md` 里第四格 schema 加 `el`，第 5 条写法规矩补上「第三样溯源」与「三套都没有就明写」；新增一条 bullet 记 12 行选修行的分布；原来那句「另有 6 行连出处都不写、整行保持三格」改成「只有三栏＋选修行」，因为这 6 行现在都带选修行了。
+
+**读数**：概念表选修小字 12 处（微积分 5、微分方程 3、解析几何 4），页 96,976 字节；概念行仍 69 行，块 3 / 分支 4 / 子分支 12 不变。
+
+**坑**：截片段时按「方向与距离」定位，第一次撞上的是「图形的运动」做法列里那句「平移看方向与距离」，片段从几何度量表开始，白截两轮；要按 `<td class="c1">方向与距离` 这种行标签定位。
+
+**影响面**：`scripts/math_taxonomy.py`、`output/web/math-taxonomy.html`、`docs/math-taxonomy.md`、`docs/DECISIONS.md`。未 push。
