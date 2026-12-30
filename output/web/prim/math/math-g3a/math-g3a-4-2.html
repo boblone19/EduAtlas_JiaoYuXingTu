@@ -1,7 +1,42 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>4.2 称重我很行 · 人教版 · 三年级上册 · EduAtlas</title>
-<link rel="stylesheet" href="../_base.css"></head><body>
+<link rel="stylesheet" href="../_base.css"><style id="math-tl-css">
+
+/* ===== 文本层：整页图上叠一层透明可选文字 =====
+   位置与字号都是相对页宽高的比例（字号用 cqh，容器就是这层本身），
+   所以图片随版心缩放时文字跟着缩放，不需要 JS 重算。 */
+figure.has-tl{position:relative}
+/* 图必须是块级：inline 图底部会留 descender 空隙，figure 就比图本身高，
+   文本层按百分比定位会整体被拉伸一点点，越往下偏得越多（一行字对不上就是这样来的）。 */
+figure.has-tl img{display:block}
+figure.has-tl .tl{position:absolute;inset:0;container-type:size;pointer-events:none;
+  z-index:2;overflow:hidden}
+/* 每个字一段：按 PDF 的 bbox 定宽高，flex 垂直居中把「基线偏差」抵掉。
+   只按 top + line-height:1 摆的话，字会比原图偏上半个字（ascent 不参与布局）。 */
+figure.has-tl .tl i{position:absolute;display:flex;align-items:center;justify-content:flex-start;
+  font-style:normal;line-height:1;white-space:nowrap;overflow:visible;
+  color:transparent;background:transparent;pointer-events:auto;
+  font-family:"Songti SC","Source Han Serif SC",SimSun,serif;
+  -webkit-user-select:text;user-select:text}
+figure.has-tl .tl i[data-k="pinyin"]{font-family:"Microsoft YaHei",sans-serif}
+/* 内层 b 是「自然宽度」的度量对象：系统字体比教材拼音字体宽一点，
+   chūn 会横着压到后面的 fēng 上，看着像多了一个字母。脚本按 data-w 把它压回原宽。 */
+figure.has-tl .tl i>b{font-weight:inherit;font-style:normal;display:inline-block;
+  transform-origin:0 50%;white-space:nowrap}
+body.tl-show figure.has-tl .tl i{color:#0b63b6;background:rgba(11,99,182,.10);
+  outline:1px dashed rgba(11,99,182,.45);outline-offset:1px}
+.tl-btn{margin-right:10px;font-size:12.5px;padding:3px 9px;border:1px solid var(--line);
+  border-radius:999px;background:#fff;color:var(--sub);cursor:pointer}
+.tl-btn[aria-pressed="true"]{border-color:#bfd8ef;background:#eef4fb;color:var(--blue)}
+@media print{body.tl-show figure.has-tl .tl i{color:transparent;background:transparent;outline:0}}
+
+
+/* 数学文本层：恢复教材图注入前的 inline 布局，让 figure 的 text-align:center 继续居中 */
+figure.has-tl img{display:inline}
+
+</style>
+</head><body>
 <div class="topbar"><div class="in"><b><a href="#">小学数学</a></b><span>人教版 · 三年级上册</span>
 <span style="color:#c9c9d0">/</span><span><a class="unit-link" href="math-g3a-u4.html" title="看本单元的单元目标、知识图谱、跨册来龙去脉">第四单元 曹冲称象的故事<span class="ul-i">单元页 ↗</span></a></span>
 <div class="right"><button class="print-btn" type="button" onclick="window.print()">打印本课时</button>4.2 称重我很行</div></div></div>
@@ -12,15 +47,15 @@
 <div class="sec-meta">三年级上册 · 第四单元 曹冲称象的故事 · 教材 第 34–35 页</div>
 
 <h2 class="sub">比一比</h2>
-<figure class="fig"><img src="img/p39-compare.webp" alt="找一些物品掂一掂，比一比轻重：鸡蛋、橙子、苹果摆在桌上，男生拿橙子说橙子比鸡蛋重，女生两手各拿一个说这样比不出来" style="width:100%" width="1434" height="494"></figure>
-<figure class="fig"><img src="img/p39-scale.webp" alt="电子秤上苹果显示 226 克、橙子显示 195 克，女生说苹果比橙子大约重 30 克" style="width:100%" width="1434" height="250" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/p39-compare.webp" alt="找一些物品掂一掂，比一比轻重：鸡蛋、橙子、苹果摆在桌上，男生拿橙子说橙子比鸡蛋重，女生两手各拿一个说这样比不出来" style="width:100%" width="1434" height="494"><span class="tl" aria-hidden="true"><i data-k="text" data-w="3.12" style="left:2.59%;top:5.24%;width:3.12%;height:9.91%;font-size:3.12cqw"><b>找</b></i><i data-k="text" data-w="3.12" style="left:5.72%;top:5.24%;width:3.12%;height:9.91%;font-size:3.12cqw"><b>一</b></i><i data-k="text" data-w="3.12" style="left:8.84%;top:5.24%;width:3.12%;height:9.91%;font-size:3.12cqw"><b>些</b></i><i data-k="text" data-w="3.12" style="left:11.97%;top:5.24%;width:3.12%;height:9.91%;font-size:3.12cqw"><b>物</b></i><i data-k="text" data-w="3.12" style="left:15.09%;top:5.24%;width:3.12%;height:9.91%;font-size:3.12cqw"><b>品</b></i><i data-k="text" data-w="3.12" style="left:18.22%;top:5.24%;width:3.12%;height:9.91%;font-size:3.12cqw"><b>掂</b></i><i data-k="text" data-w="3.12" style="left:21.34%;top:5.24%;width:3.12%;height:9.91%;font-size:3.12cqw"><b>一</b></i><i data-k="text" data-w="3.12" style="left:24.47%;top:5.24%;width:3.12%;height:9.91%;font-size:3.12cqw"><b>掂</b></i><i data-k="text" data-w="3.12" style="left:27.59%;top:5.24%;width:3.12%;height:9.91%;font-size:3.12cqw"><b>，</b></i><i data-k="text" data-w="3.13" style="left:-0.53%;top:22.13%;width:3.13%;height:9.91%;font-size:3.12cqw"><b>一</b></i><i data-k="text" data-w="3.12" style="left:2.59%;top:22.13%;width:3.12%;height:9.91%;font-size:3.12cqw"><b>比</b></i><i data-k="text" data-w="3.12" style="left:5.72%;top:22.13%;width:3.12%;height:9.91%;font-size:3.12cqw"><b>轻</b></i><i data-k="text" data-w="3.12" style="left:8.84%;top:22.13%;width:3.12%;height:9.91%;font-size:3.12cqw"><b>重</b></i><i data-k="text" data-w="3.12" style="left:11.97%;top:22.13%;width:3.12%;height:9.91%;font-size:3.12cqw"><b>。</b></i><i data-k="text" data-w="2.34" style="left:21.78%;top:51.18%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>我</b></i><i data-k="text" data-w="2.34" style="left:24.13%;top:51.18%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>掂</b></i><i data-k="text" data-w="2.34" style="left:26.47%;top:51.18%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>一</b></i><i data-k="text" data-w="2.34" style="left:28.81%;top:51.18%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>掂</b></i><i data-k="text" data-w="2.34" style="left:31.16%;top:51.18%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>，</b></i><i data-k="text" data-w="2.34" style="left:33.50%;top:51.18%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>发</b></i><i data-k="text" data-w="2.34" style="left:35.84%;top:51.18%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>现</b></i><i data-k="text" data-w="2.34" style="left:49.08%;top:51.18%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>这</b></i><i data-k="text" data-w="2.34" style="left:51.43%;top:51.18%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>样</b></i><i data-k="text" data-w="2.34" style="left:53.77%;top:51.18%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>比</b></i><i data-k="text" data-w="2.34" style="left:56.12%;top:51.18%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>不</b></i><i data-k="text" data-w="2.34" style="left:58.46%;top:51.18%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>出</b></i><i data-k="text" data-w="2.34" style="left:60.80%;top:51.18%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>来</b></i><i data-k="text" data-w="2.34" style="left:63.15%;top:51.18%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>，</b></i><i data-k="text" data-w="2.34" style="left:65.49%;top:51.18%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>需</b></i><i data-k="text" data-w="2.34" style="left:67.83%;top:51.18%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>要</b></i><i data-k="text" data-w="2.34" style="left:21.78%;top:62.86%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>橙</b></i><i data-k="text" data-w="2.34" style="left:24.13%;top:62.86%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>子</b></i><i data-k="text" data-w="2.34" style="left:26.47%;top:62.86%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>比</b></i><i data-k="text" data-w="2.34" style="left:28.81%;top:62.86%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>鸡</b></i><i data-k="text" data-w="2.34" style="left:31.16%;top:62.86%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>蛋</b></i><i data-k="text" data-w="2.34" style="left:33.50%;top:62.86%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>重</b></i><i data-k="text" data-w="2.34" style="left:35.84%;top:62.86%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>。</b></i><i data-k="text" data-w="2.34" style="left:49.08%;top:62.86%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>称</b></i><i data-k="text" data-w="2.34" style="left:51.43%;top:62.86%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>一</b></i><i data-k="text" data-w="2.34" style="left:53.77%;top:62.86%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>称</b></i><i data-k="text" data-w="2.34" style="left:56.12%;top:62.86%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>，</b></i><i data-k="text" data-w="2.34" style="left:58.46%;top:62.86%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>再</b></i><i data-k="text" data-w="2.34" style="left:60.80%;top:62.86%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>比</b></i><i data-k="text" data-w="2.34" style="left:63.15%;top:62.86%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>较</b></i><i data-k="text" data-w="2.34" style="left:65.49%;top:62.86%;width:2.34%;height:7.43%;font-size:2.34cqw"><b>。</b></i></span></figure>
+<figure class="has-tl fig"><img src="img/p39-scale.webp" alt="电子秤上苹果显示 226 克、橙子显示 195 克，女生说苹果比橙子大约重 30 克" style="width:100%" width="1434" height="250" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="2.34" style="left:59.30%;top:36.52%;width:2.34%;height:14.67%;font-size:2.34cqw"><b>苹</b></i><i data-k="text" data-w="2.34" style="left:61.66%;top:36.52%;width:2.34%;height:14.67%;font-size:2.34cqw"><b>果</b></i><i data-k="text" data-w="2.34" style="left:64.03%;top:36.52%;width:2.34%;height:14.67%;font-size:2.34cqw"><b>比</b></i><i data-k="text" data-w="2.34" style="left:66.40%;top:36.52%;width:2.34%;height:14.67%;font-size:2.34cqw"><b>橙</b></i><i data-k="text" data-w="2.34" style="left:68.77%;top:36.52%;width:2.34%;height:14.67%;font-size:2.34cqw"><b>子</b></i><i data-k="text" data-w="2.34" style="left:59.30%;top:59.59%;width:2.34%;height:14.67%;font-size:2.34cqw"><b>大</b></i><i data-k="text" data-w="2.34" style="left:61.66%;top:59.59%;width:2.34%;height:14.67%;font-size:2.34cqw"><b>约</b></i><i data-k="text" data-w="2.34" style="left:64.03%;top:59.59%;width:2.34%;height:14.67%;font-size:2.34cqw"><b>重</b></i><i data-k="text" data-w="1.31" style="left:66.69%;top:55.29%;width:1.31%;height:27.49%;font-size:2.34cqw"><b>3</b></i><i data-k="text" data-w="1.31" style="left:68.00%;top:55.29%;width:1.31%;height:27.49%;font-size:2.34cqw"><b>0</b></i><i data-k="text" data-w="2.34" style="left:69.61%;top:59.59%;width:2.34%;height:14.67%;font-size:2.34cqw"><b>克</b></i><i data-k="text" data-w="2.34" style="left:71.95%;top:59.59%;width:2.34%;height:14.67%;font-size:2.34cqw"><b>。</b></i></span></figure>
 <p>掂一掂只能比出谁轻谁重；要知道重多少，还得用秤称出质量再比较。</p>
 <h2 class="sub">称一称</h2>
 <p>称一称常见的物品，看看 1 克、1 千克或 1 吨这样的物品有多少。</p>
-<figure class="fig"><img src="img/p39-gram2.webp" alt="天平一边放砝码，标着 1 g；吊秤下挂一袋西红柿；男生说 5 粒黄豆大约是 1 克，女生说 1 千克西红柿大约有 6 个" style="width:100%" width="1434" height="628" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/p39-gram2.webp" alt="天平一边放砝码，标着 1 g；吊秤下挂一袋西红柿；男生说 5 粒黄豆大约是 1 克，女生说 1 千克西红柿大约有 6 个" style="width:100%" width="1434" height="628" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="1.50" style="left:28.74%;top:3.81%;width:1.50%;height:12.50%;font-size:2.68cqw"><b>1</b></i><i data-k="text" data-w="1.34" style="left:30.91%;top:3.08%;width:1.34%;height:10.40%;font-size:2.68cqw"><b>g</b></i><i data-k="text" data-w="0.57" style="left:49.47%;top:14.04%;width:0.57%;height:3.75%;font-size:1.02cqw"><b>5</b></i><i data-k="text" data-w="0.40" style="left:50.22%;top:14.27%;width:0.40%;height:2.89%;font-size:0.74cqw"><b>k</b></i><i data-k="text" data-w="0.40" style="left:50.59%;top:14.27%;width:0.40%;height:2.89%;font-size:0.74cqw"><b>g</b></i><i data-k="text" data-w="0.57" style="left:46.79%;top:18.12%;width:0.57%;height:3.75%;font-size:1.02cqw"><b>4</b></i><i data-k="text" data-w="0.57" style="left:52.24%;top:18.15%;width:0.57%;height:3.75%;font-size:1.02cqw"><b>1</b></i><i data-k="text" data-w="0.57" style="left:47.58%;top:25.04%;width:0.57%;height:3.75%;font-size:1.02cqw"><b>3</b></i><i data-k="text" data-w="0.57" style="left:51.36%;top:25.07%;width:0.57%;height:3.75%;font-size:1.02cqw"><b>2</b></i><i data-k="text" data-w="1.31" style="left:61.92%;top:51.84%;width:1.31%;height:10.94%;font-size:2.34cqw"><b>1</b></i><i data-k="text" data-w="2.34" style="left:63.58%;top:53.55%;width:2.34%;height:5.84%;font-size:2.34cqw"><b>千</b></i><i data-k="text" data-w="2.34" style="left:66.06%;top:53.55%;width:2.34%;height:5.84%;font-size:2.34cqw"><b>克</b></i><i data-k="text" data-w="2.34" style="left:68.55%;top:53.55%;width:2.34%;height:5.84%;font-size:2.34cqw"><b>西</b></i><i data-k="text" data-w="2.34" style="left:71.04%;top:53.55%;width:2.34%;height:5.84%;font-size:2.34cqw"><b>红</b></i><i data-k="text" data-w="2.34" style="left:73.52%;top:53.55%;width:2.34%;height:5.84%;font-size:2.34cqw"><b>柿</b></i><i data-k="text" data-w="2.34" style="left:61.92%;top:62.73%;width:2.34%;height:5.84%;font-size:2.34cqw"><b>大</b></i><i data-k="text" data-w="2.34" style="left:64.26%;top:62.73%;width:2.34%;height:5.84%;font-size:2.34cqw"><b>约</b></i><i data-k="text" data-w="2.34" style="left:66.60%;top:62.73%;width:2.34%;height:5.84%;font-size:2.34cqw"><b>有</b></i><i data-k="text" data-w="1.31" style="left:69.24%;top:61.02%;width:1.31%;height:10.94%;font-size:2.34cqw"><b>6</b></i><i data-k="text" data-w="2.34" style="left:70.85%;top:62.73%;width:2.34%;height:5.84%;font-size:2.34cqw"><b>个</b></i><i data-k="text" data-w="2.34" style="left:73.19%;top:62.73%;width:2.34%;height:5.84%;font-size:2.34cqw"><b>。</b></i><i data-k="text" data-w="1.31" style="left:14.89%;top:67.82%;width:1.31%;height:10.94%;font-size:2.34cqw"><b>5</b></i><i data-k="text" data-w="2.34" style="left:16.49%;top:69.53%;width:2.34%;height:5.84%;font-size:2.34cqw"><b>粒</b></i><i data-k="text" data-w="2.34" style="left:18.83%;top:69.53%;width:2.34%;height:5.84%;font-size:2.34cqw"><b>黄</b></i><i data-k="text" data-w="2.34" style="left:21.18%;top:69.53%;width:2.34%;height:5.84%;font-size:2.34cqw"><b>豆</b></i><i data-k="text" data-w="2.34" style="left:23.52%;top:69.53%;width:2.34%;height:5.84%;font-size:2.34cqw"><b>大</b></i><i data-k="text" data-w="2.34" style="left:25.87%;top:69.53%;width:2.34%;height:5.84%;font-size:2.34cqw"><b>约</b></i><i data-k="text" data-w="2.34" style="left:28.21%;top:69.53%;width:2.34%;height:5.84%;font-size:2.34cqw"><b>是</b></i><i data-k="text" data-w="1.31" style="left:30.85%;top:67.82%;width:1.31%;height:10.94%;font-size:2.34cqw"><b>1</b></i><i data-k="text" data-w="2.34" style="left:32.45%;top:69.53%;width:2.34%;height:5.84%;font-size:2.34cqw"><b>克</b></i><i data-k="text" data-w="2.34" style="left:34.80%;top:69.53%;width:2.34%;height:5.84%;font-size:2.34cqw"><b>。</b></i></span></figure>
 <p>分小组选择合适的秤，称一称大家带来的物品有多重。</p>
-<figure class="fig"><img src="img/p40-ton2.webp" alt="杆秤称一袋粮食，旁边排开 10 袋；女生说 1 袋粮食重 100 千克，10 袋重 1 吨" style="width:100%" width="1434" height="506" loading="lazy"></figure>
-<figure class="fig"><img src="img/p40-group.webp" alt="四五个同学围着桌子，有人用盘秤称水果，有人拿着带来的物品，气泡里问 5 个梨有多重、回答说重 1 千克" style="width:100%" width="1434" height="612" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/p40-ton2.webp" alt="杆秤称一袋粮食，旁边排开 10 袋；女生说 1 袋粮食重 100 千克，10 袋重 1 吨" style="width:100%" width="1434" height="506" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="1.31" style="left:55.27%;top:13.88%;width:1.31%;height:13.57%;font-size:2.34cqw"><b>1</b></i><i data-k="text" data-w="2.34" style="left:56.89%;top:16.00%;width:2.34%;height:7.24%;font-size:2.34cqw"><b>袋</b></i><i data-k="text" data-w="2.34" style="left:59.27%;top:16.00%;width:2.34%;height:7.24%;font-size:2.34cqw"><b>粮</b></i><i data-k="text" data-w="2.34" style="left:61.65%;top:16.00%;width:2.34%;height:7.24%;font-size:2.34cqw"><b>食</b></i><i data-k="text" data-w="2.34" style="left:64.03%;top:16.00%;width:2.34%;height:7.24%;font-size:2.34cqw"><b>重</b></i><i data-k="text" data-w="1.31" style="left:66.68%;top:13.88%;width:1.31%;height:13.57%;font-size:2.34cqw"><b>1</b></i><i data-k="text" data-w="1.31" style="left:67.99%;top:13.88%;width:1.31%;height:13.57%;font-size:2.34cqw"><b>0</b></i><i data-k="text" data-w="1.31" style="left:69.31%;top:13.88%;width:1.31%;height:13.57%;font-size:2.34cqw"><b>0</b></i><i data-k="text" data-w="2.34" style="left:70.92%;top:16.00%;width:2.34%;height:7.24%;font-size:2.34cqw"><b>千</b></i><i data-k="text" data-w="2.34" style="left:73.30%;top:16.00%;width:2.34%;height:7.24%;font-size:2.34cqw"><b>克</b></i><i data-k="text" data-w="2.34" style="left:75.65%;top:16.00%;width:2.34%;height:7.24%;font-size:2.34cqw"><b>，</b></i><i data-k="text" data-w="1.31" style="left:55.27%;top:25.27%;width:1.31%;height:13.57%;font-size:2.34cqw"><b>1</b></i><i data-k="text" data-w="1.31" style="left:56.59%;top:25.27%;width:1.31%;height:13.57%;font-size:2.34cqw"><b>0</b></i><i data-k="text" data-w="2.34" style="left:58.19%;top:27.39%;width:2.34%;height:7.24%;font-size:2.34cqw"><b>袋</b></i><i data-k="text" data-w="2.34" style="left:60.53%;top:27.39%;width:2.34%;height:7.24%;font-size:2.34cqw"><b>重</b></i><i data-k="text" data-w="1.31" style="left:63.17%;top:25.27%;width:1.31%;height:13.57%;font-size:2.34cqw"><b>1</b></i><i data-k="text" data-w="2.34" style="left:64.78%;top:27.39%;width:2.34%;height:7.24%;font-size:2.34cqw"><b>吨</b></i><i data-k="text" data-w="2.34" style="left:67.12%;top:27.39%;width:2.34%;height:7.24%;font-size:2.34cqw"><b>。</b></i></span></figure>
+<figure class="has-tl fig"><img src="img/p40-group.webp" alt="四五个同学围着桌子，有人用盘秤称水果，有人拿着带来的物品，气泡里问 5 个梨有多重、回答说重 1 千克" style="width:100%" width="1434" height="612" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="1.31" style="left:-0.34%;top:0.63%;width:1.31%;height:11.23%;font-size:2.34cqw"><b>5</b></i><i data-k="text" data-w="2.34" style="left:1.27%;top:2.39%;width:2.34%;height:5.99%;font-size:2.34cqw"><b>个</b></i><i data-k="text" data-w="2.34" style="left:3.61%;top:2.39%;width:2.34%;height:5.99%;font-size:2.34cqw"><b>梨</b></i><i data-k="text" data-w="2.34" style="left:5.96%;top:2.39%;width:2.34%;height:5.99%;font-size:2.34cqw"><b>有</b></i><i data-k="text" data-w="2.34" style="left:8.30%;top:2.39%;width:2.34%;height:5.99%;font-size:2.34cqw"><b>多</b></i><i data-k="text" data-w="2.34" style="left:10.64%;top:2.39%;width:2.34%;height:5.99%;font-size:2.34cqw"><b>重</b></i><i data-k="text" data-w="2.34" style="left:12.99%;top:2.39%;width:2.34%;height:5.99%;font-size:2.34cqw"><b>？</b></i><i data-k="text" data-w="2.34" style="left:35.66%;top:79.93%;width:2.34%;height:5.99%;font-size:2.34cqw"><b>重</b></i><i data-k="text" data-w="1.31" style="left:38.30%;top:78.18%;width:1.31%;height:11.23%;font-size:2.34cqw"><b>1</b></i><i data-k="text" data-w="2.34" style="left:39.90%;top:79.93%;width:2.34%;height:5.99%;font-size:2.34cqw"><b>千</b></i><i data-k="text" data-w="2.34" style="left:42.24%;top:79.93%;width:2.34%;height:5.99%;font-size:2.34cqw"><b>克</b></i><i data-k="text" data-w="2.34" style="left:44.59%;top:79.93%;width:2.34%;height:5.99%;font-size:2.34cqw"><b>。</b></i></span></figure>
 <h2 class="sub">选一选</h2>
 <p>计量下面的物体有多重，用哪个单位合适？</p>
 <figure class="fig"><img src="img/p40-choose.webp" alt="一辆卡车、一个梨、一只小狗，各配一个括号准备填单位" style="width:100%" width="1434" height="192" loading="lazy"></figure>
@@ -43,4 +78,95 @@
 
 
 
+<script id="math-tl-copy">
+
+(function () {
+  function tlEl(node) {
+    var el = node && (node.nodeType === 1 ? node : node.parentElement);
+    return el && el.closest ? el.closest('.tl') : null;
+  }
+  function hasOutsideText(range) {
+    var root = range.commonAncestorContainer;
+    var scope = root.nodeType === 1 ? root : root.parentElement;
+    if (!scope || !scope.ownerDocument) return false;
+    var walker = scope.ownerDocument.createTreeWalker(scope, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = walker.nextNode())) {
+      if (!n.nodeValue || !n.nodeValue.trim()) continue;
+      if (!range.intersectsNode(n)) continue;
+      var p = n.parentElement;
+      if (!p || !p.closest('.tl')) return true;
+    }
+    return false;
+  }
+  document.addEventListener('copy', function (e) {
+    var sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+    var range = sel.getRangeAt(0);
+    if (!tlEl(range.startContainer) && !tlEl(range.endContainer)) return;
+    if (hasOutsideText(range)) return; // 混合选择（图上字 + 图注/卡片）：交回浏览器原生复制
+    var out = [];
+    var all = document.querySelectorAll('.tl i');
+    for (var k = 0; k < all.length; k++) {
+      var i = all[k];
+      if (range.intersectsNode(i)) {
+        var t = i.textContent || '';
+        if (t) out.push(t);
+      }
+    }
+    if (!out.length) return;
+    e.preventDefault();
+    e.clipboardData.setData('text/plain', out.join(''));
+  }, true);
+})();
+
+
+(function () {
+  function align(fig) {
+    var img = fig.querySelector('img'), tl = fig.querySelector('.tl');
+    if (!img || !tl) return;
+    var fr = fig.getBoundingClientRect(), ir = img.getBoundingClientRect();
+    if (ir.width < 2 || ir.height < 2) return;
+    var cs = window.getComputedStyle(fig);
+    var bx = fr.left + parseFloat(cs.borderLeftWidth || '0');
+    var by = fr.top + parseFloat(cs.borderTopWidth || '0');
+    tl.style.left = (ir.left - bx) + 'px';
+    tl.style.top = (ir.top - by) + 'px';
+    tl.style.width = ir.width + 'px';
+    tl.style.height = ir.height + 'px';
+    tl.style.right = 'auto';
+    tl.style.bottom = 'auto';
+  }
+  var scheduled = false;
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () {
+      scheduled = false;
+      document.querySelectorAll('figure.has-tl').forEach(align);
+    });
+  }
+  function setup() {
+    var figs = document.querySelectorAll('figure.has-tl');
+    figs.forEach(function (fig) {
+      align(fig);
+      var img = fig.querySelector('img');
+      if (img) {
+        img.addEventListener('load', schedule);
+        if (window.ResizeObserver) {
+          var ro = new ResizeObserver(schedule);
+          ro.observe(fig);
+          ro.observe(img);
+        }
+      }
+    });
+    window.addEventListener('resize', schedule);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+  }
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', setup);
+  else setup();
+})();
+
+</script>
 </body></html>

@@ -1,7 +1,42 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>2.2 含有两级的混合运算 · 人教版 · 三年级上册 · EduAtlas</title>
-<link rel="stylesheet" href="../_base.css"></head><body>
+<link rel="stylesheet" href="../_base.css"><style id="math-tl-css">
+
+/* ===== 文本层：整页图上叠一层透明可选文字 =====
+   位置与字号都是相对页宽高的比例（字号用 cqh，容器就是这层本身），
+   所以图片随版心缩放时文字跟着缩放，不需要 JS 重算。 */
+figure.has-tl{position:relative}
+/* 图必须是块级：inline 图底部会留 descender 空隙，figure 就比图本身高，
+   文本层按百分比定位会整体被拉伸一点点，越往下偏得越多（一行字对不上就是这样来的）。 */
+figure.has-tl img{display:block}
+figure.has-tl .tl{position:absolute;inset:0;container-type:size;pointer-events:none;
+  z-index:2;overflow:hidden}
+/* 每个字一段：按 PDF 的 bbox 定宽高，flex 垂直居中把「基线偏差」抵掉。
+   只按 top + line-height:1 摆的话，字会比原图偏上半个字（ascent 不参与布局）。 */
+figure.has-tl .tl i{position:absolute;display:flex;align-items:center;justify-content:flex-start;
+  font-style:normal;line-height:1;white-space:nowrap;overflow:visible;
+  color:transparent;background:transparent;pointer-events:auto;
+  font-family:"Songti SC","Source Han Serif SC",SimSun,serif;
+  -webkit-user-select:text;user-select:text}
+figure.has-tl .tl i[data-k="pinyin"]{font-family:"Microsoft YaHei",sans-serif}
+/* 内层 b 是「自然宽度」的度量对象：系统字体比教材拼音字体宽一点，
+   chūn 会横着压到后面的 fēng 上，看着像多了一个字母。脚本按 data-w 把它压回原宽。 */
+figure.has-tl .tl i>b{font-weight:inherit;font-style:normal;display:inline-block;
+  transform-origin:0 50%;white-space:nowrap}
+body.tl-show figure.has-tl .tl i{color:#0b63b6;background:rgba(11,99,182,.10);
+  outline:1px dashed rgba(11,99,182,.45);outline-offset:1px}
+.tl-btn{margin-right:10px;font-size:12.5px;padding:3px 9px;border:1px solid var(--line);
+  border-radius:999px;background:#fff;color:var(--sub);cursor:pointer}
+.tl-btn[aria-pressed="true"]{border-color:#bfd8ef;background:#eef4fb;color:var(--blue)}
+@media print{body.tl-show figure.has-tl .tl i{color:transparent;background:transparent;outline:0}}
+
+
+/* 数学文本层：恢复教材图注入前的 inline 布局，让 figure 的 text-align:center 继续居中 */
+figure.has-tl img{display:inline}
+
+</style>
+</head><body>
 <div class="topbar"><div class="in"><b><a href="#">小学数学</a></b><span>人教版 · 三年级上册</span>
 <span style="color:#c9c9d0">/</span><span><a class="unit-link" href="math-g3a-u2.html" title="看本单元的单元目标、知识图谱、跨册来龙去脉">第二单元 混合运算<span class="ul-i">单元页 ↗</span></a></span>
 <div class="right"><button class="print-btn" type="button" onclick="window.print()">打印本课时</button>2.2 含有两级的混合运算</div></div></div>
@@ -14,7 +49,7 @@
 <div class="example"><p><span class="no">4</span><span class="stem">剪纸小组要剪 96 张窗花。第一天剪了 14 张，第二天剪了 15 张，还剩多少张没剪？</span></p></div>
 <h2 class="sub">阅读理解</h2>
 <p class="side">我画线段图表示已知条件和问题。</p>
-<figure class="fig"><img src="img/p17-line.webp" alt="96 张窗花的线段图：先剪 14 张、再剪 15 张，剩下的 ? 张" style="width:54%" width="746" height="164"></figure>
+<figure class="has-tl fig"><img src="img/p17-line.webp" alt="96 张窗花的线段图：先剪 14 张、再剪 15 张，剩下的 ? 张" style="width:54%" width="746" height="164"><span class="tl" aria-hidden="true"><i data-k="text" data-w="2.52" style="left:5.77%;top:61.66%;width:2.52%;height:42.04%;font-size:4.51cqw"><b>1</b></i><i data-k="text" data-w="2.52" style="left:8.29%;top:61.66%;width:2.52%;height:42.04%;font-size:4.51cqw"><b>4</b></i><i data-k="text" data-w="4.51" style="left:11.38%;top:68.23%;width:4.51%;height:22.44%;font-size:4.51cqw"><b>张</b></i><i data-k="text" data-w="2.52" style="left:20.84%;top:61.66%;width:2.52%;height:42.04%;font-size:4.51cqw"><b>1</b></i><i data-k="text" data-w="2.52" style="left:23.36%;top:61.66%;width:2.52%;height:42.04%;font-size:4.51cqw"><b>5</b></i><i data-k="text" data-w="4.51" style="left:26.45%;top:68.23%;width:4.51%;height:22.44%;font-size:4.51cqw"><b>张</b></i><i data-k="text" data-w="4.51" style="left:59.39%;top:68.23%;width:4.51%;height:22.44%;font-size:4.51cqw"><b>？</b></i><i data-k="text" data-w="4.51" style="left:63.89%;top:68.23%;width:4.51%;height:22.44%;font-size:4.51cqw"><b>张</b></i></span></figure>
 <p class="figcap">整条线段表示 96 张，左边两段是 14 张、15 张，右边是要求的部分。</p>
 <h2 class="sub">分析解答</h2>
 <p class="side">我用总数先减去第一天剪的数量，再减去第二天剪的数量。</p>
@@ -36,9 +71,9 @@
 <div class="example"><p><span class="no">5</span><span class="stem">在劳动课上，小明做了 8 朵花，小红做的比小明少 3 朵，小军做的是小红的 2 倍。小军做了多少朵花？</span></p></div>
 <h2 class="sub">阅读理解</h2>
 <p class="side">我画线段图表示已知条件和问题。</p>
-<figure class="fig"><img src="img/p18-line.webp" alt="小明 8 朵、小红少 3 朵、小军是小红的 2 倍的线段图" style="width:53%" width="781" height="392" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/p18-line.webp" alt="小明 8 朵、小红少 3 朵、小军是小红的 2 倍的线段图" style="width:53%" width="781" height="392" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="2.41" style="left:46.52%;top:2.35%;width:2.41%;height:17.57%;font-size:4.3cqw"><b>8</b></i><i data-k="text" data-w="4.30" style="left:49.47%;top:5.10%;width:4.30%;height:9.38%;font-size:4.3cqw"><b>朵</b></i><i data-k="text" data-w="4.92" style="left:4.96%;top:20.27%;width:4.92%;height:10.72%;font-size:4.92cqw"><b>小</b></i><i data-k="text" data-w="4.92" style="left:9.88%;top:20.27%;width:4.92%;height:10.72%;font-size:4.92cqw"><b>明</b></i><i data-k="text" data-w="4.92" style="left:14.80%;top:20.27%;width:4.92%;height:10.72%;font-size:4.92cqw"><b>：</b></i><i data-k="text" data-w="4.30" style="left:59.71%;top:35.88%;width:4.30%;height:9.38%;font-size:4.3cqw"><b>少</b></i><i data-k="text" data-w="4.30" style="left:64.01%;top:35.88%;width:4.30%;height:9.38%;font-size:4.3cqw"><b>的</b></i><i data-k="text" data-w="2.41" style="left:68.85%;top:33.14%;width:2.41%;height:17.57%;font-size:4.3cqw"><b>3</b></i><i data-k="text" data-w="4.30" style="left:71.80%;top:35.88%;width:4.30%;height:9.38%;font-size:4.3cqw"><b>朵</b></i><i data-k="text" data-w="4.92" style="left:4.96%;top:52.88%;width:4.92%;height:10.72%;font-size:4.92cqw"><b>小</b></i><i data-k="text" data-w="4.92" style="left:9.88%;top:52.88%;width:4.92%;height:10.72%;font-size:4.92cqw"><b>红</b></i><i data-k="text" data-w="4.92" style="left:14.80%;top:52.88%;width:4.92%;height:10.72%;font-size:4.92cqw"><b>：</b></i><i data-k="text" data-w="4.92" style="left:4.96%;top:74.09%;width:4.92%;height:10.72%;font-size:4.92cqw"><b>小</b></i><i data-k="text" data-w="4.92" style="left:9.88%;top:74.09%;width:4.92%;height:10.72%;font-size:4.92cqw"><b>军</b></i><i data-k="text" data-w="4.92" style="left:14.80%;top:74.09%;width:4.92%;height:10.72%;font-size:4.92cqw"><b>：</b></i><i data-k="text" data-w="4.30" style="left:54.23%;top:87.83%;width:4.30%;height:9.38%;font-size:4.3cqw"><b>？</b></i><i data-k="text" data-w="4.30" style="left:58.53%;top:87.83%;width:4.30%;height:9.38%;font-size:4.3cqw"><b>朵</b></i></span></figure>
 <h2 class="sub">分析解答</h2>
-<figure class="fig"><img src="img/p18-map.webp" alt="例5 的两种思路：左图从条件推到问题，右图从问题找回条件" style="width:95%" width="1242" height="577" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/p18-map.webp" alt="例5 的两种思路：左图从条件推到问题，右图从问题找回条件" style="width:95%" width="1242" height="577" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="2.71" style="left:13.27%;top:5.35%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>根</b></i><i data-k="text" data-w="2.71" style="left:16.11%;top:5.35%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>据</b></i><i data-k="text" data-w="2.71" style="left:18.73%;top:5.35%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>“</b></i><i data-k="text" data-w="2.71" style="left:21.57%;top:5.35%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>小</b></i><i data-k="text" data-w="2.71" style="left:24.40%;top:5.35%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>明</b></i><i data-k="text" data-w="2.71" style="left:27.24%;top:5.35%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>做</b></i><i data-k="text" data-w="2.71" style="left:30.07%;top:5.35%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>了</b></i><i data-k="text" data-w="1.49" style="left:33.11%;top:4.79%;width:1.49%;height:9.52%;font-size:2.71cqw"><b>8</b></i><i data-k="text" data-w="2.71" style="left:34.94%;top:5.35%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>朵</b></i><i data-k="text" data-w="2.71" style="left:37.78%;top:5.35%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>花</b></i><i data-k="text" data-w="2.71" style="left:40.40%;top:5.35%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>，</b></i><i data-k="text" data-w="2.71" style="left:43.24%;top:5.35%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>小</b></i><i data-k="text" data-w="2.71" style="left:54.14%;top:6.00%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>要</b></i><i data-k="text" data-w="2.71" style="left:56.99%;top:6.00%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>求</b></i><i data-k="text" data-w="2.71" style="left:59.83%;top:6.00%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>小</b></i><i data-k="text" data-w="2.71" style="left:62.68%;top:6.00%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>军</b></i><i data-k="text" data-w="2.71" style="left:65.52%;top:6.00%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>做</b></i><i data-k="text" data-w="2.71" style="left:68.36%;top:6.00%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>了</b></i><i data-k="text" data-w="2.71" style="left:71.21%;top:6.00%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>多</b></i><i data-k="text" data-w="2.71" style="left:74.05%;top:6.00%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>少</b></i><i data-k="text" data-w="2.71" style="left:76.90%;top:6.00%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>朵</b></i><i data-k="text" data-w="2.71" style="left:79.74%;top:6.00%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>花</b></i><i data-k="text" data-w="2.71" style="left:82.45%;top:6.00%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>，</b></i><i data-k="text" data-w="2.71" style="left:85.29%;top:6.00%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>需</b></i><i data-k="text" data-w="2.71" style="left:13.28%;top:15.35%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>红</b></i><i data-k="text" data-w="2.71" style="left:15.90%;top:15.35%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>做</b></i><i data-k="text" data-w="2.71" style="left:18.53%;top:15.35%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>的</b></i><i data-k="text" data-w="2.71" style="left:21.16%;top:15.35%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>比</b></i><i data-k="text" data-w="2.71" style="left:23.79%;top:15.35%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>小</b></i><i data-k="text" data-w="2.71" style="left:26.41%;top:15.35%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>明</b></i><i data-k="text" data-w="2.71" style="left:29.04%;top:15.35%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>少</b></i><i data-k="text" data-w="1.49" style="left:32.00%;top:14.79%;width:1.49%;height:9.52%;font-size:2.71cqw"><b>3</b></i><i data-k="text" data-w="2.71" style="left:33.75%;top:15.35%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>朵</b></i><i data-k="text" data-w="2.71" style="left:36.38%;top:15.35%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>”</b></i><i data-k="text" data-w="2.71" style="left:37.99%;top:15.35%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>，</b></i><i data-k="text" data-w="2.71" style="left:40.61%;top:15.35%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>可</b></i><i data-k="text" data-w="2.71" style="left:43.24%;top:15.35%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>以</b></i><i data-k="text" data-w="2.71" style="left:54.14%;top:16.00%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>要</b></i><i data-k="text" data-w="2.71" style="left:56.99%;top:16.00%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>知</b></i><i data-k="text" data-w="2.71" style="left:59.83%;top:16.00%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>道</b></i><i data-k="text" data-w="2.71" style="left:62.68%;top:16.00%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>小</b></i><i data-k="text" data-w="2.71" style="left:65.52%;top:16.00%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>红</b></i><i data-k="text" data-w="2.71" style="left:68.36%;top:16.00%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>做</b></i><i data-k="text" data-w="2.71" style="left:71.21%;top:16.00%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>了</b></i><i data-k="text" data-w="2.71" style="left:74.05%;top:16.00%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>多</b></i><i data-k="text" data-w="2.71" style="left:76.90%;top:16.00%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>少</b></i><i data-k="text" data-w="2.71" style="left:79.74%;top:16.00%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>朵</b></i><i data-k="text" data-w="2.71" style="left:82.45%;top:16.00%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>，</b></i><i data-k="text" data-w="2.71" style="left:85.29%;top:16.00%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>怎</b></i><i data-k="text" data-w="2.71" style="left:13.28%;top:25.34%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>先</b></i><i data-k="text" data-w="2.71" style="left:15.90%;top:25.34%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>求</b></i><i data-k="text" data-w="2.71" style="left:18.53%;top:25.34%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>出</b></i><i data-k="text" data-w="2.71" style="left:21.15%;top:25.34%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>小</b></i><i data-k="text" data-w="2.71" style="left:23.78%;top:25.34%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>红</b></i><i data-k="text" data-w="2.71" style="left:26.40%;top:25.34%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>做</b></i><i data-k="text" data-w="2.71" style="left:29.03%;top:25.34%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>了</b></i><i data-k="text" data-w="2.71" style="left:31.65%;top:25.34%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>多</b></i><i data-k="text" data-w="2.71" style="left:34.28%;top:25.34%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>少</b></i><i data-k="text" data-w="2.71" style="left:36.90%;top:25.34%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>朵</b></i><i data-k="text" data-w="2.71" style="left:39.53%;top:25.34%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>…</b></i><i data-k="text" data-w="2.71" style="left:42.15%;top:25.34%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>…</b></i><i data-k="text" data-w="2.71" style="left:54.14%;top:25.99%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>样</b></i><i data-k="text" data-w="2.71" style="left:56.85%;top:25.99%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>求</b></i><i data-k="text" data-w="2.71" style="left:59.55%;top:25.99%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>呢</b></i><i data-k="text" data-w="2.71" style="left:62.26%;top:25.99%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>？</b></i><i data-k="text" data-w="2.71" style="left:1.78%;top:46.07%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>小</b></i><i data-k="text" data-w="2.71" style="left:4.49%;top:46.07%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>明</b></i><i data-k="text" data-w="2.71" style="left:7.19%;top:46.07%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>做</b></i><i data-k="text" data-w="2.71" style="left:9.90%;top:46.07%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>的</b></i><i data-k="text" data-w="2.71" style="left:12.61%;top:46.07%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>朵</b></i><i data-k="text" data-w="2.71" style="left:15.31%;top:46.07%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>数</b></i><i data-k="text" data-w="2.71" style="left:21.12%;top:46.07%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>小</b></i><i data-k="text" data-w="2.71" style="left:23.83%;top:46.07%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>红</b></i><i data-k="text" data-w="2.71" style="left:26.54%;top:46.07%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>比</b></i><i data-k="text" data-w="2.71" style="left:29.24%;top:46.07%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>小</b></i><i data-k="text" data-w="2.71" style="left:31.95%;top:46.07%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>明</b></i><i data-k="text" data-w="2.71" style="left:34.65%;top:46.07%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>少</b></i><i data-k="text" data-w="2.71" style="left:37.36%;top:46.07%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>做</b></i><i data-k="text" data-w="1.52" style="left:40.40%;top:44.21%;width:1.52%;height:11.91%;font-size:2.71cqw"><b>3</b></i><i data-k="text" data-w="2.71" style="left:42.25%;top:46.07%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>朵</b></i><i data-k="text" data-w="2.71" style="left:62.37%;top:46.46%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>小</b></i><i data-k="text" data-w="2.71" style="left:65.07%;top:46.46%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>军</b></i><i data-k="text" data-w="2.71" style="left:67.78%;top:46.46%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>做</b></i><i data-k="text" data-w="2.71" style="left:70.48%;top:46.46%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>的</b></i><i data-k="text" data-w="2.71" style="left:73.19%;top:46.46%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>朵</b></i><i data-k="text" data-w="2.71" style="left:75.90%;top:46.46%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>数</b></i><i data-k="text" data-w="2.71" style="left:27.44%;top:60.91%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>小</b></i><i data-k="text" data-w="2.71" style="left:30.15%;top:60.91%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>军</b></i><i data-k="text" data-w="2.71" style="left:32.86%;top:60.91%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>做</b></i><i data-k="text" data-w="2.71" style="left:35.56%;top:60.91%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>的</b></i><i data-k="text" data-w="2.71" style="left:38.27%;top:60.91%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>是</b></i><i data-k="text" data-w="2.71" style="left:55.66%;top:62.34%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>小</b></i><i data-k="text" data-w="2.71" style="left:58.37%;top:62.34%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>军</b></i><i data-k="text" data-w="2.71" style="left:61.07%;top:62.34%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>做</b></i><i data-k="text" data-w="2.71" style="left:63.78%;top:62.34%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>的</b></i><i data-k="text" data-w="2.71" style="left:66.49%;top:62.34%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>是</b></i><i data-k="text" data-w="2.71" style="left:8.19%;top:64.90%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>小</b></i><i data-k="text" data-w="2.71" style="left:10.90%;top:64.90%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>红</b></i><i data-k="text" data-w="2.71" style="left:13.60%;top:64.90%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>做</b></i><i data-k="text" data-w="2.71" style="left:16.31%;top:64.90%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>的</b></i><i data-k="text" data-w="2.71" style="left:19.02%;top:64.90%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>朵</b></i><i data-k="text" data-w="2.71" style="left:21.72%;top:64.90%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>数</b></i><i data-k="text" data-w="2.71" style="left:27.44%;top:68.69%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>小</b></i><i data-k="text" data-w="2.71" style="left:30.15%;top:68.69%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>红</b></i><i data-k="text" data-w="2.71" style="left:32.86%;top:68.69%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>的</b></i><i data-k="text" data-w="2.71" style="left:37.75%;top:68.69%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>倍</b></i><i data-k="text" data-w="2.71" style="left:72.17%;top:66.33%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>小</b></i><i data-k="text" data-w="2.71" style="left:74.88%;top:66.33%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>红</b></i><i data-k="text" data-w="2.71" style="left:77.59%;top:66.33%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>做</b></i><i data-k="text" data-w="2.71" style="left:80.29%;top:66.33%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>的</b></i><i data-k="text" data-w="2.71" style="left:83.00%;top:66.33%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>朵</b></i><i data-k="text" data-w="2.71" style="left:85.70%;top:66.33%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>数</b></i><i data-k="text" data-w="1.52" style="left:35.90%;top:66.83%;width:1.52%;height:11.91%;font-size:2.71cqw"><b>2</b></i><i data-k="text" data-w="2.71" style="left:55.66%;top:70.11%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>小</b></i><i data-k="text" data-w="2.71" style="left:58.37%;top:70.11%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>红</b></i><i data-k="text" data-w="2.71" style="left:61.07%;top:70.11%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>的</b></i><i data-k="text" data-w="1.52" style="left:64.12%;top:68.25%;width:1.52%;height:11.91%;font-size:2.71cqw"><b>2</b></i><i data-k="text" data-w="2.71" style="left:65.97%;top:70.11%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>倍</b></i><i data-k="text" data-w="2.71" style="left:16.34%;top:83.73%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>小</b></i><i data-k="text" data-w="2.71" style="left:19.04%;top:83.73%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>军</b></i><i data-k="text" data-w="2.71" style="left:21.75%;top:83.73%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>做</b></i><i data-k="text" data-w="2.71" style="left:24.46%;top:83.73%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>的</b></i><i data-k="text" data-w="2.71" style="left:27.16%;top:83.73%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>朵</b></i><i data-k="text" data-w="2.71" style="left:29.87%;top:83.73%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>数</b></i><i data-k="text" data-w="2.71" style="left:53.29%;top:84.11%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>小</b></i><i data-k="text" data-w="2.71" style="left:55.99%;top:84.11%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>红</b></i><i data-k="text" data-w="2.71" style="left:58.70%;top:84.11%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>比</b></i><i data-k="text" data-w="2.71" style="left:61.41%;top:84.11%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>小</b></i><i data-k="text" data-w="2.71" style="left:64.11%;top:84.11%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>明</b></i><i data-k="text" data-w="2.71" style="left:66.82%;top:84.11%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>少</b></i><i data-k="text" data-w="2.71" style="left:69.52%;top:84.11%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>做</b></i><i data-k="text" data-w="1.52" style="left:72.56%;top:82.25%;width:1.52%;height:11.91%;font-size:2.71cqw"><b>3</b></i><i data-k="text" data-w="2.71" style="left:74.41%;top:84.11%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>朵</b></i><i data-k="text" data-w="2.71" style="left:80.22%;top:84.11%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>小</b></i><i data-k="text" data-w="2.71" style="left:82.93%;top:84.11%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>明</b></i><i data-k="text" data-w="2.71" style="left:85.63%;top:84.11%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>做</b></i><i data-k="text" data-w="2.71" style="left:88.34%;top:84.11%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>的</b></i><i data-k="text" data-w="2.71" style="left:91.05%;top:84.11%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>朵</b></i><i data-k="text" data-w="2.71" style="left:93.75%;top:84.11%;width:2.71%;height:6.36%;font-size:2.71cqw"><b>数</b></i></span></figure>
 <p>两种思考方法都是先求出小红做的朵数。</p>
 <div class="deng"><p>8－3＝5（朵）</p><p>5×2＝10（朵）</p></div>
 <p>综合算式：（8－3）×2</p>
@@ -62,14 +97,14 @@
 <div class="box think"><div class="tag">做一做</div>
 <p><span class="qno">1</span>书店一共进了 80 本童话书。上一周卖了 25 本，这一周卖了 38 本，还剩多少本？</p>
 <p><span class="qno">2</span>学校举行篮球比赛，比赛分为上半场和下半场。</p>
-<figure class="fig" style="width:92%"><img class="card" src="img/p20-q2.webp" alt="记分牌上蓝队 42 分、红队 38 分，两名同学在说上下半场的得分情况" width="1236" height="455" loading="lazy"></figure>
+<figure class="has-tl fig" style="width:92%"><img class="card" src="img/p20-q2.webp" alt="记分牌上蓝队 42 分、红队 38 分，两名同学在说上下半场的得分情况" width="1236" height="455" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="2.72" style="left:4.19%;top:12.35%;width:2.72%;height:8.06%;font-size:2.72cqw"><b>全</b></i><i data-k="text" data-w="2.72" style="left:6.91%;top:12.35%;width:2.72%;height:8.06%;font-size:2.72cqw"><b>场</b></i><i data-k="text" data-w="2.72" style="left:9.63%;top:12.35%;width:2.72%;height:8.06%;font-size:2.72cqw"><b>比</b></i><i data-k="text" data-w="2.72" style="left:12.35%;top:12.35%;width:2.72%;height:8.06%;font-size:2.72cqw"><b>赛</b></i><i data-k="text" data-w="2.72" style="left:15.07%;top:12.35%;width:2.72%;height:8.06%;font-size:2.72cqw"><b>结</b></i><i data-k="text" data-w="2.72" style="left:17.79%;top:12.35%;width:2.72%;height:8.06%;font-size:2.72cqw"><b>束</b></i><i data-k="text" data-w="2.72" style="left:20.51%;top:12.35%;width:2.72%;height:8.06%;font-size:2.72cqw"><b>了</b></i><i data-k="text" data-w="2.72" style="left:23.23%;top:12.35%;width:2.72%;height:8.06%;font-size:2.72cqw"><b>。</b></i><i data-k="text" data-w="2.72" style="left:73.59%;top:12.35%;width:2.72%;height:8.06%;font-size:2.72cqw"><b>上</b></i><i data-k="text" data-w="2.72" style="left:76.55%;top:12.35%;width:2.72%;height:8.06%;font-size:2.72cqw"><b>半</b></i><i data-k="text" data-w="2.72" style="left:79.50%;top:12.35%;width:2.72%;height:8.06%;font-size:2.72cqw"><b>场</b></i><i data-k="text" data-w="2.72" style="left:82.46%;top:12.35%;width:2.72%;height:8.06%;font-size:2.72cqw"><b>蓝</b></i><i data-k="text" data-w="2.72" style="left:85.42%;top:12.35%;width:2.72%;height:8.06%;font-size:2.72cqw"><b>队</b></i><i data-k="text" data-w="2.72" style="left:88.37%;top:12.35%;width:2.72%;height:8.06%;font-size:2.72cqw"><b>得</b></i><i data-k="text" data-w="2.72" style="left:91.33%;top:12.35%;width:2.72%;height:8.06%;font-size:2.72cqw"><b>了</b></i><i data-k="text" data-w="1.50" style="left:73.59%;top:24.31%;width:1.50%;height:12.07%;font-size:2.72cqw"><b>2</b></i><i data-k="text" data-w="1.50" style="left:75.09%;top:24.31%;width:1.50%;height:12.07%;font-size:2.72cqw"><b>4</b></i><i data-k="text" data-w="2.72" style="left:77.00%;top:25.02%;width:2.72%;height:8.06%;font-size:2.72cqw"><b>分</b></i><i data-k="text" data-w="2.72" style="left:79.72%;top:25.02%;width:2.72%;height:8.06%;font-size:2.72cqw"><b>，</b></i><i data-k="text" data-w="2.72" style="left:82.62%;top:25.02%;width:2.72%;height:8.06%;font-size:2.72cqw"><b>下</b></i><i data-k="text" data-w="2.72" style="left:85.52%;top:25.02%;width:2.72%;height:8.06%;font-size:2.72cqw"><b>半</b></i><i data-k="text" data-w="2.72" style="left:88.43%;top:25.02%;width:2.72%;height:8.06%;font-size:2.72cqw"><b>场</b></i><i data-k="text" data-w="2.72" style="left:91.33%;top:25.02%;width:2.72%;height:8.06%;font-size:2.72cqw"><b>两</b></i><i data-k="text" data-w="2.72" style="left:73.59%;top:37.70%;width:2.72%;height:8.06%;font-size:2.72cqw"><b>个</b></i><i data-k="text" data-w="2.72" style="left:76.31%;top:37.70%;width:2.72%;height:8.06%;font-size:2.72cqw"><b>队</b></i><i data-k="text" data-w="2.72" style="left:79.03%;top:37.70%;width:2.72%;height:8.06%;font-size:2.72cqw"><b>得</b></i><i data-k="text" data-w="2.72" style="left:81.75%;top:37.70%;width:2.72%;height:8.06%;font-size:2.72cqw"><b>分</b></i><i data-k="text" data-w="2.72" style="left:84.47%;top:37.70%;width:2.72%;height:8.06%;font-size:2.72cqw"><b>一</b></i><i data-k="text" data-w="2.72" style="left:87.19%;top:37.70%;width:2.72%;height:8.06%;font-size:2.72cqw"><b>样</b></i><i data-k="text" data-w="2.72" style="left:89.92%;top:37.70%;width:2.72%;height:8.06%;font-size:2.72cqw"><b>多</b></i><i data-k="text" data-w="2.72" style="left:92.64%;top:37.70%;width:2.72%;height:8.06%;font-size:2.72cqw"><b>。</b></i><i data-k="text" data-w="1.74" style="left:39.99%;top:38.87%;width:1.74%;height:17.26%;font-size:3.11cqw"><b>4</b></i><i data-k="text" data-w="1.74" style="left:43.77%;top:38.87%;width:1.74%;height:17.26%;font-size:3.11cqw"><b>2</b></i><i data-k="text" data-w="1.74" style="left:48.10%;top:38.87%;width:1.74%;height:17.26%;font-size:3.11cqw"><b>3</b></i><i data-k="text" data-w="1.74" style="left:51.92%;top:38.87%;width:1.74%;height:17.26%;font-size:3.11cqw"><b>8</b></i><i data-k="text" data-w="2.33" style="left:40.72%;top:56.13%;width:2.33%;height:6.91%;font-size:2.33cqw"><b>蓝</b></i><i data-k="text" data-w="2.33" style="left:43.05%;top:56.13%;width:2.33%;height:6.91%;font-size:2.33cqw"><b>队</b></i><i data-k="text" data-w="2.33" style="left:48.60%;top:56.21%;width:2.33%;height:6.91%;font-size:2.33cqw"><b>红</b></i><i data-k="text" data-w="2.33" style="left:50.94%;top:56.21%;width:2.33%;height:6.91%;font-size:2.33cqw"><b>队</b></i></span></figure>
 <p>上半场红队得了多少分？</p>
 <p><span class="qno">3</span>王大伯家原来有 13 只兔子，又买来 11 只。将这些兔子平均放入 8 个笼子里，每个笼子里放几只？</p>
 <p><span class="qno">4</span>小丽买了 1 支自动铅笔和 4 个笔记本，一共用了 19 元。每支自动铅笔 3 元，每个笔记本多少钱？</p>
-<figure class="fig" style="width:40%"><img class="card" src="img/p20-pencil.webp" alt="自动铅笔 3 元，笔记本价钱待求" width="507" height="232" loading="lazy"></figure>
+<figure class="has-tl fig" style="width:40%"><img class="card" src="img/p20-pencil.webp" alt="自动铅笔 3 元，笔记本价钱待求" width="507" height="232" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="4.18" style="left:16.60%;top:73.49%;width:4.18%;height:27.20%;font-size:7.6cqw"><b>3</b></i><i data-k="text" data-w="7.59" style="left:21.73%;top:75.09%;width:7.59%;height:18.17%;font-size:7.6cqw"><b>元</b></i><i data-k="text" data-w="7.59" style="left:64.05%;top:75.09%;width:7.59%;height:18.17%;font-size:7.6cqw"><b>？</b></i><i data-k="text" data-w="7.59" style="left:71.64%;top:75.09%;width:7.59%;height:18.17%;font-size:7.6cqw"><b>元</b></i></span></figure>
 <p><span class="qno">5</span>每条毛巾 12 元，现在有促销活动，每条便宜 3 元。妈妈买了 3 条毛巾，需要付多少钱？</p>
 <p><span class="qno">6</span>王阿姨去买菜。</p>
-<figure class="fig" style="width:54%"><img class="card" src="img/p20-veg.webp" alt="三把蔬菜分别是 3 元/把、4 元/把、5 元/把" width="667" height="267" loading="lazy"></figure>
+<figure class="has-tl fig" style="width:54%"><img class="card" src="img/p20-veg.webp" alt="三把蔬菜分别是 3 元/把、4 元/把、5 元/把" width="667" height="267" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="3.18" style="left:4.12%;top:67.87%;width:3.18%;height:23.60%;font-size:5.77cqw"><b>3</b></i><i data-k="text" data-w="5.77" style="left:8.02%;top:69.26%;width:5.77%;height:15.76%;font-size:5.77cqw"><b>元</b></i><i data-k="text" data-w="1.69" style="left:14.51%;top:67.87%;width:1.69%;height:23.60%;font-size:5.77cqw"><b>/</b></i><i data-k="text" data-w="5.77" style="left:16.92%;top:69.26%;width:5.77%;height:15.76%;font-size:5.77cqw"><b>把</b></i><i data-k="text" data-w="3.18" style="left:40.47%;top:67.87%;width:3.18%;height:23.60%;font-size:5.77cqw"><b>4</b></i><i data-k="text" data-w="5.77" style="left:44.37%;top:69.26%;width:5.77%;height:15.76%;font-size:5.77cqw"><b>元</b></i><i data-k="text" data-w="1.69" style="left:50.86%;top:67.87%;width:1.69%;height:23.60%;font-size:5.77cqw"><b>/</b></i><i data-k="text" data-w="5.77" style="left:53.27%;top:69.26%;width:5.77%;height:15.76%;font-size:5.77cqw"><b>把</b></i><i data-k="text" data-w="3.18" style="left:74.96%;top:67.87%;width:3.18%;height:23.60%;font-size:5.77cqw"><b>5</b></i><i data-k="text" data-w="5.77" style="left:78.86%;top:69.26%;width:5.77%;height:15.76%;font-size:5.77cqw"><b>元</b></i><i data-k="text" data-w="1.69" style="left:85.35%;top:67.87%;width:1.69%;height:23.60%;font-size:5.77cqw"><b>/</b></i><i data-k="text" data-w="5.77" style="left:87.76%;top:69.26%;width:5.77%;height:15.76%;font-size:5.77cqw"><b>把</b></i></span></figure>
 <p class="sub">（1）说一说算式（4＋3）×2 表示什么意思。</p>
 <p class="sub">（2）请你提出其他数学问题并解答。</p>
 </div>
@@ -281,5 +316,96 @@
   if(mq.addEventListener){ mq.addEventListener('change', onMq); }
   else if(mq.addListener){ mq.addListener(onMq); }
 })();
+</script>
+<script id="math-tl-copy">
+
+(function () {
+  function tlEl(node) {
+    var el = node && (node.nodeType === 1 ? node : node.parentElement);
+    return el && el.closest ? el.closest('.tl') : null;
+  }
+  function hasOutsideText(range) {
+    var root = range.commonAncestorContainer;
+    var scope = root.nodeType === 1 ? root : root.parentElement;
+    if (!scope || !scope.ownerDocument) return false;
+    var walker = scope.ownerDocument.createTreeWalker(scope, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = walker.nextNode())) {
+      if (!n.nodeValue || !n.nodeValue.trim()) continue;
+      if (!range.intersectsNode(n)) continue;
+      var p = n.parentElement;
+      if (!p || !p.closest('.tl')) return true;
+    }
+    return false;
+  }
+  document.addEventListener('copy', function (e) {
+    var sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+    var range = sel.getRangeAt(0);
+    if (!tlEl(range.startContainer) && !tlEl(range.endContainer)) return;
+    if (hasOutsideText(range)) return; // 混合选择（图上字 + 图注/卡片）：交回浏览器原生复制
+    var out = [];
+    var all = document.querySelectorAll('.tl i');
+    for (var k = 0; k < all.length; k++) {
+      var i = all[k];
+      if (range.intersectsNode(i)) {
+        var t = i.textContent || '';
+        if (t) out.push(t);
+      }
+    }
+    if (!out.length) return;
+    e.preventDefault();
+    e.clipboardData.setData('text/plain', out.join(''));
+  }, true);
+})();
+
+
+(function () {
+  function align(fig) {
+    var img = fig.querySelector('img'), tl = fig.querySelector('.tl');
+    if (!img || !tl) return;
+    var fr = fig.getBoundingClientRect(), ir = img.getBoundingClientRect();
+    if (ir.width < 2 || ir.height < 2) return;
+    var cs = window.getComputedStyle(fig);
+    var bx = fr.left + parseFloat(cs.borderLeftWidth || '0');
+    var by = fr.top + parseFloat(cs.borderTopWidth || '0');
+    tl.style.left = (ir.left - bx) + 'px';
+    tl.style.top = (ir.top - by) + 'px';
+    tl.style.width = ir.width + 'px';
+    tl.style.height = ir.height + 'px';
+    tl.style.right = 'auto';
+    tl.style.bottom = 'auto';
+  }
+  var scheduled = false;
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () {
+      scheduled = false;
+      document.querySelectorAll('figure.has-tl').forEach(align);
+    });
+  }
+  function setup() {
+    var figs = document.querySelectorAll('figure.has-tl');
+    figs.forEach(function (fig) {
+      align(fig);
+      var img = fig.querySelector('img');
+      if (img) {
+        img.addEventListener('load', schedule);
+        if (window.ResizeObserver) {
+          var ro = new ResizeObserver(schedule);
+          ro.observe(fig);
+          ro.observe(img);
+        }
+      }
+    });
+    window.addEventListener('resize', schedule);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+  }
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', setup);
+  else setup();
+})();
+
 </script>
 </body></html>

@@ -49,8 +49,12 @@ def pdf_for(book: str) -> Path:
     return hits[0]
 
 
-def build_page(page, crop: dict):
-    """一张教材裁图 → 一页 textlayer。坐标全部相对 crop.rect（即最终出图的 PDF 裁切框）。"""
+def build_page(page, crop: dict, pdf_no=None):
+    """一张教材裁图 → 一页 textlayer。坐标全部相对 crop.rect（即最终出图的 PDF 裁切框）。
+
+    g3 区域裁图可能只有 pdf（g3a name 清单）或只有 page（g3b，pdf 由 page+5 推），
+    故 pdf/page 都允许缺失，仅用于记录元数据。
+    """
     kx0, ky0, kx1, ky1 = crop["rect"]
     kw, kh = kx1 - kx0, ky1 - ky0
     seen: set[tuple] = set()
@@ -72,19 +76,19 @@ def build_page(page, crop: dict):
                 if any(w in stext for w in BAD_SPAN):
                     dropped_spans += 1
                     continue
-                sx0, sy0, sx1, sy1 = span["bbox"]
-                cy = (sy0 + sy1) / 2
-                # 只保留中心落在裁切窗内的 span：页眉校名、页脚页码/书眉、页底水印都在窗外。
-                # 不能用字符 bbox 严格包含——Khmer 等数字字体的 bbox 上下溢出，会误删图内大字。
-                if cy < ky0 - 2 or cy > ky1 + 2:
-                    dropped_spans += 1
-                    continue
+                # 几何包含统一放到字符级按「字符中心」判定：区域裁图（g3）常只取一页的一小块，
+                # 一个 span 会横跨区域边界，按 span 中心整段丢弃会误删区内的字；而整页裁图时
+                # 字符级判定同样能挡住窗外的页眉/页脚/水印。不能用 bbox 严格包含——Khmer 等
+                # 数字字体的 bbox 上下溢出，会误删图内大字。
                 size = float(span.get("size", 12))
                 for ch in chars0:
                     c = ch.get("c", "")
                     if not c or c.isspace():
                         continue
                     x0, y0, x1, y1 = ch["bbox"]
+                    ccx, ccy = (x0 + x1) / 2, (y0 + y1) / 2
+                    if not (kx0 - 1 <= ccx <= kx1 + 1 and ky0 - 2 <= ccy <= ky1 + 2):
+                        continue
                     key = (round(x0, 1), round(y0, 1), round(x1, 1), round(y1, 1), c)
                     if key in seen:
                         # 部分 PDF 有完全重叠的隐藏重复文字层（如 p14 标题出现两次），去重。
@@ -138,7 +142,8 @@ def build_page(page, crop: dict):
             "runs": runs,
         })
 
-    page_rec = {"pdf": crop["pdf"], "printed": crop["page"], "lines": out_lines}
+    page_rec = {"pdf": pdf_no if pdf_no is not None else crop.get("pdf"),
+                "printed": crop.get("page"), "lines": out_lines}
     return page_rec, len(chars), dropped_spans, dup
 
 
@@ -172,10 +177,11 @@ def main() -> None:
         if not pdf_no and crop.get("page") is not None:
             pdf_no = crop["page"] + 5  # 全套 PDF 印刷页→PDF 页偏移 +5（g3b 旧 crops 无 pdf）
         page = doc[pdf_no - 1]
-        rec, n, drop, dup = build_page(page, crop)
+        rec, n, drop, dup = build_page(page, crop, pdf_no)
         if crop.get("page") is not None and page_count[crop["page"]] == 1:
             pages[str(crop["page"])] = rec
-        out_name = crop.get("out")
+        # g1-g2/g3b 用 out（文件名），g3a 区域清单用 name（可不带扩展名）。
+        out_name = crop.get("out") or crop.get("name")
         if out_name:
             figs[Path(out_name).stem] = rec
         tot_chars += n

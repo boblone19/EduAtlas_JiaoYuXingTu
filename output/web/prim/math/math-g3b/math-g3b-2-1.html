@@ -1,7 +1,42 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>2.1 整十、整百、整千数除以一位数 · 人教版 · 三年级下册 · EduAtlas</title>
-<link rel="stylesheet" href="../_base.css"></head><body>
+<link rel="stylesheet" href="../_base.css"><style id="math-tl-css">
+
+/* ===== 文本层：整页图上叠一层透明可选文字 =====
+   位置与字号都是相对页宽高的比例（字号用 cqh，容器就是这层本身），
+   所以图片随版心缩放时文字跟着缩放，不需要 JS 重算。 */
+figure.has-tl{position:relative}
+/* 图必须是块级：inline 图底部会留 descender 空隙，figure 就比图本身高，
+   文本层按百分比定位会整体被拉伸一点点，越往下偏得越多（一行字对不上就是这样来的）。 */
+figure.has-tl img{display:block}
+figure.has-tl .tl{position:absolute;inset:0;container-type:size;pointer-events:none;
+  z-index:2;overflow:hidden}
+/* 每个字一段：按 PDF 的 bbox 定宽高，flex 垂直居中把「基线偏差」抵掉。
+   只按 top + line-height:1 摆的话，字会比原图偏上半个字（ascent 不参与布局）。 */
+figure.has-tl .tl i{position:absolute;display:flex;align-items:center;justify-content:flex-start;
+  font-style:normal;line-height:1;white-space:nowrap;overflow:visible;
+  color:transparent;background:transparent;pointer-events:auto;
+  font-family:"Songti SC","Source Han Serif SC",SimSun,serif;
+  -webkit-user-select:text;user-select:text}
+figure.has-tl .tl i[data-k="pinyin"]{font-family:"Microsoft YaHei",sans-serif}
+/* 内层 b 是「自然宽度」的度量对象：系统字体比教材拼音字体宽一点，
+   chūn 会横着压到后面的 fēng 上，看着像多了一个字母。脚本按 data-w 把它压回原宽。 */
+figure.has-tl .tl i>b{font-weight:inherit;font-style:normal;display:inline-block;
+  transform-origin:0 50%;white-space:nowrap}
+body.tl-show figure.has-tl .tl i{color:#0b63b6;background:rgba(11,99,182,.10);
+  outline:1px dashed rgba(11,99,182,.45);outline-offset:1px}
+.tl-btn{margin-right:10px;font-size:12.5px;padding:3px 9px;border:1px solid var(--line);
+  border-radius:999px;background:#fff;color:var(--sub);cursor:pointer}
+.tl-btn[aria-pressed="true"]{border-color:#bfd8ef;background:#eef4fb;color:var(--blue)}
+@media print{body.tl-show figure.has-tl .tl i{color:transparent;background:transparent;outline:0}}
+
+
+/* 数学文本层：恢复教材图注入前的 inline 布局，让 figure 的 text-align:center 继续居中 */
+figure.has-tl img{display:inline}
+
+</style>
+</head><body>
 <div class="topbar"><div class="in"><b><a href="#">小学数学</a></b><span>人教版 · 三年级下册</span>
 <span style="color:#c9c9d0">/</span><span><a class="unit-link" href="math-g3b-u2.html" title="看本单元的单元目标、知识图谱、跨册来龙去脉">第二单元 除数是一位数的除法<span class="ul-i">单元页 ↗</span></a></span>
 <div class="right"><button class="print-btn" type="button" onclick="window.print()">打印本课时</button>2.1 整十、整百、整千数除以一位数</div></div></div>
@@ -14,7 +49,7 @@
 <h2 class="sub"><span class="num"></span>口算除法</h2>
 <div class="example"><p><span class="no">1</span><span class="stem">把 60 张彩色手工纸平均分给 3 人，每人分得多少张？</span></p></div>
 <p>60÷3＝</p>
-<figure class="fig"><img src="img/g3b-2-1-1.png" alt="把 60 张纸平均分成 3 份，以及「60 是 6 个十」的口算思路" style="width:98%" width="974" height="531"></figure>
+<figure class="has-tl fig"><img src="img/g3b-2-1-1.png" alt="把 60 张纸平均分成 3 份，以及「60 是 6 个十」的口算思路" style="width:98%" width="974" height="531"><span class="tl" aria-hidden="true"><i data-k="text" data-w="1.93" style="left:18.06%;top:75.49%;width:1.93%;height:12.95%;font-size:3.45cqw"><b>6</b></i><i data-k="text" data-w="1.93" style="left:19.99%;top:75.49%;width:1.93%;height:12.95%;font-size:3.45cqw"><b>0</b></i><i data-k="text" data-w="3.45" style="left:22.38%;top:77.51%;width:3.45%;height:6.91%;font-size:3.45cqw"><b>是</b></i><i data-k="text" data-w="1.93" style="left:26.28%;top:75.49%;width:1.93%;height:12.95%;font-size:3.45cqw"><b>6</b></i><i data-k="text" data-w="3.45" style="left:28.66%;top:77.51%;width:3.45%;height:6.91%;font-size:3.45cqw"><b>个</b></i><i data-k="text" data-w="3.45" style="left:32.17%;top:77.51%;width:3.45%;height:6.91%;font-size:3.45cqw"><b>十</b></i><i data-k="text" data-w="3.45" style="left:35.62%;top:77.51%;width:3.45%;height:6.91%;font-size:3.45cqw"><b>，</b></i><i data-k="text" data-w="3.45" style="left:39.12%;top:77.51%;width:3.45%;height:6.91%;font-size:3.45cqw"><b>平</b></i><i data-k="text" data-w="3.45" style="left:42.62%;top:77.51%;width:3.45%;height:6.91%;font-size:3.45cqw"><b>均</b></i><i data-k="text" data-w="3.45" style="left:46.12%;top:77.51%;width:3.45%;height:6.91%;font-size:3.45cqw"><b>分</b></i><i data-k="text" data-w="3.45" style="left:49.63%;top:77.51%;width:3.45%;height:6.91%;font-size:3.45cqw"><b>成</b></i><i data-k="text" data-w="2.58" style="left:72.71%;top:71.28%;width:2.58%;height:17.26%;font-size:4.6cqw"><b>6</b></i><i data-k="text" data-w="2.58" style="left:75.29%;top:71.28%;width:2.58%;height:17.26%;font-size:4.6cqw"><b>0</b></i><i data-k="text" data-w="2.76" style="left:78.44%;top:71.54%;width:2.76%;height:13.17%;font-size:4.6cqw"><b>÷</b></i><i data-k="text" data-w="2.58" style="left:81.78%;top:71.28%;width:2.58%;height:17.26%;font-size:4.6cqw"><b>3</b></i><i data-k="text" data-w="2.76" style="left:84.93%;top:71.54%;width:2.76%;height:13.17%;font-size:4.6cqw"><b>=</b></i><i data-k="text" data-w="2.58" style="left:88.26%;top:71.28%;width:2.58%;height:17.26%;font-size:4.6cqw"><b>2</b></i><i data-k="text" data-w="2.58" style="left:90.84%;top:71.28%;width:2.58%;height:17.26%;font-size:4.6cqw"><b>0</b></i><i data-k="text" data-w="1.93" style="left:18.06%;top:86.35%;width:1.93%;height:12.95%;font-size:3.45cqw"><b>3</b></i><i data-k="text" data-w="3.45" style="left:20.43%;top:88.38%;width:3.45%;height:6.91%;font-size:3.45cqw"><b>份</b></i><i data-k="text" data-w="3.45" style="left:23.88%;top:88.38%;width:3.45%;height:6.91%;font-size:3.45cqw"><b>，</b></i><i data-k="text" data-w="3.45" style="left:27.33%;top:88.38%;width:3.45%;height:6.91%;font-size:3.45cqw"><b>每</b></i><i data-k="text" data-w="3.45" style="left:30.78%;top:88.38%;width:3.45%;height:6.91%;font-size:3.45cqw"><b>份</b></i><i data-k="text" data-w="3.45" style="left:34.23%;top:88.38%;width:3.45%;height:6.91%;font-size:3.45cqw"><b>是</b></i><i data-k="text" data-w="1.93" style="left:38.11%;top:86.35%;width:1.93%;height:12.95%;font-size:3.45cqw"><b>2</b></i><i data-k="text" data-w="3.45" style="left:40.48%;top:88.38%;width:3.45%;height:6.91%;font-size:3.45cqw"><b>个</b></i><i data-k="text" data-w="3.45" style="left:43.93%;top:88.38%;width:3.45%;height:6.91%;font-size:3.45cqw"><b>十</b></i><i data-k="text" data-w="3.45" style="left:47.38%;top:88.38%;width:3.45%;height:6.91%;font-size:3.45cqw"><b>。</b></i><i data-k="text" data-w="2.21" style="left:70.87%;top:90.40%;width:2.21%;height:14.80%;font-size:3.94cqw"><b>6</b></i><i data-k="text" data-w="3.94" style="left:73.57%;top:92.71%;width:3.94%;height:7.90%;font-size:3.94cqw"><b>个</b></i><i data-k="text" data-w="3.94" style="left:77.52%;top:92.71%;width:3.94%;height:7.90%;font-size:3.94cqw"><b>十</b></i><i data-k="text" data-w="2.21" style="left:86.57%;top:90.40%;width:2.21%;height:14.80%;font-size:3.94cqw"><b>2</b></i><i data-k="text" data-w="3.94" style="left:89.27%;top:92.71%;width:3.94%;height:7.90%;font-size:3.94cqw"><b>个</b></i><i data-k="text" data-w="3.94" style="left:93.21%;top:92.71%;width:3.94%;height:7.90%;font-size:3.94cqw"><b>十</b></i></span></figure>
 <p class="figcap">60 是 6 个十，6 个十 ÷ 3＝2 个十，所以 60÷3＝20</p>
 <div class="concl">整十数除以一位数，可以先按「几个十」来除，得到几个十，就是几十。</div>
 <p>想一想：600÷3＝（　　）；6000÷3＝（　　）。</p>
@@ -229,5 +264,96 @@
   if(mq.addEventListener){ mq.addEventListener('change', onMq); }
   else if(mq.addListener){ mq.addListener(onMq); }
 })();
+</script>
+<script id="math-tl-copy">
+
+(function () {
+  function tlEl(node) {
+    var el = node && (node.nodeType === 1 ? node : node.parentElement);
+    return el && el.closest ? el.closest('.tl') : null;
+  }
+  function hasOutsideText(range) {
+    var root = range.commonAncestorContainer;
+    var scope = root.nodeType === 1 ? root : root.parentElement;
+    if (!scope || !scope.ownerDocument) return false;
+    var walker = scope.ownerDocument.createTreeWalker(scope, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = walker.nextNode())) {
+      if (!n.nodeValue || !n.nodeValue.trim()) continue;
+      if (!range.intersectsNode(n)) continue;
+      var p = n.parentElement;
+      if (!p || !p.closest('.tl')) return true;
+    }
+    return false;
+  }
+  document.addEventListener('copy', function (e) {
+    var sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+    var range = sel.getRangeAt(0);
+    if (!tlEl(range.startContainer) && !tlEl(range.endContainer)) return;
+    if (hasOutsideText(range)) return; // 混合选择（图上字 + 图注/卡片）：交回浏览器原生复制
+    var out = [];
+    var all = document.querySelectorAll('.tl i');
+    for (var k = 0; k < all.length; k++) {
+      var i = all[k];
+      if (range.intersectsNode(i)) {
+        var t = i.textContent || '';
+        if (t) out.push(t);
+      }
+    }
+    if (!out.length) return;
+    e.preventDefault();
+    e.clipboardData.setData('text/plain', out.join(''));
+  }, true);
+})();
+
+
+(function () {
+  function align(fig) {
+    var img = fig.querySelector('img'), tl = fig.querySelector('.tl');
+    if (!img || !tl) return;
+    var fr = fig.getBoundingClientRect(), ir = img.getBoundingClientRect();
+    if (ir.width < 2 || ir.height < 2) return;
+    var cs = window.getComputedStyle(fig);
+    var bx = fr.left + parseFloat(cs.borderLeftWidth || '0');
+    var by = fr.top + parseFloat(cs.borderTopWidth || '0');
+    tl.style.left = (ir.left - bx) + 'px';
+    tl.style.top = (ir.top - by) + 'px';
+    tl.style.width = ir.width + 'px';
+    tl.style.height = ir.height + 'px';
+    tl.style.right = 'auto';
+    tl.style.bottom = 'auto';
+  }
+  var scheduled = false;
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () {
+      scheduled = false;
+      document.querySelectorAll('figure.has-tl').forEach(align);
+    });
+  }
+  function setup() {
+    var figs = document.querySelectorAll('figure.has-tl');
+    figs.forEach(function (fig) {
+      align(fig);
+      var img = fig.querySelector('img');
+      if (img) {
+        img.addEventListener('load', schedule);
+        if (window.ResizeObserver) {
+          var ro = new ResizeObserver(schedule);
+          ro.observe(fig);
+          ro.observe(img);
+        }
+      }
+    });
+    window.addEventListener('resize', schedule);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+  }
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', setup);
+  else setup();
+})();
+
 </script>
 </body></html>

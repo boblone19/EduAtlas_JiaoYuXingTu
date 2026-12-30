@@ -1,7 +1,42 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>3.1 多边形 · 人教版 · 三年级下册 · EduAtlas</title>
-<link rel="stylesheet" href="../_base.css"></head><body>
+<link rel="stylesheet" href="../_base.css"><style id="math-tl-css">
+
+/* ===== 文本层：整页图上叠一层透明可选文字 =====
+   位置与字号都是相对页宽高的比例（字号用 cqh，容器就是这层本身），
+   所以图片随版心缩放时文字跟着缩放，不需要 JS 重算。 */
+figure.has-tl{position:relative}
+/* 图必须是块级：inline 图底部会留 descender 空隙，figure 就比图本身高，
+   文本层按百分比定位会整体被拉伸一点点，越往下偏得越多（一行字对不上就是这样来的）。 */
+figure.has-tl img{display:block}
+figure.has-tl .tl{position:absolute;inset:0;container-type:size;pointer-events:none;
+  z-index:2;overflow:hidden}
+/* 每个字一段：按 PDF 的 bbox 定宽高，flex 垂直居中把「基线偏差」抵掉。
+   只按 top + line-height:1 摆的话，字会比原图偏上半个字（ascent 不参与布局）。 */
+figure.has-tl .tl i{position:absolute;display:flex;align-items:center;justify-content:flex-start;
+  font-style:normal;line-height:1;white-space:nowrap;overflow:visible;
+  color:transparent;background:transparent;pointer-events:auto;
+  font-family:"Songti SC","Source Han Serif SC",SimSun,serif;
+  -webkit-user-select:text;user-select:text}
+figure.has-tl .tl i[data-k="pinyin"]{font-family:"Microsoft YaHei",sans-serif}
+/* 内层 b 是「自然宽度」的度量对象：系统字体比教材拼音字体宽一点，
+   chūn 会横着压到后面的 fēng 上，看着像多了一个字母。脚本按 data-w 把它压回原宽。 */
+figure.has-tl .tl i>b{font-weight:inherit;font-style:normal;display:inline-block;
+  transform-origin:0 50%;white-space:nowrap}
+body.tl-show figure.has-tl .tl i{color:#0b63b6;background:rgba(11,99,182,.10);
+  outline:1px dashed rgba(11,99,182,.45);outline-offset:1px}
+.tl-btn{margin-right:10px;font-size:12.5px;padding:3px 9px;border:1px solid var(--line);
+  border-radius:999px;background:#fff;color:var(--sub);cursor:pointer}
+.tl-btn[aria-pressed="true"]{border-color:#bfd8ef;background:#eef4fb;color:var(--blue)}
+@media print{body.tl-show figure.has-tl .tl i{color:transparent;background:transparent;outline:0}}
+
+
+/* 数学文本层：恢复教材图注入前的 inline 布局，让 figure 的 text-align:center 继续居中 */
+figure.has-tl img{display:inline}
+
+</style>
+</head><body>
 <div class="topbar"><div class="in"><b><a href="#">小学数学</a></b><span>人教版 · 三年级下册</span>
 <span style="color:#c9c9d0">/</span><span><a class="unit-link" href="math-g3b-u3.html" title="看本单元的单元目标、知识图谱、跨册来龙去脉">第三单元 长方形和正方形<span class="ul-i">单元页 ↗</span></a></span>
 <div class="right"><button class="print-btn" type="button" onclick="window.print()">打印本课时</button>3.1 多边形</div></div></div>
@@ -12,14 +47,14 @@
 <div class="sec-meta">三年级下册 · 第三单元 长方形和正方形 · 教材 第 39–40 页</div>
 
 <p>在中式园林的围墙上装饰着各种形状的花窗。</p>
-<figure class="fig"><img src="img/g3b-3-1-1.webp" alt="中式园林围墙上的五扇花窗：方形、五边形、六边形、八边形" style="width:84%" width="1094" height="597"></figure>
+<figure class="has-tl fig"><img src="img/g3b-3-1-1.webp" alt="中式园林围墙上的五扇花窗：方形、五边形、六边形、八边形" style="width:84%" width="1094" height="597"><span class="tl" aria-hidden="true"><i data-k="text" data-w="3.07" style="left:76.33%;top:69.90%;width:3.07%;height:6.15%;font-size:3.07cqw"><b>我</b></i><i data-k="text" data-w="3.07" style="left:79.53%;top:69.90%;width:3.07%;height:6.15%;font-size:3.07cqw"><b>找</b></i><i data-k="text" data-w="3.07" style="left:82.73%;top:69.90%;width:3.07%;height:6.15%;font-size:3.07cqw"><b>到</b></i><i data-k="text" data-w="3.07" style="left:85.93%;top:69.90%;width:3.07%;height:6.15%;font-size:3.07cqw"><b>了</b></i><i data-k="text" data-w="3.07" style="left:89.13%;top:69.90%;width:3.07%;height:6.15%;font-size:3.07cqw"><b>好</b></i><i data-k="text" data-w="3.07" style="left:92.34%;top:69.90%;width:3.07%;height:6.15%;font-size:3.07cqw"><b>多</b></i><i data-k="text" data-w="3.07" style="left:76.33%;top:79.58%;width:3.07%;height:6.15%;font-size:3.07cqw"><b>学</b></i><i data-k="text" data-w="3.07" style="left:79.40%;top:79.58%;width:3.07%;height:6.15%;font-size:3.07cqw"><b>过</b></i><i data-k="text" data-w="3.07" style="left:82.47%;top:79.58%;width:3.07%;height:6.15%;font-size:3.07cqw"><b>的</b></i><i data-k="text" data-w="3.07" style="left:85.54%;top:79.58%;width:3.07%;height:6.15%;font-size:3.07cqw"><b>图</b></i><i data-k="text" data-w="3.07" style="left:88.62%;top:79.58%;width:3.07%;height:6.15%;font-size:3.07cqw"><b>形</b></i><i data-k="text" data-w="3.07" style="left:91.69%;top:79.58%;width:3.07%;height:6.15%;font-size:3.07cqw"><b>。</b></i></span></figure>
 <p class="figcap">花窗的形状各不相同</p>
 <p class="side">我找到了好多学过的图形。</p>
 <p>我发现还有一些没有学过的图形，也是由线段围成的。把找到的图形分一分。</p>
 <figure class="fig"><img src="img/g3b-3-1-2.webp" alt="把花窗里找到的图形按边的条数分成四组" style="width:87%" width="1166" height="314" loading="lazy"></figure>
 <p class="figcap">按边的条数分一分</p>
 <p>我是按边的条数来分的。这些图形边的条数和角的个数一样。</p>
-<figure class="fig"><img src="img/g3b-3-1-3.webp" alt="三角形、四边形、五边形、六边形……" style="width:82%" width="988" height="173" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/g3b-3-1-3.webp" alt="三角形、四边形、五边形、六边形……" style="width:82%" width="988" height="173" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="3.89" style="left:92.64%;top:27.40%;width:3.89%;height:24.36%;font-size:3.89cqw"><b>…</b></i><i data-k="text" data-w="3.89" style="left:96.53%;top:27.40%;width:3.89%;height:24.36%;font-size:3.89cqw"><b>…</b></i><i data-k="text" data-w="3.89" style="left:1.01%;top:78.55%;width:3.89%;height:24.36%;font-size:3.89cqw"><b>三</b></i><i data-k="text" data-w="3.89" style="left:4.90%;top:78.55%;width:3.89%;height:24.36%;font-size:3.89cqw"><b>角</b></i><i data-k="text" data-w="3.89" style="left:8.79%;top:78.55%;width:3.89%;height:24.36%;font-size:3.89cqw"><b>形</b></i><i data-k="text" data-w="3.89" style="left:25.48%;top:78.55%;width:3.89%;height:24.36%;font-size:3.89cqw"><b>四</b></i><i data-k="text" data-w="3.89" style="left:29.37%;top:78.55%;width:3.89%;height:24.36%;font-size:3.89cqw"><b>边</b></i><i data-k="text" data-w="3.89" style="left:33.26%;top:78.55%;width:3.89%;height:24.36%;font-size:3.89cqw"><b>形</b></i><i data-k="text" data-w="3.89" style="left:50.84%;top:78.55%;width:3.89%;height:24.36%;font-size:3.89cqw"><b>五</b></i><i data-k="text" data-w="3.89" style="left:54.73%;top:78.55%;width:3.89%;height:24.36%;font-size:3.89cqw"><b>边</b></i><i data-k="text" data-w="3.89" style="left:58.62%;top:78.55%;width:3.89%;height:24.36%;font-size:3.89cqw"><b>形</b></i><i data-k="text" data-w="3.89" style="left:76.20%;top:78.55%;width:3.89%;height:24.36%;font-size:3.89cqw"><b>六</b></i><i data-k="text" data-w="3.89" style="left:80.09%;top:78.55%;width:3.89%;height:24.36%;font-size:3.89cqw"><b>边</b></i><i data-k="text" data-w="3.89" style="left:83.98%;top:78.55%;width:3.89%;height:24.36%;font-size:3.89cqw"><b>形</b></i><i data-k="text" data-w="3.89" style="left:92.64%;top:78.55%;width:3.89%;height:24.36%;font-size:3.89cqw"><b>…</b></i><i data-k="text" data-w="3.89" style="left:96.53%;top:78.55%;width:3.89%;height:24.36%;font-size:3.89cqw"><b>…</b></i></span></figure>
 <p class="figcap">三角形　四边形　五边形　六边形……</p>
 <p>上面这些图形都是多边形。</p>
 <div class="concl">由三条线段围成的图形是三角形；由四条线段围成的是四边形；五条线段围成的是五边形……它们都是多边形。</div>
@@ -234,5 +269,96 @@
   if(mq.addEventListener){ mq.addEventListener('change', onMq); }
   else if(mq.addListener){ mq.addListener(onMq); }
 })();
+</script>
+<script id="math-tl-copy">
+
+(function () {
+  function tlEl(node) {
+    var el = node && (node.nodeType === 1 ? node : node.parentElement);
+    return el && el.closest ? el.closest('.tl') : null;
+  }
+  function hasOutsideText(range) {
+    var root = range.commonAncestorContainer;
+    var scope = root.nodeType === 1 ? root : root.parentElement;
+    if (!scope || !scope.ownerDocument) return false;
+    var walker = scope.ownerDocument.createTreeWalker(scope, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = walker.nextNode())) {
+      if (!n.nodeValue || !n.nodeValue.trim()) continue;
+      if (!range.intersectsNode(n)) continue;
+      var p = n.parentElement;
+      if (!p || !p.closest('.tl')) return true;
+    }
+    return false;
+  }
+  document.addEventListener('copy', function (e) {
+    var sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+    var range = sel.getRangeAt(0);
+    if (!tlEl(range.startContainer) && !tlEl(range.endContainer)) return;
+    if (hasOutsideText(range)) return; // 混合选择（图上字 + 图注/卡片）：交回浏览器原生复制
+    var out = [];
+    var all = document.querySelectorAll('.tl i');
+    for (var k = 0; k < all.length; k++) {
+      var i = all[k];
+      if (range.intersectsNode(i)) {
+        var t = i.textContent || '';
+        if (t) out.push(t);
+      }
+    }
+    if (!out.length) return;
+    e.preventDefault();
+    e.clipboardData.setData('text/plain', out.join(''));
+  }, true);
+})();
+
+
+(function () {
+  function align(fig) {
+    var img = fig.querySelector('img'), tl = fig.querySelector('.tl');
+    if (!img || !tl) return;
+    var fr = fig.getBoundingClientRect(), ir = img.getBoundingClientRect();
+    if (ir.width < 2 || ir.height < 2) return;
+    var cs = window.getComputedStyle(fig);
+    var bx = fr.left + parseFloat(cs.borderLeftWidth || '0');
+    var by = fr.top + parseFloat(cs.borderTopWidth || '0');
+    tl.style.left = (ir.left - bx) + 'px';
+    tl.style.top = (ir.top - by) + 'px';
+    tl.style.width = ir.width + 'px';
+    tl.style.height = ir.height + 'px';
+    tl.style.right = 'auto';
+    tl.style.bottom = 'auto';
+  }
+  var scheduled = false;
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () {
+      scheduled = false;
+      document.querySelectorAll('figure.has-tl').forEach(align);
+    });
+  }
+  function setup() {
+    var figs = document.querySelectorAll('figure.has-tl');
+    figs.forEach(function (fig) {
+      align(fig);
+      var img = fig.querySelector('img');
+      if (img) {
+        img.addEventListener('load', schedule);
+        if (window.ResizeObserver) {
+          var ro = new ResizeObserver(schedule);
+          ro.observe(fig);
+          ro.observe(img);
+        }
+      }
+    });
+    window.addEventListener('resize', schedule);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+  }
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', setup);
+  else setup();
+})();
+
 </script>
 </body></html>

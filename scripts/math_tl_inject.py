@@ -76,6 +76,68 @@ COPY_JS = r"""
 })();
 """
 
+# 数学区域裁图（g3）的 img 常按内联百分比 / 固有像素缩小且在 figure 内 inline 居中，
+# 并不占满全宽 figure。共用 TL_CSS 为消除 descender 空隙把 img 强制成 block，会把居中的
+# 小图推到左边，且 .tl{inset:0} 按全宽 figure 定位会横向拉伸。这里：
+# 1) 恢复注入前的 inline 布局（同特异性、后定义胜出），版面零位移；
+# 2) 几何由 GEOM_JS 在运行时把 .tl 盒对齐到 img 的实际渲染矩形（见下）。
+MATH_TL_CSS = """
+/* 数学文本层：恢复教材图注入前的 inline 布局，让 figure 的 text-align:center 继续居中 */
+figure.has-tl img{display:inline}
+"""
+
+# 运行时几何同步：把每个 .tl 精确贴到其 img 的渲染盒（相对 figure padding box）。
+# 对整页占满图结果与 inset:0 相同；对 g3 缩小/居中/figrow/浮动区域图都自适应，
+# 响应式缩放、lazy 加载、字体加载后经 ResizeObserver/load/resize 重算。
+GEOM_JS = r"""
+(function () {
+  function align(fig) {
+    var img = fig.querySelector('img'), tl = fig.querySelector('.tl');
+    if (!img || !tl) return;
+    var fr = fig.getBoundingClientRect(), ir = img.getBoundingClientRect();
+    if (ir.width < 2 || ir.height < 2) return;
+    var cs = window.getComputedStyle(fig);
+    var bx = fr.left + parseFloat(cs.borderLeftWidth || '0');
+    var by = fr.top + parseFloat(cs.borderTopWidth || '0');
+    tl.style.left = (ir.left - bx) + 'px';
+    tl.style.top = (ir.top - by) + 'px';
+    tl.style.width = ir.width + 'px';
+    tl.style.height = ir.height + 'px';
+    tl.style.right = 'auto';
+    tl.style.bottom = 'auto';
+  }
+  var scheduled = false;
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () {
+      scheduled = false;
+      document.querySelectorAll('figure.has-tl').forEach(align);
+    });
+  }
+  function setup() {
+    var figs = document.querySelectorAll('figure.has-tl');
+    figs.forEach(function (fig) {
+      align(fig);
+      var img = fig.querySelector('img');
+      if (img) {
+        img.addEventListener('load', schedule);
+        if (window.ResizeObserver) {
+          var ro = new ResizeObserver(schedule);
+          ro.observe(fig);
+          ro.observe(img);
+        }
+      }
+    });
+    window.addEventListener('resize', schedule);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+  }
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', setup);
+  else setup();
+})();
+"""
+
 
 def render_tl(pg: dict) -> str:
     """与 section_page.text_layer 同构，但直接吃一个 page rec。
@@ -146,10 +208,12 @@ def inject_file(path: Path, pages: dict, figs: dict, apply: bool) -> tuple[int, 
     has_tl = n_hit > 0 or "has-tl" in html
     if has_tl:
         if CSS_ID not in html2:
-            style = '<style id="math-tl-css">\n' + sp.TL_CSS + "\n</style>\n"
+            style = ('<style id="math-tl-css">\n' + sp.TL_CSS + "\n"
+                     + MATH_TL_CSS + "\n</style>\n")
             html2 = HEAD_RE.sub(style + "</head>", html2, count=1)
         if JS_ID not in html2:
-            script = '<script id="math-tl-copy">\n' + COPY_JS + "\n</script>\n"
+            script = ('<script id="math-tl-copy">\n' + COPY_JS + "\n"
+                      + GEOM_JS + "\n</script>\n")
             html2 = BODY_RE.sub(script + "</body>", html2, count=1)
 
     changed = html2 != html

@@ -1,7 +1,42 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>9.3 搭配问题 · 人教版 · 三年级上册 · EduAtlas</title>
-<link rel="stylesheet" href="../_base.css"></head><body>
+<link rel="stylesheet" href="../_base.css"><style id="math-tl-css">
+
+/* ===== 文本层：整页图上叠一层透明可选文字 =====
+   位置与字号都是相对页宽高的比例（字号用 cqh，容器就是这层本身），
+   所以图片随版心缩放时文字跟着缩放，不需要 JS 重算。 */
+figure.has-tl{position:relative}
+/* 图必须是块级：inline 图底部会留 descender 空隙，figure 就比图本身高，
+   文本层按百分比定位会整体被拉伸一点点，越往下偏得越多（一行字对不上就是这样来的）。 */
+figure.has-tl img{display:block}
+figure.has-tl .tl{position:absolute;inset:0;container-type:size;pointer-events:none;
+  z-index:2;overflow:hidden}
+/* 每个字一段：按 PDF 的 bbox 定宽高，flex 垂直居中把「基线偏差」抵掉。
+   只按 top + line-height:1 摆的话，字会比原图偏上半个字（ascent 不参与布局）。 */
+figure.has-tl .tl i{position:absolute;display:flex;align-items:center;justify-content:flex-start;
+  font-style:normal;line-height:1;white-space:nowrap;overflow:visible;
+  color:transparent;background:transparent;pointer-events:auto;
+  font-family:"Songti SC","Source Han Serif SC",SimSun,serif;
+  -webkit-user-select:text;user-select:text}
+figure.has-tl .tl i[data-k="pinyin"]{font-family:"Microsoft YaHei",sans-serif}
+/* 内层 b 是「自然宽度」的度量对象：系统字体比教材拼音字体宽一点，
+   chūn 会横着压到后面的 fēng 上，看着像多了一个字母。脚本按 data-w 把它压回原宽。 */
+figure.has-tl .tl i>b{font-weight:inherit;font-style:normal;display:inline-block;
+  transform-origin:0 50%;white-space:nowrap}
+body.tl-show figure.has-tl .tl i{color:#0b63b6;background:rgba(11,99,182,.10);
+  outline:1px dashed rgba(11,99,182,.45);outline-offset:1px}
+.tl-btn{margin-right:10px;font-size:12.5px;padding:3px 9px;border:1px solid var(--line);
+  border-radius:999px;background:#fff;color:var(--sub);cursor:pointer}
+.tl-btn[aria-pressed="true"]{border-color:#bfd8ef;background:#eef4fb;color:var(--blue)}
+@media print{body.tl-show figure.has-tl .tl i{color:transparent;background:transparent;outline:0}}
+
+
+/* 数学文本层：恢复教材图注入前的 inline 布局，让 figure 的 text-align:center 继续居中 */
+figure.has-tl img{display:inline}
+
+</style>
+</head><body>
 <div class="topbar"><div class="in"><b><a href="#">小学数学</a></b><span>人教版 · 三年级上册</span>
 <span style="color:#c9c9d0">/</span><span><a class="unit-link" href="math-g3a-u9.html" title="看本单元的单元目标、知识图谱、跨册来龙去脉">复习与关联<span class="ul-i">单元页 ↗</span></a></span>
 <div class="right"><button class="print-btn" type="button" onclick="window.print()">打印本课时</button>9.3 搭配问题</div></div></div>
@@ -18,17 +53,17 @@
 <figure class="fig"><img src="img/p106-clothes.webp" alt="两件上装（黄、粉）和三件下装（绿裙、蓝裤、粉裙）" style="width:88%" width="1184" height="183"></figure>
 <p class="step">尝试</p>
 <div class="qa"><p>1 件上装与 1 件下装搭配，我来试一试。</p></div>
-<figure class="fig"><img src="img/p106-tries.webp" alt="两组搭配：黄上衣配绿裙、粉上衣配蓝裤，后面还有省略号" style="width:44%" width="586" height="420" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/p106-tries.webp" alt="两组搭配：黄上衣配绿裙、粉上衣配蓝裤，后面还有省略号" style="width:44%" width="586" height="420" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="7.65" style="left:90.98%;top:36.12%;width:7.65%;height:11.65%;font-size:7.65cqw"><b>…</b></i></span></figure>
 <p class="step">探究</p>
 <div class="qa"><p>我用 ○ 表示上装，□ 表示下装。每件上装分别与 3 件下装搭配……</p></div>
-<figure class="fig"><img src="img/p106-trees.webp" alt="两棵搭配树：一个圆连着三个方块，又一个圆连着三个方块" style="width:74%" width="992" height="241" loading="lazy"></figure>
-<figure class="fig"><img src="img/p107-net.webp" alt="上1、上2 分别与 下1、下2、下3 三点连线，共 6 条线" style="width:28%" width="365" height="289" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/p106-trees.webp" alt="两棵搭配树：一个圆连着三个方块，又一个圆连着三个方块" style="width:74%" width="992" height="241" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="3.87" style="left:6.49%;top:21.00%;width:3.87%;height:17.44%;font-size:3.87cqw"><b>上</b></i><i data-k="text" data-w="3.87" style="left:10.36%;top:21.00%;width:3.87%;height:17.44%;font-size:3.87cqw"><b>装</b></i><i data-k="text" data-w="3.87" style="left:14.23%;top:21.00%;width:3.87%;height:17.44%;font-size:3.87cqw"><b>：</b></i><i data-k="text" data-w="3.87" style="left:6.49%;top:64.97%;width:3.87%;height:17.44%;font-size:3.87cqw"><b>下</b></i><i data-k="text" data-w="3.87" style="left:10.36%;top:64.97%;width:3.87%;height:17.44%;font-size:3.87cqw"><b>装</b></i><i data-k="text" data-w="3.87" style="left:14.23%;top:64.97%;width:3.87%;height:17.44%;font-size:3.87cqw"><b>：</b></i></span></figure>
+<figure class="has-tl fig"><img src="img/p107-net.webp" alt="上1、上2 分别与 下1、下2、下3 三点连线，共 6 条线" style="width:28%" width="365" height="289" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="10.53" style="left:24.81%;top:6.46%;width:10.53%;height:14.53%;font-size:10.53cqw"><b>上</b></i><i data-k="text" data-w="10.53" style="left:60.12%;top:6.46%;width:10.53%;height:14.53%;font-size:10.53cqw"><b>上</b></i><i data-k="text" data-w="3.38" style="left:36.65%;top:12.95%;width:3.38%;height:12.69%;font-size:6.14cqw"><b>1</b></i><i data-k="text" data-w="3.38" style="left:71.96%;top:12.95%;width:3.38%;height:12.69%;font-size:6.14cqw"><b>2</b></i><i data-k="text" data-w="10.53" style="left:8.40%;top:75.63%;width:10.53%;height:14.53%;font-size:10.53cqw"><b>下</b></i><i data-k="text" data-w="10.53" style="left:43.53%;top:75.63%;width:10.53%;height:14.53%;font-size:10.53cqw"><b>下</b></i><i data-k="text" data-w="10.53" style="left:78.66%;top:75.63%;width:10.53%;height:14.53%;font-size:10.53cqw"><b>下</b></i><i data-k="text" data-w="3.38" style="left:20.24%;top:82.12%;width:3.38%;height:12.69%;font-size:6.14cqw"><b>1</b></i><i data-k="text" data-w="3.38" style="left:55.37%;top:82.12%;width:3.38%;height:12.69%;font-size:6.14cqw"><b>2</b></i><i data-k="text" data-w="3.38" style="left:90.51%;top:82.12%;width:3.38%;height:12.69%;font-size:6.14cqw"><b>3</b></i></span></figure>
 <div class="qa"><p>我用“上”表示上装，“下”表示下装。每件上装分别与 3 件下装搭配……</p></div>
 <p>你会列式计算吗？列式是 <span style="display:inline-block;min-width:160px;border-bottom:1.4px solid #6b6257">&nbsp;</span></p>
 <p class="step">反思</p>
 <p>计算出行方式的数量和服装搭配的数量，思路有什么不同？</p>
 <div class="qa"><p>从家到 A 市，有 2 班飞机和 3 班高铁可以选择，用加法。</p><p class="r">搭配服装要分两步，上装有 2 种选择，下装有 3 种选择……</p></div>
-<figure class="fig"><img src="img/p107-ways.webp" alt="左边家到 A 市之间画着 2 条飞机弧线和 3 条高铁弧线，右边上下两个圆圈用 6 段线相连" style="width:63%" width="868" height="352" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/p107-ways.webp" alt="左边家到 A 市之间画着 2 条飞机弧线和 3 条高铁弧线，右边上下两个圆圈用 6 段线相连" style="width:63%" width="868" height="352" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="4.43" style="left:24.73%;top:9.88%;width:4.43%;height:11.89%;font-size:4.43cqw"><b>飞</b></i><i data-k="text" data-w="4.43" style="left:29.16%;top:9.88%;width:4.43%;height:11.89%;font-size:4.43cqw"><b>机</b></i><i data-k="text" data-w="4.43" style="left:67.09%;top:22.67%;width:4.43%;height:11.89%;font-size:4.43cqw"><b>上</b></i><i data-k="text" data-w="4.43" style="left:71.52%;top:22.67%;width:4.43%;height:11.89%;font-size:4.43cqw"><b>装</b></i><i data-k="text" data-w="4.43" style="left:75.95%;top:22.67%;width:4.43%;height:11.89%;font-size:4.43cqw"><b>：</b></i><i data-k="text" data-w="4.43" style="left:3.65%;top:45.54%;width:4.43%;height:11.89%;font-size:4.43cqw"><b>家</b></i><i data-k="text" data-w="3.20" style="left:49.63%;top:43.66%;width:3.20%;height:14.33%;font-size:4.43cqw"><b>A</b></i><i data-k="text" data-w="4.43" style="left:53.38%;top:45.54%;width:4.43%;height:11.89%;font-size:4.43cqw"><b>市</b></i><i data-k="text" data-w="4.43" style="left:67.09%;top:66.22%;width:4.43%;height:11.89%;font-size:4.43cqw"><b>下</b></i><i data-k="text" data-w="4.43" style="left:71.52%;top:66.22%;width:4.43%;height:11.89%;font-size:4.43cqw"><b>装</b></i><i data-k="text" data-w="4.43" style="left:75.95%;top:66.22%;width:4.43%;height:11.89%;font-size:4.43cqw"><b>：</b></i><i data-k="text" data-w="4.43" style="left:24.73%;top:82.04%;width:4.43%;height:11.89%;font-size:4.43cqw"><b>高</b></i><i data-k="text" data-w="4.43" style="left:29.16%;top:82.04%;width:4.43%;height:11.89%;font-size:4.43cqw"><b>铁</b></i></span></figure>
 <p>生活中还有哪些这样的应用？</p>
 <div class="qa"><p>午餐的主食和菜品有不同的搭配……</p></div>
 <a class="widget-card js-iv-card" href="interactive/math-g3a-9-3-match.html?back=../math-g3a-9-3.html" target="_blank" rel="noopener"><span class="wc-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="6" r="2.3"/><circle cx="18.5" cy="6" r="2.3"/><circle cx="12" cy="18" r="2.3"/><path d="M7.4 7.3 10.3 16M16.6 7.3 13.7 16M7.8 6h8.4"/></svg></span><span class="wc-main"><span class="wc-title">搭配问题：分类用加法、分步用乘法</span><span class="wc-desc">从 2 班飞机和 3 班高铁的出行选择中体会分类相加（2＋3＝5）；在 2 件上装与 3 件下装的连线搭配中数出 2×3＝6 种，再辨析什么时候用加法、什么时候用乘法。</span></span><span class="wc-cta">打开互动课件<span aria-hidden="true">↗</span></span></a>
@@ -36,7 +71,7 @@
 <div class="example"><p><span class="no">1</span><span class="stem">用 2、5、7 能组成多少个没有重复数字的两位数？</span></p></div>
 <div class="example"><p><span class="no">2</span><span class="stem">三年级 4 个班进行足球比赛。每 2 个班踢一场，一共要踢多少场？</span></p></div>
 <p class="step">学期自我评价</p>
-<figure class="fig"><img src="img/p108-eval.webp" alt="期末自我评价表：九条学习表现，每条后面有三朵待涂色的小红花，下面还有五行写话横线" style="width:99%" width="1325" height="1741" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/p108-eval.webp" alt="期末自我评价表：九条学习表现，每条后面有三朵待涂色的小红花，下面还有五行写话横线" style="width:99%" width="1325" height="1741" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="3.38" style="left:2.89%;top:4.78%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>这</b></i><i data-k="text" data-w="3.38" style="left:6.27%;top:4.78%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>个</b></i><i data-k="text" data-w="3.38" style="left:9.66%;top:4.78%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>学</b></i><i data-k="text" data-w="3.38" style="left:13.04%;top:4.78%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>期</b></i><i data-k="text" data-w="3.38" style="left:16.42%;top:4.78%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>结</b></i><i data-k="text" data-w="3.38" style="left:19.80%;top:4.78%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>束</b></i><i data-k="text" data-w="3.38" style="left:23.18%;top:4.78%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>了</b></i><i data-k="text" data-w="3.38" style="left:26.56%;top:4.78%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>，</b></i><i data-k="text" data-w="3.38" style="left:29.95%;top:4.78%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>给</b></i><i data-k="text" data-w="3.38" style="left:33.33%;top:4.78%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>自</b></i><i data-k="text" data-w="3.38" style="left:36.71%;top:4.78%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>己</b></i><i data-k="text" data-w="3.38" style="left:40.09%;top:4.78%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>的</b></i><i data-k="text" data-w="3.38" style="left:43.47%;top:4.78%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>表</b></i><i data-k="text" data-w="3.38" style="left:46.85%;top:4.78%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>现</b></i><i data-k="text" data-w="3.38" style="left:50.23%;top:4.78%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>涂</b></i><i data-k="text" data-w="3.38" style="left:53.62%;top:4.78%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>上</b></i><i data-k="text" data-w="3.38" style="left:57.00%;top:4.78%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>小</b></i><i data-k="text" data-w="3.38" style="left:60.38%;top:4.78%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>红</b></i><i data-k="text" data-w="3.38" style="left:63.76%;top:4.78%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>花</b></i><i data-k="text" data-w="3.38" style="left:67.14%;top:4.78%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>吧</b></i><i data-k="text" data-w="3.38" style="left:70.52%;top:4.78%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>！</b></i><i data-k="text" data-w="2.90" style="left:23.21%;top:13.46%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>学</b></i><i data-k="text" data-w="2.90" style="left:26.11%;top:13.46%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>习</b></i><i data-k="text" data-w="2.90" style="left:29.01%;top:13.46%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>表</b></i><i data-k="text" data-w="2.90" style="left:31.91%;top:13.46%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>现</b></i><i data-k="text" data-w="2.90" style="left:72.09%;top:13.46%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>我</b></i><i data-k="text" data-w="2.90" style="left:74.99%;top:13.46%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>的</b></i><i data-k="text" data-w="2.90" style="left:77.89%;top:13.46%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>小</b></i><i data-k="text" data-w="2.90" style="left:80.78%;top:13.46%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>红</b></i><i data-k="text" data-w="2.90" style="left:83.68%;top:13.46%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>花</b></i><i data-k="text" data-w="2.90" style="left:2.99%;top:18.22%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>喜</b></i><i data-k="text" data-w="2.90" style="left:5.89%;top:18.22%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>欢</b></i><i data-k="text" data-w="2.90" style="left:8.79%;top:18.22%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>学</b></i><i data-k="text" data-w="2.90" style="left:11.69%;top:18.22%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>习</b></i><i data-k="text" data-w="2.90" style="left:14.58%;top:18.22%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>数</b></i><i data-k="text" data-w="2.90" style="left:17.48%;top:18.22%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>学</b></i><i data-k="text" data-w="2.90" style="left:2.99%;top:22.98%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>上</b></i><i data-k="text" data-w="2.90" style="left:5.89%;top:22.98%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>课</b></i><i data-k="text" data-w="2.90" style="left:8.79%;top:22.98%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>专</b></i><i data-k="text" data-w="2.90" style="left:11.69%;top:22.98%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>心</b></i><i data-k="text" data-w="2.90" style="left:14.59%;top:22.98%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>听</b></i><i data-k="text" data-w="2.90" style="left:17.48%;top:22.98%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>讲</b></i><i data-k="text" data-w="2.90" style="left:20.38%;top:22.98%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>，</b></i><i data-k="text" data-w="2.90" style="left:23.28%;top:22.98%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>积</b></i><i data-k="text" data-w="2.90" style="left:26.18%;top:22.98%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>极</b></i><i data-k="text" data-w="2.90" style="left:29.08%;top:22.98%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>思</b></i><i data-k="text" data-w="2.90" style="left:31.98%;top:22.98%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>考</b></i><i data-k="text" data-w="2.90" style="left:34.88%;top:22.98%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>老</b></i><i data-k="text" data-w="2.90" style="left:37.77%;top:22.98%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>师</b></i><i data-k="text" data-w="2.90" style="left:40.67%;top:22.98%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>提</b></i><i data-k="text" data-w="2.90" style="left:43.57%;top:22.98%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>出</b></i><i data-k="text" data-w="2.90" style="left:46.47%;top:22.98%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>的</b></i><i data-k="text" data-w="2.90" style="left:49.37%;top:22.98%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>问</b></i><i data-k="text" data-w="2.90" style="left:52.27%;top:22.98%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>题</b></i><i data-k="text" data-w="2.90" style="left:2.99%;top:27.74%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>积</b></i><i data-k="text" data-w="2.90" style="left:5.89%;top:27.74%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>极</b></i><i data-k="text" data-w="2.90" style="left:8.79%;top:27.74%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>参</b></i><i data-k="text" data-w="2.90" style="left:11.69%;top:27.74%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>与</b></i><i data-k="text" data-w="2.90" style="left:14.59%;top:27.74%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>问</b></i><i data-k="text" data-w="2.90" style="left:17.48%;top:27.74%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>题</b></i><i data-k="text" data-w="2.90" style="left:20.38%;top:27.74%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>讨</b></i><i data-k="text" data-w="2.90" style="left:23.28%;top:27.74%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>论</b></i><i data-k="text" data-w="2.90" style="left:26.18%;top:27.74%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>并</b></i><i data-k="text" data-w="2.90" style="left:29.08%;top:27.74%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>表</b></i><i data-k="text" data-w="2.90" style="left:31.98%;top:27.74%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>达</b></i><i data-k="text" data-w="2.90" style="left:34.88%;top:27.74%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>观</b></i><i data-k="text" data-w="2.90" style="left:37.77%;top:27.74%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>点</b></i><i data-k="text" data-w="2.90" style="left:2.99%;top:32.50%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>能</b></i><i data-k="text" data-w="2.90" style="left:5.89%;top:32.50%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>认</b></i><i data-k="text" data-w="2.90" style="left:8.79%;top:32.50%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>真</b></i><i data-k="text" data-w="2.90" style="left:11.69%;top:32.50%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>完</b></i><i data-k="text" data-w="2.90" style="left:14.59%;top:32.50%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>成</b></i><i data-k="text" data-w="2.90" style="left:17.48%;top:32.50%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>数</b></i><i data-k="text" data-w="2.90" style="left:20.38%;top:32.50%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>学</b></i><i data-k="text" data-w="2.90" style="left:23.28%;top:32.50%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>作</b></i><i data-k="text" data-w="2.90" style="left:26.18%;top:32.50%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>业</b></i><i data-k="text" data-w="2.90" style="left:2.99%;top:37.25%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>积</b></i><i data-k="text" data-w="2.90" style="left:5.89%;top:37.25%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>极</b></i><i data-k="text" data-w="2.90" style="left:8.79%;top:37.25%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>发</b></i><i data-k="text" data-w="2.90" style="left:11.69%;top:37.25%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>现</b></i><i data-k="text" data-w="2.90" style="left:14.59%;top:37.25%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>并</b></i><i data-k="text" data-w="2.90" style="left:17.48%;top:37.25%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>提</b></i><i data-k="text" data-w="2.90" style="left:20.38%;top:37.25%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>出</b></i><i data-k="text" data-w="2.90" style="left:23.28%;top:37.25%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>数</b></i><i data-k="text" data-w="2.90" style="left:26.18%;top:37.25%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>学</b></i><i data-k="text" data-w="2.90" style="left:29.08%;top:37.25%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>问</b></i><i data-k="text" data-w="2.90" style="left:31.98%;top:37.25%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>题</b></i><i data-k="text" data-w="2.90" style="left:2.99%;top:42.01%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>能</b></i><i data-k="text" data-w="2.90" style="left:5.89%;top:42.01%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>应</b></i><i data-k="text" data-w="2.90" style="left:8.79%;top:42.01%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>用</b></i><i data-k="text" data-w="2.90" style="left:11.69%;top:42.01%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>学</b></i><i data-k="text" data-w="2.90" style="left:14.59%;top:42.01%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>过</b></i><i data-k="text" data-w="2.90" style="left:17.48%;top:42.01%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>的</b></i><i data-k="text" data-w="2.90" style="left:20.38%;top:42.01%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>数</b></i><i data-k="text" data-w="2.90" style="left:23.28%;top:42.01%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>学</b></i><i data-k="text" data-w="2.90" style="left:26.18%;top:42.01%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>知</b></i><i data-k="text" data-w="2.90" style="left:29.08%;top:42.01%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>识</b></i><i data-k="text" data-w="2.90" style="left:31.98%;top:42.01%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>解</b></i><i data-k="text" data-w="2.90" style="left:34.88%;top:42.01%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>决</b></i><i data-k="text" data-w="2.90" style="left:37.77%;top:42.01%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>问</b></i><i data-k="text" data-w="2.90" style="left:40.67%;top:42.01%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>题</b></i><i data-k="text" data-w="2.90" style="left:2.99%;top:46.77%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>敢</b></i><i data-k="text" data-w="2.90" style="left:5.89%;top:46.77%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>于</b></i><i data-k="text" data-w="2.90" style="left:8.79%;top:46.77%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>挑</b></i><i data-k="text" data-w="2.90" style="left:11.69%;top:46.77%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>战</b></i><i data-k="text" data-w="2.90" style="left:14.59%;top:46.77%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>比</b></i><i data-k="text" data-w="2.90" style="left:17.48%;top:46.77%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>较</b></i><i data-k="text" data-w="2.90" style="left:20.38%;top:46.77%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>难</b></i><i data-k="text" data-w="2.90" style="left:23.28%;top:46.77%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>的</b></i><i data-k="text" data-w="2.90" style="left:26.18%;top:46.77%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>数</b></i><i data-k="text" data-w="2.90" style="left:29.08%;top:46.77%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>学</b></i><i data-k="text" data-w="2.90" style="left:31.98%;top:46.77%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>任</b></i><i data-k="text" data-w="2.90" style="left:34.88%;top:46.77%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>务</b></i><i data-k="text" data-w="2.90" style="left:2.99%;top:51.53%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>能</b></i><i data-k="text" data-w="2.90" style="left:5.89%;top:51.53%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>合</b></i><i data-k="text" data-w="2.90" style="left:8.79%;top:51.53%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>理</b></i><i data-k="text" data-w="2.90" style="left:11.69%;top:51.53%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>安</b></i><i data-k="text" data-w="2.90" style="left:14.59%;top:51.53%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>排</b></i><i data-k="text" data-w="2.90" style="left:17.48%;top:51.53%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>时</b></i><i data-k="text" data-w="2.90" style="left:20.38%;top:51.53%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>间</b></i><i data-k="text" data-w="2.90" style="left:23.28%;top:51.53%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>学</b></i><i data-k="text" data-w="2.90" style="left:26.18%;top:51.53%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>习</b></i><i data-k="text" data-w="2.90" style="left:29.08%;top:51.53%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>数</b></i><i data-k="text" data-w="2.90" style="left:31.98%;top:51.53%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>学</b></i><i data-k="text" data-w="2.90" style="left:2.99%;top:56.29%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>知</b></i><i data-k="text" data-w="2.90" style="left:5.89%;top:56.29%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>道</b></i><i data-k="text" data-w="2.90" style="left:8.79%;top:56.29%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>自</b></i><i data-k="text" data-w="2.90" style="left:11.69%;top:56.29%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>己</b></i><i data-k="text" data-w="2.90" style="left:14.59%;top:56.29%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>数</b></i><i data-k="text" data-w="2.90" style="left:17.48%;top:56.29%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>学</b></i><i data-k="text" data-w="2.90" style="left:20.38%;top:56.29%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>学</b></i><i data-k="text" data-w="2.90" style="left:23.28%;top:56.29%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>习</b></i><i data-k="text" data-w="2.90" style="left:26.18%;top:56.29%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>上</b></i><i data-k="text" data-w="2.90" style="left:29.08%;top:56.29%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>的</b></i><i data-k="text" data-w="2.90" style="left:31.98%;top:56.29%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>不</b></i><i data-k="text" data-w="2.90" style="left:34.88%;top:56.29%;width:2.90%;height:2.40%;font-size:2.9cqw"><b>足</b></i><i data-k="text" data-w="3.38" style="left:2.89%;top:64.40%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>你</b></i><i data-k="text" data-w="3.38" style="left:6.27%;top:64.40%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>觉</b></i><i data-k="text" data-w="3.38" style="left:9.66%;top:64.40%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>得</b></i><i data-k="text" data-w="3.38" style="left:13.04%;top:64.40%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>自</b></i><i data-k="text" data-w="3.38" style="left:16.42%;top:64.40%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>己</b></i><i data-k="text" data-w="3.38" style="left:19.80%;top:64.40%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>还</b></i><i data-k="text" data-w="3.38" style="left:23.18%;top:64.40%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>应</b></i><i data-k="text" data-w="3.38" style="left:26.56%;top:64.40%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>在</b></i><i data-k="text" data-w="3.38" style="left:29.95%;top:64.40%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>哪</b></i><i data-k="text" data-w="3.38" style="left:33.33%;top:64.40%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>些</b></i><i data-k="text" data-w="3.38" style="left:36.71%;top:64.40%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>方</b></i><i data-k="text" data-w="3.38" style="left:40.09%;top:64.40%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>面</b></i><i data-k="text" data-w="3.38" style="left:43.47%;top:64.40%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>更</b></i><i data-k="text" data-w="3.38" style="left:46.85%;top:64.40%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>努</b></i><i data-k="text" data-w="3.38" style="left:50.23%;top:64.40%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>力</b></i><i data-k="text" data-w="3.38" style="left:53.62%;top:64.40%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>些</b></i><i data-k="text" data-w="3.38" style="left:57.00%;top:64.40%;width:3.38%;height:2.81%;font-size:3.38cqw"><b>？</b></i></span></figure>
 
 <div class="unit-nav">
   <div class="un-h"><b>本单元 · 复习与关联</b>
@@ -244,5 +279,96 @@
   if(mq.addEventListener){ mq.addEventListener('change', onMq); }
   else if(mq.addListener){ mq.addListener(onMq); }
 })();
+</script>
+<script id="math-tl-copy">
+
+(function () {
+  function tlEl(node) {
+    var el = node && (node.nodeType === 1 ? node : node.parentElement);
+    return el && el.closest ? el.closest('.tl') : null;
+  }
+  function hasOutsideText(range) {
+    var root = range.commonAncestorContainer;
+    var scope = root.nodeType === 1 ? root : root.parentElement;
+    if (!scope || !scope.ownerDocument) return false;
+    var walker = scope.ownerDocument.createTreeWalker(scope, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = walker.nextNode())) {
+      if (!n.nodeValue || !n.nodeValue.trim()) continue;
+      if (!range.intersectsNode(n)) continue;
+      var p = n.parentElement;
+      if (!p || !p.closest('.tl')) return true;
+    }
+    return false;
+  }
+  document.addEventListener('copy', function (e) {
+    var sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+    var range = sel.getRangeAt(0);
+    if (!tlEl(range.startContainer) && !tlEl(range.endContainer)) return;
+    if (hasOutsideText(range)) return; // 混合选择（图上字 + 图注/卡片）：交回浏览器原生复制
+    var out = [];
+    var all = document.querySelectorAll('.tl i');
+    for (var k = 0; k < all.length; k++) {
+      var i = all[k];
+      if (range.intersectsNode(i)) {
+        var t = i.textContent || '';
+        if (t) out.push(t);
+      }
+    }
+    if (!out.length) return;
+    e.preventDefault();
+    e.clipboardData.setData('text/plain', out.join(''));
+  }, true);
+})();
+
+
+(function () {
+  function align(fig) {
+    var img = fig.querySelector('img'), tl = fig.querySelector('.tl');
+    if (!img || !tl) return;
+    var fr = fig.getBoundingClientRect(), ir = img.getBoundingClientRect();
+    if (ir.width < 2 || ir.height < 2) return;
+    var cs = window.getComputedStyle(fig);
+    var bx = fr.left + parseFloat(cs.borderLeftWidth || '0');
+    var by = fr.top + parseFloat(cs.borderTopWidth || '0');
+    tl.style.left = (ir.left - bx) + 'px';
+    tl.style.top = (ir.top - by) + 'px';
+    tl.style.width = ir.width + 'px';
+    tl.style.height = ir.height + 'px';
+    tl.style.right = 'auto';
+    tl.style.bottom = 'auto';
+  }
+  var scheduled = false;
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () {
+      scheduled = false;
+      document.querySelectorAll('figure.has-tl').forEach(align);
+    });
+  }
+  function setup() {
+    var figs = document.querySelectorAll('figure.has-tl');
+    figs.forEach(function (fig) {
+      align(fig);
+      var img = fig.querySelector('img');
+      if (img) {
+        img.addEventListener('load', schedule);
+        if (window.ResizeObserver) {
+          var ro = new ResizeObserver(schedule);
+          ro.observe(fig);
+          ro.observe(img);
+        }
+      }
+    });
+    window.addEventListener('resize', schedule);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+  }
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', setup);
+  else setup();
+})();
+
 </script>
 </body></html>

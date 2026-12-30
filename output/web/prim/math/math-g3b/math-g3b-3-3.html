@@ -1,7 +1,42 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>3.3 周长 · 人教版 · 三年级下册 · EduAtlas</title>
-<link rel="stylesheet" href="../_base.css"></head><body>
+<link rel="stylesheet" href="../_base.css"><style id="math-tl-css">
+
+/* ===== 文本层：整页图上叠一层透明可选文字 =====
+   位置与字号都是相对页宽高的比例（字号用 cqh，容器就是这层本身），
+   所以图片随版心缩放时文字跟着缩放，不需要 JS 重算。 */
+figure.has-tl{position:relative}
+/* 图必须是块级：inline 图底部会留 descender 空隙，figure 就比图本身高，
+   文本层按百分比定位会整体被拉伸一点点，越往下偏得越多（一行字对不上就是这样来的）。 */
+figure.has-tl img{display:block}
+figure.has-tl .tl{position:absolute;inset:0;container-type:size;pointer-events:none;
+  z-index:2;overflow:hidden}
+/* 每个字一段：按 PDF 的 bbox 定宽高，flex 垂直居中把「基线偏差」抵掉。
+   只按 top + line-height:1 摆的话，字会比原图偏上半个字（ascent 不参与布局）。 */
+figure.has-tl .tl i{position:absolute;display:flex;align-items:center;justify-content:flex-start;
+  font-style:normal;line-height:1;white-space:nowrap;overflow:visible;
+  color:transparent;background:transparent;pointer-events:auto;
+  font-family:"Songti SC","Source Han Serif SC",SimSun,serif;
+  -webkit-user-select:text;user-select:text}
+figure.has-tl .tl i[data-k="pinyin"]{font-family:"Microsoft YaHei",sans-serif}
+/* 内层 b 是「自然宽度」的度量对象：系统字体比教材拼音字体宽一点，
+   chūn 会横着压到后面的 fēng 上，看着像多了一个字母。脚本按 data-w 把它压回原宽。 */
+figure.has-tl .tl i>b{font-weight:inherit;font-style:normal;display:inline-block;
+  transform-origin:0 50%;white-space:nowrap}
+body.tl-show figure.has-tl .tl i{color:#0b63b6;background:rgba(11,99,182,.10);
+  outline:1px dashed rgba(11,99,182,.45);outline-offset:1px}
+.tl-btn{margin-right:10px;font-size:12.5px;padding:3px 9px;border:1px solid var(--line);
+  border-radius:999px;background:#fff;color:var(--sub);cursor:pointer}
+.tl-btn[aria-pressed="true"]{border-color:#bfd8ef;background:#eef4fb;color:var(--blue)}
+@media print{body.tl-show figure.has-tl .tl i{color:transparent;background:transparent;outline:0}}
+
+
+/* 数学文本层：恢复教材图注入前的 inline 布局，让 figure 的 text-align:center 继续居中 */
+figure.has-tl img{display:inline}
+
+</style>
+</head><body>
 <div class="topbar"><div class="in"><b><a href="#">小学数学</a></b><span>人教版 · 三年级下册</span>
 <span style="color:#c9c9d0">/</span><span><a class="unit-link" href="math-g3b-u3.html" title="看本单元的单元目标、知识图谱、跨册来龙去脉">第三单元 长方形和正方形<span class="ul-i">单元页 ↗</span></a></span>
 <div class="right"><button class="print-btn" type="button" onclick="window.print()">打印本课时</button>3.3 周长</div></div></div>
@@ -12,12 +47,12 @@
 <div class="sec-meta">三年级下册 · 第三单元 长方形和正方形 · 教材 第 43 页</div>
 
 <p>用彩笔描出下面物品的边线。</p>
-<figure class="fig"><img src="img/g3b-3-3-1.webp" alt="树叶、三角板、课本、五角星等物品，用彩笔描出它们的边线" style="width:99%" width="1234" height="461"></figure>
+<figure class="has-tl fig"><img src="img/g3b-3-3-1.webp" alt="树叶、三角板、课本、五角星等物品，用彩笔描出它们的边线" style="width:99%" width="1234" height="461"><span class="tl" aria-hidden="true"><i data-k="text" data-w="0.40" style="left:17.81%;top:29.44%;width:0.40%;height:3.62%;font-size:0.65cqw"><b>0</b></i><i data-k="text" data-w="0.40" style="left:18.17%;top:29.44%;width:0.40%;height:3.62%;font-size:0.65cqw"><b>1</b></i><i data-k="text" data-w="0.40" style="left:19.51%;top:29.44%;width:0.40%;height:3.62%;font-size:0.65cqw"><b>9</b></i><i data-k="text" data-w="0.40" style="left:21.14%;top:29.44%;width:0.40%;height:3.62%;font-size:0.65cqw"><b>8</b></i><i data-k="text" data-w="0.40" style="left:22.72%;top:29.44%;width:0.40%;height:3.62%;font-size:0.65cqw"><b>7</b></i><i data-k="text" data-w="0.40" style="left:24.33%;top:29.44%;width:0.40%;height:3.62%;font-size:0.65cqw"><b>6</b></i><i data-k="text" data-w="0.40" style="left:25.92%;top:29.44%;width:0.40%;height:3.62%;font-size:0.65cqw"><b>5</b></i><i data-k="text" data-w="0.40" style="left:27.61%;top:29.44%;width:0.40%;height:3.62%;font-size:0.65cqw"><b>4</b></i><i data-k="text" data-w="0.40" style="left:29.14%;top:29.44%;width:0.40%;height:3.62%;font-size:0.65cqw"><b>3</b></i><i data-k="text" data-w="0.40" style="left:30.74%;top:29.44%;width:0.40%;height:3.62%;font-size:0.65cqw"><b>2</b></i><i data-k="text" data-w="0.40" style="left:32.39%;top:29.44%;width:0.40%;height:3.62%;font-size:0.65cqw"><b>1</b></i><i data-k="text" data-w="0.51" style="left:33.04%;top:29.44%;width:0.51%;height:3.63%;font-size:0.65cqw"><b>m</b></i><i data-k="text" data-w="0.40" style="left:33.55%;top:29.44%;width:0.40%;height:3.63%;font-size:0.65cqw"><b>c</b></i><i data-k="text" data-w="0.40" style="left:33.96%;top:29.44%;width:0.40%;height:3.62%;font-size:0.65cqw"><b>0</b></i></span></figure>
 <p class="figcap">沿着边线描一周</p>
 <a class="widget-card js-iv-card" href="interactive/math-g3b-3-3-perimeter.html?back=../math-g3b-3-3.html" target="_blank" rel="noopener"><span class="wc-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 22 8.5 12 15 2 8.5 12 2"/><polyline points="2 15.5 12 22 22 15.5"/></svg></span><span class="wc-main"><span class="wc-title">互动探究：描边线、量周长与展开线段</span><span class="wc-desc">描一描判断封闭图形；用绕线法和量边相加测周长；再把三角形、长方形的边展开成一条线段。</span></span><span class="wc-cta">打开互动课件<span aria-hidden="true">↗</span></span></a>
 <div class="concl">封闭图形一周的长度，是它的周长。</div>
 <p>你有办法知道上面这些图形的周长吗？</p>
-<figure class="fig"><img src="img/g3b-3-3-2.webp" alt="用线绕树叶一周再量线的长度；量出每条线段的长度再相加" style="width:99%" width="1096" height="477" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/g3b-3-3-2.webp" alt="用线绕树叶一周再量线的长度；量出每条线段的长度再相加" style="width:99%" width="1096" height="477" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="3.07" style="left:16.41%;top:15.57%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>可</b></i><i data-k="text" data-w="3.07" style="left:19.47%;top:15.57%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>以</b></i><i data-k="text" data-w="3.07" style="left:22.54%;top:15.57%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>用</b></i><i data-k="text" data-w="3.07" style="left:25.61%;top:15.57%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>线</b></i><i data-k="text" data-w="3.07" style="left:28.68%;top:15.57%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>绕</b></i><i data-k="text" data-w="3.07" style="left:31.75%;top:15.57%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>树</b></i><i data-k="text" data-w="3.07" style="left:34.82%;top:15.57%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>叶</b></i><i data-k="text" data-w="3.07" style="left:37.89%;top:15.57%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>一</b></i><i data-k="text" data-w="3.07" style="left:40.95%;top:15.57%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>周</b></i><i data-k="text" data-w="3.07" style="left:44.02%;top:15.57%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>，</b></i><i data-k="text" data-w="3.07" style="left:47.09%;top:15.57%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>再</b></i><i data-k="text" data-w="3.07" style="left:50.16%;top:15.57%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>量</b></i><i data-k="text" data-w="3.07" style="left:53.23%;top:15.57%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>出</b></i><i data-k="text" data-w="3.07" style="left:56.30%;top:15.57%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>线</b></i><i data-k="text" data-w="3.07" style="left:59.36%;top:15.57%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>的</b></i><i data-k="text" data-w="3.07" style="left:62.43%;top:15.57%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>长</b></i><i data-k="text" data-w="3.07" style="left:65.50%;top:15.57%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>度</b></i><i data-k="text" data-w="3.07" style="left:68.57%;top:15.57%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>。</b></i><i data-k="text" data-w="3.07" style="left:16.39%;top:77.89%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>可</b></i><i data-k="text" data-w="3.07" style="left:19.46%;top:77.89%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>以</b></i><i data-k="text" data-w="3.07" style="left:22.52%;top:77.89%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>量</b></i><i data-k="text" data-w="3.07" style="left:25.59%;top:77.89%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>出</b></i><i data-k="text" data-w="3.07" style="left:28.66%;top:77.89%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>每</b></i><i data-k="text" data-w="3.07" style="left:31.73%;top:77.89%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>一</b></i><i data-k="text" data-w="3.07" style="left:34.80%;top:77.89%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>条</b></i><i data-k="text" data-w="3.07" style="left:37.87%;top:77.89%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>线</b></i><i data-k="text" data-w="3.07" style="left:40.94%;top:77.89%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>段</b></i><i data-k="text" data-w="3.07" style="left:44.00%;top:77.89%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>的</b></i><i data-k="text" data-w="3.07" style="left:47.07%;top:77.89%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>长</b></i><i data-k="text" data-w="3.07" style="left:50.14%;top:77.89%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>度</b></i><i data-k="text" data-w="3.07" style="left:53.21%;top:77.89%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>再</b></i><i data-k="text" data-w="3.07" style="left:56.28%;top:77.89%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>相</b></i><i data-k="text" data-w="3.07" style="left:59.35%;top:77.89%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>加</b></i><i data-k="text" data-w="3.07" style="left:62.41%;top:77.89%;width:3.07%;height:7.70%;font-size:3.07cqw"><b>。</b></i></span></figure>
 <p class="figcap">绕线法　与　量边相加法</p>
 <p>可以用线绕树叶一周，再量出线的长度。也可以量出每一条线段的长度再相加。</p>
 <p>像三角形和长方形这样由线段围成的图形，还可以用圆规和直尺把它们的边画成首尾相接的一条线段，这条线段的长度就是它的周长。</p>
@@ -231,5 +266,96 @@
   if(mq.addEventListener){ mq.addEventListener('change', onMq); }
   else if(mq.addListener){ mq.addListener(onMq); }
 })();
+</script>
+<script id="math-tl-copy">
+
+(function () {
+  function tlEl(node) {
+    var el = node && (node.nodeType === 1 ? node : node.parentElement);
+    return el && el.closest ? el.closest('.tl') : null;
+  }
+  function hasOutsideText(range) {
+    var root = range.commonAncestorContainer;
+    var scope = root.nodeType === 1 ? root : root.parentElement;
+    if (!scope || !scope.ownerDocument) return false;
+    var walker = scope.ownerDocument.createTreeWalker(scope, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = walker.nextNode())) {
+      if (!n.nodeValue || !n.nodeValue.trim()) continue;
+      if (!range.intersectsNode(n)) continue;
+      var p = n.parentElement;
+      if (!p || !p.closest('.tl')) return true;
+    }
+    return false;
+  }
+  document.addEventListener('copy', function (e) {
+    var sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+    var range = sel.getRangeAt(0);
+    if (!tlEl(range.startContainer) && !tlEl(range.endContainer)) return;
+    if (hasOutsideText(range)) return; // 混合选择（图上字 + 图注/卡片）：交回浏览器原生复制
+    var out = [];
+    var all = document.querySelectorAll('.tl i');
+    for (var k = 0; k < all.length; k++) {
+      var i = all[k];
+      if (range.intersectsNode(i)) {
+        var t = i.textContent || '';
+        if (t) out.push(t);
+      }
+    }
+    if (!out.length) return;
+    e.preventDefault();
+    e.clipboardData.setData('text/plain', out.join(''));
+  }, true);
+})();
+
+
+(function () {
+  function align(fig) {
+    var img = fig.querySelector('img'), tl = fig.querySelector('.tl');
+    if (!img || !tl) return;
+    var fr = fig.getBoundingClientRect(), ir = img.getBoundingClientRect();
+    if (ir.width < 2 || ir.height < 2) return;
+    var cs = window.getComputedStyle(fig);
+    var bx = fr.left + parseFloat(cs.borderLeftWidth || '0');
+    var by = fr.top + parseFloat(cs.borderTopWidth || '0');
+    tl.style.left = (ir.left - bx) + 'px';
+    tl.style.top = (ir.top - by) + 'px';
+    tl.style.width = ir.width + 'px';
+    tl.style.height = ir.height + 'px';
+    tl.style.right = 'auto';
+    tl.style.bottom = 'auto';
+  }
+  var scheduled = false;
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () {
+      scheduled = false;
+      document.querySelectorAll('figure.has-tl').forEach(align);
+    });
+  }
+  function setup() {
+    var figs = document.querySelectorAll('figure.has-tl');
+    figs.forEach(function (fig) {
+      align(fig);
+      var img = fig.querySelector('img');
+      if (img) {
+        img.addEventListener('load', schedule);
+        if (window.ResizeObserver) {
+          var ro = new ResizeObserver(schedule);
+          ro.observe(fig);
+          ro.observe(img);
+        }
+      }
+    });
+    window.addEventListener('resize', schedule);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+  }
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', setup);
+  else setup();
+})();
+
 </script>
 </body></html>

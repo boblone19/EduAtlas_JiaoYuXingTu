@@ -1,7 +1,42 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>◆ 整理和复习 · 人教版 · 三年级上册 · EduAtlas</title>
-<link rel="stylesheet" href="../_base.css"></head><body>
+<link rel="stylesheet" href="../_base.css"><style id="math-tl-css">
+
+/* ===== 文本层：整页图上叠一层透明可选文字 =====
+   位置与字号都是相对页宽高的比例（字号用 cqh，容器就是这层本身），
+   所以图片随版心缩放时文字跟着缩放，不需要 JS 重算。 */
+figure.has-tl{position:relative}
+/* 图必须是块级：inline 图底部会留 descender 空隙，figure 就比图本身高，
+   文本层按百分比定位会整体被拉伸一点点，越往下偏得越多（一行字对不上就是这样来的）。 */
+figure.has-tl img{display:block}
+figure.has-tl .tl{position:absolute;inset:0;container-type:size;pointer-events:none;
+  z-index:2;overflow:hidden}
+/* 每个字一段：按 PDF 的 bbox 定宽高，flex 垂直居中把「基线偏差」抵掉。
+   只按 top + line-height:1 摆的话，字会比原图偏上半个字（ascent 不参与布局）。 */
+figure.has-tl .tl i{position:absolute;display:flex;align-items:center;justify-content:flex-start;
+  font-style:normal;line-height:1;white-space:nowrap;overflow:visible;
+  color:transparent;background:transparent;pointer-events:auto;
+  font-family:"Songti SC","Source Han Serif SC",SimSun,serif;
+  -webkit-user-select:text;user-select:text}
+figure.has-tl .tl i[data-k="pinyin"]{font-family:"Microsoft YaHei",sans-serif}
+/* 内层 b 是「自然宽度」的度量对象：系统字体比教材拼音字体宽一点，
+   chūn 会横着压到后面的 fēng 上，看着像多了一个字母。脚本按 data-w 把它压回原宽。 */
+figure.has-tl .tl i>b{font-weight:inherit;font-style:normal;display:inline-block;
+  transform-origin:0 50%;white-space:nowrap}
+body.tl-show figure.has-tl .tl i{color:#0b63b6;background:rgba(11,99,182,.10);
+  outline:1px dashed rgba(11,99,182,.45);outline-offset:1px}
+.tl-btn{margin-right:10px;font-size:12.5px;padding:3px 9px;border:1px solid var(--line);
+  border-radius:999px;background:#fff;color:var(--sub);cursor:pointer}
+.tl-btn[aria-pressed="true"]{border-color:#bfd8ef;background:#eef4fb;color:var(--blue)}
+@media print{body.tl-show figure.has-tl .tl i{color:transparent;background:transparent;outline:0}}
+
+
+/* 数学文本层：恢复教材图注入前的 inline 布局，让 figure 的 text-align:center 继续居中 */
+figure.has-tl img{display:inline}
+
+</style>
+</head><body>
 <div class="topbar"><div class="in"><b><a href="#">小学数学</a></b><span>人教版 · 三年级上册</span>
 <span style="color:#c9c9d0">/</span><span><a class="unit-link" href="math-g3a-u3.html" title="看本单元的单元目标、知识图谱、跨册来龙去脉">第三单元 毫米、分米和千米<span class="ul-i">单元页 ↗</span></a></span>
 <div class="right"><button class="print-btn" type="button" onclick="window.print()">打印本课时</button>◆ 整理和复习</div></div></div>
@@ -12,7 +47,7 @@
 <div class="sec-meta">三年级上册 · 第三单元 毫米、分米和千米 · 教材 第 29–30 页</div>
 
 <p>我们已经学习了哪些长度单位？请你填一填。</p>
-<figure class="fig"><img src="img/p29-table.webp" alt="长度单位与单位间进率的整理表：毫米、厘米、分米、米、千米" style="width:99%" width="1325" height="308"></figure>
+<figure class="has-tl fig"><img src="img/p29-table.webp" alt="长度单位与单位间进率的整理表：毫米、厘米、分米、米、千米" style="width:99%" width="1325" height="308"><span class="tl" aria-hidden="true"><i data-k="text" data-w="2.90" style="left:8.52%;top:20.78%;width:2.90%;height:13.63%;font-size:2.9cqw"><b>量</b></i><i data-k="text" data-w="2.90" style="left:44.52%;top:20.78%;width:2.90%;height:13.63%;font-size:2.9cqw"><b>计</b></i><i data-k="text" data-w="2.90" style="left:47.42%;top:20.78%;width:2.90%;height:13.63%;font-size:2.9cqw"><b>量</b></i><i data-k="text" data-w="2.90" style="left:50.32%;top:20.78%;width:2.90%;height:13.63%;font-size:2.9cqw"><b>单</b></i><i data-k="text" data-w="2.90" style="left:53.22%;top:20.78%;width:2.90%;height:13.63%;font-size:2.9cqw"><b>位</b></i><i data-k="text" data-w="2.90" style="left:56.11%;top:20.78%;width:2.90%;height:13.63%;font-size:2.9cqw"><b>及</b></i><i data-k="text" data-w="2.90" style="left:59.01%;top:20.78%;width:2.90%;height:13.63%;font-size:2.9cqw"><b>单</b></i><i data-k="text" data-w="2.90" style="left:61.91%;top:20.78%;width:2.90%;height:13.63%;font-size:2.9cqw"><b>位</b></i><i data-k="text" data-w="2.90" style="left:64.81%;top:20.78%;width:2.90%;height:13.63%;font-size:2.9cqw"><b>间</b></i><i data-k="text" data-w="2.90" style="left:67.71%;top:20.78%;width:2.90%;height:13.63%;font-size:2.9cqw"><b>的</b></i><i data-k="text" data-w="2.90" style="left:70.61%;top:20.78%;width:2.90%;height:13.63%;font-size:2.9cqw"><b>进</b></i><i data-k="text" data-w="2.90" style="left:73.51%;top:20.78%;width:2.90%;height:13.63%;font-size:2.9cqw"><b>率</b></i><i data-k="text" data-w="2.66" style="left:33.15%;top:54.32%;width:2.66%;height:12.49%;font-size:2.66cqw"><b>（</b></i><i data-k="text" data-w="2.66" style="left:39.79%;top:54.32%;width:2.66%;height:12.49%;font-size:2.66cqw"><b>）</b></i><i data-k="text" data-w="2.66" style="left:45.09%;top:54.32%;width:2.66%;height:12.49%;font-size:2.66cqw"><b>（</b></i><i data-k="text" data-w="2.66" style="left:51.73%;top:54.32%;width:2.66%;height:12.49%;font-size:2.66cqw"><b>）</b></i><i data-k="text" data-w="2.66" style="left:63.71%;top:54.32%;width:2.66%;height:12.49%;font-size:2.66cqw"><b>（</b></i><i data-k="text" data-w="2.66" style="left:70.35%;top:54.32%;width:2.66%;height:12.49%;font-size:2.66cqw"><b>）</b></i><i data-k="text" data-w="2.66" style="left:78.47%;top:54.32%;width:2.66%;height:12.49%;font-size:2.66cqw"><b>（</b></i><i data-k="text" data-w="2.66" style="left:85.11%;top:54.32%;width:2.66%;height:12.49%;font-size:2.66cqw"><b>）</b></i><i data-k="text" data-w="2.90" style="left:7.07%;top:61.38%;width:2.90%;height:13.63%;font-size:2.9cqw"><b>长</b></i><i data-k="text" data-w="2.90" style="left:9.97%;top:61.38%;width:2.90%;height:13.63%;font-size:2.9cqw"><b>度</b></i><i data-k="text" data-w="2.90" style="left:42.29%;top:61.47%;width:2.90%;height:13.63%;font-size:2.9cqw"><b>米</b></i><i data-k="text" data-w="2.90" style="left:72.83%;top:61.47%;width:2.90%;height:13.63%;font-size:2.9cqw"><b>厘</b></i><i data-k="text" data-w="2.90" style="left:75.73%;top:61.47%;width:2.90%;height:13.63%;font-size:2.9cqw"><b>米</b></i></span></figure>
 <h2 class="sub">成长小档案</h2>
 <p class="side">这一单元学习的毫米、分米和千米，与以前学习的厘米、米一样，都是人们规定好的度量长度的标准。</p>
 <p class="side">也可以自己选择一些长度作为度量标准，进行估测。</p>
@@ -31,7 +66,7 @@
 <p class="sub">（2）一条毛巾长7厘米。</p>
 <p class="sub">（3）小红家和奶奶家相距50千米，她最好步行去。</p>
 <p><span class="qno">4</span>从小军家到少年宫怎么走最近？要走多少米？把最近的路线描出来。</p>
-<figure class="fig"><img src="img/p30-route.webp" alt="小军家、超市、社区医院、少年宫、宾馆、街心花园之间的路线与距离" style="width:97%" width="1307" height="583" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/p30-route.webp" alt="小军家、超市、社区医院、少年宫、宾馆、街心花园之间的路线与距离" style="width:97%" width="1307" height="583" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="1.51" style="left:22.15%;top:6.57%;width:1.51%;height:12.34%;font-size:2.7cqw"><b>6</b></i><i data-k="text" data-w="1.51" style="left:23.66%;top:6.57%;width:1.51%;height:12.34%;font-size:2.7cqw"><b>0</b></i><i data-k="text" data-w="1.51" style="left:25.17%;top:6.57%;width:1.51%;height:12.34%;font-size:2.7cqw"><b>0</b></i><i data-k="text" data-w="2.70" style="left:27.35%;top:8.50%;width:2.70%;height:6.59%;font-size:2.7cqw"><b>米</b></i><i data-k="text" data-w="1.51" style="left:58.62%;top:6.57%;width:1.51%;height:12.34%;font-size:2.7cqw"><b>9</b></i><i data-k="text" data-w="1.51" style="left:60.13%;top:6.57%;width:1.51%;height:12.34%;font-size:2.7cqw"><b>0</b></i><i data-k="text" data-w="1.51" style="left:61.64%;top:6.57%;width:1.51%;height:12.34%;font-size:2.7cqw"><b>0</b></i><i data-k="text" data-w="2.70" style="left:63.83%;top:8.50%;width:2.70%;height:6.59%;font-size:2.7cqw"><b>米</b></i><i data-k="text" data-w="2.70" style="left:17.00%;top:22.07%;width:2.70%;height:6.59%;font-size:2.7cqw"><b>超</b></i><i data-k="text" data-w="2.70" style="left:19.70%;top:22.07%;width:2.70%;height:6.59%;font-size:2.7cqw"><b>市</b></i><i data-k="text" data-w="2.70" style="left:45.47%;top:22.07%;width:2.70%;height:6.59%;font-size:2.7cqw"><b>社</b></i><i data-k="text" data-w="2.70" style="left:48.17%;top:22.07%;width:2.70%;height:6.59%;font-size:2.7cqw"><b>区</b></i><i data-k="text" data-w="2.70" style="left:50.87%;top:22.07%;width:2.70%;height:6.59%;font-size:2.7cqw"><b>医</b></i><i data-k="text" data-w="2.70" style="left:53.56%;top:22.07%;width:2.70%;height:6.59%;font-size:2.7cqw"><b>院</b></i><i data-k="text" data-w="2.70" style="left:68.17%;top:22.07%;width:2.70%;height:6.59%;font-size:2.7cqw"><b>少</b></i><i data-k="text" data-w="2.70" style="left:70.87%;top:22.07%;width:2.70%;height:6.59%;font-size:2.7cqw"><b>年</b></i><i data-k="text" data-w="2.70" style="left:73.57%;top:22.07%;width:2.70%;height:6.59%;font-size:2.7cqw"><b>宫</b></i><i data-k="text" data-w="2.94" style="left:5.60%;top:30.57%;width:2.94%;height:6.04%;font-size:2.7cqw"><b>米</b></i><i data-k="text" data-w="2.94" style="left:86.37%;top:27.65%;width:2.94%;height:6.04%;font-size:2.7cqw"><b>米</b></i><i data-k="text" data-w="5.51" style="left:4.74%;top:38.13%;width:5.51%;height:3.38%;font-size:2.7cqw"><b>0</b></i><i data-k="text" data-w="2.94" style="left:35.66%;top:35.98%;width:2.94%;height:6.04%;font-size:2.7cqw"><b>米</b></i><i data-k="text" data-w="5.51" style="left:85.51%;top:35.20%;width:5.51%;height:3.38%;font-size:2.7cqw"><b>0</b></i><i data-k="text" data-w="5.51" style="left:85.51%;top:38.59%;width:5.51%;height:3.38%;font-size:2.7cqw"><b>0</b></i><i data-k="text" data-w="5.51" style="left:4.74%;top:41.51%;width:5.51%;height:3.38%;font-size:2.7cqw"><b>0</b></i><i data-k="text" data-w="5.51" style="left:4.74%;top:44.90%;width:5.51%;height:3.38%;font-size:2.7cqw"><b>5</b></i><i data-k="text" data-w="5.51" style="left:34.80%;top:43.54%;width:5.51%;height:3.38%;font-size:2.7cqw"><b>0</b></i><i data-k="text" data-w="5.51" style="left:85.51%;top:41.97%;width:5.51%;height:3.38%;font-size:2.7cqw"><b>3</b></i><i data-k="text" data-w="5.51" style="left:34.80%;top:46.92%;width:5.51%;height:3.38%;font-size:2.7cqw"><b>0</b></i><i data-k="text" data-w="5.51" style="left:34.80%;top:50.31%;width:5.51%;height:3.38%;font-size:2.7cqw"><b>5</b></i><i data-k="text" data-w="3.33" style="left:61.70%;top:51.37%;width:3.33%;height:7.85%;font-size:2.7cqw"><b>米</b></i><i data-k="text" data-w="2.80" style="left:56.45%;top:52.96%;width:2.80%;height:12.79%;font-size:2.7cqw"><b>9</b></i><i data-k="text" data-w="2.80" style="left:57.91%;top:52.15%;width:2.80%;height:12.79%;font-size:2.7cqw"><b>2</b></i><i data-k="text" data-w="2.80" style="left:59.38%;top:51.33%;width:2.80%;height:12.79%;font-size:2.7cqw"><b>0</b></i><i data-k="text" data-w="1.51" style="left:22.15%;top:61.39%;width:1.51%;height:12.34%;font-size:2.7cqw"><b>6</b></i><i data-k="text" data-w="1.51" style="left:23.66%;top:61.39%;width:1.51%;height:12.34%;font-size:2.7cqw"><b>0</b></i><i data-k="text" data-w="1.51" style="left:25.16%;top:61.39%;width:1.51%;height:12.34%;font-size:2.7cqw"><b>0</b></i><i data-k="text" data-w="2.70" style="left:27.27%;top:63.32%;width:2.70%;height:6.59%;font-size:2.7cqw"><b>米</b></i><i data-k="text" data-w="2.70" style="left:72.12%;top:61.88%;width:2.70%;height:6.59%;font-size:2.7cqw"><b>宾</b></i><i data-k="text" data-w="2.70" style="left:74.82%;top:61.88%;width:2.70%;height:6.59%;font-size:2.7cqw"><b>馆</b></i><i data-k="text" data-w="2.70" style="left:13.53%;top:76.11%;width:2.70%;height:6.59%;font-size:2.7cqw"><b>小</b></i><i data-k="text" data-w="2.70" style="left:16.22%;top:76.11%;width:2.70%;height:6.59%;font-size:2.7cqw"><b>军</b></i><i data-k="text" data-w="2.70" style="left:18.92%;top:76.11%;width:2.70%;height:6.59%;font-size:2.7cqw"><b>家</b></i><i data-k="text" data-w="2.70" style="left:47.90%;top:76.85%;width:2.70%;height:6.59%;font-size:2.7cqw"><b>街</b></i><i data-k="text" data-w="2.70" style="left:50.60%;top:76.85%;width:2.70%;height:6.59%;font-size:2.7cqw"><b>心</b></i><i data-k="text" data-w="2.70" style="left:53.30%;top:76.85%;width:2.70%;height:6.59%;font-size:2.7cqw"><b>花</b></i><i data-k="text" data-w="2.70" style="left:55.99%;top:76.85%;width:2.70%;height:6.59%;font-size:2.7cqw"><b>园</b></i></span></figure>
 <p><span class="qno">5</span>估计学校篮球场的长、宽各是多少。说一说你是怎样估的。</p>
 <p><span class="qno">6</span>小亮想知道一捆铁丝一共有多少米。请你帮助他设计一个研究方案，并写出主要步骤。</p>
 
@@ -50,4 +85,95 @@
 
 
 
+<script id="math-tl-copy">
+
+(function () {
+  function tlEl(node) {
+    var el = node && (node.nodeType === 1 ? node : node.parentElement);
+    return el && el.closest ? el.closest('.tl') : null;
+  }
+  function hasOutsideText(range) {
+    var root = range.commonAncestorContainer;
+    var scope = root.nodeType === 1 ? root : root.parentElement;
+    if (!scope || !scope.ownerDocument) return false;
+    var walker = scope.ownerDocument.createTreeWalker(scope, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = walker.nextNode())) {
+      if (!n.nodeValue || !n.nodeValue.trim()) continue;
+      if (!range.intersectsNode(n)) continue;
+      var p = n.parentElement;
+      if (!p || !p.closest('.tl')) return true;
+    }
+    return false;
+  }
+  document.addEventListener('copy', function (e) {
+    var sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+    var range = sel.getRangeAt(0);
+    if (!tlEl(range.startContainer) && !tlEl(range.endContainer)) return;
+    if (hasOutsideText(range)) return; // 混合选择（图上字 + 图注/卡片）：交回浏览器原生复制
+    var out = [];
+    var all = document.querySelectorAll('.tl i');
+    for (var k = 0; k < all.length; k++) {
+      var i = all[k];
+      if (range.intersectsNode(i)) {
+        var t = i.textContent || '';
+        if (t) out.push(t);
+      }
+    }
+    if (!out.length) return;
+    e.preventDefault();
+    e.clipboardData.setData('text/plain', out.join(''));
+  }, true);
+})();
+
+
+(function () {
+  function align(fig) {
+    var img = fig.querySelector('img'), tl = fig.querySelector('.tl');
+    if (!img || !tl) return;
+    var fr = fig.getBoundingClientRect(), ir = img.getBoundingClientRect();
+    if (ir.width < 2 || ir.height < 2) return;
+    var cs = window.getComputedStyle(fig);
+    var bx = fr.left + parseFloat(cs.borderLeftWidth || '0');
+    var by = fr.top + parseFloat(cs.borderTopWidth || '0');
+    tl.style.left = (ir.left - bx) + 'px';
+    tl.style.top = (ir.top - by) + 'px';
+    tl.style.width = ir.width + 'px';
+    tl.style.height = ir.height + 'px';
+    tl.style.right = 'auto';
+    tl.style.bottom = 'auto';
+  }
+  var scheduled = false;
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () {
+      scheduled = false;
+      document.querySelectorAll('figure.has-tl').forEach(align);
+    });
+  }
+  function setup() {
+    var figs = document.querySelectorAll('figure.has-tl');
+    figs.forEach(function (fig) {
+      align(fig);
+      var img = fig.querySelector('img');
+      if (img) {
+        img.addEventListener('load', schedule);
+        if (window.ResizeObserver) {
+          var ro = new ResizeObserver(schedule);
+          ro.observe(fig);
+          ro.observe(img);
+        }
+      }
+    });
+    window.addEventListener('resize', schedule);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+  }
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', setup);
+  else setup();
+})();
+
+</script>
 </body></html>

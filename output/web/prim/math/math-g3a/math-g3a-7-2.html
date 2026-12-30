@@ -1,7 +1,42 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>7.2 角的认识 · 人教版 · 三年级上册 · EduAtlas</title>
-<link rel="stylesheet" href="../_base.css"></head><body>
+<link rel="stylesheet" href="../_base.css"><style id="math-tl-css">
+
+/* ===== 文本层：整页图上叠一层透明可选文字 =====
+   位置与字号都是相对页宽高的比例（字号用 cqh，容器就是这层本身），
+   所以图片随版心缩放时文字跟着缩放，不需要 JS 重算。 */
+figure.has-tl{position:relative}
+/* 图必须是块级：inline 图底部会留 descender 空隙，figure 就比图本身高，
+   文本层按百分比定位会整体被拉伸一点点，越往下偏得越多（一行字对不上就是这样来的）。 */
+figure.has-tl img{display:block}
+figure.has-tl .tl{position:absolute;inset:0;container-type:size;pointer-events:none;
+  z-index:2;overflow:hidden}
+/* 每个字一段：按 PDF 的 bbox 定宽高，flex 垂直居中把「基线偏差」抵掉。
+   只按 top + line-height:1 摆的话，字会比原图偏上半个字（ascent 不参与布局）。 */
+figure.has-tl .tl i{position:absolute;display:flex;align-items:center;justify-content:flex-start;
+  font-style:normal;line-height:1;white-space:nowrap;overflow:visible;
+  color:transparent;background:transparent;pointer-events:auto;
+  font-family:"Songti SC","Source Han Serif SC",SimSun,serif;
+  -webkit-user-select:text;user-select:text}
+figure.has-tl .tl i[data-k="pinyin"]{font-family:"Microsoft YaHei",sans-serif}
+/* 内层 b 是「自然宽度」的度量对象：系统字体比教材拼音字体宽一点，
+   chūn 会横着压到后面的 fēng 上，看着像多了一个字母。脚本按 data-w 把它压回原宽。 */
+figure.has-tl .tl i>b{font-weight:inherit;font-style:normal;display:inline-block;
+  transform-origin:0 50%;white-space:nowrap}
+body.tl-show figure.has-tl .tl i{color:#0b63b6;background:rgba(11,99,182,.10);
+  outline:1px dashed rgba(11,99,182,.45);outline-offset:1px}
+.tl-btn{margin-right:10px;font-size:12.5px;padding:3px 9px;border:1px solid var(--line);
+  border-radius:999px;background:#fff;color:var(--sub);cursor:pointer}
+.tl-btn[aria-pressed="true"]{border-color:#bfd8ef;background:#eef4fb;color:var(--blue)}
+@media print{body.tl-show figure.has-tl .tl i{color:transparent;background:transparent;outline:0}}
+
+
+/* 数学文本层：恢复教材图注入前的 inline 布局，让 figure 的 text-align:center 继续居中 */
+figure.has-tl img{display:inline}
+
+</style>
+</head><body>
 <div class="topbar"><div class="in"><b><a href="#">小学数学</a></b><span>人教版 · 三年级上册</span>
 <span style="color:#c9c9d0">/</span><span><a class="unit-link" href="math-g3a-u7.html" title="看本单元的单元目标、知识图谱、跨册来龙去脉">第七单元 线和角<span class="ul-i">单元页 ↗</span></a></span>
 <div class="right"><button class="print-btn" type="button" onclick="window.print()">打印本课时</button>7.2 角的认识</div></div></div>
@@ -15,7 +50,7 @@
 <a class="widget-card js-iv-card" href="interactive/math-g3a-7-2-angle.html?back=../math-g3a-7-2.html" target="_blank" rel="noopener"><span class="wc-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 22 8.5 12 15 2 8.5 12 2"/><polyline points="2 15.5 12 22 22 15.5"/></svg></span><span class="wc-main"><span class="wc-title">动手做一做：角的认识</span><span class="wc-desc">点一点、看一看：认识角的顶点和两条边，用三角尺上的直角比出锐角、直角和钝角，再数一数长方形、正方形和直角三角形里的直角。</span></span><span class="wc-cta">打开互动课件<span aria-hidden="true">↗</span></span></a>
 <figure class="fig"><img src="img/p71-real.webp" alt="剪刀、钟面、三角尺三件实物，红色箭头分别指向从它们身上抽象出的三个角" style="width:79%" width="1056" height="544"></figure>
 <p>从一个点引出两条射线得到的图形是<em>角</em>。这个点是角的<em>顶点</em>，这两条射线是角的两条<em>边</em>。</p>
-<figure class="fig"><img src="img/p71-part.webp" alt="一个角：顶点处有两条边，角内标着 1，顶点、两条边分别用文字标出" style="width:38%" width="516" height="288" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/p71-part.webp" alt="一个角：顶点处有两条边，角内标着 1，顶点、两条边分别用文字标出" style="width:38%" width="516" height="288" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="10.68" style="left:44.03%;top:32.54%;width:10.68%;height:19.45%;font-size:7.45cqw"><b>边</b></i><i data-k="text" data-w="7.45" style="left:18.53%;top:71.43%;width:7.45%;height:14.53%;font-size:7.45cqw"><b>顶</b></i><i data-k="text" data-w="7.45" style="left:25.98%;top:71.43%;width:7.45%;height:14.53%;font-size:7.45cqw"><b>点</b></i><i data-k="text" data-w="4.11" style="left:44.66%;top:62.27%;width:4.11%;height:21.76%;font-size:7.45cqw"><b>1</b></i><i data-k="text" data-w="7.45" style="left:62.25%;top:81.72%;width:7.45%;height:14.53%;font-size:7.45cqw"><b>边</b></i></span></figure>
 <p>角通常用符号“∠”来表示，上面的图里这个角可以记作“∠1”。</p>
 <p>打开折扇，看看角有什么变化。</p>
 <p class="side">张口越大，角越大。</p>
@@ -32,14 +67,14 @@
 <p>你能用纸折一个直角吗？</p>
 <figure class="fig"><img src="img/p72-fold.webp" alt="用一张圆纸折出直角的三步：对折一次，再对折一次，展开一角就是直角" style="width:75%" width="1015" height="212" loading="lazy"></figure>
 <div class="example"><p><span class="no">2</span><span class="stem">可以用三角尺画直角。</span></p></div>
-<figure class="fig"><img src="img/p72-drawright.webp" alt="用三角尺画直角三步：先画一个点，把三角尺的直角顶点对准这个点，沿两条直角边画出直角并标上直角符号" style="width:71%" width="960" height="222" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/p72-drawright.webp" alt="用三角尺画直角三步：先画一个点，把三角尺的直角顶点对准这个点，沿两条直角边画出直角并标上直角符号" style="width:71%" width="960" height="222" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="4.67" style="left:-1.21%;top:-10.50%;width:4.67%;height:22.12%;font-size:4.67cqw"><b>可</b></i><i data-k="text" data-w="4.67" style="left:3.46%;top:-10.50%;width:4.67%;height:22.12%;font-size:4.67cqw"><b>以</b></i><i data-k="text" data-w="4.67" style="left:8.13%;top:-10.50%;width:4.67%;height:22.12%;font-size:4.67cqw"><b>用</b></i><i data-k="text" data-w="4.67" style="left:12.79%;top:-10.50%;width:4.67%;height:22.12%;font-size:4.67cqw"><b>三</b></i><i data-k="text" data-w="4.67" style="left:17.46%;top:-10.50%;width:4.67%;height:22.12%;font-size:4.67cqw"><b>角</b></i><i data-k="text" data-w="4.67" style="left:22.13%;top:-10.50%;width:4.67%;height:22.12%;font-size:4.67cqw"><b>尺</b></i><i data-k="text" data-w="4.67" style="left:26.79%;top:-10.50%;width:4.67%;height:22.12%;font-size:4.67cqw"><b>画</b></i><i data-k="text" data-w="4.67" style="left:31.46%;top:-10.50%;width:4.67%;height:22.12%;font-size:4.67cqw"><b>直</b></i><i data-k="text" data-w="4.67" style="left:36.13%;top:-10.50%;width:4.67%;height:22.12%;font-size:4.67cqw"><b>角</b></i><i data-k="text" data-w="4.67" style="left:40.79%;top:-10.50%;width:4.67%;height:22.12%;font-size:4.67cqw"><b>。</b></i></span></figure>
 <p class="step">做一做</p>
 <p class="sub">（1）课桌面可以看作什么图形？这个图形中有直角吗？</p>
 <p class="sub">（2）数一数下面的图形中各有几个直角。</p>
 <figure class="fig"><img src="img/p73-shapes.webp" alt="长方形、正方形、直角三角形三个图形" style="width:80%" width="1079" height="154" loading="lazy"></figure>
 <div class="example"><p><span class="no">3</span><span class="stem">用三角尺上的直角比一比。</span></p></div>
 <figure class="fig"><img src="img/p73-flag.webp" alt="中国少年先锋队中队旗与红领巾，上面标出需要比较的角" style="width:84%" width="1127" height="318" loading="lazy"></figure>
-<figure class="fig"><img src="img/p73-three.webp" alt="三组对比：锐角比直角小、直角、钝角比直角大，每组都用三角尺的直角叠放比较" style="width:71%" width="958" height="327" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/p73-three.webp" alt="三组对比：锐角比直角小、直角、钝角比直角大，每组都用三角尺的直角叠放比较" style="width:71%" width="958" height="327" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="4.01" style="left:-0.63%;top:0.79%;width:4.01%;height:12.82%;font-size:4.01cqw"><b>少</b></i><i data-k="text" data-w="4.01" style="left:3.39%;top:0.79%;width:4.01%;height:12.82%;font-size:4.01cqw"><b>年</b></i><i data-k="text" data-w="4.01" style="left:7.40%;top:0.79%;width:4.01%;height:12.82%;font-size:4.01cqw"><b>先</b></i><i data-k="text" data-w="4.01" style="left:11.41%;top:0.79%;width:4.01%;height:12.82%;font-size:4.01cqw"><b>锋</b></i><i data-k="text" data-w="4.01" style="left:15.43%;top:0.79%;width:4.01%;height:12.82%;font-size:4.01cqw"><b>队</b></i><i data-k="text" data-w="4.01" style="left:19.44%;top:0.79%;width:4.01%;height:12.82%;font-size:4.01cqw"><b>中</b></i><i data-k="text" data-w="4.01" style="left:23.45%;top:0.79%;width:4.01%;height:12.82%;font-size:4.01cqw"><b>队</b></i><i data-k="text" data-w="4.01" style="left:27.47%;top:0.79%;width:4.01%;height:12.82%;font-size:4.01cqw"><b>旗</b></i><i data-k="text" data-w="4.01" style="left:86.95%;top:1.88%;width:4.01%;height:12.82%;font-size:4.01cqw"><b>红</b></i><i data-k="text" data-w="4.01" style="left:90.96%;top:1.88%;width:4.01%;height:12.82%;font-size:4.01cqw"><b>领</b></i><i data-k="text" data-w="4.01" style="left:94.98%;top:1.88%;width:4.01%;height:12.82%;font-size:4.01cqw"><b>巾</b></i><i data-k="text" data-w="0.81" style="left:19.91%;top:42.17%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>9</b></i><i data-k="text" data-w="0.81" style="left:20.55%;top:40.32%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>1</b></i><i data-k="text" data-w="0.81" style="left:20.72%;top:39.82%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>0</b></i><i data-k="text" data-w="0.81" style="left:46.22%;top:40.44%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>0</b></i><i data-k="text" data-w="0.53" style="left:46.52%;top:41.39%;width:0.53%;height:1.56%;font-size:0.29cqw"><b>c</b></i><i data-k="text" data-w="0.58" style="left:46.62%;top:41.70%;width:0.58%;height:1.71%;font-size:0.29cqw"><b>m</b></i><i data-k="text" data-w="0.81" style="left:46.97%;top:42.62%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>1</b></i><i data-k="text" data-w="0.81" style="left:86.89%;top:40.17%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>0</b></i><i data-k="text" data-w="0.53" style="left:87.18%;top:41.13%;width:0.53%;height:1.56%;font-size:0.29cqw"><b>c</b></i><i data-k="text" data-w="0.58" style="left:87.29%;top:41.44%;width:0.58%;height:1.71%;font-size:0.29cqw"><b>m</b></i><i data-k="text" data-w="0.81" style="left:87.63%;top:42.35%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>1</b></i><i data-k="text" data-w="0.81" style="left:18.39%;top:46.63%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>7</b></i><i data-k="text" data-w="0.81" style="left:19.14%;top:44.43%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>8</b></i><i data-k="text" data-w="0.81" style="left:47.75%;top:44.90%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>2</b></i><i data-k="text" data-w="0.81" style="left:48.51%;top:47.13%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>3</b></i><i data-k="text" data-w="0.81" style="left:88.41%;top:44.64%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>2</b></i><i data-k="text" data-w="0.81" style="left:89.17%;top:46.87%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>3</b></i><i data-k="text" data-w="0.81" style="left:16.88%;top:51.07%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>5</b></i><i data-k="text" data-w="0.81" style="left:17.63%;top:48.86%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>6</b></i><i data-k="text" data-w="0.81" style="left:49.23%;top:49.24%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>4</b></i><i data-k="text" data-w="0.81" style="left:50.03%;top:51.59%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>5</b></i><i data-k="text" data-w="0.81" style="left:89.90%;top:48.98%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>4</b></i><i data-k="text" data-w="0.81" style="left:90.70%;top:51.33%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>5</b></i><i data-k="text" data-w="0.81" style="left:15.35%;top:55.54%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>3</b></i><i data-k="text" data-w="0.81" style="left:16.07%;top:53.42%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>4</b></i><i data-k="text" data-w="0.81" style="left:50.78%;top:53.81%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>6</b></i><i data-k="text" data-w="0.81" style="left:51.54%;top:56.03%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>7</b></i><i data-k="text" data-w="0.81" style="left:91.45%;top:53.54%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>6</b></i><i data-k="text" data-w="0.81" style="left:92.21%;top:55.77%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>7</b></i><i data-k="text" data-w="0.81" style="left:13.07%;top:62.23%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>0</b></i><i data-k="text" data-w="0.53" style="left:13.40%;top:62.19%;width:0.53%;height:1.56%;font-size:0.29cqw"><b>c</b></i><i data-k="text" data-w="0.58" style="left:13.50%;top:61.72%;width:0.58%;height:1.71%;font-size:0.29cqw"><b>m</b></i><i data-k="text" data-w="0.81" style="left:13.81%;top:60.05%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>1</b></i><i data-k="text" data-w="0.81" style="left:14.59%;top:57.77%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>2</b></i><i data-k="text" data-w="0.81" style="left:52.30%;top:58.23%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>8</b></i><i data-k="text" data-w="0.81" style="left:53.07%;top:60.49%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>9</b></i><i data-k="text" data-w="0.81" style="left:53.70%;top:62.35%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>1</b></i><i data-k="text" data-w="0.81" style="left:53.87%;top:62.85%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>0</b></i><i data-k="text" data-w="0.81" style="left:92.96%;top:57.97%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>8</b></i><i data-k="text" data-w="0.81" style="left:93.73%;top:60.23%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>9</b></i><i data-k="text" data-w="0.81" style="left:94.37%;top:62.09%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>1</b></i><i data-k="text" data-w="0.81" style="left:94.54%;top:62.59%;width:0.81%;height:2.37%;font-size:0.44cqw"><b>0</b></i><i data-k="text" data-w="4.68" style="left:8.31%;top:69.11%;width:4.68%;height:14.96%;font-size:4.68cqw"><b>锐</b></i><i data-k="text" data-w="4.68" style="left:12.99%;top:69.11%;width:4.68%;height:14.96%;font-size:4.68cqw"><b>角</b></i><i data-k="text" data-w="4.68" style="left:49.23%;top:69.11%;width:4.68%;height:14.96%;font-size:4.68cqw"><b>直</b></i><i data-k="text" data-w="4.68" style="left:53.92%;top:69.11%;width:4.68%;height:14.96%;font-size:4.68cqw"><b>角</b></i><i data-k="text" data-w="4.68" style="left:85.31%;top:69.11%;width:4.68%;height:14.96%;font-size:4.68cqw"><b>钝</b></i><i data-k="text" data-w="4.68" style="left:89.99%;top:69.11%;width:4.68%;height:14.96%;font-size:4.68cqw"><b>角</b></i><i data-k="text" data-w="4.01" style="left:4.97%;top:89.71%;width:4.01%;height:12.82%;font-size:4.01cqw"><b>比</b></i><i data-k="text" data-w="4.01" style="left:8.98%;top:89.71%;width:4.01%;height:12.82%;font-size:4.01cqw"><b>直</b></i><i data-k="text" data-w="4.01" style="left:12.99%;top:89.71%;width:4.01%;height:12.82%;font-size:4.01cqw"><b>角</b></i><i data-k="text" data-w="4.01" style="left:17.01%;top:89.71%;width:4.01%;height:12.82%;font-size:4.01cqw"><b>小</b></i><i data-k="text" data-w="4.01" style="left:81.97%;top:89.71%;width:4.01%;height:12.82%;font-size:4.01cqw"><b>比</b></i><i data-k="text" data-w="4.01" style="left:85.98%;top:89.71%;width:4.01%;height:12.82%;font-size:4.01cqw"><b>直</b></i><i data-k="text" data-w="4.01" style="left:89.99%;top:89.71%;width:4.01%;height:12.82%;font-size:4.01cqw"><b>角</b></i><i data-k="text" data-w="4.01" style="left:94.01%;top:89.71%;width:4.01%;height:12.82%;font-size:4.01cqw"><b>大</b></i></span></figure>
 <div class="concl"><b>锐角</b>比直角小，<b>钝角</b>比直角大。</div>
 <p>找一找哪些物体上有锐角、直角或钝角。</p>
 <p class="side">每个三角尺上都有两个锐角……</p>
@@ -253,5 +288,96 @@
   if(mq.addEventListener){ mq.addEventListener('change', onMq); }
   else if(mq.addListener){ mq.addListener(onMq); }
 })();
+</script>
+<script id="math-tl-copy">
+
+(function () {
+  function tlEl(node) {
+    var el = node && (node.nodeType === 1 ? node : node.parentElement);
+    return el && el.closest ? el.closest('.tl') : null;
+  }
+  function hasOutsideText(range) {
+    var root = range.commonAncestorContainer;
+    var scope = root.nodeType === 1 ? root : root.parentElement;
+    if (!scope || !scope.ownerDocument) return false;
+    var walker = scope.ownerDocument.createTreeWalker(scope, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = walker.nextNode())) {
+      if (!n.nodeValue || !n.nodeValue.trim()) continue;
+      if (!range.intersectsNode(n)) continue;
+      var p = n.parentElement;
+      if (!p || !p.closest('.tl')) return true;
+    }
+    return false;
+  }
+  document.addEventListener('copy', function (e) {
+    var sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+    var range = sel.getRangeAt(0);
+    if (!tlEl(range.startContainer) && !tlEl(range.endContainer)) return;
+    if (hasOutsideText(range)) return; // 混合选择（图上字 + 图注/卡片）：交回浏览器原生复制
+    var out = [];
+    var all = document.querySelectorAll('.tl i');
+    for (var k = 0; k < all.length; k++) {
+      var i = all[k];
+      if (range.intersectsNode(i)) {
+        var t = i.textContent || '';
+        if (t) out.push(t);
+      }
+    }
+    if (!out.length) return;
+    e.preventDefault();
+    e.clipboardData.setData('text/plain', out.join(''));
+  }, true);
+})();
+
+
+(function () {
+  function align(fig) {
+    var img = fig.querySelector('img'), tl = fig.querySelector('.tl');
+    if (!img || !tl) return;
+    var fr = fig.getBoundingClientRect(), ir = img.getBoundingClientRect();
+    if (ir.width < 2 || ir.height < 2) return;
+    var cs = window.getComputedStyle(fig);
+    var bx = fr.left + parseFloat(cs.borderLeftWidth || '0');
+    var by = fr.top + parseFloat(cs.borderTopWidth || '0');
+    tl.style.left = (ir.left - bx) + 'px';
+    tl.style.top = (ir.top - by) + 'px';
+    tl.style.width = ir.width + 'px';
+    tl.style.height = ir.height + 'px';
+    tl.style.right = 'auto';
+    tl.style.bottom = 'auto';
+  }
+  var scheduled = false;
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () {
+      scheduled = false;
+      document.querySelectorAll('figure.has-tl').forEach(align);
+    });
+  }
+  function setup() {
+    var figs = document.querySelectorAll('figure.has-tl');
+    figs.forEach(function (fig) {
+      align(fig);
+      var img = fig.querySelector('img');
+      if (img) {
+        img.addEventListener('load', schedule);
+        if (window.ResizeObserver) {
+          var ro = new ResizeObserver(schedule);
+          ro.observe(fig);
+          ro.observe(img);
+        }
+      }
+    });
+    window.addEventListener('resize', schedule);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+  }
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', setup);
+  else setup();
+})();
+
 </script>
 </body></html>

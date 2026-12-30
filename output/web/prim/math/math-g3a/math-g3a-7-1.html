@@ -1,7 +1,42 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>7.1 线段、射线、直线 · 人教版 · 三年级上册 · EduAtlas</title>
-<link rel="stylesheet" href="../_base.css"></head><body>
+<link rel="stylesheet" href="../_base.css"><style id="math-tl-css">
+
+/* ===== 文本层：整页图上叠一层透明可选文字 =====
+   位置与字号都是相对页宽高的比例（字号用 cqh，容器就是这层本身），
+   所以图片随版心缩放时文字跟着缩放，不需要 JS 重算。 */
+figure.has-tl{position:relative}
+/* 图必须是块级：inline 图底部会留 descender 空隙，figure 就比图本身高，
+   文本层按百分比定位会整体被拉伸一点点，越往下偏得越多（一行字对不上就是这样来的）。 */
+figure.has-tl img{display:block}
+figure.has-tl .tl{position:absolute;inset:0;container-type:size;pointer-events:none;
+  z-index:2;overflow:hidden}
+/* 每个字一段：按 PDF 的 bbox 定宽高，flex 垂直居中把「基线偏差」抵掉。
+   只按 top + line-height:1 摆的话，字会比原图偏上半个字（ascent 不参与布局）。 */
+figure.has-tl .tl i{position:absolute;display:flex;align-items:center;justify-content:flex-start;
+  font-style:normal;line-height:1;white-space:nowrap;overflow:visible;
+  color:transparent;background:transparent;pointer-events:auto;
+  font-family:"Songti SC","Source Han Serif SC",SimSun,serif;
+  -webkit-user-select:text;user-select:text}
+figure.has-tl .tl i[data-k="pinyin"]{font-family:"Microsoft YaHei",sans-serif}
+/* 内层 b 是「自然宽度」的度量对象：系统字体比教材拼音字体宽一点，
+   chūn 会横着压到后面的 fēng 上，看着像多了一个字母。脚本按 data-w 把它压回原宽。 */
+figure.has-tl .tl i>b{font-weight:inherit;font-style:normal;display:inline-block;
+  transform-origin:0 50%;white-space:nowrap}
+body.tl-show figure.has-tl .tl i{color:#0b63b6;background:rgba(11,99,182,.10);
+  outline:1px dashed rgba(11,99,182,.45);outline-offset:1px}
+.tl-btn{margin-right:10px;font-size:12.5px;padding:3px 9px;border:1px solid var(--line);
+  border-radius:999px;background:#fff;color:var(--sub);cursor:pointer}
+.tl-btn[aria-pressed="true"]{border-color:#bfd8ef;background:#eef4fb;color:var(--blue)}
+@media print{body.tl-show figure.has-tl .tl i{color:transparent;background:transparent;outline:0}}
+
+
+/* 数学文本层：恢复教材图注入前的 inline 布局，让 figure 的 text-align:center 继续居中 */
+figure.has-tl img{display:inline}
+
+</style>
+</head><body>
 <div class="topbar"><div class="in"><b><a href="#">小学数学</a></b><span>人教版 · 三年级上册</span>
 <span style="color:#c9c9d0">/</span><span><a class="unit-link" href="math-g3a-u7.html" title="看本单元的单元目标、知识图谱、跨册来龙去脉">第七单元 线和角<span class="ul-i">单元页 ↗</span></a></span>
 <div class="right"><button class="print-btn" type="button" onclick="window.print()">打印本课时</button>7.1 线段、射线、直线</div></div></div>
@@ -55,29 +90,29 @@
 <table class="qtable plain"><tr><td><b>名称</b></td><td><b>端点</b></td><td><b>能不能量出长度</b></td><td><b>表示方法</b></td></tr><tr><td>线段</td><td>两个端点</td><td>可以量出长度</td><td>线段 AB</td></tr><tr><td>射线</td><td>一个端点</td><td>不能量出长度</td><td>射线 AB</td></tr><tr><td>直线</td><td>没有端点</td><td>不能量出长度</td><td>直线 AB 或直线 <span class="ltr">l</span></td></tr></table>
 </div>
 <div class="example"><p><span class="no">1</span><span class="stem">小明上学有几条路？哪条路最近？</span></p></div>
-<figure class="fig"><img src="img/p67-route.webp" alt="小明上学的路线图：小明家、邮局、学校、商店四个地点，家到学校有三条路可走" style="width:61%" width="820" height="443" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/p67-route.webp" alt="小明上学的路线图：小明家、邮局、学校、商店四个地点，家到学校有三条路可走" style="width:61%" width="820" height="443" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="4.69" style="left:45.44%;top:5.64%;width:4.69%;height:9.48%;font-size:4.69cqw"><b>邮</b></i><i data-k="text" data-w="4.69" style="left:50.13%;top:5.64%;width:4.69%;height:9.48%;font-size:4.69cqw"><b>局</b></i><i data-k="text" data-w="4.69" style="left:0.83%;top:46.72%;width:4.69%;height:9.48%;font-size:4.69cqw"><b>小</b></i><i data-k="text" data-w="4.69" style="left:5.52%;top:46.72%;width:4.69%;height:9.48%;font-size:4.69cqw"><b>明</b></i><i data-k="text" data-w="4.69" style="left:10.21%;top:46.72%;width:4.69%;height:9.48%;font-size:4.69cqw"><b>家</b></i><i data-k="text" data-w="4.69" style="left:86.62%;top:46.72%;width:4.69%;height:9.48%;font-size:4.69cqw"><b>学</b></i><i data-k="text" data-w="4.69" style="left:91.31%;top:46.72%;width:4.69%;height:9.48%;font-size:4.69cqw"><b>校</b></i><i data-k="text" data-w="4.69" style="left:43.39%;top:86.77%;width:4.69%;height:9.48%;font-size:4.69cqw"><b>商</b></i><i data-k="text" data-w="4.69" style="left:48.07%;top:86.77%;width:4.69%;height:9.48%;font-size:4.69cqw"><b>店</b></i></span></figure>
 <div class="concl">两点间所有连线中线段最短，这条线段的长度叫作<b>两点间的距离</b>。</div>
 <p class="step">做一做</p>
 <p>下面的图形，（　　）是线段，（　　）是射线，（　　）是直线。</p>
-<figure class="fig"><img src="img/p67-six.webp" alt="六个图形：①一条带一个端点的线 ②线段 ③一段圆弧 ④一条带两个端点的竖线 ⑤一条带一个端点的斜线 ⑥一条曲线" style="width:88%" width="1182" height="353" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/p67-six.webp" alt="六个图形：①一条带一个端点的线 ②线段 ③一段圆弧 ④一条带两个端点的竖线 ⑤一条带一个端点的斜线 ⑥一条曲线" style="width:88%" width="1182" height="353" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="3.25" style="left:7.92%;top:86.09%;width:3.25%;height:11.89%;font-size:3.25cqw"><b>①</b></i><i data-k="text" data-w="3.25" style="left:22.62%;top:85.74%;width:3.25%;height:11.89%;font-size:3.25cqw"><b>②</b></i><i data-k="text" data-w="3.25" style="left:41.78%;top:86.09%;width:3.25%;height:11.89%;font-size:3.25cqw"><b>③</b></i><i data-k="text" data-w="3.25" style="left:55.63%;top:86.09%;width:3.25%;height:11.89%;font-size:3.25cqw"><b>④</b></i><i data-k="text" data-w="3.25" style="left:70.95%;top:86.09%;width:3.25%;height:11.89%;font-size:3.25cqw"><b>⑤</b></i><i data-k="text" data-w="3.25" style="left:87.43%;top:86.09%;width:3.25%;height:11.89%;font-size:3.25cqw"><b>⑥</b></i></span></figure>
 <p>李叔叔要从家去超市，走哪条路最近？</p>
-<figure class="fig"><img src="img/p67-three.webp" alt="家到超市的三条路：①向上绕的弧线 ②直的线段 ③向下绕的折线" style="width:58%" width="775" height="327" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/p67-three.webp" alt="家到超市的三条路：①向上绕的弧线 ②直的线段 ③向下绕的折线" style="width:58%" width="775" height="327" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="4.96" style="left:54.60%;top:3.16%;width:4.96%;height:12.82%;font-size:4.96cqw"><b>①</b></i><i data-k="text" data-w="4.96" style="left:54.60%;top:39.60%;width:4.96%;height:12.82%;font-size:4.96cqw"><b>②</b></i><i data-k="text" data-w="4.96" style="left:8.32%;top:47.41%;width:4.96%;height:12.82%;font-size:4.96cqw"><b>家</b></i><i data-k="text" data-w="4.96" style="left:89.49%;top:47.41%;width:4.96%;height:12.82%;font-size:4.96cqw"><b>超</b></i><i data-k="text" data-w="4.96" style="left:94.45%;top:47.41%;width:4.96%;height:12.82%;font-size:4.96cqw"><b>市</b></i><i data-k="text" data-w="4.96" style="left:54.60%;top:65.91%;width:4.96%;height:12.82%;font-size:4.96cqw"><b>③</b></i></span></figure>
 <div class="example"><p><span class="no">2</span><span class="stem">怎样比较右面两条线段的长短？</span></p></div>
-<figure class="fig"><img src="img/p68-seg2.webp" alt="两条线段：虚线画的 AB 与实线画的 CD，AB 略短且倾斜" style="width:39%" width="432" height="225" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/p68-seg2.webp" alt="两条线段：虚线画的 AB 与实线画的 CD，AB 略短且倾斜" style="width:39%" width="432" height="225" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="5.43" style="left:65.88%;top:9.13%;width:5.43%;height:22.80%;font-size:8.89cqw"><b>B</b></i><i data-k="text" data-w="5.43" style="left:19.59%;top:30.46%;width:5.43%;height:22.80%;font-size:8.89cqw"><b>A</b></i><i data-k="text" data-w="5.93" style="left:19.26%;top:67.84%;width:5.93%;height:22.80%;font-size:8.89cqw"><b>C</b></i><i data-k="text" data-w="6.42" style="left:65.39%;top:67.84%;width:6.42%;height:22.80%;font-size:8.89cqw"><b>D</b></i></span></figure>
 <p class="side">用尺子分别量出它们的长度，再进行比较。</p>
 <p class="side">不用尺子测量长度，还有其他办法进行比较吗？</p>
 <p>圆规是用来画圆的工具，也可以用它量出同样长度的线段。</p>
-<figure class="fig"><img src="img/p68-compass.webp" alt="用圆规比线段长短的两步：先把有针尖的脚固定在 AB 的端点 A 上，另一只脚落在 B 处；再把针尖固定在 CD 的端点 C 上，转动后另一只脚落在 D 的右侧" style="width:88%" width="1178" height="641" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/p68-compass.webp" alt="用圆规比线段长短的两步：先把有针尖的脚固定在 AB 的端点 A 上，另一只脚落在 B 处；再把针尖固定在 CD 的端点 C 上，转动后另一只脚落在 D 的右侧" style="width:88%" width="1178" height="641" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="3.05" style="left:25.60%;top:33.84%;width:3.05%;height:8.66%;font-size:3.26cqw"><b>B</b></i><i data-k="text" data-w="1.99" style="left:67.44%;top:34.11%;width:1.99%;height:7.98%;font-size:3.26cqw"><b>A</b></i><i data-k="text" data-w="1.99" style="left:80.81%;top:32.67%;width:1.99%;height:9.71%;font-size:3.26cqw"><b>B</b></i><i data-k="text" data-w="3.05" style="left:11.15%;top:40.96%;width:3.05%;height:8.66%;font-size:3.26cqw"><b>A</b></i><i data-k="text" data-w="2.17" style="left:67.32%;top:40.21%;width:2.17%;height:7.98%;font-size:3.26cqw"><b>C</b></i><i data-k="text" data-w="2.35" style="left:85.32%;top:40.21%;width:2.35%;height:7.98%;font-size:3.26cqw"><b>D</b></i><i data-k="text" data-w="3.26" style="left:7.20%;top:63.42%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>先</b></i><i data-k="text" data-w="3.26" style="left:10.57%;top:63.42%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>将</b></i><i data-k="text" data-w="3.26" style="left:13.94%;top:63.42%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>有</b></i><i data-k="text" data-w="3.26" style="left:17.31%;top:63.42%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>针</b></i><i data-k="text" data-w="3.26" style="left:20.69%;top:63.42%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>尖</b></i><i data-k="text" data-w="3.26" style="left:24.06%;top:63.42%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>的</b></i><i data-k="text" data-w="3.26" style="left:27.43%;top:63.42%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>脚</b></i><i data-k="text" data-w="3.26" style="left:30.80%;top:63.42%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>固</b></i><i data-k="text" data-w="3.26" style="left:34.17%;top:63.42%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>定</b></i><i data-k="text" data-w="3.26" style="left:37.54%;top:63.42%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>在</b></i><i data-k="text" data-w="3.26" style="left:40.92%;top:63.42%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>线</b></i><i data-k="text" data-w="3.26" style="left:57.69%;top:63.07%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>再</b></i><i data-k="text" data-w="3.26" style="left:61.06%;top:63.07%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>将</b></i><i data-k="text" data-w="3.26" style="left:64.43%;top:63.07%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>有</b></i><i data-k="text" data-w="3.26" style="left:67.81%;top:63.07%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>针</b></i><i data-k="text" data-w="3.26" style="left:71.18%;top:63.07%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>尖</b></i><i data-k="text" data-w="3.26" style="left:74.55%;top:63.07%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>的</b></i><i data-k="text" data-w="3.26" style="left:77.92%;top:63.07%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>脚</b></i><i data-k="text" data-w="3.26" style="left:81.29%;top:63.07%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>固</b></i><i data-k="text" data-w="3.26" style="left:84.67%;top:63.07%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>定</b></i><i data-k="text" data-w="3.26" style="left:88.04%;top:63.07%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>在</b></i><i data-k="text" data-w="3.26" style="left:91.41%;top:63.07%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>线</b></i><i data-k="text" data-w="3.26" style="left:7.20%;top:74.42%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>段</b></i><i data-k="text" data-w="1.99" style="left:10.87%;top:72.17%;width:1.99%;height:9.71%;font-size:3.26cqw"><b>A</b></i><i data-k="text" data-w="1.99" style="left:12.86%;top:72.17%;width:1.99%;height:9.71%;font-size:3.26cqw"><b>B</b></i><i data-k="text" data-w="3.26" style="left:15.26%;top:74.42%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>的</b></i><i data-k="text" data-w="3.26" style="left:18.52%;top:74.42%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>端</b></i><i data-k="text" data-w="3.26" style="left:21.79%;top:74.42%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>点</b></i><i data-k="text" data-w="1.99" style="left:25.46%;top:72.17%;width:1.99%;height:9.71%;font-size:3.26cqw"><b>A</b></i><i data-k="text" data-w="3.26" style="left:27.86%;top:74.42%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>上</b></i><i data-k="text" data-w="3.26" style="left:31.12%;top:74.42%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>，</b></i><i data-k="text" data-w="3.26" style="left:34.38%;top:74.42%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>另</b></i><i data-k="text" data-w="3.26" style="left:37.64%;top:74.42%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>一</b></i><i data-k="text" data-w="3.26" style="left:40.91%;top:74.42%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>只</b></i><i data-k="text" data-w="3.26" style="left:57.69%;top:74.07%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>段</b></i><i data-k="text" data-w="2.17" style="left:61.53%;top:71.82%;width:2.17%;height:9.71%;font-size:3.26cqw"><b>C</b></i><i data-k="text" data-w="2.35" style="left:63.71%;top:71.82%;width:2.35%;height:9.71%;font-size:3.26cqw"><b>D</b></i><i data-k="text" data-w="3.26" style="left:66.64%;top:74.07%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>的</b></i><i data-k="text" data-w="3.26" style="left:70.37%;top:74.07%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>端</b></i><i data-k="text" data-w="3.26" style="left:74.09%;top:74.07%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>点</b></i><i data-k="text" data-w="2.17" style="left:77.93%;top:71.82%;width:2.17%;height:9.71%;font-size:3.26cqw"><b>C</b></i><i data-k="text" data-w="3.26" style="left:80.69%;top:74.07%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>上</b></i><i data-k="text" data-w="3.26" style="left:83.95%;top:74.07%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>，</b></i><i data-k="text" data-w="3.26" style="left:87.68%;top:74.07%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>转</b></i><i data-k="text" data-w="3.26" style="left:91.40%;top:74.07%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>动</b></i><i data-k="text" data-w="3.26" style="left:7.19%;top:85.42%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>脚</b></i><i data-k="text" data-w="3.26" style="left:10.46%;top:85.42%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>…</b></i><i data-k="text" data-w="3.26" style="left:13.72%;top:85.42%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>…</b></i><i data-k="text" data-w="3.26" style="left:57.69%;top:85.07%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>手</b></i><i data-k="text" data-w="3.26" style="left:60.95%;top:85.07%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>柄</b></i><i data-k="text" data-w="3.26" style="left:64.21%;top:85.07%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>…</b></i><i data-k="text" data-w="3.26" style="left:67.47%;top:85.07%;width:3.26%;height:6.54%;font-size:3.26cqw"><b>…</b></i></span></figure>
 <p>线段 AB 比线段 CD 短。</p>
 <p class="side">可以记作 AB＜CD。</p>
 <p class="step">想一想</p>
 <p>像上面那样比较线段 AB 和线段 CD 的长短，点 A 与点 C 重合。</p>
-<figure class="fig"><img src="img/p68-coincide.webp" alt="线段 AB 与线段 CD 叠在一起，点 A 与点 C 重合，点 D 落在点 B 的右侧" style="width:40%" width="535" height="123" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/p68-coincide.webp" alt="线段 AB 与线段 CD 叠在一起，点 A 与点 C 重合，点 D 落在点 B 的右侧" style="width:40%" width="535" height="123" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="4.39" style="left:17.65%;top:13.62%;width:4.39%;height:42.00%;font-size:7.19cqw"><b>A</b></i><i data-k="text" data-w="4.79" style="left:17.11%;top:66.71%;width:4.79%;height:42.00%;font-size:7.19cqw"><b>C</b></i><i data-k="text" data-w="5.19" style="left:75.97%;top:66.71%;width:5.19%;height:42.00%;font-size:7.19cqw"><b>D</b></i></span></figure>
 <p class="sub">（1）如果点 B 与点 D 重合，那么 AB <span class="blank"></span> CD。</p>
 <p class="sub">（2）如果点 B 在点 D 的右侧，那么 AB <span class="blank"></span> CD。</p>
 <p class="step">做一做</p>
 <p>用圆规比一比下面每组线段的长短。</p>
-<figure class="fig"><img src="img/p69-dyz.webp" alt="两组比较：（1）两条交叉的线段 AB 与 CD，下方写 AB（　）CD；（2）点 C 在上、点 D 在交点处、AB 为水平线段的图形，下方写 AB（　）CD" style="width:67%" width="896" height="347" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/p69-dyz.webp" alt="两组比较：（1）两条交叉的线段 AB 与 CD，下方写 AB（　）CD；（2）点 C 在上、点 D 在交点处、AB 为水平线段的图形，下方写 AB（　）CD" style="width:67%" width="896" height="347" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="5.00" style="left:-0.53%;top:5.79%;width:5.00%;height:14.13%;font-size:5.0cqw"><b>（</b></i><i data-k="text" data-w="2.50" style="left:4.47%;top:0.12%;width:2.50%;height:22.02%;font-size:5.0cqw"><b>1</b></i><i data-k="text" data-w="5.00" style="left:6.97%;top:5.79%;width:5.00%;height:14.13%;font-size:5.0cqw"><b>）</b></i><i data-k="text" data-w="2.62" style="left:11.29%;top:8.15%;width:2.62%;height:14.78%;font-size:4.29cqw"><b>A</b></i><i data-k="text" data-w="5.00" style="left:52.41%;top:5.94%;width:5.00%;height:14.13%;font-size:5.0cqw"><b>（</b></i><i data-k="text" data-w="2.50" style="left:57.41%;top:0.28%;width:2.50%;height:22.02%;font-size:5.0cqw"><b>2</b></i><i data-k="text" data-w="5.00" style="left:59.91%;top:5.94%;width:5.00%;height:14.13%;font-size:5.0cqw"><b>）</b></i><i data-k="text" data-w="2.86" style="left:79.04%;top:1.02%;width:2.86%;height:14.78%;font-size:4.29cqw"><b>C</b></i><i data-k="text" data-w="3.09" style="left:44.43%;top:21.45%;width:3.09%;height:14.78%;font-size:4.29cqw"><b>D</b></i><i data-k="text" data-w="2.86" style="left:12.02%;top:56.26%;width:2.86%;height:14.78%;font-size:4.29cqw"><b>C</b></i><i data-k="text" data-w="2.62" style="left:43.21%;top:47.35%;width:2.62%;height:14.78%;font-size:4.29cqw"><b>B</b></i><i data-k="text" data-w="2.62" style="left:60.62%;top:51.64%;width:2.62%;height:14.78%;font-size:4.29cqw"><b>A</b></i><i data-k="text" data-w="3.09" style="left:78.92%;top:51.64%;width:3.09%;height:14.78%;font-size:4.29cqw"><b>D</b></i><i data-k="text" data-w="2.62" style="left:93.00%;top:52.60%;width:2.62%;height:14.78%;font-size:4.29cqw"><b>B</b></i><i data-k="text" data-w="3.06" style="left:15.02%;top:71.53%;width:3.06%;height:20.97%;font-size:5.0cqw"><b>A</b></i><i data-k="text" data-w="3.05" style="left:18.07%;top:71.53%;width:3.05%;height:20.97%;font-size:5.0cqw"><b>B</b></i><i data-k="text" data-w="3.34" style="left:37.56%;top:71.53%;width:3.34%;height:20.97%;font-size:5.0cqw"><b>C</b></i><i data-k="text" data-w="3.61" style="left:40.90%;top:71.53%;width:3.61%;height:20.97%;font-size:5.0cqw"><b>D</b></i><i data-k="text" data-w="3.05" style="left:62.41%;top:71.53%;width:3.05%;height:20.97%;font-size:5.0cqw"><b>A</b></i><i data-k="text" data-w="3.05" style="left:65.47%;top:71.53%;width:3.05%;height:20.97%;font-size:5.0cqw"><b>B</b></i><i data-k="text" data-w="3.34" style="left:84.96%;top:71.53%;width:3.34%;height:20.97%;font-size:5.0cqw"><b>C</b></i><i data-k="text" data-w="3.61" style="left:88.29%;top:71.53%;width:3.61%;height:20.97%;font-size:5.0cqw"><b>D</b></i></span></figure>
 <p style="text-align:left">在直线 <span class="ltr">l</span> 上画一条 3 厘米长的线段 AB，再画一条线段 BC，使 BC＝AB。</p>
 
 <div class="unit-nav">
@@ -286,5 +321,96 @@
   if(mq.addEventListener){ mq.addEventListener('change', onMq); }
   else if(mq.addListener){ mq.addListener(onMq); }
 })();
+</script>
+<script id="math-tl-copy">
+
+(function () {
+  function tlEl(node) {
+    var el = node && (node.nodeType === 1 ? node : node.parentElement);
+    return el && el.closest ? el.closest('.tl') : null;
+  }
+  function hasOutsideText(range) {
+    var root = range.commonAncestorContainer;
+    var scope = root.nodeType === 1 ? root : root.parentElement;
+    if (!scope || !scope.ownerDocument) return false;
+    var walker = scope.ownerDocument.createTreeWalker(scope, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = walker.nextNode())) {
+      if (!n.nodeValue || !n.nodeValue.trim()) continue;
+      if (!range.intersectsNode(n)) continue;
+      var p = n.parentElement;
+      if (!p || !p.closest('.tl')) return true;
+    }
+    return false;
+  }
+  document.addEventListener('copy', function (e) {
+    var sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+    var range = sel.getRangeAt(0);
+    if (!tlEl(range.startContainer) && !tlEl(range.endContainer)) return;
+    if (hasOutsideText(range)) return; // 混合选择（图上字 + 图注/卡片）：交回浏览器原生复制
+    var out = [];
+    var all = document.querySelectorAll('.tl i');
+    for (var k = 0; k < all.length; k++) {
+      var i = all[k];
+      if (range.intersectsNode(i)) {
+        var t = i.textContent || '';
+        if (t) out.push(t);
+      }
+    }
+    if (!out.length) return;
+    e.preventDefault();
+    e.clipboardData.setData('text/plain', out.join(''));
+  }, true);
+})();
+
+
+(function () {
+  function align(fig) {
+    var img = fig.querySelector('img'), tl = fig.querySelector('.tl');
+    if (!img || !tl) return;
+    var fr = fig.getBoundingClientRect(), ir = img.getBoundingClientRect();
+    if (ir.width < 2 || ir.height < 2) return;
+    var cs = window.getComputedStyle(fig);
+    var bx = fr.left + parseFloat(cs.borderLeftWidth || '0');
+    var by = fr.top + parseFloat(cs.borderTopWidth || '0');
+    tl.style.left = (ir.left - bx) + 'px';
+    tl.style.top = (ir.top - by) + 'px';
+    tl.style.width = ir.width + 'px';
+    tl.style.height = ir.height + 'px';
+    tl.style.right = 'auto';
+    tl.style.bottom = 'auto';
+  }
+  var scheduled = false;
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () {
+      scheduled = false;
+      document.querySelectorAll('figure.has-tl').forEach(align);
+    });
+  }
+  function setup() {
+    var figs = document.querySelectorAll('figure.has-tl');
+    figs.forEach(function (fig) {
+      align(fig);
+      var img = fig.querySelector('img');
+      if (img) {
+        img.addEventListener('load', schedule);
+        if (window.ResizeObserver) {
+          var ro = new ResizeObserver(schedule);
+          ro.observe(fig);
+          ro.observe(img);
+        }
+      }
+    });
+    window.addEventListener('resize', schedule);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+  }
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', setup);
+  else setup();
+})();
+
 </script>
 </body></html>

@@ -1,7 +1,42 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>6.1 认识数字编码 · 人教版 · 三年级上册 · EduAtlas</title>
-<link rel="stylesheet" href="../_base.css"></head><body>
+<link rel="stylesheet" href="../_base.css"><style id="math-tl-css">
+
+/* ===== 文本层：整页图上叠一层透明可选文字 =====
+   位置与字号都是相对页宽高的比例（字号用 cqh，容器就是这层本身），
+   所以图片随版心缩放时文字跟着缩放，不需要 JS 重算。 */
+figure.has-tl{position:relative}
+/* 图必须是块级：inline 图底部会留 descender 空隙，figure 就比图本身高，
+   文本层按百分比定位会整体被拉伸一点点，越往下偏得越多（一行字对不上就是这样来的）。 */
+figure.has-tl img{display:block}
+figure.has-tl .tl{position:absolute;inset:0;container-type:size;pointer-events:none;
+  z-index:2;overflow:hidden}
+/* 每个字一段：按 PDF 的 bbox 定宽高，flex 垂直居中把「基线偏差」抵掉。
+   只按 top + line-height:1 摆的话，字会比原图偏上半个字（ascent 不参与布局）。 */
+figure.has-tl .tl i{position:absolute;display:flex;align-items:center;justify-content:flex-start;
+  font-style:normal;line-height:1;white-space:nowrap;overflow:visible;
+  color:transparent;background:transparent;pointer-events:auto;
+  font-family:"Songti SC","Source Han Serif SC",SimSun,serif;
+  -webkit-user-select:text;user-select:text}
+figure.has-tl .tl i[data-k="pinyin"]{font-family:"Microsoft YaHei",sans-serif}
+/* 内层 b 是「自然宽度」的度量对象：系统字体比教材拼音字体宽一点，
+   chūn 会横着压到后面的 fēng 上，看着像多了一个字母。脚本按 data-w 把它压回原宽。 */
+figure.has-tl .tl i>b{font-weight:inherit;font-style:normal;display:inline-block;
+  transform-origin:0 50%;white-space:nowrap}
+body.tl-show figure.has-tl .tl i{color:#0b63b6;background:rgba(11,99,182,.10);
+  outline:1px dashed rgba(11,99,182,.45);outline-offset:1px}
+.tl-btn{margin-right:10px;font-size:12.5px;padding:3px 9px;border:1px solid var(--line);
+  border-radius:999px;background:#fff;color:var(--sub);cursor:pointer}
+.tl-btn[aria-pressed="true"]{border-color:#bfd8ef;background:#eef4fb;color:var(--blue)}
+@media print{body.tl-show figure.has-tl .tl i{color:transparent;background:transparent;outline:0}}
+
+
+/* 数学文本层：恢复教材图注入前的 inline 布局，让 figure 的 text-align:center 继续居中 */
+figure.has-tl img{display:inline}
+
+</style>
+</head><body>
 <div class="topbar"><div class="in"><b><a href="#">小学数学</a></b><span>人教版 · 三年级上册</span>
 <span style="color:#c9c9d0">/</span><span><a class="unit-link" href="math-g3a-u6.html" title="看本单元的单元目标、知识图谱、跨册来龙去脉">第六单元 数字编码<span class="ul-i">单元页 ↗</span></a></span>
 <div class="right"><button class="print-btn" type="button" onclick="window.print()">打印本课时</button>6.1 认识数字编码</div></div></div>
@@ -14,9 +49,9 @@
 <p>你找到了哪种数字编码，说一说它们是怎样编制出来的。</p>
 <p class="side">公民身份号码由 18 位数字组成，包含地址码、出生日期码、顺序码和校验码。</p>
 <p class="side">其中第 17 位数字可以分辨性别，单数为男性，双数为女性。</p>
-<figure class="fig"><img src="img/p63-id.webp" alt="公民身份号码 440524188001010014 的拆解：地址码 44｜05｜24 对应广东省、汕头市、潮阳县；出生日期码 1880｜01｜01 对应年、月、日；顺序码 001 的最后一位表示性别；末位是校验码" style="width:100%" width="1370" height="251"></figure>
+<figure class="has-tl fig"><img src="img/p63-id.webp" alt="公民身份号码 440524188001010014 的拆解：地址码 44｜05｜24 对应广东省、汕头市、潮阳县；出生日期码 1880｜01｜01 对应年、月、日；顺序码 001 的最后一位表示性别；末位是校验码" style="width:100%" width="1370" height="251"><span class="tl" aria-hidden="true"><i data-k="text" data-w="2.80" style="left:13.05%;top:10.31%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>地</b></i><i data-k="text" data-w="2.80" style="left:15.85%;top:10.31%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>址</b></i><i data-k="text" data-w="2.80" style="left:18.66%;top:10.31%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>码</b></i><i data-k="text" data-w="2.80" style="left:45.54%;top:10.31%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>出</b></i><i data-k="text" data-w="2.80" style="left:48.34%;top:10.31%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>生</b></i><i data-k="text" data-w="2.80" style="left:51.15%;top:10.31%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>日</b></i><i data-k="text" data-w="2.80" style="left:53.95%;top:10.31%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>期</b></i><i data-k="text" data-w="2.80" style="left:56.75%;top:10.31%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>码</b></i><i data-k="text" data-w="2.80" style="left:73.30%;top:10.30%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>顺</b></i><i data-k="text" data-w="2.80" style="left:76.10%;top:10.30%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>序</b></i><i data-k="text" data-w="2.80" style="left:78.91%;top:10.30%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>码</b></i><i data-k="text" data-w="2.80" style="left:89.54%;top:10.31%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>校</b></i><i data-k="text" data-w="2.80" style="left:92.34%;top:10.31%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>验</b></i><i data-k="text" data-w="2.80" style="left:95.14%;top:10.31%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>码</b></i><i data-k="text" data-w="1.40" style="left:97.99%;top:-2.29%;width:1.40%;height:26.14%;font-size:2.8cqw"><b>*</b></i><i data-k="text" data-w="1.54" style="left:4.75%;top:38.75%;width:1.54%;height:25.11%;font-size:2.8cqw"><b>4</b></i><i data-k="text" data-w="1.54" style="left:6.29%;top:38.75%;width:1.54%;height:25.11%;font-size:2.8cqw"><b>4</b></i><i data-k="text" data-w="1.54" style="left:15.59%;top:38.75%;width:1.54%;height:25.11%;font-size:2.8cqw"><b>0</b></i><i data-k="text" data-w="1.54" style="left:17.14%;top:38.75%;width:1.54%;height:25.11%;font-size:2.8cqw"><b>5</b></i><i data-k="text" data-w="1.54" style="left:26.42%;top:38.75%;width:1.54%;height:25.11%;font-size:2.8cqw"><b>2</b></i><i data-k="text" data-w="1.54" style="left:27.96%;top:38.75%;width:1.54%;height:25.11%;font-size:2.8cqw"><b>4</b></i><i data-k="text" data-w="1.54" style="left:38.39%;top:38.75%;width:1.54%;height:25.11%;font-size:2.8cqw"><b>1</b></i><i data-k="text" data-w="1.54" style="left:39.93%;top:38.75%;width:1.54%;height:25.11%;font-size:2.8cqw"><b>8</b></i><i data-k="text" data-w="1.54" style="left:41.48%;top:38.75%;width:1.54%;height:25.11%;font-size:2.8cqw"><b>8</b></i><i data-k="text" data-w="1.54" style="left:43.02%;top:38.75%;width:1.54%;height:25.11%;font-size:2.8cqw"><b>0</b></i><i data-k="text" data-w="1.54" style="left:51.34%;top:38.75%;width:1.54%;height:25.11%;font-size:2.8cqw"><b>0</b></i><i data-k="text" data-w="1.54" style="left:52.88%;top:38.75%;width:1.54%;height:25.11%;font-size:2.8cqw"><b>1</b></i><i data-k="text" data-w="1.54" style="left:61.34%;top:38.75%;width:1.54%;height:25.11%;font-size:2.8cqw"><b>0</b></i><i data-k="text" data-w="1.54" style="left:62.89%;top:38.75%;width:1.54%;height:25.11%;font-size:2.8cqw"><b>1</b></i><i data-k="text" data-w="1.54" style="left:75.19%;top:39.84%;width:1.54%;height:25.11%;font-size:2.8cqw"><b>0</b></i><i data-k="text" data-w="1.54" style="left:76.73%;top:39.84%;width:1.54%;height:25.11%;font-size:2.8cqw"><b>0</b></i><i data-k="text" data-w="1.54" style="left:78.28%;top:39.84%;width:1.54%;height:25.11%;font-size:2.8cqw"><b>1</b></i><i data-k="text" data-w="1.54" style="left:93.30%;top:39.84%;width:1.54%;height:25.11%;font-size:2.8cqw"><b>4</b></i><i data-k="text" data-w="2.80" style="left:1.78%;top:72.21%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>广</b></i><i data-k="text" data-w="2.80" style="left:4.58%;top:72.21%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>东</b></i><i data-k="text" data-w="2.80" style="left:7.39%;top:72.21%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>省</b></i><i data-k="text" data-w="2.80" style="left:12.81%;top:72.21%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>汕</b></i><i data-k="text" data-w="2.80" style="left:15.62%;top:72.21%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>头</b></i><i data-k="text" data-w="2.80" style="left:18.42%;top:72.21%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>市</b></i><i data-k="text" data-w="2.80" style="left:23.68%;top:72.21%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>潮</b></i><i data-k="text" data-w="2.80" style="left:26.48%;top:72.21%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>阳</b></i><i data-k="text" data-w="2.80" style="left:29.28%;top:72.21%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>县</b></i><i data-k="text" data-w="2.80" style="left:40.07%;top:72.21%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>年</b></i><i data-k="text" data-w="2.80" style="left:51.48%;top:72.21%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>月</b></i><i data-k="text" data-w="2.80" style="left:61.48%;top:72.21%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>日</b></i><i data-k="text" data-w="2.80" style="left:73.43%;top:77.21%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>表</b></i><i data-k="text" data-w="2.80" style="left:76.24%;top:77.21%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>示</b></i><i data-k="text" data-w="2.80" style="left:79.04%;top:77.21%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>性</b></i><i data-k="text" data-w="2.80" style="left:81.84%;top:77.21%;width:2.80%;height:16.77%;font-size:2.8cqw"><b>别</b></i></span></figure>
 <p class="side">邮政编码由 6 位数字组成，用来定位邮寄地址。前两位表示省……</p>
-<figure class="fig"><img src="img/p63-zip.webp" alt="邮政编码 448268 的层级：4、4 表示湖北省，8 表示荆门邮区，2 表示沙洋县邮局，6、8 表示五里镇支局" style="width:45%" width="602" height="359" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/p63-zip.webp" alt="邮政编码 448268 的层级：4、4 表示湖北省，8 表示荆门邮区，2 表示沙洋县邮局，6、8 表示五里镇支局" style="width:45%" width="602" height="359" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="4.10" style="left:10.35%;top:12.34%;width:4.10%;height:20.40%;font-size:7.45cqw"><b>4</b></i><i data-k="text" data-w="4.10" style="left:25.42%;top:12.34%;width:4.10%;height:20.40%;font-size:7.45cqw"><b>4</b></i><i data-k="text" data-w="4.10" style="left:40.50%;top:12.34%;width:4.10%;height:20.40%;font-size:7.45cqw"><b>8</b></i><i data-k="text" data-w="4.10" style="left:55.58%;top:12.34%;width:4.10%;height:20.40%;font-size:7.45cqw"><b>2</b></i><i data-k="text" data-w="4.10" style="left:70.66%;top:12.34%;width:4.10%;height:20.40%;font-size:7.45cqw"><b>6</b></i><i data-k="text" data-w="4.10" style="left:85.74%;top:12.34%;width:4.10%;height:20.40%;font-size:7.45cqw"><b>8</b></i><i data-k="text" data-w="5.32" style="left:11.95%;top:32.08%;width:5.32%;height:9.73%;font-size:5.32cqw"><b>湖</b></i><i data-k="text" data-w="5.32" style="left:17.26%;top:32.08%;width:5.32%;height:9.73%;font-size:5.32cqw"><b>北</b></i><i data-k="text" data-w="5.32" style="left:22.58%;top:32.08%;width:5.32%;height:9.73%;font-size:5.32cqw"><b>省</b></i><i data-k="text" data-w="5.32" style="left:19.79%;top:46.25%;width:5.32%;height:9.73%;font-size:5.32cqw"><b>荆</b></i><i data-k="text" data-w="5.32" style="left:25.10%;top:46.25%;width:5.32%;height:9.73%;font-size:5.32cqw"><b>门</b></i><i data-k="text" data-w="5.32" style="left:30.42%;top:46.25%;width:5.32%;height:9.73%;font-size:5.32cqw"><b>邮</b></i><i data-k="text" data-w="5.32" style="left:35.74%;top:46.25%;width:5.32%;height:9.73%;font-size:5.32cqw"><b>区</b></i><i data-k="text" data-w="5.32" style="left:27.77%;top:61.69%;width:5.32%;height:9.73%;font-size:5.32cqw"><b>沙</b></i><i data-k="text" data-w="5.32" style="left:33.09%;top:61.69%;width:5.32%;height:9.73%;font-size:5.32cqw"><b>洋</b></i><i data-k="text" data-w="5.32" style="left:38.41%;top:61.69%;width:5.32%;height:9.73%;font-size:5.32cqw"><b>县</b></i><i data-k="text" data-w="5.32" style="left:43.73%;top:61.69%;width:5.32%;height:9.73%;font-size:5.32cqw"><b>邮</b></i><i data-k="text" data-w="5.32" style="left:49.05%;top:61.69%;width:5.32%;height:9.73%;font-size:5.32cqw"><b>局</b></i><i data-k="text" data-w="5.32" style="left:41.23%;top:76.88%;width:5.32%;height:9.73%;font-size:5.32cqw"><b>五</b></i><i data-k="text" data-w="5.32" style="left:46.55%;top:76.88%;width:5.32%;height:9.73%;font-size:5.32cqw"><b>里</b></i><i data-k="text" data-w="5.32" style="left:51.87%;top:76.88%;width:5.32%;height:9.73%;font-size:5.32cqw"><b>镇</b></i><i data-k="text" data-w="5.32" style="left:57.19%;top:76.88%;width:5.32%;height:9.73%;font-size:5.32cqw"><b>支</b></i><i data-k="text" data-w="5.32" style="left:62.51%;top:76.88%;width:5.32%;height:9.73%;font-size:5.32cqw"><b>局</b></i></span></figure>
 <p class="step">想一想</p>
 <p class="sub">（1）一对双胞胎的公民身份号码会一样吗？为什么？</p>
 <p class="sub">（2）观察上面这些编码，它们有什么特点？</p>
@@ -229,5 +264,96 @@
   if(mq.addEventListener){ mq.addEventListener('change', onMq); }
   else if(mq.addListener){ mq.addListener(onMq); }
 })();
+</script>
+<script id="math-tl-copy">
+
+(function () {
+  function tlEl(node) {
+    var el = node && (node.nodeType === 1 ? node : node.parentElement);
+    return el && el.closest ? el.closest('.tl') : null;
+  }
+  function hasOutsideText(range) {
+    var root = range.commonAncestorContainer;
+    var scope = root.nodeType === 1 ? root : root.parentElement;
+    if (!scope || !scope.ownerDocument) return false;
+    var walker = scope.ownerDocument.createTreeWalker(scope, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = walker.nextNode())) {
+      if (!n.nodeValue || !n.nodeValue.trim()) continue;
+      if (!range.intersectsNode(n)) continue;
+      var p = n.parentElement;
+      if (!p || !p.closest('.tl')) return true;
+    }
+    return false;
+  }
+  document.addEventListener('copy', function (e) {
+    var sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+    var range = sel.getRangeAt(0);
+    if (!tlEl(range.startContainer) && !tlEl(range.endContainer)) return;
+    if (hasOutsideText(range)) return; // 混合选择（图上字 + 图注/卡片）：交回浏览器原生复制
+    var out = [];
+    var all = document.querySelectorAll('.tl i');
+    for (var k = 0; k < all.length; k++) {
+      var i = all[k];
+      if (range.intersectsNode(i)) {
+        var t = i.textContent || '';
+        if (t) out.push(t);
+      }
+    }
+    if (!out.length) return;
+    e.preventDefault();
+    e.clipboardData.setData('text/plain', out.join(''));
+  }, true);
+})();
+
+
+(function () {
+  function align(fig) {
+    var img = fig.querySelector('img'), tl = fig.querySelector('.tl');
+    if (!img || !tl) return;
+    var fr = fig.getBoundingClientRect(), ir = img.getBoundingClientRect();
+    if (ir.width < 2 || ir.height < 2) return;
+    var cs = window.getComputedStyle(fig);
+    var bx = fr.left + parseFloat(cs.borderLeftWidth || '0');
+    var by = fr.top + parseFloat(cs.borderTopWidth || '0');
+    tl.style.left = (ir.left - bx) + 'px';
+    tl.style.top = (ir.top - by) + 'px';
+    tl.style.width = ir.width + 'px';
+    tl.style.height = ir.height + 'px';
+    tl.style.right = 'auto';
+    tl.style.bottom = 'auto';
+  }
+  var scheduled = false;
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () {
+      scheduled = false;
+      document.querySelectorAll('figure.has-tl').forEach(align);
+    });
+  }
+  function setup() {
+    var figs = document.querySelectorAll('figure.has-tl');
+    figs.forEach(function (fig) {
+      align(fig);
+      var img = fig.querySelector('img');
+      if (img) {
+        img.addEventListener('load', schedule);
+        if (window.ResizeObserver) {
+          var ro = new ResizeObserver(schedule);
+          ro.observe(fig);
+          ro.observe(img);
+        }
+      }
+    });
+    window.addEventListener('resize', schedule);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+  }
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', setup);
+  else setup();
+})();
+
 </script>
 </body></html>

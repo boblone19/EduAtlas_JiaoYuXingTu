@@ -1,7 +1,42 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>8.2 分数的简单计算 · 人教版 · 三年级上册 · EduAtlas</title>
-<link rel="stylesheet" href="../_base.css"></head><body>
+<link rel="stylesheet" href="../_base.css"><style id="math-tl-css">
+
+/* ===== 文本层：整页图上叠一层透明可选文字 =====
+   位置与字号都是相对页宽高的比例（字号用 cqh，容器就是这层本身），
+   所以图片随版心缩放时文字跟着缩放，不需要 JS 重算。 */
+figure.has-tl{position:relative}
+/* 图必须是块级：inline 图底部会留 descender 空隙，figure 就比图本身高，
+   文本层按百分比定位会整体被拉伸一点点，越往下偏得越多（一行字对不上就是这样来的）。 */
+figure.has-tl img{display:block}
+figure.has-tl .tl{position:absolute;inset:0;container-type:size;pointer-events:none;
+  z-index:2;overflow:hidden}
+/* 每个字一段：按 PDF 的 bbox 定宽高，flex 垂直居中把「基线偏差」抵掉。
+   只按 top + line-height:1 摆的话，字会比原图偏上半个字（ascent 不参与布局）。 */
+figure.has-tl .tl i{position:absolute;display:flex;align-items:center;justify-content:flex-start;
+  font-style:normal;line-height:1;white-space:nowrap;overflow:visible;
+  color:transparent;background:transparent;pointer-events:auto;
+  font-family:"Songti SC","Source Han Serif SC",SimSun,serif;
+  -webkit-user-select:text;user-select:text}
+figure.has-tl .tl i[data-k="pinyin"]{font-family:"Microsoft YaHei",sans-serif}
+/* 内层 b 是「自然宽度」的度量对象：系统字体比教材拼音字体宽一点，
+   chūn 会横着压到后面的 fēng 上，看着像多了一个字母。脚本按 data-w 把它压回原宽。 */
+figure.has-tl .tl i>b{font-weight:inherit;font-style:normal;display:inline-block;
+  transform-origin:0 50%;white-space:nowrap}
+body.tl-show figure.has-tl .tl i{color:#0b63b6;background:rgba(11,99,182,.10);
+  outline:1px dashed rgba(11,99,182,.45);outline-offset:1px}
+.tl-btn{margin-right:10px;font-size:12.5px;padding:3px 9px;border:1px solid var(--line);
+  border-radius:999px;background:#fff;color:var(--sub);cursor:pointer}
+.tl-btn[aria-pressed="true"]{border-color:#bfd8ef;background:#eef4fb;color:var(--blue)}
+@media print{body.tl-show figure.has-tl .tl i{color:transparent;background:transparent;outline:0}}
+
+
+/* 数学文本层：恢复教材图注入前的 inline 布局，让 figure 的 text-align:center 继续居中 */
+figure.has-tl img{display:inline}
+
+</style>
+</head><body>
 <div class="topbar"><div class="in"><b><a href="#">小学数学</a></b><span>人教版 · 三年级上册</span>
 <span style="color:#c9c9d0">/</span><span><a class="unit-link" href="math-g3a-u8.html" title="看本单元的单元目标、知识图谱、跨册来龙去脉">第八单元 分数的初步认识<span class="ul-i">单元页 ↗</span></a></span>
 <div class="right"><button class="print-btn" type="button" onclick="window.print()">打印本课时</button>8.2 分数的简单计算</div></div></div>
@@ -16,25 +51,25 @@
 <div class="example"><p><span class="no">1</span><span class="stem">一个西瓜，弟弟吃了它的 <span class="frac"><span class="fn">1</span><span class="fd">8</span></span>，哥哥吃了它的 <span class="frac"><span class="fn">2</span><span class="fd">8</span></span>。</span></p></div>
 <p class="sub">（1）两人一共吃了这个西瓜的几分之几？</p>
 <p class="eqn"><span class="frac"><span class="fn">1</span><span class="fd">8</span></span> + <span class="frac"><span class="fn">2</span><span class="fd">8</span></span> = <span class="bl"></span></p>
-<figure class="fig"><img src="img/p86-circles.png" alt="两个各涂了八分之一的圆，箭头指向一个涂了八分之三的圆，下方分别标着（　）个八分之一" style="width:34%" width="760" height="257"></figure>
+<figure class="has-tl fig"><img src="img/p86-circles.png" alt="两个各涂了八分之一的圆，箭头指向一个涂了八分之三的圆，下方分别标着（　）个八分之一" style="width:34%" width="760" height="257"><span class="tl" aria-hidden="true"><i data-k="text" data-w="4.56" style="left:0.99%;top:75.62%;width:4.56%;height:16.35%;font-size:4.8cqw"><b>（</b></i><i data-k="text" data-w="5.06" style="left:9.11%;top:75.62%;width:5.06%;height:16.35%;font-size:5.06cqw"><b>）</b></i><i data-k="text" data-w="5.06" style="left:14.17%;top:75.62%;width:5.06%;height:16.35%;font-size:5.06cqw"><b>个</b></i><i data-k="text" data-w="2.84" style="left:21.20%;top:62.82%;width:2.84%;height:30.63%;font-size:5.06cqw"><b>1</b></i><i data-k="text" data-w="4.56" style="left:31.58%;top:75.62%;width:4.56%;height:16.35%;font-size:4.8cqw"><b>（</b></i><i data-k="text" data-w="5.06" style="left:39.70%;top:75.62%;width:5.06%;height:16.35%;font-size:5.06cqw"><b>）</b></i><i data-k="text" data-w="5.06" style="left:44.76%;top:75.62%;width:5.06%;height:16.35%;font-size:5.06cqw"><b>个</b></i><i data-k="text" data-w="2.84" style="left:51.91%;top:62.82%;width:2.84%;height:30.63%;font-size:5.06cqw"><b>1</b></i><i data-k="text" data-w="4.56" style="left:72.38%;top:75.62%;width:4.56%;height:16.35%;font-size:4.8cqw"><b>（</b></i><i data-k="text" data-w="5.06" style="left:80.50%;top:75.62%;width:5.06%;height:16.35%;font-size:5.06cqw"><b>）</b></i><i data-k="text" data-w="5.06" style="left:85.56%;top:75.62%;width:5.06%;height:16.35%;font-size:5.06cqw"><b>个</b></i><i data-k="text" data-w="2.84" style="left:92.59%;top:62.82%;width:2.84%;height:30.63%;font-size:5.06cqw"><b>1</b></i><i data-k="text" data-w="2.84" style="left:21.27%;top:78.00%;width:2.84%;height:30.63%;font-size:5.06cqw"><b>8</b></i><i data-k="text" data-w="2.84" style="left:51.98%;top:78.00%;width:2.84%;height:30.63%;font-size:5.06cqw"><b>8</b></i><i data-k="text" data-w="2.84" style="left:92.66%;top:78.00%;width:2.84%;height:30.63%;font-size:5.06cqw"><b>8</b></i></span></figure>
 <p class="hint">想：1 个 <span class="frac"><span class="fn">1</span><span class="fd">8</span></span> 加 2 个 <span class="frac"><span class="fn">1</span><span class="fd">8</span></span> 是 3 个 <span class="frac"><span class="fn">1</span><span class="fd">8</span></span>，就是 <span class="frac"><span class="fn">3</span><span class="fd">8</span></span>。</p>
 <p class="sub">（2）哥哥比弟弟多吃了这个西瓜的几分之几？</p>
 <p class="eqn"><span class="frac"><span class="fn">2</span><span class="fd">8</span></span> − <span class="frac"><span class="fn">1</span><span class="fd">8</span></span> = <span class="bl"></span></p>
-<figure class="fig"><img src="img/p86-wm.webp" alt="涂了八分之二的圆箭头指向涂了八分之一的圆，一个小女孩举着一块说“去掉（　）个八分之一”" style="width:77%" width="1041" height="280" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/p86-wm.webp" alt="涂了八分之二的圆箭头指向涂了八分之一的圆，一个小女孩举着一块说“去掉（　）个八分之一”" style="width:77%" width="1041" height="280" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="2.41" style="left:9.02%;top:-1.47%;width:2.41%;height:32.86%;font-size:4.31cqw"><b>2</b></i><i data-k="text" data-w="2.58" style="left:14.36%;top:7.28%;width:2.58%;height:25.07%;font-size:4.31cqw"><b>−</b></i><i data-k="text" data-w="2.41" style="left:19.38%;top:-1.46%;width:2.41%;height:32.86%;font-size:4.31cqw"><b>1</b></i><i data-k="text" data-w="2.43" style="left:25.97%;top:4.03%;width:2.43%;height:27.34%;font-size:4.31cqw"><b>=</b></i><i data-k="text" data-w="3.23" style="left:73.56%;top:10.27%;width:3.23%;height:13.16%;font-size:3.23cqw"><b>去</b></i><i data-k="text" data-w="3.23" style="left:76.79%;top:10.27%;width:3.23%;height:13.16%;font-size:3.23cqw"><b>掉</b></i><i data-k="text" data-w="3.23" style="left:80.03%;top:10.27%;width:3.23%;height:13.16%;font-size:3.23cqw"><b>（</b></i><i data-k="text" data-w="3.23" style="left:86.49%;top:10.27%;width:3.23%;height:13.16%;font-size:3.23cqw"><b>）</b></i><i data-k="text" data-w="3.23" style="left:89.72%;top:10.27%;width:3.23%;height:13.16%;font-size:3.23cqw"><b>个</b></i><i data-k="text" data-w="1.81" style="left:93.59%;top:-1.61%;width:1.81%;height:24.64%;font-size:3.23cqw"><b>1</b></i><i data-k="text" data-w="1.81" style="left:93.64%;top:10.60%;width:1.81%;height:24.64%;font-size:3.23cqw"><b>8</b></i><i data-k="text" data-w="3.23" style="left:96.22%;top:10.27%;width:3.23%;height:13.16%;font-size:3.23cqw"><b>。</b></i><i data-k="text" data-w="2.41" style="left:9.02%;top:14.82%;width:2.41%;height:32.86%;font-size:4.31cqw"><b>8</b></i><i data-k="text" data-w="2.41" style="left:19.44%;top:14.83%;width:2.41%;height:32.86%;font-size:4.31cqw"><b>8</b></i></span></figure>
 <p class="hint">想：2 个 <span class="frac"><span class="fn">1</span><span class="fd">8</span></span> 减去 1 个 <span class="frac"><span class="fn">1</span><span class="fd">8</span></span> 是 1 个 <span class="frac"><span class="fn">1</span><span class="fd">8</span></span>，就是 <span class="frac"><span class="fn">1</span><span class="fd">8</span></span>。</p>
 <p class="step">做一做</p>
 <p>计算下面各题。</p>
 <div class="eqgrid3"><div><span class="frac"><span class="fn">3</span><span class="fd">5</span></span> + <span class="frac"><span class="fn">1</span><span class="fd">5</span></span> = <span class="bl"></span></div><div><span class="frac"><span class="fn">4</span><span class="fd">5</span></span> − <span class="frac"><span class="fn">2</span><span class="fd">5</span></span> = <span class="bl"></span></div><div><span class="frac"><span class="fn">8</span><span class="fd">9</span></span> − <span class="frac"><span class="fn">7</span><span class="fd">9</span></span> = <span class="bl"></span></div><div><span class="frac"><span class="fn">2</span><span class="fd">7</span></span> + <span class="frac"><span class="fn">2</span><span class="fd">7</span></span> = <span class="bl"></span></div><div><span class="frac"><span class="fn">5</span><span class="fd">6</span></span> − <span class="frac"><span class="fn">1</span><span class="fd">6</span></span> = <span class="bl"></span></div><div><span class="frac"><span class="fn">1</span><span class="fd">2</span></span> + <span class="frac"><span class="fn">1</span><span class="fd">2</span></span> = <span class="bl"></span></div></div>
 <h2 class="sub">1 减几分之几</h2>
 <div class="example"><p><span class="no">2</span><span class="stem">一张彩纸，用去它的 <span class="frac"><span class="fn">3</span><span class="fd">4</span></span>，剩下它的几分之几？</span></p></div>
-<figure class="fig"><img src="img/p87-paper.webp" alt="三个长方形：第一个整张涂满，第二个涂了四分之三，第三个只留四分之一；下方男孩说“一张彩纸用 1 来表示”，机器人说“1 可以看作 4 个四分之一，就是四分之四”" style="width:89%" width="1201" height="302" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/p87-paper.webp" alt="三个长方形：第一个整张涂满，第二个涂了四分之三，第三个只留四分之一；下方男孩说“一张彩纸用 1 来表示”，机器人说“1 可以看作 4 个四分之一，就是四分之四”" style="width:89%" width="1201" height="302" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="2.80" style="left:16.61%;top:88.90%;width:2.80%;height:12.18%;font-size:2.8cqw"><b>一</b></i><i data-k="text" data-w="2.80" style="left:19.41%;top:88.90%;width:2.80%;height:12.18%;font-size:2.8cqw"><b>张</b></i><i data-k="text" data-w="2.80" style="left:22.21%;top:88.90%;width:2.80%;height:12.18%;font-size:2.8cqw"><b>彩</b></i><i data-k="text" data-w="2.80" style="left:25.01%;top:88.90%;width:2.80%;height:12.18%;font-size:2.8cqw"><b>纸</b></i><i data-k="text" data-w="2.80" style="left:27.81%;top:88.90%;width:2.80%;height:12.18%;font-size:2.8cqw"><b>用</b></i><i data-k="text" data-w="1.57" style="left:30.96%;top:85.34%;width:1.57%;height:22.81%;font-size:2.8cqw"><b>1</b></i><i data-k="text" data-w="2.80" style="left:32.88%;top:88.90%;width:2.80%;height:12.18%;font-size:2.8cqw"><b>来</b></i><i data-k="text" data-w="2.80" style="left:35.68%;top:88.90%;width:2.80%;height:12.18%;font-size:2.8cqw"><b>表</b></i><i data-k="text" data-w="2.80" style="left:38.48%;top:88.90%;width:2.80%;height:12.18%;font-size:2.8cqw"><b>示</b></i><i data-k="text" data-w="2.80" style="left:41.28%;top:88.90%;width:2.80%;height:12.18%;font-size:2.8cqw"><b>。</b></i><i data-k="text" data-w="1.57" style="left:51.09%;top:79.98%;width:1.57%;height:22.81%;font-size:2.8cqw"><b>1</b></i><i data-k="text" data-w="2.80" style="left:53.01%;top:83.54%;width:2.80%;height:12.18%;font-size:2.8cqw"><b>可</b></i><i data-k="text" data-w="2.80" style="left:55.81%;top:83.54%;width:2.80%;height:12.18%;font-size:2.8cqw"><b>以</b></i><i data-k="text" data-w="2.80" style="left:58.61%;top:83.54%;width:2.80%;height:12.18%;font-size:2.8cqw"><b>看</b></i><i data-k="text" data-w="2.80" style="left:61.41%;top:83.54%;width:2.80%;height:12.18%;font-size:2.8cqw"><b>作</b></i><i data-k="text" data-w="1.57" style="left:64.56%;top:79.98%;width:1.57%;height:22.81%;font-size:2.8cqw"><b>4</b></i><i data-k="text" data-w="2.80" style="left:66.48%;top:83.54%;width:2.80%;height:12.18%;font-size:2.8cqw"><b>个</b></i><i data-k="text" data-w="1.54" style="left:70.20%;top:76.75%;width:1.54%;height:18.23%;font-size:2.8cqw"><b>1</b></i><i data-k="text" data-w="1.54" style="left:70.24%;top:88.05%;width:1.54%;height:18.23%;font-size:2.8cqw"><b>4</b></i><i data-k="text" data-w="2.80" style="left:72.81%;top:83.54%;width:2.80%;height:12.18%;font-size:2.8cqw"><b>，</b></i><i data-k="text" data-w="2.80" style="left:75.61%;top:83.54%;width:2.80%;height:12.18%;font-size:2.8cqw"><b>就</b></i><i data-k="text" data-w="2.80" style="left:78.41%;top:83.54%;width:2.80%;height:12.18%;font-size:2.8cqw"><b>是</b></i><i data-k="text" data-w="1.54" style="left:82.17%;top:88.05%;width:1.54%;height:18.23%;font-size:2.8cqw"><b>4</b></i><i data-k="text" data-w="1.54" style="left:82.21%;top:76.75%;width:1.54%;height:18.23%;font-size:2.8cqw"><b>4</b></i><i data-k="text" data-w="2.80" style="left:84.75%;top:83.54%;width:2.80%;height:12.18%;font-size:2.8cqw"><b>。</b></i></span></figure>
 <p class="eqn">1 − <span class="frac"><span class="fn">3</span><span class="fd">4</span></span> = <span class="bl"></span> = <span class="bl"></span></p>
 <p class="step">做一做</p>
 <p class="sub">1 看图计算。</p>
-<figure class="fig"><img src="img/p87-sq.webp" alt="两个画了对角虚线的正方形表示同分母分数相加；一个整圆箭头指向被取走一块的两个半圆，表示相减" style="width:86%" width="1162" height="264" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/p87-sq.webp" alt="两个画了对角虚线的正方形表示同分母分数相加；一个整圆箭头指向被取走一块的两个半圆，表示相减" style="width:86%" width="1162" height="264" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="3.86" style="left:6.58%;top:87.76%;width:3.86%;height:18.61%;font-size:3.86cqw"><b>（</b></i><i data-k="text" data-w="3.86" style="left:13.06%;top:87.76%;width:3.86%;height:18.61%;font-size:3.86cqw"><b>）</b></i><i data-k="text" data-w="2.31" style="left:16.43%;top:82.84%;width:2.31%;height:26.60%;font-size:3.86cqw"><b>+</b></i><i data-k="text" data-w="3.86" style="left:18.26%;top:87.76%;width:3.86%;height:18.61%;font-size:3.86cqw"><b>（</b></i><i data-k="text" data-w="3.86" style="left:24.74%;top:87.76%;width:3.86%;height:18.61%;font-size:3.86cqw"><b>）</b></i><i data-k="text" data-w="2.31" style="left:28.11%;top:82.84%;width:2.31%;height:26.60%;font-size:3.86cqw"><b>=</b></i><i data-k="text" data-w="3.86" style="left:70.14%;top:87.76%;width:3.86%;height:18.61%;font-size:3.86cqw"><b>（</b></i><i data-k="text" data-w="3.86" style="left:76.62%;top:87.76%;width:3.86%;height:18.61%;font-size:3.86cqw"><b>）</b></i><i data-k="text" data-w="2.31" style="left:79.99%;top:82.84%;width:2.31%;height:26.60%;font-size:3.86cqw"><b>−</b></i><i data-k="text" data-w="3.86" style="left:81.83%;top:87.76%;width:3.86%;height:18.61%;font-size:3.86cqw"><b>（</b></i><i data-k="text" data-w="3.86" style="left:88.30%;top:87.76%;width:3.86%;height:18.61%;font-size:3.86cqw"><b>）</b></i><i data-k="text" data-w="2.31" style="left:91.68%;top:82.84%;width:2.31%;height:26.60%;font-size:3.86cqw"><b>=</b></i></span></figure>
 <p class="sub">2 玲玲用一根彩绳的 <span class="frac"><span class="fn">7</span><span class="fd">10</span></span> 编了一个中国结，用剩下的彩绳编了一条手链。编手链用了这根彩绳的几分之几？比编中国结少用了彩绳的几分之几？</p>
 <p class="sub">3 一瓶果汁正好倒了 5 杯，3 个孩子和 2 位老人每人喝了一杯。</p>
-<figure class="fig"><img src="img/p87-juice.webp" alt="一瓶果汁和排成一排的 5 杯果汁，女孩说“这瓶果汁正好倒了 5 杯”，阿姨说“3 个孩子和 2 位老人每人喝了一杯”" style="width:93%" width="1245" height="375" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/p87-juice.webp" alt="一瓶果汁和排成一排的 5 杯果汁，女孩说“这瓶果汁正好倒了 5 杯”，阿姨说“3 个孩子和 2 位老人每人喝了一杯”" style="width:93%" width="1245" height="375" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="2.70" style="left:56.51%;top:19.34%;width:2.70%;height:9.78%;font-size:2.7cqw"><b>这</b></i><i data-k="text" data-w="2.70" style="left:59.21%;top:19.34%;width:2.70%;height:9.78%;font-size:2.7cqw"><b>瓶</b></i><i data-k="text" data-w="2.70" style="left:61.90%;top:19.34%;width:2.70%;height:9.78%;font-size:2.7cqw"><b>果</b></i><i data-k="text" data-w="2.70" style="left:64.60%;top:19.34%;width:2.70%;height:9.78%;font-size:2.7cqw"><b>汁</b></i><i data-k="text" data-w="2.70" style="left:67.30%;top:19.34%;width:2.70%;height:9.78%;font-size:2.7cqw"><b>正</b></i><i data-k="text" data-w="2.70" style="left:70.00%;top:19.34%;width:2.70%;height:9.78%;font-size:2.7cqw"><b>好</b></i><i data-k="text" data-w="2.70" style="left:72.70%;top:19.34%;width:2.70%;height:9.78%;font-size:2.7cqw"><b>倒</b></i><i data-k="text" data-w="2.70" style="left:75.40%;top:19.34%;width:2.70%;height:9.78%;font-size:2.7cqw"><b>了</b></i><i data-k="text" data-w="1.51" style="left:78.44%;top:16.48%;width:1.51%;height:18.33%;font-size:2.7cqw"><b>5</b></i><i data-k="text" data-w="2.70" style="left:80.29%;top:19.34%;width:2.70%;height:9.78%;font-size:2.7cqw"><b>杯</b></i><i data-k="text" data-w="2.70" style="left:82.99%;top:19.34%;width:2.70%;height:9.78%;font-size:2.7cqw"><b>。</b></i><i data-k="text" data-w="2.63" style="left:6.95%;top:41.93%;width:2.63%;height:9.49%;font-size:2.63cqw"><b>果</b></i><i data-k="text" data-w="2.63" style="left:9.58%;top:41.93%;width:2.63%;height:9.49%;font-size:2.63cqw"><b>汁</b></i><i data-k="text" data-w="1.51" style="left:60.20%;top:48.92%;width:1.51%;height:18.33%;font-size:2.7cqw"><b>3</b></i><i data-k="text" data-w="2.70" style="left:62.18%;top:51.79%;width:2.70%;height:9.78%;font-size:2.7cqw"><b>个</b></i><i data-k="text" data-w="2.70" style="left:65.21%;top:51.79%;width:2.70%;height:9.78%;font-size:2.7cqw"><b>孩</b></i><i data-k="text" data-w="2.70" style="left:68.25%;top:51.79%;width:2.70%;height:9.78%;font-size:2.7cqw"><b>子</b></i><i data-k="text" data-w="2.70" style="left:71.29%;top:51.79%;width:2.70%;height:9.78%;font-size:2.7cqw"><b>和</b></i><i data-k="text" data-w="1.51" style="left:74.45%;top:48.92%;width:1.51%;height:18.33%;font-size:2.7cqw"><b>2</b></i><i data-k="text" data-w="2.70" style="left:76.43%;top:51.79%;width:2.70%;height:9.78%;font-size:2.7cqw"><b>位</b></i><i data-k="text" data-w="2.70" style="left:79.47%;top:51.79%;width:2.70%;height:9.78%;font-size:2.7cqw"><b>老</b></i><i data-k="text" data-w="2.70" style="left:82.50%;top:51.79%;width:2.70%;height:9.78%;font-size:2.7cqw"><b>人</b></i><i data-k="text" data-w="2.70" style="left:60.20%;top:67.17%;width:2.70%;height:9.78%;font-size:2.7cqw"><b>每</b></i><i data-k="text" data-w="2.70" style="left:62.90%;top:67.17%;width:2.70%;height:9.78%;font-size:2.7cqw"><b>人</b></i><i data-k="text" data-w="2.70" style="left:65.60%;top:67.17%;width:2.70%;height:9.78%;font-size:2.7cqw"><b>喝</b></i><i data-k="text" data-w="2.70" style="left:68.30%;top:67.17%;width:2.70%;height:9.78%;font-size:2.7cqw"><b>了</b></i><i data-k="text" data-w="2.70" style="left:71.00%;top:67.17%;width:2.70%;height:9.78%;font-size:2.7cqw"><b>一</b></i><i data-k="text" data-w="2.70" style="left:73.70%;top:67.17%;width:2.70%;height:9.78%;font-size:2.7cqw"><b>杯</b></i><i data-k="text" data-w="2.70" style="left:76.40%;top:67.17%;width:2.70%;height:9.78%;font-size:2.7cqw"><b>。</b></i></span></figure>
 <p class="sub">（1）每人喝了 1 瓶果汁的 <span class="frac"><span class="fn">（　　）</span><span class="fd">（　　）</span></span>，也就是 <span class="frac"><span class="fn">（　　）</span><span class="fd">（　　）</span></span> 瓶。</p>
 <p class="sub">（2）孩子们比老人们多喝了 <span class="frac"><span class="fn">（　　）</span><span class="fd">（　　）</span></span> 瓶果汁。</p>
 
@@ -244,5 +279,96 @@
   if(mq.addEventListener){ mq.addEventListener('change', onMq); }
   else if(mq.addListener){ mq.addListener(onMq); }
 })();
+</script>
+<script id="math-tl-copy">
+
+(function () {
+  function tlEl(node) {
+    var el = node && (node.nodeType === 1 ? node : node.parentElement);
+    return el && el.closest ? el.closest('.tl') : null;
+  }
+  function hasOutsideText(range) {
+    var root = range.commonAncestorContainer;
+    var scope = root.nodeType === 1 ? root : root.parentElement;
+    if (!scope || !scope.ownerDocument) return false;
+    var walker = scope.ownerDocument.createTreeWalker(scope, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = walker.nextNode())) {
+      if (!n.nodeValue || !n.nodeValue.trim()) continue;
+      if (!range.intersectsNode(n)) continue;
+      var p = n.parentElement;
+      if (!p || !p.closest('.tl')) return true;
+    }
+    return false;
+  }
+  document.addEventListener('copy', function (e) {
+    var sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+    var range = sel.getRangeAt(0);
+    if (!tlEl(range.startContainer) && !tlEl(range.endContainer)) return;
+    if (hasOutsideText(range)) return; // 混合选择（图上字 + 图注/卡片）：交回浏览器原生复制
+    var out = [];
+    var all = document.querySelectorAll('.tl i');
+    for (var k = 0; k < all.length; k++) {
+      var i = all[k];
+      if (range.intersectsNode(i)) {
+        var t = i.textContent || '';
+        if (t) out.push(t);
+      }
+    }
+    if (!out.length) return;
+    e.preventDefault();
+    e.clipboardData.setData('text/plain', out.join(''));
+  }, true);
+})();
+
+
+(function () {
+  function align(fig) {
+    var img = fig.querySelector('img'), tl = fig.querySelector('.tl');
+    if (!img || !tl) return;
+    var fr = fig.getBoundingClientRect(), ir = img.getBoundingClientRect();
+    if (ir.width < 2 || ir.height < 2) return;
+    var cs = window.getComputedStyle(fig);
+    var bx = fr.left + parseFloat(cs.borderLeftWidth || '0');
+    var by = fr.top + parseFloat(cs.borderTopWidth || '0');
+    tl.style.left = (ir.left - bx) + 'px';
+    tl.style.top = (ir.top - by) + 'px';
+    tl.style.width = ir.width + 'px';
+    tl.style.height = ir.height + 'px';
+    tl.style.right = 'auto';
+    tl.style.bottom = 'auto';
+  }
+  var scheduled = false;
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () {
+      scheduled = false;
+      document.querySelectorAll('figure.has-tl').forEach(align);
+    });
+  }
+  function setup() {
+    var figs = document.querySelectorAll('figure.has-tl');
+    figs.forEach(function (fig) {
+      align(fig);
+      var img = fig.querySelector('img');
+      if (img) {
+        img.addEventListener('load', schedule);
+        if (window.ResizeObserver) {
+          var ro = new ResizeObserver(schedule);
+          ro.observe(fig);
+          ro.observe(img);
+        }
+      }
+    });
+    window.addEventListener('resize', schedule);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+  }
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', setup);
+  else setup();
+})();
+
 </script>
 </body></html>

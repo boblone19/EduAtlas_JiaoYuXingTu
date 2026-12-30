@@ -1,7 +1,42 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>4.4 小讲堂 · 人教版 · 三年级上册 · EduAtlas</title>
-<link rel="stylesheet" href="../_base.css"></head><body>
+<link rel="stylesheet" href="../_base.css"><style id="math-tl-css">
+
+/* ===== 文本层：整页图上叠一层透明可选文字 =====
+   位置与字号都是相对页宽高的比例（字号用 cqh，容器就是这层本身），
+   所以图片随版心缩放时文字跟着缩放，不需要 JS 重算。 */
+figure.has-tl{position:relative}
+/* 图必须是块级：inline 图底部会留 descender 空隙，figure 就比图本身高，
+   文本层按百分比定位会整体被拉伸一点点，越往下偏得越多（一行字对不上就是这样来的）。 */
+figure.has-tl img{display:block}
+figure.has-tl .tl{position:absolute;inset:0;container-type:size;pointer-events:none;
+  z-index:2;overflow:hidden}
+/* 每个字一段：按 PDF 的 bbox 定宽高，flex 垂直居中把「基线偏差」抵掉。
+   只按 top + line-height:1 摆的话，字会比原图偏上半个字（ascent 不参与布局）。 */
+figure.has-tl .tl i{position:absolute;display:flex;align-items:center;justify-content:flex-start;
+  font-style:normal;line-height:1;white-space:nowrap;overflow:visible;
+  color:transparent;background:transparent;pointer-events:auto;
+  font-family:"Songti SC","Source Han Serif SC",SimSun,serif;
+  -webkit-user-select:text;user-select:text}
+figure.has-tl .tl i[data-k="pinyin"]{font-family:"Microsoft YaHei",sans-serif}
+/* 内层 b 是「自然宽度」的度量对象：系统字体比教材拼音字体宽一点，
+   chūn 会横着压到后面的 fēng 上，看着像多了一个字母。脚本按 data-w 把它压回原宽。 */
+figure.has-tl .tl i>b{font-weight:inherit;font-style:normal;display:inline-block;
+  transform-origin:0 50%;white-space:nowrap}
+body.tl-show figure.has-tl .tl i{color:#0b63b6;background:rgba(11,99,182,.10);
+  outline:1px dashed rgba(11,99,182,.45);outline-offset:1px}
+.tl-btn{margin-right:10px;font-size:12.5px;padding:3px 9px;border:1px solid var(--line);
+  border-radius:999px;background:#fff;color:var(--sub);cursor:pointer}
+.tl-btn[aria-pressed="true"]{border-color:#bfd8ef;background:#eef4fb;color:var(--blue)}
+@media print{body.tl-show figure.has-tl .tl i{color:transparent;background:transparent;outline:0}}
+
+
+/* 数学文本层：恢复教材图注入前的 inline 布局，让 figure 的 text-align:center 继续居中 */
+figure.has-tl img{display:inline}
+
+</style>
+</head><body>
 <div class="topbar"><div class="in"><b><a href="#">小学数学</a></b><span>人教版 · 三年级上册</span>
 <span style="color:#c9c9d0">/</span><span><a class="unit-link" href="math-g3a-u4.html" title="看本单元的单元目标、知识图谱、跨册来龙去脉">第四单元 曹冲称象的故事<span class="ul-i">单元页 ↗</span></a></span>
 <div class="right"><button class="print-btn" type="button" onclick="window.print()">打印本课时</button>4.4 小讲堂</div></div></div>
@@ -19,7 +54,7 @@
 <div class="box explore"><div class="tag">小讲堂开播啦</div>
 <h3 class="bt">生活中的质量单位和秤</h3><p>除了国际单位制中的克和千克，生活中还有公斤、斤、两等质量单位。如 10 公斤大米、2 斤苹果、2 两茶叶等。</p><div class="eqgrid"><p class="eq">1 公斤 = 2 斤</p><p class="eq">1 公斤 = 1 千克</p><p class="eq">1 斤 = 10 两</p><p class="eq">1 斤 = 500 克</p></div><p>杆秤也是生活中常见的秤。</p><figure class="fig"><img class="green" src="img/p42-scale.webp" alt="两具杆秤：一具带秤砣，一具是盘秤" width="1274" height="384"></figure>
 </div>
-<figure class="fig"><img src="img/p43-chengyu.webp" alt="成语中的质量单位：半斤八两、斤斤计较、力敌千钧……两名同学说与质量单位有关的成语有很多、古代质量单位与现在的不同" style="width:100%" width="1338" height="589" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/p43-chengyu.webp" alt="成语中的质量单位：半斤八两、斤斤计较、力敌千钧……两名同学说与质量单位有关的成语有很多、古代质量单位与现在的不同" style="width:100%" width="1338" height="589" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="3.35" style="left:36.04%;top:7.50%;width:3.35%;height:8.29%;font-size:3.35cqw"><b>成</b></i><i data-k="text" data-w="3.35" style="left:39.39%;top:7.50%;width:3.35%;height:8.29%;font-size:3.35cqw"><b>语</b></i><i data-k="text" data-w="3.35" style="left:42.74%;top:7.50%;width:3.35%;height:8.29%;font-size:3.35cqw"><b>中</b></i><i data-k="text" data-w="3.35" style="left:46.09%;top:7.50%;width:3.35%;height:8.29%;font-size:3.35cqw"><b>的</b></i><i data-k="text" data-w="3.35" style="left:49.44%;top:7.50%;width:3.35%;height:8.29%;font-size:3.35cqw"><b>质</b></i><i data-k="text" data-w="3.35" style="left:52.79%;top:7.50%;width:3.35%;height:8.29%;font-size:3.35cqw"><b>量</b></i><i data-k="text" data-w="3.35" style="left:56.14%;top:7.50%;width:3.35%;height:8.29%;font-size:3.35cqw"><b>单</b></i><i data-k="text" data-w="3.35" style="left:59.49%;top:7.50%;width:3.35%;height:8.29%;font-size:3.35cqw"><b>位</b></i><i data-k="text" data-w="2.51" style="left:52.80%;top:28.83%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>与</b></i><i data-k="text" data-w="2.51" style="left:55.37%;top:28.83%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>质</b></i><i data-k="text" data-w="2.51" style="left:57.95%;top:28.83%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>量</b></i><i data-k="text" data-w="2.51" style="left:60.53%;top:28.83%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>单</b></i><i data-k="text" data-w="2.51" style="left:63.10%;top:28.83%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>位</b></i><i data-k="text" data-w="2.51" style="left:65.68%;top:28.83%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>有</b></i><i data-k="text" data-w="2.51" style="left:68.26%;top:28.83%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>关</b></i><i data-k="text" data-w="2.51" style="left:70.84%;top:28.83%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>的</b></i><i data-k="text" data-w="3.35" style="left:10.00%;top:39.06%;width:3.35%;height:8.29%;font-size:3.35cqw"><b>半</b></i><i data-k="text" data-w="3.35" style="left:13.34%;top:39.06%;width:3.35%;height:8.29%;font-size:3.35cqw"><b>斤</b></i><i data-k="text" data-w="3.35" style="left:16.69%;top:39.06%;width:3.35%;height:8.29%;font-size:3.35cqw"><b>八</b></i><i data-k="text" data-w="3.35" style="left:20.04%;top:39.06%;width:3.35%;height:8.29%;font-size:3.35cqw"><b>两</b></i><i data-k="text" data-w="2.51" style="left:52.80%;top:38.61%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>成</b></i><i data-k="text" data-w="2.51" style="left:55.31%;top:38.61%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>语</b></i><i data-k="text" data-w="2.51" style="left:57.82%;top:38.61%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>有</b></i><i data-k="text" data-w="2.51" style="left:60.33%;top:38.61%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>很</b></i><i data-k="text" data-w="2.51" style="left:62.84%;top:38.61%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>多</b></i><i data-k="text" data-w="2.51" style="left:65.35%;top:38.61%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>。</b></i><i data-k="text" data-w="3.35" style="left:10.00%;top:52.65%;width:3.35%;height:8.29%;font-size:3.35cqw"><b>斤</b></i><i data-k="text" data-w="3.35" style="left:13.34%;top:52.65%;width:3.35%;height:8.29%;font-size:3.35cqw"><b>斤</b></i><i data-k="text" data-w="3.35" style="left:16.69%;top:52.65%;width:3.35%;height:8.29%;font-size:3.35cqw"><b>计</b></i><i data-k="text" data-w="3.35" style="left:20.04%;top:52.65%;width:3.35%;height:8.29%;font-size:3.35cqw"><b>较</b></i><i data-k="text" data-w="3.35" style="left:10.00%;top:66.24%;width:3.35%;height:8.29%;font-size:3.35cqw"><b>力</b></i><i data-k="text" data-w="3.35" style="left:13.34%;top:66.24%;width:3.35%;height:8.29%;font-size:3.35cqw"><b>敌</b></i><i data-k="text" data-w="3.35" style="left:16.69%;top:66.24%;width:3.35%;height:8.29%;font-size:3.35cqw"><b>千</b></i><i data-k="text" data-w="3.35" style="left:20.04%;top:66.24%;width:3.35%;height:8.29%;font-size:3.35cqw"><b>钧</b></i><i data-k="text" data-w="2.51" style="left:55.85%;top:70.98%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>我</b></i><i data-k="text" data-w="2.51" style="left:58.46%;top:70.98%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>发</b></i><i data-k="text" data-w="2.51" style="left:61.08%;top:70.98%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>现</b></i><i data-k="text" data-w="2.51" style="left:63.69%;top:70.98%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>古</b></i><i data-k="text" data-w="2.51" style="left:66.31%;top:70.98%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>代</b></i><i data-k="text" data-w="2.51" style="left:68.92%;top:70.98%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>质</b></i><i data-k="text" data-w="2.51" style="left:71.54%;top:70.98%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>量</b></i><i data-k="text" data-w="2.51" style="left:74.15%;top:70.98%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>单</b></i><i data-k="text" data-w="2.51" style="left:76.77%;top:70.98%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>位</b></i><i data-k="text" data-w="3.35" style="left:10.00%;top:79.83%;width:3.35%;height:8.29%;font-size:3.35cqw"><b>…</b></i><i data-k="text" data-w="3.35" style="left:13.34%;top:79.83%;width:3.35%;height:8.29%;font-size:3.35cqw"><b>…</b></i><i data-k="text" data-w="2.51" style="left:55.85%;top:80.76%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>与</b></i><i data-k="text" data-w="2.51" style="left:58.36%;top:80.76%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>现</b></i><i data-k="text" data-w="2.51" style="left:60.87%;top:80.76%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>在</b></i><i data-k="text" data-w="2.51" style="left:63.38%;top:80.76%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>的</b></i><i data-k="text" data-w="2.51" style="left:65.90%;top:80.76%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>不</b></i><i data-k="text" data-w="2.51" style="left:68.41%;top:80.76%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>同</b></i><i data-k="text" data-w="2.51" style="left:70.92%;top:80.76%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>…</b></i><i data-k="text" data-w="2.51" style="left:73.43%;top:80.76%;width:2.51%;height:6.22%;font-size:2.51cqw"><b>…</b></i></span></figure>
 <div class="box explore"><div class="tag">成长小档案</div>
 <p>你在活动中有哪些收获或感想？请你写一写或画一画。</p><div class="wlines"><span></span><span></span><span></span><span></span></div><p>评价一下你在活动中的表现吧！</p><table class="qtable eval"><tr><td>能理解质量单位的含义</td><td>☆　☆　☆</td></tr><tr><td>能理解秤上刻度的含义</td><td>☆　☆　☆</td></tr><tr><td>能正确地读写质量</td><td>☆　☆　☆</td></tr><tr><td>能用多种调查方法进行学习</td><td>☆　☆　☆</td></tr><tr><td>能通过合作交流解决问题</td><td>☆　☆　☆</td></tr><tr><td>能积极地完成活动</td><td>☆　☆　☆</td></tr></table>
 </div>
@@ -39,4 +74,95 @@
 
 
 
+<script id="math-tl-copy">
+
+(function () {
+  function tlEl(node) {
+    var el = node && (node.nodeType === 1 ? node : node.parentElement);
+    return el && el.closest ? el.closest('.tl') : null;
+  }
+  function hasOutsideText(range) {
+    var root = range.commonAncestorContainer;
+    var scope = root.nodeType === 1 ? root : root.parentElement;
+    if (!scope || !scope.ownerDocument) return false;
+    var walker = scope.ownerDocument.createTreeWalker(scope, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = walker.nextNode())) {
+      if (!n.nodeValue || !n.nodeValue.trim()) continue;
+      if (!range.intersectsNode(n)) continue;
+      var p = n.parentElement;
+      if (!p || !p.closest('.tl')) return true;
+    }
+    return false;
+  }
+  document.addEventListener('copy', function (e) {
+    var sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+    var range = sel.getRangeAt(0);
+    if (!tlEl(range.startContainer) && !tlEl(range.endContainer)) return;
+    if (hasOutsideText(range)) return; // 混合选择（图上字 + 图注/卡片）：交回浏览器原生复制
+    var out = [];
+    var all = document.querySelectorAll('.tl i');
+    for (var k = 0; k < all.length; k++) {
+      var i = all[k];
+      if (range.intersectsNode(i)) {
+        var t = i.textContent || '';
+        if (t) out.push(t);
+      }
+    }
+    if (!out.length) return;
+    e.preventDefault();
+    e.clipboardData.setData('text/plain', out.join(''));
+  }, true);
+})();
+
+
+(function () {
+  function align(fig) {
+    var img = fig.querySelector('img'), tl = fig.querySelector('.tl');
+    if (!img || !tl) return;
+    var fr = fig.getBoundingClientRect(), ir = img.getBoundingClientRect();
+    if (ir.width < 2 || ir.height < 2) return;
+    var cs = window.getComputedStyle(fig);
+    var bx = fr.left + parseFloat(cs.borderLeftWidth || '0');
+    var by = fr.top + parseFloat(cs.borderTopWidth || '0');
+    tl.style.left = (ir.left - bx) + 'px';
+    tl.style.top = (ir.top - by) + 'px';
+    tl.style.width = ir.width + 'px';
+    tl.style.height = ir.height + 'px';
+    tl.style.right = 'auto';
+    tl.style.bottom = 'auto';
+  }
+  var scheduled = false;
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () {
+      scheduled = false;
+      document.querySelectorAll('figure.has-tl').forEach(align);
+    });
+  }
+  function setup() {
+    var figs = document.querySelectorAll('figure.has-tl');
+    figs.forEach(function (fig) {
+      align(fig);
+      var img = fig.querySelector('img');
+      if (img) {
+        img.addEventListener('load', schedule);
+        if (window.ResizeObserver) {
+          var ro = new ResizeObserver(schedule);
+          ro.observe(fig);
+          ro.observe(img);
+        }
+      }
+    });
+    window.addEventListener('resize', schedule);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+  }
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', setup);
+  else setup();
+})();
+
+</script>
 </body></html>

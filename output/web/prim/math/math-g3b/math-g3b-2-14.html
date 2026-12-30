@@ -1,7 +1,42 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>2.14 用乘除两步计算解决问题（先求总量） · 人教版 · 三年级下册 · EduAtlas</title>
-<link rel="stylesheet" href="../_base.css"></head><body>
+<link rel="stylesheet" href="../_base.css"><style id="math-tl-css">
+
+/* ===== 文本层：整页图上叠一层透明可选文字 =====
+   位置与字号都是相对页宽高的比例（字号用 cqh，容器就是这层本身），
+   所以图片随版心缩放时文字跟着缩放，不需要 JS 重算。 */
+figure.has-tl{position:relative}
+/* 图必须是块级：inline 图底部会留 descender 空隙，figure 就比图本身高，
+   文本层按百分比定位会整体被拉伸一点点，越往下偏得越多（一行字对不上就是这样来的）。 */
+figure.has-tl img{display:block}
+figure.has-tl .tl{position:absolute;inset:0;container-type:size;pointer-events:none;
+  z-index:2;overflow:hidden}
+/* 每个字一段：按 PDF 的 bbox 定宽高，flex 垂直居中把「基线偏差」抵掉。
+   只按 top + line-height:1 摆的话，字会比原图偏上半个字（ascent 不参与布局）。 */
+figure.has-tl .tl i{position:absolute;display:flex;align-items:center;justify-content:flex-start;
+  font-style:normal;line-height:1;white-space:nowrap;overflow:visible;
+  color:transparent;background:transparent;pointer-events:auto;
+  font-family:"Songti SC","Source Han Serif SC",SimSun,serif;
+  -webkit-user-select:text;user-select:text}
+figure.has-tl .tl i[data-k="pinyin"]{font-family:"Microsoft YaHei",sans-serif}
+/* 内层 b 是「自然宽度」的度量对象：系统字体比教材拼音字体宽一点，
+   chūn 会横着压到后面的 fēng 上，看着像多了一个字母。脚本按 data-w 把它压回原宽。 */
+figure.has-tl .tl i>b{font-weight:inherit;font-style:normal;display:inline-block;
+  transform-origin:0 50%;white-space:nowrap}
+body.tl-show figure.has-tl .tl i{color:#0b63b6;background:rgba(11,99,182,.10);
+  outline:1px dashed rgba(11,99,182,.45);outline-offset:1px}
+.tl-btn{margin-right:10px;font-size:12.5px;padding:3px 9px;border:1px solid var(--line);
+  border-radius:999px;background:#fff;color:var(--sub);cursor:pointer}
+.tl-btn[aria-pressed="true"]{border-color:#bfd8ef;background:#eef4fb;color:var(--blue)}
+@media print{body.tl-show figure.has-tl .tl i{color:transparent;background:transparent;outline:0}}
+
+
+/* 数学文本层：恢复教材图注入前的 inline 布局，让 figure 的 text-align:center 继续居中 */
+figure.has-tl img{display:inline}
+
+</style>
+</head><body>
 <div class="topbar"><div class="in"><b><a href="#">小学数学</a></b><span>人教版 · 三年级下册</span>
 <span style="color:#c9c9d0">/</span><span><a class="unit-link" href="math-g3b-u2.html" title="看本单元的单元目标、知识图谱、跨册来龙去脉">第二单元 除数是一位数的除法<span class="ul-i">单元页 ↗</span></a></span>
 <div class="right"><button class="print-btn" type="button" onclick="window.print()">打印本课时</button>2.14 用乘除两步计算解决问题（先求总量）</div></div></div>
@@ -13,7 +48,7 @@
 
 <div class="example"><p><span class="no">10</span><span class="stem">张叔叔开货车从 A 城到 B 城。货车每小时行驶 60 千米，3 小时到达；黄叔叔开轿车从 A 城去 B 城，2 小时到达。轿车平均每小时行驶多少千米？</span></p></div>
 <p>阅读理解：可以用表格整理已知条件和问题。</p>
-<figure class="fig"><img src="img/g3b-2-14-1.webp" alt="用表格整理条件：货车 60 千米/时、3 小时；轿车 ？、2 小时" style="width:46%" width="625" height="361"></figure>
+<figure class="has-tl fig"><img src="img/g3b-2-14-1.webp" alt="用表格整理条件：货车 60 千米/时、3 小时；轿车 ？、2 小时" style="width:46%" width="625" height="361"><span class="tl" aria-hidden="true"><i data-k="text" data-w="6.15" style="left:33.59%;top:5.11%;width:6.15%;height:11.64%;font-size:6.15cqw"><b>每</b></i><i data-k="text" data-w="6.15" style="left:39.74%;top:5.11%;width:6.15%;height:11.64%;font-size:6.15cqw"><b>小</b></i><i data-k="text" data-w="6.15" style="left:45.89%;top:5.11%;width:6.15%;height:11.64%;font-size:6.15cqw"><b>时</b></i><i data-k="text" data-w="6.15" style="left:52.05%;top:5.11%;width:6.15%;height:11.64%;font-size:6.15cqw"><b>行</b></i><i data-k="text" data-w="6.15" style="left:58.20%;top:5.11%;width:6.15%;height:11.64%;font-size:6.15cqw"><b>驶</b></i><i data-k="text" data-w="6.15" style="left:12.29%;top:14.45%;width:6.15%;height:11.64%;font-size:6.15cqw"><b>车</b></i><i data-k="text" data-w="6.15" style="left:18.44%;top:14.45%;width:6.15%;height:11.64%;font-size:6.15cqw"><b>型</b></i><i data-k="text" data-w="6.15" style="left:72.27%;top:14.45%;width:6.15%;height:11.64%;font-size:6.15cqw"><b>时</b></i><i data-k="text" data-w="6.15" style="left:78.43%;top:14.45%;width:6.15%;height:11.64%;font-size:6.15cqw"><b>间</b></i><i data-k="text" data-w="1.71" style="left:85.35%;top:10.10%;width:1.71%;height:18.14%;font-size:6.15cqw"><b>/</b></i><i data-k="text" data-w="6.15" style="left:87.83%;top:14.45%;width:6.15%;height:11.64%;font-size:6.15cqw"><b>时</b></i><i data-k="text" data-w="6.15" style="left:31.96%;top:23.79%;width:6.15%;height:11.64%;font-size:6.15cqw"><b>的</b></i><i data-k="text" data-w="6.15" style="left:38.11%;top:23.79%;width:6.15%;height:11.64%;font-size:6.15cqw"><b>路</b></i><i data-k="text" data-w="6.15" style="left:44.27%;top:23.79%;width:6.15%;height:11.64%;font-size:6.15cqw"><b>程</b></i><i data-k="text" data-w="1.71" style="left:51.19%;top:19.44%;width:1.71%;height:18.14%;font-size:6.15cqw"><b>/</b></i><i data-k="text" data-w="6.15" style="left:53.67%;top:23.79%;width:6.15%;height:11.64%;font-size:6.15cqw"><b>千</b></i><i data-k="text" data-w="6.15" style="left:59.83%;top:23.79%;width:6.15%;height:11.64%;font-size:6.15cqw"><b>米</b></i><i data-k="text" data-w="6.15" style="left:12.29%;top:44.56%;width:6.15%;height:11.64%;font-size:6.15cqw"><b>货</b></i><i data-k="text" data-w="6.15" style="left:18.44%;top:44.56%;width:6.15%;height:11.64%;font-size:6.15cqw"><b>车</b></i><i data-k="text" data-w="3.45" style="left:45.52%;top:41.15%;width:3.45%;height:21.80%;font-size:6.15cqw"><b>6</b></i><i data-k="text" data-w="3.45" style="left:48.97%;top:41.15%;width:3.45%;height:21.80%;font-size:6.15cqw"><b>0</b></i><i data-k="text" data-w="3.45" style="left:81.41%;top:41.15%;width:3.45%;height:21.80%;font-size:6.15cqw"><b>3</b></i><i data-k="text" data-w="6.15" style="left:12.29%;top:65.32%;width:6.15%;height:11.64%;font-size:6.15cqw"><b>轿</b></i><i data-k="text" data-w="6.15" style="left:18.44%;top:65.32%;width:6.15%;height:11.64%;font-size:6.15cqw"><b>车</b></i><i data-k="text" data-w="6.15" style="left:45.89%;top:65.32%;width:6.15%;height:11.64%;font-size:6.15cqw"><b>？</b></i><i data-k="text" data-w="3.45" style="left:81.41%;top:61.92%;width:3.45%;height:21.80%;font-size:6.15cqw"><b>2</b></i><i data-k="text" data-w="7.18" style="left:12.81%;top:87.81%;width:7.18%;height:13.58%;font-size:7.18cqw"><b>两</b></i><i data-k="text" data-w="7.18" style="left:19.92%;top:87.81%;width:7.18%;height:13.58%;font-size:7.18cqw"><b>辆</b></i><i data-k="text" data-w="7.18" style="left:27.03%;top:87.81%;width:7.18%;height:13.58%;font-size:7.18cqw"><b>车</b></i><i data-k="text" data-w="7.18" style="left:34.13%;top:87.81%;width:7.18%;height:13.58%;font-size:7.18cqw"><b>行</b></i><i data-k="text" data-w="7.18" style="left:41.24%;top:87.81%;width:7.18%;height:13.58%;font-size:7.18cqw"><b>驶</b></i><i data-k="text" data-w="7.18" style="left:48.35%;top:87.81%;width:7.18%;height:13.58%;font-size:7.18cqw"><b>的</b></i><i data-k="text" data-w="7.18" style="left:55.46%;top:87.81%;width:7.18%;height:13.58%;font-size:7.18cqw"><b>路</b></i><i data-k="text" data-w="7.18" style="left:62.56%;top:87.81%;width:7.18%;height:13.58%;font-size:7.18cqw"><b>程</b></i><i data-k="text" data-w="7.18" style="left:69.67%;top:87.81%;width:7.18%;height:13.58%;font-size:7.18cqw"><b>相</b></i><i data-k="text" data-w="7.18" style="left:76.78%;top:87.81%;width:7.18%;height:13.58%;font-size:7.18cqw"><b>等</b></i><i data-k="text" data-w="7.18" style="left:83.89%;top:87.81%;width:7.18%;height:13.58%;font-size:7.18cqw"><b>。</b></i></span></figure>
 <p class="figcap">两辆车行驶的路程相同</p>
 <p>分析解答：先求 A 城到 B 城的路程，再求轿车的速度——60×3＝180（千米），180÷2＝90（千米）。</p>
 <div class="concl">60×3÷2＝180÷2＝90（千米）</div>
@@ -230,5 +265,96 @@
   if(mq.addEventListener){ mq.addEventListener('change', onMq); }
   else if(mq.addListener){ mq.addListener(onMq); }
 })();
+</script>
+<script id="math-tl-copy">
+
+(function () {
+  function tlEl(node) {
+    var el = node && (node.nodeType === 1 ? node : node.parentElement);
+    return el && el.closest ? el.closest('.tl') : null;
+  }
+  function hasOutsideText(range) {
+    var root = range.commonAncestorContainer;
+    var scope = root.nodeType === 1 ? root : root.parentElement;
+    if (!scope || !scope.ownerDocument) return false;
+    var walker = scope.ownerDocument.createTreeWalker(scope, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = walker.nextNode())) {
+      if (!n.nodeValue || !n.nodeValue.trim()) continue;
+      if (!range.intersectsNode(n)) continue;
+      var p = n.parentElement;
+      if (!p || !p.closest('.tl')) return true;
+    }
+    return false;
+  }
+  document.addEventListener('copy', function (e) {
+    var sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+    var range = sel.getRangeAt(0);
+    if (!tlEl(range.startContainer) && !tlEl(range.endContainer)) return;
+    if (hasOutsideText(range)) return; // 混合选择（图上字 + 图注/卡片）：交回浏览器原生复制
+    var out = [];
+    var all = document.querySelectorAll('.tl i');
+    for (var k = 0; k < all.length; k++) {
+      var i = all[k];
+      if (range.intersectsNode(i)) {
+        var t = i.textContent || '';
+        if (t) out.push(t);
+      }
+    }
+    if (!out.length) return;
+    e.preventDefault();
+    e.clipboardData.setData('text/plain', out.join(''));
+  }, true);
+})();
+
+
+(function () {
+  function align(fig) {
+    var img = fig.querySelector('img'), tl = fig.querySelector('.tl');
+    if (!img || !tl) return;
+    var fr = fig.getBoundingClientRect(), ir = img.getBoundingClientRect();
+    if (ir.width < 2 || ir.height < 2) return;
+    var cs = window.getComputedStyle(fig);
+    var bx = fr.left + parseFloat(cs.borderLeftWidth || '0');
+    var by = fr.top + parseFloat(cs.borderTopWidth || '0');
+    tl.style.left = (ir.left - bx) + 'px';
+    tl.style.top = (ir.top - by) + 'px';
+    tl.style.width = ir.width + 'px';
+    tl.style.height = ir.height + 'px';
+    tl.style.right = 'auto';
+    tl.style.bottom = 'auto';
+  }
+  var scheduled = false;
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () {
+      scheduled = false;
+      document.querySelectorAll('figure.has-tl').forEach(align);
+    });
+  }
+  function setup() {
+    var figs = document.querySelectorAll('figure.has-tl');
+    figs.forEach(function (fig) {
+      align(fig);
+      var img = fig.querySelector('img');
+      if (img) {
+        img.addEventListener('load', schedule);
+        if (window.ResizeObserver) {
+          var ro = new ResizeObserver(schedule);
+          ro.observe(fig);
+          ro.observe(img);
+        }
+      }
+    });
+    window.addEventListener('resize', schedule);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+  }
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', setup);
+  else setup();
+})();
+
 </script>
 </body></html>

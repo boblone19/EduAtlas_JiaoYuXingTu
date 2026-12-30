@@ -1,7 +1,42 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>◆ 整理和复习 · 人教版 · 三年级上册 · EduAtlas</title>
-<link rel="stylesheet" href="../_base.css"></head><body>
+<link rel="stylesheet" href="../_base.css"><style id="math-tl-css">
+
+/* ===== 文本层：整页图上叠一层透明可选文字 =====
+   位置与字号都是相对页宽高的比例（字号用 cqh，容器就是这层本身），
+   所以图片随版心缩放时文字跟着缩放，不需要 JS 重算。 */
+figure.has-tl{position:relative}
+/* 图必须是块级：inline 图底部会留 descender 空隙，figure 就比图本身高，
+   文本层按百分比定位会整体被拉伸一点点，越往下偏得越多（一行字对不上就是这样来的）。 */
+figure.has-tl img{display:block}
+figure.has-tl .tl{position:absolute;inset:0;container-type:size;pointer-events:none;
+  z-index:2;overflow:hidden}
+/* 每个字一段：按 PDF 的 bbox 定宽高，flex 垂直居中把「基线偏差」抵掉。
+   只按 top + line-height:1 摆的话，字会比原图偏上半个字（ascent 不参与布局）。 */
+figure.has-tl .tl i{position:absolute;display:flex;align-items:center;justify-content:flex-start;
+  font-style:normal;line-height:1;white-space:nowrap;overflow:visible;
+  color:transparent;background:transparent;pointer-events:auto;
+  font-family:"Songti SC","Source Han Serif SC",SimSun,serif;
+  -webkit-user-select:text;user-select:text}
+figure.has-tl .tl i[data-k="pinyin"]{font-family:"Microsoft YaHei",sans-serif}
+/* 内层 b 是「自然宽度」的度量对象：系统字体比教材拼音字体宽一点，
+   chūn 会横着压到后面的 fēng 上，看着像多了一个字母。脚本按 data-w 把它压回原宽。 */
+figure.has-tl .tl i>b{font-weight:inherit;font-style:normal;display:inline-block;
+  transform-origin:0 50%;white-space:nowrap}
+body.tl-show figure.has-tl .tl i{color:#0b63b6;background:rgba(11,99,182,.10);
+  outline:1px dashed rgba(11,99,182,.45);outline-offset:1px}
+.tl-btn{margin-right:10px;font-size:12.5px;padding:3px 9px;border:1px solid var(--line);
+  border-radius:999px;background:#fff;color:var(--sub);cursor:pointer}
+.tl-btn[aria-pressed="true"]{border-color:#bfd8ef;background:#eef4fb;color:var(--blue)}
+@media print{body.tl-show figure.has-tl .tl i{color:transparent;background:transparent;outline:0}}
+
+
+/* 数学文本层：恢复教材图注入前的 inline 布局，让 figure 的 text-align:center 继续居中 */
+figure.has-tl img{display:inline}
+
+</style>
+</head><body>
 <div class="topbar"><div class="in"><b><a href="#">小学数学</a></b><span>人教版 · 三年级上册</span>
 <span style="color:#c9c9d0">/</span><span><a class="unit-link" href="math-g3a-u7.html" title="看本单元的单元目标、知识图谱、跨册来龙去脉">第七单元 线和角<span class="ul-i">单元页 ↗</span></a></span>
 <div class="right"><button class="print-btn" type="button" onclick="window.print()">打印本课时</button>◆ 整理和复习</div></div></div>
@@ -12,7 +47,7 @@
 <div class="sec-meta">三年级上册 · 第七单元 线和角 · 教材 第 71–72 页</div>
 
 <p>本单元我们学习了线和角，一起来整理一下“知识结构图”吧！</p>
-<figure class="fig"><img src="img/p76-map.webp" alt="知识结构图：线分为线段（有两个端点、可以度量，两点间线段最短）、射线（一个端点，向一端无限延伸、不可度量）、直线（没有端点，向两端无限延伸、不可度量）；两条射线组成角，角分为直角、锐角（比直角小）、钝角（比直角大）" style="width:100%" width="1482" height="702"></figure>
+<figure class="has-tl fig"><img src="img/p76-map.webp" alt="知识结构图：线分为线段（有两个端点、可以度量，两点间线段最短）、射线（一个端点，向一端无限延伸、不可度量）、直线（没有端点，向两端无限延伸、不可度量）；两条射线组成角，角分为直角、锐角（比直角小）、钝角（比直角大）" style="width:100%" width="1482" height="702"><span class="tl" aria-hidden="true"><i data-k="text" data-w="2.59" style="left:24.97%;top:7.78%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>两</b></i><i data-k="text" data-w="2.59" style="left:27.56%;top:7.78%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>个</b></i><i data-k="text" data-w="2.59" style="left:30.15%;top:7.78%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>端</b></i><i data-k="text" data-w="2.59" style="left:32.74%;top:7.78%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>点</b></i><i data-k="text" data-w="2.59" style="left:12.31%;top:13.51%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>线</b></i><i data-k="text" data-w="2.59" style="left:14.91%;top:13.51%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>段</b></i><i data-k="text" data-w="2.59" style="left:41.32%;top:13.51%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>两</b></i><i data-k="text" data-w="2.59" style="left:43.92%;top:13.51%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>点</b></i><i data-k="text" data-w="2.59" style="left:46.51%;top:13.51%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>间</b></i><i data-k="text" data-w="2.59" style="left:49.10%;top:13.51%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>线</b></i><i data-k="text" data-w="2.59" style="left:51.69%;top:13.51%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>段</b></i><i data-k="text" data-w="2.59" style="left:54.28%;top:13.51%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>最</b></i><i data-k="text" data-w="2.59" style="left:56.87%;top:13.51%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>短</b></i><i data-k="text" data-w="2.59" style="left:24.97%;top:19.10%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>可</b></i><i data-k="text" data-w="2.59" style="left:27.56%;top:19.10%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>以</b></i><i data-k="text" data-w="2.59" style="left:30.15%;top:19.10%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>度</b></i><i data-k="text" data-w="2.59" style="left:32.74%;top:19.10%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>量</b></i><i data-k="text" data-w="2.59" style="left:66.87%;top:39.71%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>直</b></i><i data-k="text" data-w="2.59" style="left:69.47%;top:39.71%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>角</b></i><i data-k="text" data-w="2.59" style="left:24.79%;top:44.66%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>一</b></i><i data-k="text" data-w="2.59" style="left:27.39%;top:44.66%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>个</b></i><i data-k="text" data-w="2.59" style="left:29.98%;top:44.66%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>端</b></i><i data-k="text" data-w="2.59" style="left:32.57%;top:44.66%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>点</b></i><i data-k="text" data-w="2.59" style="left:1.87%;top:50.91%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>线</b></i><i data-k="text" data-w="2.59" style="left:12.31%;top:50.84%;width:2.59%;height:6.72%;font-size:2.59cqw"><b>射</b></i><i data-k="text" data-w="2.59" style="left:14.91%;top:50.91%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>线</b></i><i data-k="text" data-w="2.59" style="left:47.51%;top:48.17%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>两</b></i><i data-k="text" data-w="2.59" style="left:50.10%;top:48.17%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>条</b></i><i data-k="text" data-w="2.59" style="left:56.31%;top:51.27%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>角</b></i><i data-k="text" data-w="2.59" style="left:66.87%;top:51.15%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>锐</b></i><i data-k="text" data-w="2.59" style="left:69.47%;top:51.15%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>角</b></i><i data-k="text" data-w="2.59" style="left:77.93%;top:51.15%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>比</b></i><i data-k="text" data-w="2.59" style="left:80.52%;top:51.15%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>直</b></i><i data-k="text" data-w="2.59" style="left:83.11%;top:51.15%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>角</b></i><i data-k="text" data-w="2.59" style="left:85.70%;top:51.15%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>小</b></i><i data-k="text" data-w="2.59" style="left:24.17%;top:55.01%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>向</b></i><i data-k="text" data-w="2.59" style="left:26.85%;top:55.01%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>一</b></i><i data-k="text" data-w="2.59" style="left:29.52%;top:55.01%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>端</b></i><i data-k="text" data-w="2.59" style="left:32.20%;top:55.01%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>无</b></i><i data-k="text" data-w="2.59" style="left:34.87%;top:55.01%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>限</b></i><i data-k="text" data-w="2.59" style="left:37.55%;top:55.01%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>延</b></i><i data-k="text" data-w="2.59" style="left:47.51%;top:54.50%;width:2.59%;height:6.72%;font-size:2.59cqw"><b>射</b></i><i data-k="text" data-w="2.59" style="left:50.10%;top:54.57%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>线</b></i><i data-k="text" data-w="2.59" style="left:24.17%;top:61.40%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>伸</b></i><i data-k="text" data-w="2.59" style="left:26.77%;top:61.40%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>、</b></i><i data-k="text" data-w="2.59" style="left:29.36%;top:61.40%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>不</b></i><i data-k="text" data-w="2.59" style="left:31.95%;top:61.40%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>可</b></i><i data-k="text" data-w="2.59" style="left:34.54%;top:61.40%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>度</b></i><i data-k="text" data-w="2.59" style="left:37.13%;top:61.40%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>量</b></i><i data-k="text" data-w="2.59" style="left:66.87%;top:62.47%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>钝</b></i><i data-k="text" data-w="2.59" style="left:69.47%;top:62.47%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>角</b></i><i data-k="text" data-w="2.59" style="left:77.82%;top:62.47%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>比</b></i><i data-k="text" data-w="2.59" style="left:80.42%;top:62.47%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>直</b></i><i data-k="text" data-w="2.59" style="left:83.01%;top:62.47%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>角</b></i><i data-k="text" data-w="2.59" style="left:85.60%;top:62.47%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>大</b></i><i data-k="text" data-w="2.59" style="left:24.84%;top:77.03%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>没</b></i><i data-k="text" data-w="2.59" style="left:27.44%;top:77.03%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>有</b></i><i data-k="text" data-w="2.59" style="left:30.03%;top:77.03%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>端</b></i><i data-k="text" data-w="2.59" style="left:32.62%;top:77.03%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>点</b></i><i data-k="text" data-w="2.59" style="left:12.31%;top:82.70%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>直</b></i><i data-k="text" data-w="2.59" style="left:14.91%;top:82.70%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>线</b></i><i data-k="text" data-w="2.59" style="left:24.84%;top:88.36%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>向</b></i><i data-k="text" data-w="2.59" style="left:27.44%;top:88.36%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>两</b></i><i data-k="text" data-w="2.59" style="left:30.03%;top:88.36%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>端</b></i><i data-k="text" data-w="2.59" style="left:32.62%;top:88.36%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>无</b></i><i data-k="text" data-w="2.59" style="left:35.21%;top:88.36%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>限</b></i><i data-k="text" data-w="2.59" style="left:37.80%;top:88.36%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>延</b></i><i data-k="text" data-w="2.59" style="left:40.39%;top:88.36%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>伸</b></i><i data-k="text" data-w="2.59" style="left:42.99%;top:88.36%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>、</b></i><i data-k="text" data-w="2.59" style="left:45.58%;top:88.36%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>不</b></i><i data-k="text" data-w="2.59" style="left:48.17%;top:88.36%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>可</b></i><i data-k="text" data-w="2.59" style="left:50.76%;top:88.36%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>度</b></i><i data-k="text" data-w="2.59" style="left:53.35%;top:88.36%;width:2.59%;height:5.48%;font-size:2.59cqw"><b>量</b></i></span></figure>
 <p>在这个单元的学习中，你有哪些收获？你还想研究哪些问题？和同学说一说吧！</p>
 <p class="side">我知道了线段、射线、直线的联系与区别。</p>
 <p class="side">以前我会用测量的方法比较线段的长短，现在我还学会了用圆规……</p>
@@ -20,13 +55,13 @@
 <p class="side">我还想进一步研究角的大小。</p>
 <h2 class="sub">练习十四</h2>
 <p class="sub">（1）下面的直线上有 A、B、C 三个点，共有（　　）条射线，（　　）条线段。</p>
-<figure class="fig"><img src="img/p77-line3.webp" alt="一条直线，上面从左到右依次标着 A、B、C 三个点" style="width:38%" width="513" height="180" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/p77-line3.webp" alt="一条直线，上面从左到右依次标着 A、B、C 三个点" style="width:38%" width="513" height="180" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="4.58" style="left:20.31%;top:43.05%;width:4.58%;height:28.50%;font-size:7.5cqw"><b>A</b></i><i data-k="text" data-w="4.58" style="left:33.66%;top:43.05%;width:4.58%;height:28.50%;font-size:7.5cqw"><b>B</b></i><i data-k="text" data-w="5.00" style="left:69.84%;top:43.05%;width:5.00%;height:28.50%;font-size:7.5cqw"><b>C</b></i></span></figure>
 <p class="sub">（2）下面的图形中各有几个角？几条线段？</p>
-<figure class="fig"><img src="img/p77-4shapes.webp" alt="三角形、正方形、五边形、八边形四个图形，每个图形下面写着（　）个角、（　）条线段" style="width:85%" width="1136" height="398" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/p77-4shapes.webp" alt="三角形、正方形、五边形、八边形四个图形，每个图形下面写着（　）个角、（　）条线段" style="width:85%" width="1136" height="398" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="3.38" style="left:-0.94%;top:29.82%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>（</b></i><i data-k="text" data-w="3.38" style="left:5.41%;top:29.82%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>）</b></i><i data-k="text" data-w="3.38" style="left:8.79%;top:29.82%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>个</b></i><i data-k="text" data-w="3.38" style="left:12.17%;top:29.82%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>角</b></i><i data-k="text" data-w="3.38" style="left:24.81%;top:29.82%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>（</b></i><i data-k="text" data-w="3.38" style="left:31.16%;top:29.82%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>）</b></i><i data-k="text" data-w="3.38" style="left:34.54%;top:29.82%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>个</b></i><i data-k="text" data-w="3.38" style="left:37.93%;top:29.82%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>角</b></i><i data-k="text" data-w="3.38" style="left:50.74%;top:29.82%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>（</b></i><i data-k="text" data-w="3.38" style="left:57.10%;top:29.82%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>）</b></i><i data-k="text" data-w="3.38" style="left:60.48%;top:29.82%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>个</b></i><i data-k="text" data-w="3.38" style="left:63.86%;top:29.82%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>角</b></i><i data-k="text" data-w="3.38" style="left:78.51%;top:29.82%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>（</b></i><i data-k="text" data-w="3.38" style="left:84.86%;top:29.82%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>）</b></i><i data-k="text" data-w="3.38" style="left:88.24%;top:29.82%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>个</b></i><i data-k="text" data-w="3.38" style="left:91.62%;top:29.82%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>角</b></i><i data-k="text" data-w="3.38" style="left:-0.94%;top:46.76%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>（</b></i><i data-k="text" data-w="3.38" style="left:5.41%;top:46.76%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>）</b></i><i data-k="text" data-w="3.38" style="left:8.79%;top:46.76%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>条</b></i><i data-k="text" data-w="3.38" style="left:12.17%;top:46.76%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>线</b></i><i data-k="text" data-w="3.38" style="left:15.55%;top:46.76%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>段</b></i><i data-k="text" data-w="3.38" style="left:24.81%;top:46.76%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>（</b></i><i data-k="text" data-w="3.38" style="left:31.16%;top:46.76%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>）</b></i><i data-k="text" data-w="3.38" style="left:34.54%;top:46.76%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>条</b></i><i data-k="text" data-w="3.38" style="left:37.93%;top:46.76%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>线</b></i><i data-k="text" data-w="3.38" style="left:41.31%;top:46.76%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>段</b></i><i data-k="text" data-w="3.38" style="left:50.74%;top:46.76%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>（</b></i><i data-k="text" data-w="3.38" style="left:57.10%;top:46.76%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>）</b></i><i data-k="text" data-w="3.38" style="left:60.48%;top:46.76%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>条</b></i><i data-k="text" data-w="3.38" style="left:63.86%;top:46.76%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>线</b></i><i data-k="text" data-w="3.38" style="left:67.24%;top:46.76%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>段</b></i><i data-k="text" data-w="3.38" style="left:78.51%;top:46.76%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>（</b></i><i data-k="text" data-w="3.38" style="left:84.86%;top:46.76%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>）</b></i><i data-k="text" data-w="3.38" style="left:88.11%;top:46.76%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>条</b></i><i data-k="text" data-w="3.38" style="left:91.49%;top:46.76%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>线</b></i><i data-k="text" data-w="3.38" style="left:94.87%;top:46.76%;width:3.38%;height:10.55%;font-size:3.38cqw"><b>段</b></i><i data-k="text" data-w="2.96" style="left:17.74%;top:73.31%;width:2.96%;height:9.23%;font-size:2.96cqw"><b>用</b></i><i data-k="text" data-w="2.96" style="left:20.70%;top:73.31%;width:2.96%;height:9.23%;font-size:2.96cqw"><b>圆</b></i><i data-k="text" data-w="2.96" style="left:23.66%;top:73.31%;width:2.96%;height:9.23%;font-size:2.96cqw"><b>规</b></i><i data-k="text" data-w="2.96" style="left:26.61%;top:73.31%;width:2.96%;height:9.23%;font-size:2.96cqw"><b>比</b></i><i data-k="text" data-w="2.96" style="left:29.57%;top:73.31%;width:2.96%;height:9.23%;font-size:2.96cqw"><b>一</b></i><i data-k="text" data-w="2.96" style="left:32.53%;top:73.31%;width:2.96%;height:9.23%;font-size:2.96cqw"><b>比</b></i><i data-k="text" data-w="2.96" style="left:35.49%;top:73.31%;width:2.96%;height:9.23%;font-size:2.96cqw"><b>每</b></i><i data-k="text" data-w="2.96" style="left:38.44%;top:73.31%;width:2.96%;height:9.23%;font-size:2.96cqw"><b>个</b></i><i data-k="text" data-w="2.96" style="left:41.40%;top:73.31%;width:2.96%;height:9.23%;font-size:2.96cqw"><b>图</b></i><i data-k="text" data-w="2.96" style="left:44.36%;top:73.31%;width:2.96%;height:9.23%;font-size:2.96cqw"><b>形</b></i><i data-k="text" data-w="2.96" style="left:47.32%;top:73.31%;width:2.96%;height:9.23%;font-size:2.96cqw"><b>中</b></i><i data-k="text" data-w="2.96" style="left:50.28%;top:73.31%;width:2.96%;height:9.23%;font-size:2.96cqw"><b>各</b></i><i data-k="text" data-w="2.96" style="left:53.23%;top:73.31%;width:2.96%;height:9.23%;font-size:2.96cqw"><b>条</b></i><i data-k="text" data-w="2.96" style="left:56.19%;top:73.31%;width:2.96%;height:9.23%;font-size:2.96cqw"><b>线</b></i><i data-k="text" data-w="2.96" style="left:59.15%;top:73.31%;width:2.96%;height:9.23%;font-size:2.96cqw"><b>段</b></i><i data-k="text" data-w="2.96" style="left:62.11%;top:73.31%;width:2.96%;height:9.23%;font-size:2.96cqw"><b>的</b></i><i data-k="text" data-w="2.96" style="left:65.06%;top:73.31%;width:2.96%;height:9.23%;font-size:2.96cqw"><b>长</b></i><i data-k="text" data-w="2.96" style="left:68.02%;top:73.31%;width:2.96%;height:9.23%;font-size:2.96cqw"><b>度</b></i><i data-k="text" data-w="2.96" style="left:70.98%;top:73.31%;width:2.96%;height:9.23%;font-size:2.96cqw"><b>，</b></i><i data-k="text" data-w="2.96" style="left:73.94%;top:73.31%;width:2.96%;height:9.23%;font-size:2.96cqw"><b>你</b></i><i data-k="text" data-w="2.96" style="left:76.90%;top:73.31%;width:2.96%;height:9.23%;font-size:2.96cqw"><b>发</b></i><i data-k="text" data-w="2.96" style="left:79.85%;top:73.31%;width:2.96%;height:9.23%;font-size:2.96cqw"><b>现</b></i><i data-k="text" data-w="2.96" style="left:82.81%;top:73.31%;width:2.96%;height:9.23%;font-size:2.96cqw"><b>了</b></i><i data-k="text" data-w="2.96" style="left:85.77%;top:73.31%;width:2.96%;height:9.23%;font-size:2.96cqw"><b>什</b></i><i data-k="text" data-w="2.96" style="left:88.73%;top:73.31%;width:2.96%;height:9.23%;font-size:2.96cqw"><b>么</b></i><i data-k="text" data-w="2.96" style="left:91.68%;top:73.31%;width:2.96%;height:9.23%;font-size:2.96cqw"><b>？</b></i></span></figure>
 <p class="hint">用圆规比一比每个图形中各条线段的长度，你发现了什么？</p>
 <p class="sub">（3）① 直线 AB、CD 相交于点（　　）。</p>
 <p class="sub">② 两条直线相交组成了几个角？说一说你的理由。</p>
-<figure class="fig"><img src="img/p77-cross.webp" alt="两条直线 AB 与 CD 相交于点 O，四个角分列在交点四周" style="width:31%" width="416" height="218" loading="lazy"></figure>
+<figure class="has-tl fig"><img src="img/p77-cross.webp" alt="两条直线 AB 与 CD 相交于点 O，四个角分列在交点四周" style="width:31%" width="416" height="218" loading="lazy"><span class="tl" aria-hidden="true"><i data-k="text" data-w="6.16" style="left:69.95%;top:27.77%;width:6.16%;height:23.47%;font-size:9.23cqw"><b>C</b></i><i data-k="text" data-w="5.64" style="left:21.79%;top:40.32%;width:5.64%;height:23.47%;font-size:9.23cqw"><b>A</b></i><i data-k="text" data-w="6.66" style="left:49.16%;top:54.06%;width:6.66%;height:23.47%;font-size:9.23cqw"><b>O</b></i><i data-k="text" data-w="6.66" style="left:32.47%;top:74.43%;width:6.66%;height:23.47%;font-size:9.23cqw"><b>D</b></i><i data-k="text" data-w="5.64" style="left:75.58%;top:65.52%;width:5.64%;height:23.47%;font-size:9.23cqw"><b>B</b></i></span></figure>
 <p class="sub">（4）拿一个正方体盒子，先看看每个面上有几个直角，再数一数盒子上一共有多少个直角。换一个长方体盒子再数一数，你发现了什么？</p>
 <figure class="fig"><img src="img/p77-cube.webp" alt="一个正方体盒子的透视图" style="width:20%" width="272" height="205" loading="lazy"></figure>
 <h2 class="sub">成长小档案</h2>
@@ -49,4 +84,95 @@
 
 
 
+<script id="math-tl-copy">
+
+(function () {
+  function tlEl(node) {
+    var el = node && (node.nodeType === 1 ? node : node.parentElement);
+    return el && el.closest ? el.closest('.tl') : null;
+  }
+  function hasOutsideText(range) {
+    var root = range.commonAncestorContainer;
+    var scope = root.nodeType === 1 ? root : root.parentElement;
+    if (!scope || !scope.ownerDocument) return false;
+    var walker = scope.ownerDocument.createTreeWalker(scope, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = walker.nextNode())) {
+      if (!n.nodeValue || !n.nodeValue.trim()) continue;
+      if (!range.intersectsNode(n)) continue;
+      var p = n.parentElement;
+      if (!p || !p.closest('.tl')) return true;
+    }
+    return false;
+  }
+  document.addEventListener('copy', function (e) {
+    var sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+    var range = sel.getRangeAt(0);
+    if (!tlEl(range.startContainer) && !tlEl(range.endContainer)) return;
+    if (hasOutsideText(range)) return; // 混合选择（图上字 + 图注/卡片）：交回浏览器原生复制
+    var out = [];
+    var all = document.querySelectorAll('.tl i');
+    for (var k = 0; k < all.length; k++) {
+      var i = all[k];
+      if (range.intersectsNode(i)) {
+        var t = i.textContent || '';
+        if (t) out.push(t);
+      }
+    }
+    if (!out.length) return;
+    e.preventDefault();
+    e.clipboardData.setData('text/plain', out.join(''));
+  }, true);
+})();
+
+
+(function () {
+  function align(fig) {
+    var img = fig.querySelector('img'), tl = fig.querySelector('.tl');
+    if (!img || !tl) return;
+    var fr = fig.getBoundingClientRect(), ir = img.getBoundingClientRect();
+    if (ir.width < 2 || ir.height < 2) return;
+    var cs = window.getComputedStyle(fig);
+    var bx = fr.left + parseFloat(cs.borderLeftWidth || '0');
+    var by = fr.top + parseFloat(cs.borderTopWidth || '0');
+    tl.style.left = (ir.left - bx) + 'px';
+    tl.style.top = (ir.top - by) + 'px';
+    tl.style.width = ir.width + 'px';
+    tl.style.height = ir.height + 'px';
+    tl.style.right = 'auto';
+    tl.style.bottom = 'auto';
+  }
+  var scheduled = false;
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () {
+      scheduled = false;
+      document.querySelectorAll('figure.has-tl').forEach(align);
+    });
+  }
+  function setup() {
+    var figs = document.querySelectorAll('figure.has-tl');
+    figs.forEach(function (fig) {
+      align(fig);
+      var img = fig.querySelector('img');
+      if (img) {
+        img.addEventListener('load', schedule);
+        if (window.ResizeObserver) {
+          var ro = new ResizeObserver(schedule);
+          ro.observe(fig);
+          ro.observe(img);
+        }
+      }
+    });
+    window.addEventListener('resize', schedule);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+  }
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', setup);
+  else setup();
+})();
+
+</script>
 </body></html>
