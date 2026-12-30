@@ -55,14 +55,25 @@ def sec_of_topic(t: dict, rows):
     return cand[0][0] if len(cand) == 1 else None
 
 
+def src_label(t: dict) -> str:
+    """旧教材补强的组卡小签：补 · 第十二讲 · 90年代第01册 p8（源册与页取自 origin）。"""
+    org = t.get("origin") or {}
+    s = "补 · 第%s讲" % num_cn(int(t["no"]))
+    if org.get("doc"):
+        s += " · " + str(org["doc"])
+        if org.get("printed_page") is not None:
+            s += " p%s" % org["printed_page"]
+    return s
+
+
 def card(book: str, topics: list) -> dict:
     items = []
     for t in sorted(topics, key=lambda x: x["no"]):
         g = (t.get("goals") or [""])[0]
         items.append({
             "id": t["id"],
-            # 旧教材补强（band=补）的讲在组卡里标「补」，与随堂笔记来源分开
-            "label": ("补 · 第%s讲" % num_cn(int(t["no"]))) if t.get("band") == "补" else ("第%s讲" % num_cn(int(t["no"]))),
+            # 旧教材补强（band=补）的讲在组卡里标「补」，并写明旧教材来源册与页，与随堂笔记来源分开
+            "label": src_label(t) if t.get("band") == "补" else ("第%s讲" % num_cn(int(t["no"]))),
             "title": t["title"],
             "src": "addl-print.html#" + t["id"],
             "desc": g,
@@ -111,7 +122,7 @@ def build(book: str) -> None:
         if tps:
             s["blocks"].append(card(book, tps))
 
-    sp.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    sp.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"{book}: 挂 {sum(len(v) for v in by_sec.values())} 讲到 {len(by_sec)} 节"
           f"（清旧卡 {n_old}）")
     for no, tps in sorted(by_sec.items()):

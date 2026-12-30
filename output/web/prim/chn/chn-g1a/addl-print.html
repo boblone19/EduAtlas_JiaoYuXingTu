@@ -447,7 +447,13 @@ body{
   var host = document.getElementById('sheets');
   /* 旧教材补强（band === '补'）：讲头/目录挂小签，meta 写「版式仿 某册 pN」，不冒充讲义页码 */
   var hasLegacy = D.topics.some(function(t){ return t.band === '补'; });
-  function bdg(t){ return t.band === '补' ? '<span class="bdg">旧教材补强</span>' : ''; }
+  function bdg(t){
+    if (t.band !== '补') return '';
+    /* 签上直接写清哪一套旧教材、哪一页：旧教材补强 · 90年代第01册 p8 */
+    var s = '旧教材补强';
+    if (t.src_doc) s += ' · ' + t.src_doc + (t.src_page == null ? '' : ' p' + t.src_page);
+    return '<span class="bdg">' + esc(s) + '</span>';
+  }
   function srcMeta(t){
     if (t.band === '补') return '版式仿 ' + (t.src_doc || '旧教材') + (t.src_page == null ? '' : ' p' + t.src_page);
     return t.printed ? ('讲义 p' + t.printed) : '';
