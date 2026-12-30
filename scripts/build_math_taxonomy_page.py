@@ -36,7 +36,7 @@ def esc(s):
     return (s or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-BANDS = {"all": None, "pri": (6, 11), "jr": (12, 14)}
+BANDS = {"all": None, "pri": (6, 11), "jr": (12, 14), "hs": (15, 18)}
 BAND = "all"   # 当前渲染的视图；生成脚本是单进程顺序跑，用模块级变量最省事
 
 
@@ -74,13 +74,19 @@ _CN_NUM = "一二三四五六七八九"
 
 
 def cover_vis(txt):
-    """教学落点小牌也按册判档：一二…六上小学、七八九上初中、高中数学上高中。认不出就不隐藏。"""
+    """教学落点小牌也按册判档：一二…九 是义务教育册、必修/选必/高中数学 是高中册。认不出就不隐藏。"""
     rng = BANDS[BAND]
     if rng is None:
         return True
     s = (txt or "").strip()
+    is_hs = s.startswith(("高中", "必修", "选必"))
+    if BAND == "hs":
+        # 高中版只留高中册：一…九 的册一律不进（那是义务教育那一带的落点）
+        if s[:1] in _CN_NUM:
+            return False
+        return True
     # 高中册名（必修一…四、选必一…三、「高中数学 …」）一律不进小学/初中版
-    if s.startswith(("高中", "必修", "选必")):
+    if is_hs:
         return False
     if s[:1] in _CN_NUM:
         gr = _CN_NUM.index(s[:1]) + 1
@@ -640,13 +646,22 @@ def page_text(band, n_br, n_sub, n_pos, n_row):
                 '和年级换算是同一条规则，所以标着「五年级 · G5」的行一定在这里。'
                 '初中以后的内容不在这份里，去<a href="math-taxonomy.html">全景版</a>看。'
                 '结构位（高中及以后才开的位置）不在这份里，所以没有虚线框。</p>' % (n_row, n_sub))
-    else:
+    elif band == "jr":
         title = "数学分类体系 · 初中版（七～九年级，入学 12–14 岁）"
         h1 = "初中生这一路：%d 行，落在 %d 个子分支里" % (n_row, n_sub)
         lede = ('<p class="lede">这一份只留<b>建议掌握落在初中（七～九年级，12–15 岁）</b>的行——共 '
                 '<b>%d 行</b>、<b>%d 个子分支</b>。判档只看「建议掌握」那一列的年龄下界（12–14 岁，'
                 '也就是七、八、九年级的起点）；小学的行与高中的行都不在这份里，'
                 '去<a href="math-taxonomy.html">全景版</a>看。结构位不在这份里，所以没有虚线框。</p>'
+                % (n_row, n_sub))
+    else:
+        title = "数学分类体系 · 高中版（必修＋选择性必修，15–18 岁）"
+        h1 = "高中生这一路：%d 行，落在 %d 个子分支里" % (n_row, n_sub)
+        lede = ('<p class="lede">这一份只留<b>建议掌握落在高中（15–18 岁）</b>的行——共 '
+                '<b>%d 行</b>、<b>%d 个子分支</b>。判档只看「建议掌握」那一列的年龄下界（15–18 岁，'
+                '包含高一到高三的起点）；小学与初中的行都不在这份里，'
+                '去<a href="math-taxonomy.html">全景版</a>看。卡里的落点小牌只留<b>必修 / 选择性必修</b>册，'
+                '一…九 的义务教育册不出现；结构位（高中以后才开的位置）不在这份里，所以没有虚线框。</p>'
                 % (n_row, n_sub))
     if band != "all":
         gone = [b["cn"] for b in BLOCKS
@@ -658,7 +673,8 @@ def page_text(band, n_br, n_sub, n_pos, n_row):
     links = []
     for key, label, href in (("all", "全景", "math-taxonomy.html"),
                              ("pri", "小学版", "math-taxonomy-pri.html"),
-                             ("jr", "初中版", "math-taxonomy-jr.html")):
+                             ("jr", "初中版", "math-taxonomy-jr.html"),
+                             ("hs", "高中版", "math-taxonomy-hs.html")):
         cls = "back cur" if key == band else "back"
         links.append('<a class="%s" href="%s">%s</a>' % (cls, href, label))
     links.append('<a class="back" href="marble.html">← 回数学总览</a>')
@@ -684,11 +700,12 @@ def render(band):
 
 OUTS = {"all": OUT,
         "pri": os.path.join(os.path.dirname(OUT), "math-taxonomy-pri.html"),
-        "jr": os.path.join(os.path.dirname(OUT), "math-taxonomy-jr.html")}
+        "jr": os.path.join(os.path.dirname(OUT), "math-taxonomy-jr.html"),
+        "hs": os.path.join(os.path.dirname(OUT), "math-taxonomy-hs.html")}
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 counts = {}
-for band in ("all", "pri", "jr"):
+for band in ("all", "pri", "jr", "hs"):
     html = render(band)
     open(OUTS[band], "w", encoding="utf-8").write(html)
     counts[band] = view_counts(band)
@@ -696,12 +713,11 @@ for band in ("all", "pri", "jr"):
           % (OUTS[band], len(html.encode("utf-8")), counts[band][3], counts[band][1],
              counts[band][0], counts[band][2]))
 
-# 构建期断言：三份视图的行数必须把全景的行一段不落地分完（判档漏一档就会不相等）
-total = sum(counts[b][3] for b in ("all", "pri", "jr") if b != "all")
+# 构建期断言：三份分册视图的行数必须把全景的行一段不落地分完（判档漏一档就会不相等）
+total = sum(counts[b][3] for b in ("pri", "jr", "hs"))
 sys.exit(0) if counts["all"][3] == 0 else None
-if total > counts["all"][3]:
-    raise SystemExit("视图行数异常：小学 %d + 初中 %d = %d，超过全景 %d"
-                     % (counts["pri"][3], counts["jr"][3], total, counts["all"][3]))
+if total != counts["all"][3]:
+    raise SystemExit("视图行数异常：小学 %d + 初中 %d + 高中 %d = %d，全景 %d"
+                     % (counts["pri"][3], counts["jr"][3], counts["hs"][3], total, counts["all"][3]))
 print("小学 %d + 初中 %d + 高中 %d = 全景 %d"
-      % (counts["pri"][3], counts["jr"][3],
-         counts["all"][3] - counts["pri"][3] - counts["jr"][3], counts["all"][3]))
+      % (counts["pri"][3], counts["jr"][3], counts["hs"][3], counts["all"][3]))
