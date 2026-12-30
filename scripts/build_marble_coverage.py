@@ -327,16 +327,17 @@ A("页面上不再单独开一带：这 %d 条按<br>我方的节 / 概念族归
   "数论那格 Marble 侧本来就没有条目，组合数学只有 3 条、微分方程 6 条，全在 G9–G12＋大学预科带才出现。" % len(HS_ROW))
 A("")
 A("三段按 6＋3＋3 切，条目**按起点归段**：① PreK–G6（3–11 岁）② G7–G9（12–14 岁）"
-  "③ G10–G12 ＋ 大学预科（15–18 岁）。基础池三段分 480 / 34 / 0，自建 169 分 0 / 22 / 147。")
+  "③ G10–G12 / AP（15–18 岁）。页面② 融合显示（基础池 34 ＋ 自建 22 ＝ 56）、③ 只写 G10–G12 / AP，"
+  "不点「自建」；账仍是 480 ＋ 56 ＋ 147 ＝ 683，底账 480 ＋ 34 ＋ 22 ＋ 147 ＝ 683。")
 A("")
-A("| 子分支 | ① PreK–G6 | ② G7–G9 池条 | 自建 ② | 自建 ③ | 有·形有·G7–G9 已编·无 | 只挂大学预科锚 |")
-A("| --- | ---: | ---: | ---: | ---: | --- | ---: |")
+A("| 子分支 | ① PreK–G6 | ② G7–G9 | ③ G10–G12 / AP | 有·形有·G7–G9 已编·无 | 只挂大学预科锚 |")
+A("| --- | ---: | ---: | ---: | --- | ---: |")
 for _sn in SUB_ALL:
     _rows, _hrows = SUB_ROWS.get(_sn, []), HS_BY_SUB.get(_sn, [])
     _hc = {k: sum(1 for r in _hrows if r["state"] == k) for k in ("has", "form", "junior", "none")}
-    A("| %s | %d | %d | %d | %d | %d · %d · %d · %d | %d |"
-      % (_sn, len(_band_items(_rows, 0)), len(_band_items(_rows, 1)),
-         len(_band_hs(_hrows, 1)), len(_band_hs(_hrows, 2)),
+    A("| %s | %d | %d | %d | %d · %d · %d · %d | %d |"
+      % (_sn, len(_band_items(_rows, 0)),
+         len(_band_items(_rows, 1)) + len(_band_hs(_hrows, 1)), len(_band_hs(_hrows, 2)),
          _hc["has"], _hc["form"], _hc["junior"], _hc["none"],
          sum(1 for r in _hrows if r["track"] == "pre")))
 A("")
@@ -574,15 +575,15 @@ def sub_section(name, first):
     _h2 = len(_band_hs(hrows, 1))
     _h3 = len(_band_hs(hrows, 2))
     h.append('<h2><small class="path">%s</small>%s<i class="en">%s</i>'
-             '<span class="n">① PreK–G6 %d 条 · ② G7–G9 %d ＋ 自建 %d · ③ 自建 %d</span></h2>'
+             '<span class="n">① PreK–G6 %d 条 · ② G7–G9 %d 条 · ③ G10–G12 / AP %d 条</span></h2>'
              % (esc(SUB_PATH.get(name, "")), name, esc(g.get("en") or ""),
-                _n1, _n2, _h2, _h3))
+                _n1, _n2 + _h2, _h3))
     if rows:
         h.append('<p class="sub">Marble 那侧把它拆成 %d 个域：%s。下面按域排，域内四态照旧。</p>'
                  % (len(rows), "、".join("%s %d 条" % (r["cn"], r["n"]) for r in rows)))
     elif hrows:
         h.append('<p class="sub">Marble 那侧<b>没有这个域</b>——它的 3–15 岁条目里没有一格落在这里；'
-                 '这一节里的内容全部来自G9–G12＋大学预科带（我方 %d 节）。</p>' % _HS_SEC.get(name, 0))
+                 '这一节里的内容全部来自 ③ G10–G12 / AP 这一段（我方 %d 节）。</p>' % _HS_SEC.get(name, 0))
     else:
         h.append('<p class="sub">Marble 那侧<b>没有这个域</b>，G9–12＋大学预科 169 条也<b>没有一条</b>落进来——'
                  '这一枝在本页只是登记位，不占条目；我方教材里这一块的主题见'
@@ -637,13 +638,13 @@ def _html_sub(sn):
     hcov = ((hc["has"] + hc["form"]) / float(len(hrows)) * 100) if hrows else None
     return ('<tr><td>%s<i class="en">%s</i></td>'
             '<td class="ct">%d</td><td class="ct">%s</td><td class="ct">%s</td>'
-            '<td class="ct">%d</td><td class="ct">%d</td><td class="ct">%d</td>'
+            '<td class="ct">%d</td><td class="ct">%d</td>'
             '<td class="ct">%d · %d · %d · %d</td><td class="ct">%s</td></tr>'
             % (sn, esc(_sub_by_name[sn].get("en") or ""),
                n1,
                ("%.0f%%" % (cov1 * 100)) if n1 else "—",
                ("%.0f%%" % (con1 * 100)) if n1 else "—",
-               n2, h2, h3,
+               n2 + h2, h3,
                hc["has"], hc["form"], hc["junior"], hc["none"],
                ("%.0f%%" % hcov) if hcov is not None else "—"))
 
@@ -656,11 +657,12 @@ _nh = len(HS_ROW)
 _h2 = sum(len(_band_hs(HS_ROW, 1)) for _ in [0])     # 自建 169 落在 ②
 _h3 = sum(len(_band_hs(HS_ROW, 2)) for _ in [0])     # 自建 169 落在 ③
 _hc = {k: sum(1 for r in HS_ROW if r["state"] == k) for k in ("has", "form", "junior", "none")}
-over += ('<tr class="tot"><td>合计 <i class="en">%d ＋ %d ＋ %d ＋ %d ＝ %d</i></td>'
+_n2t = _ntail + _h2                      # ② G7–G9 融合后：基础池 34 ＋ 自建 22
+over += ('<tr class="tot"><td>合计 <i class="en">%d ＋ %d ＋ %d ＝ %d</i></td>'
          '<td class="ct">%d</td><td class="ct">—</td><td class="ct">—</td>'
-         '<td class="ct">%d</td><td class="ct">%d</td><td class="ct">%d</td>'
+         '<td class="ct">%d</td><td class="ct">%d</td>'
          '<td class="ct">%d · %d · %d · %d</td><td class="ct">—</td></tr>'
-         % (_n480, _ntail, _h2, _h3, _n480 + _ntail + _h2 + _h3, _n480, _ntail, _h2, _h3,
+         % (_n480, _n2t, _h3, _n480 + _n2t + _h3, _n480, _n2t, _h3,
             _hc["has"], _hc["form"], _hc["junior"], _hc["none"]))
 
 r0 = res[0]
@@ -690,10 +692,9 @@ EXTRA_CSS = hsv.css().strip().removeprefix("<style>").removesuffix("</style>") +
   table.ov2 th:nth-child(3),table.ov2 td:nth-child(3){width:7.5%}
   table.ov2 th:nth-child(4),table.ov2 td:nth-child(4){width:7.5%}
   table.ov2 th:nth-child(5),table.ov2 td:nth-child(5){width:11%}
-  table.ov2 th:nth-child(6),table.ov2 td:nth-child(6){width:8%}
-  table.ov2 th:nth-child(7),table.ov2 td:nth-child(7){width:11%}
-  table.ov2 th:nth-child(8),table.ov2 td:nth-child(8){width:17%}
-  table.ov2 th:nth-child(9),table.ov2 td:nth-child(9){width:9%}
+  table.ov2 th:nth-child(6),table.ov2 td:nth-child(6){width:12%}
+  table.ov2 th:nth-child(7),table.ov2 td:nth-child(7){width:20%}
+  table.ov2 th:nth-child(8),table.ov2 td:nth-child(8){width:10%}
   tr.tot td{font-weight:600;background:var(--paper-2)}
   table.ov3{table-layout:fixed}
   table.ov3 th:nth-child(1),table.ov3 td:nth-child(1){width:29%}
@@ -818,9 +819,9 @@ __TOKENS__
   <b>② G7–G9（12–14 岁）</b>——中间那 3 年；
   <b>③ G10–G12 ＋ 大学预科（15–18 岁）</b>——收尾那 3 年，北美把 G12 之后那层单叫「大学预科」（college prep）。
   条目一律<b>按它第一次出现的年龄归段</b>（跨段的长条目只计一次），所以三段刚好铺满 3–18 岁：
-  ① 基础池 __NB1__ 条、② 基础池 __NB2__ 条 ＋ 自建 __NH2__ 条、③ 自建 __NH3B__ 条，
-  合计 <b>__NB1__ ＋ __NB2__ ＋ __NH2__ ＋ __NH3B__ ＝ 683 条</b>。
-  「覆盖 / 概念化」只对基础池算（自建上带没有概念层），那几列只给四态和「有」的占比。</p>
+  ① __NB1__ 条、② __NB2T__ 条、③ __NH3B__ 条，
+  合计 <b>__NB1__ ＋ __NB2T__ ＋ __NH3B__ ＝ 683 条</b>。
+  「覆盖 / 概念化」只对 ① 基础池那 480 条算（②③ 的条目没有我方概念层），那两列只给四态和「有」的占比。</p>
   <p class="sub">Marble 侧<b>不设初中 / 高中</b>：上游只有年龄，本文按 <b>grade ＝ 年龄 − 5</b> 换算（G1 ＝ 6 岁、G9 ＝ 14 岁、18 岁 ＝ 大学预科），所以按 6＋3＋3 切成 <b>① PreK–G6</b>、<b>② G7–G9</b>、<b>③ G10–G12 ＋ 大学预科</b>，三段在年级轴上正好拼成 3–18 岁、不重复；「G7–G9 已编」指我方七–九年级那几册已编过，不是 Marble 有「初中」这个概念。页面文件名仍叫 <code>marble-hs.html</code>、锚仍是 <code>#hs</code>，属历史命名，不随口径改。北美把 G12 之后那一层单叫「大学预科」（college prep，AP Precalculus / AP 微积分 AB·BC / IB 数学 AA HL 就挂在那儿），所以整页范围按北美写法写成 <b>PreK–G12 ＋ 大学预科</b>。</p>
   <p class="rule">判定四种，中间两态最重要：<b>有</b>＝我方有对应概念（可一条对多条）；
   <b>形有</b>＝教材里有这个内容，但概念层是空的（活动页、开篇、练习里）——
@@ -830,11 +831,11 @@ __TOKENS__
   它们的<b>域级</b>对照（Marble 20 域 560 条 / 7 域 122 条 / 9 域 327 条）在
   <a href="marble.html?s=sci">marble.html</a> 第 ②③④ 块。</p>
 
-  <h2>12 个子分支走到哪<span class="n">① __NB1__ 条 · ② __NB2__ ＋ __NH2__ · ③ __NH3B__</span></h2>
+  <h2>12 个子分支走到哪<span class="n">① __NB1__ 条 · ② __NB2T__ 条 · ③ __NH3B__ 条</span></h2>
   <p class="sub">6＋3＋3 怎么落到年级轴上：<b>① PreK–G6</b>＝G1–G6 这 6 年（PreK / K 并进来，3–11 岁）·
-  <b>② G7–G9</b>＝中间 3 年（12–14 岁）· <b>③ G10–G12 ＋ 大学预科</b>＝收尾 3 年（15–18 岁）；
+  <b>② G7–G9</b>＝中间 3 年（12–14 岁）· <b>③ G10–G12 / AP</b>＝收尾 3 年（15–18 岁，即 G10–G12 ＋ 大学预科那一层）；
   每列只数起点落在这一段的条目，三段相加正好 683。</p>
-  <table class="ov2"><thead><tr><th>子分支（<code>math-taxonomy</code> 的树）</th><th class="ct">① PreK–G6 条<br><i>3–11 岁</i></th><th class="ct">覆盖</th><th class="ct">概念化</th><th class="ct">② G7–G9 池条<br><i>12–14 岁</i></th><th class="ct">自建 ②<br><i>12–14 岁</i></th><th class="ct">自建 ③<br><i>15–18 岁</i></th><th class="ct">有·形有·G7–G9 已编·无</th><th class="ct">该带覆盖</th></tr></thead>
+  <table class="ov2"><thead><tr><th>子分支（<code>math-taxonomy</code> 的树）</th><th class="ct">① PreK–G6 条<br><i>3–11 岁</i></th><th class="ct">覆盖</th><th class="ct">概念化</th><th class="ct">② G7–G9 条<br><i>12–14 岁</i></th><th class="ct">③ G10–G12 / AP<br><i>15–18 岁</i></th><th class="ct">有·形有·G7–G9 已编·无</th><th class="ct">该带覆盖</th></tr></thead>
   <tbody>__OVER__</tbody></table>
   <p class="sub">一级单元是<b>我方 12 个子分支</b>（<code>docs/math-taxonomy.md</code> 那棵树），
   不是 Marble 的 12 个域：Marble 的「代数」仍只对应初等代数，但「算术」那 6 个域（数数与基数、
@@ -847,9 +848,9 @@ __TOKENS__
   剩 __UNUSED__ 条没被引用不是漏判——这层是从 Marble 的条目出发问「我方有没有」，
   Marble 没有对应提问的概念天然不在这张表上。</p>
   <p class="sub">三段怎么算（6＋3＋3：6 年 / 3 年 / 3 年，各段年龄与年数见表上方那行小字）：「① PreK–G6 条」＝年龄起点 ≤11 的基础池条目，覆盖 / 概念化就按这批算；
-  「② G7–G9 池条」＝起点 12–14 的基础池条目（都是起点在小学、一路教到七至九年级的长条目）；
-  「自建 169」按起点拆成两列——起点 14 岁（G9）的进「自建 ②」、起点 15 岁以上的进「自建 ③」，
-  四态与「该带覆盖」只对这一带 169 条算。跨段的长条目按起点只计一次，所以三段相加正好 683。
+  「② G7–G9 条」＝起点落在 12–14 岁的全部条目（基础池里起点在小学、一路教到七至九年级的长条目，加上起点 14 岁（G9）的条目，合起来算）；
+  「③ G10–G12 / AP」＝起点 15–18 岁的条目，就是 G10–G12 ＋ 大学预科那一层（AP Precalculus / AP 微积分 AB·BC / IB 数学 AA HL 挂在这儿）。
+  四态与「该带覆盖」只对 ②③ 里那 169 条算。跨段的长条目按起点只计一次，所以三段相加正好 683。
   本层判定表已含七至九年级六册，所以几何、代数、数据与统计、概率、比与比例这几个深到 14–15 岁的域，
   全量口径是拿一至九年级整条线在比，不再有「七至九年级本就不在范围」的免责。</p>
 
@@ -898,6 +899,7 @@ CROSS = "".join(_html_dom_cross(r) for r in res)
 repl = {"__TOKENS__": tokens_css, "__CROSS__": CROSS,
         "__NH3__": str(_n3), "__NHH__": str(_nh), "__N480__": str(_n480), "__NTAIL__": str(_ntail),
         "__NB1__": str(_n480), "__NB2__": str(_ntail), "__NH2__": str(_h2), "__NH3B__": str(_h3),
+    "__NB2T__": str(_n2t),
         "__H1__": h1, "__OVER__": over, "__TABS__": tabs,
         "__SECS__": secs, "__JD__": str(len(res)), "__TD__": str(len(todo)),
         "__OURS__": str(N_MINE), "__OURSP__": str(N_MINE_P), "__OURSJ__": str(N_MINE_J),
