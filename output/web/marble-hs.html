@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>海外课程 · 3–18 岁全量（Marble 2339 条：基础 1810 ＋ 扩展 529）</title>
+<title>海外课程 · 3–18 岁全量（Marble 2339 条：原表 1810 ＋ 我们补的 529）</title>
 <style>
 /* 全站视觉底子 —— 三科共用一份，只在这里定义。
  *
@@ -1250,7 +1250,7 @@ body.unit-mode .lesson-stage > #lesson { margin-top: 10px; }
 
 /* —— D-780：簇摘要 / 教法 / 课标对位账本 —— */
 .clu { margin: 16px 0 6px; }
-/* 一层数据的组标题：上游基础层 / 本项目扩展层，各自带着下面的折叠条或 tab */
+/* 一层数据的组标题：Marble 原表 / 我们补的那段，各自带着下面的折叠条或 tab */
 .grp-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px;
   margin: 20px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
 .grp-h b { font-size: 14.5px; color: #2f6b74; letter-spacing: .2px; }
@@ -1333,8 +1333,8 @@ details.band .bin { padding: 0 14px 12px; }
 .st-none { color: #a35a5a; } .st-ed { color: #5a6fa3; }
 details.note > summary { cursor: pointer; font-size: 11.4px; color: #8a5a2b; list-style: none; margin-top: 3px; }
 details.note > summary::-webkit-details-marker { display: none; }
-details.note > summary::before { content: "▸ 本项目的判定说明"; }
-details.note[open] > summary::before { content: "▾ 本项目的判定说明"; }
+details.note > summary::before { content: "▸ 为什么这么判"; }
+details.note[open] > summary::before { content: "▾ 为什么这么判"; }
 details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4px 0 0; }
 
 </style>
@@ -1344,12 +1344,12 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
   <div class="hero">
     <div>
       <h1>海外课程 <span>3–18 岁全量 · PreK–G12 ＋ 大学预科</span></h1>
-      <p>Marble 上游 1810 条的起点从 3 岁铺到 13 岁，终点最高 15 岁（数学），其余学科到 12–14 岁，
-         G9–G12 ＋ 大学预科（14–18 岁）这一段一条锚点都没有。这一页把两段一起摊开：<b>基础层 1810 条</b>（上游原样，12 学科）＋
-         <b>扩展层 529 条</b>（本项目按同一条数据口径接上，学段／域／先修边沿用 Marble 写法、
-         锚点换成公开预科大纲的单元编号），共 <b>2339 条</b>。按学科分段，每科先放上游基础层的四段
+      <p>Marble 原表 1810 条的起点从 3 岁铺到 13 岁，终点最高 15 岁（数学），其余学科到 12–14 岁，
+         G9–G12 ＋ 大学预科（14–18 岁）这一段一条锚点都没有。这一页把两段一起摊开：<b>Marble 原表 1810 条</b>（12 学科，原样照搬）＋
+         <b>我们补的 529 条</b>（Marble 没有这一段，按同一套字段接上，学段／域／先修边沿用 Marble 写法、
+         锚点换成公开预科大纲的单元编号），共 <b>2339 条</b>。按学科分段，每科先放 Marble 原表的四段
          （<b>按条目起点归段</b>——同一条会横跨两三段，所以段名写北美 Grade、年龄只进副标题，
-         免得段与段在年龄上互相压住），再放「14–18 岁 · G9–G12 ＋ 大学预科」这一段扩展层；
+         免得段与段在年龄上互相压住），再放「14–18 岁 · G9–G12 ＋ 大学预科」这一段补的；
          点开哪一段就看哪一段，3–18 岁全在这一页。</p>
     </div>
     <div class="stats">
@@ -1358,16 +1358,16 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
       <div class="stat"><b>3–18</b><span>岁</span></div>
     </div>
   </div>
-  <p class="lede">数学那一段最厚：514 条基础层每条都挂着本项目的四态判定（有／形有／无，点开「判定说明」
-     可看为什么这么判）；14–18 岁那一段能切「按条目看／按域看」两种视法，另有 169 条教法与诊断、
+  <p class="lede">数学那一段最厚：514 条每条都标着与我们教材的关系（有／形有／无，点开「为什么这么判」
+     可看理由；「我方 N 节」是我们教材里对应的节数）；14–18 岁那一段能切「按条目看／按域看」两种视法，另有 169 条教法与诊断、
      一张课标对位账本。
      其余 11 学科的中文译名还没做（只有数学 674 条已译），条目按英文原名呈现——这是数据现状，不硬凑。</p>
   <nav class="hsbar"><a href="#math"><i style="background:#6fd6e8"></i>数学 <b>683</b></a><a href="#en"><i style="background:#a89cf2"></i>英语 <b>415</b></a><a href="#sci"><i style="background:#7ed6a0"></i>科学 <b>725</b></a><a href="#hist"><i style="background:#f0b06e"></i>历史 <b>167</b></a><a href="#geo"><i style="background:#e0a3c8"></i>地理 <b>53</b></a><a href="#cs"><i style="background:#8fb8ff"></i>计算 <b>95</b></a><a href="#l2l"><i style="background:#b9b3a6"></i>学会学习 <b>20</b></a><a href="#life"><i style="background:#c8b08a"></i>生活技能 <b>48</b></a><a href="#psd"><i style="background:#d8a9a0"></i>个人与社会 <b>121</b></a><a href="#art"><i style="background:#b7c9a3"></i>艺术与设计 <b>4</b></a><a href="#perf"><i style="background:#c9b6d6"></i>表演艺术 <b>4</b></a><a href="#fr"><i style="background:#a9c3d9"></i>法语 <b>4</b></a></nav>
 <section class="subj" id="math">
   <div class="subj-h"><span class="dot" style="background:#6fd6e8"></span><h2>数学</h2>
     <span class="tag">Mathematics · 3–18 岁</span></div>
-  <div class="subj-meta">12 个域 · 起点 3–13 岁 · 条目终点到 15 岁 · 上游断在这里，本项目把 14–18 岁接下去<br>锚点来源：CCSS 数学 + AP 微积分 AB/BC · Precalculus · 统计 · IB AA HL · 英国 A-Level · 安大略 G12</div>
-<div class="grp-h"><b>上游基础层 · PreK–G8 · 514 条</b><span>按条目起点归段，同一条会横跨两三段；年龄只写在每段副标题里</span></div>
+  <div class="subj-meta">12 个域 · 起点 3–13 岁 · 条目终点到 15 岁 · Marble 没编到 14–18 岁，这一段是我们补的<br>锚点来源：CCSS 数学 + AP 微积分 AB/BC · Precalculus · 统计 · IB AA HL · 英国 A-Level · 安大略 G12</div>
+<div class="grp-h"><b>Marble 原表 · PreK–G8 · 514 条</b><span>Marble 自己编的那部分原样搬来、一个字没改；按条目起点归段，同一条会横跨两三段</span></div>
 <details class="band">
   <summary>PreK–K · 67 条<em>起点 3–5 岁 · 段内条目最晚读到 8 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_m1W6nTQJ2b">
@@ -3950,9 +3950,9 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
   <p>Recognise and solve problems involving direct proportion (as one quantity increases, the other increases at a constant rate) and inverse proportion (as one increases, the other decreases), including graphical and algebraic representations</p><div class="pre"><b>先修：Proportional Reasoning Vocabulary、Ratio Tables and Double Number Lines</b></div><details class="note"><summary></summary><p>「认识正比例和反比例关系」六年级下 u4 第 2 节（p43-50），含 y/x=k、xy=k 与图象是直线</p></details>
 </div></div></div>
 </details>
-<div class="grp-h"><b>本项目扩展层 · 14–18 岁 · G9–G12 ＋ 大学预科 · 169 条</b><span>G9–G12 ＋ 大学预科＝高中三年加预科，G9 从 14 岁算起；Marble 上游到这里就断了，这一段按同一条数据口径接上，锚点换成公开预科大纲的单元编号</span></div>
+<div class="grp-h"><b>Marble 没编、我们补的 · 14–18 岁 · G9–G12 ＋ 大学预科 · 169 条</b><span>G9–G12 ＋ 大学预科＝高中三年加预科，G9 从 14 岁算起；Marble 最多编到 15 岁，这一段是我们按同一套字段接上的，锚点换成公开预科大纲的单元编号</span></div>
 <div class="vtabs"><input type="radio" name="mathview" id="mathview-0" checked><label for="mathview-0">按条目看 · 169 条</label><input type="radio" name="mathview" id="mathview-1"><label for="mathview-1">按域看 · 12 个域 / 21 段摘要</label><div class="v v0"><details class="band">
-  <summary>逐条卡 · 169 条<em>14–18 岁 · 上游没有这一段，按同一套字段补的</em></summary>
+  <summary>逐条卡 · 169 条<em>14–18 岁 · Marble 没有这一段，我们按同一套字段补的</em></summary>
   <div class="bin"><div class="bgrid"><div class="tcard" id="mtx_a_poly_arith">
   <h3>Arithmetic of Polynomials<i class="zh">多项式的运算</i></h3>
   <div class="tag">代数 · 14–15 岁</div>
@@ -4970,7 +4970,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </details></div><div class="v v1"><div class="clu">
   <h3>每个 Grade 段的孩子在学什么、难在哪</h3>
   <p>这一栏不含逐条卡，是同一批 169 条的另一种读法：按「域 × 起点 Grade」切成 21 段，
-     每段一两句讲清这一段在学什么、坎在哪。上游只编到 15 岁，这 21 段是本项目按同一条口径自写的，不是译文。
+     每段一两句讲清这一段在学什么、坎在哪。Marble 只编到 15 岁，这 21 段是我们按同一条口径自己写的，不是译文。
      12 个域都列在这里：有独立条目的给段摘要，没有的那几个写明内容并去了哪个域——不硬凑空段。</p>
   <div class="clugrid"><div class="clucard"><h4>代数<span>99 条 / 4 个 Grade 段</span></h4><dl><dt>G9 · 14–15 岁 · 14 条</dt><dd>孩子进入高中代数主干：多项式成为可运算的对象（含余数定理与因式判定），解一元二次方程与二元不等式，用函数记号描述变量关系，并能从情境列式、把公式变形。这一段的关键是「式」与「图」互相翻译——看到一次式想到直线，看到二次式想到顶点与开口。</dd><dt>G10 · 15–16 岁 · 20 条</dt><dd>函数的家族扩到指数与对数，数列第一次被当作定义在自然数上的函数；表达式开始在不同形式之间来回变形（恒等式、分式、根式）。同时引入极限的直观：用表格与图像估计、用代数化简求值、看无穷远处怎么走——这是后面微积分的入口。</dd><dt>G11 · 16–17 岁 · 28 条</dt><dd>这一年是微积分的门槛：导数被定义为瞬时变化率，求导法则（幂、积、商、链、隐函数）逐一建立，并用切线做线性近似；反向开始出现原函数与定积分，黎曼和被写成求和记号。另一条线是线性代数入门：矩阵、行列式与线性方程组，以及把它们当作变换来读。</dd><dt>G12 · 17–18 岁 · 37 条</dt><dd>第二年微积分：从导数读图象形状（单调、极值、凹凸、拐点），中值定理与最值定理把结论坐实，再由微积分基本定理把导数与积分接成一条线；面积、体积、平均值、净变化都成为积分问题。最后一段是级数：几何级数与 p 级数、比较/比值/积分判别、交错级数误差界、泰勒展开与收敛半径。</dd></dl></div>
 <div class="clucard"><h4>几何<span>48 条 / 4 个 Grade 段</span></h4><dl><dt>G9 · 14–15 岁 · 3 条</dt><dd>几何先回到定义与变换：哪些性质是定义性的、哪些是推出来的；刚体变换解释全等，相似变换与 AA 判定解释相似。这一段的目标是把「看起来一样」换成「可以证明一样」。</dd><dt>G10 · 15–16 岁 · 14 条</dt><dd>从证明走向度量：直线、角、三角形与圆的定理要能自己写证明；三角比被定义为直角三角形边比并用于解三角形。同时引入向量——先用有向线段理解加减与数乘，再用基底与坐标把它算出来，点积给出投影与夹角。</dd><dt>G11 · 16–17 岁 · 20 条</dt><dd>二维与三维同时展开：正弦余弦定理、圆内接外切、弧长扇形面积、圆的方程；空间中加入坐标系、空间向量、直线与平面的向量方程；曲线开始用参数与极坐标描述。三角从「算边角」升级为函数：正弦型函数、周期现象建模、反三角与三角方程。</dd><dt>G12 · 17–18 岁 · 11 条</dt><dd>圆锥曲线与三角恒等式收束代数与几何；向量值函数把「运动」写进几何——位置、速度、加速度，参数曲线与极坐标曲线能求斜率、弧长与面积；三维里用叉积算面积与体积、用法向量写平面并求距离与夹角。</dd></dl></div>
@@ -4978,12 +4978,12 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 <div class="clucard"><h4>数据与统计<span>6 条 / 4 个 Grade 段</span></h4><dl><dt>G9 · 14–15 岁 · 2 条</dt><dd>先学会描述一批数据：中心（均值/中位数）、离散（极差/标准差）、分布形状，以及两个分类变量怎么用双向频数表交叉看。数字之前先看图。</dd><dt>G10 · 15–16 岁 · 2 条</dt><dd>从描述走向关系：散点图、趋势与拟合，线性模型怎么读斜率与截距、怎么判断拟合是否合适。重点是「解释」而不是「算系数」——斜率在这句话里是什么意思。</dd><dt>G11 · 16–17 岁 · 1 条</dt><dd>统计被当成一条推断链：总体与样本、抽样变异、用样本统计量估计总体参数。这一年要把「这个结论能推到谁」说清楚，范围比精度更重要。</dd><dt>G12 · 17–18 岁 · 1 条</dt><dd>比较与判断：由样本估计并比较两种处理的效果，理解「差异可能来自抽样波动」。这一段要求把不确定性写进结论，而不是只报一个差值。</dd></dl></div>
 <div class="clucard"><h4>数的表示与位值<span>6 条 / 4 个 Grade 段</span></h4><dl><dt>G9 · 14–15 岁 · 2 条</dt><dd>数系在这里扩张：有理指数与根式让「幂」不再只对整数成立，有理数与无理数的运算规则要能分清哪些性质仍然保留。</dd><dt>G10 · 15–16 岁 · 1 条</dt><dd>量的推理：单位怎么选、换算为什么成立、结果该保留几位。这一段练的是「带单位的数」而不是纯数字。</dd><dt>G11 · 16–17 岁 · 2 条</dt><dd>复数进入数系：加减乘除、复平面与模，几何意义与代数运算同时建立。这一段要让学生接受「平方为负」不是错误而是扩张——一旦接受，前面的运算律基本照旧。</dd><dt>G12 · 17–18 岁 · 1 条</dt><dd>多项式方程的复数解把「有几个解」与「能不能解出来」分开：代数基本定理保证存在，求根则要看结构与工具。</dd></dl></div>
 <div class="clucard"><h4>数学思维<span>2 条 / 1 个 Grade 段</span></h4><dl><dt>G11 · 16–17 岁 · 2 条</dt><dd>数学归纳法第一次正式登场：先证基础情形，再写清归纳假设与归纳步。强归纳与不等式归纳是同一方法的变体——区别只在「假设到哪一步」。</dd></dl></div>
-<div class="clucard gone"><h4>测量<span>14–18 岁无独立条目</span></h4><p>上游在这个域 13 岁收口；高中的度量内容并进 Algebra（速率、单位与量纲）和 Geometry（面积与体积分）</p></div>
-<div class="clucard gone"><h4>分数·小数·百分数<span>14–18 岁无独立条目</span></h4><p>上游在这个域 13 岁收口；高中的分数内容并进 Number Representation（有理数、有理指数）和 Algebra（有理式）</p></div>
-<div class="clucard gone"><h4>乘除<span>14–18 岁无独立条目</span></h4><p>上游在这个域 13 岁收口；高中的乘除内容并进 Algebra（多项式、矩阵运算）</p></div>
-<div class="clucard gone"><h4>加减<span>14–18 岁无独立条目</span></h4><p>上游在这个域 13 岁收口；高中的加减内容并进 Algebra（多项式与有理式加减）</p></div>
-<div class="clucard gone"><h4>比与比例<span>14–18 岁无独立条目</span></h4><p>上游在这个域 14 岁收口；高中的比例内容并进 Algebra（变化率、相关变化率、百分率与比例推理）</p></div>
-<div class="clucard gone"><h4>数数与基数<span>14–18 岁无独立条目</span></h4><p>上游在这个域 12 岁收口；高中的计数内容并进 Probability（计数原理、排列组合）</p></div></div>
+<div class="clucard gone"><h4>测量<span>14–18 岁无独立条目</span></h4><p>Marble 在这个域只编到 13 岁；高中的度量内容并进 Algebra（速率、单位与量纲）和 Geometry（面积与体积分）</p></div>
+<div class="clucard gone"><h4>分数·小数·百分数<span>14–18 岁无独立条目</span></h4><p>Marble 在这个域只编到 13 岁；高中的分数内容并进 Number Representation（有理数、有理指数）和 Algebra（有理式）</p></div>
+<div class="clucard gone"><h4>乘除<span>14–18 岁无独立条目</span></h4><p>Marble 在这个域只编到 13 岁；高中的乘除内容并进 Algebra（多项式、矩阵运算）</p></div>
+<div class="clucard gone"><h4>加减<span>14–18 岁无独立条目</span></h4><p>Marble 在这个域只编到 13 岁；高中的加减内容并进 Algebra（多项式与有理式加减）</p></div>
+<div class="clucard gone"><h4>数数与基数<span>14–18 岁无独立条目</span></h4><p>Marble 在这个域只编到 12 岁；高中的计数内容并进 Probability（计数原理、排列组合）</p></div>
+<div class="clucard gone"><h4>比与比例<span>14–18 岁无独立条目</span></h4><p>Marble 在这个域只编到 14 岁；高中的比例内容并进 Algebra（变化率、相关变化率、百分率与比例推理）</p></div></div>
 </div></div></div>
 <details class="ledger"><summary>课标对位账本 · 169 条主题认领的 8 个课标的单元码</summary><table class="algn">
   <thead><tr><th style="width:34%">主题</th><th style="width:8%">年龄</th><th>认领的课标单元（169 条主题 / 8 个课标）</th></tr></thead>
@@ -5161,8 +5161,8 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 <section class="subj" id="en">
   <div class="subj-h"><span class="dot" style="background:#a89cf2"></span><h2>英语</h2>
     <span class="tag">English · 3–18 岁</span></div>
-  <div class="subj-meta">9 个域 · 起点 3–12 岁 · 条目终点到 14 岁 · 上游断在这里，本项目把 14–18 岁接下去<br>锚点来源：CCSS ELA 9-10 / 11-12 两带</div>
-<div class="grp-h"><b>上游基础层 · PreK–G8 · 327 条</b><span>按条目起点归段，同一条会横跨两三段；年龄只写在每段副标题里</span></div>
+  <div class="subj-meta">9 个域 · 起点 3–12 岁 · 条目终点到 14 岁 · Marble 没编到 14–18 岁，这一段是我们补的<br>锚点来源：CCSS ELA 9-10 / 11-12 两带</div>
+<div class="grp-h"><b>Marble 原表 · PreK–G8 · 327 条</b><span>Marble 自己编的那部分原样搬来、一个字没改；按条目起点归段，同一条会横跨两三段</span></div>
 <details class="band">
   <summary>PreK–K · 77 条<em>起点 3–5 岁 · 段内条目最晚读到 8 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_scBgiMKhG_">
@@ -6810,9 +6810,9 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
   <p>Participate in formal debates and structured discussions — presenting a position with supporting evidence, responding to others’ points, summarising and building on what has been said, and following rules of discussion</p><div class="pre"><b>先修：Speaking Formally and Giving Presentations</b></div>
 </div></div></div>
 </details>
-<div class="grp-h"><b>本项目扩展层 · 14–18 岁 · G9–G12 ＋ 大学预科 · 88 条</b><span>G9–G12 ＋ 大学预科＝高中三年加预科，G9 从 14 岁算起；Marble 上游到这里就断了，这一段按同一条数据口径接上，锚点换成公开预科大纲的单元编号</span></div>
+<div class="grp-h"><b>Marble 没编、我们补的 · 14–18 岁 · G9–G12 ＋ 大学预科 · 88 条</b><span>G9–G12 ＋ 大学预科＝高中三年加预科，G9 从 14 岁算起；Marble 最多编到 15 岁，这一段是我们按同一套字段接上的，锚点换成公开预科大纲的单元编号</span></div>
 <details class="band">
-  <summary>逐条卡 · 英语 · 88 条<em>14–18 岁 · 上游没有这一段，按同一套字段补的</em></summary>
+  <summary>逐条卡 · 英语 · 88 条<em>14–18 岁 · Marble 没有这一段，我们按同一套字段补的</em></summary>
   <div class="bin"><div class="bgrid"><div class="tcard" id="mtx_en_whst_arg">
   <h3>Argument Writing in History and Science</h3>
   <div class="tag">英语思维 · 14–15 岁</div>
@@ -7346,8 +7346,8 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 <section class="subj" id="sci">
   <div class="subj-h"><span class="dot" style="background:#7ed6a0"></span><h2>科学</h2>
     <span class="tag">Science · 3–18 岁</span></div>
-  <div class="subj-meta">20 个域 · 起点 4–13 岁 · 条目终点到 14 岁 · 上游断在这里，本项目把 14–18 岁接下去<br>锚点来源：物理 AP Physics 1/2 · 化学 AP Chemistry · 生物 AP Biology</div>
-<div class="grp-h"><b>上游基础层 · PreK–G8 · 560 条</b><span>按条目起点归段，同一条会横跨两三段；年龄只写在每段副标题里</span></div>
+  <div class="subj-meta">20 个域 · 起点 4–13 岁 · 条目终点到 14 岁 · Marble 没编到 14–18 岁，这一段是我们补的<br>锚点来源：物理 AP Physics 1/2 · 化学 AP Chemistry · 生物 AP Biology</div>
+<div class="grp-h"><b>Marble 原表 · PreK–G8 · 560 条</b><span>Marble 自己编的那部分原样搬来、一个字没改；按条目起点归段，同一条会横跨两三段</span></div>
 <details class="band">
   <summary>PreK–K · 98 条<em>起点 3–5 岁 · 段内条目最晚读到 9 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_pwo81ls_J-">
@@ -10160,9 +10160,9 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
   <p>Explain how ice cores preserve ancient air bubbles, isotope ratios, and volcanic markers allowing reconstruction of temperature and CO2 going back 800,000 years; describe tree rings, ocean sediment cores, coral skeletons, and pollen records as additional climate proxies; and explain how cross-validating independent proxy records gives scientists confidence in past climate reconstructions</p><div class="pre"><b>先修：Climate Change Basics</b></div>
 </div></div></div>
 </details>
-<div class="grp-h"><b>本项目扩展层 · 14–18 岁 · G9–G12 ＋ 大学预科 · 165 条</b><span>G9–G12 ＋ 大学预科＝高中三年加预科，G9 从 14 岁算起；Marble 上游到这里就断了，这一段按同一条数据口径接上，锚点换成公开预科大纲的单元编号</span></div>
+<div class="grp-h"><b>Marble 没编、我们补的 · 14–18 岁 · G9–G12 ＋ 大学预科 · 165 条</b><span>G9–G12 ＋ 大学预科＝高中三年加预科，G9 从 14 岁算起；Marble 最多编到 15 岁，这一段是我们按同一套字段接上的，锚点换成公开预科大纲的单元编号</span></div>
 <details class="band">
-  <summary>逐条卡 · 物理 · 57 条<em>14–18 岁 · 上游没有这一段，按同一套字段补的</em></summary>
+  <summary>逐条卡 · 物理 · 57 条<em>14–18 岁 · Marble 没有这一段，我们按同一套字段补的</em></summary>
   <div class="bin"><div class="bgrid"><div class="tcard" id="mtx_phy_kin_graphs">
   <h3>Reading Motion Graphs</h3>
   <div class="tag">力与运动 · 14–15 岁</div>
@@ -10507,7 +10507,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>逐条卡 · 化学 · 67 条<em>14–18 岁 · 上游没有这一段，按同一套字段补的</em></summary>
+  <summary>逐条卡 · 化学 · 67 条<em>14–18 岁 · Marble 没有这一段，我们按同一套字段补的</em></summary>
   <div class="bin"><div class="bgrid"><div class="tcard" id="mtx_chm_change">
   <h3>Physical versus Chemical Change</h3>
   <div class="tag">化学反应 · 14–15 岁</div>
@@ -10912,7 +10912,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>逐条卡 · 生物 · 41 条<em>14–18 岁 · 上游没有这一段，按同一套字段补的</em></summary>
+  <summary>逐条卡 · 生物 · 41 条<em>14–18 岁 · Marble 没有这一段，我们按同一套字段补的</em></summary>
   <div class="bin"><div class="bgrid"><div class="tcard" id="mtx_bio_elements">
   <h3>Elements of Life and Macromolecule Composition</h3>
   <div class="tag">物质与材料 · 14–15 岁</div>
@@ -11164,8 +11164,8 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 <section class="subj" id="hist">
   <div class="subj-h"><span class="dot" style="background:#f0b06e"></span><h2>历史</h2>
     <span class="tag">History · 3–18 岁</span></div>
-  <div class="subj-meta">7 个域 · 起点 5–13 岁 · 条目终点到 14 岁 · 上游断在这里，本项目把 14–18 岁接下去<br>锚点来源：C3 社会科框架 9-12 带（D1 探究 + D2.His）</div>
-<div class="grp-h"><b>上游基础层 · PreK–G8 · 122 条</b><span>按条目起点归段，同一条会横跨两三段；年龄只写在每段副标题里</span></div>
+  <div class="subj-meta">7 个域 · 起点 5–13 岁 · 条目终点到 14 岁 · Marble 没编到 14–18 岁，这一段是我们补的<br>锚点来源：C3 社会科框架 9-12 带（D1 探究 + D2.His）</div>
+<div class="grp-h"><b>Marble 原表 · PreK–G8 · 122 条</b><span>Marble 自己编的那部分原样搬来、一个字没改；按条目起点归段，同一条会横跨两三段</span></div>
 <details class="band">
   <summary>PreK–K · 26 条<em>起点 3–5 岁 · 段内条目最晚读到 8 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_IR8kIjZn_V">
@@ -11788,9 +11788,9 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
   <p>Trace how Roman political violence — the murder of the Gracchi brothers, civil wars between Marius and Sulla, Caesar&#x27;s crossing of the Rubicon and assassination on the Ides of March, and the final war between Octavian and Antony — destroyed the Republic and led to one-man rule under Augustus, and debate whether the fall of the Republic was inevitable or a series of choices</p><div class="pre"><b>先修：Roman Republic and Empire</b></div>
 </div></div></div>
 </details>
-<div class="grp-h"><b>本项目扩展层 · 14–18 岁 · G9–G12 ＋ 大学预科 · 45 条</b><span>G9–G12 ＋ 大学预科＝高中三年加预科，G9 从 14 岁算起；Marble 上游到这里就断了，这一段按同一条数据口径接上，锚点换成公开预科大纲的单元编号</span></div>
+<div class="grp-h"><b>Marble 没编、我们补的 · 14–18 岁 · G9–G12 ＋ 大学预科 · 45 条</b><span>G9–G12 ＋ 大学预科＝高中三年加预科，G9 从 14 岁算起；Marble 最多编到 15 岁，这一段是我们按同一套字段接上的，锚点换成公开预科大纲的单元编号</span></div>
 <details class="band">
-  <summary>逐条卡 · 历史 · 45 条<em>14–18 岁 · 上游没有这一段，按同一套字段补的</em></summary>
+  <summary>逐条卡 · 历史 · 45 条<em>14–18 岁 · Marble 没有这一段，我们按同一套字段补的</em></summary>
   <div class="bin"><div class="bgrid"><div class="tcard" id="mtx_hist_anc_belief">
   <h3>Belief Systems and Political Power in Antiquity</h3>
   <div class="tag">古埃及 · 14–15 岁</div>
@@ -12066,8 +12066,8 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 <section class="subj" id="geo">
   <div class="subj-h"><span class="dot" style="background:#e0a3c8"></span><h2>地理</h2>
     <span class="tag">Geography · 3–18 岁</span></div>
-  <div class="subj-meta">2 个域 · 起点 5–11 岁 · 条目终点到 12 岁 · 上游断在这里，本项目把 14–18 岁接下去<br>锚点来源：C3 社会科框架 9-12 带（D2.Geo）</div>
-<div class="grp-h"><b>上游基础层 · PreK–G8 · 34 条</b><span>按条目起点归段，同一条会横跨两三段；年龄只写在每段副标题里</span></div>
+  <div class="subj-meta">2 个域 · 起点 5–11 岁 · 条目终点到 12 岁 · Marble 没编到 14–18 岁，这一段是我们补的<br>锚点来源：C3 社会科框架 9-12 带（D2.Geo）</div>
+<div class="grp-h"><b>Marble 原表 · PreK–G8 · 34 条</b><span>Marble 自己编的那部分原样搬来、一个字没改；按条目起点归段，同一条会横跨两三段</span></div>
 <details class="band">
   <summary>PreK–K · 2 条<em>起点 3–5 岁 · 段内条目最晚读到 7 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_l-3JUgI80b">
@@ -12247,9 +12247,9 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
   <p>Explain the importance of environments, including natural vegetation and water sources, to people and animals, comparing an environment in their own country (e.g. Australia) with one on another continent</p><div class="pre"><b>先修：The Amazon Rainforest</b></div>
 </div></div></div>
 </details>
-<div class="grp-h"><b>本项目扩展层 · 14–18 岁 · G9–G12 ＋ 大学预科 · 19 条</b><span>G9–G12 ＋ 大学预科＝高中三年加预科，G9 从 14 岁算起；Marble 上游到这里就断了，这一段按同一条数据口径接上，锚点换成公开预科大纲的单元编号</span></div>
+<div class="grp-h"><b>Marble 没编、我们补的 · 14–18 岁 · G9–G12 ＋ 大学预科 · 19 条</b><span>G9–G12 ＋ 大学预科＝高中三年加预科，G9 从 14 岁算起；Marble 最多编到 15 岁，这一段是我们按同一套字段接上的，锚点换成公开预科大纲的单元编号</span></div>
 <details class="band">
-  <summary>逐条卡 · 地理 · 19 条<em>14–18 岁 · 上游没有这一段，按同一套字段补的</em></summary>
+  <summary>逐条卡 · 地理 · 19 条<em>14–18 岁 · Marble 没有这一段，我们按同一套字段补的</em></summary>
   <div class="bin"><div class="bgrid"><div class="tcard" id="mtx_geo_geo_fieldwork">
   <h3>Fieldwork and Local Spatial Evidence</h3>
   <div class="tag">地图与空间技能 · 14–15 岁</div>
@@ -12369,8 +12369,8 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 <section class="subj" id="cs">
   <div class="subj-h"><span class="dot" style="background:#8fb8ff"></span><h2>计算</h2>
     <span class="tag">Computing · 3–18 岁</span></div>
-  <div class="subj-meta">7 个域 · 起点 5–10 岁 · 条目终点到 13 岁 · 上游断在这里，本项目把 14–18 岁接下去<br>锚点来源：AP CSA（U1-U10）+ AP CSP（U1-U5）</div>
-<div class="grp-h"><b>上游基础层 · PreK–G8 · 52 条</b><span>按条目起点归段，同一条会横跨两三段；年龄只写在每段副标题里</span></div>
+  <div class="subj-meta">7 个域 · 起点 5–10 岁 · 条目终点到 13 岁 · Marble 没编到 14–18 岁，这一段是我们补的<br>锚点来源：AP CSA（U1-U10）+ AP CSP（U1-U5）</div>
+<div class="grp-h"><b>Marble 原表 · PreK–G8 · 52 条</b><span>Marble 自己编的那部分原样搬来、一个字没改；按条目起点归段，同一条会横跨两三段</span></div>
 <details class="band">
   <summary>PreK–K · 9 条<em>起点 3–5 岁 · 段内条目最晚读到 8 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt__p5n8z5soJ">
@@ -12640,9 +12640,9 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
   <p>Consider privacy when collecting data from users: collect only the data needed, tell people why it is collected, ask permission, avoid identifying details where possible, and store and share results safely</p><div class="pre"><b>先修：What my accounts store</b></div>
 </div></div></div>
 </details>
-<div class="grp-h"><b>本项目扩展层 · 14–18 岁 · G9–G12 ＋ 大学预科 · 43 条</b><span>G9–G12 ＋ 大学预科＝高中三年加预科，G9 从 14 岁算起；Marble 上游到这里就断了，这一段按同一条数据口径接上，锚点换成公开预科大纲的单元编号</span></div>
+<div class="grp-h"><b>Marble 没编、我们补的 · 14–18 岁 · G9–G12 ＋ 大学预科 · 43 条</b><span>G9–G12 ＋ 大学预科＝高中三年加预科，G9 从 14 岁算起；Marble 最多编到 15 岁，这一段是我们按同一套字段接上的，锚点换成公开预科大纲的单元编号</span></div>
 <details class="band">
-  <summary>逐条卡 · 计算 · 43 条<em>14–18 岁 · 上游没有这一段，按同一套字段补的</em></summary>
+  <summary>逐条卡 · 计算 · 43 条<em>14–18 岁 · Marble 没有这一段，我们按同一套字段补的</em></summary>
   <div class="bin"><div class="bgrid"><div class="tcard" id="mtx_cs_arithmetic">
   <h3>Arithmetic, Integer Division and Casting</h3>
   <div class="tag">算法与编程 · 14–15 岁</div>
@@ -12906,8 +12906,8 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 <section class="subj" id="l2l">
   <div class="subj-h"><span class="dot" style="background:#b9b3a6"></span><h2>学会学习</h2>
     <span class="tag">Learning to Learn · 3–18 岁</span></div>
-  <div class="subj-meta">1 个域 · 起点 3–10 岁 · 条目终点到 12 岁 · 上游到此为止，没有 14–18 岁主题</div>
-<div class="grp-h"><b>上游基础层 · PreK–G8 · 20 条</b><span>按条目起点归段，同一条会横跨两三段；年龄只写在每段副标题里</span></div>
+  <div class="subj-meta">1 个域 · 起点 3–10 岁 · 条目终点到 12 岁 · Marble 只到 PreK–G8，没有 14–18 岁主题</div>
+<div class="grp-h"><b>Marble 原表 · PreK–G8 · 20 条</b><span>Marble 自己编的那部分原样搬来、一个字没改；按条目起点归段，同一条会横跨两三段</span></div>
 <details class="band">
   <summary>PreK–K · 5 条<em>起点 3–5 岁 · 段内条目最晚读到 12 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_8dstvf-KKb">
@@ -13021,8 +13021,8 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 <section class="subj" id="life">
   <div class="subj-h"><span class="dot" style="background:#c8b08a"></span><h2>生活技能</h2>
     <span class="tag">Life Skills · 3–18 岁</span></div>
-  <div class="subj-meta">4 个域 · 起点 4–11 岁 · 条目终点到 13 岁 · 上游到此为止，没有 14–18 岁主题</div>
-<div class="grp-h"><b>上游基础层 · PreK–G8 · 48 条</b><span>按条目起点归段，同一条会横跨两三段；年龄只写在每段副标题里</span></div>
+  <div class="subj-meta">4 个域 · 起点 4–11 岁 · 条目终点到 13 岁 · Marble 只到 PreK–G8，没有 14–18 岁主题</div>
+<div class="grp-h"><b>Marble 原表 · PreK–G8 · 48 条</b><span>Marble 自己编的那部分原样搬来、一个字没改；按条目起点归段，同一条会横跨两三段</span></div>
 <details class="band">
   <summary>PreK–K · 13 条<em>起点 3–5 岁 · 段内条目最晚读到 10 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_SbEaQnMQoD">
@@ -13276,8 +13276,8 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 <section class="subj" id="psd">
   <div class="subj-h"><span class="dot" style="background:#d8a9a0"></span><h2>个人与社会</h2>
     <span class="tag">Personal & Social Development · 3–18 岁</span></div>
-  <div class="subj-meta">6 个域 · 起点 3–13 岁 · 条目终点到 14 岁 · 上游到此为止，没有 14–18 岁主题</div>
-<div class="grp-h"><b>上游基础层 · PreK–G8 · 121 条</b><span>按条目起点归段，同一条会横跨两三段；年龄只写在每段副标题里</span></div>
+  <div class="subj-meta">6 个域 · 起点 3–13 岁 · 条目终点到 14 岁 · Marble 只到 PreK–G8，没有 14–18 岁主题</div>
+<div class="grp-h"><b>Marble 原表 · PreK–G8 · 121 条</b><span>Marble 自己编的那部分原样搬来、一个字没改；按条目起点归段，同一条会横跨两三段</span></div>
 <details class="band">
   <summary>PreK–K · 32 条<em>起点 3–5 岁 · 段内条目最晚读到 11 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_kvrvpQris4">
@@ -13899,8 +13899,8 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 <section class="subj" id="art">
   <div class="subj-h"><span class="dot" style="background:#b7c9a3"></span><h2>艺术与设计</h2>
     <span class="tag">Art & Design · 3–18 岁</span></div>
-  <div class="subj-meta">2 个域 · 起点 3–11 岁 · 条目终点到 12 岁 · 上游到此为止，没有 14–18 岁主题</div>
-<div class="grp-h"><b>上游基础层 · PreK–G8 · 4 条</b><span>按条目起点归段，同一条会横跨两三段；年龄只写在每段副标题里</span></div>
+  <div class="subj-meta">2 个域 · 起点 3–11 岁 · 条目终点到 12 岁 · Marble 只到 PreK–G8，没有 14–18 岁主题</div>
+<div class="grp-h"><b>Marble 原表 · PreK–G8 · 4 条</b><span>Marble 自己编的那部分原样搬来、一个字没改；按条目起点归段，同一条会横跨两三段</span></div>
 <details class="band">
   <summary>PreK–K · 2 条<em>起点 3–5 岁 · 段内条目最晚读到 12 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_6msyXavNJf">
@@ -13934,8 +13934,8 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 <section class="subj" id="perf">
   <div class="subj-h"><span class="dot" style="background:#c9b6d6"></span><h2>表演艺术</h2>
     <span class="tag">Performing Arts · 3–18 岁</span></div>
-  <div class="subj-meta">2 个域 · 起点 3–9 岁 · 条目终点到 12 岁 · 上游到此为止，没有 14–18 岁主题</div>
-<div class="grp-h"><b>上游基础层 · PreK–G8 · 4 条</b><span>按条目起点归段，同一条会横跨两三段；年龄只写在每段副标题里</span></div>
+  <div class="subj-meta">2 个域 · 起点 3–9 岁 · 条目终点到 12 岁 · Marble 只到 PreK–G8，没有 14–18 岁主题</div>
+<div class="grp-h"><b>Marble 原表 · PreK–G8 · 4 条</b><span>Marble 自己编的那部分原样搬来、一个字没改；按条目起点归段，同一条会横跨两三段</span></div>
 <details class="band">
   <summary>PreK–K · 2 条<em>起点 3–5 岁 · 段内条目最晚读到 12 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_hu_OZPduxP">
@@ -13969,8 +13969,8 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 <section class="subj" id="fr">
   <div class="subj-h"><span class="dot" style="background:#a9c3d9"></span><h2>法语</h2>
     <span class="tag">Français · 3–18 岁</span></div>
-  <div class="subj-meta">2 个域 · 起点 6–6 岁 · 条目终点到 12 岁 · 上游到此为止，没有 14–18 岁主题</div>
-<div class="grp-h"><b>上游基础层 · PreK–G8 · 4 条</b><span>按条目起点归段，同一条会横跨两三段；年龄只写在每段副标题里</span></div>
+  <div class="subj-meta">2 个域 · 起点 6–6 岁 · 条目终点到 12 岁 · Marble 只到 PreK–G8，没有 14–18 岁主题</div>
+<div class="grp-h"><b>Marble 原表 · PreK–G8 · 4 条</b><span>Marble 自己编的那部分原样搬来、一个字没改；按条目起点归段，同一条会横跨两三段</span></div>
 <details class="band">
   <summary>G1–G3 · 4 条<em>起点 6–8 岁 · 段内条目最晚读到 12 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_wLroTdOoZh">
@@ -13996,7 +13996,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </details>
 </section>
   <p class="lede" style="margin-top:26px">数据层 ODbL-1.0、文字层 CC-BY-SA-4.0。AP 单元编号属公开大纲事实，
-     条目短名由本项目自写，不复制 College Board 原文。详见 NOTICE 与 docs/marble-hs-*.md。
+     条目短名由我们自写，不复制 College Board 原文。详见 NOTICE 与 docs/marble-hs-*.md。
      同一批点也在 <a href="map3d-pair.html">双星系</a> 上；覆盖口径的算法与逐条判定见
      <a href="marble-cover.html">覆盖账本</a>，课标逐条对位见 <a href="marble-curriculum.html">课标对位表</a>。</p>
   <div class="section-title"><a href="index.html">← 全部科目</a> · <a href="map3d-pair.html">双星系</a>

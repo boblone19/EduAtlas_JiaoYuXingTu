@@ -57,7 +57,7 @@ STATE = {"has": ("有", "st-has"), "form": ("形有", "st-form"),
 NOTE_FALLBACK = {
     "has": "我方课里能直接对上这个点，判为「有」；逐条对应见覆盖账本。",
     "form": "我方课只讲到形近的那一层，判为「形有」。",
-    "none": "我方课里没有落点，判为「无」，是本项目要补的地方。",
+    "none": "我们教材里没有落点，判为「无」，是要补的地方。",
     "edited": "已按我方口径改写过，判为「已编」。",
 }
 
@@ -136,7 +136,7 @@ EXTRA_CSS = """
 
 /* —— D-780：簇摘要 / 教法 / 课标对位账本 —— */
 .clu { margin: 16px 0 6px; }
-/* 一层数据的组标题：上游基础层 / 本项目扩展层，各自带着下面的折叠条或 tab */
+/* 一层数据的组标题：Marble 原表 / 我们补的那段，各自带着下面的折叠条或 tab */
 .grp-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px;
   margin: 20px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
 .grp-h b { font-size: 14.5px; color: #2f6b74; letter-spacing: .2px; }
@@ -219,8 +219,8 @@ details.band .bin { padding: 0 14px 12px; }
 .st-none { color: #a35a5a; } .st-ed { color: #5a6fa3; }
 details.note > summary { cursor: pointer; font-size: 11.4px; color: #8a5a2b; list-style: none; margin-top: 3px; }
 details.note > summary::-webkit-details-marker { display: none; }
-details.note > summary::before { content: "▸ 本项目的判定说明"; }
-details.note[open] > summary::before { content: "▾ 本项目的判定说明"; }
+details.note > summary::before { content: "▸ 为什么这么判"; }
+details.note[open] > summary::before { content: "▾ 为什么这么判"; }
 details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4px 0 0; }
 """
 
@@ -239,12 +239,12 @@ CUR_N = {
 
 # 12 个域里，14–18 岁这一段没有独立条目的那几个，内容去哪了（按 Marble 自己的收口位置写，不硬凑段摘要）
 DOM_GONE = {
-    "Measurement": "上游在这个域 13 岁收口；高中的度量内容并进 Algebra（速率、单位与量纲）和 Geometry（面积与体积分）",
-    "Fractions": "上游在这个域 13 岁收口；高中的分数内容并进 Number Representation（有理数、有理指数）和 Algebra（有理式）",
-    "Multiplication & Division": "上游在这个域 13 岁收口；高中的乘除内容并进 Algebra（多项式、矩阵运算）",
-    "Addition & Subtraction": "上游在这个域 13 岁收口；高中的加减内容并进 Algebra（多项式与有理式加减）",
-    "Counting & Cardinality": "上游在这个域 12 岁收口；高中的计数内容并进 Probability（计数原理、排列组合）",
-    "Ratio & Proportion": "上游在这个域 14 岁收口；高中的比例内容并进 Algebra（变化率、相关变化率、百分率与比例推理）",
+    "Measurement": "Marble 在这个域只编到 13 岁；高中的度量内容并进 Algebra（速率、单位与量纲）和 Geometry（面积与体积分）",
+    "Fractions": "Marble 在这个域只编到 13 岁；高中的分数内容并进 Number Representation（有理数、有理指数）和 Algebra（有理式）",
+    "Multiplication & Division": "Marble 在这个域只编到 13 岁；高中的乘除内容并进 Algebra（多项式、矩阵运算）",
+    "Addition & Subtraction": "Marble 在这个域只编到 13 岁；高中的加减内容并进 Algebra（多项式与有理式加减）",
+    "Counting & Cardinality": "Marble 在这个域只编到 12 岁；高中的计数内容并进 Probability（计数原理、排列组合）",
+    "Ratio & Proportion": "Marble 在这个域只编到 14 岁；高中的比例内容并进 Algebra（变化率、相关变化率、百分率与比例推理）",
 }
 
 
@@ -273,7 +273,7 @@ def clu_block(clusters, all_domains):
     return """<div class="clu">
   <h3>每个 Grade 段的孩子在学什么、难在哪</h3>
   <p>这一栏不含逐条卡，是同一批 169 条的另一种读法：按「域 × 起点 Grade」切成 %d 段，
-     每段一两句讲清这一段在学什么、坎在哪。上游只编到 15 岁，这 %d 段是本项目按同一条口径自写的，不是译文。
+     每段一两句讲清这一段在学什么、坎在哪。Marble 只编到 15 岁，这 %d 段是我们按同一条口径自己写的，不是译文。
      %d 个域都列在这里：有独立条目的给段摘要，没有的那几个写明内容并去了哪个域——不硬凑空段。</p>
   <div class="clugrid">%s</div>
 </div>""" % (nseg, nseg, len(order), "\n".join(cards))
@@ -376,7 +376,7 @@ def ext_card(t, pre, trd=None, zh=None):
 
 
 def grp_head(title, note=""):
-    """一层数据的组标题：把「上游基础层」和「本项目扩展层」显式分开，让下面的 tab／折叠条有归属。"""
+    """一层数据的组标题：把「Marble 原表」和「我们补的那段」显式分开，让下面的 tab／折叠条有归属。"""
     return '<div class="grp-h"><b>%s</b>%s</div>' % (E(title), ('<span>%s</span>' % E(note)) if note else "")
 
 
@@ -433,9 +433,9 @@ def main():
         meta_bits = ["%d 个域 · 起点 %d–%d 岁 · 条目终点到 %d 岁"
                      % (len(doms), min(ages), max(ages), max(t["ageRangeEnd"] for t in bts))] if bts else []
         if cfgs:
-            meta_bits.append("上游断在这里，本项目把 14–18 岁接下去")
+            meta_bits.append("Marble 没编到 14–18 岁，这一段是我们补的")
         else:
-            meta_bits.append("上游到此为止，没有 14–18 岁主题")
+            meta_bits.append("Marble 只到 PreK–G8，没有 14–18 岁主题")
         meta = " · ".join(meta_bits)
         if anchor_note:
             meta += "<br>锚点来源：" + anchor_note
@@ -445,10 +445,10 @@ def main():
 
         blocks = []
 
-        # 组一：上游基础层（PreK–G8 四段）
+        # 组一：Marble 原表（PreK–G8 四段）
         if bts:
-            blocks.append(grp_head("上游基础层 · PreK–G8 · %d 条" % len(bts),
-                                   "按条目起点归段，同一条会横跨两三段；年龄只写在每段副标题里"))
+            blocks.append(grp_head("Marble 原表 · PreK–G8 · %d 条" % len(bts),
+                                   "Marble 自己编的那部分原样搬来、一个字没改；按条目起点归段，同一条会横跨两三段"))
         for lo, hi, grade in BANDS:
             grp = [t for t in bts if lo <= t["ageRangeStart"] <= hi]
             if not grp:
@@ -473,7 +473,7 @@ def main():
             xpre = {}
             for e in dp["dependencies"]:
                 pid = e["prerequisiteId"]
-                nm = by_id[pid]["name"] if pid in by_id else base_names.get(pid.replace("mtx_", "mt_"), "上游条目")
+                nm = by_id[pid]["name"] if pid in by_id else base_names.get(pid.replace("mtx_", "mt_"), "Marble 条目")
                 if e.get("strength") == "hard":
                     xpre.setdefault(e["topicId"], []).append(nm)
             cards = []
@@ -488,12 +488,12 @@ def main():
             label_cn = SUBJCN.get(label_cn, label_cn)
             head = "逐条卡 · %d 条" % len(topics) if subj == "Mathematics" \
                 else "逐条卡 · %s · %d 条" % (label_cn, len(topics))
-            ext_blocks.append(band_block(head, "14–18 岁 · 上游没有这一段，按同一套字段补的", cards))
+            ext_blocks.append(band_block(head, "14–18 岁 · Marble 没有这一段，我们按同一套字段补的", cards))
 
         if cfgs:
-            blocks.append(grp_head("本项目扩展层 · 14–18 岁 · G9–G12 ＋ 大学预科 · %d 条" % ext_n,
-                                   "G9–G12 ＋ 大学预科＝高中三年加预科，G9 从 14 岁算起；Marble 上游到这里就断了，"
-                                   "这一段按同一条数据口径接上，锚点换成公开预科大纲的单元编号"))
+            blocks.append(grp_head("Marble 没编、我们补的 · 14–18 岁 · G9–G12 ＋ 大学预科 · %d 条" % ext_n,
+                                   "G9–G12 ＋ 大学预科＝高中三年加预科，G9 从 14 岁算起；Marble 最多编到 15 岁，"
+                                   "这一段是我们按同一套字段接上的，锚点换成公开预科大纲的单元编号"))
 
         # 组二里数学能切两种视法：逐条摊卡 / 按域看每段要过哪道坎
         if subj == "Mathematics" and ext_blocks:
@@ -535,7 +535,7 @@ def main():
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>海外课程 · 3–18 岁全量（Marble %d 条：基础 %d ＋ 扩展 %d）</title>
+<title>海外课程 · 3–18 岁全量（Marble %d 条：原表 %d ＋ 我们补的 %d）</title>
 <style>
 %s
 </style>
@@ -545,12 +545,12 @@ def main():
   <div class="hero">
     <div>
       <h1>海外课程 <span>3–18 岁全量 · PreK–G12 ＋ 大学预科</span></h1>
-      <p>Marble 上游 1810 条的起点从 3 岁铺到 13 岁，终点最高 15 岁（数学），其余学科到 12–14 岁，
-         G9–G12 ＋ 大学预科（14–18 岁）这一段一条锚点都没有。这一页把两段一起摊开：<b>基础层 %d 条</b>（上游原样，12 学科）＋
-         <b>扩展层 %d 条</b>（本项目按同一条数据口径接上，学段／域／先修边沿用 Marble 写法、
-         锚点换成公开预科大纲的单元编号），共 <b>%d 条</b>。按学科分段，每科先放上游基础层的四段
+      <p>Marble 原表 1810 条的起点从 3 岁铺到 13 岁，终点最高 15 岁（数学），其余学科到 12–14 岁，
+         G9–G12 ＋ 大学预科（14–18 岁）这一段一条锚点都没有。这一页把两段一起摊开：<b>Marble 原表 %d 条</b>（12 学科，原样照搬）＋
+         <b>我们补的 %d 条</b>（Marble 没有这一段，按同一套字段接上，学段／域／先修边沿用 Marble 写法、
+         锚点换成公开预科大纲的单元编号），共 <b>%d 条</b>。按学科分段，每科先放 Marble 原表的四段
          （<b>按条目起点归段</b>——同一条会横跨两三段，所以段名写北美 Grade、年龄只进副标题，
-         免得段与段在年龄上互相压住），再放「14–18 岁 · G9–G12 ＋ 大学预科」这一段扩展层；
+         免得段与段在年龄上互相压住），再放「14–18 岁 · G9–G12 ＋ 大学预科」这一段补的；
          点开哪一段就看哪一段，3–18 岁全在这一页。</p>
     </div>
     <div class="stats">
@@ -559,14 +559,14 @@ def main():
       <div class="stat"><b>3–18</b><span>岁</span></div>
     </div>
   </div>
-  <p class="lede">数学那一段最厚：514 条基础层每条都挂着本项目的四态判定（有／形有／无，点开「判定说明」
-     可看为什么这么判）；14–18 岁那一段能切「按条目看／按域看」两种视法，另有 169 条教法与诊断、
+  <p class="lede">数学那一段最厚：514 条每条都标着与我们教材的关系（有／形有／无，点开「为什么这么判」
+     可看理由；「我方 N 节」是我们教材里对应的节数）；14–18 岁那一段能切「按条目看／按域看」两种视法，另有 169 条教法与诊断、
      一张课标对位账本。
      其余 11 学科的中文译名还没做（只有数学 674 条已译），条目按英文原名呈现——这是数据现状，不硬凑。</p>
   <nav class="hsbar">%s</nav>
 %s
   <p class="lede" style="margin-top:26px">数据层 ODbL-1.0、文字层 CC-BY-SA-4.0。AP 单元编号属公开大纲事实，
-     条目短名由本项目自写，不复制 College Board 原文。详见 NOTICE 与 docs/marble-hs-*.md。
+     条目短名由我们自写，不复制 College Board 原文。详见 NOTICE 与 docs/marble-hs-*.md。
      同一批点也在 <a href="map3d-pair.html">双星系</a> 上；覆盖口径的算法与逐条判定见
      <a href="marble-cover.html">覆盖账本</a>，课标逐条对位见 <a href="marble-curriculum.html">课标对位表</a>。</p>
   <div class="section-title"><a href="index.html">← 全部科目</a> · <a href="map3d-pair.html">双星系</a>
