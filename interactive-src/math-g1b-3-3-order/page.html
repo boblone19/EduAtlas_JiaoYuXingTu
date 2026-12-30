@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数的顺序、比较大小 · 互动课件（一年级下册 3.3）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>3.3 数的顺序、比较大小 · 互动课件</h1>
+ <div class="sub">人教版一年级下册 · 第三单元 100 以内数的认识（教材第 32–34 页）｜ 百数表横看右多 1、竖看下多 10；比大小先比十位、十位相同再比个位；数轴排序与“大得多 / 大一些”</div></div>
+ <div class="crumb">配套节页：《3.3 数的顺序、比较大小》（一年级下册） ｜ “做一做”填数、填不等号与青蛙连线保留纸面，本课件做百数表规律、比较方法与数轴排序演示</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 一年级下册 · 3.3 数的顺序、比较大小（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const dis=!!o.dis;const g=el("g",{"data-act":act,style:"cursor:"+(dis?"default":"pointer")},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);if(dis)g.setAttribute("data-dis","1");rc(g,x,y,w,h,9,dis?"#f1f5f9":(on?"#0d9488":"#fff"),dis?"#e2e8f0":(on?"#0d9488":"#5eead4"),1.6);tx(g,x+w/2,y+h/2+(o.fs||14)/2-1,label,{"font-size":o.fs||14,"font-weight":700,fill:dis?"#94a3b8":(on?"#fff":"#0f766e"),"text-anchor":"middle"});return g;}
+const CMP=[{a:42,b:37},{a:23,b:25},{a:29,b:30},{a:81,b:18}];
+const PTS=[{v:25,ly:372},{v:31,ly:352},{v:87,ly:372},{v:99,ly:372}];
+const STEPS=[
+ {tab:"1 百数表规律",title:"百数表：横看、竖看与涂色",pill:"顺序",desc:"点格子选数，用“横看 / 竖看”发现 +1、+10；也可按十位、个位或两位相同涂色。",tips:"横看右边多 1，竖看下面多 10。",ruleTitle:"百数表规律",rule:"百数表中，右边一个数比左边多 1，下面一个数比上面多 10；同一行十位相同，同一列个位相同。",scope:"对应教材第 32 页例 4 百数表、涂色要求与“你能发现哪些排列”。",cap:["选一个数","横看 / 竖看","发现规律"]},
+ {tab:"2 比较大小",title:"比大小：先比十位，再比个位",pill:"比较",desc:"选一组数，点“下一步”，先比十位；十位相同再比个位。",tips:"十位不同，十位大的数就大。",ruleTitle:"比较方法",rule:"两位数比大小，先比十位：十位上的数大，这个数就大；十位相同，再比个位，个位上的数大的那个数大。",scope:"对应教材第 33 页例 5：42＞37、23＜25 与做一做。",cap:["比十位","比个位","填符号"]},
+ {tab:"3 数轴排序",title:"数轴上排一排：25＜31＜87＜99",pill:"数轴",desc:"点“下一步”，把四个数依次放到数轴上，再按从小到大排列。",tips:"数轴上右边的数比左边的大。",ruleTitle:"数轴与大小",rule:"在数轴上，越往右数越大。87 比 25 大得多，31 比 25 大一些；反过来说，25 比 87 小得多。",scope:"对应教材第 34 页例 6 数轴、排序与“大得多 / 大一些”。",cap:["找位置","排顺序","说大小"]},
+ {tab:"4 随堂核对",title:"随堂核对（4 题）",pill:"练习",desc:"完成 4 道小题，答完显示得分与讲解。",tips:"想百数表规律和比较方法。",ruleTitle:"核对要点",rule:"右邻 +1、下邻 +10；先比十位再比个位；相差很大用“大得多”，相差不大用“大一些”。",scope:"对应本节日概念，第 32–34 页纸面填数、填符号与青蛙连线保留。",cap:["会找规律","会比较","会描述"]}
+];
+const QUIZ=[
+ {q:"百数表里，46 右边相邻的一个数是（ ）。",opts:["56","47","45"],ans:1,why:"同一行右边一个数比左边多 1，46 右边是 47；下面才是 56。"},
+ {q:"比较 42 和 37，○ 里应填（ ）。",opts:["＜","＞","＝"],ans:1,why:"42 的十位是 4，37 的十位是 3，4 个十大于 3 个十，所以 42＞37。"},
+ {q:"比较 23 和 25，○ 里应填（ ）。",opts:["＞","＝","＜"],ans:2,why:"十位都是 2，再比个位：3＜5，所以 23＜25。"},
+ {q:"87 和 25 相差很大，可以说 87 比 25（ ）。",opts:["大一些","大得多","小得多"],ans:1,why:"87 比 25 大很多，用“大得多”；31 比 25 才是“大一些”。"}
+];
+const state={step:0,mode:"none",view:"none",sel:28,gi:0,k2:0,k3:0,score:0,picks:{}};
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title,{"font-size":21,"font-weight":700});}
+function stem(g,t,step){rc(g,60,222,544,34,10,"#fff","#99f6e4",1.5);tx(g,78,245,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});if(step){btn(g,430,225,88,28,step.k>=step.max?"已完成":"下一步",step.next,null,false,{fs:13,dis:step.k>=step.max});btn(g,524,225,36,28,"重置",step.reset,null,false,{fs:13});}}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*17:567,l,{"font-size":14,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function msg(g,t,ok){rc(g,60,484,544,38,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);tx(g,332,509,t,{"font-size":14.5,"font-weight":900,"text-anchor":"middle",fill:ok?"#166534":"#0f766e"});}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function capList(g,kx,ky,caps,on){rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);caps.forEach((c,i)=>{const y=ky+92+i*72;const active=i===on;el("circle",{cx:kx+38,cy:y-5,r:11,fill:active?"#0d9488":"#ccfbf1"},g);tx(g,kx+38,y,String(i+1),{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:active?"#fff":"#0f766e"});wt(g,c,kx+58,y-12,196,18,12.5,active?"#0f766e":"#64748b");});}
+/* Tab1 百数表 */
+function d0(g){
+ const modes=[["none","全部"],["ten3","十位是3"],["one3","个位是3"],["same","两位相同"]];
+ modes.forEach((m,i)=>btn(g,60+i*66,262,62,30,m[1],"mode",m[0],state.mode===m[0],{fs:12.5}));
+ btn(g,330,262,58,30,"横看","view","row",state.view==="row",{fs:13});
+ btn(g,392,262,58,30,"竖看","view","col",state.view==="col",{fs:13});
+ btn(g,460,262,58,30,"重置","reset1",null,false,{fs:13});
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ const gx=72,gy=305,cw=32,ch=15;
+ const rowOf=n=>Math.floor((n-1)/10), colOf=n=>(n-1)%10;
+ for(let n=1;n<=100;n++){
+  const r=rowOf(n),c=colOf(n),x=gx+c*cw,y=gy+r*ch;
+  let fill="#ffffff";
+  if(state.mode==="ten3"&&Math.floor(n/10)===3)fill="#bbf7d0";
+  if(state.mode==="one3"&&n%10===3)fill="#fde68a";
+  if(state.mode==="same"&&n>=10&&Math.floor(n/10)===n%10)fill="#fbcfe8";
+  if(state.view==="row"&&r===rowOf(state.sel))fill="#ccfbf1";
+  if(state.view==="col"&&c===colOf(state.sel))fill="#ccfbf1";
+  const gg=el("g",{"data-act":"pick","data-val":String(n),style:"cursor:pointer"},g);
+  el("rect",{x,y,width:cw,height:ch,fill,stroke:"#cbd5e1","stroke-width":0.6},gg);
+  tx(gg,x+cw/2,y+ch/2+0.5,String(n),{"font-size":9.5,"text-anchor":"middle","dominant-baseline":"central",fill:"#334155"});
+  if(n===state.sel)el("rect",{x:x+0.5,y:y+0.5,width:cw-1,height:ch-1,fill:"none",stroke:"#0f766e","stroke-width":2.4},gg);
+ }
+ const sx=404,sy=305,sw=188,sh=158;
+ rc(g,sx,sy,sw,sh,12,"#f0fdfa","#99f6e4",1.5);
+ tx(g,sx+16,sy+26,"选中的数",{"font-size":13,"font-weight":900,fill:"#0f766e"});
+ tx(g,sx+sw/2,sy+62,String(state.sel),{"font-size":34,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+ const s=state.sel, atRowEnd=s%10===0, atBottom=s>90;
+ tx(g,sx+16,sy+92,atRowEnd?"右边：行末啦":`右边：${s+1}（多 1）`,{"font-size":13.5,"font-weight":800,fill:"#374151"});
+ tx(g,sx+16,sy+116,atBottom?"下面：最后一行":`下面：${s+10}（多 10）`,{"font-size":13.5,"font-weight":800,fill:"#374151"});
+ wt(g,"横看右 +1，竖看下 +10。",sx+16,sy+140,sw-28,15,12,"#0f766e");
+ const msgT=state.mode!=="none"?("涂色："+({ten3:"十位是 3 的数（30–39）",one3:"个位是 3 的数",same:"十位和个位相同的数"}[state.mode])+"。")
+  :state.view==="row"?`横看第 ${rowOf(s)+1} 行：右边一个比左边多 1。`
+  :state.view==="col"?`竖看第 ${colOf(s)+1} 列：下面一个比上面多 10。`
+  :"点一个格子选数，再点“横看 / 竖看”，或用涂色找规律。";
+ msg(g,msgT,state.mode!=="none"||state.view!=="none");
+ const {kx,ky}=ctrl(g,"百数表规律");capList(g,kx,ky,STEPS[0].cap,state.view!=="none"?1:(state.mode!=="none"?1:0));
+ bar(g,"同一行十位相同、右多 1；同一列个位相同、下多 10。",true);
+}
+/* Tab2 比较大小 */
+function compCard(g,cx,num,k,side,sameT){
+ const t=Math.floor(num/10),o=num%10;
+ rc(g,cx-88,312,176,140,12,"#ffffff","#cbd5e1",1.6);
+ tx(g,cx,342,String(num),{"font-size":30,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+ const tenOn=k>=1, oneOn=k>=2&&sameT;
+ const tenFill=tenOn?(sameT?"#ccfbf1":(side==="big"?"#bbf7d0":(side==="small"?"#fee2e2":"#fef9c3"))):"#f8fafc";
+ const oneFill=oneOn?(side==="big"?"#bbf7d0":(side==="small"?"#fee2e2":"#fef9c3")):"#f8fafc";
+ rc(g,cx-72,352,64,50,8,tenFill,tenOn?"#0d9488":"#e2e8f0",1.4);
+ tx(g,cx-40,369,"十位",{"font-size":10.5,"text-anchor":"middle",fill:"#64748b"});
+ tx(g,cx-40,392,String(t),{"font-size":21,"font-weight":900,"text-anchor":"middle",fill:"#1f2937"});
+ rc(g,cx+8,352,64,50,8,oneFill,oneOn?"#0d9488":"#e2e8f0",1.4);
+ tx(g,cx+40,369,"个位",{"font-size":10.5,"text-anchor":"middle",fill:"#64748b"});
+ tx(g,cx+40,392,String(o),{"font-size":21,"font-weight":900,"text-anchor":"middle",fill:"#1f2937"});
+ tx(g,cx,425,`${t} 个十和 ${o} 个一`,{"font-size":12,"font-weight":700,"text-anchor":"middle",fill:"#64748b"});
+}
+function d1(g){
+ const C=CMP[state.gi],k=state.k2;
+ stem(g,"选一组数，分步比较",{next:"nextC",reset:"resetC",k,max:3});
+ CMP.forEach((e,i)=>btn(g,60+i*128,262,120,30,`${e.a} 比 ${e.b}`,"gi",String(i),i===state.gi,{fs:14}));
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ const tA=Math.floor(C.a/10),tB=Math.floor(C.b/10),sameT=tA===tB;
+ const aBig=C.a>C.b;
+ let sideA="",sideB="";
+ if(k>=1&&!sameT){sideA=aBig?"big":"small";sideB=aBig?"small":"big";}
+ if(k>=2&&sameT){const oA=C.a%10,oB=C.b%10;sideA=oA>oB?"big":"small";sideB=oA>oB?"small":"big";}
+ compCard(g,172,C.a,k,sideA,sameT);compCard(g,472,C.b,k,sideB,sameT);
+ el("circle",{cx:322,cy:382,r:30,fill:k>=3?"#f0fdf4":"#f8fafc",stroke:k>=3?"#16a34a":"#cbd5e1","stroke-width":2},g);
+ tx(g,322,392,k>=3?(aBig?"＞":"＜"):"？",{"font-size":30,"font-weight":900,"text-anchor":"middle",fill:k>=3?"#15803d":"#94a3b8"});
+ let mt;
+ if(k===0)mt="先看十位上的数，谁大？";
+ else if(k===1)mt=sameT?`十位都是 ${tA}，十位相同，再比个位。`:`十位 ${tA} 和 ${tB}：${tA>tB?tA+" 大":tB+" 大"}，十位不同，直接定大小。`;
+ else if(k===2)mt=sameT?`十位相同，比个位：${C.a%10} 和 ${C.b%10}。`:"十位已经分出大小，个位不用再比。";
+ else mt=`${C.a} ${aBig?"＞":"＜"} ${C.b}：${sameT?"十位相同比个位":"先比十位"}。`;
+ msg(g,mt,k>=3);
+ const {kx,ky}=ctrl(g,"比较大小");capList(g,kx,ky,STEPS[1].cap,Math.min(k,2));
+ bar(g,"先比十位；十位相同，再比个位。",true);
+}
+/* Tab3 数轴 */
+function d2(g){
+ const k=state.k3;
+ stem(g,"把四个数放到数轴上",{next:"nextL",reset:"resetL",k,max:4});
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ tx(g,76,322,"把 87、31、25、99 按从小到大排一排",{"font-size":14,"font-weight":800,fill:"#0f766e"});
+ const X=v=>96+(v-20)*6.1,AY=398;
+ el("line",{x1:88,y1:AY,x2:596,y2:AY,stroke:"#475569","stroke-width":2},g);
+ el("polygon",{points:"596,"+(AY-5)+" 606,"+AY+" 596,"+(AY+5),fill:"#475569"},g);
+ for(let v=20;v<=100;v+=10){const x=X(v);el("line",{x1:x,y1:AY-6,x2:x,y2:AY+6,stroke:"#475569","stroke-width":1.6},g);tx(g,x,AY+24,String(v),{"font-size":12,"text-anchor":"middle",fill:"#475569"});}
+ for(let v=25;v<100;v+=10){const x=X(v);el("line",{x1:x,y1:AY-3,x2:x,y2:AY+3,stroke:"#94a3b8","stroke-width":1},g);}
+ PTS.forEach((p,i)=>{if(i>=k)return;const x=X(p.v);
+  el("line",{x1:x,y1:p.ly+8,x2:x,y2:AY-8,stroke:"#0d9488","stroke-width":1.2,"stroke-dasharray":"3 3"},g);
+  el("circle",{cx:x,cy:AY,r:7,fill:"#0d9488",stroke:"#fff","stroke-width":2},g);
+  rc(g,x-17,p.ly-16,34,21,6,"#ccfbf1","#0d9488",1.2);
+  tx(g,x,p.ly-1,String(p.v),{"font-size":13,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+ });
+ const mt=k===0?"点“下一步”，从最小的数开始放。":(k<4?`已放好 ${k} 个数，继续。`:"25 ＜ 31 ＜ 87 ＜ 99；越往右数越大。");
+ msg(g,mt,k>=4);
+ const {kx,ky}=ctrl(g,"数轴排序");capList(g,kx,ky,STEPS[2].cap,k>=4?2:Math.min(k,2));
+ bar(g,"相差很大说“大得多 / 小得多”，相差不大说“大一些 / 小一些”。",true);
+}
+function draw(g,i){card(g);if(i===0)d0(g);else if(i===1)d1(g);else if(i===2)d2(g);else d3(g);}
+function d3(g){
+ stem(g,"随堂核对在下方，答完看得分");
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ tx(g,332,372,"请向下滚动，完成 4 道小题",{"font-size":18,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ tx(g,332,404,"想百数表规律和比较方法。",{"font-size":14,"text-anchor":"middle",fill:"#64748b"});
+ msg(g,"先比十位，再比个位；数轴上越右越大。",true);
+ const {kx,ky}=ctrl(g,"核对");capList(g,kx,ky,STEPS[3].cap,0);
+ bar(g,"做完后可切回前三个标签再动手试一试。",true);
+}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.dataset.dis==="1")return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="mode"){state.mode=v;state.view="none";render();}
+ else if(a==="view"){state.view=v;state.mode="none";render();}
+ else if(a==="pick"){state.sel=Number(v);render();}
+ else if(a==="reset1"){state.mode="none";state.view="none";state.sel=28;render();}
+ else if(a==="gi"){state.gi=Number(v);state.k2=0;render();}
+ else if(a==="nextC"){if(state.k2<3){state.k2++;render();}}
+ else if(a==="resetC"){state.k2=0;render();}
+ else if(a==="nextL"){if(state.k3<4){state.k3++;render();}}
+ else if(a==="resetL"){state.k3=0;render();}
+});
+render();
+</script>
+</body>
+</html>
