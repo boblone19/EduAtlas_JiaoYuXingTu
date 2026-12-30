@@ -18426,3 +18426,17 @@ K-9 那三行用 514 条里的 Coordinates (age 8+)／Coordinates in All Four Qu
 **坑**：① 首版把「收在」「课标码族」拆成两列，窄屏下「收在」被压成一字一行、整表撑高——合成 5 列，且点名条目单独给 `.basis.items{white-space:normal}`（沿用 `.basis` 的 nowrap，英文条目名会顶出表格）。② 决策号连撞两次：D-760 被「B 批代数/几何各补 5 行」占掉、改 D-761 又被「C 批推理/算术/线代/解析」占掉，最终用 **D-762**；每次落笔前都 grep 过，但同一天多条线并行仍会撞，提交前要再 grep 一次。
 
 **影响面**：`scripts/marble_hs_view.py`、`data/derived/marble_coverage_hs.json`、`output/web/marble-cover.html`、`docs/marble-coverage.md`、`docs/marble-hs.md`、`docs/DECISIONS.md`。未 push。
+
+## D-763 覆盖页改按 12 个子分支成节：高中 169 条并进各自子分支，不再单开一带（2026-12-30）
+
+**背景**：`marble-cover.html` 原来一级单元是 Marble 的 12 个域，高中 9–12 年级 / 预科另开一个第 13 个 tab。这与站内 `docs/math-taxonomy.md` 的三层树（块 → 分支 → 12 个子分支）不同构：Marble 的 6 个域（数数与基数、数的表示与位值、加减、乘除、分数、比与比例）全归「算术」，几何 2 个域（几何、测量）合归「几何」，数论 / 线性代数 / 解析几何 / 微积分 / 微分方程 / 组合数学 6 枝 3–15 岁侧全空；高中 169 条又整块浮在外面，读页面要先切换两次才看得出某块到底有多少高中内容。
+
+**做法（甲案，用户拍板）**：一级单元换成我方的 12 个子分支，Marble 域降为节内小节。① `scripts/build_marble_coverage.py`：`SLUG`（12 子分支 → ASCII 锚）、`SUB_ALL`（树序）、`SUB_PATH`（块 › 分支）、`HS_BY_SUB`、`SUB_BY_DOM`、`SUB_ROWS`；`section()` 改名 `dom_block()`（`<section>` → `<div class="db">`，h2 → `h3.dd`）；新增 `sub_section()`（`<section id="s-<slug>" class="branch dom">`，h2 带路径小字 + 中英文 + 两带条数，有 3–15 行时先说「拆成 K 个域」，无则说清整节来自高中段，末尾挂 `hsv.section_sub()`）；tabs 改 12 个按钮；总表改 `ov2`（子分支 / 3–15 条 / 其中小学段 / 覆盖 / 概念化 / 14–18 条 / 高中四态 / 高中覆盖 + 合计行）；页尾插 `ov3`「Marble 12 域 × 我方 12 子分支」对照账本。② `scripts/marble_hs_view.py`：新增 `HS_SUB`（65 条显式归属，判 none 52 + 初中已编 13 这批无节的）、`build()` 每条现算 `sub`、`css()` 供覆盖页注入、`section_sub()` 出高中段块、`md_section()` 加「按子分支」表。
+
+**归属口径**：一条条目先按它挂的我方节定（`MT.iter_subs()` 的 `hs_sections` 现建 `sec2sub`，覆盖 113 个高中节）；挂多个节且跨了子分支时，显式表优先、否则多数票——不能让首个 key 说了算（「基与坐标」同时挂集合与两处向量，原口径会落到数学思维）。没节的按 `HS_SUB` 概念族点名（微分方程、线性代数、微积分、解析几何、组合数学 5 族按条目名匹配），最后按 Marble 域的 `MT.sub_of()` 默认。复数 3 条不另改判：taxonomy 把必修二 7.x 那几节归在算术，按节说话。
+
+**读数**：高中 169 条分布 微积分 48 / 初等代数 39 / 几何 30 / 线性代数 13 / 解析几何 12 / 微分方程 6 / 概率论 6 / 数理统计 6 / 算术 4 / 数学思维与推理 2 / 组合数学 3 / 数论 0，169 行全部带 `sub`；四态仍 85·19·13·52，`track` hs 83 / pre 86；3–15 侧 514 条不动；12 个子分支里 5 个（线性代数、解析几何、微积分、微分方程、组合数学）由高中段撑起来，只有数论两带皆空。`marble-cover.html` 281,338 字节。
+
+**坑**：① `hsv.css()` 自带 `<style></style>`，直接拼进 `EXTRA_CSS` 会把一段 CSS 当正文打在页面顶上——要 `strip().removeprefix("<style>").removesuffix("</style>")`。② 节 class 不能叫 `sub`（`.sub` 是段落样式，套上去整节变成小字灰字），改 `branch dom`。③ `MT.iter_subs()` 的扁平化组里没有 `hs_sections`，节数另取原字典（否则「我方 0 节」）。④ 页尾对照表原设「高中条」列，按域过滤会把跨域改判的条目算重（复数域在位值、表在算术），撤掉该列，高中只看子分支表。⑤ 一条条目多节跨子分支时的取法，见上面「归属口径」。
+
+**影响面**：`scripts/marble_hs_view.py`、`scripts/build_marble_coverage.py`、`data/derived/marble_coverage_hs.json`、`output/web/marble-cover.html`、`docs/marble-coverage.md`、`docs/marble-hs.md`、`docs/DECISIONS.md`。未 push。

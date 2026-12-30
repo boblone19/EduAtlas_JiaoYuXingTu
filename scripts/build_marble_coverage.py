@@ -181,6 +181,8 @@ for _g in _gs:
         _rbuf.append(_g)
         _g["subs"] = [_g]
 _sub_by_name = {g["cn"]: g for g in _gs if g["kind"] == "sub"}
+# 扁平化时 hs_sections 没带过来，节数从 taxonomy 的子分支原字典里取
+_HS_SEC = {t[2]["cn"]: len(t[2].get("hs_sections") or []) for t in MT.iter_subs()}
 def _path(domain):
     parts = []
     for g in _gs:
@@ -197,6 +199,37 @@ DOM_PATH = {r["domain"]: _path(r["domain"]) for r in res}
 # 小节与 tab 也按树序：子分支内保留「起始年龄小的在前」。
 _ix = {d: i for i, d in enumerate(d for g in _gs if g["kind"] == "sub" for d in g["domains"])}
 res.sort(key=lambda r: (_ix.get(r["domain"], 999), r["alo"], r["ahi"], -r["n"], r["cn"]))
+
+# ---- 按 12 个子分支成节：Marble 域降为节内小标题，高中 169 条并进同一节（D-763）----
+# 原来 13 个 tab ＝ Marble 12 个域 + 高中单独一带；现在 12 个 tab ＝ math_taxonomy 的 12 个子分支，
+# 一个子分支里可能并着 1–6 个 Marble 域（算术 6 个、几何 2 个），高中条目按 HS_SUB 落进来。
+SLUG = {"数学思维与推理": "thinking", "算术": "arithmetic", "数论": "number-theory",
+        "初等代数": "algebra", "线性代数": "linear-algebra", "几何": "geometry",
+        "解析几何": "analytic-geometry", "微积分": "calculus",
+        "微分方程": "differential-equations", "组合数学": "combinatorics",
+        "概率论": "probability", "数理统计": "statistics"}
+
+_gs_tree = [g for g in _gs if g["kind"] == "sub"]
+SUB_ALL = [g["cn"] for g in _gs_tree]
+SUB_PATH = {}
+for _b in _gs:
+    if _b["kind"] != "block":
+        continue
+    for _br in _b["subs"]:
+        for _s in _br["subs"]:
+            SUB_PATH[_s["cn"]] = ("%s、%s › %s" % (_b["no"], _b["cn"], _br["cn"]))
+
+HS_ROW = HS["rows"]
+HS_BY_SUB = {}
+for _r in HS_ROW:
+    HS_BY_SUB.setdefault(_r.get("sub") or "未归位", []).append(_r)
+SUB_BY_DOM = {r["domain"]: MT.sub_of(r["domain"]) or "未归位" for r in res}
+SUB_ROWS = {}
+for r in res:
+    SUB_ROWS.setdefault(SUB_BY_DOM[r["domain"]], []).append(r)
+_orphan = set(HS_BY_SUB) - set(SUB_ALL)
+if _orphan:
+    raise SystemExit("高中条目落到了不存在的子分支：%s" % "、".join(sorted(_orphan)))
 
 
 def agg(rows):
@@ -261,6 +294,21 @@ for _g in _gs:
               % (r["cn"], r["domain"], r["alo"], r["ahi"], r["n"], r["pn"], r["cnt"]["has"],
                  r["cnt"]["form"], r["cnt"]["guide"], r["cnt"]["none"],
                  r["cover"] * 100, r["concept"] * 100, r["pcover"] * 100))
+A("")
+A("### 高中 169 条按子分支（D-763）")
+A("")
+A("页面上不再给高中单开一带：这 %d 条按<br>我方的节 / 概念族归到 12 个子分支，和 3–15 岁条目同节并列。"
+  "数论那格 Marble 侧本来就没有条目，组合数学只有 3 条、微分方程 6 条，全在高中段才出现。" % len(HS_ROW))
+A("")
+A("| 子分支 | Marble 3–15 条 | 高中 14–18 条 | 高中 有·形有·初中已编·无 | 只挂预科锚 |")
+A("| --- | ---: | ---: | --- | ---: |")
+for _sn in SUB_ALL:
+    _rows, _hrows = SUB_ROWS.get(_sn, []), HS_BY_SUB.get(_sn, [])
+    _a = agg(_rows)
+    _hc = {k: sum(1 for r in _hrows if r["state"] == k) for k in ("has", "form", "junior", "none")}
+    A("| %s | %d | %d | %d · %d · %d · %d | %d |"
+      % (_sn, _a["n"] if _a else 0, len(_hrows), _hc["has"], _hc["form"], _hc["junior"], _hc["none"],
+         sum(1 for r in _hrows if r["track"] == "pre")))
 A("")
 A("四态：**有**＝我方有概念；**形有**＝教材有内容、概念层空（我们自己的洞）；"
   "**学前有**＝教材不编，但《3—6岁儿童学习与发展指南》数学认知里有这条目标（不是缺口）；"
@@ -443,7 +491,7 @@ def barhtml(r):
     return "".join(out)
 
 
-def section(r, first):
+def dom_block(r):
     brk = "".join('<li>缺 <b>%s</b> → 却教了 <b>%s</b></li>'
                   % (esc(next((x["name"] for x in r["items"] if x["id"] == e["prerequisiteId"]), e["prerequisiteId"])),
                      esc(next((x["name"] for x in r["items"] if x["id"] == e["topicId"]), e["topicId"])))
@@ -452,9 +500,9 @@ def section(r, first):
                    % (esc(next((x["name"] for x in r["items"] if x["id"] == e["prerequisiteId"]), e["prerequisiteId"])),
                       esc(next((x["name"] for x in r["items"] if x["id"] == e["topicId"]), e["topicId"])))
                    for e in sorted(r["halfs"], key=lambda e: e["prerequisiteId"])) or "<li>（无）</li>"
-    h = ['<section id="d-%s" class="dom"%s>' % (r["domain"].replace(" ", "-").replace("&", ""), "" if first else " hidden")]
-    h.append('<h2><small class="path">%s</small>%s<i class="en">%s</i><span class="n">%d–%d 岁 · %d 条 · 教材覆盖 %.0f%% · 概念化 %.0f%%</span></h2>'
-             % (esc(DOM_PATH[r["domain"]]), r["cn"], esc(r["domain"]), r["alo"], r["ahi"],
+    h = ['<div class="db">']
+    h.append('<h3 class="dd">Marble 域：%s<i class="en">%s</i><span class="n">%d–%d 岁 · %d 条 · 教材覆盖 %.0f%% · 概念化 %.0f%%</span></h3>'
+             % (r["cn"], esc(r["domain"]), r["alo"], r["ahi"],
                 r["n"], r["cover"] * 100, r["concept"] * 100))
     h.append('<div class="bar">%s</div>' % barhtml(r))
     h.append('<div class="scale"><span>0</span><span>有 %d · 形有 %d · 学前有 %d · 无 %d</span><span>%d</span></div>'
@@ -482,21 +530,46 @@ def section(r, first):
              '不等于孩子一定不会，更不等于教材漏教。</p>')
     h.append('<p><b>真断层 %d 条</b>（终点我有、起点我无）：</p><ul class="breaks">%s</ul>' % (len(r["breaks"]), brk))
     h.append('<p><b>半断层 %d 条</b>（终点我有、起点只是形有）：</p><ul class="breaks">%s</ul>' % (len(r["halfs"]), half))
-    h.append('</div></section>')
+    h.append('</div>')
     return "\n".join(h)
 
 
-tabs = "".join('<button class="tab%s" data-t="d-%s">%s<i class="en">%s</i><i>%d–%d 岁</i><span>%d</span></button>'
-               % (" on" if i == 0 else "", r["domain"].replace(" ", "-").replace("&", ""),
-                  r["cn"], esc(r["domain"]), r["alo"], r["ahi"], r["n"])
-               for i, r in enumerate(res))
-tabs += hsv.tab_button(HS)
-# D-215：删掉「6 岁前 ×《指南》概念」那个 tab。用户判定：《3—6岁指南》的 12 条是领域素养目标，
-# 不是 Marble 的 Mathematics domain 分类，摆在这一页等于把两套东西混在一起看。
+def sub_section(name, first):
+    rows = SUB_ROWS.get(name, [])
+    hrows = HS_BY_SUB.get(name, [])
+    g = _sub_by_name[name]
+    h = ['<section id="s-%s" class="branch dom"%s>' % (SLUG[name], "" if first else " hidden")]
+    h.append('<h2><small class="path">%s</small>%s<i class="en">%s</i><span class="n">Marble 3–15 岁 %d 条 · 14–18 岁 %d 条</span></h2>'
+             % (esc(SUB_PATH.get(name, "")), name, esc(g.get("en") or ""),
+                sum(r["n"] for r in rows), len(hrows)))
+    if rows:
+        h.append('<p class="sub">Marble 那侧把它拆成 %d 个域：%s。下面按域排，域内四态照旧。</p>'
+                 % (len(rows), "、".join("%s %d 条" % (r["cn"], r["n"]) for r in rows)))
+    elif hrows:
+        h.append('<p class="sub">Marble 那侧<b>没有这个域</b>——它的 3–15 岁条目里没有一格落在这里；'
+                 '这一节里的内容全部来自高中段（我方 %d 节）。</p>' % _HS_SEC.get(name, 0))
+    else:
+        h.append('<p class="sub">Marble 那侧<b>没有这个域</b>，高中 169 条也<b>没有一条</b>落进来——'
+                 '这一枝在本页只是登记位，不占条目；我方教材里这一块的主题见'
+                 '<a href="marble-curriculum.html">对照页</a>第 2.2 节的补位子分支。</p>')
+    for r in rows:
+        h.append(dom_block(r))
+    if hrows:
+        h.append(hsv.section_sub(HS, name, hrows))
+    h.append('</section>')
+    return "\n".join(h)
 
 
-secs = "\n".join(section(r, i == 0) for i, r in enumerate(res))
-secs += "\n" + hsv.section(HS)
+def _tab_n(name):
+    return (sum(r["n"] for r in SUB_ROWS.get(name, [])), len(HS_BY_SUB.get(name, [])))
+
+
+tabs = "".join('<button class="tab%s" data-t="s-%s">%s<i class="en">%s</i><i>3–15 岁 %d · 高中 %d</i></button>'
+               % (" on" if i == 0 else "", SLUG[sn], sn, esc(_sub_by_name[sn].get("en") or ""),
+                  _tab_n(sn)[0], _tab_n(sn)[1])
+               for i, sn in enumerate(SUB_ALL))
+
+secs = "\n".join(sub_section(sn, i == 0) for i, sn in enumerate(SUB_ALL))
 BD = ' style="background:var(--paper-2);font-weight:600"'
 
 
@@ -516,24 +589,32 @@ def _html_dom(r):
                r["cover"] * 100, r["concept"] * 100, r["pcover"] * 100))
 
 
-over = ""
-for _g in _gs:
-    if _g["kind"] == "block":
-        a = agg([_by_dom[d] for s2 in _g["subs"] for d in s2["domains"] if d in _by_dom])
-        if a:
-            over += _html_band("%s、%s · %s" % (_g["no"], _g["cn"], _g["en"]), a)
-    elif _g["kind"] == "branch":
-        a = agg([_by_dom[d] for s2 in _g["subs"] for d in s2["domains"] if d in _by_dom])
-        if a:
-            over += _html_band("　" + _g["cn"], a)
-    else:
-        rows = [_by_dom[d] for d in _g["domains"] if d in _by_dom]
-        a = agg(rows)
-        if a:
-            over += _html_band("　　" + _g["cn"], a)
-        over += "".join(_html_dom(r) for r in rows)
-over += "".join('<tr class="todo"><td>%s<i class="en">%s</i></td><td class="ct">—</td><td class="ct">%d</td><td class="ct">—</td><td>待判</td><td class="ct">—</td><td class="ct">—</td><td class="ct">—</td></tr>'
-                % (DOMAIN_CN[d], esc(d), n) for d, n in todo)
+def _html_sub(sn):
+    rows, hrows = SUB_ROWS.get(sn, []), HS_BY_SUB.get(sn, [])
+    a = agg(rows)
+    hc = {k: sum(1 for r in hrows if r["state"] == k) for k in ("has", "form", "junior", "none")}
+    hcov = ((hc["has"] + hc["form"]) / float(len(hrows)) * 100) if hrows else None
+    return ('<tr><td>%s<i class="en">%s</i></td>'
+            '<td class="ct">%d</td><td class="ct">%d</td>'
+            '<td class="ct">%s</td><td class="ct">%s</td>'
+            '<td class="ct">%d</td><td class="ct">%d · %d · %d · %d</td><td class="ct">%s</td></tr>'
+            % (sn, esc(_sub_by_name[sn].get("en") or ""),
+               a["n"] if a else 0, a["pn"] if a else 0,
+               ("%.0f%%" % (a["cover"] * 100)) if a else "—",
+               ("%.0f%%" % (a["concept"] * 100)) if a else "—",
+               len(hrows), hc["has"], hc["form"], hc["junior"], hc["none"],
+               ("%.0f%%" % hcov) if hcov is not None else "—"))
+
+
+over = "".join(_html_sub(sn) for sn in SUB_ALL)
+_n3 = sum(r["n"] for r in res)
+_np = sum(r["pn"] for r in res)
+_nh = len(HS_ROW)
+_hc = {k: sum(1 for r in HS_ROW if r["state"] == k) for k in ("has", "form", "junior", "none")}
+over += ('<tr class="tot"><td>合计</td><td class="ct">%d</td><td class="ct">%d</td>'
+         '<td class="ct">—</td><td class="ct">—</td><td class="ct">%d</td>'
+         '<td class="ct">%d · %d · %d · %d</td><td class="ct">—</td></tr>'
+         % (_n3, _np, _nh, _hc["has"], _hc["form"], _hc["junior"], _hc["none"]))
 
 r0 = res[0]
 if len(res) <= 3:
@@ -541,13 +622,38 @@ if len(res) <= 3:
 else:
     lo = min(res, key=lambda r: r["concept"])
     hi = max(res, key=lambda r: r["concept"])
-    h1 = ("%d 个领域全部判完，概念化从 %.0f%%（%s）到 %.0f%%（%s）"
+    h1 = ("%d 个 Marble 域全部判完，概念化从 %.0f%%（%s）到 %.0f%%（%s）"
           % (len(res), lo["concept"] * 100, lo["cn"], hi["concept"] * 100, hi["cn"])
           + ("，还有 %d 个待判" % len(todo) if todo else "——没有待判的领域了"))
 
-EXTRA_CSS = """
+# hsv.css() 自带 <style></style>，这里只要规则本身，否则会有一段 CSS 被当正文打出来
+EXTRA_CSS = hsv.css().strip().removeprefix("<style>").removesuffix("</style>") + """
   h2 .path{display:block;font-size:11.5px;font-weight:400;letter-spacing:.04em;
     color:var(--muted);margin:0 0 3px}
+  /* D-763：12 个子分支成节，Marble 域降为节内小节 */
+  h3.dd{margin:30px 0 8px;font-size:15px;letter-spacing:-.005em}
+  h3.dd .n{color:#9a9aa2;font-weight:400;font-size:12px;margin-left:8px}
+  h3.dd i.en{display:inline;margin-left:8px;font-size:11.5px;color:#c9ccd4}
+  .branch h2{margin-top:18px}
+  table.ov2{table-layout:fixed}
+  table.ov2 th{white-space:normal;line-height:1.35;font-size:11px}
+  table.ov2 td:not(:first-child){white-space:nowrap}
+  table.ov2 th:nth-child(1),table.ov2 td:nth-child(1){width:22%}
+  table.ov2 th:nth-child(2),table.ov2 td:nth-child(2){width:9%}
+  table.ov2 th:nth-child(3),table.ov2 td:nth-child(3){width:10%}
+  table.ov2 th:nth-child(4),table.ov2 td:nth-child(4){width:8.5%}
+  table.ov2 th:nth-child(5),table.ov2 td:nth-child(5){width:9%}
+  table.ov2 th:nth-child(6),table.ov2 td:nth-child(6){width:8.5%}
+  table.ov2 th:nth-child(7),table.ov2 td:nth-child(7){width:23%}
+  table.ov2 th:nth-child(8),table.ov2 td:nth-child(8){width:10%}
+  tr.tot td{font-weight:600;background:var(--paper-2)}
+  table.ov3{table-layout:fixed}
+  table.ov3 th:nth-child(1),table.ov3 td:nth-child(1){width:29%}
+  table.ov3 th:nth-child(2),table.ov3 td:nth-child(2){width:25%}
+  table.ov3 th:nth-child(3),table.ov3 td:nth-child(3){width:13%}
+  table.ov3 th:nth-child(4),table.ov3 td:nth-child(4){width:11%}
+  table.ov3 th:nth-child(5),table.ov3 td:nth-child(5){width:11%}
+  table.ov3 th:nth-child(6),table.ov3 td:nth-child(6){width:11%}
 """
 tokens_css = (open(TOKENS, encoding="utf-8").read() if os.path.exists(TOKENS) else "") + EXTRA_CSS
 
@@ -667,14 +773,14 @@ __TOKENS__
   它们的<b>域级</b>对照（Marble 20 域 560 条 / 7 域 122 条 / 9 域 327 条）在
   <a href="marble.html?s=sci">marble.html</a> 第 ②③④ 块。</p>
 
-  <h2>12 个领域走到哪<span class="n">已判 __JD__ 个 · 待判 __TD__ 个</span></h2>
-  <table class="ov"><thead><tr><th>域（按三层树排）</th><th class="ct">年龄</th><th class="ct">基准条数</th><th class="ct">其中小学段</th><th>状态</th><th class="ct">全量覆盖</th><th class="ct">全量概念化</th><th class="ct">小学段覆盖</th></tr></thead>
+  <h2>12 个子分支走到哪<span class="n">3–15 岁 __NH3__ 条 · 14–18 岁 __NHH__ 条</span></h2>
+  <table class="ov2"><thead><tr><th>子分支（<code>math-taxonomy</code> 的树）</th><th class="ct">3–15 条</th><th class="ct">其中小学段</th><th class="ct">覆盖</th><th class="ct">概念化</th><th class="ct">14–18 条</th><th class="ct">高中 有·形有·初中·无</th><th class="ct">高中覆盖</th></tr></thead>
   <tbody>__OVER__</tbody></table>
-  <p class="sub">表按 <code>docs/math-taxonomy.md</code> 那棵树排：块 → 分支 →
-  子分支 → 域（加粗行是小计，条数直接加、两个百分比按条数重算，判定的单位仍是域）。同一子分支内
-  按<b>起始年龄</b>排（小的在前，同龄按跨度、再按条数）——后半段是本页定的，读起来等于
-  「孩子几岁会撞上这一块」，不是 Marble 的域清单顺序。两枝补位子分支（数论、解析几何）不出行：
-  本页基准是 Marble 的域，它那侧这两枝没有域，只有教材主题（见对照页第 2.2 节）。</p>
+  <p class="sub">一级单元是<b>我方 12 个子分支</b>（<code>docs/math-taxonomy.md</code> 那棵树），
+  不是 Marble 的 12 个域：Marble 的「代数」仍只对应初等代数，但「算术」那 6 个域（数数与基数、
+  数的表示与位值、加减、乘除、分数、比与比例）在这一节里合成一格，几何那 2 个（几何、测量）合成一格。
+  节内先按域排（域内四态照旧），高中 169 条按我方节 / 概念族落到各自子分支，排在域之后。
+  数论那格 Marble 侧本来就没有域，只有我方教材主题（见对照页第 2.2 节）。</p>
   <p class="sub">比的是什么池子：我方基数 <b>__OURS__ 条</b>＝教材概念 __CON__（一至六年级 __CONP__ ·
   七至九年级 __CONJ__）+ 活动页补录 __SUP__；判定表实际引用到 <b>__USED__ 条</b>
   （小学 __USEDP__ · 初中 __USEDJ__）。
@@ -688,6 +794,9 @@ __TOKENS__
 __SECS__
 
   <footer>
+    <h2>Marble 12 域 × 我方 12 子分支<span class="n">对照账本：域没丢，只是进了节</span></h2>
+    <table class="ov3"><thead><tr><th>Marble 域</th><th>落在子分支</th><th class="ct">3–15 条</th><th class="ct">覆盖</th><th class="ct">概念化</th></tr></thead>
+    <tbody>__CROSS__</tbody></table>
     基准：Marble <a href="https://github.com/withmarbleapp/os-taxonomy">os-taxonomy</a> v1，
     Mathematics 各 domain 全部条目（含 6 岁前）。判定表 <code>data/derived/marble_coverage.json</code>
     （唯一权威源，逐条可核），生成脚本 <code>scripts/build_marble_coverage.py</code>。
@@ -714,7 +823,17 @@ document.querySelectorAll('.tab').forEach(function (b) {
 </html>
 """
 
-repl = {"__TOKENS__": tokens_css, "__H1__": h1, "__OVER__": over, "__TABS__": tabs,
+def _html_dom_cross(r):
+    return ('<tr><td>%s<i class="en">%s</i></td><td>%s</td><td class="ct">%d</td>'
+            '<td class="ct">%.0f%%</td><td class="ct">%.0f%%</td></tr>'
+            % (r["cn"], esc(r["domain"]), SUB_BY_DOM[r["domain"]], r["n"], r["cover"] * 100,
+               r["concept"] * 100))
+
+
+CROSS = "".join(_html_dom_cross(r) for r in res)
+
+repl = {"__TOKENS__": tokens_css, "__CROSS__": CROSS,
+        "__NH3__": str(_n3), "__NHH__": str(_nh), "__H1__": h1, "__OVER__": over, "__TABS__": tabs,
         "__SECS__": secs, "__JD__": str(len(res)), "__TD__": str(len(todo)),
         "__OURS__": str(N_MINE), "__OURSP__": str(N_MINE_P), "__OURSJ__": str(N_MINE_J),
         "__CON__": str(N_CON), "__CONP__": str(N_CON_P), "__CONJ__": str(N_CON_J),

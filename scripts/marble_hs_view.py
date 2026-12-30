@@ -24,6 +24,8 @@ import io
 import json
 import os
 
+import math_taxonomy as MT  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
@@ -204,6 +206,82 @@ CROSS_DOMAINS = [
 ]
 
 
+# ---------------------------------------------------------------- 169 条落在哪个子分支（D-763）
+# 有条目的 104 条不用这张表：直接按它已经对上的我方节，查 math_taxonomy 的 hs_sections 归位。
+# 下面 65 条是我方没对应节的（判 none 52 + 初中已编 13），只能显式点名，一条一行、可逐条核。
+# 分配口径：微分方程 / 线性代数 / 微积分 / 解析几何 / 组合数学 按条目名的概念族；
+# 其余落到该 Marble 域默认的子分支（MT.sub_of：Algebra→初等代数、Geometry|Measurement→几何、
+# 算术那六个域→算术、Probability→概率论、Data & Statistics→数理统计）。
+HS_SUB = {    "mtx_cal_integral_accum": "微积分",  # Accumulation and the Definite Integral
+    "mtx_ser_alternating": "微积分",  # Alternating Series and Error Bounds
+    "mtx_cal_antideriv": "微积分",  # Antiderivatives and Indefinite Integrals
+    "mtx_cal_area_between": "微积分",  # Area Between Curves
+    "mtx_cal_int_apply": "微积分",  # Areas and Volumes by Integration
+    "mtx_a_poly_arith": "初等代数",  # Arithmetic of Polynomials
+    "mtx_cal_average_value": "微积分",  # Average Value of a Function
+    "mtx_ser_tests": "微积分",  # Comparison, Ratio and Integral Tests
+    "mtx_cal_concavity": "微积分",  # Concavity, Inflection Points and Curve Sketching
+    "mtx_cal_continuity": "微积分",  # Continuity and the Intermediate Value Theorem
+    "mtx_cal_inverse_fn_deriv": "微积分",  # Derivatives of Inverse Functions
+    "mtx_calc_matrix_det": "线性代数",  # Determinants and Linear Transformations
+    "mtx_cal_ftc_part1": "微积分",  # Differentiating an Accumulation Function
+    "mtx_cal_ftc_eval": "微积分",  # Evaluating Definite Integrals from Antiderivatives
+    "mtx_cal_initial_condition": "微分方程",  # Fixing the Constant from an Initial Condition
+    "mtx_fn_graph_rational": "初等代数",  # Graphing Rational Functions
+    "mtx_cal_higher_deriv": "微积分",  # Higher-Order Derivatives and What They Report
+    "mtx_cal_implicit": "微积分",  # Implicit Differentiation
+    "mtx_cal_limit_infinite": "微积分",  # Infinite Limits and Limits at Infinity
+    "mtx_ser_converge": "微积分",  # Infinite Series and Convergence Tests
+    "mtx_cal_limit_intro": "微积分",  # Limits and How to Estimate Them
+    "mtx_a_systems_nonlinear": "初等代数",  # Linear and Quadratic Systems
+    "mtx_a_systems_matrix": "线性代数",  # Matrices and Linear Systems
+    "mtx_g_matrices": "线性代数",  # Matrices and Their Operations
+    "mtx_pre_matrix_ops": "线性代数",  # Matrix Operations and Inverses
+    "mtx_cal_net_change": "微积分",  # Net Change from a Rate
+    "mtx_a_poly_identity": "初等代数",  # Polynomial Identities
+    "mtx_ser_power": "微积分",  # Power Series and Taylor Polynomials
+    "mtx_cal_integral_props": "微积分",  # Properties of the Definite Integral
+    "mtx_a_radical_eq": "初等代数",  # Radical and Simple Rational Equations
+    "mtx_ser_radius": "微积分",  # Radius and Interval of Convergence
+    "mtx_a_rational_expr": "初等代数",  # Rational Expressions and Their Operations
+    "mtx_a_rearrange": "初等代数",  # Rearranging Formulas
+    "mtx_cal_riemann_sums": "微积分",  # Riemann Sums and Sigma Notation
+    "mtx_cal_diffeq": "微分方程",  # Slope Fields and Separable Equations
+    "mtx_cal_slope_fields": "微分方程",  # Slope Fields and Solution Curves
+    "mtx_a_systems_linear": "初等代数",  # Solving Linear Systems Algebraically
+    "mtx_pre_matrix_systems": "线性代数",  # Solving Linear Systems with Matrices
+    "mtx_cal_separable": "微分方程",  # Solving Separable Differential Equations
+    "mtx_cal_logistic_solve": "微分方程",  # Solving the Logistic Equation
+    "mtx_cal_antideriv_basic": "微积分",  # Standard Antiderivatives and the Reversed Power Rule
+    "mtx_ser_taylor_poly": "微积分",  # Taylor and Maclaurin Polynomials
+    "mtx_cal_accum_function": "微积分",  # The Accumulation Function and Net Change
+    "mtx_cal_ftc": "微积分",  # The Fundamental Theorem of Calculus
+    "mtx_ser_error": "微积分",  # The Lagrange Error Bound
+    "mtx_cal_logistic_eq": "微分方程",  # The Logistic Differential Equation
+    "mtx_cal_mvt": "微积分",  # The Mean Value Theorem and Its Consequences
+    "mtx_cal_volume_disc": "微积分",  # Volumes by Discs and Washers
+    "mtx_a_poly_zeros": "初等代数",  # Zeros, Factors and the Remainder Theorem
+    "mtx_calc_param_arclen": "解析几何",  # Arc Length and Speed of Parametric Curves
+    "mtx_calc_polar_area": "解析几何",  # Area and Arc Length in Polar Coordinates
+    "mtx_g_circle_angles": "几何",  # Circle Angle Relationships
+    "mtx_ib_cross_area": "线性代数",  # Cross Product, Areas and Volumes
+    "mtx_pre_param_eliminate": "解析几何",  # Eliminating the Parameter
+    "mtx_g_constructions": "几何",  # Formal Constructions and Inscribed Polygons
+    "mtx_calc_vec_integrate": "微积分",  # Integrating Vector-Valued Functions
+    "mtx_trig_inverse": "几何",  # Inverse Trigonometric Functions and Equations
+    "mtx_calc_param": "解析几何",  # Parametric Equations and Curves
+    "mtx_calc_polar": "解析几何",  # Polar Coordinates and Polar Curves
+    "mtx_g_rigid": "几何",  # Rigid Motions and Congruence
+    "mtx_g_similarity": "几何",  # Similarity Transformations and the AA Criterion
+    "mtx_calc_param_deriv": "微积分",  # Slopes and Second Derivatives of Parametric Curves
+    "mtx_calc_polar_deriv": "解析几何",  # Slopes of Polar Curves
+    "mtx_g_similar_apply": "几何",  # Using Similarity Criteria
+    "mtx_n_quantity": "算术",  # Reasoning with Quantities and Units
+    # 复数 3 条不另改判：taxonomy 把必修二 7.x 那几节归在算术（数系扩展），按节说话    # 基与坐标算线性代数的概念族（原来靠 Geometry 默认落到思维，不对）
+    "mtx_v2_basis": "线性代数",  # Bases and Coordinates for Plane Vectors
+}
+
+
 def _load(p):
     return json.load(io.open(p, encoding="utf-8"))
 
@@ -267,6 +345,23 @@ def build():
             "sections": [secs[k] for k in keys if k in secs],
             "keys": keys,
         })
+    # 子分支归属：先按我方节（权威），再按显式表，最后按域默认；三者都空就是数据出问题
+    sec2sub = {}
+    for _b, _br, _s in MT.iter_subs():
+        for _k in (_s.get("hs_sections") or []):
+            sec2sub.setdefault(_k, _s["cn"])
+    for r in rows:
+        cands = [sec2sub[k] for k in r["keys"] if k in sec2sub]
+        if len(set(cands)) > 1:
+            # 一条条目常挂好几个我方节，跨了子分支就按「显式表优先、否则多数票」定，
+            # 不能让首个 key 说了算（如「基与坐标」挂集合+两处向量）
+            sub = HS_SUB.get(r["code"]) or max(dict.fromkeys(cands), key=cands.count)
+        else:
+            sub = cands[0] if cands else None
+        r["sub"] = sub or HS_SUB.get(r["code"]) or MT.sub_of(r["domain"])
+    bad = [r["code"] for r in rows if not r["sub"]]
+    if bad:
+        raise SystemExit("这些条目没有子分支：%s" % ", ".join(bad))
     rows.sort(key=lambda r: (list(DOMAIN_CN).index(r["domain"])
                              if r["domain"] in DOMAIN_CN else 99,
                              STATE_ORDER.index(r["state"]), r["name"]))
@@ -431,6 +526,24 @@ def cross_table(d):
                     _esc(hosts), _esc(r["why"]), _esc(r["codes"]),
                     _esc("、".join(r["items"]))))
     h.append('</tbody></table>')
+    return "".join(h)
+
+
+def css():
+    """页面级注入一次：这些子分支区块散在覆盖页各节里，样式不能靠 section() 顺带吐出来。"""
+    return CSS
+
+
+def section_sub(d, sub, rows):
+    """一个子分支里的高中段：不再单独成 tab，直接挂在该子分支节内（D-763）。"""
+    if not rows:
+        return ""
+    c = {k: sum(1 for r in rows if r["state"] == k) for k in STATE_ORDER}
+    pre = sum(1 for r in rows if r["track"] == "pre")
+    h = ['<div class="hsb"><h3>高中 · 9–12 年级 / 预科<span>%d 条 · 有 %d／形有 %d／初中已编 %d／无 %d</span></h3>' % (len(rows), c["has"], c["form"], c["junior"], c["none"])]
+    h.append('<p class="lead">这 %d 条按<b>我方节</b>归到「%s」：%d 条直接对应五册里的节、%d 条对的是初中已编节，其余按概念族点名（明细在 <code>marble_hs_view.py</code> 的 HS_SUB）。其中 %d 条挂的是预科大纲锚（AP 微积分 AB/BC、IB 数学 AA HL 这类单元码），人教A版五册本就不编到那一层；这一撮里判「无」的按<b>超纲</b>算，不是漏编。</p>' % (len(rows), _esc(sub), sum(1 for r in rows if r["sections"]), c["junior"], pre))
+    h.append(rows_table(rows))
+    h.append('</div>')
     return "".join(h)
 
 
@@ -965,6 +1078,27 @@ def md_section(d):
                      % (r["cn"], r["domain"], r["upstream_end"], r["n"],
                         " · ".join("%s %d" % (x["cn"], x["n"]) for x in r["hosts"]),
                         r["codes"], "、".join(r["items"])))
+        L.append("")
+    by_sub = []
+    for r in d["rows"]:
+        for x in by_sub:
+            if x["cn"] == r["sub"]:
+                x["rows"].append(r)
+                break
+        else:
+            by_sub.append({"cn": r["sub"], "rows": [r]})
+    order = [x["cn"] for x in by_sub]
+    if by_sub:
+        L.append("\n### 按子分支：这 %d 条落在哪（D-763）\n" % len(d["rows"]))
+        L.append("有条目的按我方节归位（math_taxonomy 的 hs_sections），没有节的按概念族显式点名；"
+                 "数论那格 Marble 侧本来就没有条目。\n")
+        L.append("| 子分支 | 条数 | 有 | 形有 | 初中已编 | 无 | 只挂预科锚 |")
+        L.append("| --- | ---: | ---: | ---: | ---: | ---: | ---: |")
+        for x in sorted(by_sub, key=lambda x: -len(x["rows"])):
+            c2 = {k: sum(1 for r in x["rows"] if r["state"] == k) for k in STATE_ORDER}
+            L.append("| %s | %d | %d | %d | %d | %d | %d |"
+                     % (x["cn"], len(x["rows"]), c2["has"], c2["form"], c2["junior"], c2["none"],
+                        sum(1 for r in x["rows"] if r["track"] == "pre")))
         L.append("")
     nk = nokb_codes()
     L.append("\n「课标全无」灰标 %d 条：必修、选必之外逐条对过选修 A–E 的 151 条，仍无单元认领"
