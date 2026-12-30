@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>用估算解决问题 · 互动课件（二年级下册 5.5）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>5.5 用估算解决问题</h1>
+ <div class="sub">人教版二年级下册 · 万以内的加法和减法（教材第 75 页）｜ 围棋 358 元、国际象棋 249 元：判断 500 元够不够，把数往小估（300+200=500，实际更大 → 不够）；判断 700 元够不够，把数往大估（400+300=700，实际更小 → 够）。估大了都够就一定够，估小了都超就一定超。</div></div>
+ <div class="crumb">配套节页：《5.5 用估算解决问题》（二年级下册） ｜ 纸面练习与拓展纸保留</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 二年级下册 · 5.5 用估算解决问题（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw,dash){const o={x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5};if(dash)o["stroke-dasharray"]=dash;return el("rect",o,p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈−✗✓]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const dis=!!o.dis;const g=el("g",{"data-act":act,style:"cursor:"+(dis?"default":"pointer")},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);if(dis)g.setAttribute("data-dis","1");rc(g,x,y,w,h,9,dis?"#f1f5f9":(on?"#0d9488":"#fff"),dis?"#e2e8f0":(on?"#0d9488":"#5eead4"),1.6);tx(g,x+w/2,y+h/2+(o.fs||14)/2-1,label,{"font-size":o.fs||14,"font-weight":700,fill:dis?"#94a3b8":(on?"#fff":"#0f766e"),"text-anchor":"middle"});return g;}
+const STEPS=[
+ {tab:"1 500元够吗",title:"500 元够吗？往小估",pill:"估小判不够",desc:"只看百位，把两个价格往小估成整百，判断总价是否超过 500。",tips:"估小了都超过，实际就一定超过。",ruleTitle:"往小估",rule:"358＞300、249＞200，300+200=500，所以 358+249＞500，500 元不够。",scope:"对应教材第 75 页分析解答。",cap:["看原价","往小估","比一比","下结论"]},
+ {tab:"2 700元够吗",title:"700 元够吗？往大估",pill:"估大判够",desc:"把两个价格往大估成整百，判断总价是否不超过 700。",tips:"估大了都不超，实际就一定不超。",ruleTitle:"往大估",rule:"358＜400、249＜300，400+300=700，所以 358+249＜700，700 元够。",scope:"对应教材第 75 页分析解答。",cap:["看原价","往大估","比一比","下结论"]},
+ {tab:"3 数轴看范围",title:"数轴上的估算范围",pill:"整合",desc:"往小估得到下界 500，往大估得到上界 700，精确和 607 落在中间。",tips:"估算方向要服务于问题：判够往大估，判不够往小估。",ruleTitle:"估算范围",rule:"500 ＜ 358+249 ＜ 700；精确计算 358+249=607。",scope:"对应教材第 75 页回顾反思。",cap:["下界 500","精确 607","上界 700"]},
+ {tab:"4 随堂核对",title:"随堂核对（4 题）",pill:"练习",desc:"完成 4 道小题，答完显示得分与讲解。",tips:"先想清楚要判断够还是不够，再决定往大估还是往小估。",ruleTitle:"核对要点",rule:"估算方向与够不够判断。",scope:"对应本节日与做一做，纸面练习保留。",cap:["会选方向","会判断"]}
+];
+const QUIZ=[
+ {q:"判断 500 元够不够买 358 元和 249 元的两副棋，往小估 300+200=500，实际和更大，所以 500 元？",opts:["不够","够","无法判断"],ans:0,why:"358＞300、249＞200，实际和大于 500，所以不够。"},
+ {q:"判断 700 元够不够，把价格往大估成 400+300=700，估大了都不超，所以 700 元？",opts:["一定不够","一定够","无法判断"],ans:1,why:"358＜400、249＜300，实际和小于 700，所以一定够。"},
+ {q:"判断带的钱「够不够」时，通常把商品价格往哪个方向估？",opts:["往小里估","往大里估","随便估"],ans:1,why:"往大估后都够，实际才一定够；判不够时则往小估。"},
+ {q:"358 + 249 的精确和是多少？",opts:["500","607","700"],ans:1,why:"358+249=607，落在估算范围 500～700 之间。"}
+];
+const state={step:0,k0:0,k1:0,score:0,picks:{}};
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title,{"font-size":21,"font-weight":700});}
+function stem(g,t,step){rc(g,60,222,544,34,10,"#fff","#99f6e4",1.5);tx(g,78,245,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});if(step){btn(g,430,225,88,28,step.k>=step.max?"已完成":"下一步",step.next,null,false,{fs:13,dis:step.k>=step.max});btn(g,524,225,36,28,"重置",step.reset,null,false,{fs:13});}}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*17:567,l,{"font-size":14,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function msg(g,t,ok){rc(g,60,484,544,38,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);tx(g,332,509,t,{"font-size":13.5,"font-weight":900,"text-anchor":"middle",fill:ok?"#166534":"#0f766e"});}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function capList(g,kx,ky,caps,on){rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);caps.forEach((c,i)=>{const y=ky+92+i*58;const active=i===on;el("circle",{cx:kx+38,cy:y-5,r:11,fill:active?"#0d9488":"#ccfbf1"},g);tx(g,kx+38,y,String(i+1),{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:active?"#fff":"#0f766e"});wt(g,c,kx+58,y-12,196,17,12.5,active?"#0f766e":"#64748b");});}
+function priceCard(g,x,y,w,h,label,num,fill,stroke,numFill,dash){
+ rc(g,x,y,w,h,12,fill,stroke,1.6,dash);
+ tx(g,x+14,y+h/2+5,label,{"font-size":13,"text-anchor":"start",fill:"#64748b"});
+ tx(g,x+w-14,y+h/2+7,num,{"font-size":22,"font-weight":900,"text-anchor":"end",fill:numFill});
+}
+/* 估算演示通用：dir=down 往小 / up 往大；k 步 */
+function estScene(g,o){
+ const k=o.k,down=o.dir==="down";
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ // 原价格行（单行：左标签 右数字）
+ priceCard(g,88,304,158,46,"围棋","358 元","#f0fdfa","#5eead4","#0f766e");
+ priceCard(g,334,304,158,46,"国际象棋","249 元","#f0fdfa","#5eead4","#0f766e");
+ tx(g,280,334,"+",{"font-size":24,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+ if(k>=1){
+  tx(g,167,363,"↓",{"font-size":15,"font-weight":900,"text-anchor":"middle",fill:"#b45309"});
+  tx(g,413,363,"↓",{"font-size":15,"font-weight":900,"text-anchor":"middle",fill:"#b45309"});
+  priceCard(g,88,370,158,46,"看作整百",o.e1,"#fffbeb","#f59e0b","#b45309","6 4");
+  priceCard(g,334,370,158,46,"看作整百",o.e2,"#fffbeb","#f59e0b","#b45309","6 4");
+  tx(g,280,400,"+",{"font-size":22,"font-weight":900,"text-anchor":"middle",fill:"#b45309"});
+  tx(g,536,401,"= "+o.sum,{"font-size":20,"font-weight":900,"text-anchor":"middle",fill:"#b45309"});
+ }
+ // 结论胶囊
+ let cap,bg,bd,fc;
+ if(k===0){cap=o.q;bg="#f8fafc";bd="#cbd5e1";fc="#475569";}
+ else if(k===1){cap=o.cap1;bg="#fffbeb";bd="#f59e0b";fc="#92400e";}
+ else if(k===2){cap=o.cap2;bg="#fffbeb";bd="#f59e0b";fc="#92400e";}
+ else if(down){cap="500 元不够 ✗";bg="#fef2f2";bd="#dc2626";fc="#991b1b";}
+ else{cap="700 元够 ✓";bg="#f0fdf4";bd="#16a34a";fc="#166534";}
+ rc(g,150,424,364,34,17,bg,bd,1.8);
+ tx(g,332,447,cap,{"font-size":16,"font-weight":900,"text-anchor":"middle",fill:fc});
+}
+function d0(g){
+ const k=state.k0;
+ stem(g,"带 500 元，够买两副棋吗？",{next:"next0",reset:"reset0",k,max:3});
+ estScene(g,{k,dir:"down",e1:"300",e2:"200",sum:"500",q:"带 500 元够吗？",cap1:"往小估：300 + 200 = 500",cap2:"实际 ＞ 估小值，和大于 500"});
+ const msgs=["两样各买一副，带 500 元够吗？先不精确算。","把价格往小估：358 看作 300，249 看作 200，300+200=500。","实际 358＞300、249＞200，所以 358+249 一定大于 500。","500 元不够。估小了都超过，实际就一定超过。"];
+ msg(g,msgs[k],k===3);
+ const {kx,ky}=ctrl(g,"往小估");capList(g,kx,ky,STEPS[0].cap,k);
+ bar(g,"判断「不够」时往小估：估小了还超，就一定不够。",true);
+}
+function d1(g){
+ const k=state.k1;
+ stem(g,"带 700 元，够买两副棋吗？",{next:"next1",reset:"reset1",k,max:3});
+ estScene(g,{k,dir:"up",e1:"400",e2:"300",sum:"700",q:"带 700 元够吗？",cap1:"往大估：400 + 300 = 700",cap2:"实际 ＜ 估大值，和小于 700"});
+ const msgs=["如果带 700 元呢？","把价格往大估：358 看作 400，249 看作 300，400+300=700。","实际 358＜400、249＜300，所以 358+249 一定小于 700。","700 元够。估大了都不超，实际就一定不超。"];
+ msg(g,msgs[k],k===3);
+ const {kx,ky}=ctrl(g,"往大估");capList(g,kx,ky,STEPS[1].cap,k);
+ bar(g,"判断「够不够」带钱时往大估：估大了都够，就一定够。",true);
+}
+function d2(g){
+ stem(g,"358 + 249 的和落在 500～700 之间");
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ tx(g,332,320,"估算范围与精确和",{"font-size":14,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ const x0=100,x1=564,v0=450,v1=750;
+ const X=v=>x0+(v-v0)/(v1-v0)*(x1-x0);
+ // 范围带 500-700
+ rc(g,X(500),372,X(700)-X(500),20,4,"#ccfbf1","none",0);
+ // 500 / 700 参考竖线
+ el("line",{x1:X(500),y1:340,x2:X(500),y2:404,stroke:"#dc2626","stroke-width":1.8,"stroke-dasharray":"5 4"},g);
+ el("line",{x1:X(700),y1:340,x2:X(700),y2:404,stroke:"#16a34a","stroke-width":1.8,"stroke-dasharray":"5 4"},g);
+ tx(g,X(500),334,"500 元：不够",{"font-size":13,"font-weight":900,"text-anchor":"middle",fill:"#991b1b"});
+ tx(g,X(700),334,"700 元：够",{"font-size":13,"font-weight":900,"text-anchor":"middle",fill:"#166534"});
+ // 数轴
+ el("line",{x1:x0,y1:392,x2:x1,y2:392,stroke:"#334155","stroke-width":2},g);
+ [450,500,600,700,750].forEach(v=>{el("line",{x1:X(v),y1:388,x2:X(v),y2:396,stroke:"#334155","stroke-width":1.6},g);tx(g,X(v),414,String(v),{"font-size":12,"text-anchor":"middle",fill:"#64748b"});});
+ // 607 点
+ el("circle",{cx:X(607),cy:392,r:6.5,fill:"#0f766e",stroke:"#fff","stroke-width":2},g);
+ tx(g,X(607),366,"精确和 607",{"font-size":13,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+ tx(g,332,448,"往小估得下界 500，往大估得上界 700",{"font-size":14,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ msg(g,"估算方向要服务问题：判「不够」往小估，判「够」往大估。",true);
+ const {kx,ky}=ctrl(g,"数轴区间");capList(g,kx,ky,STEPS[2].cap,2);
+ bar(g,"精确计算 358+249=607，确实在 500 与 700 之间。",true);
+}
+function d3(g){
+ stem(g,"随堂核对在下方，答完看得分");
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ tx(g,332,372,"请向下滚动，完成 4 道小题",{"font-size":18,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ tx(g,332,404,"先判断够还是不够，再选估算方向。",{"font-size":14,"text-anchor":"middle",fill:"#64748b"});
+ msg(g,"做完后可切回前面再估一遍。",true);
+ const {kx,ky}=ctrl(g,"核对");capList(g,kx,ky,STEPS[3].cap,0);
+ bar(g,"会选方向、会说理由，估算才真正有用。",true);
+}
+function draw(g,i){card(g);if(i===0)d0(g);else if(i===1)d1(g);else if(i===2)d2(g);else d3(g);}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.dataset.dis==="1")return;const a=b.dataset.act;
+ if(a==="next0"){if(state.k0<3){state.k0++;render();}}
+ else if(a==="reset0"){state.k0=0;render();}
+ else if(a==="next1"){if(state.k1<3){state.k1++;render();}}
+ else if(a==="reset1"){state.k1=0;render();}
+});
+render();
+</script>
+</body>
+</html>
