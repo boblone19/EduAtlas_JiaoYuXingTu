@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>用混合运算解决两步问题 · 互动课件（三年级上册 2.2）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>2.2 用混合运算解决两步问题</h1>
+ <div class="sub">人教版三年级上册 · 第二单元 混合运算（教材第 12–15 页）｜ 借助线段图理清数量关系，先想清楚“先求什么、再求什么”，再列分步或综合算式；需要先算的部分可以用小括号括起来。同一问题常常有不同思路。</div></div>
+ <div class="crumb">配套节页：《2.2 含有两级的混合运算》（三年级上册） ｜ 纸面做一做保留</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 三年级上册 · 2.2 两步解决问题（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw,dash){const o={x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5};if(dash)o["stroke-dasharray"]=dash;return el("rect",o,p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈−✗✓]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const dis=!!o.dis;const g=el("g",{"data-act":act,style:"cursor:"+(dis?"default":"pointer")},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);if(dis)g.setAttribute("data-dis","1");rc(g,x,y,w,h,9,dis?"#f1f5f9":(on?"#0d9488":"#fff"),dis?"#e2e8f0":(on?"#0d9488":"#5eead4"),1.6);tx(g,x+w/2,y+h/2+(o.fs||14)/2-1,label,{"font-size":o.fs||14,"font-weight":700,fill:dis?"#94a3b8":(on?"#fff":"#0f766e"),"text-anchor":"middle"});return g;}
+const STEPS=[
+ {tab:"1 剪纸：还剩多少",title:"例4 剪纸窗花：连减与先加后减",pill:"线段图",desc:"一共 96 张，第一天剪 14 张、第二天剪 15 张，还剩多少张？",tips:"看线段图：总数去掉两段，或先把两段合起来再去掉。",ruleTitle:"数量关系",rule:"总数－第一天－第二天＝剩下；也可以总数－（第一天＋第二天）＝剩下。",scope:"教材第 12–13 页例 4。",cap:["看线段图","第一步","第二步","综合与验算"]},
+ {tab:"2 做花：几倍关系",title:"例5 做花：先求小红，再求小军",pill:"两步倍数",desc:"小明做 8 朵，小红比小明少 3 朵，小军做的是小红的 2 倍。",tips:"要求小军，要先求小红；列综合算式时用括号保证先算减法。",ruleTitle:"先求中间量",rule:"小红：8－3＝5（朵）；小军：5×2＝10（朵）；综合（8－3）×2＝10（朵）。",scope:"教材第 13–14 页例 5。",cap:["看线段图","求小红","求小军","综合算式"]},
+ {tab:"3 手链：两种思路",title:"例6 穿手链：同一问题不同思路",pill:"一题多解",desc:"红珠 72 颗、黄珠 56 颗，每 8 颗同色穿一条，红珠比黄珠多穿几条？",tips:"可以先分别求条数再减，也可以先求颗数差再除。",ruleTitle:"两种综合算式",rule:"72÷8－56÷8＝2（条）；（72－56）÷8＝2（条）。",scope:"教材第 14–15 页例 6。",cap:["思路一","思路二","对比"]},
+ {tab:"4 随堂核对",title:"随堂核对（4 题）",pill:"练习",desc:"完成 4 道小题，答完显示得分与讲解。",tips:"先想先求什么，再决定要不要加括号。",ruleTitle:"核对要点",rule:"画图理清关系，分步或综合，括号改变顺序。",scope:"对应本节日与做一做，纸面练习保留。",cap:["会找中间量","会列综合算式"]}
+];
+const QUIZ=[
+ {q:"例4 求“还剩多少张”，先求两天一共剪了多少张，再从总数里减去。正确的综合算式是？",opts:["96－14＋15","96－（14＋15）","96＋14＋15"],ans:1,why:"先算 14＋15，要用小括号：96－（14＋15）＝67。"},
+ {q:"例5 列综合算式（8－3）×2 时，第一步先求的是？",opts:["小红做的朵数","小军做的朵数","小明做的朵数"],ans:0,why:"括号里 8－3 求小红做了 5 朵，再乘 2 求小军。"},
+ {q:"例6 用思路二（72－56）÷8 时，第一步先算什么？",opts:["72÷8","56÷8","72－56"],ans:2,why:"有括号先算 72－56，求出红珠比黄珠多 16 颗。"},
+ {q:"96－14－15 的结果，与下面哪个算式相同？",opts:["96－（14－15）","96－14＋15","96－（14＋15）"],ans:2,why:"连续减去两个数，等于减去这两个数的和。"}
+];
+const state={step:0,mode0:0,k0:0,mode1:0,k1:0,mode2:0,k2:0,score:0,picks:{}};
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title,{"font-size":21,"font-weight":700});}
+function stem(g,t,step){rc(g,60,222,544,34,10,"#fff","#99f6e4",1.5);tx(g,78,245,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});if(step){btn(g,430,225,88,28,step.k>=step.max?"已完成":"下一步",step.next,null,false,{fs:13,dis:step.k>=step.max});btn(g,524,225,36,28,"重置",step.reset,null,false,{fs:13});}}
+function seg(g,labels,act,cur){labels.forEach((lb,i)=>btn(g,60+i*277,262,267,28,lb,act,String(i),cur===i,{fs:14}));}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*17:567,l,{"font-size":14,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function msg(g,t,ok){rc(g,60,484,544,38,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);tx(g,332,509,t,{"font-size":13.5,"font-weight":900,"text-anchor":"middle",fill:ok?"#166534":"#0f766e"});}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function capList(g,kx,ky,caps,on){rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);caps.forEach((c,i)=>{const y=ky+92+i*58;const active=i===on;el("circle",{cx:kx+38,cy:y-5,r:11,fill:active?"#0d9488":"#ccfbf1"},g);tx(g,kx+38,y,String(i+1),{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:active?"#fff":"#0f766e"});wt(g,c,kx+58,y-12,196,17,12.5,active?"#0f766e":"#64748b");});}
+function panel(g){rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);}
+function eqLines(g,lines){const n=lines.length;const ys=n===1?[432]:[414,446];lines.forEach((ln,i)=>tx(g,332,ys[i],ln.t,{"font-size":ln.fs||20,"font-weight":900,"text-anchor":"middle",fill:ln.c||"#0f172a"}));}
+function hseg(g,x0,x1,y,color,w){el("line",{x1:x0,y1:y,x2:x1,y2:y,stroke:color||"#0e7490","stroke-width":w||3},g);[x0,x1].forEach(x=>el("line",{x1:x,y1:y-7,x2:x,y2:y+7,stroke:color||"#0e7490","stroke-width":3},g));}
+function vtick(g,x,y0,y1,color,dash){el("line",{x1:x,y1:y0,x2:x,y2:y1,stroke:color||"#0e7490","stroke-width":2.5,...(dash?{"stroke-dasharray":"5 4"}:{})},g);}
+function d0(g){
+ const m=state.mode0,k=state.k0;
+ seg(g,["方法一：连减","方法二：先加后减"],"mode0",m);
+ stem(g,"剪纸窗花：96 张，剪了 14 张、15 张",{next:"next0",reset:"reset0",k,max:3});
+ panel(g);
+ const x0=92,x1=556,y=350,L=x1-x0;
+ const xa=x0+L*14/96, xb=x0+L*(14+15)/96;
+ if(m===0){
+  if(k>=1)rc(g,x0+2,y-9,xa-x0-4,18,4,"#fef9c3","none");
+  if(k>=2)rc(g,xa+2,y-9,xb-xa-4,18,4,"#fef9c3","none");
+ }else{
+  if(k>=1)rc(g,x0+2,y-9,xb-x0-4,18,4,"#fef9c3","none");
+  if(k>=2)rc(g,xb+2,y-9,x1-xb-4,18,4,"#dcfce7","none");
+ }
+ tx(g,(x0+x1)/2,314,"一共 96 张",{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:"#334155"});
+ el("path",{d:`M${x0},326 v-6 H${x1} v6`,fill:"none",stroke:"#94a3b8","stroke-width":1.6},g);
+ el("path",{d:`M${(x0+x1)/2},320 v-5`,stroke:"#94a3b8","stroke-width":1.6},g);
+ hseg(g,x0,x1,y);
+ vtick(g,xa,y-7,y+7);vtick(g,xb,y-7,y+7);
+ [[x0,xa,"14 张"],[xa,xb,"15 张"],[xb,x1,"？张"]].forEach(([a,b,t])=>{
+   el("path",{d:`M${a+2},358 v5 H${b-2} v-5`,fill:"none",stroke:"#94a3b8","stroke-width":1.4},g);
+   tx(g,(a+b)/2,382,t,{"font-size":14,"font-weight":700,"text-anchor":"middle",fill:t==="？张"?"#b45309":"#334155"});
+ });
+ let lines=[];
+ if(m===0){
+  if(k===1)lines=[{t:"96 − 14 ＝ 82（张）",c:"#0f766e"}];
+  else if(k===2)lines=[{t:"82 − 15 ＝ 67（张）",c:"#0f766e"}];
+  else if(k>=3)lines=[{t:"96 − 14 − 15 ＝ 67（张）",c:"#15803d"},{t:"验算：14 ＋ 15 ＋ 67 ＝ 96（张）",fs:15,c:"#166534"}];
+ }else{
+  if(k===1)lines=[{t:"14 ＋ 15 ＝ 29（张）",c:"#b45309"}];
+  else if(k===2)lines=[{t:"96 − 29 ＝ 67（张）",c:"#0f766e"}];
+  else if(k>=3)lines=[{t:"96 −（14 ＋ 15）＝ 67（张）",c:"#15803d"},{t:"验算：14 ＋ 15 ＋ 67 ＝ 96（张）",fs:15,c:"#166534"}];
+ }
+ eqLines(g,lines);
+ const msgs=m===0?[
+  "看线段图：总长 96，去掉 14 和 15 两段。",
+  "第一天后：96−14=82（张）。",
+  "第二天后：82−15=67（张）。",
+  "连减综合算式 96−14−15=67；加法验算 14+15+67=96。"
+ ]:[
+  "也可以先把两天剪的合起来，再从总数里去掉。",
+  "先求两天共剪：14+15=29（张）。",
+  "再求剩下：96−29=67（张）。",
+  "要先算加法，必须加小括号：96−（14+15）=67。"
+ ];
+ msg(g,msgs[k],k===3);
+ const {kx,ky}=ctrl(g,"剪纸问题");capList(g,kx,ky,STEPS[0].cap,k);
+ bar(g,"连减与先加后减结果相同；需要先算的加法用括号括起来。",true);
+}
+function d1(g){
+ const k=state.k1;
+ stem(g,"做花：先求小红，再求小军",{next:"next1",reset:"reset1",k,max:3});
+ panel(g);
+ const x=132,u=36;
+ const yM=326,yH=362,yJ=398;
+ const xM=x+8*u, xH=x+5*u;
+ if(k>=1)rc(g,x+2,yH-10,xH-x-4,20,4,"#fef9c3","none");
+ if(k>=2)rc(g,x+2,yJ-10,10*u-4,20,4,"#dcfce7","none");
+ tx(g,120,yM+5,"小明",{"font-size":15,"font-weight":800,"text-anchor":"end",fill:"#334155"});
+ tx(g,120,yH+5,"小红",{"font-size":15,"font-weight":800,"text-anchor":"end",fill:"#334155"});
+ tx(g,120,yJ+2,"小军",{"font-size":15,"font-weight":800,"text-anchor":"end",fill:"#334155"});
+ tx(g,120,yJ+18,"小红的 2 倍",{"font-size":11,"font-weight":700,"text-anchor":"end",fill:"#15803d"});
+ hseg(g,x,xM,yM);
+ tx(g,(x+xM)/2,yM-9,"8 朵",{"font-size":14,"font-weight":700,"text-anchor":"middle",fill:"#334155"});
+ hseg(g,x,xH,yH);
+ el("line",{x1:xH,y1:yH,x2:xM,y2:yH,stroke:"#0e7490","stroke-width":3,"stroke-dasharray":"6 5"},g);
+ tx(g,(xH+xM)/2,yH-9,"少的 3 朵",{"font-size":13.5,"font-weight":700,"text-anchor":"middle",fill:"#b45309"});
+ vtick(g,xH,yM-12,yJ+10,"#dc2626",true);
+ hseg(g,x,x+10*u,yJ,"#15803d",3);
+ tx(g,x+10*u+10,yJ+5,"？朵",{"font-size":15,"font-weight":900,"text-anchor":"start",fill:"#15803d"});
+ if(k===1)tx(g,332,452,"8 − 3 ＝ 5（朵）",{"font-size":19,"font-weight":900,"text-anchor":"middle",fill:"#b45309"});
+ else if(k===2)tx(g,332,452,"5 × 2 ＝ 10（朵）",{"font-size":19,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+ else if(k>=3)tx(g,332,452,"（8 − 3）× 2 ＝ 10（朵）",{"font-size":19,"font-weight":900,"text-anchor":"middle",fill:"#15803d"});
+ const msgs=[
+  "线段图：小明 8 朵，小红比小明少 3 朵，小军是小红的 2 倍。",
+  "先求小红：8−3=5（朵）。",
+  "再求小军：5×2=10（朵）。",
+  "综合算式要先算减法，加括号：（8−3）×2=10（朵）。"
+ ];
+ msg(g,msgs[k],k===3);
+ const {kx,ky}=ctrl(g,"倍数问题");capList(g,kx,ky,STEPS[1].cap,k);
+ bar(g,"两步问题先找中间量（小红的朵数），括号保证先算减法。",true);
+}
+function d2(g){
+ const m=state.mode2,k=state.k2;
+ seg(g,["思路一：先分别求条数","思路二：先求颗数差"],"mode2",m);
+ stem(g,"红珠 72、黄珠 56，每 8 颗穿一条",{next:"next2",reset:"reset2",k,max:3});
+ panel(g);
+ tx(g,332,320,m===0?"分别算出红珠、黄珠各穿几条，再相减":"先算红珠比黄珠多几颗，再求多穿几条",{"font-size":14,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ let lines=[];
+ if(m===0){
+  if(k===1)lines=[{t:"72 ÷ 8 ＝ 9（条）",c:"#0f766e"},{t:"56 ÷ 8 ＝ 7（条）",c:"#0f766e"}];
+  else if(k===2)lines=[{t:"9 − 7 ＝ 2（条）",c:"#b45309"}];
+  else if(k>=3)lines=[{t:"72 ÷ 8 − 56 ÷ 8 ＝ 2（条）",c:"#15803d"}];
+ }else{
+  if(k===1)lines=[{t:"72 − 56 ＝ 16（颗）",c:"#b45309"}];
+  else if(k===2)lines=[{t:"16 ÷ 8 ＝ 2（条）",c:"#0f766e"}];
+  else if(k>=3)lines=[{t:"（72 − 56）÷ 8 ＝ 2（条）",c:"#15803d"}];
+ }
+ if(lines.length===2){
+  tx(g,332,368,lines[0].t,{"font-size":21,"font-weight":900,"text-anchor":"middle",fill:lines[0].c});
+  tx(g,332,410,lines[1].t,{"font-size":21,"font-weight":900,"text-anchor":"middle",fill:lines[1].c});
+ }else if(lines.length===1){
+  tx(g,332,398,lines[0].t,{"font-size":22,"font-weight":900,"text-anchor":"middle",fill:lines[0].c});
+ }
+ if(k>=3){tx(g,332,448,"两种思路结果相同：多穿 2 条",{"font-size":14,"font-weight":800,"text-anchor":"middle",fill:"#166534"});}
+ const msgs=m===0?[
+  "思路一：先分别求条数。",
+  "红珠 72÷8=9 条，黄珠 56÷8=7 条。",
+  "再求相差：9−7=2（条）。",
+  "综合：72÷8−56÷8=2（条），先除后减。"
+ ]:[
+  "思路二：先求颗数相差多少。",
+  "72−56=16（颗）。",
+  "多的 16 颗每 8 颗穿一条：16÷8=2（条）。",
+  "综合：（72−56）÷8=2（条），括号先算减法。"
+ ];
+ msg(g,msgs[k],k===3);
+ const {kx,ky}=ctrl(g,"一题多解");capList(g,kx,ky,STEPS[2].cap,k);
+ bar(g,"同一问题可有不同思路；注意每种综合算式里先算什么。",true);
+}
+function d3(g){
+ stem(g,"随堂核对在下方，答完看得分");
+ panel(g);
+ tx(g,332,372,"请向下滚动，完成 4 道小题",{"font-size":18,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ tx(g,332,404,"先想先求什么，再决定要不要加括号。",{"font-size":14,"text-anchor":"middle",fill:"#64748b"});
+ msg(g,"做完后可切回前面再看线段图。",true);
+ const {kx,ky}=ctrl(g,"核对");capList(g,kx,ky,STEPS[3].cap,0);
+ bar(g,"画图理清关系，分步或综合，括号改变运算顺序。",true);
+}
+function draw(g,i){card(g);if(i===0)d0(g);else if(i===1)d1(g);else if(i===2)d2(g);else d3(g);}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.dataset.dis==="1")return;const a=b.dataset.act;
+ if(a==="mode0"){state.mode0=Number(b.dataset.val);state.k0=0;render();}
+ else if(a==="next0"){if(state.k0<3){state.k0++;render();}}
+ else if(a==="reset0"){state.k0=0;render();}
+ else if(a==="next1"){if(state.k1<3){state.k1++;render();}}
+ else if(a==="reset1"){state.k1=0;render();}
+ else if(a==="mode2"){state.mode2=Number(b.dataset.val);state.k2=0;render();}
+ else if(a==="next2"){if(state.k2<3){state.k2++;render();}}
+ else if(a==="reset2"){state.k2=0;render();}
+});
+render();
+</script>
+</body>
+</html>
