@@ -19421,3 +19421,12 @@ Prealgebra 也未逐章核，宁可空着。凑不到章就不写，不拿书名
 "`（此前 CRLF 852 行）。
 - **重建**：`gen_addl_cards.py chn-g1a` 只给 `data/sections/chn-g1a.json` 增 18 行（2.3 的 addl_group）；节页走 `python scripts/section_page.py chn-g1a`（`build_chn_web.build_book` 依赖已退役老页不可用），单元页/册桥走 `build_chn_web.py --refresh chn-g1a`；结果 chn-g1a-2-3.html 出现 addl_group 与「补 · 第十二讲」，左栏第二单元及 2.3 行尾出现「拓展 1」。
 - **不做**：不新建页面族、不进检索、不计课时、不做互动；不搬扫描图不抄整页。
+
+
+## D-796 小学语文旧教材补强·阶段 1：一上拼音 13 讲补齐（2026-12-31）
+
+- **决定**：按 D-794 提案把一年级上册拼音单元（2.1、2.2、2.4、3.1–3.5、4.1–4.5）13 讲全部补上，`band="补"`，`origin.doc` 均记 `90年代第01册`（印刷页/PDF 页：p6 aoe、p7 iuü、p14 dtnl、p16 gkh、p18 jqx、p19 zcs、p20 zhchshr、p21 yw、p24 aieiui、p25 aoouiu、p26 ieüeer、p29 aneninunün、p31 angengingong；PDF 页 = 印刷页 + 2）。
+- **讲号按教材顺序重排**：补强 14 讲占第 12–25 讲——12 a o e 四声卡(2.1)、13 i u ü 四声卡(2.2)、14 b p m f 拼读卡(2.3)、15 d t n l、16 g k h、17 j q x、18 z c s、19 zh ch sh r、20 y w、21 ai ei ui、22 ao ou iu、23 ie üe er、24 an en in un ün、25 ang eng ing ong；原 addl-g1a-12(bpmf) 改为 addl-g1a-14，a o e/iuü 改为 addl-g1a-12/13。
+- **签写来源册页**（本轮用户追加）：打印页签改「旧教材补强 · 90年代第01册 pN」（`addl_print.html` 的 bdg() 拼 src_doc/src_page）；节页组卡小签改「补 · 第X讲 · 90年代第01册 pN」（`gen_addl_cards.src_label()`）；`num_cn()` 补 21–99 汉字讲号（此前后 21–25 显阿拉伯数字）。`gen_addl_cards.py` 写盘补 `newline="\n"`。
+- **重建**：`gen_addl_cards.py chn-g1a`（25 讲挂 20 节）→ `build_addl_print.py chn-g1a`（25 讲 · 283 题）→ `section_page.py chn-g1a` → `build_chn_web.py --refresh chn-g1a`（11 页）。节页/单元页/打印页重新生成，CRLF=0。
+- **不做**：不新建页面族、不进检索、不计课时、不做互动、不搬扫描图。
