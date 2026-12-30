@@ -113,6 +113,14 @@ EXTRA_CSS = """
 .hsbar a { font-size: 13px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px;
   color: var(--ink); text-decoration: none; background: #fff; }
 .hsbar a i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.hsbar a.on { background: #2f6b74; border-color: #2f6b74; color: #fff; font-weight: 600; }
+.hsbar a.on b { color: #fff; }
+/* D-802：12 个学科改成页内切换，一次只看一科。没有 JS 时（.js 未加）退回全摊开，不影响阅读 */
+.js .subj { display: none; }
+.js .subj.on { display: block; }
+/* 从别的页深链到某一条卡片（map3d-pair 的「在文字版里读这一条」）时，别让 sticky 导航条压住卡片 */
+.bcard, .tcard { scroll-margin-top: 120px; }
+@media print { .js .subj { display: block !important; } }
 .subj { margin: 30px 0 8px; scroll-margin-top: 132px; }
 .subj-h { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .subj-h h2 { font-size: 21px; margin: 0; }
@@ -593,6 +601,7 @@ def main():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>海外课程 · 3–18 岁全量（Marble %d 条：原表 %d ＋ 我们补的 %d）</title>
+<script>document.documentElement.className += ' js';</script>
 <style>
 %s
 </style>
@@ -608,7 +617,7 @@ def main():
          锚点换成公开预科大纲的单元编号），共 <b>%d 条</b>。按学科分段，每科先放 Marble 原表的四段
          （<b>按条目起点归段</b>——同一条会横跨两三段，所以段名写北美 Grade、年龄只进副标题，
          免得段与段在年龄上互相压住），再放「14–18 岁 · G9–G12 ＋ 大学预科」这一段补的；
-         点开哪一段就看哪一段，3–18 岁全在这一页。</p>
+         点开哪一段就看哪一段；上面 12 个学科点哪个看哪个，3–18 岁全在这一页。</p>
     </div>
     <div class="stats">
       <div class="stat"><b>%d</b><span>学科</span></div>
@@ -632,6 +641,61 @@ def main():
   <div class="section-title"><a href="index.html">← 全部科目</a> · <a href="map3d-pair.html">双星系</a>
     · <a href="marble-cover.html">覆盖账本（PreK–AP）</a> · <a href="marble-curriculum.html">课标对位表</a></div>
 </div>
+<script>
+(function () {
+  var secs = [].slice.call(document.querySelectorAll('.subj'));
+  var links = [].slice.call(document.querySelectorAll('.hsbar a'));
+  if (!secs.length || !links.length) return;
+  function show(id) {
+    var hit = false;
+    secs.forEach(function (s) {
+      var on = (s.id === id);
+      s.classList.toggle('on', on);
+      if (on) hit = true;
+    });
+    if (!hit) { id = secs[0].id; secs[0].classList.add('on'); }
+    links.forEach(function (a) {
+      a.classList.toggle('on', a.getAttribute('href') === '#' + id);
+    });
+    return id;
+  }
+  function openDetails(el) {
+    var d = el.closest ? el.closest('details') : null;
+    while (d) {
+      d.open = true;
+      d = d.parentElement && d.parentElement.closest ? d.parentElement.closest('details') : null;
+    }
+  }
+  function barTop() {
+    var bar = document.querySelector('.hsbar');
+    if (!bar) return 0;
+    var y = bar.getBoundingClientRect().top + window.pageYOffset - 8;
+    return y > 0 ? y : 0;
+  }
+  function fromHash() {
+    var h = (location.hash || '').slice(1);
+    var el = h ? document.getElementById(h) : null;
+    if (!el) { show(secs[0].id); return; }
+    var sec = el.closest ? el.closest('.subj') : null;
+    show(sec ? sec.id : secs[0].id);
+    if (!sec) return;
+    openDetails(el);
+    if (el !== sec) { el.scrollIntoView(); return; }
+    window.scrollTo(0, barTop());
+  }
+  links.forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      var id = a.getAttribute('href').slice(1);
+      show(id);
+      if (history.replaceState) history.replaceState(null, '', '#' + id);
+      window.scrollTo(0, barTop());
+    });
+  });
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+})();
+</script>
 </body>
 </html>
 """ % (total, n_base_all, n_ext_all, css, n_base_all, n_ext_all, total,
