@@ -19557,3 +19557,37 @@ Edge 无头截图抽查 2.3.1、3.1.2、3.4.1、4.5.1：左栏 2.3.1 高亮、3.
   1280 与 620 宽横向溢出 0；gates: OK、五件套：OK；12 学科 / 1810 / 529 / 2339 全部未变。
 - **该推翻的情形**：若将来 Marble 原表补了学科字段，或我方要给每块补中文译名与逐条理由，
   映射表要退成「与 Marble 字段核对」的旁证，而不是唯一依据。
+
+## D-802 不等式不是空白：它被并进 `Numbers on a number line`（Algebra，11–14），顺带修课标跨域取错（2026-12-31）
+
+**起因**：用户指出「解线性不等式」逻辑上就是 Algebra 1 的一个单元，问是不是也没有。查证：**有**。
+基础层 `Numbers on a number line`（代数域，11–14 岁，`mt` 里同名多条但只有这条挂不等式课标）：
+
+> Understand inequalities as statements comparing expressions, represent solutions on a number line,
+> and solve simple linear inequalities using the same inverse-operation methods as equations
+
+课标 `ccss-math:6.EE.8`（写不等式表示约束）、`7.EE.4b`（解不等式应用题）、ON G4–G7 C2.4、
+`uk-nc-2013:KS3.Maths.Alg.7`；评估问句就是「2x + 1 < 9 解出来并在数轴上表示」。这就是用户说的
+Solving Linear Inequalities 单元。
+
+**为什么前一轮判成空白**：我把 514 个主题名摊开读，但只在**名字**里找 inequal——这条的名字讲数轴，
+看不出不等式，描述里才写。这已经是第三次同一根因（脱式 `Order of operations`、公因数
+`Factors, multiples, and primes`、不等式），教训记进 experience：**判空白必须读 description，
+不能只看名字**。
+
+**派生 bug（顺带修）**：`Numbers on a number line` 在基础层数学里出现 4 次（加减域 7–8、代数域 11–14、
+思维域 6–7、数表示域 11–14），`std_short` 用 `setdefault` 取第一次出现的那条 → 会印成
+`US CCSS 2.MD.6`（数轴表示长度）。故：
+- 行级 `mr` 新增可选字段 `dm`（域名），`std_short(name, hs, domain)` 新增 `_TOPIC_STD_DOM`
+  按（名, 域）取课标，取不到再回退全局；
+- 闸门：`mr` 的主题名若在基础层跨域重名而没写 `dm`，直接 `SystemExit`。实测既有 56 行无重名命中。
+
+**结果**：不等式行印「海外 代数 · Numbers on a number line」，悬停课标
+`US CCSS 6.EE.8 ／ UK NC KS3.Maths.Alg.7`（不再是 2.MD.6）。
+
+**再核一次反比例函数图象**（免下次再问）：全字段搜 reciprocal／hyperbol／inverse proportion／curve，
+基础层只有 `Proportion`（12–14 岁，正反比例的文字问题）与 `Quadratic Graphs`（13–14 岁，抛物线），
+高中层 `Ellipses and Hyperbolas`（17–18 岁，由焦点推方程）不是 y=k/x 的描点作图。**仍空，且这次是读了描述的空**。
+
+**读数**：`海外 无对应` 3 行 → **2 行**（假设法、反比例函数图象）；行仍 99、四视图 38／16／45、
+书 32 行；页面 267,207 → 267,369 字节，`check()` 0 错，打印仍 23 页。

@@ -425,6 +425,11 @@ Marble 原表（`data/cache/marble/topics.json`）只有一层：12 个平级 do
   幂函数与函数模型→`Exponential Growth and Decay Models`（对「函数模型」那一半）。留 3 行如实空白：
   假设法（无 guess and check）、不等式（基础层无不等式主题，一元一次只是符号表的退化情形）、
   反比例函数图象（`Proportion` 只到文字比例，没有双曲线图象）。无对应 6 行 → 3 行。
+- 不等式不是空白（D-802）：基础层 `Numbers on a number line`（Algebra，11–14）描述就写着
+  「把不等式当两个表达式的比较、解集在数轴表示、解法同方程靠逆运算」，课标 6.EE.8／7.EE.4b／
+  UK KS3 Alg.7，即 Algebra 1 的 Solving Linear Inequalities。前一轮判空是因为只在主题名里找
+  inequal，而这条名字讲数轴。该名在基础层跨域出现 4 次，故 `mr` 新增 `dm`（域名），`std_short`
+  按（名, 域）取课标并加闸：跨域重名不写 `dm` 直接报错。
 
 ## 九、高中段（10–12 年级）：怎么接进来（D-730 起）
 

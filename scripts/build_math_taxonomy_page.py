@@ -134,6 +134,7 @@ def steps(text):
 
 _TOPIC_STD = None
 _TOPIC_STD_HS = None
+_TOPIC_STD_DOM = None
 # 我方补的「推荐书」：概念名 → 书 · 章。属编辑推荐，不是它侧数据，故不进数据层；
 # 三套目录（AoPS 代数入门／中级代数／几何入门／预微积分／计数与概率、Stewart 微积分、
 # TPS 统计）已核过章名，见 DECISIONS D-785。
@@ -153,14 +154,14 @@ _CODE_ABBR = (("ccss-math:", "US CCSS "),
               ("uk-a-level-maths:", "UK A-level "))
 
 
-def std_short(name, hs=False):
+def std_short(name, hs=False, domain=""):
     """海外那一行能不能「去查」：按主题名回查 Marble 主题表，取它对齐的课标代码。
 
     只出代码（US CCSS 3.OA.C.7 / AP Calc AB U2 这种，可拿去找标准原文），不出 evidence、
     不出条数——本页仍是分类体系本身，不是两边对照。`hs=True` 查高中扩展那份
     （data/marble_hs/topics_hs.json，带 CCSS 高中代码与 AP／IB／A-level 锚点）。
     """
-    global _TOPIC_STD, _TOPIC_STD_HS
+    global _TOPIC_STD, _TOPIC_STD_HS, _TOPIC_STD_DOM
     if hs:
         if _TOPIC_STD_HS is None:
             _TOPIC_STD_HS = {}
@@ -178,14 +179,22 @@ def std_short(name, hs=False):
         return ""
     if _TOPIC_STD is None:
         _TOPIC_STD = {}
+        _TOPIC_STD_DOM = {}
         p = os.path.join(ROOT, "data", "cache", "marble", "topics.json")
         if os.path.exists(p):
             for t in (json.load(open(p, encoding="utf-8")).get("topics") or []):
                 n = (t.get("name") or "").strip().lower()
+                dm = (t.get("domain") or "").strip().lower()
                 if t.get("subject") == "Mathematics" and n and t.get("standards"):
                     _TOPIC_STD.setdefault(n, t["standards"])
+                    _TOPIC_STD_DOM.setdefault((n, dm), t["standards"])
     if not hs:
-        codes = _TOPIC_STD.get((name or "").strip().lower())
+        codes = None
+        if domain:
+            codes = _TOPIC_STD_DOM.get(((name or "").strip().lower(),
+                                        (domain or "").strip().lower()))
+        if codes is None:
+            codes = _TOPIC_STD.get((name or "").strip().lower())
     if not codes:
         return ""
     out = []
@@ -224,7 +233,7 @@ def books_cell(m, cn=""):
     n = (mr.get("n") or "").strip()
     hsn = (m.get("mr_hs") or "").strip()
     if n:
-        codes = std_short(n)
+        codes = std_short(n, domain=(mr.get("dm") or ""))
         h.append('<span class="bk bk-ov"%s>海外 %s · %s</span>'
                  % ((' title="对齐课标 %s"' % esc(codes)) if codes else "",
                     esc(mr.get("d", "")), esc(n)))
@@ -927,5 +936,20 @@ for _b, _br, _s in MT.iter_subs():
 miss_book = sorted(k for k in _BOOK if k not in names)
 if miss_book:
     raise SystemExit("推荐书表里有数据层不存在的概念名：%s" % miss_book[:10])
+_dup = {}
+for _t in (json.load(open(os.path.join(ROOT, "data", "cache", "marble", "topics.json"),
+                          encoding="utf-8")).get("topics") or []):
+    if _t.get("subject") == "Mathematics" and (_t.get("name") or "").strip():
+        _k = _t["name"].strip().lower()
+        _dup[_k] = _dup.get(_k, 0) + 1
+_nodm = []
+for _b, _br, _s in MT.iter_subs():
+    for _r in _s.get("concepts") or []:
+        _m = _r[3] if len(_r) > 3 else None
+        _mr = (_m or {}).get("mr") or {}
+        if _mr and _dup.get((_mr.get("n") or "").strip().lower(), 0) > 1 and not _mr.get("dm"):
+            _nodm.append(_r[0])
+if _nodm:
+    raise SystemExit("这些行挂了跨域重名的主题却没写 dm：%s" % _nodm[:8])
 print("推荐书：%d 行挂了「书」，未挂的 %d 行不写书名"
       % (len(_BOOK), counts["all"][3] - len(_BOOK)))
