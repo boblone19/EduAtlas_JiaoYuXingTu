@@ -564,7 +564,7 @@ def _tab_n(name):
     return (sum(r["n"] for r in SUB_ROWS.get(name, [])), len(HS_BY_SUB.get(name, [])))
 
 
-tabs = "".join('<button class="tab%s" data-t="s-%s">%s<i class="en">%s</i><i>3–15 岁 %d · 高中 %d</i></button>'
+tabs = "".join('<button class="tab%s" data-t="s-%s">%s<i class="en">%s</i><i>3–15 岁 %d · 14–18 岁 %d</i></button>'
                % (" on" if i == 0 else "", SLUG[sn], sn, esc(_sub_by_name[sn].get("en") or ""),
                   _tab_n(sn)[0], _tab_n(sn)[1])
                for i, sn in enumerate(SUB_ALL))
@@ -761,10 +761,15 @@ __TOKENS__
 </head>
 <body class="subj-math">
 <div class="wrap">
-  <p class="kicker">对照 · 人教版数学（一–九年级 ＋ 高中五册）× Marble taxonomy · 第二层</p>
+  <p class="kicker">对照 · 人教版数学（一–九年级 ＋ 高中五册）× Marble taxonomy · 3–18 岁</p>
   <h1>以 Marble 的概念为基准，不按年龄：__H1__</h1>
   <p class="lede">年龄只说明「什么时候教」，概念才说明「教没教」。基准是 Marble 每个领域里的
   <b>全部条目</b>，一条不切；然后逐条问我方：有没有？</p>
+  <p class="lede"><b>整页范围是 3–18 岁</b>：3–15 岁是 Marble 的基础带（__NH3__ 条，学前＋小学＋初中），
+  14–18 岁是高中带（__NHH__ 条，9–12 年级＋预科，其中 __NHH__ 条里 86 条只挂预科大纲锚）。
+  两带在 <b>14–15 岁有重叠</b>——同一段年龄，颗粒度不同、条目各是各，不重复计；
+  所以下面每张表都把两带<b>分两列数</b>，合起来 <b>683 条</b>。
+  注意「覆盖 / 概念化」只对 3–15 带算（高中带没有概念层），高中那几列只给四态和「有」的占比。</p>
   <p class="rule">判定四种，中间两态最重要：<b>有</b>＝我方有对应概念（可一条对多条）；
   <b>形有</b>＝教材里有这个内容，但概念层是空的（活动页、开篇、练习里）——
   <b>这是我们自己的洞，不是教材的</b>；<b>学前有</b>＝教材不编、但《3—6岁儿童学习与发展指南》
@@ -774,7 +779,7 @@ __TOKENS__
   <a href="marble.html?s=sci">marble.html</a> 第 ②③④ 块。</p>
 
   <h2>12 个子分支走到哪<span class="n">3–15 岁 __NH3__ 条 · 14–18 岁 __NHH__ 条</span></h2>
-  <table class="ov2"><thead><tr><th>子分支（<code>math-taxonomy</code> 的树）</th><th class="ct">3–15 条</th><th class="ct">其中小学段</th><th class="ct">覆盖</th><th class="ct">概念化</th><th class="ct">14–18 条</th><th class="ct">高中 有·形有·初中·无</th><th class="ct">高中覆盖</th></tr></thead>
+  <table class="ov2"><thead><tr><th>子分支（<code>math-taxonomy</code> 的树）</th><th class="ct">3–15 岁条</th><th class="ct">其中小学段</th><th class="ct">覆盖</th><th class="ct">概念化</th><th class="ct">14–18 岁条</th><th class="ct">高中 有·形有·初中·无</th><th class="ct">高中覆盖</th></tr></thead>
   <tbody>__OVER__</tbody></table>
   <p class="sub">一级单元是<b>我方 12 个子分支</b>（<code>docs/math-taxonomy.md</code> 那棵树），
   不是 Marble 的 12 个域：Marble 的「代数」仍只对应初等代数，但「算术」那 6 个域（数数与基数、
@@ -795,7 +800,7 @@ __SECS__
 
   <footer>
     <h2>Marble 12 域 × 我方 12 子分支<span class="n">对照账本：域没丢，只是进了节</span></h2>
-    <table class="ov3"><thead><tr><th>Marble 域</th><th>落在子分支</th><th class="ct">3–15 条</th><th class="ct">覆盖</th><th class="ct">概念化</th></tr></thead>
+    <table class="ov3"><thead><tr><th>Marble 域</th><th>落在子分支</th><th class="ct">3–15 岁条</th><th class="ct">覆盖</th><th class="ct">概念化</th></tr></thead>
     <tbody>__CROSS__</tbody></table>
     基准：Marble <a href="https://github.com/withmarbleapp/os-taxonomy">os-taxonomy</a> v1，
     Mathematics 各 domain 全部条目（含 6 岁前）。判定表 <code>data/derived/marble_coverage.json</code>
