@@ -337,6 +337,22 @@ def _text_block(b: dict, e) -> str:
     return _pinyin_block(b, e)
 
 
+def _pages_label(pgs_int: list[int]) -> str:
+    """把连续页码压成区间：p35–p37、p41。"""
+    if not pgs_int:
+        return ""
+    runs: list[list[int]] = []
+    for n in pgs_int:
+        if runs and n == runs[-1][-1] + 1:
+            runs[-1].append(n)
+        else:
+            runs.append([n])
+    bits = []
+    for r in runs:
+        bits.append(f"p{r[0]}–p{r[-1]}" if len(r) > 1 else f"p{r[0]}")
+    return "、".join(bits)
+
+
 def text_page(p: dict, book_id: str, parent_href: str, addl_href: str | None, addl_label: str | None = None) -> str:
     """文字课文旧版页：正文按原书行序排拼音+汉字，附词语、生字田字格与重绘插图。"""
     e = html.escape
@@ -347,15 +363,10 @@ def text_page(p: dict, book_id: str, parent_href: str, addl_href: str | None, ad
     pgs_int = [int(x) for x in pgs if x is not None]
     if org.get("printed_pages"):
         pgs_int = [int(x) for x in org["printed_pages"]]
-    if len(pgs_int) > 1 and pgs_int == list(range(pgs_int[0], pgs_int[-1] + 1)):
-        prange = f"p{pgs_int[0]}–p{pgs_int[-1]}"
-    elif len(pgs_int) > 1:
-        prange = "、".join(f"p{x}" for x in pgs_int)
-    else:
-        prange = f"p{pgs_int[0]}" if pgs_int else ""
+    prange = _pages_label(pgs_int)
     out = [STYLE, '<div class="lp">']
     out.append(
-        f'<div class="lp-tag"><b>旧版对照</b><span>{e(doc)} · 印刷 {e(prange)}</span>'
+        f'<div class="lp-tag"><b>{e(p.get("tag") or "旧版对照")}</b><span>{e(doc)} · 印刷 {e(prange)}</span>'
         '<i>据原版式重排重绘</i></div>'
     )
     for part in parts:
@@ -373,15 +384,17 @@ def text_page(p: dict, book_id: str, parent_href: str, addl_href: str | None, ad
             )
         for b in part.get("blocks") or []:
             out.append(_text_block(b, e))
-    links = [f'<a href="{e(parent_href)}">对照现行教材 {e(p.get("parent") or "")} →</a>']
+    links = []
+    if parent_href:
+        links.append(f'<a href="{e(parent_href)}">对照现行教材 {e(p.get("parent") or "")} →</a>')
     if addl_href:
         links.append(f'<a href="{e(addl_href)}" target="_blank" rel="noopener">{e(addl_label or "配套练习纸")} →</a>')
     desc = p.get("desc") or "照原页重排：正文按原书行序排拼音和汉字，生字用田字格，插图据原图构图重绘，不是原书扫描页。"
     out.append(
         '<div class="lp-foot">'
         f'<div><b>这页从哪来</b>　{e(doc)} 第 {e(prange)} 页。{e(desc)}</div>'
-        f'<div class="lp-links">{"".join(links)}</div>'
-        '</div>'
+        + (f'<div class="lp-links">{"".join(links)}</div>' if links else "")
+        + '</div>'
     )
     out.append('</div>')
     return "".join(out)
@@ -409,13 +422,14 @@ def build(book: str) -> None:
     sec_data["sections"] = [s for s in sec_data["sections"] if s.get("no") not in old_nos]
     for g in sec_data.get("toc") or []:
         g["items"] = [it for it in g.get("items") or [] if it.get("no") not in old_nos]
-    # 2) 逐页插到现行节后面
+    # 2) 逐页插到现行节后面（附录旧版选读没有 parent，用 after 指定插在 9.4 后面）
     cnt: dict[str, int] = {}
     for p in pages:
         no = p["sec_no"]
         parent = str(p.get("parent") or "")
+        after = str(p.get("after") or parent)
         fn = f"{book}-{no.replace('.', '-')}.html"
-        parent_fn = f"{book}-{parent.replace('.', '-')}.html"
+        parent_fn = f"{book}-{parent.replace('.', '-')}.html" if parent else ""
         prac = p.get("practice") or {}
         addl_href = (f"addl-print.html?v=sec#{prac['id']}" if prac.get("id") else None)
         addl_label = (f"配套练：{prac['label']}" if prac.get("label") else None)
@@ -429,26 +443,28 @@ def build(book: str) -> None:
             "no_read": True,
             "blocks": [{"kind": "raw", "html": body}],
         }
-        # 找父节在 sections / toc 里的位置
-        si = next((i for i, s in enumerate(sec_data["sections"]) if s.get("no") == parent), None)
+        # 找父节（或附录锚点）在 sections / toc 里的位置
+        si = next((i for i, s in enumerate(sec_data["sections"]) if s.get("no") == after), None)
         if si is None:
-            raise SystemExit(f"{book}: 找不到父节 {parent}（{no} 要挂在它后面）")
+            raise SystemExit(f"{book}: 找不到父节 {after}（{no} 要挂在它后面）")
         # 同一父节下有多页（2.3.1–2.3.4）时按顺序往后排，不把前一页挤到后面
-        off = cnt.get(parent, 0)
+        off = cnt.get(after, 0)
         sec_data["sections"].insert(si + 1 + off, sec)
         placed = False
         for g in sec_data.get("toc") or []:
             for k, it in enumerate(g.get("items") or []):
-                if it.get("no") == parent:
-                    g["items"].insert(k + 1 + off, {"no": no, "title": p["title"], "href": fn,
-                                                    "legacy": True, "parent": parent})
+                if it.get("no") == after:
+                    entry = {"no": no, "title": p["title"], "href": fn}
+                    if parent:
+                        entry.update({"legacy": True, "parent": parent})
+                    g["items"].insert(k + 1 + off, entry)
                     placed = True
                     break
             if placed:
                 break
         if not placed:
-            raise SystemExit(f"{book}: 左栏目录里找不到父节 {parent}（{no} 插不进去）")
-        cnt[parent] = off + 1
+            raise SystemExit(f"{book}: 左栏目录里找不到 {after}（{no} 插不进去）")
+        cnt[after] = off + 1
     # 3) 左栏组头的课数按现行条目重算：旧版对照是收在主课下面的参考页，不算新课
     for g in sec_data.get("toc") or []:
         if str(g.get("em") or "").endswith("课"):
