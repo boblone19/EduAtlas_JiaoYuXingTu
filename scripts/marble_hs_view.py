@@ -750,7 +750,7 @@ def section_curric(cnmap, d):
 .hsb details.el li{font-size:11.8px;color:#3c4657;line-height:1.85}
 
 </style>"""]
-    h.append('<h2>高中 · 课标 %d 条 ＋ 选修 A–E %d 条 → Marble %d 条 → 我方 %d 节 %d 条 '
+    h.append('<h2>G9–G12 ＋ 预科 · 课标 %d 条 ＋ 选修 A–E %d 条 → Marble %d 条 → 我方 %d 节 %d 条 '
              '<span class="n">课标层已补</span></h2>'
              % (st["cn"]["total"], (el or {}).get("counts", {}).get("items", 0),
                 st["mtx"]["total"], d["mine"]["sections"], d["mine"]["goals"]))
@@ -833,7 +833,7 @@ def section_curric(cnmap, d):
     none_t = [t for t in cnmap["topics"] if t.get("rel") == "none"]
     h.append('<h3>表 C · Marble 有、课标没要求 %d 条<span>按原因分三类，不是一律「该补」</span></h3>'
              % len(none_t))
-    h.append('<p class="lead">义务教育已覆盖（%d）＝初中讲过、高中课标不再列；课程体系不同（%d）＝'
+    h.append('<p class="lead">义务教育已覆盖（%d）＝七–九年级讲过、课标不再列；课程体系不同（%d）＝'
              '矩阵、线性规划这类中国课标不设；课标没这条要求（%d）＝Marble 多切出来的。'
              '三类都<b>按课标口径不补</b>，但第三类可以借它的颗粒度回头看我方概念的粗细。'
              '「我方节」一列也照给：这 %d 条里有 %d 条在判域表里被具体的节点名领走——'
