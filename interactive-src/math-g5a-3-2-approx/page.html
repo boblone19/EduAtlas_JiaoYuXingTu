@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>例6 商的近似数 · 去尾法与进一法 · 互动课件（五年级上册 3.2）</title>
+<style>
+:root{--blue:#4f46e5;--teal:#0f766e;--amber:#b45309;--red:#dc2626;--green:#15803d;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}
+body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;box-shadow:0 8px 24px rgba(13,148,136,.18);}
+.head h1{margin:0 0 6px;font-size:23px;letter-spacing:.5px;}
+.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s;}
+.tab:hover{background:#f0fdfa;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 4px 12px rgba(15,118,110,.3);}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;box-shadow:0 4px 18px rgba(15,23,42,.05);}
+.panel.active{display:block;}
+.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:stretch;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px 8px 4px;min-width:0;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}
+.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}
+.scope .bt{color:#92400e;}
+.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;transition:.12s;line-height:1.5;}
+.opt:hover{border-color:var(--teal);background:#f0fdfa;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}
+.score{font-size:13px;color:var(--muted);margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;line-height:1.7;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;break-inside:avoid;border:none;box-shadow:none;}.head{box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>3.2 例 6 · 商的近似数：四舍五入、去尾法与进一法</h1>
+    <div class="sub">人教版五年级上册 · 教材第 35 页正文例题 ｜ 红小豆：32÷2.7 求单价 · 2.7÷0.8 分装瓶 ｜ 按问题需要选择取近似值的方法</div>
+  </div>
+  <div class="crumb">配套节页：《3.2 一个数除以小数》教材页（五年级上册） ｜ 本课件只做第 35 页例 6 与“做一做”情境；练习六与“小数应用”拓展纸件在课本 / 打印页完成</div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="panels"></div>
+  <div class="foot-note">EduAtlas 小学数学 · 五年级上册 · 3.2 例 6 商的近似数互动课件（自包含，无外部资源）<br>建议配合教材第 35 页使用；竖式书写与练习六请在课本上完成。</div>
+</div>
+
+<script>
+"use strict";
+const SVGNS="http://www.w3.org/2000/svg";
+const VB="32 160 936 440";
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,attrs){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},attrs||{}),parent);t.textContent=s;return t;}
+function mrect(parent,x,y,w,h,rx,fill,stroke,sw){return el("rect",{x,y,width:w,height:h,rx:rx||14,fill:fill||"#fbfcfe",stroke:stroke||"#e5e7eb","stroke-width":sw||1.5},parent);}
+function line(parent,x1,y1,x2,y2,stroke,sw,dash){return el("line",{x1,y1,x2,y2,stroke:stroke||"#94a3b8","stroke-width":sw||2,"stroke-dasharray":dash||""},parent);}
+function circle(parent,cx,cy,r,fill,stroke,sw){return el("circle",{cx,cy,r,fill:fill||"#fff",stroke:stroke||"#334155","stroke-width":sw||2},parent);}
+function estimateW(s,size){let w=0;for(const ch of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》]/.test(ch)?size:size*0.56;return w;}
+function wrapLines(s,maxW,size){
+  const tokens=s.match(/[0-9A-Za-z]+(?:[.．\-+×÷=≈…][0-9A-Za-z]+)*|[^\s0-9A-Za-z]|\s+/g)||[];
+  const noHead="，。、；：）】」’”";
+  const out=[];let l="";
+  for(const tk of tokens){
+    if(/^\s+$/.test(tk)){if(l&&!l.endsWith(" "))l+=" ";continue;}
+    if(estimateW(l+tk,size)>maxW&&l.trim()!==""){
+      if(noHead.includes(tk)){l+=tk;continue;}
+      out.push(l.replace(/\s+$/,""));l=tk;
+    }else l+=tk;
+  }
+  if(l.trim())out.push(l.replace(/\s+$/,""));
+  return out;
+}
+function wrapText(parent,s,x,y,maxW,lh,size,fill){
+  let yy=y;wrapLines(s,maxW,size).forEach(ln=>{txt(parent,x,yy,ln,{"font-size":size,fill});yy+=lh;});return yy;
+}
+function svgBtn(g,x,y,w,h,label,act,val,on,opts){
+  opts=opts||{};
+  const gg=el("g",{"data-act":act,style:"cursor:pointer"},g);
+  if(val!==undefined&&val!==null)gg.setAttribute("data-val",val);
+  const main=opts.main||"#0d9488",bd=opts.bd||"#5eead4",fg=opts.fg||"#0f766e";
+  mrect(gg,x,y,w,h,10,on?main:"#fff",on?main:bd,1.6);
+  txt(gg,x+w/2,y+h/2+(opts.fs||15.5)/2-1,label,{"font-size":opts.fs||15.5,"font-weight":700,fill:on?"#fff":fg,"text-anchor":"middle"});
+  return gg;
+}
+function vtxt(g,x,y,s,size,fill,weight,anchor){
+  return txt(g,x,y,s,{"font-size":size||19,fill:fill||"#1f2937","font-weight":weight||700,"text-anchor":anchor||"middle"});
+}
+
+const STEPS=[
+ {tab:"1 情境三问",title:"活动 1 · 同一袋红小豆，三个问题",pill:"先辨问题 · 再选方法",
+  desc:"妈妈用 32 元买了一袋 2.7 kg 的红小豆，又要把它分装到每瓶可装 0.8 kg 的密封瓶里。同一情境，三个问题分别该怎样取近似值？点“下一步”逐个揭开。",
+  tips:"先弄清问题问的是“大约多少钱”“能装满几瓶”，还是“需要几个瓶才能装完”，再决定取近似值的方法。",expr:"问题不同，取近似值的方法也不同",
+  ruleTitle:"三种取近似值的方法",rule:"①求钱数一般用四舍五入法，精确到“分”（两位小数）；②求“可以装满几瓶”，剩下的不够一瓶要舍去，用去尾法；③求“需要准备几个瓶才能装完”，剩下的也要一个瓶，用进一法。",
+  scope:"对应教材第 35 页例 6 情境。同页“做一做”（25 m 丝带、每个礼盒用 1.5 m）在活动 3 核对；练习六与“小数应用”拓展纸件保持纸笔。"},
+ {tab:"2 钱数·四舍五入",title:"活动 2 · 每千克大约多少元（四舍五入）",pill:"精确到分 · 看第三位",
+  desc:"32 ÷ 2.7 除不尽，钱数一般精确到“分”，也就是保留两位小数。怎样用四舍五入法取近似值？",
+  tips:"保留两位小数，要看小数部分第三位：第三位是 0–4 舍去，是 5–9 向前一位进 1。",expr:"11.851… → 11.85（第三位是 1，舍去）",
+  ruleTitle:"四舍五入法",rule:"保留两位小数表示精确到百分位（分）。32÷2.7=11.851851…，第三位小数是 1（小于 5），把后面的数舍去，得 11.85 元。",
+  scope:"对应教材第 35 页例 6 第一问。人民币通常精确到分；若题目要求保留一位小数，则看第二位小数再四舍五入。"},
+ {tab:"3 装瓶·去尾与进一",title:"活动 3 · 装满几瓶与装完需几瓶",pill:"去尾法 · 进一法",
+  desc:"2.7 ÷ 0.8 = 3.375（瓶）。“可以装满几瓶”和“需要准备几个瓶才能装完”，答案一样吗？结合瓶子图看一看。",
+  tips:"“装满”只算完整的瓶，用去尾法；“装完”要把剩下的也装下，用进一法。",expr:"装满 3 瓶（去尾） · 装完需 4 瓶（进一）",
+  ruleTitle:"去尾法与进一法",rule:"2.7÷0.8=3.375：能装满 3 瓶，余下 0.3 kg 不够再装满一瓶，去尾得 3；但要全部装完，余下的 0.3 kg 也需要 1 个瓶，进一得 4。",
+  scope:"对应教材第 35 页例 6 第二问与“做一做”。丝带 25÷1.5=16.666…，包装礼盒只能取整数个，余下丝带不够一个礼盒，用去尾法得 16 个。"},
+ {tab:"4 小结核对",title:"活动 4 · 方法选择与核对",pill:"四舍五入 · 去尾 · 进一",
+  desc:"回顾三种取近似值的方法，完成 4 题核对；答错可点正确项继续。",
+  tips:"先判断问题类型，再选方法：钱数四舍五入，“最多/装满”去尾，“至少/装完”进一。",expr:"看清问的是哪一种“几个”",
+  ruleTitle:"本节知识网络",rule:"①四舍五入：按要求保留位数，看下一位决定舍或入；②去尾法：无论尾数多大都舍去，用于“最多能做/装满几个”；③进一法：无论尾数多小都向前进 1，用于“至少需要几个容器/车辆”。",
+  scope:"小结覆盖第 35 页例 6 与“做一做”。练习六、人民币外币兑换与分段计费等在“小数应用”拓展纸件和课本练习中完成。"}
+];
+
+const state={step:0,score:0,picks:{},s1:0,s2:0,s3:0};
+
+const QUIZ=[
+ {q:"32÷2.7=11.851851…，每千克红小豆大约多少元（精确到分）？",opts:["11.85 元","11.86 元","11.8 元","11.852 元"],ans:0,why:"精确到分要保留两位小数，看第三位是 1，小于 5 舍去，得 11.85 元。"},
+ {q:"2.7÷0.8=3.375，问“可以装满几瓶”，应取（ ）。",opts:["3 瓶（去尾法）","4 瓶（进一法）","3.375 瓶","3.4 瓶（四舍五入）"],ans:0,why:"“装满”只算完整的瓶，0.375 瓶不够满一瓶，尾数舍去，得 3 瓶。"},
+ {q:"要把 2.7 kg 红小豆全部装完，需要准备（ ）个瓶子。",opts:["3 个","4 个","3.375 个","5 个"],ans:1,why:"3 瓶只能装 2.4 kg，剩下 0.3 kg 还要 1 个瓶，用进一法得 4 个。"},
+ {q:"一根 25 m 长的丝带，每包装一个礼盒用 1.5 m，最多可以包装（ ）个礼盒。",opts:["16 个","17 个","16.67 个","15 个"],ans:0,why:"25÷1.5=16.666…，剩下的丝带不够再包一个礼盒，用去尾法得 16 个。"}
+];
+
+const tabsEl=document.getElementById("tabs"),panelsEl=document.getElementById("panels");
+STEPS.forEach((s,i)=>{
+ const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.dataset.step=i;
+ b.addEventListener("click",()=>{state.step=i;render();});tabsEl.appendChild(b);
+ const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panelsEl.appendChild(p);
+});
+
+function render(){
+ [...tabsEl.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panelsEl.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);
+ panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const goal=document.createElement("p");goal.className="goal";goal.textContent=s.desc;panel.appendChild(goal);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet",role:"img","aria-label":s.title});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ drawCanvas(svg,state.step);
+ drawRight(side,state.step);
+ if(state.step===3)drawQuiz(panel);
+}
+
+function drawCanvas(g,i){
+ mrect(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);
+ txt(g,64,202,STEPS[i].title.replace(/^活动 \d · /,""),{"font-size":21,"font-weight":700,fill:"#0f172a"});
+ if(i===0)drawS1(g);
+ if(i===1)drawS2(g);
+ if(i===2)drawS3(g);
+ if(i===3)drawS4(g);
+}
+
+function stemCard(g,text){mrect(g,60,224,544,42,10,"#ffffff","#99f6e4",1.5);txt(g,78,252,text,{"font-size":17.5,"font-weight":800,fill:"#0f766e"});}
+function bottomBar(g,text,ok,color){
+ const bd=color||"#99f6e4",bg=ok?"#f0fdf4":"#f0fdfa",fg=ok?"#166534":"#0f766e";
+ mrect(g,60,538,544,46,10,bg,bd,1.4);
+ const lines=wrapLines(text,512,14.5);
+ const ys=lines.length>1?[557,575]:[567];
+ lines.slice(0,2).forEach((ln,i)=>txt(g,76,ys[i],ln,{"font-size":14.5,"font-weight":700,fill:fg}));
+}
+function ctrlCard(g,title,sub){
+ const kx=628,ky=222,kw=288,kh=358;
+ mrect(g,kx,ky,kw,kh,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,kx+18,ky+32,title,{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ if(sub)wrapText(g,sub,kx+18,ky+54,kw-36,19,13,"#0f766e");
+ return {kx,ky,kw,kh};
+}
+function stepList(g,x,y,steps,ph,gap){
+ steps.forEach((s,k)=>{
+  const done=k<=ph;
+  circle(g,x+9,y-5,9,done?"#0d9488":"#fff",done?"#0d9488":"#99f6e4",1.6);
+  txt(g,x+9,y-1,done?"✓":"",{"font-size":12,"font-weight":800,fill:"#fff","text-anchor":"middle"});
+  txt(g,x+27,y,s,{"font-size":13.5,fill:done?"#115e59":"#94a3b8","font-weight":done?700:500});
+  y+=gap;
+ });
+}
+function nextBtn(g,kx,ky,kw,ph,total,act){
+ const label=ph>=total?"重新演示":"下一步（"+(ph+1)+"/"+total+"）";
+ svgBtn(g,kx+18,ky+62,kw-36,44,label,act,null,ph>=total,{main:ph>=total?"#b45309":"#0d9488",bd:"#5eead4",fg:"#0f766e",fs:15});
+}
+function pill(g,xRight,y,text,bg,bd,fg){
+ const w=estimateW(text,13)+24,h=28,x=xRight-w;
+ mrect(g,x,y,w,h,14,bg,bd,1.4);
+ txt(g,x+w/2,y+19,text,{"font-size":13,"font-weight":800,fill:fg,"text-anchor":"middle"});
+ return {x,w};
+}
+
+/* ============ S1 情境三问 ============ */
+function drawS1(g){
+ stemCard(g,"例 6：32 元买 2.7 kg 红小豆，再分装到每瓶 0.8 kg 的瓶");
+ const ph=state.s1;
+ const rows=[
+  {q:"每千克红小豆大约多少元？",sub:"32 ÷ 2.7，钱数通常精确到“分”",tag:ph>=1?"四舍五入":"？",bg:"#f0fdfa",bd:"#5eead4",fg:"#0f766e",on:ph>=1},
+  {q:"可以装满几瓶？",sub:"2.7 ÷ 0.8 = 3.375，只数完整的瓶",tag:ph>=2?"去尾法":"？",bg:"#fffbeb",bd:"#fcd34d",fg:"#b45309",on:ph>=2},
+  {q:"需要准备几个瓶子才能装完？",sub:"剩下的 0.3 kg 也要装下",tag:ph>=3?"进一法":"？",bg:"#fef2f2",bd:"#fca5a5",fg:"#dc2626",on:ph>=3}
+ ];
+ rows.forEach((r,k)=>{
+  const y=276+k*78;
+  mrect(g,60,y,544,70,12,r.on?r.bg:"#ffffff",r.on?r.bd:"#e2e8f0",1.6);
+  circle(g,88,y+35,15,r.on?r.bd:"#e2e8f0","none",0);
+  txt(g,88,y+41,String(k+1),{"font-size":16,"font-weight":800,fill:r.on?"#fff":"#94a3b8","text-anchor":"middle"});
+  txt(g,114,y+30,r.q,{"font-size":15.5,"font-weight":800,fill:r.on?"#1f2937":"#64748b","text-anchor":"start"});
+  txt(g,114,y+53,r.sub,{"font-size":12.5,fill:"#64748b","text-anchor":"start"});
+  pill(g,588,y+21,r.tag,r.on?r.bg:"#f8fafc",r.on?r.bd:"#cbd5e1",r.on?r.fg:"#94a3b8");
+ });
+ bottomBar(g,ph>=3?"同一情境，问题不同：钱用四舍五入，装满用去尾，装完用进一。":"点右侧“下一步”，先看三个问题分别该用哪种方法。",ph>=3,ph>=3?"#86efac":"#99f6e4");
+ const {kx,ky,kw}=ctrlCard(g,"分步辨认","");
+ nextBtn(g,kx,ky,kw,ph,3,"s1next");
+ stepList(g,kx+18,ky+128,["问单价 · 四舍五入","问装满 · 去尾法","问装完 · 进一法"],ph,34);
+ mrect(g,kx+18,ky+250,kw-36,92,10,"#ffffff","#99f6e4",1.3);
+ wrapText(g,"先判断问题要的是“大约值”“最多几个”还是“至少几个”，再选方法。",kx+32,ky+274,kw-64,20,13,"#115e59");
+}
+
+/* ============ S2 四舍五入求单价 ============ */
+function drawS2(g){
+ stemCard(g,"第一问：每千克红小豆大约多少元？");
+ const ph=state.s2;
+ // 算式卡
+ mrect(g,60,276,544,58,12,"#ffffff","#99f6e4",1.5);
+ txt(g,78,312,"32 ÷ 2.7 =",{"font-size":19,"font-weight":800,fill:"#1f2937","text-anchor":"start"});
+ txt(g,200,312,ph>=1?"11.851851…（元/千克）":"？",{"font-size":19,"font-weight":800,fill:ph>=1?"#0f766e":"#cbd5e1","text-anchor":"start"});
+ // 取近似卡
+ mrect(g,60,342,544,96,12,"#f0fdfa","#5eead4",1.6);
+ txt(g,78,368,"保留两位小数 · 精确到“分”",{"font-size":14,"font-weight":800,fill:"#0f766e","text-anchor":"start"});
+ txt(g,78,400,ph>=2?"11.851… ≈ 11.85（元）":"先算出商，再看第三位小数",{"font-size":21,"font-weight":900,fill:ph>=2?"#166534":"#94a3b8","text-anchor":"start"});
+ if(ph>=3){
+  txt(g,78,425,"第三位是 1，1＜5，把后面的数舍去 → 11.85",{"font-size":13.5,"font-weight":700,fill:"#0f766e","text-anchor":"start"});
+ }else{
+  txt(g,78,425,"四舍五入：第三位 0–4 舍去，5–9 进 1",{"font-size":13.5,fill:"#64748b","text-anchor":"start"});
+ }
+ // 结论卡
+ mrect(g,60,446,544,72,12,"#ffffff","#cbd5e1",1.4);
+ txt(g,78,473,"人民币一般精确到分",{"font-size":15,"font-weight":800,fill:"#92400e","text-anchor":"start"});
+ wrapText(g,"钱数保留两位小数；若题目要求保留一位小数，则看第二位小数再四舍五入。",78,495,508,19,13.5,"#374151");
+ bottomBar(g,ph>=3?"32÷2.7≈11.85 元：四舍五入到分，看第三位是 1，舍去。":"提示：点“下一步”，先求商再取近似值。",ph>=3);
+ const {kx,ky,kw}=ctrlCard(g,"分步演示","");
+ nextBtn(g,kx,ky,kw,ph,3,"s2next");
+ stepList(g,kx+18,ky+128,["列式求商","保留两位小数","看第三位舍入","得到 11.85 元"],ph,32);
+ mrect(g,kx+18,ky+272,kw-36,72,10,"#ffffff","#99f6e4",1.3);
+ wrapText(g,"“分”是人民币最小常用单位，所以单价通常保留两位小数。",kx+32,ky+294,kw-64,20,13,"#115e59");
+}
+
+/* ============ S3 去尾 / 进一 装瓶 ============ */
+function bottle(g,x,y,w,h,level,liquid,on,stroke){
+ const capH=11;
+ mrect(g,x+w*0.30,y,w*0.40,capH,2,"#94a3b8","#64748b",1);
+ const bx=x,by=y+capH+2,bw=w,bh=h-capH-2;
+ if(level>0.01){
+  const lh=Math.max(5,(bh-7)*Math.min(1,level));
+  mrect(g,bx+4,by+bh-4-lh,bw-8,lh,3,liquid,"none",0);
+ }
+ mrect(g,bx,by,bw,bh,7,"none",on?stroke:"#cbd5e1",on?2.2:1.6);
+}
+function drawS3(g){
+ stemCard(g,"第二问：2.7 kg 红小豆，每瓶最多装 0.8 kg");
+ const ph=state.s3;
+ // 算式卡
+ mrect(g,60,276,544,50,12,"#ffffff","#99f6e4",1.5);
+ txt(g,332,308,ph>=1?"2.7 ÷ 0.8 = 3.375（瓶）":"先算：2.7 ÷ 0.8 = ?（瓶）",{"font-size":19,"font-weight":800,fill:ph>=1?"#0f766e":"#94a3b8","text-anchor":"middle"});
+ // 瓶子：4 个，总宽 4*84+3*30=426，sx=149
+ const bw=84,bh=100,gap=30,sx=149,by=338;
+ const levels=[1,1,1,ph>=3?0.375:0];
+ const fullOn=ph>=2, fourthOn=ph>=3;
+ for(let k=0;k<4;k++){
+  const x=sx+k*(bw+gap);
+  const isFourth=k===3;
+  const on=isFourth?fourthOn:fullOn;
+  const liquid=isFourth?"#f59e0b":"#2dd4bf";
+  const stroke=isFourth?"#d97706":"#0d9488";
+  bottle(g,x,by,bw,bh,levels[k],liquid,on,stroke);
+  // 瓶下标签
+  let lab="0.8 kg";
+  if(k===3)lab=ph>=3?"剩 0.3 kg":"第 4 瓶";
+  txt(g,x+bw/2,by+bh+22,lab,{"font-size":12.5,"font-weight":700,fill:isFourth?(ph>=3?"#b45309":"#94a3b8"):(fullOn?"#0f766e":"#94a3b8"),"text-anchor":"middle"});
+ }
+ // 对比两卡
+ const cy=466,ch=64;
+ // 去尾卡
+ mrect(g,60,cy,266,ch,12,ph>=2?"#fffbeb":"#f8fafc",ph>=2?"#fcd34d":"#e2e8f0",1.6);
+ txt(g,76,cy+24,"装满几瓶 → 去尾法",{"font-size":14,"font-weight":800,fill:ph>=2?"#b45309":"#94a3b8","text-anchor":"start"});
+ txt(g,76,cy+49,ph>=2?"3 瓶（0.375 瓶不够满）":"待揭示",{"font-size":14.5,"font-weight":900,fill:ph>=2?"#92400e":"#cbd5e1","text-anchor":"start"});
+ // 进一卡
+ mrect(g,338,cy,266,ch,12,ph>=3?"#fef2f2":"#f8fafc",ph>=3?"#fca5a5":"#e2e8f0",1.6);
+ txt(g,354,cy+24,"装完需几瓶 → 进一法",{"font-size":14,"font-weight":800,fill:ph>=3?"#dc2626":"#94a3b8","text-anchor":"start"});
+ txt(g,354,cy+49,ph>=3?"4 瓶（剩 0.3 kg 也要 1 瓶）":"待揭示",{"font-size":14.5,"font-weight":900,fill:ph>=3?"#991b1b":"#cbd5e1","text-anchor":"start"});
+ bottomBar(g,ph>=3?"3.375 瓶：装满去尾得 3，全部装完进一得 4。":"点“下一步”，看 3.375 瓶怎样变成两个不同的整数。",ph>=3,ph>=3?"#fca5a5":"#99f6e4");
+ const {kx,ky,kw}=ctrlCard(g,"分步演示","");
+ nextBtn(g,kx,ky,kw,ph,3,"s3next");
+ stepList(g,kx+18,ky+128,["算出 3.375 瓶","满瓶 3 个 · 去尾","剩余也要瓶 · 进一","对比两种问法"],ph,32);
+ mrect(g,kx+18,ky+272,kw-36,72,10,"#ffffff","#99f6e4",1.3);
+ wrapText(g,"“最多/装满”用去尾；“至少/装完”用进一。",kx+32,ky+294,kw-64,20,13,"#115e59");
+}
+
+/* ============ S4 知识网络 ============ */
+function drawS4(g){
+ mrect(g,48,222,372,358,14,"#f0fdfa","#99f6e4",1.5);
+ txt(g,64,250,"三种取近似值的方法",{"font-size":17,"font-weight":800,fill:"#0f766e"});
+ const nets=[
+  {t:"① 四舍五入",d:"按要求保留位数，看下一位：0–4 舍，5–9 入。用于钱数等一般近似。",c:"#0f766e",bg:"#ffffff",bd:"#99f6e4"},
+  {t:"② 去尾法",d:"无论尾数多大都舍去。用于“最多能做几个、能装满几瓶”。",c:"#b45309",bg:"#fffbeb",bd:"#fcd34d"},
+  {t:"③ 进一法",d:"无论尾数多小都向前进 1。用于“至少需要几个瓶、几辆车”。",c:"#dc2626",bg:"#fef2f2",bd:"#fca5a5"}
+ ];
+ nets.forEach((n,k)=>{
+  const y=266+k*100;
+  mrect(g,64,y,340,88,12,n.bg,n.bd,1.5);
+  txt(g,80,y+30,n.t,{"font-size":15.5,"font-weight":800,fill:n.c,"text-anchor":"start"});
+  wrapText(g,n.d,80,y+54,312,20,13.5,"#374151");
+ });
+ const cards=[
+  {t:"例 6 · 单价",d:"32÷2.7=11.851…≈11.85 元（四舍五入到分）。",c:"#0f766e",bg:"#f0fdfa",bd:"#99f6e4"},
+  {t:"例 6 · 装瓶",d:"2.7÷0.8=3.375：装满 3 瓶（去尾），装完需 4 瓶（进一）。",c:"#b45309",bg:"#fffbeb",bd:"#fcd34d"},
+  {t:"做一做 · 丝带",d:"25÷1.5=16.666…，最多包装 16 个礼盒（去尾）。",c:"#dc2626",bg:"#fef2f2",bd:"#fca5a5"}
+ ];
+ cards.forEach((cc2,k)=>{
+  const y=222+k*124;
+  mrect(g,436,y,480,112,14,cc2.bg,cc2.bd,1.6);
+  txt(g,458,y+32,cc2.t,{"font-size":18,"font-weight":800,fill:cc2.c,"text-anchor":"start"});
+  wrapText(g,cc2.d,458,y+58,440,21,14.5,"#374151");
+ });
+}
+
+/* ================= 右栏 HTML ================= */
+function drawRight(side,i){
+ const s=STEPS[i];
+ const rule=document.createElement("div");rule.className="box rule";
+ rule.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";
+ side.appendChild(rule);
+ const scope=document.createElement("div");scope.className="box scope";
+ scope.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";
+ side.appendChild(scope);
+ const tip=document.createElement("div");tip.className="box";
+ tip.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p><p style='color:#0f766e;font-weight:700'>"+s.expr+"</p>";
+ side.appendChild(tip);
+}
+
+/* ================= 测验 ================= */
+function drawQuiz(panel){
+ const qb=document.createElement("div");qb.className="quiz";
+ const qtitle=document.createElement("div");qtitle.className="q";
+ qtitle.textContent="随堂核对（4 题，答完显示得分；可反复修改）";qb.appendChild(qtitle);
+ QUIZ.forEach((item,qi)=>{
+   const qd=document.createElement("div");qd.style.marginBottom="14px";
+   const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+item.q;qd.appendChild(qq);
+   const opts=document.createElement("div");opts.className="opts";
+   item.opts.forEach((op,oi)=>{
+     const b=document.createElement("button");b.className="opt";b.textContent=op;b.dataset.q=qi;b.dataset.o=oi;
+     b.addEventListener("click",()=>answer(qi,oi,opts,qd));
+     opts.appendChild(b);
+   });
+   qd.appendChild(opts);
+   const fb=document.createElement("div");fb.className="feedback";fb.dataset.fb=qi;qd.appendChild(fb);
+   qb.appendChild(qd);
+ });
+ const score=document.createElement("div");score.className="score";score.id="score";
+ score.textContent="当前得分："+state.score+" / 4（选择答案后即时反馈）";
+ qb.appendChild(score);
+ panel.appendChild(qb);
+}
+function answer(qi,oi,opts,qd){
+ const item=QUIZ[qi];const fb=qd.querySelector("[data-fb]");
+ [...opts.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;
+   if(k===item.ans)b.classList.add("correct");
+   if(k===oi&&oi!==item.ans)b.classList.add("wrong");
+   if(k!==item.ans)b.disabled=true;
+ });
+ if(oi===item.ans){
+   if(state.picks[qi]===undefined)state.score++;
+   state.picks[qi]=oi;fb.className="feedback good";fb.style.color="#15803d";fb.textContent="✓ 答对了。"+item.why;
+ }else{
+   state.picks[qi]=oi;fb.className="feedback bad";fb.style.color="#dc2626";fb.textContent="再想一想。提示："+item.why;
+ }
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4（答错可点正确项继续）";
+}
+
+/* ================= 事件委托 ================= */
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");
+ if(!b)return;
+ const a=b.dataset.act;
+ if(a==="s1next"){state.s1=state.s1>=3?0:state.s1+1;render();}
+ else if(a==="s2next"){state.s2=state.s2>=3?0:state.s2+1;render();}
+ else if(a==="s3next"){state.s3=state.s3>=3?0:state.s3+1;render();}
+});
+
+render();
+</script>
+</body>
+</html>
