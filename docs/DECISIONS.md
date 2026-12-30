@@ -18220,3 +18220,19 @@ K-9 那三行用 514 条里的 Coordinates (age 8+)／Coordinates in All Four Qu
 **坑**：① 单元序号与名字之间是私有区字符 `\ue010` 而非「．」，不先剥 PUA 就漏 4 个单元（B 类「模型」3 个、C 类「逻辑推理初步」5 个整段），条数从 135 变 151；② 专题抬头 12.4pt 比正文 23.1pt 小，「越大越是标题」会一个专题都认不出；③ `extract_curriculum_std_hs.py` 被 import 时已把 stdout 换成 utf-8 wrapper，再包一层会在退出时 close 掉 buffer（`I/O operation on closed file`），只能 `reconfigure`；④ 只截页面片段目检时，body 里另起的第二个 `<style>` 会被丢掉，必须把全文 style 搬进 head（D-745 踩过，这次又踩，脚本 `E:\Temp\marble-skin\cut_de.py` 已改成自动搬）；⑤ 表 D 主题列沿用了 `.basis`，而 `.hsb .basis` 带着 `white-space:nowrap`（那是给中文编号用的），1440px 下看不出问题，1000px 窄窗里长英文主题名直接压到「域」列上——补 `.hsb table.tD .basis{white-space:normal;overflow-wrap:anywhere}` 才折行（`2f583fe3c`）。
 
 **影响面**：`scripts/extract_curriculum_std_hs_elective.py`、`scripts/author_cn_hs_elective_map.py`、`scripts/marble_hs_view.py`、`data/derived/curriculum_std_hs_elective.json`、`data/derived/cn_hs_elective_map.json`、`output/web/marble-curriculum.html`、`docs/marble-curriculum-map.md`、`docs/DECISIONS.md`。未 push。
+
+## D-748 三件补账：概念表微积分五行补选修页码、覆盖率页给 6 条挂「课标全无」灰标、表 E 补学分（2026-12-30）
+
+**背景**：D-747 把选修 A–E 抽完、表 D、表 E 立起来之后，还有三处口径没合上：① 数学结构页概念表里微积分的五行只溯到人教（选必二），读者看不出「极限、定积分这些课标其实写在选修 A 类里」；② 覆盖率页那 6 条「三套课标都没有」和别的「无」长得一样，看不出「课标根本没这块要求」与「教材没编」的区别；③ 表 E 只有条数没有学分，可学分是这几类课最直接的差别（A、B 两类各 6 学分，D 类 4 学分）。
+
+**做法**：
+
+- **① 概念表补选修出处**（`scripts/math_taxonomy.py`、`scripts/build_math_taxonomy_page.py`）：概念行第四格 dict 新增可选键 `el`（选修课标单元 + 页码），渲染成行下第三行小字「选修 …」，色 `#4b6b52`（沿用冷纸皮的绿灰，和教材出处灰、Marble 蓝灰区分开）。微积分五行各补一条：平均变化率→数列极限、函数极限（p60，ε-N／ε-δ）；导数几何意义、求导法则、单调极值→导数与微分（p61，严格定义／复合函数求导／拉格朗日中值定理）；定积分与累积→定积分（p61–62，牛顿-莱布尼茨公式，B 类同题 p67 只到直观）。微分方程三行反过来标「A、B 类都没有」，免得读者以为只是没抄。
+- **② 覆盖率页挂灰标**（`scripts/marble_hs_view.py`）：`nokb_codes()` 读 `cn_hs_elective_map.json` 里 verdict=no 的 6 个 code，`rows_table()` 在条目名后加一枚虚线小签「课标全无」（`cursor:help`，title 写「必修、选必、选修 A–E 都没有这条要求——不是教材没编，是课标就没写」）。逐条表前加一段导语说明这 6 条的来历与含义；md 同步一句。
+- **③ 表 E 补学分**（`scripts/extract_curriculum_std_hs_elective.py`、`scripts/marble_hs_view.py`）：抽取脚本加人写 `CREDITS` 字典（A：微积分 2.5／空间向量与代数 2／概率与统计 1.5；B：2／1／2／1；C、D 每专题同值）与 `CREDIT_NOTE` 类级短句，输出 `classes[].credit`（类合计）、`classes[].creditNote`、`topics[].credit`。页面表 E 加第 3 列「学分」（类合计，`title` 挂类级口径原话），折叠清单的 summary 与每个专题行也带学分；E 类写「— · 课标不给学分」。
+
+**读数**：概念表 8 处选修小字（微积分 5 + 微分方程 3），页 96,113 字节；覆盖率页 6 枚灰标（代数 4：有理函数作图、无穷级数、幂级数、斜率场；几何 2：反三角方程、极坐标），页 257,407 字节，96 处节页链接断链 0；课标页表 E 学分 6／6／6／4／—，页 424,376 字节，474 处链接 113 唯一点断链 0；学分合计与课标原话一致（A、B 均 6，C 6，D 4）。
+
+**坑**：① 数学结构页的自检原来写死「有第四格就必须有 src」，纯选修行（定积分、微分方程三行）本来就没有教材出处，直接被拦下——改成「src 或 el 至少一样」，错误文案也换成两项并列；② 片段目检脚本 `cut_de.py` 读的是缓存 `hs_curr.html`，没重跑 `unhide_hs.py curr` 就会看到上一轮的旧表（第一次截出来的表 E 还没有学分列，误判了一阵）；③ 为找构建入口顺手跑了 `build_marble_compare.py`，它把 `docs/marble-compare.md` 的粒度换算率刷成了 1.91（数据侧另有 191→190 的变动，与本次无关），已 `git checkout` 回滚，不留无主改动；④ 表 E 由 5 列变 6 列，CSS 的 `nth-child` 定宽要一起补第 6 列，否则「条」列会被挤成不定宽。
+
+**影响面**：`scripts/math_taxonomy.py`、`scripts/build_math_taxonomy_page.py`、`scripts/extract_curriculum_std_hs_elective.py`、`scripts/marble_hs_view.py`、`data/derived/curriculum_std_hs_elective.json`、`output/web/math-taxonomy.html`、`output/web/marble-cover.html`、`output/web/marble-curriculum.html`、`docs/marble-coverage.md`、`docs/marble-curriculum-map.md`、`docs/DECISIONS.md`。未 push。

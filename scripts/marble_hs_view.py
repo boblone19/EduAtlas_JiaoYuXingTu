@@ -30,7 +30,7 @@ TOPICS = os.path.join(ROOT, "data", "marble_hs", "topics_hs.json")
 MAPHS = os.path.join(ROOT, "data", "derived", "marble_map_hs.json")
 # 课标条目 ↔ 我方节的直接对位账本（scripts/author_cn_hs_sections.py 产出，D-742）
 SECS_LEDGER = os.path.join(ROOT, "data", "derived", "cn_hs_sections.json")
-# 选修 A–E 类：课标条目（scripts/extract_curriculum_std_hs_elective.py 产出，D-746）
+# 选修 A–E 类：课标条目（scripts/extract_curriculum_std_hs_elective.py 产出，D-747）
 ELECTIVE = os.path.join(ROOT, "data", "derived", "curriculum_std_hs_elective.json")
 # 表 C 那批「课标没要求」逐条对到选修单元的账本（scripts/author_cn_hs_elective_map.py）
 ELECT_MAP = os.path.join(ROOT, "data", "derived", "cn_hs_elective_map.json")
@@ -103,6 +103,19 @@ MANUAL = {
 
 def _load(p):
     return json.load(io.open(p, encoding="utf-8"))
+
+
+_NOKB = None
+
+
+def nokb_codes():
+    """「三套课标都没有」的 6 条：必修、选必、选修 A–E 都判无（账本 verdict=no，D-747 表 D）。
+    逐条表里给这几条挂一个灰色标记，好把「课标没这条要求」和「课标根本没这块内容」分开。"""
+    global _NOKB
+    if _NOKB is None:
+        em = _load(ELECT_MAP) if os.path.exists(ELECT_MAP) else {}
+        _NOKB = set(e["code"] for e in (em.get("entries") or []) if e.get("verdict") == "no")
+    return _NOKB
 
 
 def build():
@@ -201,6 +214,10 @@ CSS = """
 .hsb .st-form{background:#fbf1e2;color:#b0741f}
 .hsb .st-junior{background:#e7f3ee;color:#2f7d5f}
 .hsb .st-none{background:#f2f3f5;color:#8a8d96}
+/* 「课标三套都没有」灰标：虚线、无底色，跟四态色块区分开，不与状态混淆 */
+.hsb .nokb{display:inline-block;margin-left:5px;padding:0 5px;border:1px dashed #c6cad2;
+  border-radius:3px;font-size:10.4px;line-height:1.5;color:#8d8f97;vertical-align:1px;
+  white-space:nowrap;cursor:help}
 .hsb .secs{color:#3c4657}
 .hsb a.secs{color:inherit;text-decoration:none;border-bottom:1px solid #dfe3ea}
 .hsb a.secs:hover{color:#1e63b0;border-bottom-color:#1e63b0}
@@ -258,11 +275,15 @@ def rows_table(rows):
     h = ['<table><thead><tr><th>Marble 条目</th><th class="ct">年龄</th>'
          '<th class="ct">判定</th><th>我方最近的节</th><th class="ct">来源</th>'
          '</tr></thead><tbody>']
+    nokb = nokb_codes()
     for r in rows:
-        h.append('<tr><td>%s</td><td class="ct num">%s</td>'
+        mark = (' <span class="nokb" title="必修、选必、选修 A–E 都没有这条要求——'
+                '不是「教材没编」，是「课标就没写」">课标全无</span>'
+                if r["code"] in nokb else "")
+        h.append('<tr><td>%s%s</td><td class="ct num">%s</td>'
                  '<td class="ct"><span class="st st-%s">%s</span></td>'
                  '<td>%s</td><td class="basis">%s</td></tr>'
-                 % (_esc(r["name"]), _age(r["age"]), r["state"], STATE_CN[r["state"]],
+                 % (_esc(r["name"]), mark, _age(r["age"]), r["state"], STATE_CN[r["state"]],
                     _secs_cell(r), _esc(r["basis"])))
     h.append('</tbody></table>')
     return "".join(h)
@@ -289,6 +310,12 @@ def section(d, mode="tab", lead=None):
              '某节的 why 点了它的名，<b>人工对位</b>是判域没点到、按教材实况补判的。'
              '课标那一层（高中课标 157 条 → Marble → 我方节）在 '
              '<a href="marble-curriculum.html">marble-curriculum.html</a> 页尾。</p>')
+    h.append('<p class="lead">条目名后带 <span class="nokb">课标全无</span> 的 %d 条，是课标三套都没写过的：'
+             '必修、选必之外又逐条对过选修 A–E 的 151 条，仍无一单元认领（账本 '
+             '<code>cn_hs_elective_map.json</code> verdict=no，明细见课标页表 D）。'
+             '所以这 %d 条的「无」不是「教材没编」，是「课标根本没这块要求」——'
+             '补编要另起选修或校本，不在必修/选必的活里。</p>'
+             % (len(nokb_codes()), len(nokb_codes())))
     for dom in d["domains"]:
         c = dom["counts"]
         h.append('<h3>%s<span>它 %d · 我 %d 节 %d 条 · 有 %d／形有 %d／初中已编 %d／无 %d</span></h3>'
@@ -451,7 +478,9 @@ def section_curric(cnmap, d):
 .hsb table.tE th:nth-child(1),.hsb table.tE td:nth-child(1){width:60px}
 .hsb table.tE th:nth-child(3),.hsb table.tE td:nth-child(3),
 .hsb table.tE th:nth-child(4),.hsb table.tE td:nth-child(4),
-.hsb table.tE th:nth-child(5),.hsb table.tE td:nth-child(5){width:64px}
+.hsb table.tE th:nth-child(5),.hsb table.tE td:nth-child(5),
+.hsb table.tE th:nth-child(6),.hsb table.tE td:nth-child(6){width:64px}
+.hsb table.tE td.cr{color:#4b6b52;cursor:help}
 .hsb details.el{margin:6px 0 0}
 .hsb details.el summary{cursor:pointer;color:#1e63b0;font-size:12.4px;line-height:1.9}
 .hsb details.el ul{margin:4px 0 2px 20px;padding:0}
@@ -621,25 +650,35 @@ def section_curric(cnmap, d):
                  '（<code>scripts/extract_curriculum_std_hs_elective.py</code>），不并进上面那 %d 条。'
                  'Marble 的高中带（9–12 年级 / 预科）没有对手，所以这批<b>不进覆盖率换算</b>，'
                  '只在这里立着：给表 D 当依据，给概念表回看「大学先修这一段课标怎么写」。'
-                 'E 类是学校自选课程，课标只给课程名录，没有内容要求条目。</p>'
+                 'E 类是学校自选课程，课标只给课程名录，没有内容要求条目。'
+                 '<b>学分列取自课标原话</b>（每「类」说明句里写着）：A 类三个专题 2.5／2／1.5，'
+                 'B 类四个专题 2／1／2／1，C、D 类每专题同值，E 类不给学分。学分只说明这门课多重，'
+                 '不参与条数或覆盖率计算。</p>'
                  % st["cn"]["total"])
         h.append('<table class="tE"><thead><tr><th class="ct">类</th><th>它给谁（课标原话）</th>'
-                 '<th class="ct">专题</th><th class="ct">单元</th><th class="ct">条</th>'
-                 '</tr></thead><tbody>')
+                 '<th class="ct">学分</th><th class="ct">专题</th><th class="ct">单元</th>'
+                 '<th class="ct">条</th></tr></thead><tbody>')
         for cl in el["classes"]:
             note = (cl.get("note") or "").strip()
             # 课标原话常常一句跨行被切断，只取第一个逗号前那一截，读起来是完整的
             note = note.split("，")[0].rstrip("、")
-            h.append('<tr><td class="ct"><b>%s 类</b></td><td class="tx">%s</td>'
+            cr = cl.get("credit")
+            h.append('<tr><td class="ct"><b>%s 类</b></td>'
+                     '<td class="tx" title="%s">%s</td>'
+                     '<td class="ct num cr"%s>%s</td>'
                      '<td class="ct num">%d</td><td class="ct num">%d</td><td class="ct num">%d</td></tr>'
-                     % (cl["letter"], _esc(note[:64]) or "—",
+                     % (cl["letter"],
+                        _esc(cl.get("creditNote") or ""), _esc(note[:64]) or "—",
+                        ' title="%s"' % _esc(cl.get("creditNote") or ""),
+                        ("%g" % cr) if cr else "—",
                         len(cl["topics"]), cl["units"], cl["items"]))
         h.append('</tbody></table>')
 
         h.append('<p class="lead">各专题的单元清单（点开看类里的分工）：</p>')
         for cl in el["classes"]:
             if not cl["topics"]:
-                h.append('<details class="el"><summary>%s 类 · 只有课程清单（无内容要求条目）</summary>'
+                h.append('<details class="el"><summary>%s 类 · 只有课程清单（无内容要求条目）'
+                         '· 课标不给学分</summary>'
                          '<ul>%s</ul></details>'
                          % (cl["letter"],
                             "".join("<li>%s</li>" % _esc(s) for s in el.get("catalogE") or [])))
@@ -648,17 +687,20 @@ def section_curric(cnmap, d):
             lis = []
             for t in cl["topics"]:
                 names = [u for u in us if u["topic"] == t["name"]]
-                lis.append("<li><b>%s</b>（%d 单元 / %d 条）：%s</li>"
+                lis.append("<li><b>%s</b>（%d 单元 / %d 条%s）：%s</li>"
                            % (_esc(t["name"]), t["units"], t["items"],
+                              (" / %g 学分" % t["credit"]) if t.get("credit") else "",
                               "、".join("%s（%d）" % (_esc(u["name"]),
                                                       len([i for i in el["items"]
                                                            if i["cls"] == cl["letter"]
                                                            and i["topic"] == t["name"]
                                                            and i["unit"] == u["no"]]))
                                        for u in names)))
-            h.append('<details class="el"><summary>%s 类 · %d 专题 / %d 单元 / %d 条</summary>'
+            h.append('<details class="el"><summary>%s 类 · %s%d 专题 / %d 单元 / %d 条</summary>'
                      '<ul>%s</ul></details>'
-                     % (cl["letter"], len(cl["topics"]), cl["units"], cl["items"], "".join(lis)))
+                     % (cl["letter"],
+                        ("%g 学分 · " % cl["credit"]) if cl.get("credit") else "",
+                        len(cl["topics"]), cl["units"], cl["items"], "".join(lis)))
     h.append('<p class="lead">逐条覆盖判定（谁领走哪条、我方 113 节归 6 个域）在 '
              '<a href="marble-cover.html#hs">marble-cover.html</a> 的「高中 9–12 年级 / 预科」一带；'
              '本节只做课标这一层。表里每个「我方节」都点得进节页，没对应页的退成纯文字。</p></section>')
@@ -731,6 +773,9 @@ def md_section_curric(cnmap, d):
             "没有【内容要求】/【教学提示】/【学业要求】三段；E 类是学校自选课程，课标只给课程名录、"
             "没有内容要求条目。这批**不进覆盖率换算**——Marble 的高中带（9–12 年级 / 预科）没有对手。"
             % (el["counts"]["items"], el["counts"]["units"], el["counts"]["topics"]),
+            "学分（取课标原话，写在 elective JSON 的 classes[].credit / topics[].credit）："
+            "A 类 6（2.5／2／1.5）· B 类 6（2／1／2／1）· C 类 6（每专题 2）· D 类 4（每专题 1）· "
+            "E 类不给学分。学分只说明课程分量，不参与条数与覆盖率。",
             "",
         ]
         for i, s in enumerate(L):
@@ -759,6 +804,10 @@ def md_section(d):
     L.append("| **合计** | %d | %d | %d | %d | %d | %d | %d |"
              % (d["band"]["total"], d["mine"]["sections"], d["mine"]["goals"],
                 t["has"], t["form"], t["junior"], t["none"]))
+    nk = nokb_codes()
+    L.append("\n「课标全无」灰标 %d 条：必修、选必之外逐条对过选修 A–E 的 151 条，仍无单元认领"
+             "（账本 `data/derived/cn_hs_elective_map.json` verdict=no）。这几条的「无」是"
+             "**课标都没这块要求**，不是教材漏编。\n" % len(nk))
     L.append("\n判定来源：**判域点名**（`marble_map_hs.json` 某节 why 点到它）与 "
              "**人工对位**（判域未点到、按教材实况补判）。逐条判定表 "
              "`data/derived/marble_coverage_hs.json`，生成脚本 `scripts/marble_hs_view.py`。\n")

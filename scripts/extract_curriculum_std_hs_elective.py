@@ -41,6 +41,23 @@ except Exception:
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                    "data", "derived", "curriculum_std_hs_elective.json")
 
+# 学分：课标把学分写在每「类」的说明句里（全角数字、长句、跨行），不在 note 上做正则，
+# 人抄一份与之互为校对（note 原文照旧输出，页面上两处可对看）。键＝类 → {专题名: 学分}。
+CREDITS = {
+    "A": {"微积分": 2.5, "空间向量与代数": 2, "概率与统计": 1.5},
+    "B": {"微积分": 2, "空间向量与代数": 1, "应用统计": 2, "模型": 1},
+    "C": {"逻辑推理初步": 2, "数学模型": 2, "社会调查与数据分析": 2},
+    "D": {"美与数学": 1, "音乐中的数学": 1, "美术中的数学": 1, "体育运动中的数学": 1},
+}
+# 类级一句话（页面上直接印，避免把学分只留在一个数字里说不清口径）
+CREDIT_NOTE = {
+    "A": "按专题给：微积分 2.5、空间向量与代数 2、概率与统计 1.5",
+    "B": "按专题给：微积分 2、空间向量与代数 1、应用统计 2、模型 1",
+    "C": "每个专题 2 学分",
+    "D": "每个专题 1 学分",
+    "E": "学校自己开发或选用，课标不给学分",
+}
+
 START = "（三）选修课程"
 END = "（一）学业质量内涵"
 CLS = re.compile(r"^([犃犅犆犇犈]|[Ａ-Ｅ])类课程\s*$")
@@ -202,13 +219,19 @@ def main():
     classes = []
     for c in "ABCDE":
         ts = [t for t in topics if t["cls"] == c]
+        cr = CREDITS.get(c) or {}
+        tlist = []
+        for t in ts:
+            n = len([u for u in units if u["cls"] == c and u["topic"] == t["name"]])
+            k = len([i for i in items if i["cls"] == c and i["topic"] == t["name"]])
+            tlist.append({"no": t["no"], "name": t["name"], "units": n, "items": k,
+                          "credit": cr.get(t["name"])})
         classes.append({
             "letter": c,
             "note": class_note.get(c, ""),
-            "topics": [{"no": t["no"], "name": t["name"],
-                        "units": len([u for u in units if u["cls"] == c and u["topic"] == t["name"]]),
-                        "items": len([i for i in items if i["cls"] == c and i["topic"] == t["name"]])}
-                       for t in ts],
+            "credit": (round(sum(v for v in cr.values()), 1) if cr else None),
+            "creditNote": CREDIT_NOTE.get(c, ""),
+            "topics": tlist,
             "units": len([u for u in units if u["cls"] == c]),
             "items": len([i for i in items if i["cls"] == c]),
         })
@@ -245,15 +268,24 @@ def main():
     print("选修：条目 %d · 单元 %d · 专题 %d → %s"
           % (len(items), len(units), len(topics), OUT))
     for c in classes:
-        print("【%s 类】专题 %d / 单元 %d / 条目 %d  %s"
-              % (c["letter"], len(c["topics"]), c["units"], c["items"], c["note"][:34]))
+        print("【%s 类】专题 %d / 单元 %d / 条目 %d · 学分 %s  %s"
+              % (c["letter"], len(c["topics"]), c["units"], c["items"],
+                 ("%g" % c["credit"]) if c["credit"] else "—", c["note"][:30]))
         for t in c["topics"]:
-            print("    %s：%d 单元 / %d 条" % (t["name"], t["units"], t["items"]))
+            print("    %s：%d 单元 / %d 条%s"
+                  % (t["name"], t["units"], t["items"],
+                     ("· %g 学分" % t["credit"]) if t["credit"] else ""))
     empty = [u for u in units if not [i for i in items
                                       if i["cls"] == u["cls"] and i["topic"] == u["topic"]
                                       and i["unit"] == u["no"]]]
     short = [i for i in items if i["chars"] < 8]
     print("体检：空单元 %d · 短条目 %d · E 类清单 %d 行" % (len(empty), len(short), len(catalog)))
+    for c in classes:
+        cr = CREDITS.get(c["letter"]) or {}
+        names = set(t["name"] for t in c["topics"])
+        if cr and set(cr) != names:
+            print("  学分键不等专题名：%s 类 多 %s 少 %s"
+                  % (c["letter"], sorted(set(cr) - names), sorted(names - set(cr))))
     for u in empty[:10]:
         print("  空 %s %s %s" % (u["cls"], u["topic"], u["name"]))
     for i in short[:10]:

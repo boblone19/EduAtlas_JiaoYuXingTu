@@ -564,5 +564,8 @@ Marble 的高中段（14–18 岁，9–12 年级含预科）单列一带，不�
 | 数学思维（Mathematical Thinking） | 1 | 6 | 24 | 1 | 0 | 0 | 0 |
 | **合计** | 104 | 113 | 214 | 66 | 8 | 13 | 17 |
 
+「课标全无」灰标 6 条：必修、选必之外逐条对过选修 A–E 的 151 条，仍无单元认领（账本 `data/derived/cn_hs_elective_map.json` verdict=no）。这几条的「无」是**课标都没这块要求**，不是教材漏编。
+
+
 判定来源：**判域点名**（`marble_map_hs.json` 某节 why 点到它）与 **人工对位**（判域未点到、按教材实况补判）。逐条判定表 `data/derived/marble_coverage_hs.json`，生成脚本 `scripts/marble_hs_view.py`。
 
