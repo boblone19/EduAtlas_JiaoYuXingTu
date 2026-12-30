@@ -141,6 +141,12 @@ EXTRA_CSS = """
   margin: 20px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
 .grp-h b { font-size: 14.5px; color: #2f6b74; letter-spacing: .2px; }
 .grp-h span { font-size: 12px; color: var(--muted); }
+/* 学科内部再分子科（目前只有科学：物理 / 化学 / 生物 / 地球与太空 / 探究与技术） */
+.subh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px;
+  margin: 18px 0 4px; padding: 7px 0 0; border-top: 2px solid #d7ebdd; }
+.subh b { font-size: 13.5px; color: #3c7a55; letter-spacing: .2px; }
+.subh span { font-size: 11.8px; color: var(--muted); }
+.subh em { flex-basis: 100%; font-style: normal; font-size: 11.4px; color: #7b8479; line-height: 1.7; }
 /* 14–18 岁没有独立条目的域：不硬凑段摘要，写清内容去了哪个域 */
 .clucard.gone { background: #faf9f6; border-style: dashed; }
 .clucard.gone h4 span { color: #a08a6a; }
@@ -387,6 +393,30 @@ def band_block(title, note, cards, open_it=False):
 </details>""" % (" open" if open_it else "", title, note, "\n".join(cards))
 
 
+def sub_head(title, meta, domline):
+    """学科内部子科的小标题：比组标题轻一级，下面继续用 Grade 段折叠条。"""
+    return ('<div class="subh"><b>%s</b><span>%s</span><em>%s</em></div>'
+            % (E(title), E(meta), E(domline)))
+
+
+def bands_of(items, bpre, cov_by_id, me=False):
+    """把一批条目按 PreK–G8 四段切开，段内按起点年龄 → 终点年龄 → 域 → 名排。"""
+    out = []
+    for lo, hi, grade in BANDS:
+        grp = [t for t in items if lo <= t["ageRangeStart"] <= hi]
+        if not grp:
+            continue
+        cards = []
+        for t in sorted(grp, key=lambda x: (x["ageRangeStart"], x["ageRangeEnd"], x["domain"], x["name"])):
+            zh = MZ.zh(t["name"])
+            pre = (bpre.get(t["id"]) or [])[:2]
+            cards.append(base_card(t, pre, cov_by_id.get(t["id"]), zh, me=me))
+        end = max(t["ageRangeEnd"] for t in grp)
+        out.append(band_block("%s · %d 条" % (grade, len(grp)),
+                              "起点 %d–%d 岁 · 段内条目最晚读到 %d 岁 · 按起点年龄升序" % (lo, hi, end), cards))
+    return out
+
+
 def main():
     base_topics = read(CACHE / "topics.json")["topics"]
     base_names = {t["id"]: t["name"] for t in base_topics}
@@ -417,6 +447,16 @@ def main():
     for cfg in SUBJECTS:
         ext_cfg.setdefault(cfg["subject"], []).append(cfg)
 
+    # 科学：Marble 原表只到 domain，没有物理/化学/生物字段。这份映射是我方把 20 个域归到 5 个子科，
+    # 只用于页面分块显示，条数仍以 topics.json 为准（下面有两条断言守着）
+    SCI = read(DERIVED / "marble_science_split.json")
+    sci_key_of_dom = {d["name"]: b["key"] for b in SCI["blocks"] for d in b["domains"]}
+    sci_topics = [t for t in base_topics if t["subject"] == "Science"]
+    assert all(t["domain"] in sci_key_of_dom for t in sci_topics), \
+        "科学有域没进 marble_science_split.json：%s" % sorted({t["domain"] for t in sci_topics} - set(sci_key_of_dom))
+    assert sum(b["topicCount"] for b in SCI["blocks"]) == len(sci_topics), \
+        "科学五子科条数与 topics.json 不一致"
+
     nav, secs, printed = [], [], {}
     n_base_all = n_ext_all = 0
     for subj in SUBJ_ORDER:
@@ -430,8 +470,13 @@ def main():
         # 科头（条数交给下面两个组标题，这里只说域、年龄与接续位置，不重复）
         ages = sorted({t["ageRangeStart"] for t in bts})
         doms = sorted({t["domain"] for t in bts})
-        meta_bits = ["%d 个域 · 起点 %d–%d 岁 · 条目终点到 %d 岁"
-                     % (len(doms), min(ages), max(ages), max(t["ageRangeEnd"] for t in bts))] if bts else []
+        meta_bits = []
+        if bts:
+            dom_txt = "%d 个域" % len(doms)
+            if subj == "Science":
+                dom_txt = "%d 个域 → 5 个子科（%s）" % (len(doms), " / ".join(b["cn"] for b in SCI["blocks"]))
+            meta_bits.append("%s · 起点 %d–%d 岁 · 条目终点到 %d 岁"
+                             % (dom_txt, min(ages), max(ages), max(t["ageRangeEnd"] for t in bts)))
         if cfgs:
             meta_bits.append("Marble 没编到 14–18 岁，这一段是我们补的")
         else:
@@ -449,19 +494,26 @@ def main():
         if bts:
             blocks.append(grp_head("Marble 原表 · PreK–G8 · %d 条" % len(bts),
                                    "Marble 自己编的那部分原样搬来、一个字没改；按条目起点归段，段内按起点年龄从低到高排"
-                                   "（起点相同的再按终点年龄，同域的挨在一起），同一条会横跨两三段"))
-        for lo, hi, grade in BANDS:
-            grp = [t for t in bts if lo <= t["ageRangeStart"] <= hi]
-            if not grp:
-                continue
-            cards = []
-            for t in sorted(grp, key=lambda x: (x["ageRangeStart"], x["ageRangeEnd"], x["domain"], x["name"])):
-                zh = MZ.zh(t["name"])
-                pre = (bpre.get(t["id"]) or [])[:2]
-                cards.append(base_card(t, pre, cov_by_id.get(t["id"]), zh, me=(subj == "Mathematics")))
-            end = max(t["ageRangeEnd"] for t in grp)
-            blocks.append(band_block("%s · %d 条" % (grade, len(grp)),
-                                     "起点 %d–%d 岁 · 段内条目最晚读到 %d 岁 · 按起点年龄升序" % (lo, hi, end), cards))
+                                   "（起点相同的再按终点年龄，同域的挨在一起），同一条会横跨两三段"
+                                   + ("；科学按子科分成 5 块——Marble 原表只有域、没有分科，归并口径见页底"
+                                      if subj == "Science" else "")))
+        if subj == "Science" and bts:
+            # 科学：先按 5 个子科分块，每块内再按 Grade 段折叠
+            for b in SCI["blocks"]:
+                sub = [t for t in bts if sci_key_of_dom[t["domain"]] == b["key"]]
+                if not sub:
+                    continue
+                ages2 = sorted({t["ageRangeStart"] for t in sub})
+                blocks.append(sub_head(
+                    "科学 · " + b["cn"],
+                    "%d 条 · 条目覆盖 %d–%d 岁"
+                    % (len(sub), ages2[0], max(t["ageRangeEnd"] for t in sub)),
+                    "原表这块来自 %d 个域：%s"
+                    % (len(b["domains"]), "、".join("%s %d" % (DOMCN.get(d["name"], d["name"]), d["topicCount"])
+                                                   for d in b["domains"]))))
+                blocks.extend(bands_of(sub, bpre, cov_by_id))
+        else:
+            blocks.extend(bands_of(bts, bpre, cov_by_id, me=(subj == "Mathematics")))
 
         # 组二：扩展层（G9–G12 ＋ 大学预科）；一门科可能有多个 cfg（Science 的物理/化学/生物）
         ext_blocks = []
@@ -487,8 +539,12 @@ def main():
             ext_n += len(topics)
             label_cn = c["title"].replace(" Grade 9-12", "")
             label_cn = SUBJCN.get(label_cn, label_cn)
-            head = "逐条卡 · %d 条" % len(topics) if subj == "Mathematics" \
-                else "逐条卡 · %s · %d 条" % (label_cn, len(topics))
+            if subj == "Mathematics":
+                head = "逐条卡 · %d 条" % len(topics)
+            elif subj == "Science":
+                head = "科学 · %s · %d 条" % (label_cn, len(topics))
+            else:
+                head = "逐条卡 · %s · %d 条" % (label_cn, len(topics))
             ext_blocks.append(band_block(head, "14–18 岁 · 按起点年龄升序 · Marble 没有这一段，我们按同一套字段补的", cards))
 
         if cfgs:
@@ -569,7 +625,10 @@ def main():
   <p class="lede" style="margin-top:26px">数据层 ODbL-1.0、文字层 CC-BY-SA-4.0。AP 单元编号属公开大纲事实，
      条目短名由我们自写，不复制 College Board 原文。详见 NOTICE 与 docs/marble-hs-*.md。
      同一批点也在 <a href="map3d-pair.html">双星系</a> 上；覆盖口径的算法与逐条判定见
-     <a href="marble-cover.html">覆盖账本</a>，课标逐条对位见 <a href="marble-curriculum.html">课标对位表</a>。</p>
+     <a href="marble-cover.html">覆盖账本</a>，课标逐条对位见 <a href="marble-curriculum.html">课标对位表</a>。
+     科学那 5 个子科（物理 / 化学 / 生物 / 地球与太空 / 探究与技术）是我们按 Marble 的 20 个域归并的——
+     原表只到域这一级、没有分科字段，所以每块标题都把所辖的域列了出来，映射见
+     data/derived/marble_science_split.json。</p>
   <div class="section-title"><a href="index.html">← 全部科目</a> · <a href="map3d-pair.html">双星系</a>
     · <a href="marble-cover.html">覆盖账本（PreK–AP）</a> · <a href="marble-curriculum.html">课标对位表</a></div>
 </div>
