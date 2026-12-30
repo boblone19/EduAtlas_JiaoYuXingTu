@@ -429,7 +429,7 @@ CSS = """
     font-size:14.5px;line-height:1.68;-webkit-font-smoothing:antialiased}
   a{color:var(--brand);text-decoration:none}
   a:hover{text-decoration:underline}
-  .wrap{max-width:1560px;margin:0 auto;padding:30px 20px 64px}
+  .wrap{max-width:none;margin:0;padding:30px 20px 64px}
   .top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;
     padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:26px}
   .top .kicker{margin:0;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
@@ -513,8 +513,8 @@ CSS = """
   .subc h4{margin:0 0 4px;font-size:13.8px;font-weight:600;display:flex;
     align-items:center;gap:7px;line-height:1.5}
   .subc h4 i{font-style:normal;font-weight:400;font-size:10.6px;color:var(--muted)}
-  .subc p.sb{margin:0 0 5px;max-width:88ch;font-size:12.2px;color:#4a4a52;font-family:var(--kai);line-height:1.72}
-  .subc p.sd{margin:0;max-width:88ch;font-size:11.9px;color:#6a6a72;font-family:var(--kai);line-height:1.74}
+  .card p.sb,.subc p.sb{margin:0 0 5px;max-width:900px;font-size:12.2px;color:#4a4a52;font-family:var(--kai);line-height:1.72}
+  .card p.sd,.subc p.sd{margin:0;max-width:900px;font-size:11.9px;color:#6a6a72;font-family:var(--kai);line-height:1.74}
 
   .covers{margin:7px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px}
   .covers .lbl{margin:0 4px 0 0;display:inline}
