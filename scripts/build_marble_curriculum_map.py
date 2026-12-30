@@ -531,7 +531,7 @@ td{padding:7px 10px;border-bottom:1px solid rgba(0,0,0,.05);vertical-align:top;l
 <h1>课标内容要求 <span style="color:#c9ccd4">↔</span> Marble 数学条目</h1>
 <p class="lede">课标要什么、Marble 切到哪、教材编没编——三边对齐才知道「该不该补」。这张表里
 课标 %d 条逐个给出命中教材概念（含命中词，可复核）、能落到哪些 Marble 条目，以及判定。
-<b>G9–12＋预科段在页尾单独一节</b>：课标 157 条（必修＋选择性必修）→ Marble 104 条 → 我方 113 节。</p>
+<b>G9–12＋大学预科段在页尾单独一节</b>：课标 157 条（必修＋选择性必修）→ Marble 104 条 → 我方 113 节。</p>
 <p class="rule">桥只有一条：课标条目 —术语→ 教材概念 —人工判定→ Marble 条目。
 所以「Marble 无」的意思是<b>教材概念层没落到 Marble 条目</b>，不等于 Marble 真没有；
 Marble 那边 state=has 才算教材真的编了。</p>

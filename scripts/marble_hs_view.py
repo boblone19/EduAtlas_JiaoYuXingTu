@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""G9–G12＋预科带：Marble 9–12 年级（14–18 岁，含预科）169 条 ↔ 我方高中数学（人教A版五册 113 节 214 条）。
+"""G9–G12＋大学预科带：Marble 9–12 年级（14–18 岁，含大学预科）169 条 ↔ 我方高中数学（人教A版五册 113 节 214 条）。
 
-为什么要单独做一张表：Marble 的G9–G12＋预科带和 3–15 岁那 514 条不是同一个池子——
-它按年级排出这些条目（D-759 预科细条目并入前是 104 条），我方的五册是 2019 课标教材，两边颗粒度、深浅都不同，
+为什么要单独做一张表：Marble 的G9–G12＋大学预科带和 3–15 岁那 514 条不是同一个池子——
+它按年级排出这些条目（D-759 大学预科细条目并入前是 104 条），我方的五册是 2019 课标教材，两边颗粒度、深浅都不同，
 所以不并进 514 条那张覆盖率表，也不参与 1.22 那类换算率，只单列一带来比。
 
 判定沿用四个状态，但「学前有」换成「G7–G9 已编」：
@@ -101,7 +101,7 @@ MANUAL = {
     "Polar Coordinates and Polar Curves": ("none", []),
     "Vector-Valued Functions and Motion in the Plane": ("form", ["g1b:6.4"]),
     "Expected Payoff and Fair Decisions": ("has", ["g2c:7.3.1"]),
-    # ===== 预科细条目（D-759）：人教A版五册逐条判域 =====
+    # ===== 大学预科细条目（D-759）：人教A版五册逐条判域 =====
     # 导数族在选必二第五章，空间向量族在选必一第一章，计数族在选必三第六章；
     # 定积分、级数、极坐标/参数方程、矩阵、二阶导与中值定理在 2019 版五册里不列，
     # 判 none 不硬凑；教材出现记号但没有对应节的判 form。
@@ -175,7 +175,7 @@ MANUAL = {
 
 # ---------------------------------------------------------------- 六个零条目域
 # Marble 上游这 6 个域本身就是**早期闭域**（D-735 实测：计数止 9 岁、数学思维止 12 岁、
-# 测量/分数/乘除/加减止 13 岁、比与比例止 14 岁），G9–G12＋预科带一条都没有。这不是数据缺口——
+# 测量/分数/乘除/加减止 13 岁、比与比例止 14 岁），G9–G12＋大学预科带一条都没有。这不是数据缺口——
 # 它们的高中形态被 12 域里的其他域以别的名义收下了，逐域点名到具体条目，不新造重复概念。
 # (域, 中文, 上游止于几岁, 收下它的条目 id, 对应 CCSS 高中码族, 一句话)
 CROSS_DOMAINS = [
@@ -336,7 +336,7 @@ def build():
         rows.append({
             "code": t["id"], "name": n, "domain": t["domain"],
             # track：带 ccss-math 高中码的算「教材带」（人教A版五册该管），
-            # 只挂预科大纲锚的算「预科带」（五册本就不编，判 none 是超纲不是漏编，D-759）。
+            # 只挂大学预科大纲锚的算「大学预科带」（五册本就不编，判 none 是超纲不是漏编，D-759）。
             "track": "hs" if any(x.startswith("ccss-math:") for x in t["standards"]) else "pre",
             "domain_cn": DOMAIN_CN.get(t["domain"], t["domain"]),
             "type": t.get("type"), "centrality": t.get("centrality"),
@@ -389,9 +389,9 @@ def build():
                       "codes": codes, "why": why})
     return {
         "version": 1,
-        "note": "Marble 9–12 年级（14–18 岁，含预科）%d 条 ↔ 我方人教A版五册；" % len(rows) +
+        "note": "Marble 9–12 年级（14–18 岁，含大学预科）%d 条 ↔ 我方人教A版五册；" % len(rows) +
                 "四态 has/form/junior/none；不并进 514 条那张表、不参与换算率。",
-        "band": {"label": "G9–G12 ＋ 预科", "age": [14, 18], "total": len(rows),
+        "band": {"label": "G9–G12 ＋ 大学预科", "age": [14, 18], "total": len(rows),
                  "hs": sum(1 for r in rows if r["track"] == "hs"),
                  "pre": sum(1 for r in rows if r["track"] == "pre")},
         "totals": tot,
@@ -400,7 +400,7 @@ def build():
         "domains": doms,
         "crossdomains": {
             "note": "Marble 上游这 6 个域本身就是早期闭域（计数止 9 岁、测量/分数/乘除/加减止 13 岁、"
-                    "比与比例止 14 岁），G9–G12＋预科带 0 条；它们的高中形态被 12 域里别的域以别的名义收下，"
+                    "比与比例止 14 岁），G9–G12＋大学预科带 0 条；它们的高中形态被 12 域里别的域以别的名义收下，"
                     "逐域点名到具体条目（D-762），不新造重复概念。",
             "rows": cross},
         "rows": rows,
@@ -511,12 +511,12 @@ def rows_table(rows):
 
 
 def cross_table(d):
-    """六个零条目域：G9–G12＋预科带 0 条，但内容收在别的域——逐域点名，不新造重复条目（D-762）。"""
+    """六个零条目域：G9–G12＋大学预科带 0 条，但内容收在别的域——逐域点名，不新造重复条目（D-762）。"""
     cd = d.get("crossdomains") or {}
     rows = cd.get("rows") or []
     if not rows:
         return ""
-    h = ['<h3>六个零条目域：G9–G12＋预科带 0 条，内容收在别的域<span>跨域点名，不新造概念</span></h3>']
+    h = ['<h3>六个零条目域：G9–G12＋大学预科带 0 条，内容收在别的域<span>跨域点名，不新造概念</span></h3>']
     h.append('<p class="lead">%s</p>' % _esc(cd["note"]))
     h.append('<table><thead><tr><th>域</th><th class="ct">上游止于</th><th class="ct">高中形态</th><th class="ct">收在</th><th>是什么<span class="basis">（课标码 / 点名条目）</span></th></tr></thead><tbody>')
     for r in rows:
@@ -535,13 +535,13 @@ def css():
 
 
 def section_sub(d, sub, rows):
-    """一个子分支里的G9–G12＋预科带：不再单独成 tab，直接挂在该子分支节内（D-763）。"""
+    """一个子分支里的G9–G12＋大学预科带：不再单独成 tab，直接挂在该子分支节内（D-763）。"""
     if not rows:
         return ""
     c = {k: sum(1 for r in rows if r["state"] == k) for k in STATE_ORDER}
     pre = sum(1 for r in rows if r["track"] == "pre")
-    h = ['<div class="hsb"><h3>G9–G12 ＋ 预科<span>%d 条 · 有 %d／形有 %d／G7–G9 已编 %d／无 %d</span></h3>' % (len(rows), c["has"], c["form"], c["junior"], c["none"])]
-    h.append('<p class="lead">这 %d 条按<b>我方节</b>归到「%s」：%d 条直接对应五册里的节、%d 条对的是G7–G9 已编节，其余按概念族点名（明细在 <code>marble_hs_view.py</code> 的 HS_SUB）。其中 %d 条挂的是预科大纲锚（AP 微积分 AB/BC、IB 数学 AA HL 这类单元码），人教A版五册本就不编到那一层；这一撮里判「无」的按<b>超纲</b>算，不是漏编。</p>' % (len(rows), _esc(sub), sum(1 for r in rows if r["sections"]), c["junior"], pre))
+    h = ['<div class="hsb"><h3>G9–G12 ＋ 大学预科<span>%d 条 · 有 %d／形有 %d／G7–G9 已编 %d／无 %d</span></h3>' % (len(rows), c["has"], c["form"], c["junior"], c["none"])]
+    h.append('<p class="lead">这 %d 条按<b>我方节</b>归到「%s」：%d 条直接对应五册里的节、%d 条对的是G7–G9 已编节，其余按概念族点名（明细在 <code>marble_hs_view.py</code> 的 HS_SUB）。其中 %d 条挂的是大学预科大纲锚（AP 微积分 AB/BC、IB 数学 AA HL 这类单元码），人教A版五册本就不编到那一层；这一撮里判「无」的按<b>超纲</b>算，不是漏编。</p>' % (len(rows), _esc(sub), sum(1 for r in rows if r["sections"]), c["junior"], pre))
     h.append(rows_table(rows))
     h.append('</div>')
     return "".join(h)
@@ -551,15 +551,15 @@ def section(d, mode="tab", lead=None):
     """mode=tab：给 marble-cover.html 用的隐藏区块（配 tab 按钮）；mode=direct：给课标对位页用的常显区块。"""
     hidden = ' hidden' if mode == "tab" else ''
     h = ['<section id="hs" class="hsb dom"%s>' % hidden, CSS]
-    h.append('<h2>G9–G12 ＋ 预科<span class="n">它 %d 条 · 我 %d 节 %d 条</span></h2>'
+    h.append('<h2>G9–G12 ＋ 大学预科<span class="n">它 %d 条 · 我 %d 节 %d 条</span></h2>'
              % (d["band"]["total"], d["mine"]["sections"], d["mine"]["goals"]))
     if lead:
         h.append('<p class="lead">%s</p>' % lead)
     else:
-        h.append('<p class="lead">这一带拿 Marble 的 <b>%d 条</b>（14–18 岁，G9–G12 ＋ 预科）逐条问我方'
+        h.append('<p class="lead">这一带拿 Marble 的 <b>%d 条</b>（14–18 岁，G9–G12 ＋ 大学预科）逐条问我方'
                  '<b>人教A版五册</b>（人教A版 2019，113 节 214 条）。它<b>不并进上面的 514 条</b>——'
                  '两带年龄、颗粒度都不同，也不参与 1.22 那类换算率，只单列。</p>' % d["band"]["total"])
-    h.append('<p class="lead">这 %d 条里 <b>%d 条只挂预科大纲锚</b>（AP 微积分 AB/BC、AP 预科、IB 数学 AA HL 的单元码，'
+    h.append('<p class="lead">这 %d 条里 <b>%d 条只挂大学预科大纲锚</b>（AP 微积分 AB/BC、AP Precalculus、IB 数学 AA HL 的单元码，'
              'D-759 起按单元拆成细条目）；人教A版五册<b>本来就不编</b>这块——定积分、无穷级数、极坐标与参数方程、'
              '矩阵、二阶导与中值定理都在 2019 版五册之外。所以这部分判「无」是<b>超纲</b>，不是漏编。</p>'
              % (d["band"]["total"], d["band"]["pre"]))
@@ -590,7 +590,7 @@ def section(d, mode="tab", lead=None):
 
 
 def tab_button(d):
-    return ('<button class="tab" data-t="hs">G9–G12 ＋ 预科'
+    return ('<button class="tab" data-t="hs">G9–G12 ＋ 大学预科'
             '<i>14–18 岁</i><span>%d</span></button>' % d["band"]["total"])
 
 
@@ -669,7 +669,7 @@ def sec_item(s):
 
 
 def section_curric(cnmap, d):
-    """课标对位页的G9–G12＋预科带：课标条目（157）→ 我方节 → Marble 主题。
+    """课标对位页的G9–G12＋大学预科带：课标条目（157）→ 我方节 → Marble 主题。
 
     课标↔Marble 用 `data/derived/cn_hs_map.json`（人写账本，rel 五值）；
     课标↔教材用 `data/derived/cn_hs_sections.json`（`scripts/author_cn_hs_sections.py`，
@@ -750,7 +750,7 @@ def section_curric(cnmap, d):
 .hsb details.el li{font-size:11.8px;color:#3c4657;line-height:1.85}
 
 </style>"""]
-    h.append('<h2>G9–G12 ＋ 预科 · 课标 %d 条 ＋ 选修 A–E %d 条 → Marble %d 条 → 我方 %d 节 %d 条 '
+    h.append('<h2>G9–G12 ＋ 大学预科 · 课标 %d 条 ＋ 选修 A–E %d 条 → Marble %d 条 → 我方 %d 节 %d 条 '
              '<span class="n">课标层已补</span></h2>'
              % (st["cn"]["total"], (el or {}).get("counts", {}).get("items", 0),
                 st["mtx"]["total"], d["mine"]["sections"], d["mine"]["goals"]))
@@ -911,7 +911,7 @@ def section_curric(cnmap, d):
                  '直接是 <b>类 → 专题 → 单元（１．） → 条目（（１））</b>，所以单抽一份 '
                  '<code>data/derived/curriculum_std_hs_elective.json</code>'
                  '（<code>scripts/extract_curriculum_std_hs_elective.py</code>），不并进上面那 %d 条。'
-                 'Marble 的G9–G12＋预科带（G9–G12 ＋ 预科）没有对手，所以这批<b>不进覆盖率换算</b>，'
+                 'Marble 的G9–G12＋大学预科带（G9–G12 ＋ 大学预科）没有对手，所以这批<b>不进覆盖率换算</b>，'
                  '只在这里立着：给表 D 当依据，给概念表回看「大学先修这一段课标怎么写」。'
                  'E 类是学校自选课程，课标只给课程名录，没有内容要求条目。'
                  '<b>学分列取自课标原话</b>（每「类」说明句里写着）：A 类三个专题 2.5／2／1.5，'
@@ -965,7 +965,7 @@ def section_curric(cnmap, d):
                         ("%g 学分 · " % cl["credit"]) if cl.get("credit") else "",
                         len(cl["topics"]), cl["units"], cl["items"], "".join(lis)))
     h.append('<p class="lead">逐条覆盖判定（谁领走哪条、我方 113 节归 6 个域）在 '
-             '<a href="marble-cover.html#hs">marble-cover.html</a> 的「G9–G12 ＋ 预科」一带；'
+             '<a href="marble-cover.html#hs">marble-cover.html</a> 的「G9–G12 ＋ 大学预科」一带；'
              '本节只做课标这一层。表里每个「我方节」都点得进节页，没对应页的退成纯文字。</p></section>')
     keys = [s["key"] for b in _load(MAPHS)["books"].values()
             for u in b["units"] for s in u["sections"]]
@@ -982,7 +982,7 @@ def md_section_curric(cnmap, d):
     cov = {r["code"]: r for r in _load(COVHS)["rows"]}
     el = _load(ELECTIVE) if os.path.exists(ELECTIVE) else None
     emap = _load(ELECT_MAP) if os.path.exists(ELECT_MAP) else None
-    L = ["", "## G9–G12＋预科带：课标 %d 条（必修 ＋ 选择性必修）" % st["cn"]["total"], "",
+    L = ["", "## G9–G12＋大学预科带：课标 %d 条（必修 ＋ 选择性必修）" % st["cn"]["total"], "",
          "课标层：`data/derived/curriculum_std_hs.json`（《普通高中数学课程标准（2017年版2020年修订）》，"
          "`scripts/extract_curriculum_std_hs.py` 抽取）。课标 ↔ Marble：`data/derived/cn_hs_map.json`"
          "（人写账本，rel 五值）。", "",
@@ -991,7 +991,7 @@ def md_section_curric(cnmap, d):
          % (st["cn"]["total"], st["cn"]["byCourse"]["必修"], st["cn"]["byCourse"]["选择性必修"]),
          "| 课标条目被 Marble 认领 | %d |" % st["cn"]["covered"],
          "| 课标条目 Marble 没认领（cn_only） | %d |" % st["cn"]["cnOnly"],
-         "| Marble G9–12＋预科主题 | %d |" % st["mtx"]["total"],
+         "| Marble G9–12＋大学预科主题 | %d |" % st["mtx"]["total"],
          "| 其中课标认领（对得上 / 部分 / 课标更细） | %d（%d / %d / %d） |"
          % (st["mtx"]["withCn"], st["mtx"]["byRel"]["same"], st["mtx"]["byRel"]["part"],
             st["mtx"]["byRel"]["cn_more"]),
@@ -1013,7 +1013,7 @@ def md_section_curric(cnmap, d):
          "",
          "三张表的「我方节」都是链接：113 节在 `output/web/hs/math/<册>/` 都有页，"
          "路径按册目录实际文件名反推（选必三册章号沿用全书连续编号 11–18，偏移量现算），"
-         "找不到页就退成纯文字，不给 404。覆盖率页「G9–G12＋预科带」的逐条节列走同一套。", ""]
+         "找不到页就退成纯文字，不给 404。覆盖率页「G9–G12＋大学预科带」的逐条节列走同一套。", ""]
     led = _load(SECS_LEDGER) if os.path.exists(SECS_LEDGER) else {"stats": {}}
     ls = led.get("stats") or {}
     L = [x % (ls.get("items", 0), (ls.get("byBasis") or {}).get("单元对位", 0),
@@ -1034,7 +1034,7 @@ def md_section_curric(cnmap, d):
             "`data/derived/curriculum_std_hs_elective.json`"
             "（`scripts/extract_curriculum_std_hs_elective.py`）。结构是 类→专题→单元→条目，"
             "没有【内容要求】/【教学提示】/【学业要求】三段；E 类是学校自选课程，课标只给课程名录、"
-            "没有内容要求条目。这批**不进覆盖率换算**——Marble 的G9–G12＋预科带（G9–G12 ＋ 预科）没有对手。"
+            "没有内容要求条目。这批**不进覆盖率换算**——Marble 的G9–G12＋大学预科带（G9–G12 ＋ 大学预科）没有对手。"
             % (el["counts"]["items"], el["counts"]["units"], el["counts"]["topics"]),
             "学分（取课标原话，写在 elective JSON 的 classes[].credit / topics[].credit）："
             "A 类 6（2.5／2／1.5）· B 类 6（2／1／2／1）· C 类 6（每专题 2）· D 类 4（每专题 1）· "
@@ -1053,8 +1053,8 @@ def md_section_curric(cnmap, d):
 def md_section(d):
     t = d["totals"]
     L = []
-    L.append("\n## G9–G12＋预科带 · G9–G12 ＋ 预科（Marble %d 条）\n" % d["band"]["total"])
-    L.append("Marble 的G9–G12＋预科带（14–18 岁，G9–G12 ＋ 预科）单列一带，不与上面 514 条合并，"
+    L.append("\n## G9–G12＋大学预科带 · G9–G12 ＋ 大学预科（Marble %d 条）\n" % d["band"]["total"])
+    L.append("Marble 的G9–G12＋大学预科带（14–18 岁，G9–G12 ＋ 大学预科）单列一带，不与上面 514 条合并，"
              "也不参与 1.22 那类换算率。四态里「学前有」换成 **G7–G9 已编**"
              "（Marble 9 年级＝我方初三，七–九年级已编、五册不复编）。\n")
     L.append("| 域 | 它（条） | 我（节） | 我（条） | 有 | 形有 | G7–G9 已编 | 无 |")
@@ -1069,7 +1069,7 @@ def md_section(d):
                 t["has"], t["form"], t["junior"], t["none"]))
     cd = d.get("crossdomains") or {}
     if cd.get("rows"):
-        L.append("\n### 六个零条目域：G9–G12＋预科带 0 条，内容收在别的域（D-762）\n")
+        L.append("\n### 六个零条目域：G9–G12＋大学预科带 0 条，内容收在别的域（D-762）\n")
         L.append(cd["note"] + "\n")
         L.append("| 域 | 上游止于 | 高中形态 | 收在 | 课标码族 | 点名条目 |")
         L.append("| --- | ---: | ---: | --- | --- | --- |")
@@ -1092,7 +1092,7 @@ def md_section(d):
         L.append("\n### 按子分支：这 %d 条落在哪（D-763）\n" % len(d["rows"]))
         L.append("有条目的按我方节归位（math_taxonomy 的 hs_sections），没有节的按概念族显式点名；"
                  "数论那格 Marble 侧本来就没有条目。\n")
-        L.append("| 子分支 | 条数 | 有 | 形有 | G7–G9 已编 | 无 | 只挂预科锚 |")
+        L.append("| 子分支 | 条数 | 有 | 形有 | G7–G9 已编 | 无 | 只挂大学预科锚 |")
         L.append("| --- | ---: | ---: | ---: | ---: | ---: | ---: |")
         for x in sorted(by_sub, key=lambda x: -len(x["rows"])):
             c2 = {k: sum(1 for r in x["rows"] if r["state"] == k) for k in STATE_ORDER}
@@ -1112,7 +1112,7 @@ def md_section(d):
 
 if __name__ == "__main__":
     d = write_json()
-    print("G9–G12＋预科带 %d 条 → %s" % (len(d["rows"]), OUT))
+    print("G9–G12＋大学预科带 %d 条 → %s" % (len(d["rows"]), OUT))
     print("四态：", d["totals"])
     for dom in d["domains"]:
         print("  %-28s 它 %2d | 我 %2d 节 %3d 条 | 有 %2d 形有 %2d 初中 %2d 无 %2d"
