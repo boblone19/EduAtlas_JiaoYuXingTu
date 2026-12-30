@@ -19720,3 +19720,15 @@ Reciprocal／Inverse Variation 的名字。
 **教训**：判「中国有没有」不能凭印象或只看它有没有挂 mr——仓库自己就有答案：`gen_jr_pages.py`
 的八下 24 章四节清单（集中趋势、离散程度、四分位数、数据的分组）、`docs/curriculum-std-cn.md`
 的课标条目、DECISIONS 里的 D-179。**先查仓内既有结论，再下判断**。
+
+## D-806 小学语文一上旧版对照页第一批文字课文 8 页落地（2026-12-31）
+
+按 `docs/prim-chn-g1a-legacy-map.md` 的推荐，在已完成的 14 个 90 年代拼音旧版页（D-803）之外，补齐第一批 A 类文字课文 8 页：
+`0.1.1`、`1.3.1`、`1.4.1`、`5.1.1`、`5.2.1`、`5.3.1`、`7.1.1`、`8.1.1`，一上旧版对照页共 22 页。
+
+- 数据：`data/knowledge/chn-g1a/legacy_pages.json`（layout=`text-page`；正文/拼音/词语/生字/提示均由 `_text_block()` 渲染，`origin.printed_pages` 控制印刷页标签）。
+- 生成器：`scripts/gen_chn_legacy_pages.py` 新增 `.lp-text` 系列样式、`text_page()`，`LAYOUTS` 增加 `text-page`。
+- 插图：10 张 Watercolor 水彩重绘转 WebP，随册落 `output/web/prim/chn/chn-g1a/img/chn-g1a-*-leg-*.webp`；不搬扫描页。
+- 链接：`upd_legacy_links.py` 同步 `data/sections/chn-g1a.json` 与 `section_links.json`；`check_legacy_links.py` 校验 22 页无缺链。
+- 页面：22 个旧版页挂到对应主课时左栏折叠组，重建全册节页/单元页；抽样 8 页截图版式正常。
+- 口径：只做小学语文，不蔓延初中/高中；旧版页仍作「旧版对照（90年代第01册 印刷页）参考页」。

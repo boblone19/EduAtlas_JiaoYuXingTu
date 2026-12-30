@@ -96,12 +96,31 @@ STYLE = """
 .lp-links{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:6px 18px}
 .lp-links a{color:#2563a8;text-decoration:none}
 .lp-links a:hover{text-decoration:underline}
+.lp-text{margin:10px 0 4px;padding:4px 0 8px;border-bottom:1px dashed #d9cdb6}
+.lp-trow{margin:9px 0;text-align:center}
+.lp-tpy{font:400 20px/1.5 "Times New Roman",Georgia,serif;color:#4d6780;letter-spacing:.07em;white-space:nowrap}
+.lp-tzi{font:500 34px/1.55 "KaiTi","STKaiti","SimSun",serif;color:#22313f;letter-spacing:.09em;
+  white-space:nowrap;overflow-wrap:anywhere}
+.lp-words{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 34px;padding:12px 4px;
+  font:500 30px/1.4 "KaiTi","STKaiti","SimSun",serif;color:#22313f;letter-spacing:.06em}
+.lp-chars{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 18px;padding:14px 4px 4px}
+.lp-char{display:flex;flex-direction:column;align-items:center;gap:4px}
+.lp-char .py{font:400 17px/1.3 "Times New Roman",Georgia,serif;color:#4d6780;letter-spacing:.04em}
+.lp-chbox{position:relative;width:66px;height:66px;border:1.5px solid #b9a58a;background:#fffdf8;
+  display:flex;align-items:center;justify-content:center;
+  font:500 44px/1 "KaiTi","STKaiti","SimSun",serif;color:#22313f}
+.lp-chbox::before{content:"";position:absolute;left:50%;top:4px;bottom:4px;border-left:1px dashed #dccdb5}
+.lp-chbox::after{content:"";position:absolute;top:50%;left:4px;right:4px;border-top:1px dashed #dccdb5}
+.lp-chbox span{position:relative;z-index:1}
+.lp-hints{text-align:center;font:400 18px/1.8 "KaiTi","STKaiti","SimSun",serif;color:#b45a72;letter-spacing:.08em}
 @media (max-width:640px){
   .lp-row,.lp-row.rev{grid-template-columns:1fr;gap:10px;padding:16px 4px}
   .lp-row.rev .lp-fig{order:-1}
   .lp-fig img{max-width:220px}
   .lp-let{font-size:88px}.lp-tones{font-size:32px}
   .lp-overall .lp-let{font-size:64px}.lp-overall .lp-tones-row b{font-size:28px}
+  .lp-tpy{font-size:16px;white-space:normal}.lp-tzi{font-size:27px;white-space:normal}
+  .lp-words{font-size:24px;gap:8px 22px}.lp-chbox{width:54px;height:54px;font-size:36px}
   .lp-grid{height:108px}.lp-grid span{font-size:64px}
 }
 </style>
@@ -290,7 +309,85 @@ def pinyin_page(p: dict, book_id: str, parent_href: str, addl_href: str | None, 
     return "".join(out)
 
 
-LAYOUTS = {"aoe-card": aoe_card, "pinyin-page": pinyin_page}
+def _text_block(b: dict, e) -> str:
+    k = b.get("kind")
+    label = f'<div class="lp-blabel">{e(b["label"])}</div>' if b.get("label") else ""
+    if k == "lines":
+        rows = []
+        for it in b.get("items") or []:
+            rows.append('<div class="lp-trow">'
+                        + (f'<div class="lp-tpy">{e(it["py"])}</div>' if it.get("py") else "")
+                        + f'<div class="lp-tzi">{e(it["zi"])}</div></div>')
+        return f'<div class="lp-blk">{label}<div class="lp-text">{"".join(rows)}</div></div>'
+    if k == "words":
+        return f'<div class="lp-blk">{label}<div class="lp-words">' + "".join(
+            f'<span>{e(x)}</span>' for x in b.get("items") or []) + '</div></div>'
+    if k == "chars":
+        boxes = []
+        for it in b.get("items") or []:
+            boxes.append('<div class="lp-char">'
+                         + (f'<span class="py">{e(it["py"])}</span>' if it.get("py") else "")
+                         + f'<div class="lp-chbox"><span>{e(it["char"])}</span></div></div>')
+        return f'<div class="lp-blk">{label}<div class="lp-chars">{"".join(boxes)}</div></div>'
+    if k == "hints":
+        return (f'<div class="lp-blk">{label}<div class="lp-hints">'
+                + "　".join(e(x) for x in b.get("items") or []) + '</div></div>')
+    if k == "words_note":
+        return f'<div class="lp-blk">{label}<div class="lp-note">{e(b["text"])}</div></div>'
+    return _pinyin_block(b, e)
+
+
+def text_page(p: dict, book_id: str, parent_href: str, addl_href: str | None, addl_label: str | None = None) -> str:
+    """文字课文旧版页：正文按原书行序排拼音+汉字，附词语、生字田字格与重绘插图。"""
+    e = html.escape
+    org = p.get("origin") or {}
+    doc = org.get("doc") or "旧教材"
+    parts = p.get("parts") or [dict(p)]
+    pgs = [x.get("printed_page") or org.get("printed_page") for x in parts]
+    pgs_int = [int(x) for x in pgs if x is not None]
+    if org.get("printed_pages"):
+        pgs_int = [int(x) for x in org["printed_pages"]]
+    if len(pgs_int) > 1 and pgs_int == list(range(pgs_int[0], pgs_int[-1] + 1)):
+        prange = f"p{pgs_int[0]}–p{pgs_int[-1]}"
+    elif len(pgs_int) > 1:
+        prange = "、".join(f"p{x}" for x in pgs_int)
+    else:
+        prange = f"p{pgs_int[0]}" if pgs_int else ""
+    out = [STYLE, '<div class="lp">']
+    out.append(
+        f'<div class="lp-tag"><b>旧版对照</b><span>{e(doc)} · 印刷 {e(prange)}</span>'
+        '<i>据原版式重排重绘</i></div>'
+    )
+    for part in parts:
+        if len(parts) > 1:
+            out.append(
+                '<div class="lp-part"><span class="lp-part-t">' + e(part.get("label") or "") + '</span>'
+                + f'<span class="lp-part-p">原书 p{e(str(part.get("printed_page") or ""))}</span></div>'
+            )
+        hero = part.get("hero") or {}
+        if hero.get("img"):
+            w, h = _img_size(hero["img"], book_id)
+            wh = f' width="{w}" height="{h}"' if w else ""
+            out.append(
+                f'<div class="lp-hero"><img src="{e(hero["img"])}" alt="{e(hero.get("alt") or "")}"{wh}></div>'
+            )
+        for b in part.get("blocks") or []:
+            out.append(_text_block(b, e))
+    links = [f'<a href="{e(parent_href)}">对照现行教材 {e(p.get("parent") or "")} →</a>']
+    if addl_href:
+        links.append(f'<a href="{e(addl_href)}" target="_blank" rel="noopener">{e(addl_label or "配套练习纸")} →</a>')
+    desc = p.get("desc") or "照原页重排：正文按原书行序排拼音和汉字，生字用田字格，插图据原图构图重绘，不是原书扫描页。"
+    out.append(
+        '<div class="lp-foot">'
+        f'<div><b>这页从哪来</b>　{e(doc)} 第 {e(prange)} 页。{e(desc)}</div>'
+        f'<div class="lp-links">{"".join(links)}</div>'
+        '</div>'
+    )
+    out.append('</div>')
+    return "".join(out)
+
+
+LAYOUTS = {"aoe-card": aoe_card, "pinyin-page": pinyin_page, "text-page": text_page}
 
 
 def build(book: str) -> None:
