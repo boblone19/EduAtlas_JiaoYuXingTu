@@ -8,6 +8,7 @@ concepts.json / marble_map.json，只读名字、英文名、分类描述、教�
 """
 import io
 import os
+import re
 import sys
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
@@ -93,8 +94,12 @@ def cover_vis(txt):
         return rng[0] <= gr + 5 <= rng[1]
     return True
 
+_VIEW_PREFIX = {"all": "", "pri": "p-", "jr": "j-", "hs": "h-"}
+
+
 def slug(prefix, i):
-    return "%s%d" % (prefix, i)
+    """视图内锚点。四份视图同处一个文件，所以分册视图的 id 带前缀（p-s3 / j-b2 / h-br1）。"""
+    return "%s%s%d" % (_VIEW_PREFIX[BAND], prefix, i)
 
 
 def pos_cells(names):
@@ -644,7 +649,7 @@ def page_text(band, n_br, n_sub, n_pos, n_row):
         lede = ('<p class="lede">这一份只留<b>建议掌握落在小学（一～六年级，6–12 岁）</b>的行——共 '
                 '<b>%d 行</b>、<b>%d 个子分支</b>。判档只看「建议掌握」那一列的年龄下界，'
                 '和年级换算是同一条规则，所以标着「五年级 · G5」的行一定在这里。'
-                '初中以后的内容不在这份里，去<a href="math-taxonomy.html">全景版</a>看。'
+                '初中以后的内容不在这份里，切到页首的「全景」看。'
                 '结构位（高中及以后才开的位置）不在这份里，所以没有虚线框。</p>' % (n_row, n_sub))
     elif band == "jr":
         title = "数学分类体系 · 初中版（七～九年级，入学 12–14 岁）"
@@ -652,7 +657,7 @@ def page_text(band, n_br, n_sub, n_pos, n_row):
         lede = ('<p class="lede">这一份只留<b>建议掌握落在初中（七～九年级，12–15 岁）</b>的行——共 '
                 '<b>%d 行</b>、<b>%d 个子分支</b>。判档只看「建议掌握」那一列的年龄下界（12–14 岁，'
                 '也就是七、八、九年级的起点）；小学的行与高中的行都不在这份里，'
-                '去<a href="math-taxonomy.html">全景版</a>看。结构位不在这份里，所以没有虚线框。</p>'
+                '切到页首的「全景」看。结构位不在这份里，所以没有虚线框。</p>'
                 % (n_row, n_sub))
     else:
         title = "数学分类体系 · 高中版（必修＋选择性必修，15–18 岁）"
@@ -660,7 +665,7 @@ def page_text(band, n_br, n_sub, n_pos, n_row):
         lede = ('<p class="lede">这一份只留<b>建议掌握落在高中（15–18 岁）</b>的行——共 '
                 '<b>%d 行</b>、<b>%d 个子分支</b>。判档只看「建议掌握」那一列的年龄下界（15–18 岁，'
                 '包含高一到高三的起点）；小学与初中的行都不在这份里，'
-                '去<a href="math-taxonomy.html">全景版</a>看。卡里的落点小牌只留<b>必修 / 选择性必修</b>册，'
+                '切到页首的「全景」看。卡里的落点小牌只留<b>必修 / 选择性必修</b>册，'
                 '一…九 的义务教育册不出现；结构位（高中以后才开的位置）不在这份里，所以没有虚线框。</p>'
                 % (n_row, n_sub))
     if band != "all":
@@ -698,26 +703,81 @@ def render(band):
                   LEGEND_POS if band == "all" else "", NOTES_POS if band == "all" else "")
 
 
-OUTS = {"all": OUT,
-        "pri": os.path.join(os.path.dirname(OUT), "math-taxonomy-pri.html"),
-        "jr": os.path.join(os.path.dirname(OUT), "math-taxonomy-jr.html"),
-        "hs": os.path.join(os.path.dirname(OUT), "math-taxonomy-hs.html")}
+def switcher():
+    """页首视图开关：单选按钮 + label，零 JS；靠 :has() 切 .view 显隐。"""
+    h = ['<div class="tlinks">']
+    for key, label in (("all", "全景"), ("pri", "小学版"), ("jr", "初中版"), ("hs", "高中版")):
+        h.append('<input type="radio" name="v" id="v-%s"%s><label class="back" for="v-%s">%s</label>'
+                 % (key, " checked" if key == "all" else "", key, label))
+    h.append('<a class="back" href="marble.html">← 回数学总览</a>')
+    h.append("</div>")
+    return "".join(h)
+
+
+VIEW_CSS = """
+  .tlinks input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+  .tlinks label{cursor:pointer}
+  .tlinks input:checked + label{color:var(--brand);font-weight:600}
+  .view{display:block}
+  @supports selector(body:has(*)){
+    .view{display:none}
+    body:has(#v-all:checked) .view[data-v="all"],
+    body:has(#v-pri:checked) .view[data-v="pri"],
+    body:has(#v-jr:checked) .view[data-v="jr"],
+    body:has(#v-hs:checked) .view[data-v="hs"]{display:block}
+  }"""
+
+
+def split_parts(html):
+    """从 render(band) 出的整页里剥出「顶栏之后、footer 之前」的正文，以及它自己的 footer。"""
+    inner = html.split('<div class="wrap">', 1)[1].rsplit("</div>\n</body>", 1)[0]
+    body = "<h1>" + inner.split("</div>\n\n<h1>", 1)[1]
+    body, foot = body.rsplit("<footer>", 1)
+    return body.strip(), ("<footer>" + foot).strip()
+
+
+def build_page():
+    views, title, css, footer = [], None, None, None
+    for band in ("all", "pri", "jr", "hs"):
+        html = render(band)
+        if band == "all":
+            title = html.split("<title>", 1)[1].split("</title>", 1)[0]
+            css = html.split("<style>", 1)[1].split("</style>", 1)[0]
+        body, foot = split_parts(html)
+        if band == "all":
+            footer = foot
+        views.append('<div class="view" data-v="%s">\n%s\n</div>' % (band, body))
+    return ('<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n'
+            '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+            "<title>%s</title>\n<style>\n%s%s\n</style>\n</head>\n<body>\n"
+            '<div class="wrap">\n\n<div class="top">\n  <p class="kicker">数学 · 分类体系</p>\n  %s\n</div>\n\n'
+            "%s\n\n%s\n</div>\n</body>\n</html>\n"
+            % (title, css, VIEW_CSS, switcher(), "\n\n".join(views), footer))
+
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
-counts = {}
-for band in ("all", "pri", "jr", "hs"):
-    html = render(band)
-    open(OUTS[band], "w", encoding="utf-8").write(html)
-    counts[band] = view_counts(band)
-    print("写出 %s（%d 字节）· 概念行 %d / 子分支 %d / 分支 %d / 结构位 %d"
-          % (OUTS[band], len(html.encode("utf-8")), counts[band][3], counts[band][1],
-             counts[band][0], counts[band][2]))
+html = build_page()
+open(OUT, "w", encoding="utf-8").write(html)
+counts = {b: view_counts(b) for b in ("all", "pri", "jr", "hs")}
+print("写出 %s（%d 字节）· 一个文件四个视图" % (OUT, len(html.encode("utf-8"))))
+for b in ("all", "pri", "jr", "hs"):
+    print("  %-3s 概念行 %d / 子分支 %d / 分支 %d / 结构位 %d"
+          % (b, counts[b][3], counts[b][1], counts[b][0], counts[b][2]))
 
-# 构建期断言：三份分册视图的行数必须把全景的行一段不落地分完（判档漏一档就会不相等）
 total = sum(counts[b][3] for b in ("pri", "jr", "hs"))
-sys.exit(0) if counts["all"][3] == 0 else None
 if total != counts["all"][3]:
     raise SystemExit("视图行数异常：小学 %d + 初中 %d + 高中 %d = %d，全景 %d"
                      % (counts["pri"][3], counts["jr"][3], counts["hs"][3], total, counts["all"][3]))
 print("小学 %d + 初中 %d + 高中 %d = 全景 %d"
       % (counts["pri"][3], counts["jr"][3], counts["hs"][3], counts["all"][3]))
+
+# 四份视图挤在一个文件里，锚点必须全局唯一、且每个 href 都能落到一个 id 上
+ids = re.findall(r'id="([A-Za-z0-9\-]+)"', html)
+dup = sorted({x for x in ids if ids.count(x) > 1})
+if dup:
+    raise SystemExit("id 重复：%s" % dup[:10])
+hrefs = set(re.findall(r'href="#([A-Za-z0-9\-]+)"', html))
+miss = sorted(hrefs - set(ids))
+if miss:
+    raise SystemExit("锚点落空：%s" % miss[:10])
+print("锚点自检：id 唯一 %d 个，页内 href %d 个全部落点" % (len(ids), len(hrefs)))
