@@ -19401,3 +19401,13 @@ Prealgebra 也未逐章核，宁可空着。凑不到章就不写，不拿书名
 - **决定**：在 `docs/prim-chn-textbook-compare-g1a.md` 补 6.1 记分卡，11 个维度、两套权重，分值为作者专业判断并注明可被质疑。
 - **读数**：整本视角 现行 4.21 ＞ 80 年代 3.41 ≈ 90 年代 3.40；基本功视角 现行 4.01 ＞ 80 年代 3.70 ≈ 90 年代 3.66。
 - **口径**：只评一年级上册；评的是教材编写，不是课堂效果。不改其他文件，不 push。
+
+## D-794 小学语文「现行骨架 ＋ 80/90 年代补强」落地提案（一年级上册先行）（2026-12-31）
+
+- **决定**：新增 `docs/prim-chn-legacy-supplement-plan.md`。不动教材还原页，用现成 addl（内容拓展）层开第二来源「旧教材补强」：
+  `data/knowledge/chn-g1a/addl_lessons.json` 增讲 → `gen_addl_cards.py` 写 `addl_group` → `build_addl_print.py` 出 addl-print.html → `build_chn_web.py` 重建节页。
+- **清单（一上 34 讲）**：拼音 14 讲（2.1–4.5，现 0 讲；90 年代 p8 六步版式＋80 年代 p12–13 满页拼读）→ 识字 8–10 讲（1.1–1.4、6.1–6.4；80 年代笔顺/部件拆合/名物词）→ 阅读 10 讲（叠词、比喻、仿说）→ 园地 2–4 讲可选。
+- **规则**：anchor.page 一律现行教材页（旧书页码只进 origin.doc/origin.printed_page）；不搬扫描图、抄整页，题与答案按现行重编；只做纸件不做互动（D-505）；只小学语文。
+- **代码触点三处**：build_addl_print.py payload 补 band/origin 与双来源免责句；addl_print.html 讲头加「旧教材补强 · 册 pN」签与目录分组；gen_addl_cards.py ＋ section_page.addl_group 加「补」标；distribution 补 legacy_rule。
+- **先样板**：阶段 0 只做 `2.3 bpmf` 一讲（addl-g1a-12），拍板后再拼音 14 讲。
+- **本轮不做**：未改 addl_lessons.json、未改代码、未动页面；只落提案文档。
