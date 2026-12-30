@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>逐层分类 · 互动课件（二年级上册 1.2）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>1.2 逐层分类 · 互动课件</h1>
+ <div class="sub">人教版二年级上册 · 第一单元 分类与整理（教材第 5–6 页）｜ 18 粒纽扣先按形状、再按颜色、还能按孔数逐层分，最后分成 8 类；标准不同、顺序不同，总数不变</div></div>
+ <div class="crumb">配套节页：《1.2 逐层分类》（二年级上册） ｜ 教材“做一做”水果卡片为纸面练习，本课件只做纽扣逐层分类与“凑相同扣子”的探究</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 二年级上册 · 1.2 逐层分类（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,9,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||14)/2-1,label,{"font-size":o.fs||14,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+const COLS={r:{n:"红",f:"#ef4444",s:"#b91c1c"},b:{n:"蓝",f:"#3b82f6",s:"#1d4ed8"}};
+const SHAPES={sq:{n:"方形"},ci:{n:"圆形"}};
+/* 教材第 5–6 页最终 8 类：形状 × 颜色 × 孔数，共 18 粒 */
+const GROUPS=[
+ {sh:"sq",co:"r",h:4,n:2},{sh:"sq",co:"r",h:2,n:2},
+ {sh:"sq",co:"b",h:4,n:4},{sh:"sq",co:"b",h:2,n:2},
+ {sh:"ci",co:"r",h:4,n:2},{sh:"ci",co:"r",h:2,n:3},
+ {sh:"ci",co:"b",h:4,n:1},{sh:"ci",co:"b",h:2,n:2}
+];
+const BUTTONS=[];GROUPS.forEach(g=>{for(let i=0;i<g.n;i++)BUTTONS.push({sh:g.sh,co:g.co,h:g.h});});
+function findG(sh,co,h){return GROUPS.find(g=>g.sh===sh&&g.co===co&&g.h===h);}
+function button(g,x,y,sh,co,h,sc){
+ const c=COLS[co];const gg=el("g",{transform:`translate(${x},${y}) scale(${sc||1})`,"data-btn":"1"},g);
+ if(sh==="sq"){rc(gg,-11,-11,22,22,5,c.f,c.s,1.4);}
+ else{el("circle",{cx:0,cy:0,r:11.5,fill:c.f,stroke:c.s,"stroke-width":1.4},gg);}
+ const pts=h===4?[[-3.6,-3.6],[3.6,-3.6],[-3.6,3.6],[3.6,3.6]]:[[-4.2,0],[4.2,0]];
+ pts.forEach(p=>el("circle",{cx:p[0],cy:p[1],r:1.9,fill:"#ffffff","fill-opacity":.92},gg));
+ return gg;
+}
+const STEPS=[
+ {tab:"1 先按形状分",title:"打翻的纽扣，先按形状分",pill:"第一层",desc:"18 粒纽扣混在一起，先按形状分成方形和圆形两类；分完还能在每一类里继续按颜色、孔数分。",tips:"先把同形状的纽扣归到一起。",ruleTitle:"逐层分类",rule:"分类可以一层一层继续分。先按形状分：方形 10 粒、圆形 8 粒，10＋8＝18，总数不变。",scope:"对应教材第 5 页（g2a-1-2-p5）。",cap:["先定第一个标准：形状。","方形 10、圆形 8。","10＋8＝18。"]},
+ {tab:"2 再按颜色分",title:"每一类里再按颜色分",pill:"第二层",desc:"在方形、圆形每一类里再按颜色分，得到 4 个组；这是“形状 × 颜色”的结果。",tips:"第二层标准要在每一个第一类里分别使用。",ruleTitle:"继续细分",rule:"再按颜色分：方红 4、方蓝 6、圆红 5、圆蓝 3；4＋6＋5＋3＝18，总数还是 18。",scope:"对应教材第 5 页（g2a-1-2-p5）。",cap:["形状之后再看颜色。","一共得到 4 个组。","合计仍然是 18。"]},
+ {tab:"3 按孔数分成 8 类",title:"还能按孔数继续分",pill:"第三层",desc:"再按纽扣上的孔数（2 孔、4 孔）分，2×2×2 最后分成 8 类。切换顺序，对比矩阵的变化。",tips:"切换上面的顺序按钮，看行列怎样交换。",ruleTitle:"最后分成 8 类",rule:"形状、颜色、孔数三个标准逐层分，2×2×2＝8 类。不管先按哪个标准、按什么顺序分，最后都分成 8 类，总数都是 18。",scope:"对应教材第 5–6 页（g2a-1-2-p5、p6）。",cap:["形状×颜色×孔数。","最后一共 8 类。","顺序不同，结果相同。"]},
+ {tab:"4 凑相同扣子",title:"做新衣：要 2 粒相同的扣子",pill:"应用 · 4 题",desc:"做一件新衣服需要 2 粒完全相同（同形状、同颜色、同孔数）的扣子。逐类数一数，哪些能凑成一对？",tips:"相同要形状、颜色、孔数都一样。",ruleTitle:"凑一对的选择",rule:"8 类中 7 类至少有 2 粒，可以凑成 7 种选择；蓝圆 4 孔只有 1 粒，不能凑成一对。",scope:"对应教材第 6 页（g2a-1-2-p6）。",cap:["相同＝形、色、孔都一样。","7 类能凑成一对。","1 类只有 1 粒。"]}
+];
+const QUIZ=[
+ {q:"纽扣先按形状分，再在每一类里按颜色分，最后还可以按（ ）继续分。",opts:["孔数","价格","大小"],ans:0,why:"还能按纽扣上的孔数（2 孔、4 孔）继续分。"},
+ {q:"18 粒纽扣最后分成 8 类，这 8 类的粒数合起来是（ ）。",opts:["8","18","16"],ans:1,why:"只是重新分组，没有增加或减少，总数仍是 18。"},
+ {q:"蓝圆 4 孔的纽扣只有 1 粒，做衣服要 2 粒相同的扣子，这一类（ ）。",opts:["能凑成一对","不能凑成一对","有 3 粒"],ans:1,why:"只有 1 粒，凑不出 2 粒完全相同的扣子。"},
+ {q:"不管先按形状还是先按颜色分，逐层分完后（ ）。",opts:["只分成 4 类","结果一定不同","都分成 8 类"],ans:2,why:"分类顺序不同，最终的 8 类相同，总数也不变。"}
+];
+const state={step:0,v1:"scatter",order:"sc",score:0,picks:{}};
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title,{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,34,10,"#fff","#99f6e4",1.5);tx(g,78,245,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*17:567,l,{"font-size":14,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function capList(g,kx,ky,caps,on){rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);caps.forEach((c,i)=>{const y=ky+92+i*72;const active=i===on;el("circle",{cx:kx+38,cy:y-5,r:11,fill:active?"#0d9488":"#ccfbf1"},g);tx(g,kx+38,y,String(i+1),{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:active?"#fff":"#0f766e"});wt(g,c,kx+58,y-12,196,18,12.5,active?"#0f766e":"#64748b");});}
+/* 第一层：散落 / 按形状 */
+function scatter(g){
+ rc(g,60,296,544,176,12,"#fff","#99f6e4",1.4);
+ const jx=[-12,8,-6,13,-9,5,-14,10,-3,12,-8,7,-11,4,14,-5,9,-13];
+ const jy=[-7,6,-4,8,-8,3,7,-6,5,-3,8,-7,4,-8,6,-5,8,-2];
+ BUTTONS.forEach((b,i)=>{const col=i%6,row=Math.floor(i/6);const x=104+col*90+jx[i],y=332+row*54+jy[i]*0.7;button(g,x,y,b.sh,b.co,b.h,.92);});
+}
+function shapeBox(g,x,sh){
+ const items=BUTTONS.filter(b=>b.sh===sh);
+ rc(g,x,296,262,176,12,"#fff","#99f6e4",1.5);
+ tx(g,x+131,322,SHAPES[sh].n+" · "+items.length+" 粒",{"font-size":15,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+ const cols=sh==="sq"?5:4,gap=sh==="sq"?44:48,rows=Math.ceil(items.length/cols);
+ items.forEach((b,i)=>{const r=Math.floor(i/cols),c=i%cols;const inRow=Math.min(cols,items.length-r*cols);const xx=x+131-(inRow-1)*gap/2+c*gap;const yy=356+r*52;button(g,xx,yy,b.sh,b.co,b.h,.95);});
+}
+function d1(g){
+ stem(g,"同一盒 18 粒纽扣，先选第一个分类标准");
+ btn(g,60,262,170,30,"散落的纽扣","v1","scatter",state.v1==="scatter",{fs:14});
+ btn(g,242,262,170,30,"按形状分","v1","shape",state.v1==="shape",{fs:14});
+ rc(g,424,262,180,30,9,"#fffbeb","#fde68a",1.5);tx(g,514,282,"总数始终是 18 粒",{"font-size":13.5,"font-weight":800,"text-anchor":"middle",fill:"#92400e"});
+ if(state.v1==="scatter")scatter(g);else{shapeBox(g,60,"sq");shapeBox(g,342,"ci");}
+ rc(g,60,484,544,38,10,"#f0fdf4","#86efac",1.4);
+ const msg=state.v1==="scatter"?"先观察：纽扣有方形、圆形，还有红、蓝两种颜色和 2 孔、4 孔的不同。":"按形状分：方形 10 粒、圆形 8 粒；10＋8＝18（粒）。";
+ tx(g,332,509,msg,{"font-size":14.5,"font-weight":900,"text-anchor":"middle",fill:"#166534"});
+ const {kx,ky}=ctrl(g,"第一层 · 形状");capList(g,kx,ky,STEPS[0].cap,state.v1==="shape"?1:0);
+ bar(g,"先按一个标准分成几类，再在每一类里继续分。",true);
+}
+/* 矩阵几何（第二、三层共用） */
+const MX=122,MY=328,MW=482,CW=MW/2,GY=328,RH=72;
+function matrixHead(g,rows,cols,rowName,colName){
+ rc(g,60,296,56,28,8,"#f0fdfa","#99f6e4",1.3);tx(g,88,315,rowName+"/"+colName,{"font-size":10.5,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ cols.forEach((c,i)=>{rc(g,MX+i*CW+3,296,CW-6,28,8,"#f0fdfa","#99f6e4",1.3);tx(g,MX+i*CW+CW/2,315,c.label,{"font-size":13.5,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});});
+ rows.forEach((r,ri)=>{rc(g,60,GY+ri*RH+3,56,RH-6,8,"#f0fdfa","#99f6e4",1.3);tx(g,88,GY+ri*RH+RH/2+5,r.label,{"font-size":13.5,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});});
+}
+/* 第二层：形状 × 颜色，格内全部纽扣 */
+function cell2(g,x,y,w,h,sh,co){
+ rc(g,x,y,w,h,10,"#fff","#99f6e4",1.3);
+ const items=BUTTONS.filter(b=>b.sh===sh&&b.co===co);
+ tx(g,x+w-12,y+20,items.length+" 粒",{"font-size":13,"font-weight":900,"text-anchor":"end",fill:"#0f766e"});
+ const n=items.length,gap=Math.min(34,(w-30)/Math.max(n,1));
+ const x0=x+w/2-(n-1)*gap/2;
+ items.forEach((b,i)=>button(g,x0+i*gap,y+42,sh,co,b.h,.66));
+}
+function d2(g){
+ stem(g,"在形状两类里，再按颜色分一分");
+ rc(g,424,262,180,30,9,"#fffbeb","#fde68a",1.5);tx(g,514,282,"形状 × 颜色 ＝ 4 组",{"font-size":13.5,"font-weight":800,"text-anchor":"middle",fill:"#92400e"});
+ const rows=[{k:"sq",label:"方形"},{k:"ci",label:"圆形"}],cols=[{k:"r",label:"红色"},{k:"b",label:"蓝色"}];
+ matrixHead(g,rows,cols,"形状","颜色");
+ rows.forEach((r,ri)=>cols.forEach((c,ci)=>cell2(g,MX+ci*CW+3,GY+ri*RH+3,CW-6,RH-6,r.k,c.k)));
+ rc(g,60,484,544,38,10,"#f0fdf4","#86efac",1.4);
+ tx(g,332,509,"方红 4、方蓝 6、圆红 5、圆蓝 3；4＋6＋5＋3＝18（粒）。",{"font-size":14.5,"font-weight":900,"text-anchor":"middle",fill:"#166534"});
+ const {kx,ky}=ctrl(g,"第二层 · 颜色");capList(g,kx,ky,STEPS[1].cap,1);
+ bar(g,"每一个形状类里，都可以再按颜色分成两类。",true);
+}
+/* 第三层：格内再按孔数分两小行 */
+function cell3(g,x,y,w,h,rowKey,colKey,rowIsSh){
+ rc(g,x,y,w,h,10,"#fff","#99f6e4",1.3);
+ const sh=rowIsSh?rowKey:colKey,co=rowIsSh?colKey:rowKey;
+ [4,2].forEach((hh,li)=>{
+  const gy=y+14+li*27;
+  const grp=findG(sh,co,hh);const n=grp?grp.n:0;
+  tx(g,x+9,gy+12,hh+" 孔",{"font-size":10.5,"font-weight":800,fill:"#64748b"});
+  const gap=20,x0=x+42;
+  for(let i=0;i<n;i++)button(g,x0+i*gap,gy+8,sh,co,hh,.5);
+  tx(g,x+w-10,gy+12,n+" 粒",{"font-size":11,"font-weight":900,"text-anchor":"end",fill:n?"#0f766e":"#94a3b8"});
+ });
+}
+function d3(g){
+ stem(g,"再按孔数（2 孔 / 4 孔）分，得到 8 类");
+ btn(g,60,262,180,30,"先形状 → 颜色","order","sc",state.order==="sc",{fs:13});
+ btn(g,252,262,180,30,"先颜色 → 形状","order","cs",state.order==="cs",{fs:13});
+ rc(g,444,262,160,30,9,"#fffbeb","#fde68a",1.5);tx(g,524,282,"2×2×2 ＝ 8 类",{"font-size":13.5,"font-weight":800,"text-anchor":"middle",fill:"#92400e"});
+ const sc=state.order==="sc";
+ const rows=sc?[{k:"sq",label:"方形"},{k:"ci",label:"圆形"}]:[{k:"r",label:"红色"},{k:"b",label:"蓝色"}];
+ const cols=sc?[{k:"r",label:"红色"},{k:"b",label:"蓝色"}]:[{k:"sq",label:"方形"},{k:"ci",label:"圆形"}];
+ matrixHead(g,rows,cols,sc?"形状":"颜色",sc?"颜色":"形状");
+ rows.forEach((r,ri)=>cols.forEach((c,ci)=>cell3(g,MX+ci*CW+3,GY+ri*RH+3,CW-6,RH-6,r.k,c.k,sc)));
+ rc(g,60,484,544,38,10,"#f0fdf4","#86efac",1.4);
+ tx(g,332,509,"不管先按哪个标准、什么顺序，最后都分成 8 类，总数 18 粒不变。",{"font-size":14,"font-weight":900,"text-anchor":"middle",fill:"#166534"});
+ const {kx,ky}=ctrl(g,"第三层 · 孔数");capList(g,kx,ky,STEPS[2].cap,state.order==="sc"?0:1);
+ bar(g,"形状、颜色、孔数三个标准逐层分，2×2×2＝8 类。",true);
+}
+/* 第四层：凑相同扣子 */
+function pickCard(g,x,y,grp){
+ const ok=grp.n>=2;const w=130,h=86;
+ const gg=el("g",{"data-pick":"1"},g);
+ rc(gg,x,y,w,h,12,ok?"#f0fdf4":"#f8fafc",ok?"#86efac":"#cbd5e1",1.5);
+ const show=Math.min(grp.n,4),gap=20,x0=x+w/2-(show-1)*gap/2;
+ for(let i=0;i<show;i++)button(gg,x0+i*gap,y+24,grp.sh,grp.co,grp.h,.5);
+ tx(gg,x+w/2,y+50,SHAPES[grp.sh].n[0]+"·"+COLS[grp.co].n+"·"+grp.h+"孔",{"font-size":11.5,"font-weight":800,"text-anchor":"middle",fill:"#374151"});
+ tx(gg,x+w/2,y+70,ok?"可凑 1 对（"+grp.n+" 粒）":"只有 1 粒",{"font-size":11,"font-weight":900,"text-anchor":"middle",fill:ok?"#166534":"#94a3b8"});
+}
+function d4(g){
+ stem(g,"8 类纽扣，哪几类能凑出 2 粒完全相同的？");
+ GROUPS.forEach((grp,i)=>{const c=i%4,r=Math.floor(i/4);pickCard(g,60+c*138,296+r*94,grp);});
+ rc(g,60,484,544,38,10,"#f0fdf4","#86efac",1.4);
+ tx(g,332,509,"7 类至少有 2 粒 → 7 种选择；蓝圆 4 孔只有 1 粒，不能凑成一对。",{"font-size":13.5,"font-weight":900,"text-anchor":"middle",fill:"#166534"});
+ const {kx,ky}=ctrl(g,"凑相同扣子");capList(g,kx,ky,STEPS[3].cap,0);
+ bar(g,"逐层分类后，相同的扣子放在一起，做衣服时一眼就能挑出来。",true);
+}
+function draw(g,i){card(g);if(i===0)d1(g);else if(i===1)d2(g);else if(i===2)d3(g);else d4(g);}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="v1"){state.v1=v;render();}
+ else if(a==="order"){state.order=v;render();}});
+render();
+</script>
+</body>
+</html>
