@@ -208,15 +208,28 @@ def block_section(b, i, br_i, sub_i):
 def toc():
     h = ['<nav class="toc">']
     br_i = 1
+    sub_i = 0
     for i, b in enumerate(BLOCKS, 1):
         brs = b.get("branches") or []
         sub_n = len(b.get("subs") or []) + sum(len(x.get("subs") or []) for x in brs)
         pos_n = len(b.get("empty") or []) + sum(len(x.get("empty") or []) for x in brs)
+        # 顶部每行都写出「块下面那一层叫什么」：有分支层的列分支，没分支层的这一层就是子分支
+        # （块一「数学基础与逻辑」、块三「应用数学与交叉学科」都没有分支层，早年只在块二出药丸，
+        #   看起来像少了一截；药丸用虚线区分「这里是子分支」）。
         h.append('<div class="trow"><a class="tno" href="#%s"><span>%s</span>%s</a>'
-                 '<ul class="tbr">' % (slug("b", i), esc(b.get("no", "")), esc(b["cn"])))
+                 '<span class="thint">%s</span><ul class="tbr">'
+                 % (slug("b", i), esc(b.get("no", "")), esc(b["cn"]), "分支" if brs else "子分支"))
         for br in brs:
-            h.append('<li><a href="#%s">%s</a></li>' % (slug("br", br_i), esc(br["cn"])))
+            n_bs = len(br.get("subs") or [])
+            # 分支药丸后面带一个子分支数：纯数学一行 4 个分支，光看名字看不出 9 个子分支在哪
+            h.append('<li><a href="#%s">%s%s</a></li>'
+                     % (slug("br", br_i), esc(br["cn"]),
+                        ('<span class="tc">%d</span>' % n_bs) if n_bs else ""))
             br_i += 1
+            sub_i += n_bs
+        for s in (b.get("subs") or []):
+            h.append('<li class="tsub"><a href="#%s">%s</a></li>' % (slug("s", sub_i), esc(s["cn"])))
+            sub_i += 1
         h.append("</ul>")
         h.append('<span class="tm">%d 子分支 · %d 结构位</span></div>' % (sub_n, pos_n))
     h.append("</nav>")
@@ -254,7 +267,10 @@ CSS = """
   .tbr{list-style:none;display:flex;flex-wrap:wrap;gap:5px 8px;margin:0;padding:0;flex:1 1 auto}
   .tbr li a{font-size:12px;color:#5f5f67;border:1px solid var(--line-soft);border-radius:999px;
     padding:1px 9px;background:#fbfbfc}
+  /* 药丸一律实线：页面上「虚线」只留给结构位（本学段没有内容），别把这个记号挪来标层级 */
+  .thint{font-size:10.8px;color:#a6a6ae;letter-spacing:.08em;margin-right:-8px;white-space:nowrap}
   .tbr li a:hover{border-color:var(--brand);color:var(--brand);text-decoration:none}
+  .tbr li a .tc{font-size:10.5px;color:#a6a6ae;margin-left:5px}
   .tm{margin-left:auto;font-size:11.2px;color:var(--muted);white-space:nowrap}
 
   .legend{list-style:none;padding:0;margin:0 0 26px;display:flex;flex-wrap:wrap;gap:6px 22px;

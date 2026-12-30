@@ -282,7 +282,10 @@ button { font-family: inherit; cursor: pointer; }
   .tbr{list-style:none;display:flex;flex-wrap:wrap;gap:5px 8px;margin:0;padding:0;flex:1 1 auto}
   .tbr li a{font-size:12px;color:#5f5f67;border:1px solid var(--line-soft);border-radius:999px;
     padding:1px 9px;background:#fbfbfc}
+  /* 药丸一律实线：页面上「虚线」只留给结构位（本学段没有内容），别把这个记号挪来标层级 */
+  .thint{font-size:10.8px;color:#a6a6ae;letter-spacing:.08em;margin-right:-8px;white-space:nowrap}
   .tbr li a:hover{border-color:var(--brand);color:var(--brand);text-decoration:none}
+  .tbr li a .tc{font-size:10.5px;color:#a6a6ae;margin-left:5px}
   .tm{margin-left:auto;font-size:11.2px;color:var(--muted);white-space:nowrap}
 
   .legend{list-style:none;padding:0;margin:0 0 26px;display:flex;flex-wrap:wrap;gap:6px 22px;
@@ -446,7 +449,7 @@ button { font-family: inherit; cursor: pointer; }
 里面那些概念<b>怎么做</b>、哪一格<b>先留着</b>。这里只谈分类体系本身，不谈两边多少。
 分类口径、扩展办法与自检见 <code>docs/math-taxonomy.md</code> 与 <code>scripts/math_taxonomy.py</code>。
 现在树上有 <b>12 个子分支</b>、<b>16 个结构位</b>；下面按块排，块内先分支、后子分支。</p>
-<nav class="toc"><div class="trow"><a class="tno" href="#b1"><span>一</span>数学基础与逻辑</a><ul class="tbr"></ul><span class="tm">1 子分支 · 3 结构位</span></div><div class="trow"><a class="tno" href="#b2"><span>二</span>纯数学</a><ul class="tbr"><li><a href="#br1">代数学</a></li><li><a href="#br2">几何学与拓扑学</a></li><li><a href="#br3">分析学</a></li><li><a href="#br4">离散数学</a></li></ul><span class="tm">9 子分支 · 8 结构位</span></div><div class="trow"><a class="tno" href="#b3"><span>三</span>应用数学与交叉学科</a><ul class="tbr"></ul><span class="tm">2 子分支 · 5 结构位</span></div></nav>
+<nav class="toc"><div class="trow"><a class="tno" href="#b1"><span>一</span>数学基础与逻辑</a><span class="thint">子分支</span><ul class="tbr"><li class="tsub"><a href="#s0">数学思维与推理</a></li></ul><span class="tm">1 子分支 · 3 结构位</span></div><div class="trow"><a class="tno" href="#b2"><span>二</span>纯数学</a><span class="thint">分支</span><ul class="tbr"><li><a href="#br1">代数学<span class="tc">4</span></a></li><li><a href="#br2">几何学与拓扑学<span class="tc">2</span></a></li><li><a href="#br3">分析学<span class="tc">2</span></a></li><li><a href="#br4">离散数学<span class="tc">1</span></a></li></ul><span class="tm">9 子分支 · 8 结构位</span></div><div class="trow"><a class="tno" href="#b3"><span>三</span>应用数学与交叉学科</a><span class="thint">子分支</span><ul class="tbr"><li class="tsub"><a href="#s10">概率论</a></li><li class="tsub"><a href="#s11">数理统计</a></li></ul><span class="tm">2 子分支 · 5 结构位</span></div></nav>
 <ul class="legend">
   <li><span class="dot fill"></span>子分支：本学段有内容，实际挂概念表的是这一层</li>
   <li><span class="dot ept"></span>结构位：位置先留着，本学段没有内容</li>
