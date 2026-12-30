@@ -413,6 +413,12 @@ Marble 原表（`data/cache/marble/topics.json`）只有一层：12 个平级 do
   章名逐条核过。覆盖 32 行（高中 29 + 无对应 3），67 行不写书名（小学初中它侧主题名够查、Prealgebra
   未核章）。闸门：`_BOOK` 的 key 必须是 `iter_subs()` 里真实存在的概念名，否则直接 `SystemExit`。
   读数：266,565 字节、打印 23 页，行 99 与四视图不变。
+- 「海外 无对应」里两行是我方漏（D-798）：脱式计算＝`Order of operations`（Multiplication & Division，
+  10–13 岁，AC9M6A02／ON／UK 课标；另有 Mathematical Thinking 域 `Order of operations (age 10+)`）、
+  公因数与公倍数＝`Factors, multiples, and primes`（9–11 岁与 11–13 岁两条）。原因是按概念名找近邻时
+  压在「脱式」「运算」上，而它写 `Order of operations`，译名对不上就落进无对应。两行补 `mr`
+  （`d` 用「乘除」）。顺带核：假设法（guess and check）、集合与常用逻辑用语、幂函数与函数模型
+  三样全库确实没有，仍写无对应。无对应 8 行 → 6 行。
 
 ## 九、高中段（10–12 年级）：怎么接进来（D-730 起）
 

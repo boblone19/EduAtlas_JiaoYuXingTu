@@ -19439,3 +19439,27 @@ Prealgebra 也未逐章核，宁可空着。凑不到章就不写，不拿书名
 - **版式**：照 90年代第01册 印刷 p6（PDF p8）一字母一行、配图与四声分列左右、页底四线三格写 a o e；字母/声调是可选中文字，四线三格由 CSS 线绘。三张插图（医生看嗓子、公鸡打鸣、白鹅戏水）按原图构图用 image_gen 重绘后转 WebP 随册落 `chn-g1a/img/chn-g1a-2-1-1-leg-{a,o,e}.webp`（720px，54/61/71 KB），页内两处写明「据原版式重排重绘，不是原书扫描页」。不搬扫描页。
 - **桥**：`data/derived/chn/chn-g1a/section_links.json` 的 u3.sections 在 2.1 后插 2.1.1（pages=null）并补 `section_to_unit["2.1.1"]="u3"`，页面因 chapter 用单元本名而能拿到单元页链接与页脚「本单元 共 6 节」。
 - **验收**：`chn-g1a-2-1-1.html` 左栏第二单元展开、2.1.1 高亮、组头 6 课；正文三段「图—字母—四声」+ 四线三格 + 来源说明 + 「对照现行教材 2.1 →」「配套练：第12讲 a o e 四声卡 →」。样板经用户确认后再按旧书页成批展开（2.2→2.2.1、2.3→2.3.1–2.3.4……）。
+
+## D-798 「海外 无对应」里两行是我方漏：脱式计算＝Order of operations、公因数与公倍数＝Factors, multiples, and primes（2026-12-31）
+
+**起因**：用户问「脱式计算就等于 order of operations，状态显示海外无对应，Marble 数学的 topic 没有吗」。
+实测：有，而且是两条——`Order of operations`（`mt_jHgRQ4hR0g`，Multiplication & Division，10–13 岁，
+课标 AC9M6A02／ON G5–G7 C2.2／UK Ma6/2.2f，描述就是 PEMDAS／BODMAS 四则混合运算顺序）与
+`Order of operations (age 10+)`（`mt_hImiKNiaNh`，Mathematical Thinking，10–11 岁，MP.7）。
+
+**为什么之前漏**：D-784 那次补 43 个空格是按概念名去主题名里找近邻，搜索词压在「脱式」「运算」上。
+Marble 的写法是 `Order of operations`（没有「计算」二字），名字对不上就落进「无对应」。**是译名叫法差，
+不是我方判定口径错**；口径本身（主题名必须真实存在、一行不许同时挂 `mr` 与 `mr_hs`）照旧。
+
+**顺带核了同期另外四行**（避免同类漏）：
+- 公因数与公倍数 → 确有 `Factors, multiples, and primes`（9–11 岁）与 `(age 11+)`（11–13 岁），补。
+- 假设法 → 全库无 guess and check／trial and improvement，仍写「无对应」。
+- 集合与常用逻辑用语 → 命中的 `events as subsets of a sample space` 已挂在「事件的关系和运算」，
+  与「集合语言＋量词」不是一回事，仍写「无对应」。
+- 幂函数与函数模型 → 没有 power function，只有 modelling 与 exponential models，仍写「无对应」。
+
+**落法**：两行各加行级 `mr`（`d` 用「乘除」，与既有 5 行同口径），
+`ev` 各写一句可判的话（「8＋2×5 得 18 不是 50」／「公共的因数里取最大」）。
+
+**读数**：`海外 无对应` 8 行 → **6 行**（脱式计算、公因数与公倍数 各转成「海外 乘除 · 主题名」）；
+行仍 99、四视图 38／16／45、书 32 行；页面 266,565 → 266,869 字节，打印仍 23 页，`check()` 0 错。
