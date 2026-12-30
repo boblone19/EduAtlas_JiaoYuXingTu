@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>解决两个问题（连续两问）· 互动课件（一年级下册 6.3）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>6.3 解决两个问题（连续两问）· 互动课件</h1>
+ <div class="sub">人教版一年级下册 · 第六单元 数量间的加减关系（教材第 73–74 页）｜ 先算第一个问题，把结果当作第二个问题的条件；两个问题要一步一步来，顺序不能颠倒</div></div>
+ <div class="crumb">配套节页：《6.3 解决两个问题》（一年级下册） ｜ 用条形图与“中间结果传递”理清连续两问，纸面练习保留</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 一年级下册 · 6.3 解决两个问题（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw,dash){const o={x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5};if(dash)o["stroke-dasharray"]=dash;return el("rect",o,p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const dis=!!o.dis;const g=el("g",{"data-act":act,style:"cursor:"+(dis?"default":"pointer")},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);if(dis)g.setAttribute("data-dis","1");rc(g,x,y,w,h,9,dis?"#f1f5f9":(on?"#0d9488":"#fff"),dis?"#e2e8f0":(on?"#0d9488":"#5eead4"),1.6);tx(g,x+w/2,y+h/2+(o.fs||14)/2-1,label,{"font-size":o.fs||14,"font-weight":700,fill:dis?"#94a3b8":(on?"#fff":"#0f766e"),"text-anchor":"middle"});return g;}
+const STEPS=[
+ {tab:"1 第一问",title:"先求小红参加几次：14 - 5 = 9",pill:"第一步",desc:"妈妈参加 14 次，小红比妈妈少 5 次。先解决第一个问题，算出小红的次数。",tips:"求比一个数少几的数，从 14 里去掉少的 5，14-5=9（次）。",ruleTitle:"第一问：求小红次数",rule:"妈妈 14 次，小红比妈妈少 5 次：14-5=9（次）。这个 9 是下面第二问要用的结果。",scope:"对应教材第 73 页例 3 第一个问题。",cap:["妈妈14次","去掉少的5","小红9次"]},
+ {tab:"2 第二问",title:"再求两人一共：14 + 9 = 23",pill:"第二步",desc:"第二个问题求两人一共多少次，要把妈妈的 14 次和小红的次数合起来；小红是几次？要用第一问的结果 9。",tips:"第二问不能直接用 14，要先拿到第一问算出的小红 9 次，再 14+9=23。",ruleTitle:"第二问：求总数",rule:"14+9=23（次）。第二个问题要用第一个问题的结果，顺序不能颠倒。",scope:"对应教材第 73 页例 3 第二个问题与回顾反思。",cap:["取用结果9","合起来14+9","一共23次"]},
+ {tab:"3 迁移两问",title:"连续两问：后一问用前一问的结果",pill:"迁移",desc:"换两道做一做的题，看看中间结果怎样传给第二个问题。",tips:"先算出第一个问题的得数，把它当作第二个问题的已知条件，再列式。",ruleTitle:"中间结果要传递",rule:"科普书：28+6=34（本），一共 28+34=62（本）；南瓜：84-40=44（个），再运走 26 个后 44-26=18（个）。",scope:"对应教材第 74 页“做一做”第 4、5 题。",cap:["算第一问","结果传下去","再算第二问"]},
+ {tab:"4 随堂核对",title:"随堂核对（4 题）",pill:"练习",desc:"完成 4 道小题，答完显示得分与讲解。",tips:"连续两问先做第一问，再用它的结果做第二问。",ruleTitle:"核对要点",rule:"看清两个问题分别求什么；第二问缺的量，往往要靠第一问先求出来。",scope:"对应本节日数量关系，纸面练习保留。",cap:["会分步","会传结果","会检验"]}
+];
+const QUIZ=[
+ {q:"妈妈参加 14 次志愿活动，小红比妈妈少 5 次。小红参加了（ ）次。",opts:["9","19","5"],ans:0,why:"小红比 14 少 5，14-5=9（次）。"},
+ {q:"接第 1 题，妈妈和小红一共参加了（ ）次。",opts:["19","23","14"],ans:1,why:"用第一问的小红 9 次：14+9=23（次）。"},
+ {q:"解决连续两个问题时，第二个问题常常要先知道（ ）。",opts:["妈妈的 14 次","第一问算出的结果","随便猜一个数"],ans:1,why:"第二问缺的量要由第一问先求出来，如小红的 9 次，顺序不能颠倒。"},
+ {q:"小明有 28 本故事书，科普书比故事书多 6 本。故事书和科普书一共有（ ）本。",opts:["62","34","56"],ans:0,why:"先求科普书 28+6=34（本），再求一共 28+34=62（本）。"}
+];
+const state={step:0,k0:0,k1:0,k2:0,m2:0,score:0,picks:{}};
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title,{"font-size":21,"font-weight":700});}
+function stem(g,t,step){rc(g,60,222,544,34,10,"#fff","#99f6e4",1.5);tx(g,78,245,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});if(step){btn(g,430,225,88,28,step.k>=step.max?"已完成":"下一步",step.next,null,false,{fs:13,dis:step.k>=step.max});btn(g,524,225,36,28,"重置",step.reset,null,false,{fs:13});}}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*17:567,l,{"font-size":14,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function msg(g,t,ok){rc(g,60,484,544,38,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);tx(g,332,509,t,{"font-size":14.5,"font-weight":900,"text-anchor":"middle",fill:ok?"#166534":"#0f766e"});}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function capList(g,kx,ky,caps,on){rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);caps.forEach((c,i)=>{const y=ky+92+i*72;const active=i===on;el("circle",{cx:kx+38,cy:y-5,r:11,fill:active?"#0d9488":"#ccfbf1"},g);tx(g,kx+38,y,String(i+1),{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:active?"#fff":"#0f766e"});wt(g,c,kx+58,y-12,196,18,12.5,active?"#0f766e":"#64748b");});}
+function dim(g,x1,x2,y,label,color){el("line",{x1,y1:y,x2,y2:y,stroke:color||"#374151","stroke-width":1.6},g);el("line",{x1,y1:y-5,x2:x1,y2:y+5,stroke:color||"#374151","stroke-width":1.6},g);el("line",{x1:x2,y1:y-5,x2:x2,y2:y+5,stroke:color||"#374151","stroke-width":1.6},g);tx(g,(x1+x2)/2,y+20,label,{"font-size":15,"font-weight":900,"text-anchor":"middle",fill:color||"#1f2937"});}
+/* Tab1 第一问 14-5=9 */
+function d0(g){
+ const k=state.k0,U=26,X=150,W=14*U;
+ stem(g,"第一问：小红参加了多少次？",{next:"next0",reset:"reset0",k,max:3});
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ tx(g,120,352,"妈妈",{"font-size":15,"font-weight":800,"text-anchor":"end",fill:"#374151"});
+ rc(g,X,330,W,34,6,"#fcd9c4","#c2410c",1.5);tx(g,X+W/2,353,"14 次",{"font-size":14,"font-weight":800,"text-anchor":"middle",fill:"#7c2d12"});
+ if(k>=1){const sx=X+9*U;el("line",{x1:sx,y1:326,x2:sx,y2:368,stroke:"#dc2626","stroke-width":1.8,"stroke-dasharray":"5 4"},g);tx(g,sx+2.5*U,353,"少 5 次",{"font-size":13,"font-weight":900,"text-anchor":"middle",fill:"#b91c1c"});}
+ tx(g,120,414,"小红",{"font-size":15,"font-weight":800,"text-anchor":"end",fill:"#374151"});
+ if(k>=1){rc(g,X+9*U,392,5*U,34,6,"none","#dc2626",1.5,"5 4");tx(g,X+11.5*U,414,"少 5",{"font-size":12.5,"font-weight":900,"text-anchor":"middle",fill:"#dc2626"});}
+ if(k>=2){rc(g,X,392,9*U,34,6,"#f6b89a","#c2410c",1.5);tx(g,X+4.5*U,415,"9 次",{"font-size":14,"font-weight":800,"text-anchor":"middle",fill:"#7c2d12"});}
+ if(k>=3){dim(g,X,X+9*U,440,"9 次","#15803d");}
+ msg(g,k===0?"妈妈参加 14 次，小红比妈妈少 5 次。":(k===1?"从 14 次里去掉少的 5 次。":(k===2?"剩下的就是小红的次数。":"14-5=9（次），小红参加 9 次。")),k>=3);
+ const {kx,ky}=ctrl(g,"第一问");capList(g,kx,ky,STEPS[0].cap,Math.min(k,2));
+ bar(g,"第一问先算出小红的 9 次，这个结果留给第二问使用。",true);
+}
+/* Tab2 第二问 14+9=23 */
+function d1(g){
+ const k=state.k1;
+ stem(g,"第二问：两人一共参加多少次？",{next:"next1",reset:"reset1",k,max:3});
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ /* 妈妈卡 */
+ rc(g,78,326,190,70,12,"#fcd9c4","#c2410c",1.6);
+ tx(g,173,352,"妈妈",{"font-size":13.5,"font-weight":800,"text-anchor":"middle",fill:"#7c2d12"});
+ tx(g,173,382,"14 次",{"font-size":22,"font-weight":900,"text-anchor":"middle",fill:"#7c2d12"});
+ tx(g,288,368,"+",{"font-size":28,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+ /* 小红卡 */
+ const hot=k>=1;
+ rc(g,312,326,190,70,12,hot?"#f0fdfa":"#f8fafc",hot?"#0d9488":"#cbd5e1",hot?2.2:1.6,hot?null:"5 4");
+ tx(g,407,352,"小红",{"font-size":13.5,"font-weight":800,"text-anchor":"middle",fill:hot?"#0f766e":"#94a3b8"});
+ tx(g,407,382,hot?"9 次":"？次",{"font-size":22,"font-weight":900,"text-anchor":"middle",fill:hot?"#15803d":"#cbd5e1"});
+ if(hot){rc(g,322,300,180,20,10,"#0d9488",null,0);tx(g,412,314,"第一问的结果：14-5=9",{"font-size":11.5,"font-weight":800,"text-anchor":"middle",fill:"#fff"});}
+ if(k>=2){tx(g,332,438,k>=3?"14 + 9 = 23（次）":"14 + 9 = ？",{"font-size":k>=3?24:22,"font-weight":900,"text-anchor":"middle",fill:k>=3?"#15803d":"#0f766e"});}
+ msg(g,k===0?"求一共，要把妈妈和小红的次数合起来；小红是几次？":(k===1?"小红 9 次，正是第一问算出来的结果。":(k===2?"用妈妈的 14 加上小红的 9。":"14+9=23（次），两人一共参加 23 次。")),k>=3);
+ const {kx,ky}=ctrl(g,"第二问");capList(g,kx,ky,STEPS[1].cap,Math.min(k,2));
+ bar(g,"第二问要用第一问的结果，先算什么、再算什么不能颠倒。",true);
+}
+/* Tab3 迁移 */
+function d2(g){
+ const m=state.m2,k=state.k2;
+ const cfg=m===0?{
+  q1:"科普书有多少本？",e1:"28 + 6 = 34（本）",tag1:"第一问",
+  q2:"故事书和科普书一共？",e2:"28 + 34 = 62（本）",use:"用上第一问的 34",
+  mid:"34"
+ }:{
+  q1:"第一次运走后还剩？",e1:"84 - 40 = 44（个）",tag1:"第一问",
+  q2:"再运走 26 个后还剩？",e2:"44 - 26 = 18（个）",use:"用上第一问的 44",
+  mid:"44"
+ };
+ stem(g,"迁移：后一个问题怎样用前一个的结果？",{next:"next2",reset:"reset2",k,max:2});
+ btn(g,60,262,150,28,"故事书/科普书","m2",0,m===0,{fs:13});
+ btn(g,218,262,150,28,"南瓜连运","m2",1,m===1,{fs:13});
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ /* 卡1 */
+ rc(g,82,312,216,112,12,"#f0fdfa","#5eead4",1.6);
+ tx(g,190,338,cfg.tag1,{"font-size":12.5,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ tx(g,190,362,cfg.q1,{"font-size":13.5,"font-weight":800,"text-anchor":"middle",fill:"#1f2937"});
+ tx(g,190,398,cfg.e1,{"font-size":20,"font-weight":900,"text-anchor":"middle",fill:"#15803d"});
+ /* 箭头与中间结果（两卡缝隙 298–358） */
+ if(k>=1){
+  rc(g,306,336,44,20,10,"#fef3c7","#f59e0b",1.2);
+  tx(g,328,350,cfg.mid,{"font-size":12.5,"font-weight":900,"text-anchor":"middle",fill:"#92400e"});
+  el("line",{x1:300,y1:376,x2:346,y2:376,stroke:"#b45309","stroke-width":2.4},g);
+  el("polygon",{points:"346,370 356,376 346,382",fill:"#b45309"},g);
+ }
+ /* 卡2 */
+ const on2=k>=2;
+ rc(g,358,312,216,112,12,on2?"#fffbeb":"#f8fafc",on2?"#fcd34d":"#e5e7eb",1.6,on2?null:"5 4");
+ tx(g,466,338,"第二问",{"font-size":12.5,"font-weight":800,"text-anchor":"middle",fill:on2?"#92400e":"#94a3b8"});
+ tx(g,466,362,on2?cfg.q2:"待算：要用第一问的结果",{"font-size":12.5,"font-weight":800,"text-anchor":"middle",fill:on2?"#1f2937":"#94a3b8"});
+ tx(g,466,396,on2?cfg.e2:"？",{"font-size":on2?18:22,"font-weight":900,"text-anchor":"middle",fill:on2?"#b45309":"#cbd5e1"});
+ if(on2)tx(g,466,416,cfg.use,{"font-size":11.5,"font-weight":700,"text-anchor":"middle",fill:"#92400e"});
+ if(k>=2)tx(g,332,452,"第二问要用第一问的结果，顺序不能颠倒",{"font-size":13.5,"font-weight":900,"text-anchor":"middle",fill:"#15803d"});
+ msg(g,k===0?"先算第一个问题，得到中间结果。":(k===1?"把第一问的得数传给第二问。":"再用这个结果算第二个问题。"),k>=2);
+ const {kx,ky}=ctrl(g,"迁移两问");capList(g,kx,ky,STEPS[2].cap,Math.min(k,2));
+ bar(g,"连续两问：第一问的得数，常常就是第二问缺少的条件。",true);
+}
+function draw(g,i){card(g);if(i===0)d0(g);else if(i===1)d1(g);else if(i===2)d2(g);else d3(g);}
+function d3(g){
+ stem(g,"随堂核对在下方，答完看得分");
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ tx(g,332,372,"请向下滚动，完成 4 道小题",{"font-size":18,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ tx(g,332,404,"先做第一问，再用它的结果做第二问。",{"font-size":14,"text-anchor":"middle",fill:"#64748b"});
+ msg(g,"连续两问，一步一步来。",true);
+ const {kx,ky}=ctrl(g,"核对");capList(g,kx,ky,STEPS[3].cap,0);
+ bar(g,"做完后可切回前三个标签再摆一摆。",true);
+}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.dataset.dis==="1")return;const a=b.dataset.act;
+ if(a==="next0"){if(state.k0<3){state.k0++;render();}}
+ else if(a==="reset0"){state.k0=0;render();}
+ else if(a==="next1"){if(state.k1<3){state.k1++;render();}}
+ else if(a==="reset1"){state.k1=0;render();}
+ else if(a==="next2"){if(state.k2<2){state.k2++;render();}}
+ else if(a==="reset2"){state.k2=0;render();}
+ else if(a==="m2"){state.m2=Number(b.dataset.val);state.k2=0;render();}
+});
+render();
+</script>
+</body>
+</html>
