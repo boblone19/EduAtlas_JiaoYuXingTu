@@ -171,6 +171,42 @@ def std_short(name):
     return (" ／ ".join(out)) if out else ""
 
 
+def src_short(src):
+    """人教出处压成「册 节（p页） 等 N 处」：整段节名塞进 190px 的列会折四五行，只留定位三件套。"""
+    segs = [x.strip() for x in (src or "").split("／") if x.strip()]
+    if not segs:
+        return ""
+    mm = re.match(r"(.+?)\s*(\d+(?:\.\d+)?)\s*(?:[^（]*)?（([^（）]+)）", segs[0])
+    first = ("%s %s（%s）" % (mm.group(1).strip(), mm.group(2), mm.group(3))) if mm else segs[0]
+    return first + (" 等%d处" % len(segs) if len(segs) > 1 else "")
+
+
+def books_cell(m):
+    """第 5 列「教材」：中国版人教册·节·页 + 海外版 Marble 主题与对齐课标代码 + 选修口径。
+
+    中国版只留「册 节（p页）」；海外版给域·主题名与代码，没挂主题的行写「海外 —」——列里不印
+    「未挂」，43 行同样的空话只是噪声。
+    """
+    if not isinstance(m, dict):
+        return ""
+    h = []
+    src = (m.get("src") or "").strip()
+    h.append('<span class="bk bk-cn">中国 %s</span>' % (esc(src_short(src)) if src else "—"))
+    mr = m.get("mr") or {}
+    n = (mr.get("n") or "").strip()
+    if n:
+        codes = std_short(n)
+        h.append('<span class="bk bk-ov"%s>海外 %s · %s</span>'
+                 % ((' title="对齐课标 %s"' % esc(codes)) if codes else "",
+                    esc(mr.get("d", "")), esc(n)))
+    else:
+        h.append('<span class="bk bk-ov bk-na">海外 —</span>')
+    el = (m.get("el") or "").strip()
+    if el:
+        h.append('<span class="bk bk-el">选修 %s</span>' % esc(el))
+    return "".join(h)
+
+
 def concept_meta(m):
     """行下小字：教材出处 + 选修口径 + 海外主题（中国版查人教册页，海外版查 Marble 主题与课标代码）。
 
@@ -214,22 +250,21 @@ def concept_table(rows, theorems=None):
     if not rows:
         return ""
     h = ['<div class="tbl"><table class="cx">',
-         '<caption>概念 · 归属 · 做法 · 建议掌握</caption>',
-         '<thead><tr><th>概念</th><th>归属</th><th>做法</th><th>建议掌握</th></tr></thead><tbody>']
+         '<caption>概念 · 归属 · 做法 · 建议掌握 · 教材（中国 / 海外）</caption>',
+         '<thead><tr><th>概念</th><th>归属</th><th>做法</th><th>建议掌握</th>'
+         '<th>教材</th></tr></thead><tbody>']
     for r in rows:
-        meta = concept_meta(r[3]) if len(r) > 3 else ""
-        h.append('<tr class="cxr%s"><td class="c1">%s</td><td class="c2">%s</td>'
-                 '<td class="c3">%s</td><td class="c4">%s</td></tr>'
-                 % (" hasmeta" if meta else "", esc(r[0]), esc(r[1]), steps(r[2]),
-                    age_cell(r[3] if len(r) > 3 else None)))
-        if meta:
-            h.append('<tr class="cxm"><td colspan="4"><span class="cmeta">%s</span></td></tr>' % meta)
+        h.append('<tr class="cxr"><td class="c1">%s</td><td class="c2">%s</td>'
+                 '<td class="c3">%s</td><td class="c4">%s</td><td class="c5">%s</td></tr>'
+                 % (esc(r[0]), esc(r[1]), steps(r[2]),
+                    age_cell(r[3] if len(r) > 3 else None),
+                    books_cell(r[3] if len(r) > 3 else None)))
     th = [t for t in (theorems or []) if isinstance(t, dict) and cover_vis(t.get("src", ""))]
     if th:
         items = "".join('<span class="cthrow"><b>%s</b> —— %s<i>（%s）</i></span>'
                         % (esc(t.get("n", "")), esc(t.get("say", "")), esc(t.get("src", "")))
                         for t in th)
-        h.append('<tr class="cth"><td colspan="4"><span class="cthx">这格能算出什么 %s</span></td></tr>'
+        h.append('<tr class="cth"><td colspan="5"><span class="cthx">这格能算出什么 %s</span></td></tr>'
                  % items)
     h.append("</tbody></table></div>")
     return "".join(h)
@@ -498,10 +533,17 @@ CSS = """
     padding:3px 8px;border-bottom:1px solid var(--line);background:#fafafb}
   .cx td{vertical-align:top;padding:5px 8px;border-bottom:1px solid var(--line-soft)}
   .cx tr:last-child td{border-bottom:none}
-  .cx td.c1{width:18%;font-weight:600;color:var(--ink)}
-  .cx td.c2{width:20%;color:#5f5f67}
-  .cx td.c3{width:50%;color:#4a4a52}
-  .cx td.c4{width:12%;color:#5f5f67;white-space:nowrap}
+  .cx td.c1{width:15%;font-weight:600;color:var(--ink)}
+  .cx td.c2{width:14%;color:#5f5f67}
+  .cx td.c3{width:43%;color:#4a4a52}
+  .cx td.c4{width:11%;color:#5f5f67;white-space:nowrap}
+  .cx td.c5{width:17%;font-size:10.6px;line-height:1.62;color:#5f5f67}
+  .cx td.c5 .bk{display:block}
+  .cx td.c5 .bk-cn{color:#6f6f77}
+  .cx td.c5 .bk-ov{color:#7a6248}
+  .cx td.c5 .bk-na{color:#a0a0a8}
+  .cx td.c5 .bk-el{color:#4b6b52}
+  .cx td.c5 i{font-style:normal;color:#94949c}
   .cx td.c4 .agv{display:block}
   .cx td.c4 .gg{display:block;font-size:10.5px;color:#9a9aa2;letter-spacing:.01em}
   .cx tr.cxr.hasmeta td{border-bottom:none}
@@ -565,7 +607,7 @@ CSS = """
     .cx tr.cxm{break-before:avoid;background:#fff}
 .cx tr.cth{break-before:avoid;background:#fff}
 .cthx{font-size:9.6px;line-height:1.55;color:#6f6f77}
-    .cmeta{font-size:9.6px;line-height:1.55;color:#6f6f77}
+    .cx td.c5{font-size:9.4px;line-height:1.5}
     .px{break-inside:avoid}
     .notes,footer{break-inside:avoid}
     .wrap{padding-bottom:0}
