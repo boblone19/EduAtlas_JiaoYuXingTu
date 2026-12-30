@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>分类与整理· 互动课件（二年级上册 1.1）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>1.1 分类与整理 · 互动课件</h1>
+ <div class="sub">人教版二年级上册 · 第一单元 分类与整理（教材第 1–4 页）｜ 同一堆气球按形状或颜色分类，标准不同结果可能不同，但总数不变；结果可以画象形图或整理成表格</div></div>
+ <div class="crumb">配套节页：《1.1 分类与整理》（二年级上册） ｜ 课堂动手分气球、分小组的操作保留在纸面，本课件做分类标准、表示方法与总数不变的探究</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 二年级上册 · 1.1 分类与整理（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,9,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||14)/2-1,label,{"font-size":o.fs||14,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+const SHAPES=[{k:"heart",n:"心形"},{k:"circle",n:"圆形"},{k:"long",n:"长形"}];
+const COLORS=[{k:"red",n:"红色",f:"#ef4444",s:"#b91c1c"},{k:"yellow",n:"黄色",f:"#f59e0b",s:"#b45309"},{k:"blue",n:"蓝色",f:"#3b82f6",s:"#1d4ed8"}];
+/* 12 个气球：形状 3/4/5，颜色 4/4/4 */
+const BALLOONS=[
+ {sh:"heart",co:"red"},{sh:"heart",co:"yellow"},{sh:"heart",co:"blue"},
+ {sh:"circle",co:"red"},{sh:"circle",co:"red"},{sh:"circle",co:"yellow"},{sh:"circle",co:"blue"},
+ {sh:"long",co:"red"},{sh:"long",co:"yellow"},{sh:"long",co:"yellow"},{sh:"long",co:"blue"},{sh:"long",co:"blue"}
+];
+const STEPS=[
+ {tab:"1 按标准分一分",title:"同一堆气球，两种分法",pill:"分类标准",desc:"先按形状分，再按颜色分；分类标准不同，每类的个数可能不同，但气球总数不变。",tips:"先定标准，再逐一分到对应列。",ruleTitle:"分类标准",rule:"分类要按一定的标准。按形状分得到 3、4、5 个；按颜色分得到 4、4、4 个。标准不同，结果可能不同，但总数都是 12。",scope:"对应教材第 1 页（g2a-1-1-p1）。",cap:["按形状：3、4、5。","按颜色：4、4、4。","总数都是 12。"]},
+ {tab:"2 把结果表示出来",title:"象形图与统计表",pill:"整理表示",desc:"按形状分好后，可以涂格子画象形图，也可以整理成表格，一眼看出哪种最多、哪种最少。",tips:"一格代表一个气球。",ruleTitle:"表示结果",rule:"分类结果可以画一画、涂一涂（象形图），也可以整理成统计表。按形状：长形 5 个最多，心形 3 个最少。",scope:"对应教材第 2 页（g2a-1-1-p2）。",cap:["象形图：涂格子。","统计表：列清楚。","最多 5、最少 3。"]},
+ {tab:"3 总数不变",title:"分两组做游戏",pill:"总数不变",desc:"同一群人，按大人和孩子分是 8 人和 6 人，按性别分是另一组数；标准变了，总人数不变。",tips:"不管怎么分，合起来还是原来那么多。",ruleTitle:"总数不变",rule:"按大人、孩子分：8＋6＝14；按性别分：7＋7＝14。分类标准不同，结果可能不同，但被分的总数不会变。",scope:"对应教材第 3 页（g2a-1-1-p3）。",cap:["大人 8、孩子 6。","男 7、女 7。","总数都是 14。"]},
+ {tab:"4 随堂核对",title:"活动 4 · 随堂核对",pill:"4 题",desc:"完成 4 题核对，答完显示得分。",tips:"抓住“标准不同、总数不变”。",ruleTitle:"核对建议",rule:"分类先定标准；标准不同结果可能不同；无论怎样分，总数不变。",scope:"核对题依据第 1–4 页编制。"}
+];
+const QUIZ=[
+ {q:"分类的标准不同，分出的结果（ ）。",opts:["一定相同","可能不同","一定不同"],ans:1,why:"标准不同，每类的个数可能不同。"},
+ {q:"按形状把气球分成 3 个、4 个、5 个，一共有（ ）个气球。",opts:["12","10","15"],ans:0,why:"3＋4＋5＝12（个），总数不变。"},
+ {q:"按大人和孩子分是 8 人和 6 人，总人数是（ ）。",opts:["14","12","16"],ans:0,why:"8＋6＝14（人）。"},
+ {q:"把同一堆物体按不同标准分类，物体的总数（ ）。",opts:["会变少","保持不变","会变多"],ans:1,why:"只是重新分组，没有增加或减少，总数不变。"}
+];
+const state={step:0,std:"shape",rep:"pict",grp:"adult",score:0,picks:{}};
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title,{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,34,10,"#fff","#99f6e4",1.5);tx(g,78,245,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*17:567,l,{"font-size":14,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function capList(g,kx,ky,caps,on){rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);caps.forEach((c,i)=>{const y=ky+92+i*72;const active=i===on;el("circle",{cx:kx+38,cy:y-5,r:11,fill:active?"#0d9488":"#ccfbf1"},g);tx(g,kx+38,y,String(i+1),{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:active?"#fff":"#0f766e"});wt(g,c,kx+58,y-12,196,18,12.5,active?"#0f766e":"#64748b");});}
+function balloon(g,x,y,sh,co,sc){
+ const c=COLORS.find(c=>c.k===co);const gg=el("g",{transform:`translate(${x},${y}) scale(${sc||1})`},g);
+ if(sh==="circle"){el("circle",{cx:0,cy:0,r:13,fill:c.f,stroke:c.s,"stroke-width":1.4},gg);}
+ else if(sh==="long"){el("ellipse",{cx:0,cy:0,rx:10.5,ry:15,fill:c.f,stroke:c.s,"stroke-width":1.4},gg);}
+ else{el("path",{d:"M0,11 C-13,1 -13,-10 -6,-10 C-3,-10 0,-7 0,-3.5 C0,-7 3,-10 6,-10 C13,-10 13,1 0,11 Z",fill:c.f,stroke:c.s,"stroke-width":1.4},gg);}
+ el("path",{d:"M-3,12 L3,12 L0,17 Z",fill:c.s},gg);
+}
+function colBox(g,x,title,count,items,kind){
+ rc(g,x,300,170,172,12,"#fff","#99f6e4",1.5);
+ tx(g,x+85,324,title+" · "+count+" 个",{"font-size":14.5,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+ const rows=[items.slice(0,3),items.slice(3)];
+ rows.forEach((row,ri)=>{const n=row.length;const gap=42;const x0=x+85-(n-1)*gap/2;row.forEach((b,i)=>balloon(g,x0+i*gap,360+ri*52,b.sh,b.co,0.92));});
+}
+function d1(g){
+ stem(g,"同一堆 12 个气球，选一个标准把它们分一分");
+ btn(g,60,262,170,30,"按形状分","std","shape",state.std==="shape",{fs:14});
+ btn(g,242,262,170,30,"按颜色分","std","color",state.std==="color",{fs:14});
+ rc(g,424,262,180,30,9,"#fffbeb","#fde68a",1.5);tx(g,514,282,"总数始终是 12 个",{"font-size":13.5,"font-weight":800,"text-anchor":"middle",fill:"#92400e"});
+ if(state.std==="shape"){SHAPES.forEach((s,i)=>{const items=BALLOONS.filter(b=>b.sh===s.k);colBox(g,60+i*187,s.n,items.length,items,"shape");});}
+ else{COLORS.forEach((c,i)=>{const items=BALLOONS.filter(b=>b.co===c.k);colBox(g,60+i*187,c.n,items.length,items,"color");});}
+ rc(g,60,484,544,38,10,"#f0fdf4","#86efac",1.4);
+ const msg=state.std==="shape"?"按形状：心形 3 个、圆形 4 个、长形 5 个。":"按颜色：红、黄、蓝各 4 个；分类标准变了，每类个数也变了。";
+ tx(g,332,509,msg,{"font-size":14.5,"font-weight":900,"text-anchor":"middle",fill:"#166534"});
+ const {kx,ky}=ctrl(g,"分类要点");capList(g,kx,ky,STEPS[0].cap,state.std==="shape"?0:1);
+ bar(g,"标准不同，结果可能不同；但被分的总数不变（12 个）。",true);
+}
+function d2(g){
+ stem(g,"按形状分好后，用象形图或统计表表示结果");
+ btn(g,60,262,170,30,"象形图","rep","pict",state.rep==="pict",{fs:14});
+ btn(g,242,262,170,30,"统计表","rep","table",state.rep==="table",{fs:14});
+ const data=SHAPES.map(s=>({n:s.n,c:BALLOONS.filter(b=>b.sh===s.k).length}));
+ if(state.rep==="pict"){
+  rc(g,60,300,544,158,12,"#fff","#99f6e4",1.4);
+  const base=430,cx=[170,332,494];
+  data.forEach((d,i)=>{for(let k=0;k<d.c;k++){const y=base-(k+1)*26;rc(g,cx[i]-15,y,30,22,5,"#5eead4","#0d9488",1.2);}
+   tx(g,cx[i],450,d.n+" "+d.c+" 个",{"font-size":13.5,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});});
+  el("line",{x1:96,y1:base,x2:568,y2:base,stroke:"#94a3b8","stroke-width":1.6},g);
+ }else{
+  const tx0=104,ty=318,tw=456,rh=44,cw=tw/4;
+  rc(g,tx0,ty,tw,rh*2,8,"#fff","#0d9488",1.6);
+  for(let r=1;r<2;r++)el("line",{x1:tx0,y1:ty+rh*r,x2:tx0+tw,y2:ty+rh*r,stroke:"#99f6e4","stroke-width":1.4},g);
+  for(let c=1;c<4;c++)el("line",{x1:tx0+cw*c,y1:ty,x2:tx0+cw*c,y2:ty+rh*2,stroke:"#99f6e4","stroke-width":1.4},g);
+  const heads=["形状","心形","圆形","长形"],vals=["个数","3","4","5"];
+  heads.forEach((h,i)=>tx(g,tx0+cw*i+cw/2,ty+29,h,{"font-size":15,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"}));
+  vals.forEach((v,i)=>tx(g,tx0+cw*i+cw/2,ty+rh+29,v,{"font-size":15,"font-weight":i===0?800:900,"text-anchor":"middle",fill:i===0?"#64748b":"#166534"}));
+  tx(g,332,438,"统计表把每一类的个数写得清清楚楚。",{"font-size":13.5,"text-anchor":"middle",fill:"#64748b"});
+ }
+ rc(g,60,470,544,40,10,"#f0fdf4","#86efac",1.4);
+ tx(g,332,496,"长形 5 个最多，心形 3 个最少；3＋4＋5＝12。",{"font-size":15,"font-weight":900,"text-anchor":"middle",fill:"#166534"});
+ const {kx,ky}=ctrl(g,"表示方法");capList(g,kx,ky,STEPS[1].cap,state.rep==="pict"?0:1);
+ bar(g,"画象形图或填统计表，都能一眼看出谁多谁少。",true);
+}
+function person(g,x,y,color){el("circle",{cx:x,cy:y-9,r:6.5,fill:color},g);rc(g,x-8,y-2,16,15,7,color,"none",0);}
+function peopleBox(g,x,title,n,color){
+ rc(g,x,300,258,158,12,"#fff","#99f6e4",1.5);
+ tx(g,x+129,326,title+" · "+n+" 人",{"font-size":15,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+ const cols=4,gapX=46,rows=Math.ceil(n/cols);
+ const startX=x+129-((cols-1)*gapX)/2;
+ for(let i=0;i<n;i++){const r=Math.floor(i/cols),c=i%cols;const inRow=Math.min(cols,n-r*cols);const xx=x+129-(inRow-1)*gapX/2+c*gapX;person(g,xx,360+r*48,color);}
+}
+function d3(g){
+ stem(g,"同一群 14 人，换一个标准分组，总数不变");
+ btn(g,60,262,180,30,"按大人 / 孩子","grp","adult",state.grp==="adult",{fs:14});
+ btn(g,252,262,180,30,"按男 / 女","grp","gender",state.grp==="gender",{fs:14});
+ if(state.grp==="adult"){peopleBox(g,60,"大人",8,"#0d9488");peopleBox(g,346,"孩子",6,"#f59e0b");}
+ else{peopleBox(g,60,"男",7,"#3b82f6");peopleBox(g,346,"女",7,"#ec4899");}
+ rc(g,60,470,544,40,10,"#f0fdf4","#86efac",1.4);
+ const msg=state.grp==="adult"?"8＋6＝14（人）：按大人、孩子分。":"7＋7＝14（人）：按性别分；标准不同，总人数还是 14。";
+ tx(g,332,496,msg,{"font-size":15.5,"font-weight":900,"text-anchor":"middle",fill:"#166534"});
+ const {kx,ky}=ctrl(g,"总数不变");capList(g,kx,ky,STEPS[2].cap,state.grp==="adult"?0:1);
+ bar(g,"分类标准不同，结果可能不同；被分的总数不会变。",true);
+}
+function d4(g){rc(g,60,232,876,290,14,"#f0fdfa","#99f6e4",1.5);tx(g,84,266,"分类与整理 · 四句话",{"font-size":18,"font-weight":800,fill:"#0f766e"});
+ const cs=[["① 定标准","按形状、颜色、大人孩子或性别分"],["② 看结果","标准不同，每类个数可能不同"],["③ 会表示","象形图涂格子，或整理成统计表"],["④ 总数不变","不管怎么分，合起来还是原来那么多"]];
+ cs.forEach((c,i)=>{const y=286+i*56;rc(g,84,y,828,46,10,"#fff","#99f6e4",1.3);tx(g,104,y+30,c[0],{"font-size":16,"font-weight":900,fill:"#0f766e"});tx(g,230,y+30,c[1],{"font-size":15,fill:"#374151"});});
+ bar(g,"先定标准再分类，用图或表表示，牢记总数不变。",true);
+}
+function draw(g,i){card(g);if(i===0)d1(g);else if(i===1)d2(g);else if(i===2)d3(g);else d4(g);}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="std"){state.std=v;render();}
+ else if(a==="rep"){state.rep=v;render();}
+ else if(a==="grp"){state.grp=v;render();}});
+render();
+</script>
+</body>
+</html>
