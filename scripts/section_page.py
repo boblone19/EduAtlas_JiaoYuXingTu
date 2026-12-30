@@ -283,8 +283,23 @@ IV_BLOCK = r"""
   body.iv-lock{overflow:hidden}
   .iv-resize{display:none}
 }
+/* 就近紧凑互动条：由重排脚本插到对应教材页 <figure> 之后，点击仍走抽屉（js-iv-card） */
+.iv-inline{display:flex;align-items:center;gap:12px;margin:14px 0 6px;padding:11px 16px;
+  border:1px solid #b9d6ef;border-left:4px solid #0b63b6;border-radius:8px;
+  background:linear-gradient(0deg,#f1f8fe,#f8fbff);color:inherit;text-decoration:none;
+  font-family:"Microsoft YaHei",sans-serif;transition:box-shadow .15s,border-color .15s}
+.iv-inline:hover{border-color:#0b63b6;box-shadow:0 4px 14px rgba(11,99,182,.14)}
+.iv-inline .ivi-ico{flex:none;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;
+  background:#0b63b6;color:#fff}
+.iv-inline .ivi-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.iv-inline .ivi-t{font-size:14.5px;font-weight:600;color:#16324f;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iv-inline .ivi-sub{font-size:12.5px;color:#5a718c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iv-inline .ivi-cta{flex:none;font-size:13px;font-weight:600;color:#0b63b6;white-space:nowrap}
+@media(max-width:760px){.iv-inline{padding:10px 12px;gap:10px}.iv-inline .ivi-sub{display:none}}
 @media print{
   #ivDock{display:none!important}
+  .iv-inline{display:none!important}
   body.iv-split{padding-right:0!important}
   body.iv-lock{overflow:visible!important}
 }
@@ -341,7 +356,7 @@ IV_BLOCK = r"""
     var raw=card.getAttribute('href');
     if(!raw) return;
     lastFocus=document.activeElement;
-    var t=card.querySelector('.wc-title');
+    var t=card.querySelector('.wc-title,.ivi-t');
     titleEl.textContent=t ? t.textContent.replace(/\s+/g,' ').trim() : '互动课件';
     openNew.setAttribute('href', absUrl(raw));
     dock.classList.remove('ready');
