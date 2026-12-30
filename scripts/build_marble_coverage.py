@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-# D-738：高中带（Marble 9–12 年级 / 预科 104 条 ↔ 高中数学五册）单列一带，
+# D-738：G9–G12＋预科带（Marble G9–G12 ＋ 预科 104 条 ↔ 人教A版五册）单列一带，
 # 不并进下面 514 条那张表，也不参与换算率。判定表与区块都在 marble_hs_view.py。
 import marble_hs_view as hsv  # noqa: E402
 
@@ -200,7 +200,7 @@ DOM_PATH = {r["domain"]: _path(r["domain"]) for r in res}
 _ix = {d: i for i, d in enumerate(d for g in _gs if g["kind"] == "sub" for d in g["domains"])}
 res.sort(key=lambda r: (_ix.get(r["domain"], 999), r["alo"], r["ahi"], -r["n"], r["cn"]))
 
-# ---- 按 12 个子分支成节：Marble 域降为节内小标题，高中 169 条并进同一节（D-763）----
+# ---- 按 12 个子分支成节：Marble 域降为节内小标题，G9–12＋预科 169 条并进同一节（D-763）----
 # 原来 13 个 tab ＝ Marble 12 个域 + 高中单独一带；现在 12 个 tab ＝ math_taxonomy 的 12 个子分支，
 # 一个子分支里可能并着 1–6 个 Marble 域（算术 6 个、几何 2 个），高中条目按 HS_SUB 落进来。
 SLUG = {"数学思维与推理": "thinking", "算术": "arithmetic", "数论": "number-theory",
@@ -295,12 +295,12 @@ for _g in _gs:
                  r["cnt"]["form"], r["cnt"]["guide"], r["cnt"]["none"],
                  r["cover"] * 100, r["concept"] * 100, r["pcover"] * 100))
 A("")
-A("### 高中 169 条按子分支（D-763）")
+A("### G9–12＋预科 169 条按子分支（D-763）")
 A("")
-A("页面上不再给高中单开一带：这 %d 条按<br>我方的节 / 概念族归到 12 个子分支，和 3–15 岁条目同节并列。"
-  "数论那格 Marble 侧本来就没有条目，组合数学只有 3 条、微分方程 6 条，全在高中段才出现。" % len(HS_ROW))
+A("页面上不再单独开一带：这 %d 条按<br>我方的节 / 概念族归到 12 个子分支，和 3–15 岁条目同节并列。"
+  "数论那格 Marble 侧本来就没有条目，组合数学只有 3 条、微分方程 6 条，全在 G9–G12＋预科带才出现。" % len(HS_ROW))
 A("")
-A("| 子分支 | Marble 3–15 条 | 高中 14–18 条 | 高中 有·形有·初中已编·无 | 只挂预科锚 |")
+A("| 子分支 | Marble 3–15 条 | G9–12＋预科 14–18 条 | 有·形有·G7–G9 已编·无 | 只挂预科锚 |")
 A("| --- | ---: | ---: | --- | ---: |")
 for _sn in SUB_ALL:
     _rows, _hrows = SUB_ROWS.get(_sn, []), HS_BY_SUB.get(_sn, [])
@@ -547,9 +547,9 @@ def sub_section(name, first):
                  % (len(rows), "、".join("%s %d 条" % (r["cn"], r["n"]) for r in rows)))
     elif hrows:
         h.append('<p class="sub">Marble 那侧<b>没有这个域</b>——它的 3–15 岁条目里没有一格落在这里；'
-                 '这一节里的内容全部来自高中段（我方 %d 节）。</p>' % _HS_SEC.get(name, 0))
+                 '这一节里的内容全部来自G9–G12＋预科带（我方 %d 节）。</p>' % _HS_SEC.get(name, 0))
     else:
-        h.append('<p class="sub">Marble 那侧<b>没有这个域</b>，高中 169 条也<b>没有一条</b>落进来——'
+        h.append('<p class="sub">Marble 那侧<b>没有这个域</b>，G9–12＋预科 169 条也<b>没有一条</b>落进来——'
                  '这一枝在本页只是登记位，不占条目；我方教材里这一块的主题见'
                  '<a href="marble-curriculum.html">对照页</a>第 2.2 节的补位子分支。</p>')
     for r in rows:
@@ -761,15 +761,16 @@ __TOKENS__
 </head>
 <body class="subj-math">
 <div class="wrap">
-  <p class="kicker">对照 · 人教版数学（一–九年级 ＋ 高中五册）× Marble taxonomy · 3–18 岁</p>
+  <p class="kicker">对照 · 人教版数学（一–九年级 ＋ 人教A版五册）× Marble taxonomy · 3–18 岁</p>
   <h1>以 Marble 的概念为基准，不按年龄：__H1__</h1>
   <p class="lede">年龄只说明「什么时候教」，概念才说明「教没教」。基准是 Marble 每个领域里的
   <b>全部条目</b>，一条不切；然后逐条问我方：有没有？</p>
-  <p class="lede"><b>整页范围是 3–18 岁</b>：3–15 岁是 Marble 的基础带（__NH3__ 条，学前＋小学＋初中），
-  14–18 岁是高中带（__NHH__ 条，9–12 年级＋预科，其中 __NHH__ 条里 86 条只挂预科大纲锚）。
+  <p class="lede"><b>整页范围是 3–18 岁</b>：3–15 岁是 Marble 的基础带（__NH3__ 条，PreK–G10），
+  14–18 岁是 G9–G12 ＋ 预科带（__NHH__ 条，其中 86 条只挂预科大纲锚）。
   两带在 <b>14–15 岁有重叠</b>——同一段年龄，颗粒度不同、条目各是各，不重复计；
   所以下面每张表都把两带<b>分两列数</b>，合起来 <b>683 条</b>。
-  注意「覆盖 / 概念化」只对 3–15 带算（高中带没有概念层），高中那几列只给四态和「有」的占比。</p>
+  注意「覆盖 / 概念化」只对 3–15 带算（G9–G12＋预科带没有概念层），G9–12 那几列只给四态和「有」的占比。</p>
+  <p class="sub">Marble 侧<b>不设初中 / 高中</b>：上游只有年龄，本文按 <b>grade ＝ 年龄 − 5</b> 换算（G1 ＝ 6 岁、G9 ＝ 14 岁、18 岁 ＝ 预科），所以基础带是 <b>PreK–G10</b>、另一带是 <b>G9–G12 ＋ 预科</b>；「G7–G9 已编」指我方七–九年级那几册已编过，不是 Marble 有「初中」这个概念。页面文件名仍叫 <code>marble-hs.html</code>、锚仍是 <code>#hs</code>，属历史命名，不随口径改。</p>
   <p class="rule">判定四种，中间两态最重要：<b>有</b>＝我方有对应概念（可一条对多条）；
   <b>形有</b>＝教材里有这个内容，但概念层是空的（活动页、开篇、练习里）——
   <b>这是我们自己的洞，不是教材的</b>；<b>学前有</b>＝教材不编、但《3—6岁儿童学习与发展指南》
@@ -779,12 +780,12 @@ __TOKENS__
   <a href="marble.html?s=sci">marble.html</a> 第 ②③④ 块。</p>
 
   <h2>12 个子分支走到哪<span class="n">3–15 岁 __NH3__ 条 · 14–18 岁 __NHH__ 条</span></h2>
-  <table class="ov2"><thead><tr><th>子分支（<code>math-taxonomy</code> 的树）</th><th class="ct">3–15 岁条</th><th class="ct">其中小学段</th><th class="ct">覆盖</th><th class="ct">概念化</th><th class="ct">14–18 岁条</th><th class="ct">高中 有·形有·初中·无</th><th class="ct">高中覆盖</th></tr></thead>
+  <table class="ov2"><thead><tr><th>子分支（<code>math-taxonomy</code> 的树）</th><th class="ct">3–15 岁条</th><th class="ct">其中小学段</th><th class="ct">覆盖</th><th class="ct">概念化</th><th class="ct">14–18 岁条</th><th class="ct">G9–12 有·形有·G7–9 已编·无</th><th class="ct">该带覆盖</th></tr></thead>
   <tbody>__OVER__</tbody></table>
   <p class="sub">一级单元是<b>我方 12 个子分支</b>（<code>docs/math-taxonomy.md</code> 那棵树），
   不是 Marble 的 12 个域：Marble 的「代数」仍只对应初等代数，但「算术」那 6 个域（数数与基数、
   数的表示与位值、加减、乘除、分数、比与比例）在这一节里合成一格，几何那 2 个（几何、测量）合成一格。
-  节内先按域排（域内四态照旧），高中 169 条按我方节 / 概念族落到各自子分支，排在域之后。
+  节内先按域排（域内四态照旧），G9–12＋预科 169 条按我方节 / 概念族落到各自子分支，排在域之后。
   数论那格 Marble 侧本来就没有域，只有我方教材主题（见对照页第 2.2 节）。</p>
   <p class="sub">比的是什么池子：我方基数 <b>__OURS__ 条</b>＝教材概念 __CON__（一至六年级 __CONP__ ·
   七至九年级 __CONJ__）+ 活动页补录 __SUP__；判定表实际引用到 <b>__USED__ 条</b>
