@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>认识立体图形 · 互动课件（一年级上册 4.1）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>4.1 认识立体图形 · 互动课件</h1>
+ <div class="sub">人教版一年级上册 · 第三单元 认识立体图形（教材第 68–71 页）｜ 认一认长方体、正方体、圆柱和球，滚一滚、比一比谁能滚动、谁能堆稳，再用正方体拼一拼</div></div>
+ <div class="crumb">配套节页：《4.1 认识立体图形》（一年级上册） ｜ “搭一搭”动手活动、“做一做”数方块与连线练习保留纸面，本课件做图形特征、滚动堆放探究与拼组演示</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 一年级上册 · 4.1 认识立体图形（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function poly(p,pts,fill,stroke,sw){return el("polygon",{points:pts.map(q=>q.join(",")).join(" "),fill,stroke:stroke||"#475569","stroke-width":sw||1.6,"stroke-linejoin":"round"},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,9,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||14)/2-1,label,{"font-size":o.fs||14,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+const PAL={
+ cuboid:{front:"#fdba74",top:"#ffedd5",side:"#fb923c",stroke:"#9a3412"},
+ cube:{front:"#7dd3fc",top:"#e0f2fe",side:"#38bdf8",stroke:"#075985"},
+ cylinder:{front:"#5eead4",top:"#ccfbf1",side:"#2dd4bf",stroke:"#115e59"},
+ sphere:{front:"#fcd34d",top:"#fef3c7",side:"#f59e0b",stroke:"#b45309"}
+};
+/* 等轴测长方体：cx,cy 为正面中心，w 正面宽 h 正面高，dx/dy 深度 */
+function cuboid(g,cx,cy,w,h,dx,dy,p){
+ const x=cx-w/2,y=cy-h/2;
+ poly(g,[[x+w,y],[x+w+dx,y-dy],[x+w+dx,y+h-dy],[x+w,y+h]],p.side,p.stroke);
+ poly(g,[[x,y],[x+dx,y-dy],[x+w+dx,y-dy],[x+w,y]],p.top,p.stroke);
+ rc(g,x,y,w,h,2,p.front,p.stroke,1.6);
+}
+/* 等轴测正方体：x,y 为正面左上角，s 边长 */
+function cube(g,x,y,s,dx,dy,p){
+ const gg=el("g",{"class":"cube"},g);
+ poly(gg,[[x+s,y],[x+s+dx,y-dy],[x+s+dx,y+s-dy],[x+s,y+s]],p.side,p.stroke);
+ poly(gg,[[x,y],[x+dx,y-dy],[x+s+dx,y-dy],[x+s,y]],p.top,p.stroke);
+ rc(gg,x,y,s,s,2,p.front,p.stroke,1.6);
+ return gg;
+}
+function cylinder(g,cx,topY,r,h,p){
+ const ry=r*0.42,bot=topY+h;
+ el("path",{d:`M ${cx-r} ${topY} L ${cx-r} ${bot} A ${r} ${ry} 0 0 0 ${cx+r} ${bot} L ${cx+r} ${topY} Z`,fill:p.front,stroke:p.stroke,"stroke-width":1.6,"stroke-linejoin":"round"},g);
+ el("ellipse",{cx,cy:bot,rx:r,ry,fill:p.side,stroke:p.stroke,"stroke-width":1.6},g);
+ el("ellipse",{cx,cy:topY,rx:r,ry,fill:p.top,stroke:p.stroke,"stroke-width":1.6},g);
+}
+function sphere(g,cx,cy,r){
+ el("defs",{},g).innerHTML='<radialGradient id="ballg" cx="35%" cy="30%" r="78%"><stop offset="0%" stop-color="#fef3c7"/><stop offset="55%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#d97706"/></radialGradient>';
+ el("circle",{cx,cy,r,fill:"url(#ballg)",stroke:"#b45309","stroke-width":1.6},g);
+ el("ellipse",{cx:cx-r*0.32,cy:cy-r*0.36,rx:r*0.26,ry:r*0.16,fill:"#fff",opacity:.55},g);
+}
+function arrow(g,x1,y1,x2,y2,color){
+ el("line",{x1,y1,x2,y2,stroke:color||"#b45309","stroke-width":2.6,"stroke-linecap":"round","marker-end":"url(#arr)"},g);
+}
+function ensureArrow(g){el("defs",{},g).innerHTML='<marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L7,3 L0,6 Z" fill="#b45309"/></marker>';}
+const SHAPES={
+ cuboid:{name:"长方体",lines:["有 6 个平平的面；","相对的两个面一样大；","平放时很稳，不容易滚动。"],eg:"例如：香皂盒、牛奶盒、木板。",roll:"不能滚动",stack:"6 个平面，平放稳、可堆叠"},
+ cube:{name:"正方体",lines:["有 6 个平平的面；","6 个面都是正方形，一样大；","摆放整齐，不容易滚动。"],eg:"例如：魔方、木箱、正方体积木。",roll:"不能滚动",stack:"面一样大，堆叠整齐"},
+ cylinder:{name:"圆柱",lines:["上下两个面是一样大的圆；","侧面弯弯的；","立着不滚，放倒后能沿直线滚动。"],eg:"例如：电池、笔筒、罐头。",roll:"立着不滚，放倒沿直线滚",stack:"上下一样粗，可作支撑"},
+ sphere:{name:"球",lines:["没有平平的面；","表面弯弯的、圆圆的；","能向四面八方滚动。"],eg:"例如：皮球、足球、篮球。",roll:"能向四面八方滚动",stack:"没有平面，不宜垫在最下面"}
+};
+const ORDER=["cuboid","cube","cylinder","sphere"];
+const STEPS=[
+ {tab:"1 认一认",title:"认识四种立体图形",pill:"长方体·正方体·圆柱·球",desc:"点上面的图形，看一看它的样子，数一数面、说一说能不能滚动，再联系身边的物品。",tips:"先看有没有平平的面，再看面是不是一样大。",ruleTitle:"四种图形",rule:"长方体有 6 个平平的面，相对的面一样大；正方体 6 个面都是同样大的正方形；圆柱上下是一样大的圆、侧面弯弯；球没有平面，能向四面八方滚。",scope:"对应教材第 68 页（g1a-4-1-p68）按形状分一分与“滚一滚”。",cap:["看面。","比大小。","想物品。"]},
+ {tab:"2 滚一滚·堆一堆",title:"谁能滚动，谁能堆稳",pill:"滚动与堆放",desc:"选一个图形，看它在桌面上的滚动方向和堆放特点；点“显示箭头”切换方向提示。",tips:"平平的面贴着桌面就稳；弯弯的面容易滚。",ruleTitle:"滚动与稳定",rule:"长方体、正方体有平平的面，不会滚动，平放可以稳稳堆叠；圆柱立着不滚、放倒能沿直线滚；球能向四面八方滚，不宜放在最下面当底座。",scope:"对应教材第 68 页“滚一滚”、第 70 页（p70）搭一搭的稳定性策略。",cap:["平面稳。","曲面滚。","球最能滚。"]},
+ {tab:"3 拼一拼",title:"用正方体拼长方体",pill:"空间拼组",desc:"选一种拼法，看同样大的正方体怎样拼成一个长方体，数一数各用了几个。",tips:"拼好后仍是长方体，小正方体的个数不变。",ruleTitle:"拼一拼",rule:"2 个同样的正方体可以拼成一个长方体；4 个同样的正方体可以拼成不同的长方体：排成一排，或排成 2 排 2 列。",scope:"对应教材第 71 页（p71）拼一拼；“做一做”数方块、连线练习保留纸面。",cap:["2 个拼。","4 个多种。","数清个数。"]},
+ {tab:"4 随堂核对",title:"随堂核对（4 题）",pill:"练习",desc:"完成 4 道小题，答完显示得分与讲解。",tips:"辨认图形、想滚动特点和拼组。",ruleTitle:"判断方法",rule:"看面辨图形；平面稳、曲面滚；正方体拼长方体。",scope:"对应本节日概念与探究，纸面练习保留。",cap:["辨图形。","说特点。","想拼组。"]}
+];
+const QUIZ=[
+ {q:"下面物品中，形状是圆柱的是（ ）。",opts:["魔方","罐头","足球"],ans:1,why:"罐头上下是一样大的圆、侧面弯弯，是圆柱。"},
+ {q:"能向四面八方滚动的图形是（ ）。",opts:["长方体","正方体","球"],ans:2,why:"球没有平平的面，能向四面八方滚动。"},
+ {q:"长方体一共有（ ）个平平的面。",opts:["6","4","8"],ans:0,why:"长方体有 6 个面，相对的面一样大。"},
+ {q:"2 个同样的正方体可以拼成一个（ ）。",opts:["球","长方体","圆柱"],ans:1,why:"2 个正方体并排拼起来，得到一个长方体。"}
+];
+const state={step:0,shape:"cuboid",arrows:true,build:"two",score:0,picks:{}};
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title,{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,34,10,"#fff","#99f6e4",1.5);tx(g,78,245,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*17:567,l,{"font-size":14,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function msg(g,t,ok){rc(g,60,484,544,38,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);tx(g,332,509,t,{"font-size":14.5,"font-weight":900,"text-anchor":"middle",fill:ok?"#166534":"#0f766e"});}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function capList(g,kx,ky,caps,on){rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);caps.forEach((c,i)=>{const y=ky+92+i*72;const active=i===on;el("circle",{cx:kx+38,cy:y-5,r:11,fill:active?"#0d9488":"#ccfbf1"},g);tx(g,kx+38,y,String(i+1),{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:active?"#fff":"#0f766e"});wt(g,c,kx+58,y-12,196,18,12.5,active?"#0f766e":"#64748b");});}
+function shapeButtons(g,act,cur){ORDER.forEach((k,i)=>btn(g,60+i*132,262,122,30,SHAPES[k].name,act,k,cur===k,{fs:15}));}
+/* Tab1 认图形 */
+function d1(g){
+ stem(g,"点一个图形，看特点、想物品");
+ shapeButtons(g,"shape",state.shape);
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ const k=state.shape,S=SHAPES[k],p=PAL[k];
+ if(k==="cuboid")cuboid(g,168,392,118,76,26,15,p);
+ else if(k==="cube")cube(g,122,344,92,24,14,p);
+ else if(k==="cylinder")cylinder(g,168,330,42,92,p);
+ else sphere(g,168,390,52);
+ tx(g,292,326,S.name,{"font-size":22,"font-weight":900,fill:"#0f766e"});
+ wt(g,S.lines.join(""),292,356,296,21,14,"#374151");
+ tx(g,292,452,S.eg,{"font-size":12.5,"font-weight":700,fill:"#92400e"});
+ msg(g,`${S.name}：${S.lines[0]}`,true);
+ const {kx,ky}=ctrl(g,"认图形");capList(g,kx,ky,STEPS[0].cap,ORDER.indexOf(k));
+ bar(g,"先看有没有平平的面，再看面的大小。",true);
+}
+/* Tab2 滚动堆放 */
+function d2(g){
+ stem(g,"选图形，看滚动方向和堆放");
+ shapeButtons(g,"shape",state.shape);
+ btn(g,470,262,134,30,state.arrows?"隐藏箭头":"显示箭头","arrow",null,state.arrows,{fs:13.5});
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ ensureArrow(g);
+ /* 桌面 */
+ el("line",{x1:80,y1:432,x2:272,y2:432,stroke:"#94a3b8","stroke-width":2.4},g);
+ for(let x=88;x<272;x+=16)el("line",{x1:x,y1:432,x2:x-8,y2:442,stroke:"#cbd5e1","stroke-width":1.4},g);
+ const k=state.shape,p=PAL[k];
+ if(k==="cuboid")cuboid(g,176,392,96,64,22,13,p);
+ else if(k==="cube")cube(g,138,360,76,20,12,p);
+ else if(k==="cylinder")cylinder(g,176,352,34,80,p);
+ else sphere(g,176,394,38);
+ if(state.arrows){
+  if(k==="sphere"){arrow(g,176,344,176,312);arrow(g,176,444,176,466);arrow(g,128,394,96,394);arrow(g,224,394,256,394);}
+  else if(k==="cylinder"){arrow(g,120,372,92,372);arrow(g,232,372,260,372);tx(g,176,336,"放倒后沿直线滚",{"font-size":12.5,"font-weight":800,"text-anchor":"middle",fill:"#b45309"});}
+  else {tx(g,176,336,"平平的面，不会滚动",{"font-size":12.5,"font-weight":800,"text-anchor":"middle",fill:"#15803d"});}
+ }
+ /* 右侧结论 */
+ rc(g,296,312,292,140,10,"#f8fafc","#e2e8f0",1.3);
+ tx(g,312,340,"滚动：",{"font-size":14,"font-weight":900,fill:"#0f766e"});
+ wt(g,SHAPES[k].roll,366,340,208,18,13.5,"#374151");
+ tx(g,312,392,"堆放：",{"font-size":14,"font-weight":900,fill:"#0f766e"});
+ wt(g,SHAPES[k].stack,366,392,208,18,13.5,"#374151");
+ msg(g,`${SHAPES[k].name}：${SHAPES[k].roll}。`,true);
+ const {kx,ky}=ctrl(g,"滚动与堆放");capList(g,kx,ky,STEPS[1].cap,k==="sphere"?2:(k==="cylinder"?1:0));
+ bar(g,"平面稳、曲面滚；球最能滚，不宜垫底。",true);
+}
+/* Tab3 拼一拼 */
+const BUILDS={
+ two:{label:"2 个正方体",cells:[[0,0],[1,0]],ox:132,oy:360,text:"2 个同样的正方体排成一排，拼成一个长方体。"},
+ row:{label:"4 个一排",cells:[[0,0],[1,0],[2,0],[3,0]],ox:92,oy:360,text:"4 个同样的正方体排成一排，拼成一个长长的长方体。"},
+ grid:{label:"4 个 2×2",cells:[[0,0],[1,0],[0,1],[1,1]],ox:124,oy:360,text:"4 个正方体排成 2 排 2 列，拼成一个扁扁的长方体。"}
+};
+function d3(g){
+ stem(g,"选一种拼法，数一数用了几个");
+ ["two","row","grid"].forEach((k,i)=>btn(g,60+i*182,262,172,30,BUILDS[k].label,"build",k,state.build===k,{fs:14}));
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ const B=BUILDS[state.build],s=40,dx=16,dy=10,p=PAL.cube;
+ const cells=B.cells.map((c,idx)=>({i:c[0],j:c[1],n:idx+1})).sort((a,b)=>b.j-a.j||a.i-b.i);
+ cells.forEach(c=>{const x=B.ox+c.i*s+c.j*dx,y=B.oy-c.j*dy;
+  cube(g,x,y,s,dx,dy,p);
+  tx(g,x+s/2+dx/2,y-dy/2+4,String(c.n),{"font-size":12,"font-weight":900,"text-anchor":"middle",fill:"#075985"});});
+ /* 个数标记 */
+ tx(g,180,446,`用了 ${B.cells.length} 个正方体`,{"font-size":14,"font-weight":900,"text-anchor":"middle",fill:"#0369a1"});
+ rc(g,312,320,276,120,10,"#f0fdfa","#99f6e4",1.4);
+ wt(g,B.text,330,350,244,22,15,"#0f766e");
+ tx(g,330,424,"拼好后形状变了，个数不变。",{"font-size":12.5,"font-weight":700,fill:"#64748b"});
+ msg(g,B.text,true);
+ const {kx,ky}=ctrl(g,"拼一拼");capList(g,kx,ky,STEPS[2].cap,state.build==="two"?0:1);
+ bar(g,"2 个能拼成长方体；4 个有不同拼法。",true);
+}
+function draw(g,i){card(g);if(i===0)d1(g);else if(i===1)d2(g);else if(i===2)d3(g);else d4(g);}
+function d4(g){
+ stem(g,"随堂核对在下方，答完看得分");
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ tx(g,332,372,"请向下滚动，完成 4 道小题",{"font-size":18,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ tx(g,332,404,"先认图形，再想滚动和拼组。",{"font-size":14,"text-anchor":"middle",fill:"#64748b"});
+ msg(g,"看面辨图形；平面稳、曲面滚。",true);
+ const {kx,ky}=ctrl(g,"核对");capList(g,kx,ky,STEPS[3].cap,0);
+ bar(g,"做完后可切回前三个标签再动手验证。",true);
+}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="shape"){state.shape=v;render();}
+ else if(a==="arrow"){state.arrows=!state.arrows;render();}
+ else if(a==="build"){state.build=v;render();}});
+render();
+</script>
+</body>
+</html>
