@@ -2121,10 +2121,10 @@ def build(book: dict, only: str | None = None) -> list[Path]:
             sec_audio=audio_card(sec),
         ).replace("@@CSS@@", css)
         path = out_dir / fname
-        # 英语三学段（prim/en、jr/en、hs/en）与初中语文（jr/chn）的页图写死尺寸、
-        # 第二张起懒加载；小学数学/小学语文维持原输出，等它们各自排期再做，不在这里一并改。
+        # 英语三学段（prim/en、jr/en、hs/en）、初中语文（jr/chn）与小学数学（prim/math）
+        # 的页图写死尺寸、第二张起懒加载；小学语文维持原输出，等排期再做。
         rel = str(out_dir).replace("\\", "/")
-        if "/en/" in rel or "/jr/chn/" in rel:
+        if "/en/" in rel or "/jr/chn/" in rel or "/prim/math/" in rel:
             page = img_attrs(page, out_dir)
         # 页面与 _base.css 同一口径：写盘一律 LF（Windows 的 text 模式默认会把 \n 翻成 CRLF，
         # 一重出就把整文件换行全变、diff 里看不出真正的改动）。
