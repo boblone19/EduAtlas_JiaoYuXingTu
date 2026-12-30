@@ -18249,3 +18249,23 @@ K-9 那三行用 514 条里的 Coordinates (age 8+)／Coordinates in All Four Qu
 **坑**：截片段时按「方向与距离」定位，第一次撞上的是「图形的运动」做法列里那句「平移看方向与距离」，片段从几何度量表开始，白截两轮；要按 `<td class="c1">方向与距离` 这种行标签定位。
 
 **影响面**：`scripts/math_taxonomy.py`、`output/web/math-taxonomy.html`、`docs/math-taxonomy.md`、`docs/DECISIONS.md`。未 push。
+
+## D-750 人教数学改成「12 域 × 7 年龄带」网格来诊断：不再往概念表上加小字，改用坐标系找缺口（2026-12-30）
+
+**背景**：D-739～D-746 的活是在 `math-taxonomy.html` 概念表上补「教材出处＋Marble 对接」小字（69 行 63 出处、42 挂 Marble）与定理行（5 表 10 条）。用户否掉了这条路继续延伸的价值：那是「我挑的 69 个概念」去比 618 条 Marble 主题，属于自说自话；他要的是「中国人教版数学到底存在哪些问题」。
+
+**做法**：换坐标系。它侧用 Marble 的 12 域 × 7 年龄带（3–5 / 6–7 / 8–9 / 10–11 / 12–13 / 14–15 / 16–18）为网格，我方把人教每一节落进去，空格与过载格才是问题。
+
+- `scripts/judge_math_units.py`：18 册 116 个单元按章名判域（116 个全部判出：113 归一域、3 个总复习 SKIP），产出 `data/derived/math/unit_domain_raw.json`（带 `n_sec` 与 `sec_nos`，424 节全命中、0 零节单元）。一章归一主域，跨域时 `domains` 记全部命中。
+- `scripts/build_math_grid.py`：读两套既有覆盖派生数据（`marble_coverage.json` 514 条、`marble_coverage_hs.json` 104 条）、`concepts.json` / `concepts_supplement.json`（我方落点年龄）、`marble_map_hs.json`（高中 5 册判域），摊成 12 域 × 7 带矩阵，产出 `data/derived/math/sys_grid.json`。它侧 1155 条经过（跨带计），我方 488 节（去重后）。
+- `scripts/analyze_math_gap.py`：出 `none` 缺口 68 条、时序对比 367 条、单点悬挂清单，产出 `data/derived/math/gap_rows.json`。
+- `scripts/build_math_grid_page.py`：零 JS 热力矩阵 `output/web/math-grid.html`（冷纸 + 数学蓝 #1e63b0，与 `math-taxonomy.html` 同一套色，17.3 KB）。
+- `docs/renjiao-math-diagnosis.md`：十条诊断，按 A/B/C 三级证据分级。
+
+**结论（十条，A 级 5 条可逐页确证）**：① 高中微积分只到导数（定积分/原函数/基本定理/级数/微分方程 6 条 none）；② 高中线代整块缺（矩阵/行列式/线性变换 3 条 none）；③ 解析几何收窄（极坐标/参数方程/反三角 3 条 none）；④ 整数除法断头（2024 版删除数是两位数，除法上限除数一位数）；⑤ 数学广角删除致「找规律→系统列举→第 n 项」链条断；⑥ 概率全站最薄（小学仅五上「可能性」2 节，11 年 3 段）；⑦ 统计重概率轻（30 节 vs 14 节）；⑧ 比例 12–15 岁断裂（12–13 带 0 节，六上「比」整单元被删）；⑨ 测量在初中消失（12–13 带 2 节、14–18 全空）；⑩ 低年级超前、概率滞后 2 年（C 级，不作缺陷）。
+
+**三处不硬凑**：概率初中落点来自湘教版（标 B 级）；低年级「数的认识＋加减」合章使数的表示域偏低（标 C 级）；高中 113 节跨域重复（矩阵 96 归属）。均已在文档标注，未作缺陷论据。
+
+**坑**：① 高中判域表节 key 是 `g2b:4.2.1`，前缀是 `g2b` 而非 `math-a-g2b`——按全册 id 建映射会把 5 册全压到 15–16 岁一带，几何/代数 16–18 全 0，错得很像真的。② 初中章 `kind` 是 `chapter` 不是 `unit`，按 `unit` 过滤会整段丢掉初一至初三 32 章。③ Write 写出的 .py 带 BOM，python 首行报 `invalid non-printable character U+FEFF`，须去 BOM 再跑。
+
+**影响面**：新增 `scripts/judge_math_units.py`、`scripts/build_math_grid.py`、`scripts/analyze_math_gap.py`、`scripts/build_math_grid_page.py`、`data/derived/math/unit_domain_raw.json`、`data/derived/math/sys_grid.json`、`data/derived/math/gap_rows.json`、`docs/renjiao-math-diagnosis.md`、`output/web/math-grid.html`、`docs/DECISIONS.md`。未动 `math_taxonomy.py` / `build_math_taxonomy_page.py` / `math-taxonomy.html`（并发线在改 el）。未 push。
