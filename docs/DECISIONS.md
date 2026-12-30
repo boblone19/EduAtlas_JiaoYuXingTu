@@ -19430,3 +19430,12 @@ Prealgebra 也未逐章核，宁可空着。凑不到章就不写，不拿书名
 - **签写来源册页**（本轮用户追加）：打印页签改「旧教材补强 · 90年代第01册 pN」（`addl_print.html` 的 bdg() 拼 src_doc/src_page）；节页组卡小签改「补 · 第X讲 · 90年代第01册 pN」（`gen_addl_cards.src_label()`）；`num_cn()` 补 21–99 汉字讲号（此前后 21–25 显阿拉伯数字）。`gen_addl_cards.py` 写盘补 `newline="\n"`。
 - **重建**：`gen_addl_cards.py chn-g1a`（25 讲挂 20 节）→ `build_addl_print.py chn-g1a`（25 讲 · 283 题）→ `section_page.py chn-g1a` → `build_chn_web.py --refresh chn-g1a`（11 页）。节页/单元页/打印页重新生成，CRLF=0。
 - **不做**：不新建页面族、不进检索、不计课时、不做互动、不搬扫描图。
+
+
+## D-797 小学语文旧版对照页：2.1.1 a o e（90年代旧版）样板（2026-12-31）
+
+- **决定**：旧教材里的好内容不再只当「内容拓展练习纸（非课本内容）」，升级为与节页同壳的「旧版对照页」——编号 `<现行节号>.1`，挂在现行节后面，左栏紧跟现行节（2.1 → 2.1.1 → 2.2）；练习纸层保留作「配套练」（2.1.1 页脚链到第 12 讲 a o e 四声卡）。
+- **数据与生成**：新增 `data/knowledge/chn-g1a/legacy_pages.json`（sec_no/parent/title/origin rows/practice）与 `scripts/gen_chn_legacy_pages.py`（幂等写 `data/sections/chn-g1a.json` 的 section + toc 条目，重算左栏组头课数 5→6 课），再走 `section_page.py chn-g1a` 与 `build_chn_web.py --refresh chn-g1a`。section 标 `no_read`，不放点读/朗读、不挂字卡；正文是 `raw` 块（页内 `.lp` 作用域样式）。
+- **版式**：照 90年代第01册 印刷 p6（PDF p8）一字母一行、配图与四声分列左右、页底四线三格写 a o e；字母/声调是可选中文字，四线三格由 CSS 线绘。三张插图（医生看嗓子、公鸡打鸣、白鹅戏水）按原图构图用 image_gen 重绘后转 WebP 随册落 `chn-g1a/img/chn-g1a-2-1-1-leg-{a,o,e}.webp`（720px，54/61/71 KB），页内两处写明「据原版式重排重绘，不是原书扫描页」。不搬扫描页。
+- **桥**：`data/derived/chn/chn-g1a/section_links.json` 的 u3.sections 在 2.1 后插 2.1.1（pages=null）并补 `section_to_unit["2.1.1"]="u3"`，页面因 chapter 用单元本名而能拿到单元页链接与页脚「本单元 共 6 节」。
+- **验收**：`chn-g1a-2-1-1.html` 左栏第二单元展开、2.1.1 高亮、组头 6 课；正文三段「图—字母—四声」+ 四线三格 + 来源说明 + 「对照现行教材 2.1 →」「配套练：第12讲 a o e 四声卡 →」。样板经用户确认后再按旧书页成批展开（2.2→2.2.1、2.3→2.3.1–2.3.4……）。
