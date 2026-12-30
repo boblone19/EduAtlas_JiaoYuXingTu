@@ -40,10 +40,46 @@ STYLE = """
 .lp-write{margin:22px auto 0;max-width:600px}
 .lp-grid{position:relative;height:132px;border-top:1.5px solid #b9a58a;border-bottom:1.5px solid #b9a58a;
   background:linear-gradient(#c9b79c,#c9b79c) 0 33.333%/100% 1px no-repeat,
-             linear-gradient(#c9b79c,#c9b79c) 0 66.666%/100% 1px no-repeat}
-.lp-grid span{position:absolute;top:50%;transform:translateY(-52%);font:400 84px/1 "Times New Roman",Georgia,serif;color:#22313f}
-.lp-grid span:nth-child(1){left:22%}.lp-grid span:nth-child(2){left:47%}.lp-grid span:nth-child(3){left:72%}
+             linear-gradient(#c9b79c,#c9b79c) 0 66.666%/100% 1px no-repeat;
+  display:flex;align-items:center;justify-content:space-around;flex-wrap:wrap;gap:0 18px;padding:0 14px}
+.lp-grid span{font:400 clamp(40px,7vw,76px)/1 "Times New Roman",Georgia,serif;color:#22313f;white-space:nowrap}
 .lp-wtip{margin:10px 0 0;font-size:14px;color:#7c6a4d;text-align:center;letter-spacing:.04em}
+.lp-hero{display:flex;justify-content:center;margin:4px 0 10px}
+.lp-hero img{max-width:100%;max-height:430px;width:auto;height:auto;border-radius:14px;display:block}
+.lp-letters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px 18px;
+  padding:16px 6px 6px;border-bottom:1px dashed #d9cdb6}
+.lp-lcol{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
+.lp-lcol .lp-let{font-size:104px}
+.lp-lcol .lp-let.sm{font-size:76px}
+.lp-lcol .lp-let.xs{font-size:58px}
+.lp-lcol .lp-tones{font-size:36px;letter-spacing:.12em}
+.lp-sub{font-size:16px;color:#6b5a3d;letter-spacing:.04em}
+.lp-blk{padding:14px 6px;border-bottom:1px dashed #d9cdb6}
+.lp-blk:last-of-type{border-bottom:0}
+.lp-blabel{font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-size:13px;color:#9a7a3c;letter-spacing:.08em;margin:0 0 8px}
+.lp-tones-row{display:flex;flex-wrap:wrap;justify-content:space-around;gap:8px 16px}
+.lp-toneit{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:92px}
+.lp-toneit b{font:500 38px/1.3 "Times New Roman",Georgia,serif;color:#22313f;letter-spacing:.04em}
+.lp-toneit i{font-style:normal;font-size:15px;color:#7c6a4d}
+.lp-fan{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:flex-start;justify-content:space-around}
+.lp-branch{display:flex;align-items:center;gap:12px;padding:6px 12px;border-radius:10px;background:#fbf8f0;border:1px solid #eee3cc}
+.lp-branch .lp-fhead{font:600 64px/1 "Times New Roman",Georgia,serif;color:#22313f}
+.lp-branch ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.lp-branch li{font:400 28px/1.35 "Times New Roman",Georgia,serif;color:#22313f;white-space:nowrap}
+.lp-branch li small{font-size:16px;color:#7c6a4d;margin-left:6px}
+.lp-formulas{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 22px}
+.lp-formulas span{font:400 30px/1.5 "Times New Roman",Georgia,serif;color:#22313f;white-space:nowrap}
+.lp-syl{display:flex;flex-direction:column;gap:4px}
+.lp-syl div{font:400 32px/1.45 "Times New Roman",Georgia,serif;letter-spacing:.08em;color:#22313f}
+.lp-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.lp-card2{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:12px;background:#fbf8f0;border:1px solid #eee3cc;text-align:center}
+.lp-card2 b{font:500 30px/1.25 "Times New Roman",Georgia,serif;color:#1f4d7a;letter-spacing:.03em}
+.lp-card2 em{font-style:normal;font:600 46px/1.25 "KaiTi","STKaiti","SimSun",serif;color:#22313f}
+.lp-card2 i{font-style:normal;font-size:14px;color:#7c6a4d}
+.lp-sentence{padding:8px 4px;text-align:center}
+.lp-sentence b{display:block;font:400 32px/1.6 "Times New Roman",Georgia,serif;letter-spacing:.05em;color:#22313f}
+.lp-sentence span{display:block;font:400 20px/1.7 "KaiTi","STKaiti","SimSun",serif;color:#5d4e36;letter-spacing:.12em}
+.lp-note{font-size:15px;line-height:1.85;color:#6b5a3d}
 .lp-foot{margin:24px 0 0;padding:14px 16px;background:#faf7ef;border:1px solid #eadfc8;border-radius:12px;
   font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-size:14px;line-height:1.85;color:#5d4e36}
 .lp-foot b{color:#8a5a12}
@@ -104,7 +140,119 @@ def aoe_card(p: dict, book_id: str, parent_href: str, addl_href: str | None, add
     )
 
 
-LAYOUTS = {"aoe-card": aoe_card}
+def _img_size(rel: str, book_id: str = "chn-g1a") -> tuple[int, int]:
+    try:
+        from PIL import Image
+        with Image.open(ROOT / "output" / "web" / "prim" / "chn" / book_id / rel) as im:
+            return im.size
+    except Exception:
+        return (0, 0)
+
+
+def pinyin_page(p: dict, book_id: str, parent_href: str, addl_href: str | None, addl_label: str | None = None) -> str:
+    e = html.escape
+    org = p.get("origin") or {}
+    doc = org.get("doc") or "旧教材"
+    pp = org.get("printed_page")
+    out = [STYLE, '<div class="lp">']
+    out.append(
+        f'<div class="lp-tag"><b>旧版对照</b><span>{e(doc)} · 印刷 p{e(str(pp))}</span>'
+        '<i>据原版式重排重绘</i></div>'
+    )
+    hero = p.get("hero") or {}
+    if hero.get("img"):
+        w, h = _img_size(hero["img"], book_id)
+        wh = f' width="{w}" height="{h}"' if w else ""
+        out.append(
+            f'<div class="lp-hero"><img src="{e(hero["img"])}" alt="{e(hero.get("alt") or "")}"{wh}></div>'
+        )
+    for b in p.get("blocks") or []:
+        k = b.get("kind")
+        label = f'<div class="lp-blabel">{e(b["label"])}</div>' if b.get("label") else ""
+        if k == "letters":
+            cols = []
+            for it in b.get("items") or []:
+                let = str(it.get("letter") or "")
+                sz = " sm" if len(let) == 2 else (" xs" if len(let) > 2 else "")
+                tones = " ".join(e(t) for t in it.get("tones") or [])
+                cols.append(
+                    f'<div class="lp-lcol"><div class="lp-let{sz}">{e(let)}</div>'
+                    + (f'<div class="lp-sub">{e(it["sub"])}</div>' if it.get("sub") else "")
+                    + (f'<div class="lp-tones">{tones}</div>' if tones else "")
+                    + (f'<div class="lp-tip">{e(it["tip"])}</div>' if it.get("tip") else "")
+                    + '</div>'
+                )
+            out.append(f'<div class="lp-letters">{"".join(cols)}</div>')
+        elif k == "tones":
+            its = []
+            for it in b.get("items") or []:
+                its.append(
+                    f'<div class="lp-toneit"><b>{e(it["py"])}</b>'
+                    + (f'<i>{e(it["gloss"])}</i>' if it.get("gloss") else "")
+                    + '</div>'
+                )
+            out.append(f'<div class="lp-blk">{label}<div class="lp-tones-row">{"".join(its)}</div></div>')
+        elif k == "fan":
+            brs = []
+            for br in b.get("branches") or []:
+                lis = []
+                for it in br.get("items") or []:
+                    f, o = (it if isinstance(it, (list, tuple)) else (it, ""))
+                    if o:
+                        lis.append(f'<li>— {e(str(f))} → {e(str(o))}</li>')
+                    else:
+                        lis.append(f'<li>— {e(str(f))}</li>')
+                brs.append(
+                    f'<div class="lp-branch"><span class="lp-fhead">{e(br["head"])}</span><ul>{"".join(lis)}</ul></div>'
+                )
+            out.append(f'<div class="lp-blk">{label}<div class="lp-fan">{"".join(brs)}</div></div>')
+        elif k == "formulas":
+            its = "".join(f'<span>{e(x)}</span>' for x in b.get("items") or [])
+            out.append(f'<div class="lp-blk">{label}<div class="lp-formulas">{its}</div></div>')
+        elif k == "syl":
+            rows = "".join(
+                '<div>' + "　".join(e(x) for x in row) + '</div>' for row in (b.get("rows") or [])
+            )
+            out.append(f'<div class="lp-blk">{label}<div class="lp-syl">{rows}</div></div>')
+        elif k == "cards":
+            cs = []
+            for it in b.get("items") or []:
+                cs.append(
+                    f'<div class="lp-card2"><b>{e(it["py"])}</b><em>{e(it["zi"])}</em>'
+                    + (f'<i>{e(it["tip"])}</i>' if it.get("tip") else "")
+                    + '</div>'
+                )
+            out.append(f'<div class="lp-blk">{label}<div class="lp-cards">{"".join(cs)}</div></div>')
+        elif k == "sentence":
+            out.append(
+                f'<div class="lp-blk">{label}<div class="lp-sentence"><b>{e(b["py"])}</b>'
+                + (f'<span>{e(b["zi"])}</span>' if b.get("zi") else "")
+                + '</div></div>'
+            )
+        elif k == "note":
+            out.append(f'<div class="lp-blk">{label}<div class="lp-note">{e(b["text"])}</div></div>')
+    write = "".join(f'<span>{e(x)}</span>' for x in p.get("write") or [])
+    if write:
+        out.append(
+            '<div class="lp-write"><div class="lp-grid">' + write + '</div>'
+            + (f'<p class="lp-wtip">{e(p.get("write_tip") or "")}</p>' if p.get("write_tip") else "")
+            + '</div>'
+        )
+    links = [f'<a href="{e(parent_href)}">对照现行教材 {e(p.get("parent") or "")} →</a>']
+    if addl_href:
+        links.append(f'<a href="{e(addl_href)}" target="_blank" rel="noopener">{e(addl_label or "配套练习纸")} →</a>')
+    desc = p.get("desc") or "照原页重排：字母、声调、拼读、四声词和四线三格都按原书位置摆放；插图据原图构图重绘，不是原书扫描页。"
+    out.append(
+        '<div class="lp-foot">'
+        f'<div><b>这页从哪来</b>　{e(doc)} 第 {e(str(pp))} 页。{e(desc)}</div>'
+        f'<div class="lp-links">{"".join(links)}</div>'
+        '</div>'
+    )
+    out.append('</div>')
+    return "".join(out)
+
+
+LAYOUTS = {"aoe-card": aoe_card, "pinyin-page": pinyin_page}
 
 
 def build(book: str) -> None:
@@ -122,6 +270,7 @@ def build(book: str) -> None:
     for g in sec_data.get("toc") or []:
         g["items"] = [it for it in g.get("items") or [] if it.get("no") not in mine]
     # 2) 逐页插到现行节后面
+    cnt: dict[str, int] = {}
     for p in pages:
         no = p["sec_no"]
         parent = str(p.get("parent") or "")
@@ -144,18 +293,21 @@ def build(book: str) -> None:
         si = next((i for i, s in enumerate(sec_data["sections"]) if s.get("no") == parent), None)
         if si is None:
             raise SystemExit(f"{book}: 找不到父节 {parent}（{no} 要挂在它后面）")
-        sec_data["sections"].insert(si + 1, sec)
+        # 同一父节下有多页（2.3.1–2.3.4）时按顺序往后排，不把前一页挤到后面
+        off = cnt.get(parent, 0)
+        sec_data["sections"].insert(si + 1 + off, sec)
         placed = False
         for g in sec_data.get("toc") or []:
             for k, it in enumerate(g.get("items") or []):
                 if it.get("no") == parent:
-                    g["items"].insert(k + 1, {"no": no, "title": p["title"], "href": fn})
+                    g["items"].insert(k + 1 + off, {"no": no, "title": p["title"], "href": fn})
                     placed = True
                     break
             if placed:
                 break
         if not placed:
             raise SystemExit(f"{book}: 左栏目录里找不到父节 {parent}（{no} 插不进去）")
+        cnt[parent] = off + 1
     # 3) 左栏组头的课数按条目重算（加了 2.1.1 仍写「5 课」就少了一课）
     for g in sec_data.get("toc") or []:
         if str(g.get("em") or "").endswith("课"):
