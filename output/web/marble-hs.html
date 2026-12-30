@@ -1250,6 +1250,16 @@ body.unit-mode .lesson-stage > #lesson { margin-top: 10px; }
 
 /* —— D-780：簇摘要 / 教法 / 课标对位账本 —— */
 .clu { margin: 16px 0 6px; }
+/* 同一批条目的两种视法：radio 切换，零 JS（id 固定 mathview-0/1，只在数学段出现一次） */
+.vtabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 4px; }
+.vtabs > input { display: none; }
+.vtabs > label { font-size: 13px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px;
+  background: #fff; color: var(--ink); cursor: pointer; }
+.vtabs > label:hover { border-color: #c9a05a; }
+.vtabs > .v { display: none; flex: 1 0 100%; min-width: 0; }
+#mathview-0:checked ~ .v0, #mathview-1:checked ~ .v1 { display: block; }
+#mathview-0:checked ~ label[for="mathview-0"],
+#mathview-1:checked ~ label[for="mathview-1"] { background: #2f6b74; color: #fff; border-color: #2f6b74; }
 .clu > h3 { font-size: 15px; margin: 0 0 4px; }
 .clu > p { font-size: 13px; color: var(--muted); line-height: 1.8; margin: 0 0 10px; }
 .clugrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
@@ -1328,7 +1338,9 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
       <p>Marble 上游 1810 条的起点从 3 岁铺到 13 岁，终点最高 15 岁（数学），其余学科到 12–14 岁，
          G9–G12 ＋ 大学预科这一段一条锚点都没有。这一页把两段一起摊开：<b>基础层 1810 条</b>（上游原样，12 学科）＋
          <b>扩展层 529 条</b>（本项目按同一条数据口径接上，学段／域／先修边沿用 Marble 写法、
-         锚点换成公开预科大纲的单元编号），共 <b>2339 条</b>。按学科分段，段内按年龄段折叠——
+         锚点换成公开预科大纲的单元编号），共 <b>2339 条</b>。按学科分段，每科先放上游基础层的四段
+         （<b>按条目起点归段</b>——同一条会横跨两三段，所以段名写北美 Grade、年龄只进副标题，
+         免得段与段在年龄上互相压住），再放「G9–G12 ＋ 大学预科」这一段扩展层；
          点开哪一段就看哪一段，3–18 岁全在这一页。</p>
     </div>
     <div class="stats">
@@ -1338,15 +1350,16 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
     </div>
   </div>
   <p class="lede">数学那一段最厚：514 条基础层每条都挂着本项目的四态判定（有／形有／无，点开「判定说明」
-     可看为什么这么判），14–18 岁那一段另有 21 段簇摘要、169 条教法与诊断、一张课标对位账本。
+     可看为什么这么判）；14–18 岁那一段能切「按条目看／按域看」两种视法，另有 169 条教法与诊断、
+     一张课标对位账本。
      其余 11 学科的中文译名还没做（只有数学 674 条已译），条目按英文原名呈现——这是数据现状，不硬凑。</p>
   <nav class="hsbar"><a href="#math"><i style="background:#6fd6e8"></i>数学 <b>683</b></a><a href="#en"><i style="background:#a89cf2"></i>英语 <b>415</b></a><a href="#sci"><i style="background:#7ed6a0"></i>科学 <b>725</b></a><a href="#hist"><i style="background:#f0b06e"></i>历史 <b>167</b></a><a href="#geo"><i style="background:#e0a3c8"></i>地理 <b>53</b></a><a href="#cs"><i style="background:#8fb8ff"></i>计算 <b>95</b></a><a href="#l2l"><i style="background:#b9b3a6"></i>学会学习 <b>20</b></a><a href="#life"><i style="background:#c8b08a"></i>生活技能 <b>48</b></a><a href="#psd"><i style="background:#d8a9a0"></i>个人与社会 <b>121</b></a><a href="#art"><i style="background:#b7c9a3"></i>艺术与设计 <b>4</b></a><a href="#perf"><i style="background:#c9b6d6"></i>表演艺术 <b>4</b></a><a href="#fr"><i style="background:#a9c3d9"></i>法语 <b>4</b></a></nav>
 <section class="subj" id="math">
   <div class="subj-h"><span class="dot" style="background:#6fd6e8"></span><h2>数学</h2>
     <span class="tag">Mathematics · 3–18 岁</span></div>
-  <div class="subj-meta">上游基础层 <b>514</b> 条（12 个域，3–15 岁） · 本项目扩展层 <b>169</b> 条（14–18 岁）<br>锚点来源：CCSS 数学 + AP 微积分 AB/BC · Precalculus · 统计 · IB AA HL · 英国 A-Level · 安大略 G12</div>
+  <div class="subj-meta">上游基础层 <b>514</b> 条（PreK–G8 四段按起点归 · 12 个域 · 3–15 岁） · 本项目扩展层 <b>169</b> 条（14–18 岁）<br>锚点来源：CCSS 数学 + AP 微积分 AB/BC · Precalculus · 统计 · IB AA HL · 英国 A-Level · 安大略 G12</div>
 <details class="band">
-  <summary>3–6 岁 · 67 条<em>起点 3–5 岁</em></summary>
+  <summary>PreK–K · 67 条<em>起点 3–5 岁 · 段内条目最晚读到 8 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_m1W6nTQJ2b">
   <h4>Addition and subtraction within 20<i class="zh">20 以内加减法</i></h4>
   <div class="tag">加减 · 5–8 岁<span class="st st-has">有</span><span class="tag"> 我方 3 节</span></div>
@@ -1684,7 +1697,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>6–9 岁 · 202 条<em>起点 6–8 岁</em></summary>
+  <summary>G1–G3 · 202 条<em>起点 6–8 岁 · 段内条目最晚读到 12 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_Zx1xZM-RbX">
   <h4>Adding Three Small Numbers<i class="zh">三个小数相加</i></h4>
   <div class="tag">加减 · 6–8 岁<span class="st st-form">形有</span></div>
@@ -2697,7 +2710,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>9–12 岁 · 211 条<em>起点 9–11 岁</em></summary>
+  <summary>G4–G6 · 211 条<em>起点 9–11 岁 · 段内条目最晚读到 14 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_w1_intaddsb">
   <h4>Adding and Subtracting Integers<i class="zh">整数加减</i></h4>
   <div class="tag">加减 · 11–13 岁<span class="st st-has">有</span><span class="tag"> 我方 2 节</span></div>
@@ -3755,7 +3768,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>12–15 岁 · 34 条<em>起点 12–13 岁</em></summary>
+  <summary>G7–G8 · 34 条<em>起点 12–13 岁 · 段内条目最晚读到 15 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_KhS7K1Mgrw">
   <h4>Expanding Double Brackets<i class="zh">去双层括号展开</i></h4>
   <div class="tag">代数 · 13–14 岁<span class="st st-has">有</span><span class="tag"> 我方 3 节</span></div>
@@ -3927,19 +3940,8 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
   <p>Recognise and solve problems involving direct proportion (as one quantity increases, the other increases at a constant rate) and inverse proportion (as one increases, the other decreases), including graphical and algebraic representations</p><div class="pre"><b>先修：Proportional Reasoning Vocabulary、Ratio Tables and Double Number Lines</b></div><details class="note"><summary></summary><p>「认识正比例和反比例关系」六年级下 u4 第 2 节（p43-50），含 y/x=k、xy=k 与图象是直线</p></details>
 </div></div></div>
 </details>
-<div class="clu">
-  <h3>14–18 岁按域看：每个年龄段孩子要过哪道坎</h3>
-  <p>下面 21 段是 Marble 的簇（cluster）写法——一个「域 × 起点年龄」一段，讲清这一段在学什么、
-     难在哪。上游只编到 15 岁，14–18 岁这 21 段是本项目按同一条口径自写的，不是译文。</p>
-  <div class="clugrid"><div class="clucard"><h4>代数<span>99 条 / 4 个年龄段</span></h4><dl><dt>14–15 岁 · G9 · 14 条</dt><dd>孩子进入高中代数主干：多项式成为可运算的对象（含余数定理与因式判定），解一元二次方程与二元不等式，用函数记号描述变量关系，并能从情境列式、把公式变形。这一段的关键是「式」与「图」互相翻译——看到一次式想到直线，看到二次式想到顶点与开口。</dd><dt>15–16 岁 · G10 · 20 条</dt><dd>函数的家族扩到指数与对数，数列第一次被当作定义在自然数上的函数；表达式开始在不同形式之间来回变形（恒等式、分式、根式）。同时引入极限的直观：用表格与图像估计、用代数化简求值、看无穷远处怎么走——这是后面微积分的入口。</dd><dt>16–17 岁 · G11 · 28 条</dt><dd>这一年是微积分的门槛：导数被定义为瞬时变化率，求导法则（幂、积、商、链、隐函数）逐一建立，并用切线做线性近似；反向开始出现原函数与定积分，黎曼和被写成求和记号。另一条线是线性代数入门：矩阵、行列式与线性方程组，以及把它们当作变换来读。</dd><dt>17–18 岁 · G12 · 37 条</dt><dd>第二年微积分：从导数读图象形状（单调、极值、凹凸、拐点），中值定理与最值定理把结论坐实，再由微积分基本定理把导数与积分接成一条线；面积、体积、平均值、净变化都成为积分问题。最后一段是级数：几何级数与 p 级数、比较/比值/积分判别、交错级数误差界、泰勒展开与收敛半径。</dd></dl></div>
-<div class="clucard"><h4>几何<span>48 条 / 4 个年龄段</span></h4><dl><dt>14–15 岁 · G9 · 3 条</dt><dd>几何先回到定义与变换：哪些性质是定义性的、哪些是推出来的；刚体变换解释全等，相似变换与 AA 判定解释相似。这一段的目标是把「看起来一样」换成「可以证明一样」。</dd><dt>15–16 岁 · G10 · 14 条</dt><dd>从证明走向度量：直线、角、三角形与圆的定理要能自己写证明；三角比被定义为直角三角形边比并用于解三角形。同时引入向量——先用有向线段理解加减与数乘，再用基底与坐标把它算出来，点积给出投影与夹角。</dd><dt>16–17 岁 · G11 · 20 条</dt><dd>二维与三维同时展开：正弦余弦定理、圆内接外切、弧长扇形面积、圆的方程；空间中加入坐标系、空间向量、直线与平面的向量方程；曲线开始用参数与极坐标描述。三角从「算边角」升级为函数：正弦型函数、周期现象建模、反三角与三角方程。</dd><dt>17–18 岁 · G12 · 11 条</dt><dd>圆锥曲线与三角恒等式收束代数与几何；向量值函数把「运动」写进几何——位置、速度、加速度，参数曲线与极坐标曲线能求斜率、弧长与面积；三维里用叉积算面积与体积、用法向量写平面并求距离与夹角。</dd></dl></div>
-<div class="clucard"><h4>概率<span>8 条 / 4 个年龄段</span></h4><dl><dt>14–15 岁 · G9 · 1 条</dt><dd>概率从「数结果」开始：把一次试验的所有结果写成一个样本空间，事件就是其中的子集，概率就是子集占的比例。这一段不急着套公式，先把「结果是否写全」变成习惯。</dd><dt>15–16 岁 · G10 · 3 条</dt><dd>在样本空间之上加两条规则：条件概率与独立、加法与乘法法则；同时学计数——树形图、乘法原理、排列与组合，用来算「结果有多少个」。规则与计数的分工要清楚：一个管比例，一个管个数。</dd><dt>16–17 岁 · G11 · 2 条</dt><dd>把随机变量当作「给每个结果赋一个数」，期望就是按概率加权的平均值；排列组合在这一年用于把复杂事件拆成可数的情形，而不是继续堆公式。</dd><dt>17–18 岁 · G12 · 2 条</dt><dd>进入应用与模型：用期望判断收益与「公平」，用正态分布描述大量随机量的集中与离散。这一段开始要求说清假设——模型成立的前提不写出来，结论就没有边界。</dd></dl></div>
-<div class="clucard"><h4>数据与统计<span>6 条 / 4 个年龄段</span></h4><dl><dt>14–15 岁 · G9 · 2 条</dt><dd>先学会描述一批数据：中心（均值/中位数）、离散（极差/标准差）、分布形状，以及两个分类变量怎么用双向频数表交叉看。数字之前先看图。</dd><dt>15–16 岁 · G10 · 2 条</dt><dd>从描述走向关系：散点图、趋势与拟合，线性模型怎么读斜率与截距、怎么判断拟合是否合适。重点是「解释」而不是「算系数」——斜率在这句话里是什么意思。</dd><dt>16–17 岁 · G11 · 1 条</dt><dd>统计被当成一条推断链：总体与样本、抽样变异、用样本统计量估计总体参数。这一年要把「这个结论能推到谁」说清楚，范围比精度更重要。</dd><dt>17–18 岁 · G12 · 1 条</dt><dd>比较与判断：由样本估计并比较两种处理的效果，理解「差异可能来自抽样波动」。这一段要求把不确定性写进结论，而不是只报一个差值。</dd></dl></div>
-<div class="clucard"><h4>数的表示与位值<span>6 条 / 4 个年龄段</span></h4><dl><dt>14–15 岁 · G9 · 2 条</dt><dd>数系在这里扩张：有理指数与根式让「幂」不再只对整数成立，有理数与无理数的运算规则要能分清哪些性质仍然保留。</dd><dt>15–16 岁 · G10 · 1 条</dt><dd>量的推理：单位怎么选、换算为什么成立、结果该保留几位。这一段练的是「带单位的数」而不是纯数字。</dd><dt>16–17 岁 · G11 · 2 条</dt><dd>复数进入数系：加减乘除、复平面与模，几何意义与代数运算同时建立。这一段要让学生接受「平方为负」不是错误而是扩张——一旦接受，前面的运算律基本照旧。</dd><dt>17–18 岁 · G12 · 1 条</dt><dd>多项式方程的复数解把「有几个解」与「能不能解出来」分开：代数基本定理保证存在，求根则要看结构与工具。</dd></dl></div>
-<div class="clucard"><h4>数学思维<span>2 条 / 1 个年龄段</span></h4><dl><dt>16–17 岁 · G11 · 2 条</dt><dd>数学归纳法第一次正式登场：先证基础情形，再写清归纳假设与归纳步。强归纳与不等式归纳是同一方法的变体——区别只在「假设到哪一步」。</dd></dl></div></div>
-</div>
-<details class="band">
-  <summary>14–18 岁 · 数学 · 169 条<em>本项目扩展层（上游没有这一段，按同一套字段补的）</em></summary>
+<div class="vtabs"><input type="radio" name="mathview" id="mathview-0" checked><label for="mathview-0">按条目看 · 169 条</label><input type="radio" name="mathview" id="mathview-1"><label for="mathview-1">按域看 · 6 个域 / 21 段摘要</label><div class="v v0"><details class="band">
+  <summary>G9–G12 ＋ 大学预科 · 169 条<em>14–18 岁 · 本项目扩展层（上游没有这一段，按同一套字段补的）</em></summary>
   <div class="bin"><div class="bgrid"><div class="tcard" id="mtx_a_poly_arith">
   <h3>Arithmetic of Polynomials<i class="zh">多项式的运算</i></h3>
   <div class="tag">代数 · 14–15 岁</div>
@@ -4954,7 +4956,18 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
   <p>Recognise a normal distribution from its bell shape and parameters, use the mean and standard deviation to locate typical values, and interpret areas under the curve as proportions.</p><div class="pre"><b>先修：Distributions, Centre, Spread and Standard Deviation、Random Variables and Expected Value</b></div>
   <div class="codes"><span>S ID.4</span><span>prob random var</span></div><details class="tr"><summary>怎么教 · 怎么判断会了</summary><div class="trb"><p class="trs">正态分布 这是一条概念性主题：重点是让定义立得住——能举正例、举反例、说清它与相邻概念的区别。</p><p><b>做法</b></p><ul><li>先做小规模模拟或实验，再谈理论概率</li><li>把样本空间写全再算比例</li><li>复杂事件先枚举（树形图、双向表），再套法则</li></ul><p><b>表征</b>：树形图与双向频数表；实验频率与理论概率对照</p><p><b>常见误区</b>：把小样本频率当作概率；把「互斥」与「独立」当成一回事</p><p><b>一个任务</b>：布置一个只用到「正态分布」的任务，先让学生独立做，再要求口头解释每一步的根据。<br><b>看什么</b>（Marble 原文）：Estimate the proportion of a normal population within one standard deviation</p><p><b>学生这样说就对口</b>：若只对答案不讲根据，追问「你怎么知道这一步可以这样走」；若讲得出根据但算错，回到第一个出错的步骤重来一次。</p><p><b>诊断</b>：不给例题，直接给出一个需要「正态分布」的新问题，要求写出过程与依据。<br><b>分档</b>：能做完并说清依据 ／ 能做完但说不清依据 ／ 做不完，或第一步就选错工具</p><p class="src">可核锚点：人教A版 选择性必修第三册 7.5 正态分布、CCSS 数学（高中段） · S-ID.4（均未做外部核验）</p></div></details>
 </div></div></div>
-</details>
+</details></div><div class="v v1"><div class="clu">
+  <h3>G9–G12 ＋ 大学预科（14–18 岁）按域看：每个 Grade 段的孩子在学什么、难在哪</h3>
+  <p>这一栏不含逐条卡，是同一批 169 条的另一种读法：按「域 × 起点 Grade」切成 21 段，
+     每段一两句讲清这一段在学什么、坎在哪。上游只编到 15 岁，这 21 段是本项目按同一条口径自写的，不是译文。
+     14–18 岁这一段只落在其中 6 个域上（其余域上游没有这一段、也没有补），所以下面只有 6 张域卡。</p>
+  <div class="clugrid"><div class="clucard"><h4>代数<span>99 条 / 4 个 Grade 段</span></h4><dl><dt>G9 · 14–15 岁 · 14 条</dt><dd>孩子进入高中代数主干：多项式成为可运算的对象（含余数定理与因式判定），解一元二次方程与二元不等式，用函数记号描述变量关系，并能从情境列式、把公式变形。这一段的关键是「式」与「图」互相翻译——看到一次式想到直线，看到二次式想到顶点与开口。</dd><dt>G10 · 15–16 岁 · 20 条</dt><dd>函数的家族扩到指数与对数，数列第一次被当作定义在自然数上的函数；表达式开始在不同形式之间来回变形（恒等式、分式、根式）。同时引入极限的直观：用表格与图像估计、用代数化简求值、看无穷远处怎么走——这是后面微积分的入口。</dd><dt>G11 · 16–17 岁 · 28 条</dt><dd>这一年是微积分的门槛：导数被定义为瞬时变化率，求导法则（幂、积、商、链、隐函数）逐一建立，并用切线做线性近似；反向开始出现原函数与定积分，黎曼和被写成求和记号。另一条线是线性代数入门：矩阵、行列式与线性方程组，以及把它们当作变换来读。</dd><dt>G12 · 17–18 岁 · 37 条</dt><dd>第二年微积分：从导数读图象形状（单调、极值、凹凸、拐点），中值定理与最值定理把结论坐实，再由微积分基本定理把导数与积分接成一条线；面积、体积、平均值、净变化都成为积分问题。最后一段是级数：几何级数与 p 级数、比较/比值/积分判别、交错级数误差界、泰勒展开与收敛半径。</dd></dl></div>
+<div class="clucard"><h4>几何<span>48 条 / 4 个 Grade 段</span></h4><dl><dt>G9 · 14–15 岁 · 3 条</dt><dd>几何先回到定义与变换：哪些性质是定义性的、哪些是推出来的；刚体变换解释全等，相似变换与 AA 判定解释相似。这一段的目标是把「看起来一样」换成「可以证明一样」。</dd><dt>G10 · 15–16 岁 · 14 条</dt><dd>从证明走向度量：直线、角、三角形与圆的定理要能自己写证明；三角比被定义为直角三角形边比并用于解三角形。同时引入向量——先用有向线段理解加减与数乘，再用基底与坐标把它算出来，点积给出投影与夹角。</dd><dt>G11 · 16–17 岁 · 20 条</dt><dd>二维与三维同时展开：正弦余弦定理、圆内接外切、弧长扇形面积、圆的方程；空间中加入坐标系、空间向量、直线与平面的向量方程；曲线开始用参数与极坐标描述。三角从「算边角」升级为函数：正弦型函数、周期现象建模、反三角与三角方程。</dd><dt>G12 · 17–18 岁 · 11 条</dt><dd>圆锥曲线与三角恒等式收束代数与几何；向量值函数把「运动」写进几何——位置、速度、加速度，参数曲线与极坐标曲线能求斜率、弧长与面积；三维里用叉积算面积与体积、用法向量写平面并求距离与夹角。</dd></dl></div>
+<div class="clucard"><h4>概率<span>8 条 / 4 个 Grade 段</span></h4><dl><dt>G9 · 14–15 岁 · 1 条</dt><dd>概率从「数结果」开始：把一次试验的所有结果写成一个样本空间，事件就是其中的子集，概率就是子集占的比例。这一段不急着套公式，先把「结果是否写全」变成习惯。</dd><dt>G10 · 15–16 岁 · 3 条</dt><dd>在样本空间之上加两条规则：条件概率与独立、加法与乘法法则；同时学计数——树形图、乘法原理、排列与组合，用来算「结果有多少个」。规则与计数的分工要清楚：一个管比例，一个管个数。</dd><dt>G11 · 16–17 岁 · 2 条</dt><dd>把随机变量当作「给每个结果赋一个数」，期望就是按概率加权的平均值；排列组合在这一年用于把复杂事件拆成可数的情形，而不是继续堆公式。</dd><dt>G12 · 17–18 岁 · 2 条</dt><dd>进入应用与模型：用期望判断收益与「公平」，用正态分布描述大量随机量的集中与离散。这一段开始要求说清假设——模型成立的前提不写出来，结论就没有边界。</dd></dl></div>
+<div class="clucard"><h4>数据与统计<span>6 条 / 4 个 Grade 段</span></h4><dl><dt>G9 · 14–15 岁 · 2 条</dt><dd>先学会描述一批数据：中心（均值/中位数）、离散（极差/标准差）、分布形状，以及两个分类变量怎么用双向频数表交叉看。数字之前先看图。</dd><dt>G10 · 15–16 岁 · 2 条</dt><dd>从描述走向关系：散点图、趋势与拟合，线性模型怎么读斜率与截距、怎么判断拟合是否合适。重点是「解释」而不是「算系数」——斜率在这句话里是什么意思。</dd><dt>G11 · 16–17 岁 · 1 条</dt><dd>统计被当成一条推断链：总体与样本、抽样变异、用样本统计量估计总体参数。这一年要把「这个结论能推到谁」说清楚，范围比精度更重要。</dd><dt>G12 · 17–18 岁 · 1 条</dt><dd>比较与判断：由样本估计并比较两种处理的效果，理解「差异可能来自抽样波动」。这一段要求把不确定性写进结论，而不是只报一个差值。</dd></dl></div>
+<div class="clucard"><h4>数的表示与位值<span>6 条 / 4 个 Grade 段</span></h4><dl><dt>G9 · 14–15 岁 · 2 条</dt><dd>数系在这里扩张：有理指数与根式让「幂」不再只对整数成立，有理数与无理数的运算规则要能分清哪些性质仍然保留。</dd><dt>G10 · 15–16 岁 · 1 条</dt><dd>量的推理：单位怎么选、换算为什么成立、结果该保留几位。这一段练的是「带单位的数」而不是纯数字。</dd><dt>G11 · 16–17 岁 · 2 条</dt><dd>复数进入数系：加减乘除、复平面与模，几何意义与代数运算同时建立。这一段要让学生接受「平方为负」不是错误而是扩张——一旦接受，前面的运算律基本照旧。</dd><dt>G12 · 17–18 岁 · 1 条</dt><dd>多项式方程的复数解把「有几个解」与「能不能解出来」分开：代数基本定理保证存在，求根则要看结构与工具。</dd></dl></div>
+<div class="clucard"><h4>数学思维<span>2 条 / 1 个 Grade 段</span></h4><dl><dt>G11 · 16–17 岁 · 2 条</dt><dd>数学归纳法第一次正式登场：先证基础情形，再写清归纳假设与归纳步。强归纳与不等式归纳是同一方法的变体——区别只在「假设到哪一步」。</dd></dl></div></div>
+</div></div></div>
 <details class="ledger"><summary>课标对位账本 · 169 条主题认领的 8 个课标的单元码</summary><table class="algn">
   <thead><tr><th style="width:34%">主题</th><th style="width:8%">年龄</th><th>认领的课标单元（169 条主题 / 8 个课标）</th></tr></thead>
   <tbody><tr><td class="t">Arithmetic of Polynomials<i>多项式的运算</i></td><td>14–15</td><td><span class="cg"><em>CCSS 数学</em><code>A-APR.1</code></span></td></tr>
@@ -5131,9 +5144,9 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 <section class="subj" id="en">
   <div class="subj-h"><span class="dot" style="background:#a89cf2"></span><h2>英语</h2>
     <span class="tag">English · 3–18 岁</span></div>
-  <div class="subj-meta">上游基础层 <b>327</b> 条（9 个域，3–14 岁） · 本项目扩展层 <b>88</b> 条（14–18 岁）<br>锚点来源：CCSS ELA 9-10 / 11-12 两带</div>
+  <div class="subj-meta">上游基础层 <b>327</b> 条（PreK–G8 四段按起点归 · 9 个域 · 3–14 岁） · 本项目扩展层 <b>88</b> 条（14–18 岁）<br>锚点来源：CCSS ELA 9-10 / 11-12 两带</div>
 <details class="band">
-  <summary>3–6 岁 · 77 条<em>起点 3–5 岁</em></summary>
+  <summary>PreK–K · 77 条<em>起点 3–5 岁 · 段内条目最晚读到 8 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_scBgiMKhG_">
   <h4>Reading for Meaning</h4>
   <div class="tag">英语思维 · 5–6 岁</div>
@@ -5521,7 +5534,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>6–9 岁 · 121 条<em>起点 6–8 岁</em></summary>
+  <summary>G1–G3 · 121 条<em>起点 6–8 岁 · 段内条目最晚读到 12 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_QB4qIGJIIj">
   <h4>Authorial Choices &amp; Reader Effect</h4>
   <div class="tag">英语思维 · 6–9 岁</div>
@@ -6129,7 +6142,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>9–12 岁 · 126 条<em>起点 9–11 岁</em></summary>
+  <summary>G4–G6 · 126 条<em>起点 9–11 岁 · 段内条目最晚读到 14 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_haNr13NIuN">
   <h4>Reflecting on Your Language Use</h4>
   <div class="tag">英语思维 · 10–11 岁</div>
@@ -6762,7 +6775,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>12–15 岁 · 3 条<em>起点 12–13 岁</em></summary>
+  <summary>G7–G8 · 3 条<em>起点 12–13 岁 · 段内条目最晚读到 14 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_N5tiL3uIeq">
   <h4>Grammar for Effect</h4>
   <div class="tag">语法与标点 · 12–14 岁</div>
@@ -6780,7 +6793,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>14–18 岁 · 英语 · 88 条<em>本项目扩展层（上游没有这一段，按同一套字段补的）</em></summary>
+  <summary>G9–G12 ＋ 大学预科 · 英语 · 88 条<em>14–18 岁 · 本项目扩展层（上游没有这一段，按同一套字段补的）</em></summary>
   <div class="bin"><div class="bgrid"><div class="tcard" id="mtx_en_whst_arg">
   <h3>Argument Writing in History and Science</h3>
   <div class="tag">英语思维 · 14–15 岁</div>
@@ -7314,9 +7327,9 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 <section class="subj" id="sci">
   <div class="subj-h"><span class="dot" style="background:#7ed6a0"></span><h2>科学</h2>
     <span class="tag">Science · 3–18 岁</span></div>
-  <div class="subj-meta">上游基础层 <b>560</b> 条（20 个域，4–14 岁） · 本项目扩展层 <b>165</b> 条（14–18 岁）<br>锚点来源：物理 AP Physics 1/2 · 化学 AP Chemistry · 生物 AP Biology</div>
+  <div class="subj-meta">上游基础层 <b>560</b> 条（PreK–G8 四段按起点归 · 20 个域 · 4–14 岁） · 本项目扩展层 <b>165</b> 条（14–18 岁）<br>锚点来源：物理 AP Physics 1/2 · 化学 AP Chemistry · 生物 AP Biology</div>
 <details class="band">
-  <summary>3–6 岁 · 98 条<em>起点 3–5 岁</em></summary>
+  <summary>PreK–K · 98 条<em>起点 3–5 岁 · 段内条目最晚读到 9 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_pwo81ls_J-">
   <h4>Animal Camouflage</h4>
   <div class="tag">世界动物 · 5–8 岁</div>
@@ -7809,7 +7822,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>6–9 岁 · 180 条<em>起点 6–8 岁</em></summary>
+  <summary>G1–G3 · 180 条<em>起点 6–8 岁 · 段内条目最晚读到 12 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_wHN14Unk7h">
   <h4>Animal Communication</h4>
   <div class="tag">世界动物 · 7–9 岁</div>
@@ -8712,7 +8725,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>9–12 岁 · 203 条<em>起点 9–11 岁</em></summary>
+  <summary>G4–G6 · 203 条<em>起点 9–11 岁 · 段内条目最晚读到 13 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_fpPLWFIRVo">
   <h4>Animal Intelligence</h4>
   <div class="tag">世界动物 · 9–11 岁</div>
@@ -9730,7 +9743,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>12–15 岁 · 79 条<em>起点 12–13 岁</em></summary>
+  <summary>G7–G8 · 79 条<em>起点 12–13 岁 · 段内条目最晚读到 14 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_w3_cogethol">
   <h4>Cognitive Ethology: Animal Emotions, Play &amp; Culture</h4>
   <div class="tag">世界动物 · 12–13 岁</div>
@@ -10128,7 +10141,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>14–18 岁 · 物理 · 57 条<em>本项目扩展层（上游没有这一段，按同一套字段补的）</em></summary>
+  <summary>G9–G12 ＋ 大学预科 · 物理 · 57 条<em>14–18 岁 · 本项目扩展层（上游没有这一段，按同一套字段补的）</em></summary>
   <div class="bin"><div class="bgrid"><div class="tcard" id="mtx_phy_kin_graphs">
   <h3>Reading Motion Graphs</h3>
   <div class="tag">力与运动 · 14–15 岁</div>
@@ -10473,7 +10486,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>14–18 岁 · 化学 · 67 条<em>本项目扩展层（上游没有这一段，按同一套字段补的）</em></summary>
+  <summary>G9–G12 ＋ 大学预科 · 化学 · 67 条<em>14–18 岁 · 本项目扩展层（上游没有这一段，按同一套字段补的）</em></summary>
   <div class="bin"><div class="bgrid"><div class="tcard" id="mtx_chm_change">
   <h3>Physical versus Chemical Change</h3>
   <div class="tag">化学反应 · 14–15 岁</div>
@@ -10878,7 +10891,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>14–18 岁 · 生物 · 41 条<em>本项目扩展层（上游没有这一段，按同一套字段补的）</em></summary>
+  <summary>G9–G12 ＋ 大学预科 · 生物 · 41 条<em>14–18 岁 · 本项目扩展层（上游没有这一段，按同一套字段补的）</em></summary>
   <div class="bin"><div class="bgrid"><div class="tcard" id="mtx_bio_elements">
   <h3>Elements of Life and Macromolecule Composition</h3>
   <div class="tag">物质与材料 · 14–15 岁</div>
@@ -11130,9 +11143,9 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 <section class="subj" id="hist">
   <div class="subj-h"><span class="dot" style="background:#f0b06e"></span><h2>历史</h2>
     <span class="tag">History · 3–18 岁</span></div>
-  <div class="subj-meta">上游基础层 <b>122</b> 条（7 个域，5–14 岁） · 本项目扩展层 <b>45</b> 条（14–18 岁）<br>锚点来源：C3 社会科框架 9-12 带（D1 探究 + D2.His）</div>
+  <div class="subj-meta">上游基础层 <b>122</b> 条（PreK–G8 四段按起点归 · 7 个域 · 5–14 岁） · 本项目扩展层 <b>45</b> 条（14–18 岁）<br>锚点来源：C3 社会科框架 9-12 带（D1 探究 + D2.His）</div>
 <details class="band">
-  <summary>3–6 岁 · 26 条<em>起点 3–5 岁</em></summary>
+  <summary>PreK–K · 26 条<em>起点 3–5 岁 · 段内条目最晚读到 8 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_IR8kIjZn_V">
   <h4>Discovering Tutankhamun&#x27;s Tomb</h4>
   <div class="tag">古埃及 · 5–7 岁</div>
@@ -11265,7 +11278,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>6–9 岁 · 46 条<em>起点 6–8 岁</em></summary>
+  <summary>G1–G3 · 46 条<em>起点 6–8 岁 · 段内条目最晚读到 12 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_pTz6u49fQt">
   <h4>Ancient Egypt on the Timeline</h4>
   <div class="tag">古埃及 · 7–9 岁</div>
@@ -11498,7 +11511,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>9–12 岁 · 46 条<em>起点 9–11 岁</em></summary>
+  <summary>G4–G6 · 46 条<em>起点 9–11 岁 · 段内条目最晚读到 13 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_JdAnBKIDnw">
   <h4>Ancient Egypt&#x27;s Lasting Legacy</h4>
   <div class="tag">古埃及 · 9–11 岁</div>
@@ -11731,7 +11744,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>12–15 岁 · 4 条<em>起点 12–13 岁</em></summary>
+  <summary>G7–G8 · 4 条<em>起点 12–13 岁 · 段内条目最晚读到 14 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_NnlnxCx1DO">
   <h4>Egypt and Its Neighbours</h4>
   <div class="tag">古埃及 · 12–13 岁</div>
@@ -11754,7 +11767,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>14–18 岁 · 历史 · 45 条<em>本项目扩展层（上游没有这一段，按同一套字段补的）</em></summary>
+  <summary>G9–G12 ＋ 大学预科 · 历史 · 45 条<em>14–18 岁 · 本项目扩展层（上游没有这一段，按同一套字段补的）</em></summary>
   <div class="bin"><div class="bgrid"><div class="tcard" id="mtx_hist_anc_belief">
   <h3>Belief Systems and Political Power in Antiquity</h3>
   <div class="tag">古埃及 · 14–15 岁</div>
@@ -12030,9 +12043,9 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 <section class="subj" id="geo">
   <div class="subj-h"><span class="dot" style="background:#e0a3c8"></span><h2>地理</h2>
     <span class="tag">Geography · 3–18 岁</span></div>
-  <div class="subj-meta">上游基础层 <b>34</b> 条（2 个域，5–12 岁） · 本项目扩展层 <b>19</b> 条（14–18 岁）<br>锚点来源：C3 社会科框架 9-12 带（D2.Geo）</div>
+  <div class="subj-meta">上游基础层 <b>34</b> 条（PreK–G8 四段按起点归 · 2 个域 · 5–12 岁） · 本项目扩展层 <b>19</b> 条（14–18 岁）<br>锚点来源：C3 社会科框架 9-12 带（D2.Geo）</div>
 <details class="band">
-  <summary>3–6 岁 · 2 条<em>起点 3–5 岁</em></summary>
+  <summary>PreK–K · 2 条<em>起点 3–5 岁 · 段内条目最晚读到 7 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_l-3JUgI80b">
   <h4>Our school&#x27;s Country</h4>
   <div class="tag">地方与环境 · 5–6 岁</div>
@@ -12045,7 +12058,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>6–9 岁 · 19 条<em>起点 6–8 岁</em></summary>
+  <summary>G1–G3 · 19 条<em>起点 6–8 岁 · 段内条目最晚读到 10 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_HX8VtJRt0Y">
   <h4>Cardinal directions on maps</h4>
   <div class="tag">地图与空间技能 · 7–8 岁</div>
@@ -12143,7 +12156,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>9–12 岁 · 13 条<em>起点 9–11 岁</em></summary>
+  <summary>G4–G6 · 13 条<em>起点 9–11 岁 · 段内条目最晚读到 12 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_ejht12jhm2">
   <h4>Grid references and directions</h4>
   <div class="tag">地图与空间技能 · 9–11 岁</div>
@@ -12211,7 +12224,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>14–18 岁 · 地理 · 19 条<em>本项目扩展层（上游没有这一段，按同一套字段补的）</em></summary>
+  <summary>G9–G12 ＋ 大学预科 · 地理 · 19 条<em>14–18 岁 · 本项目扩展层（上游没有这一段，按同一套字段补的）</em></summary>
   <div class="bin"><div class="bgrid"><div class="tcard" id="mtx_geo_geo_fieldwork">
   <h3>Fieldwork and Local Spatial Evidence</h3>
   <div class="tag">地图与空间技能 · 14–15 岁</div>
@@ -12331,9 +12344,9 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 <section class="subj" id="cs">
   <div class="subj-h"><span class="dot" style="background:#8fb8ff"></span><h2>计算</h2>
     <span class="tag">Computing · 3–18 岁</span></div>
-  <div class="subj-meta">上游基础层 <b>52</b> 条（7 个域，5–13 岁） · 本项目扩展层 <b>43</b> 条（14–18 岁）<br>锚点来源：AP CSA（U1-U10）+ AP CSP（U1-U5）</div>
+  <div class="subj-meta">上游基础层 <b>52</b> 条（PreK–G8 四段按起点归 · 7 个域 · 5–13 岁） · 本项目扩展层 <b>43</b> 条（14–18 岁）<br>锚点来源：AP CSA（U1-U10）+ AP CSP（U1-U5）</div>
 <details class="band">
-  <summary>3–6 岁 · 9 条<em>起点 3–5 岁</em></summary>
+  <summary>PreK–K · 9 条<em>起点 3–5 岁 · 段内条目最晚读到 8 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt__p5n8z5soJ">
   <h4>Step-by-Step Instructions</h4>
   <div class="tag">算法与编程 · 5–7 岁</div>
@@ -12381,7 +12394,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>6–9 岁 · 24 条<em>起点 6–8 岁</em></summary>
+  <summary>G1–G3 · 24 条<em>起点 6–8 岁 · 段内条目最晚读到 11 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_XXpEz9tyu6">
   <h4>Concurrent events in code</h4>
   <div class="tag">算法与编程 · 8–10 岁</div>
@@ -12504,7 +12517,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>9–12 岁 · 19 条<em>起点 9–11 岁</em></summary>
+  <summary>G4–G6 · 19 条<em>起点 9–11 岁 · 段内条目最晚读到 13 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_JTuhd-cPiV">
   <h4>Nested loops in code</h4>
   <div class="tag">算法与编程 · 9–11 岁</div>
@@ -12602,7 +12615,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>14–18 岁 · 计算 · 43 条<em>本项目扩展层（上游没有这一段，按同一套字段补的）</em></summary>
+  <summary>G9–G12 ＋ 大学预科 · 计算 · 43 条<em>14–18 岁 · 本项目扩展层（上游没有这一段，按同一套字段补的）</em></summary>
   <div class="bin"><div class="bgrid"><div class="tcard" id="mtx_cs_arithmetic">
   <h3>Arithmetic, Integer Division and Casting</h3>
   <div class="tag">算法与编程 · 14–15 岁</div>
@@ -12866,9 +12879,9 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 <section class="subj" id="l2l">
   <div class="subj-h"><span class="dot" style="background:#b9b3a6"></span><h2>学会学习</h2>
     <span class="tag">Learning to Learn · 3–18 岁</span></div>
-  <div class="subj-meta">上游基础层 <b>20</b> 条（1 个域，3–12 岁） · 扩展层：上游到此为止，没有 14–18 岁主题</div>
+  <div class="subj-meta">上游基础层 <b>20</b> 条（PreK–G8 四段按起点归 · 1 个域 · 3–12 岁） · 扩展层：上游到此为止，没有 14–18 岁主题</div>
 <details class="band">
-  <summary>3–6 岁 · 5 条<em>起点 3–5 岁</em></summary>
+  <summary>PreK–K · 5 条<em>起点 3–5 岁 · 段内条目最晚读到 12 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_8dstvf-KKb">
   <h4>Checking Your Own Work</h4>
   <div class="tag">学会学习 · 5–7 岁</div>
@@ -12896,7 +12909,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>6–9 岁 · 12 条<em>起点 6–8 岁</em></summary>
+  <summary>G1–G3 · 12 条<em>起点 6–8 岁 · 段内条目最晚读到 10 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_32B7xjUPwF">
   <h4>Connecting New &amp; Old Ideas</h4>
   <div class="tag">学会学习 · 6–8 岁</div>
@@ -12959,7 +12972,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>9–12 岁 · 3 条<em>起点 9–11 岁</em></summary>
+  <summary>G4–G6 · 3 条<em>起点 9–11 岁 · 段内条目最晚读到 11 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_q7zxOloj_L">
   <h4>Choosing a Strategy</h4>
   <div class="tag">学会学习 · 9–10 岁</div>
@@ -12980,9 +12993,9 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 <section class="subj" id="life">
   <div class="subj-h"><span class="dot" style="background:#c8b08a"></span><h2>生活技能</h2>
     <span class="tag">Life Skills · 3–18 岁</span></div>
-  <div class="subj-meta">上游基础层 <b>48</b> 条（4 个域，4–13 岁） · 扩展层：上游到此为止，没有 14–18 岁主题</div>
+  <div class="subj-meta">上游基础层 <b>48</b> 条（PreK–G8 四段按起点归 · 4 个域 · 4–13 岁） · 扩展层：上游到此为止，没有 14–18 岁主题</div>
 <details class="band">
-  <summary>3–6 岁 · 13 条<em>起点 3–5 岁</em></summary>
+  <summary>PreK–K · 13 条<em>起点 3–5 岁 · 段内条目最晚读到 10 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_SbEaQnMQoD">
   <h4>Buyers &amp; Sellers</h4>
   <div class="tag">创业 · 5–7 岁</div>
@@ -13050,7 +13063,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>6–9 岁 · 21 条<em>起点 6–8 岁</em></summary>
+  <summary>G1–G3 · 21 条<em>起点 6–8 岁 · 段内条目最晚读到 11 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_cq711F7ruL">
   <h4>Being a Good Seller</h4>
   <div class="tag">创业 · 7–9 岁</div>
@@ -13158,7 +13171,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>9–12 岁 · 14 条<em>起点 9–11 岁</em></summary>
+  <summary>G4–G6 · 14 条<em>起点 9–11 岁 · 段内条目最晚读到 13 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_ugSofLX87k">
   <h4>Economic sectors and activities</h4>
   <div class="tag">创业 · 9–10 岁</div>
@@ -13234,9 +13247,9 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 <section class="subj" id="psd">
   <div class="subj-h"><span class="dot" style="background:#d8a9a0"></span><h2>个人与社会</h2>
     <span class="tag">Personal & Social Development · 3–18 岁</span></div>
-  <div class="subj-meta">上游基础层 <b>121</b> 条（6 个域，3–14 岁） · 扩展层：上游到此为止，没有 14–18 岁主题</div>
+  <div class="subj-meta">上游基础层 <b>121</b> 条（PreK–G8 四段按起点归 · 6 个域 · 3–14 岁） · 扩展层：上游到此为止，没有 14–18 岁主题</div>
 <details class="band">
-  <summary>3–6 岁 · 32 条<em>起点 3–5 岁</em></summary>
+  <summary>PreK–K · 32 条<em>起点 3–5 岁 · 段内条目最晚读到 11 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_kvrvpQris4">
   <h4>Expressing Feelings with Words</h4>
   <div class="tag">情绪素养 · 5–7 岁</div>
@@ -13399,7 +13412,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>6–9 岁 · 47 条<em>起点 6–8 岁</em></summary>
+  <summary>G1–G3 · 47 条<em>起点 6–8 岁 · 段内条目最晚读到 11 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_nIl1kKZHsk">
   <h4>Culture and Experience Shape Emotions</h4>
   <div class="tag">情绪素养 · 8–11 岁</div>
@@ -13637,7 +13650,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>9–12 岁 · 32 条<em>起点 9–11 岁</em></summary>
+  <summary>G4–G6 · 32 条<em>起点 9–11 岁 · 段内条目最晚读到 12 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_gf4RUcACLg">
   <h4>Brain Science of Emotions</h4>
   <div class="tag">情绪素养 · 11–12 岁</div>
@@ -13800,7 +13813,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>12–15 岁 · 10 条<em>起点 12–13 岁</em></summary>
+  <summary>G7–G8 · 10 条<em>起点 12–13 岁 · 段内条目最晚读到 14 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_mydcMoa8gN">
   <h4>Emotional Intelligence</h4>
   <div class="tag">情绪素养 · 13–14 岁</div>
@@ -13856,9 +13869,9 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 <section class="subj" id="art">
   <div class="subj-h"><span class="dot" style="background:#b7c9a3"></span><h2>艺术与设计</h2>
     <span class="tag">Art & Design · 3–18 岁</span></div>
-  <div class="subj-meta">上游基础层 <b>4</b> 条（2 个域，3–12 岁） · 扩展层：上游到此为止，没有 14–18 岁主题</div>
+  <div class="subj-meta">上游基础层 <b>4</b> 条（PreK–G8 四段按起点归 · 2 个域 · 3–12 岁） · 扩展层：上游到此为止，没有 14–18 岁主题</div>
 <details class="band">
-  <summary>3–6 岁 · 2 条<em>起点 3–5 岁</em></summary>
+  <summary>PreK–K · 2 条<em>起点 3–5 岁 · 段内条目最晚读到 12 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_6msyXavNJf">
   <h4>Making and controlling marks</h4>
   <div class="tag">绘画与笔痕 · 3–6 岁</div>
@@ -13871,7 +13884,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>6–9 岁 · 1 条<em>起点 6–8 岁</em></summary>
+  <summary>G1–G3 · 1 条<em>起点 6–8 岁 · 段内条目最晚读到 9 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_-STxLMqeqF">
   <h4>Mixing and adjusting paint colours</h4>
   <div class="tag">视觉构图 · 6–9 岁</div>
@@ -13879,7 +13892,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>9–12 岁 · 1 条<em>起点 9–11 岁</em></summary>
+  <summary>G4–G6 · 1 条<em>起点 9–11 岁 · 段内条目最晚读到 12 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_JmErYQaKgp">
   <h4>Drawing one-point perspective</h4>
   <div class="tag">绘画与笔痕 · 11–12 岁</div>
@@ -13890,9 +13903,9 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 <section class="subj" id="perf">
   <div class="subj-h"><span class="dot" style="background:#c9b6d6"></span><h2>表演艺术</h2>
     <span class="tag">Performing Arts · 3–18 岁</span></div>
-  <div class="subj-meta">上游基础层 <b>4</b> 条（2 个域，3–12 岁） · 扩展层：上游到此为止，没有 14–18 岁主题</div>
+  <div class="subj-meta">上游基础层 <b>4</b> 条（PreK–G8 四段按起点归 · 2 个域 · 3–12 岁） · 扩展层：上游到此为止，没有 14–18 岁主题</div>
 <details class="band">
-  <summary>3–6 岁 · 2 条<em>起点 3–5 岁</em></summary>
+  <summary>PreK–K · 2 条<em>起点 3–5 岁 · 段内条目最晚读到 12 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_hu_OZPduxP">
   <h4>Creating and performing expressive movement sequences</h4>
   <div class="tag">舞蹈与律动 · 3–12 岁</div>
@@ -13905,7 +13918,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>6–9 岁 · 1 条<em>起点 6–8 岁</em></summary>
+  <summary>G1–G3 · 1 条<em>起点 6–8 岁 · 段内条目最晚读到 8 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_zwiJAMjtMU">
   <h4>Matching a sounded pitch</h4>
   <div class="tag">音乐 · 6–8 岁</div>
@@ -13913,7 +13926,7 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 </div></div></div>
 </details>
 <details class="band">
-  <summary>9–12 岁 · 1 条<em>起点 9–11 岁</em></summary>
+  <summary>G4–G6 · 1 条<em>起点 9–11 岁 · 段内条目最晚读到 12 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_Gy9nCgUjlD">
   <h4>Reading and recording staff notation</h4>
   <div class="tag">音乐 · 9–12 岁</div>
@@ -13924,9 +13937,9 @@ details.note p { font-size: 11.8px; color: #55504a; line-height: 1.72; margin: 4
 <section class="subj" id="fr">
   <div class="subj-h"><span class="dot" style="background:#a9c3d9"></span><h2>法语</h2>
     <span class="tag">Français · 3–18 岁</span></div>
-  <div class="subj-meta">上游基础层 <b>4</b> 条（2 个域，6–12 岁） · 扩展层：上游到此为止，没有 14–18 岁主题</div>
+  <div class="subj-meta">上游基础层 <b>4</b> 条（PreK–G8 四段按起点归 · 2 个域 · 6–12 岁） · 扩展层：上游到此为止，没有 14–18 岁主题</div>
 <details class="band">
-  <summary>6–9 岁 · 4 条<em>起点 6–8 岁</em></summary>
+  <summary>G1–G3 · 4 条<em>起点 6–8 岁 · 段内条目最晚读到 12 岁</em></summary>
   <div class="bin"><div class="bgrid"><div class="bcard" id="mt_wLroTdOoZh">
   <h4>Articuler les consonnes</h4>
   <div class="tag">口语 · 6–9 岁</div>
