@@ -113,6 +113,29 @@ STYLE = """
 .lp-chbox::after{content:"";position:absolute;top:50%;left:4px;right:4px;border-top:1px dashed #dccdb5}
 .lp-chbox span{position:relative;z-index:1}
 .lp-hints{text-align:center;font:400 18px/1.8 "KaiTi","STKaiti","SimSun",serif;color:#b45a72;letter-spacing:.08em}
+.tp-ex{margin:16px 0 8px;padding:12px 4px 8px;border-top:1.5px solid #e3d6bd}
+.tp-ex:first-child{border-top:0}
+.tp-exh{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}
+.tp-no{flex:none;font:700 21px/1.5 "KaiTi","STKaiti","SimSun",serif;color:#8a5a12}
+.tp-title{font:600 20px/1.75 "KaiTi","STKaiti","SimSun",serif;color:#4b3a22;letter-spacing:.03em}
+.tp-items{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 26px;padding:8px 6px 6px;
+  font:400 30px/1.55 "Times New Roman",Georgia,serif;color:#22313f;letter-spacing:.05em}
+.tp-items span{white-space:nowrap}
+.tp-pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:8px 22px;padding:8px 12px;
+  font:400 24px/1.7 "Times New Roman","KaiTi",serif;color:#22313f;letter-spacing:.03em}
+.tp-pairs span{white-space:normal;word-break:keep-all}
+.tp-lines{padding:4px 10px;font:500 25px/1.95 "KaiTi","STKaiti","SimSun",serif;color:#22313f;letter-spacing:.04em}
+.tp-lines div{margin:3px 0}
+.tp-note{padding:2px 10px 6px;font:400 15px/1.8 "Microsoft YaHei","PingFang SC",sans-serif;color:#7c6a4d}
+.tp-figs{display:grid;gap:12px;margin:8px 0 10px}
+.tp-fig{min-width:0;background:#fffdf8;border:1px solid #eee3cc;border-radius:12px;overflow:hidden}
+.tp-fig img{display:block;width:100%;height:auto}
+.tp-fig figcaption{text-align:center;font:400 14px/1.7 "Microsoft YaHei","PingFang SC",sans-serif;
+  color:#7c6a4d;padding:3px 6px}
+.tp-sub{font:500 23px/1.9 "KaiTi","STKaiti","SimSun",serif;color:#2f5d42;padding:2px 8px;letter-spacing:.04em}
+.tp-bank{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin:4px 0 8px;padding:8px 10px;
+  border-radius:10px;background:#fbf8f0;border:1px solid #eee3cc;
+  font:500 25px/1.6 "KaiTi","STKaiti","SimSun",serif;color:#22313f}
 @media (max-width:640px){
   .lp-row,.lp-row.rev{grid-template-columns:1fr;gap:10px;padding:16px 4px}
   .lp-row.rev .lp-fig{order:-1}
@@ -334,7 +357,65 @@ def _text_block(b: dict, e) -> str:
                 + "　".join(e(x) for x in b.get("items") or []) + '</div></div>')
     if k == "words_note":
         return f'<div class="lp-blk">{label}<div class="lp-note">{e(b["text"])}</div></div>'
+    if k in ("ex", "figs", "bank"):
+        return _train_block(b, e)
     return _pinyin_block(b, e)
+
+
+def _train_block(b: dict, e) -> str:
+    """旧版训练页块：题号题面、图组、词卡、对比串、书写格。"""
+    def figs_html(figs, cols=3):
+        if not figs:
+            return ""
+        cells = []
+        for i, f in enumerate(figs):
+            rel = f.get("img") or ""
+            w, h = _img_size(rel, "chn-g1a")
+            wh = f' width="{w}" height="{h}"' if w and h else ""
+            lazy = ' loading="lazy"' if i else ""
+            cap = f'<figcaption>{e(f["caption"])}</figcaption>' if f.get("caption") else ""
+            cells.append(
+                f'<figure class="tp-fig"><img src="{e(rel)}" alt="{e(f.get("alt") or f.get("caption") or "")}"{wh}{lazy}>'
+                + cap + '</figure>'
+            )
+        return (f'<div class="tp-figs" style="grid-template-columns:repeat({int(cols)},minmax(0,1fr))">'
+                + "".join(cells) + '</div>')
+
+    k = b.get("kind")
+    if k == "figs":
+        return figs_html(b.get("items") or [], b.get("cols", 3))
+    if k == "bank":
+        return '<div class="tp-bank">' + "".join(f'<span>{e(x)}</span>' for x in b.get("items") or []) + '</div>'
+    # ex：一道原书大题
+    hd = ""
+    if b.get("no") or b.get("title"):
+        hd = ('<div class="tp-exh">'
+              + (f'<span class="tp-no">{e(b["no"])}</span>' if b.get("no") else "")
+              + (f'<span class="tp-title">{e(b["title"])}</span>' if b.get("title") else "")
+              + '</div>')
+    inner = []
+    if b.get("figs"):
+        inner.append(figs_html(b.get("figs") or [], b.get("cols", 3)))
+    if b.get("bank"):
+        inner.append('<div class="tp-bank">' + "".join(f'<span>{e(x)}</span>' for x in b["bank"]) + '</div>')
+    if b.get("pairs"):
+        inner.append('<div class="tp-pairs">' + "".join(f'<span>{e(x)}</span>' for x in b["pairs"]) + '</div>')
+    if b.get("items"):
+        inner.append('<div class="tp-items">' + "".join(f'<span>{e(x)}</span>' for x in b["items"]) + '</div>')
+    if b.get("lines"):
+        inner.append('<div class="tp-lines">' + "".join(f'<div>{e(x)}</div>' for x in b["lines"]) + '</div>')
+    if b.get("sub"):
+        inner.append(f'<div class="tp-sub">{e(b["sub"])}</div>')
+    if b.get("chars"):
+        boxes = []
+        for it in b["chars"]:
+            boxes.append('<div class="lp-char">'
+                         + (f'<span class="py">{e(it["py"])}</span>' if it.get("py") else "")
+                         + f'<div class="lp-chbox"><span>{e(it["char"])}</span></div></div>')
+        inner.append('<div class="lp-blk"><div class="lp-chars">' + "".join(boxes) + '</div></div>')
+    if b.get("note"):
+        inner.append(f'<div class="tp-note">{e(b["note"])}</div>')
+    return f'<div class="tp-ex">{hd}{"".join(inner)}</div>'
 
 
 def _pages_label(pgs_int: list[int]) -> str:
