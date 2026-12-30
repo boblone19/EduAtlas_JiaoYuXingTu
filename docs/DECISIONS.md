@@ -19411,3 +19411,13 @@ Prealgebra 也未逐章核，宁可空着。凑不到章就不写，不拿书名
 - **代码触点三处**：build_addl_print.py payload 补 band/origin 与双来源免责句；addl_print.html 讲头加「旧教材补强 · 册 pN」签与目录分组；gen_addl_cards.py ＋ section_page.addl_group 加「补」标；distribution 补 legacy_rule。
 - **先样板**：阶段 0 只做 `2.3 bpmf` 一讲（addl-g1a-12），拍板后再拼音 14 讲。
 - **本轮不做**：未改 addl_lessons.json、未改代码、未动页面；只落提案文档。
+
+
+## D-795 小学语文旧教材补强：阶段 0 样板（一上 2.3 b p m f 拼读卡）（2026-12-31）
+
+- **决定**：按 D-794 提案落阶段 0 样板。`data/knowledge/chn-g1a/addl_lessons.json` 新增 `addl-g1a-12`（no 12、band「补」、title「b p m f 拼读卡」、anchor u3-l3 bpmf 现行教材 p24、origin 90年代第01册 印刷 p8 / PDF p10，7 drills + 4 quiz），`source.band` 增「补」、`source.legacy` 与 `distribution.legacy_rule` 记来源口径。
+- **签与文案**：`gen_addl_cards.py` 的 label 对 band「补」输出「补 · 第十二讲」（复用节页 `.ag-no` 样式，不动 `section_page.py`，因该文件有他人未提交的互动抽屉改动）；多讲节标题仍按 D-640 口径「内容拓展 · 这一课有 N 讲练习纸」。
+- **打印页**：`build_addl_print.py` / `web/templates/addl_print.html` 增 band/src_doc/src_page 与「旧教材补强」绿签（讲头、目录、页顶 chip），页首免责句补旧教材补强说明；写盘改 `newline="
+"`（此前 CRLF 852 行）。
+- **重建**：`gen_addl_cards.py chn-g1a` 只给 `data/sections/chn-g1a.json` 增 18 行（2.3 的 addl_group）；节页走 `python scripts/section_page.py chn-g1a`（`build_chn_web.build_book` 依赖已退役老页不可用），单元页/册桥走 `build_chn_web.py --refresh chn-g1a`；结果 chn-g1a-2-3.html 出现 addl_group 与「补 · 第十二讲」，左栏第二单元及 2.3 行尾出现「拓展 1」。
+- **不做**：不新建页面族、不进检索、不计课时、不做互动；不搬扫描图不抄整页。
