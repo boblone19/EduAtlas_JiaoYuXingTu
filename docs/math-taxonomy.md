@@ -419,6 +419,12 @@ Marble 原表（`data/cache/marble/topics.json`）只有一层：12 个平级 do
   压在「脱式」「运算」上，而它写 `Order of operations`，译名对不上就落进无对应。两行补 `mr`
   （`d` 用「乘除」）。顺带核：假设法（guess and check）、集合与常用逻辑用语、幂函数与函数模型
   三样全库确实没有，仍写无对应。无对应 8 行 → 6 行。
+- 剩下 6 行逐条对完全部主题名（D-799）：不再按关键词搜，把 514 ＋ 169 个主题名摊开读，判据是
+  「主题名与这一行是不是同一件事」。补 3 行——集合与常用逻辑用语→`Sets & Venn Diagrams`、
+  不等式性质与基本不等式→`Solving Polynomial and Rational Inequalities with Sign Charts`（对 2.3 那一段）、
+  幂函数与函数模型→`Exponential Growth and Decay Models`（对「函数模型」那一半）。留 3 行如实空白：
+  假设法（无 guess and check）、不等式（基础层无不等式主题，一元一次只是符号表的退化情形）、
+  反比例函数图象（`Proportion` 只到文字比例，没有双曲线图象）。无对应 6 行 → 3 行。
 
 ## 九、高中段（10–12 年级）：怎么接进来（D-730 起）
 
