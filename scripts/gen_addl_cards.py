@@ -18,10 +18,17 @@ ROOT = Path(__file__).resolve().parents[1]
 PR = re.compile(r"第\s*(\d+)\s*(?:[–\-—~]\s*(\d+))?\s*页")
 NUM_CN = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十",
           "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十"]
+_DIG = "零一二三四五六七八九"
 
 
 def num_cn(n: int) -> str:
-    return NUM_CN[n] if 0 <= n < len(NUM_CN) else str(n)
+    """1–99 的讲号用汉字（第二十一讲），超过两位退回阿拉伯数字。"""
+    if 0 <= n < len(NUM_CN):
+        return NUM_CN[n]
+    if n < 100:
+        t, u = divmod(n, 10)
+        return _DIG[t] + "十" + (_DIG[u] if u else "")
+    return str(n)
 
 
 def load(p: Path) -> dict:
