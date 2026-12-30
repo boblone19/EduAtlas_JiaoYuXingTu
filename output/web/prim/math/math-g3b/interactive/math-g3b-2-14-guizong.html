@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>用乘除两步解决问题（先求总量） · 互动课件（三年级下册 2.14）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>2.14 用乘除两步解决问题（先求总量）</h1>
+ <div class="sub">人教版三年级下册 · 第二单元 除数是一位数的除法（教材第 32–33 页例 10）｜ 货车每小时 60 千米、3 小时到达 B 城，轿车 2 小时到达。两段路程相同，先乘求总路程，再除求轿车速度（归总问题，先乘后除）。纸面练习保留。</div></div>
+ <div class="crumb">配套节页：《2.14 用乘除两步计算解决问题（先求总量）》（三年级下册） ｜ 练习仍在纸面完成</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 三年级下册 · 2.14 归总问题（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw,dash){const o={x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5};if(dash)o["stroke-dasharray"]=dash;return el("rect",o,p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈−✗✓]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const dis=!!o.dis;const g=el("g",{"data-act":act,style:"cursor:"+(dis?"default":"pointer")},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);if(dis)g.setAttribute("data-dis","1");rc(g,x,y,w,h,9,dis?"#f1f5f9":(on?"#0d9488":"#fff"),dis?"#e2e8f0":(on?"#0d9488":"#5eead4"),1.6);tx(g,x+w/2,y+h/2+(o.fs||14)/2-1,label,{"font-size":o.fs||14,"font-weight":700,fill:dis?"#94a3b8":(on?"#fff":"#0f766e"),"text-anchor":"middle"});return g;}
+const STEPS=[
+ {tab:"1 读图：路程相同",title:"例10 两车从 A 城到 B 城",pill:"线段图",desc:"货车每小时 60 千米、3 小时到达；轿车 2 小时到达。两辆车走的是同一段路，路程相同。",tips:"画线段图时，两条线段一样长，表示路程相等。",ruleTitle:"关键关系",rule:"货车路程＝轿车路程；货车 60×3，轿车速度未知、时间 2 小时。",scope:"教材第 32–33 页例 10。",cap:["看货车","看轿车","比路程","提问题"]},
+ {tab:"2 先求路程再求速度",title:"先乘后除：求轿车速度",pill:"归总",desc:"先用乘法求 A 城到 B 城的总路程，再把总路程平均分给轿车的 2 小时。",tips:"归总问题：先求总量，再按新的份数平均分。",ruleTitle:"先乘后除",rule:"60×3＝180（千米），180÷2＝90（千米/时）；综合：60×3÷2＝90。",scope:"教材例 10 分析解答。",cap:["求总路程","求轿车速度","综合算式"]},
+ {tab:"3 验算与迁移",title:"验算与归总迁移",pill:"验算",desc:"用乘法验算路程相等；再看一道“先求总数、再重新分配”的迁移题。",tips:"验算时让两种走法算出的路程相等。",ruleTitle:"验算与迁移",rule:"90×2＝180＝60×3；投影仪 3×15＝45（台），45÷5＝9（个班）。",scope:"教材回顾反思与做一做。",cap:["乘法验算","路程相等","迁移应用"]},
+ {tab:"4 随堂核对",title:"随堂核对（4 题）",pill:"练习",desc:"完成 4 道小题，答完显示得分与讲解。",tips:"先判断是先求总量（归总）还是先求一份（归一）。",ruleTitle:"核对要点",rule:"归总问题先乘求总量，再除求新的每份；归一问题先除求一份，再乘求几份。",scope:"对应本节例题与做一做，纸面练习保留。",cap:["会找总量","会列算式"]}
+];
+const QUIZ=[
+ {q:"货车每小时 60 千米，3 小时到达 B 城，A、B 两城相距多少千米？",opts:["60×3＝180（千米）","60÷3＝20（千米）","60＋3＝63（千米）","60×2＝120（千米）"],ans:0,why:"路程＝速度×时间，60×3＝180 千米。"},
+ {q:"轿车 2 小时行驶 180 千米，平均每小时行驶多少千米？",opts:["180×2＝360（千米/时）","180÷3＝60（千米/时）","180－2＝178（千米/时）","180÷2＝90（千米/时）"],ans:3,why:"速度＝路程÷时间，180÷2＝90。"},
+ {q:"归总问题通常先求（　）。",opts:["一份是多少","总量是多少","份数","单价"],ans:1,why:"归总先乘出总量，再按新的份数平均分。"},
+ {q:"每班分 3 台投影仪，正好分给 15 个班；如果每班分 5 台，可以分给几个班？",opts:["15÷3×5＝25（个）","3×15÷5＝9（个）","3×5＝15（个）","15×5÷3＝25（个）"],ans:1,why:"先求总数 3×15＝45 台，再 45÷5＝9 个班。"}
+];
+const state={step:0,k0:0,k1:0,k2:0,score:0,picks:{}};
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title,{"font-size":21,"font-weight":700});}
+function stem(g,t,step){rc(g,60,222,544,34,10,"#fff","#99f6e4",1.5);tx(g,78,245,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});if(step){btn(g,430,225,88,28,step.k>=step.max?"已完成":"下一步",step.next,null,false,{fs:13,dis:step.k>=step.max});btn(g,524,225,36,28,"重置",step.reset,null,false,{fs:13});}}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*17:567,l,{"font-size":14,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function msg(g,t,ok){rc(g,60,484,544,38,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);tx(g,332,509,t,{"font-size":13.5,"font-weight":900,"text-anchor":"middle",fill:ok?"#166534":"#0f766e"});}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function capList(g,kx,ky,caps,on){rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);caps.forEach((c,i)=>{const y=ky+92+i*58;const active=i===on;el("circle",{cx:kx+38,cy:y-5,r:11,fill:active?"#0d9488":"#ccfbf1"},g);tx(g,kx+38,y,String(i+1),{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:active?"#fff":"#0f766e"});wt(g,c,kx+58,y-12,196,17,12.5,active?"#0f766e":"#64748b");});}
+function panel(g){rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);}
+function segLine(g,x1,x2,y,parts,color,hi){
+ el("line",{x1,y1:y,x2,y2:y,stroke:color,"stroke-width":3.4,"stroke-linecap":"round"},g);
+ for(let i=1;i<parts;i++){const x=x1+(x2-x1)*i/parts;el("line",{x1:x,y1:y-8,x2:x,y2:y+8,stroke:color,"stroke-width":2},g);}
+}
+function d0(g){
+ const k=state.k0;
+ stem(g,"两车走的是同一段路（A 城 → B 城）",{next:"next0",reset:"reset0",k,max:3});
+ panel(g);
+ tx(g,112,352,"A城",{"font-size":12.5,"font-weight":800,"text-anchor":"end",fill:"#475569"});
+ tx(g,528,352,"B城",{"font-size":12.5,"font-weight":800,fill:"#475569"});
+ tx(g,320,318,"货车：60 千米/时，行 3 小时",{"font-size":12.5,"font-weight":800,"text-anchor":"middle",fill:k>=1?"#0f766e":"#64748b"});
+ segLine(g,120,520,350,3,k>=1?"#0d9488":"#94a3b8",k>=1);
+ for(let i=0;i<3;i++){const x=120+(400/3)*(i+0.5);tx(g,x,340,"60",{"font-size":12,"font-weight":800,"text-anchor":"middle",fill:k>=1?"#0f766e":"#94a3b8"});}
+ tx(g,320,392,"轿车：行 2 小时，速度？",{"font-size":12.5,"font-weight":800,"text-anchor":"middle",fill:k>=2?"#b45309":"#64748b"});
+ segLine(g,120,520,416,2,k>=2?"#d97706":"#94a3b8",k>=2);
+ for(let i=0;i<2;i++){const x=120+200*(i+0.5);tx(g,x,408,"？",{"font-size":14,"font-weight":900,"text-anchor":"middle",fill:k>=2?"#b45309":"#94a3b8"});}
+ if(k>=3)tx(g,332,452,"两条线段一样长：路程相同",{"font-size":14,"font-weight":900,"text-anchor":"middle",fill:"#15803d"});
+ else tx(g,332,452,"先看货车，再看轿车，比较两段路程",{"font-size":12.5,"text-anchor":"middle",fill:"#94a3b8"});
+ const msgs=[
+  "货车每小时 60 千米，3 小时到达 B 城。",
+  "线段分成 3 份，每份是 1 小时行的 60 千米。",
+  "轿车 2 小时走同样长的路，分成 2 份。",
+  "两段线段一样长，说明 A、B 两城路程相同。"
+ ];
+ msg(g,msgs[k],k===3);
+ const {kx,ky}=ctrl(g,"线段图");capList(g,kx,ky,STEPS[0].cap,k);
+ bar(g,"线段一样长表示路程相等；先求总路程，再求轿车速度。",true);
+}
+function stepText(g,k,lines,cap,ctrlTitle,msgArr,barTxt){
+ panel(g);
+ if(k===0){tx(g,332,360,lines[0].a,{"font-size":27,"font-weight":900,"text-anchor":"middle",fill:"#94a3b8"});tx(g,332,404,lines[0].b,{"font-size":14.5,"text-anchor":"middle",fill:"#64748b"});}
+ else if(k===1){tx(g,332,360,lines[1].a,{"font-size":26,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});tx(g,332,404,lines[1].b,{"font-size":15,"text-anchor":"middle",fill:"#64748b"});}
+ else if(k===2){tx(g,332,360,lines[2].a,{"font-size":26,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});tx(g,332,404,lines[2].b,{"font-size":15,"text-anchor":"middle",fill:"#64748b"});}
+ else{tx(g,332,352,lines[3].a,{"font-size":22,"font-weight":900,"text-anchor":"middle",fill:"#15803d"});tx(g,332,392,lines[3].b,{"font-size":15,"font-weight":700,"text-anchor":"middle",fill:"#166534"});if(lines[3].c)tx(g,332,430,lines[3].c,{"font-size":13.5,"text-anchor":"middle",fill:"#475569"});}
+ msg(g,msgArr[k],k===3);
+ const {kx,ky}=ctrl(g,ctrlTitle);capList(g,kx,ky,cap,k);
+ bar(g,barTxt,true);
+}
+function d1(g){
+ const k=state.k1;
+ stem(g,"先求总路程，再求轿车速度",{next:"next1",reset:"reset1",k,max:3});
+ stepText(g,k,[
+  {a:"60 × 3 ＝ ？",b:"先求 A 城到 B 城的路程"},
+  {a:"60 × 3 ＝ 180（千米）",b:"货车 3 小时行驶的路程"},
+  {a:"180 ÷ 2 ＝ 90（千米/时）",b:"轿车 2 小时行同样的 180 千米"},
+  {a:"60 × 3 ÷ 2 ＝ 90（千米/时）",b:"先乘求总量，再除求每份",c:"答：轿车平均每小时行驶 90 千米。"}
+ ],STEPS[1].cap,"先乘后除",[
+  "先求总路程，这是归总问题的关键。",
+  "60×3 算出两城相距 180 千米。",
+  "轿车 2 小时行 180 千米，180÷2＝90。",
+  "综合算式先乘后除，从左往右算。"
+ ],"归总问题：先求总量，再按新份数平均分。");
+}
+function d2(g){
+ const k=state.k2;
+ stem(g,"验算与迁移：先求总数再重新分配",{next:"next2",reset:"reset2",k,max:3});
+ stepText(g,k,[
+  {a:"90 × 2 ＝ 180（千米）",b:"用轿车速度乘时间验算"},
+  {a:"60 × 3 ＝ 180（千米）",b:"货车路程也是 180，两段相等"},
+  {a:"3 × 15 ＝ 45（台）",b:"迁移：先求投影仪总数"},
+  {a:"45 ÷ 5 ＝ 9（个班）",b:"每班 5 台，可以分给 9 个班",c:"归总：先乘求总数，再除求新份数。"}
+ ],STEPS[2].cap,"验算迁移",[
+  "验算：90×2＝180。",
+  "和货车的 60×3＝180 相等，解答正确。",
+  "迁移题先求投影仪一共 45 台。",
+  "再按每班 5 台重新分配，45÷5＝9。"
+ ],"验算让两种走法的总量相等；归总先乘后除。");
+}
+function d3(g){
+ stem(g,"随堂核对在下方，答完看得分");
+ panel(g);
+ tx(g,332,372,"请向下滚动，完成 4 道小题",{"font-size":18,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ tx(g,332,404,"先判断先求总量还是先求一份。",{"font-size":14,"text-anchor":"middle",fill:"#64748b"});
+ msg(g,"做完后可切回前面再看线段图。",true);
+ const {kx,ky}=ctrl(g,"核对");capList(g,kx,ky,STEPS[3].cap,0);
+ bar(g,"归总先乘后除；归一先除后乘。",true);
+}
+function draw(g,i){card(g);if(i===0)d0(g);else if(i===1)d1(g);else if(i===2)d2(g);else d3(g);}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.dataset.dis==="1")return;const a=b.dataset.act;
+ if(a==="next0"){if(state.k0<3){state.k0++;render();}}
+ else if(a==="reset0"){state.k0=0;render();}
+ else if(a==="next1"){if(state.k1<3){state.k1++;render();}}
+ else if(a==="reset1"){state.k1=0;render();}
+ else if(a==="next2"){if(state.k2<3){state.k2++;render();}}
+ else if(a==="reset2"){state.k2=0;render();}
+});
+render();
+</script>
+</body>
+</html>
