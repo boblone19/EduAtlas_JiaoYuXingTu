@@ -987,6 +987,15 @@ __TOKENS__
   tr.s-has td.nm{box-shadow:inset 3px 0 0 #1e63b0}
   tr.todo td{color:#c9ccd4;background:#f4f5f7}
   .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 0;padding:0 0 0;border-bottom:1px solid var(--line)}
+  /* 视图切换（跟下面 12 个节 tab 不是一组：那组切 .dom，这组切 .view） */
+  .vtabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0;padding:0;border-bottom:1px solid var(--line)}
+  .vtab{appearance:none;border:none;background:none;cursor:pointer;padding:9px 14px;font:inherit;
+        font-size:13.5px;color:#8f939c;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .vtab i{display:block;margin:2px 0 0;font-style:normal;font-size:10.8px;color:#c9ccd4}
+  .vtab.on{color:#1e63b0;border-bottom-color:#1e63b0;font-weight:600}
+  .vtab.on i{color:#5b8fc9}
+  .view{padding-top:12px}
+  .view[hidden]{display:none}
   .tab{appearance:none;border:none;background:none;cursor:pointer;padding:9px 13px;font:inherit;
        font-size:13.5px;color:#8f939c;border-bottom:2px solid transparent;margin-bottom:-1px}
   .tab span{margin-left:7px;font-size:11.5px;color:#c9ccd4;font-variant-numeric:tabular-nums}
@@ -1032,8 +1041,19 @@ __TOKENS__
   它们的<b>域级</b>对照（Marble 20 域 560 条 / 7 域 122 条 / 9 域 327 条）在
   <a href="marble.html?s=sci">marble.html</a> 第 ②③④ 块。</p>
 
-  <h2>12 个子分支走到哪<span class="n">① __NB1__ 条 · ② __NB2T__ 条 · ③ __NH3B__ 条</span></h2>
-  <p class="sub">6＋3＋3 怎么落到年级轴上：<b>① PreK–G6</b>＝G1–G6 这 6 年（PreK / K 并进来，3–11 岁）·
+  <h2>两张对照账本<span class="n">同一个池子，两种切法：按我方子分支 / 按 Marble 域</span></h2>
+  <p class="sub">两张表都是 <b>12 行</b>，但<b>分母不是同一把尺子</b>，看数之前先认清：
+  「按子分支」那张按整行 PreK–AP <b>683 条</b>算（① ② ③ 三段就是这 683 条的拆法）；
+  「按 Marble 域」那张只数这个域在 <b>3–15 岁段</b>的条目（域级池 514 条这一层），
+  所以它的两个百分比叫「域内」，别和按子分支那张横着比高低。</p>
+
+  <nav class="vtabs">
+    <button class="vtab on" data-v="v-sub">按子分支<i>math-taxonomy 的树 · 12 行</i></button>
+    <button class="vtab" data-v="v-dom">按 Marble 域<i>域没丢，只是进了节 · 12 行</i></button>
+  </nav>
+
+  <section class="view" id="v-sub">
+  <p class="sub"><b>① __NB1__ 条 · ② __NB2T__ 条 · ③ __NH3B__ 条，合计 683 条</b>。6＋3＋3 怎么落到年级轴上：<b>① PreK–G6</b>＝G1–G6 这 6 年（PreK / K 并进来，3–11 岁）·
   <b>② G7–G9</b>＝中间 3 年（12–14 岁）· <b>③ G10–G12 / AP</b>＝收尾 3 年（15–18 岁，即 G10–G12 ＋ 大学预科那一层）；
   每列只数起点落在这一段的条目，三段相加正好 683。</p>
   <p class="lg"><span><i class="d h"></i>有＝我方概念层有这条</span>
@@ -1041,7 +1061,6 @@ __TOKENS__
   <span><i class="d j"></i>已编＝我方七–九年级那几册已编过</span>
   <span><i class="d n"></i>无＝教材与《指南》都不列</span>
   <span class="use">把鼠标移到<b>百分比</b>或<b>四态</b>那格上（键盘 Tab 也行），会浮出这一格怎么算、差在哪</span></p>
-
   <table class="ov2"><thead><tr>
     <th>子分支<span class="src">math-taxonomy 的树</span></th>
     <th class="ct" data-tip="「① PreK–G6」＝起点年龄 ≤11 岁的条目数（只数起点，跨段的长条目只算一次）">① PreK–G6<br><i>3–11 岁</i></th>
@@ -1070,14 +1089,29 @@ __TOKENS__
   （是另一把尺子，分母 169 条，别和整行覆盖比大小）。跨段的长条目按起点只计一次，所以三段相加正好 683。
   本层判定表已含七至九年级六册，所以几何、代数、数据与统计、概率、比与比例这几个深到 14–15 岁的域，
   全量口径是拿一至九年级整条线在比，不再有「七至九年级本就不在范围」的免责。</p>
+  </section>
+
+  <section class="view" id="v-dom" hidden>
+  <p class="sub"><b>域没丢，只是进了节。</b>Marble 的 12 个域没有一个是漏判——每个域都落在上表某一格：
+  算术那 6 个域（数数与基数、数的表示与位值、加减、乘除、分数、比与比例）合成「算术」一格，
+  几何那 2 个（几何、测量）合成「几何」一格，其余一对一。这张表是反查用的：
+  想知道「Marble 的比与比例，我方接没接上」，就在这一行找。</p>
+  <table class="ov3"><thead><tr>
+    <th>Marble 域</th><th>落在子分支</th>
+    <th class="ct" data-tip="这个域在 3–15 岁段的条目数（域级池 514 条这一层）&#10;14–18 岁那 169 条按我方子分支落、不按域落，所以不计入本列">3–15 岁条</th>
+    <th class="ct" data-tip="「域内覆盖」＝（有 ＋ 形有）÷ 本列的 3–15 岁条数&#10;分母只数本域、只到 15 岁，所以一般比上面「按子分支」那张的覆盖高&#10;两张表不是同一把尺子，别横比">域内覆盖</th>
+    <th class="ct" data-tip="「域内概念化」＝有 ÷ 本列的 3–15 岁条数&#10;同样只数本域、只到 15 岁">域内概念化</th>
+  </tr></thead><tbody>__CROSS__</tbody></table>
+  <p class="sub">为什么这两个百分比叫「域内」：分母是本域的 <b>3–15 岁条</b>（域级池 514 条这一层）。
+  扩展层 169 条按我方子分支落、不按域落，只数域就掺不进 ③ 那一段。
+  域内覆盖高不等于整行覆盖高——同一个落点在上表按 683 条算，通常更低；
+  「数学思维」就是例子：域内概念化 24%（12/50），落到「数学思维与推理」那一行是 27%（14/52）。</p>
+  </section>
 
   <nav class="tabs">__TABS__</nav>
 __SECS__
 
   <footer>
-    <h2>Marble 12 域 × 我方 12 子分支<span class="n">对照账本：域没丢，只是进了节</span></h2>
-    <table class="ov3"><thead><tr><th>Marble 域</th><th>落在子分支</th><th class="ct">3–15 岁条</th><th class="ct">覆盖</th><th class="ct">概念化</th></tr></thead>
-    <tbody>__CROSS__</tbody></table>
     基准：Marble <a href="https://github.com/withmarbleapp/os-taxonomy">os-taxonomy</a> v1，
     Mathematics 各 domain 全部条目（含 6 岁前）。判定表 <code>data/derived/marble_coverage.json</code>
     （唯一权威源，逐条可核），生成脚本 <code>scripts/build_marble_coverage.py</code>。
@@ -1085,6 +1119,14 @@ __SECS__
   </footer>
 </div>
 <script>
+document.querySelectorAll('.vtab').forEach(function (b) {
+  b.addEventListener('click', function () {
+    document.querySelectorAll('.vtab').forEach(function (x) { x.classList.remove('on'); });
+    document.querySelectorAll('.view').forEach(function (s) { s.hidden = true; });
+    b.classList.add('on');
+    document.getElementById(b.dataset.v).hidden = false;
+  });
+});
 document.querySelectorAll('.tab').forEach(function (b) {
   b.addEventListener('click', function () {
     document.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('on'); });
@@ -1165,7 +1207,7 @@ repl = {"__TOKENS__": tokens_css, "__CROSS__": CROSS,
         "__USED__": str(N_USED), "__USEDP__": str(N_USED_P), "__USEDJ__": str(N_USED_J),
         "__UNUSED__": str(N_MINE - N_USED),
         "__TDF__": ("另有 %d 个领域待判，全判完才谈「我方完整度是多少」。" % len(todo) if todo
-                    else "领域已全部判完（%d 个），这张表就是当前口径。" % len(res))}
+                    else "领域已全部判完（%d 个），两份账本就是当前口径。" % len(res))}
 html = TPL
 for k, v in repl.items():
     html = html.replace(k, v)
