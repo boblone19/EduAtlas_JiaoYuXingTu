@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""海外课程 · Grade 9-12 索引页（D-361）。
+"""海外课程 · G9–G12 ＋ 大学预科 索引页（D-361；学段写法见 D-763 补记十）。
 
 扩展层的 452 条主题在此之前只有两个出口：`map3d-pair.html` 右盘的点和 docs/ 里的
 维护文档。没有 WebGL 的环境里星盘是一片黑，读者在站点上读不到任何一条主题。
@@ -27,7 +27,7 @@ TPL = ROOT / "web" / "templates"
 
 # 账本文件名 → (中文科名, 锚点说明)
 LABEL = {
-    "topics_hs.json": ("数学", "CCSS 数学高中带 + AP 微积分 AB/BC · 预备微积分 · IB AA HL"),
+    "topics_hs.json": ("数学", "CCSS 数学 G9–G12 带 + AP 微积分 AB/BC · AP Precalculus · IB AA HL"),
     "topics_hs_english.json": ("英语", "CCSS ELA 9-10 / 11-12 两带"),
     "topics_hs_history.json": ("历史", "C3 社会科框架 9-12 带（D1 探究 + D2.His）"),
     "topics_hs_geography.json": ("地理", "C3 社会科框架 9-12 带（D2.Geo）"),
@@ -154,11 +154,12 @@ def main():
              t["description"], preline, cts))
         secs.append("""<section class="subj" id="%s">
   <div class="subj-h"><span class="dot" style="background:%s"></span><h2>%s</h2>
-    <span class="tag">%s · Grade 9-12</span></div>
+    <span class="tag">%s · G9–G12 ＋ 大学预科</span></div>
   <div class="subj-meta">%s<br>锚点来源：%s</div>
   <div class="tgrid">%s</div>
 </section>""" % (sec_slug, COLOR.get(label, "#999"), label,
-                 cfg["title"], meta, anchor_note, "\n".join(cards)))
+                 cfg["title"].replace(" Grade 9-12", ""), meta, anchor_note,
+                 "\n".join(cards)))
         printed.setdefault(cfg["subject"], 0)
         printed[cfg["subject"]] += len(topics)
         total_assert += len(topics)
@@ -176,7 +177,7 @@ def main():
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>海外课程 · Grade 9-12（自建扩展层）</title>
+<title>海外课程 · G9–G12 ＋ 大学预科（自建扩展层）</title>
 <style>
 %s
 </style>
@@ -185,8 +186,8 @@ def main():
 <div class="wrap">
   <div class="hero">
     <div>
-      <h1>海外课程 <span>Grade 9-12</span></h1>
-      <p>Marble 上游只编到初中：科学止于 14 岁、计算止于 13 岁，高中段一条锚点都没有。
+      <h1>海外课程 <span>G9–G12 ＋ 大学预科</span></h1>
+      <p>Marble 上游只编到 13–14 岁：科学止于 14 岁、计算止于 13 岁，G9–G12 ＋ 大学预科这一段一条锚点都没有。
          这一层是我们按同一条数据口径自己接上去的 —— 学段、域、先修边都沿用 Marble 的写法，
          锚点换成公开预科大纲的单元编号。</p>
     </div>
