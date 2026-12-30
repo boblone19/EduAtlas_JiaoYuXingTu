@@ -78,6 +78,9 @@ def concept_meta(m):
     if mr:
         bits.append('<span class="cmr">Marble %s · %s<i>「%s」</i></span>'
                     % (esc(mr.get("d", "")), esc(mr.get("n", "")), esc(mr.get("ev", ""))))
+    el = (m.get("el") or "").strip()
+    if el:
+        bits.append('<span class="cel">选修 %s</span>' % esc(el))
     if not bits:
         return ""
     return "".join(bits)
@@ -334,6 +337,7 @@ CSS = """
   .cmeta span{display:block}
   .cmeta .csrc{color:#6f6f77}
   .cmeta .cmr{color:#5d6b7a}
+  .cmeta .cel{color:#4b6b52}
   .cmeta i{font-style:normal;color:#8a8a92}
   .st{margin:0;padding:0;list-style:none}
   .st li{position:relative;padding-left:13px;text-indent:0}
