@@ -19591,3 +19591,33 @@ Solving Linear Inequalities 单元。
 
 **读数**：`海外 无对应` 3 行 → **2 行**（假设法、反比例函数图象）；行仍 99、四视图 38／16／45、
 书 32 行；页面 267,207 → 267,369 字节，`check()` 0 错，打印仍 23 页。
+
+## D-803 小学语文一上旧版对照页按现行课时合并，左栏默认收进主课时（2026-12-31）
+
+**用户验收 2.1.1 样板后的三项调整**：
+
+1. **按现行教材课时合并旧版页**：一上旧版对照由 20 页并为 14 页，现行一个拼音课时对应一个旧版页。
+   `legacy_pages.json` 的合并页用 `parts` 数组承载多张原书页（各带 `label/printed_page/pdf_page/hero/blocks/write/write_tip`），
+   页顶范围写 `p8–p11`，正文用「b 原书 p8」分段条。对应关系：2.3.1 = b/p/m/f（p8–11）、
+   2.4.1 = d t / n l（p14–15）、3.1.1 = g k h / 三拼音节（p16–17）、4.4.1 = an en yuan / in un ün（p29–30）；
+   其余 10 课仍为一课一页。`gen_chn_legacy_pages.py` 的 `pinyin_page()` 支持 `parts` 循环与逐段四线格。
+   旧编号 2-3-2/2-3-3/2-3-4/2-4-2/3-1-2/4-4-2 六页删除，`section_links.json` 按父节重挂 14 条
+   （`legacy: True, parent`，`pages: null`）。
+
+2. **标题丢字修复**：PDF 文本层丢字/丢下划线造成三处标题不全，已改数据源并重建页面：
+   - 一上 3.1 `gh` → `gkh`（`data/sections/chn-g1a.json`、derived 各文件、`addl_lessons.json` anchor）
+   - 四上 4.5 `我和过一天` → `我和____过一天`（含 `unit_goals.json`）
+   - 五下 4.5 `他了` → `他____了`
+   已用 `addl_lessons.json` 的 anchor 对 12 册全部节标题做逐页比对（`T:\Temp\marble_p1\audit_titles.py`），
+   其余不一致项（寒号鸟/语文园地等）确认为新版真实标题或噪声，未改。
+
+3. **左栏折叠**：旧版对照是参考内容，不单列成课。`section_page.py` 新增 `group_legacy()`，
+   把 legacy 项挂到主课时的 `legacy_children`；`shell()` 与 `build_chn_web.py` 的 `sections_toc()`
+   输出原生 `<details class="leg">`，主课时行左内侧一个 ▸（展开后转 90°），子页暖棕色缩进，
+   无 JS。`web/templates/section_toc.css` 新增 `.toc-item.has-leg` / `.leg-tog` / `.leg-sub` 样式，
+   外链册同步写入 `output/web/prim/chn/_base.css`。另修 `shell()` 的 `cur` 判定，
+   把 `legacy_children` 里的当前项也算进所在单元，打开旧版子页时单元默认展开并高亮子项。
+   `build_chn_web.py` 单元组头课数只数非 legacy 条目（第二单元 5 课、第三/四单元 6 课）。
+
+**验收**：14 个旧版页本地链接 0 缺失；Edge 全新缓存截图确认 2.3 主课时左栏四个小三角默认收起、
+打开 2.3.1 时 2.3 展开且 2.3.1 暖棕高亮；g1a/g4a/g5b 标题已进页面。
