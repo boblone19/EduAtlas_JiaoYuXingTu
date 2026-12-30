@@ -31,6 +31,37 @@ OUT_JSON = os.path.join(ROOT, "data", "derived", "marble_curriculum_map.json")
 OUT_MD = os.path.join(ROOT, "docs", "marble-curriculum-map.md")
 OUT_HTML = os.path.join(ROOT, "output", "web", "marble-curriculum.html")
 
+def tip(txt):
+    """悬停解读的公共出口（D-768）：样式与脚本在下面的模板里，这里只挂属性。"""
+    return ' data-tip="%s"' % (txt or "").replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;")
+
+
+VD_TIP = {
+    "both": "both ＝ 课标有要求、也能落到 Marble 条目（术语命中 + 人工判定）。这一格是「两边都有」。",
+    "kb_only": "kb_only ＝ 课标有这条要求、教材概念层也命中，但没落到任何 Marble 条目——"
+               "可能是 Marble 切法不同，也可能是我们抽概念时漏了，逐条看命中词。",
+    "kb_unmatched": "kb_unmatched ＝ 课标这条要求和教材概念层配不上（TERMS 里的词一个都没命中）——"
+                    "多为课标写的是过程/素养、教材编成活动，不是没有内容。",
+}
+ST_TIP = {
+    "has": "state=has ＝ Marble 这一条在教材里确实编了（topics.json 的 state 字段）。",
+    "form": "state=form ＝ 只到「形式 / 初步体验」层：Marble 把它记成有，但没到正式内容的程度。",
+    "none": "state=none ＝ Marble 有这条、教材没有编。",
+}
+QD_TIP = {
+    "both": "both（{n}）＝ 课标有要求、教材也编了。这是「两边都齐」的那一堆。",
+    "covered_no_kb": "covered_no_kb（{n}）＝ 课标没要求、教材却编了——本土编排或超前，不补也不删，标出来备查。",
+    "marble_only": "marble_only（{n}）＝ 课标没要求、教材也没有——Marble 自己多切出来的，按本文口径一律不补。",
+    "mid_unbridged": "mid_unbridged（{n}）＝ ②G9＋③ 段里两边都有、中间那截没接通——缺的是桥，不是内容。",
+    "need": "need（{n}）＝ 课标有依据、但教材层没落到 state=has——必补候选，逐条人工判过。",
+}
+
+
+def _qd_tip(q, n):
+    return QD_TIP.get(q, "").replace("{n}", str(n))
+
+
+
 # 术语表：canonical → 变体。写作时以「课标会怎么说」为准，变体收教材的口语说法。
 TERMS = {
     "数数": ["数数", "数一数", "会数"],
@@ -485,18 +516,22 @@ def main():
         ms = "；".join("%s·%s" % (esc(m["domain"]), esc(m["name"])) for m in r["marble"][:3]) or "—"
         trs.append('<tr class="v-%s" data-v="%s" data-d="%s" data-p="%s"><td class="id">%s</td>'
                    '<td class="tx">%s</td><td class="cs">%s</td><td class="mb">%s</td>'
-                   '<td class="vd">%s</td></tr>'
+                   '<td class="vd"%s>%s</td></tr>'
                    % (r["verdict"], r["verdict"], esc(r["domain"]), r["part"], r["id"],
-                      esc(r["text"]), cs, ms, r["verdict"]))
+                      esc(r["text"]), cs, ms, tip(VD_TIP.get(r["verdict"], "")), r["verdict"]))
     mtrs = []
     for r in mrows:
         age = "%s–%s" % tuple(r["age"]) if r["age"] else "—"
-        mtrs.append('<tr class="q-%s"><td class="dn">%s</td><td class="nm">%s</td><td class="ag">%s</td>'
-                    '<td class="st">%s</td><td class="kb">%s</td><td class="qd">%s</td></tr>'
+        mtrs.append('<tr class="q-%s"><td class="dn">%s</td><td class="nm">%s</td><td class="ag"%s>%s</td>'
+                    '<td class="st"%s>%s</td><td class="kb">%s</td><td class="qd"%s>%s</td></tr>'
                     % (r["quad"], esc(r["domain"]) +
                        '<i style="display:block;font-size:10.5px;color:#b3b3bb">%s</i>'
-                       % esc(SUB_CN.get(r["domain"], "")), esc(r["name"]), age, r["state"],
-                       esc("、".join(r["kb"][:4])) or "—", r["quad"]))
+                       % esc(SUB_CN.get(r["domain"], "")), esc(r["name"]),
+                       tip("年龄 %s 是 Marble 这条目自己的起点–终点（岁）；②G9＋③ 带里的条目多数落在 14–18 岁。"
+                           % age) if age != "—" else "", age,
+                       tip(ST_TIP.get(r["state"], "")), r["state"],
+                       esc("、".join(r["kb"][:4])) or "—",
+                       tip(_qd_tip(r["quad"], qcnt.get(r["quad"], 0))), r["quad"]))
 
     html = """<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
@@ -526,11 +561,18 @@ td{padding:7px 10px;border-bottom:1px solid rgba(0,0,0,.05);vertical-align:top;l
 .chip{appearance:none;border:1px solid var(--line);background:var(--card);cursor:pointer;border-radius:999px;padding:5px 13px;font:inherit;font-size:12.5px;color:#6a6a72}
 .chip.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
 .hide{display:none}
+.stats li[data-tip],[data-tip]{cursor:help}
+[data-tip]:hover{text-decoration:underline dotted rgba(11,99,182,.45);text-underline-offset:3px}
+.bdg{cursor:help}
+.tip{position:fixed;z-index:99;max-width:310px;padding:9px 11px;border-radius:6px;
+  background:#1b1b1f;color:#f6f6f8;font:400 12px/1.75 "Microsoft YaHei",sans-serif;
+  white-space:pre-line;box-shadow:0 6px 22px rgba(0,0,0,.22);pointer-events:none}
 </style></head><body class="subj-math"><div class="wrap">
 <p class="kicker">基准 · 中国课标（义务教育 205 条 ＋ 高中数学 157 条） × 海外 Marble</p>
 <h1>课标内容要求 <span style="color:#c9ccd4">↔</span> Marble 数学条目</h1>
 <p class="lede">课标要什么、Marble 切到哪、教材编没编——三边对齐才知道「该不该补」。这张表里
-课标 %d 条逐个给出命中教材概念（含命中词，可复核）、能落到哪些 Marble 条目，以及判定。
+课标 %d 条逐个给出命中教材概念（含命中词，可复核）、能落到哪些 Marble 条目，以及判定
+（<b>判定、state、胶囊、年龄都能悬停</b>，气泡里给口径）。
 <b>②G9＋③ 段（G9–G12 ＋ 大学预科）在页尾单独一节</b>：课标 157 条（必修＋选择性必修）→ Marble 104 条 → 我方 113 节。这一段就是<b>③ G10–G12 / AP 全段 ＋ ② G7–G9 里 G9 起点那部分</b>（合起来 14–18 岁），三段口径与 <a href="marble-cover.html">覆盖页</a>一致。</p>
 <p class="rule">桥只有一条：课标条目 —术语→ 教材概念 —人工判定→ Marble 条目。
 所以「Marble 无」的意思是<b>教材概念层没落到 Marble 条目</b>，不等于 Marble 真没有；
@@ -538,18 +580,18 @@ Marble 那边 state=has 才算教材真的编了。</p>
 
 <h2>课标条目（%d）</h2>
 <div class="chips" id="f">
-  <button class="chip on" data-v="">全部</button>
-  <button class="chip" data-v="both">both 有对应</button>
-  <button class="chip" data-v="kb_only">kb_only 未落到 Marble</button>
-  <button class="chip" data-v="kb_unmatched">kb_unmatched 配不上</button>
+  <button class="chip on" data-v="" data-tip="不过滤：220 条课标条目全部列出。">全部</button>
+  <button class="chip" data-v="both" data-tip="只看 both：课标有要求、也能落到 Marble 条目——两边都有的那一批。">both 有对应</button>
+  <button class="chip" data-v="kb_only" data-tip="只看 kb_only：课标有这条要求、教材概念层也命中，但没落到任何 Marble 条目——Marble 结构差候选。">kb_only 未落到 Marble</button>
+  <button class="chip" data-v="kb_unmatched" data-tip="只看 kb_unmatched：课标这条要求连教材概念层都没命中——多为课标写过程/素养、教材编成活动，不是没有内容。">kb_unmatched 配不上</button>
 </div>
-<table><thead><tr><th>编号</th><th>课标内容要求（原文）</th><th>命中教材概念（分｜命中词）</th><th>落到 Marble</th><th>判定</th></tr></thead>
+<table><thead><tr><th>编号</th><th>课标内容要求（原文）</th><th data-tip="术语命中：课标这条要求里的关键词命中了教材概念层的哪些概念——括号里是匹配分（该概念的术语命中数）与命中的词，可逐条复核；一个都没命中就没有这一格。">命中教材概念（分｜命中词）</th><th data-tip="这条课标能落到哪些 Marble 条目（域·条目名），最多列 3 条；「—」＝没落到任何 Marble 条目。">落到 Marble</th><th data-tip="判定三档：both / kb_only / kb_unmatched，悬停任意一格看这一档的口径。">判定</th></tr></thead>
 <tbody>__TRS__</tbody></table>
 
 <h2>Marble 条目（514，按判定排序）</h2>
 <p class="lede" style="margin-bottom:10px">need＝有课标支撑但教材层没落实（<b>必补候选</b>）；both＝有课标也有教材；
 marble_only＝课标没要求、教材也没有（Marble 多切出来的）；covered_no_kb＝课标没要求但教材有。</p>
-<table><thead><tr><th>领域</th><th>Marble 条目</th><th>年龄</th><th>state</th><th>课标依据</th><th>判定</th></tr></thead>
+<table><thead><tr><th>领域</th><th>Marble 条目</th><th data-tip="Marble 条目自己的年龄区间（岁），来自上游 topics.json；「—」＝上游没写年龄。">年龄</th><th data-tip="state 是 Marble 侧的三个档：has＝教材确实编了、form＝只到形式/初步体验、none＝Marble 有而教材没有。">state</th><th data-tip="这条 Marble 条目被哪些课标条目当成依据（课标编号，最多 4 条，按术语命中算）；「—」＝没有课标条目指向它。">课标依据</th><th data-tip="判定按有无课标支撑 × 教材 state 分成 both / need / marble_only / covered_no_kb / mid_unbridged，悬停任意一格看这一档的口径。">判定</th></tr></thead>
 <tbody>__MTRS__</tbody></table>
 
 __HS__
@@ -567,6 +609,43 @@ document.querySelectorAll('#f .chip').forEach(function(b){
     });
   });
 });
+
+/* 悬停解读（D-768）：把数字背后的算式与含义挂在 [data-tip] / svg g.bdg 上，
+   与 marble-cover.html 同一套：气泡跟鼠标走，右侧不够翻左侧、下方不够翻上方，滚动即收。 */
+(function(){
+  var tip=document.createElement('div');
+  tip.className='tip';
+  tip.style.display='none';
+  document.body.appendChild(tip);
+  function host(el){
+    while(el&&el!==document.body){
+      if(el.getAttribute&&el.getAttribute('data-tip')) return el;
+      el=el.parentNode;
+    }
+    return null;
+  }
+  function show(el,x,y){
+    tip.textContent=el.getAttribute('data-tip');
+    tip.style.display='block';
+    var r=tip.getBoundingClientRect(),w=window.innerWidth,h=window.innerHeight;
+    var left=x+16,top=y+18;
+    if(left+r.width>w-8) left=Math.max(8,x-16-r.width);
+    if(top+r.height>h-8) top=Math.max(8,y-18-r.height);
+    tip.style.left=left+'px';tip.style.top=top+'px';
+  }
+  function hide(){tip.style.display='none';}
+  document.addEventListener('mousemove',function(e){
+    var el=host(e.target);
+    if(el) show(el,e.clientX,e.clientY); else hide();
+  });
+  document.addEventListener('mouseleave',hide);
+  window.addEventListener('scroll',hide,true);
+  document.addEventListener('focusin',function(e){
+    var el=host(e.target);
+    if(el){var b=el.getBoundingClientRect();show(el,b.left,b.bottom+6);}
+  });
+  document.addEventListener('focusout',hide);
+})();
 </script></body></html>
 """
     html = (html.replace("__TOKENS__", tokens).replace("__TRS__", "".join(trs))

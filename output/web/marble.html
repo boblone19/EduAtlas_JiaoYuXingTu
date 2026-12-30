@@ -366,6 +366,12 @@ body.guide{--berry:#b0243a;--grass:#16794f;--sky:#0b63b6;--paper-2:#f0f1f4;
 .stats li.pill{padding:0;border-color:var(--blue-tag);background:var(--blue-soft)}
 .stats li.pill a{display:block;padding:3px 11px;color:var(--blue);font-weight:600}
 .stats li.pill a:hover{background:#dcecf8;border-radius:999px}
+.stats li[data-tip],[data-tip]{cursor:help}
+[data-tip]:hover{text-decoration:underline dotted rgba(11,99,182,.45);text-underline-offset:3px}
+.bdg{cursor:help}
+.tip{position:fixed;z-index:99;max-width:310px;padding:9px 11px;border-radius:6px;
+  background:#1b1b1f;color:#f6f6f8;font:400 12px/1.75 "Microsoft YaHei",sans-serif;
+  white-space:pre-line;box-shadow:0 6px 22px rgba(0,0,0,.22);pointer-events:none}
 .chart{margin:4px 0 4px;overflow-x:auto;overflow-y:hidden}
 .chart svg{display:block;width:100%;min-width:1000px;height:auto}
 .legend{display:flex;flex-wrap:wrap;gap:18px;margin:12px 0 26px;
@@ -430,7 +436,7 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <div class="col">
   <section class="card" id="compare">
     <h2>五块对照</h2>
-    <p class="sub">一个页签一块：同一个 domain 上下两条，<b>浅蓝 = Marble 条数</b>、<b>深蓝 = 我方条数</b>，条尾数字即条数，右侧徽章是判定</p>
+    <p class="sub">一个页签一块：同一个 domain 上下两条，<b>浅蓝 = Marble 条数</b>、<b>深蓝 = 我方条数</b>，条尾数字即条数，右侧徽章是判定；<b>徽章、条数胶囊、②G9＋③ 带那张小表都能悬停</b>——算式与含义摊在气泡里</p>
     <div class="tabs" role="tablist" aria-label="按对照块切换"><button type="button" role="tab" id="tb-math" aria-controls="pn-math" aria-selected="true" data-p="math" tabindex="0">数学<em>514</em></button><button type="button" role="tab" id="tb-sci" aria-controls="pn-sci" aria-selected="false" data-p="sci" tabindex="-1">科学<em>560</em></button><button type="button" role="tab" id="tb-hist" aria-controls="pn-hist" aria-selected="false" data-p="hist" tabindex="-1">历史<em>122</em></button><button type="button" role="tab" id="tb-chn" aria-controls="pn-chn" aria-selected="false" data-p="chn" tabindex="-1">语文<em>327</em></button><button type="button" role="tab" id="tb-eng" aria-controls="pn-eng" aria-selected="false" data-p="eng" tabindex="-1">英语<em>415</em></button></div>
 
   <div class="panel" role="tabpanel" id="pn-math" aria-labelledby="tb-math">
@@ -438,8 +444,8 @@ footer a{border-bottom:1px solid var(--blue-tag)}
   <h3>Marble 数学上游 514 条 ＋ ②G9＋③ 段 169 条，我们 18 册 422 条 ＋ 人教A版 214 条</h3>
   <p class="lede">这一块不再切学段（小学 / 七–九年级）。同一套 taxonomy、同一个科目，切两段只是换年龄带，同一个领域在小学段说「它细」、在七–九年级段说「我细」——那是尺子被截成两段，不是两个结论。Marble 数学上游 <b>514 条</b>（3–15 岁；按 6＋3＋3 归段，480 条在 ① PreK–G6、34 条在 ② G7–G9），另有 <b>②G9＋③ 段 169 条</b>（14–18 岁；按起点归段，起点 14 岁（G9）的 22 条在 ② G7–G9、15–18 岁的 147 条在 ③ G10–G12 / AP）——下面凡写<b>「②G9＋③」</b>就是 ② 里的 G9 那一年 ＋ ③ 整段；这一块单列成下面<b>②G9＋③ 带</b>那张小表，不并进上面的图与换算率。我们人教 18 册 103 个单元切出 <b>422 条</b>（小学 236 条 / 七–九年级 186 条，其中活动页补录 47 条），换算率 <b>1.22</b>；人教 A 版另有 5 册 18 章 113 节切出 <b>214 条</b>（15–18 岁）。两张原表都只有<b>一层</b>：它 12 个平级 domain、我们 23 个主题，中间没有父级——所以加减、乘除、分数会跟几何、代数并排成六格，看着像六个平级学科。本页在那层上面补了两级：<b>3 个块</b>（基础与逻辑 / 纯数学 / 应用与交叉）→<b>4 个分支</b>（代数学 / 几何学与拓扑学 / 分析学 / 离散数学 …）→<b>12 个子分支</b>（算术 / 数论 / 初等代数 / 线性代数 / 几何 / 解析几何 / 微积分 / 微分方程 / 组合数学 / 概率论 / 数理统计 / 数学思维与推理）。子分支里有多个域的（算术 6 格、几何 2 格）再展开成<b>域行</b>，一个域一行、各自两条；一至九年级这 18 册确实没有内容的 <b>16 个结构位</b>（拓扑学、微分几何、代数几何 …）压成一行小字，不占条数。</p>
   <p class="scope">口径五条，改任何一条结论都会翻：<b>①</b> 每个教材主题只挂一个 Marble 域，挂法按 Marble 的切法（小数并进 Fractions、百分数并进 Ratio &amp; Proportion、运算律进 Mathematical Thinking），不按教材的切法；<b>②</b> Marble 侧取上游 Mathematics 全部 514 条，<b>不切年龄带</b>——因为我方是 18 册全域，切年龄就没有可比的一边；②G9＋③ 扩展那 169 条不并进这张图与换算率（图只画基础带那一层），②G9＋③ 带单列成上面那张小表，逐域对 169 对我 214（<b>①</b> ＋ <b>②G9＋③</b> 合起来就是 <b>PreK–G12 ＋ 大学预科</b>整段 3–18 岁）；<b>③</b> 我方 = 进图 375 条 + 活动页补录 47 条 = <b>422 条</b>，activity / review 不入，「整理和复习」这类跨主题单元不挂域；<b>④</b> 湘教补充册（hn）不算「人教版数学」，单列在口径里、不进分母；<b>⑤</b> 块 / 分支 / 子分支三层与那 16 个结构位是本页加的<b>展示层</b>，Marble 原表 12 个 domain 平级无父级——三层只做小计与归位，条数、换算率、判定阈值一个字没改（唯一一处归位改动：因数与倍数→数论、位置与方向→解析几何）。</p>
-  <ul class="stats"><li>Marble 数学 <b>上游 514 条 + ②G9＋③ 段 169 条</b></li><li>本项目人教 <b>18 册 422 条 + 人教A版 214 条</b></li><li>学段 <b>它 3–15 ＋ 14–18 岁 / 我 6–15 ＋ 15–18 岁</b></li><li>树的层级 <b>3 块 / 12 子分支 / 18 行</b></li><li>粒度换算率 <b>1.22</b></li><li class="pill"><a href="math-taxonomy.html" title="只看分类、不含任何条数的纯结构页">↗ 数学结构总图</a></li></ul>
-  <table class="hstb"><thead><tr><th>②G9＋③ 带 · 域</th><th>它</th><th>我</th></tr></thead><tbody><tr><td class="d">代数 <i>Algebra</i></td><td>99</td><td>54</td></tr><tr><td class="d">几何 <i>Geometry</i></td><td>48</td><td>84</td></tr><tr><td class="d">概率 <i>Probability</i></td><td>8</td><td>25</td></tr><tr><td class="d">数的表示与位值 <i>Number Representation & Place Value</i></td><td>6</td><td>12</td></tr><tr><td class="d">数据与统计 <i>Data & Statistics</i></td><td>6</td><td>15</td></tr><tr><td class="d">数学思维 <i>Mathematical Thinking</i></td><td>2</td><td>24</td></tr><tr class="sum"><td>合计</td><td>169</td><td>214</td></tr></tbody></table>
+  <ul class="stats"><li>Marble 数学 <b>上游 514 条 + ②G9＋③ 段 169 条</b></li><li>本项目人教 <b>18 册 422 条 + 人教A版 214 条</b></li><li>学段 <b>它 3–15 ＋ 14–18 岁 / 我 6–15 ＋ 15–18 岁</b></li><li>树的层级 <b>3 块 / 12 子分支 / 18 行</b></li><li data-tip="粒度换算率 1.22 ＝ 它的 514 条 ÷ 我方的 422 条。它不是分数、也不是覆盖率：>1 说明同一片内容它切得比我方细（它的「一条」比我方小），&lt;1 说明我方更细。它只说明两侧条目的单位差多少，用来把两边折算到同一把尺子上，然后才谈「缺 / 更细」。">粒度换算率 <b>1.22</b></li><li class="pill"><a href="math-taxonomy.html" title="只看分类、不含任何条数的纯结构页">↗ 数学结构总图</a></li></ul>
+  <table class="hstb"><thead><tr><th data-tip="②G9＋③ 带 ＝ ② G7–G9 里起点 14 岁（G9）那一年 ＋ ③ G10–G12 / AP 整段，合起来 14–18 岁。这一带单列成这张窄表，不并进上面的图与换算率——同一把尺子不能同时量两个年龄带。">②G9＋③ 带 · 域</th><th data-tip="「它」＝ Marble 在这一带、这个域里的条目数。逐条按起点年龄归段：G9 那 22 条算 ②，15–18 岁那 147 条算 ③。">它</th><th data-tip="「我」＝ 我方在这一带、这个域的内容条数（人教 A 版 5 册：必修两册 ＋ 选择性必修三册）。">我</th></tr></thead><tbody><tr><td class="d">代数 <i>Algebra</i></td><td data-tip="「它」＝ Marble 在 Algebra 域、②G9＋③ 带里的条目数 99 条（起点 14 岁起，含 ② 里的 G9 那一年；上游 topics.json 按起点归段）。">99</td><td data-tip="「我」＝ 我方人教 A 版 5 册（必修 ＋ 选择性必修）在 Algebra 域的内容条数 54 条，来自 concepts 层，不是教材页数。">54</td></tr><tr><td class="d">几何 <i>Geometry</i></td><td data-tip="「它」＝ Marble 在 Geometry 域、②G9＋③ 带里的条目数 48 条（起点 14 岁起，含 ② 里的 G9 那一年；上游 topics.json 按起点归段）。">48</td><td data-tip="「我」＝ 我方人教 A 版 5 册（必修 ＋ 选择性必修）在 Geometry 域的内容条数 84 条，来自 concepts 层，不是教材页数。">84</td></tr><tr><td class="d">概率 <i>Probability</i></td><td data-tip="「它」＝ Marble 在 Probability 域、②G9＋③ 带里的条目数 8 条（起点 14 岁起，含 ② 里的 G9 那一年；上游 topics.json 按起点归段）。">8</td><td data-tip="「我」＝ 我方人教 A 版 5 册（必修 ＋ 选择性必修）在 Probability 域的内容条数 25 条，来自 concepts 层，不是教材页数。">25</td></tr><tr><td class="d">数的表示与位值 <i>Number Representation & Place Value</i></td><td data-tip="「它」＝ Marble 在 Number Representation &amp; Place Value 域、②G9＋③ 带里的条目数 6 条（起点 14 岁起，含 ② 里的 G9 那一年；上游 topics.json 按起点归段）。">6</td><td data-tip="「我」＝ 我方人教 A 版 5 册（必修 ＋ 选择性必修）在 Number Representation &amp; Place Value 域的内容条数 12 条，来自 concepts 层，不是教材页数。">12</td></tr><tr><td class="d">数据与统计 <i>Data & Statistics</i></td><td data-tip="「它」＝ Marble 在 Data &amp; Statistics 域、②G9＋③ 带里的条目数 6 条（起点 14 岁起，含 ② 里的 G9 那一年；上游 topics.json 按起点归段）。">6</td><td data-tip="「我」＝ 我方人教 A 版 5 册（必修 ＋ 选择性必修）在 Data &amp; Statistics 域的内容条数 15 条，来自 concepts 层，不是教材页数。">15</td></tr><tr><td class="d">数学思维 <i>Mathematical Thinking</i></td><td data-tip="「它」＝ Marble 在 Mathematical Thinking 域、②G9＋③ 带里的条目数 2 条（起点 14 岁起，含 ② 里的 G9 那一年；上游 topics.json 按起点归段）。">2</td><td data-tip="「我」＝ 我方人教 A 版 5 册（必修 ＋ 选择性必修）在 Mathematical Thinking 域的内容条数 24 条，来自 concepts 层，不是教材页数。">24</td></tr><tr class="sum"><td>合计</td><td>169</td><td>214</td></tr></tbody></table>
   <div class="chart"><svg viewBox="0 0 1120 1620" role="img" aria-label="math 的对照图">
 <defs><pattern id="hsup" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#f6f6f8" stroke-width="2.4" opacity=".75"/></pattern></defs>
 <rect x="0" y="26" width="1120" height="34" rx="4" fill="#e7e9ef"/>
@@ -453,8 +459,14 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <line x1="346.7" y1="91" x2="346.7" y2="102" stroke="#f6f6f8" stroke-width="1.5"/>
 <text x="475" y="85" font-size="11.5" fill="#9a9aa2">50</text>
 <text x="361" y="100" font-size="11.5" fill="#0a4f92">23</text>
+<g class="bdg" data-tip="这一行：它 50 条 · 我 23 条。
+换算率 1.22 ＝ 它的条数 ÷ 我方的条数（同义：我方 23 条按它的粒度折算应有 28.0 条）。它实际 50 条，相差 +22 条，偏离 +78%。
+它 50 条对我 23 条，换算率 2.17。
+徽章「缺 +22」＝它把这一块拆得比我们细得多（偏离 ≥ +25%）——同一片内容它切成更多小条目，看的是切分粒度，不是它教得多。
+这不是「我们少了 22 条内容」：它 50 条里多数是它把一条拆成多条，真缺口要去课标页看 need。">
 <rect x="760" y="74" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="89" text-anchor="middle" font-size="11.5" fill="#8a5a12">缺 +22</text>
+</g>
 <text x="18" y="120" font-size="11.5" fill="#8f939c">它 Mathematical Thinking 50 条；我 23 条 = 运算与数量关系 23（补 2）</text>
 <text x="26" y="152" font-size="11.5" fill="#8a8a92">本学段不涉及：数理逻辑 · 集合论 · 范畴论</text>
 <rect x="0" y="168" width="1120" height="34" rx="4" fill="#e7e9ef"/>
@@ -470,8 +482,12 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <text x="36" y="313" font-size="12.5" fill="#4a4a52">Counting &amp; Cardinality</text>
 <rect x="258" y="288" width="76.0" height="11" rx="3" fill="#bfe0f4"/>
 <text x="340" y="297" font-size="11.5" fill="#9a9aa2">18</text>
+<g class="bdg" data-tip="这一行：它 18 条 · 我 0 条。
+我方 0 条，没有换算可比。
+徽章「只有它有」＝我方 0 条：它这一格我们教材完全没有对应内容——是真缺口还是超纲，要看课标有没有要求。">
 <rect x="760" y="286" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="301" text-anchor="middle" font-size="11.5" fill="#8a5a12">只有它有</text>
+</g>
 <text x="36" y="353" font-size="13.5" font-weight="600" fill="#1b1b1f">数的表示与位值</text>
 <text x="36" y="371" font-size="12.5" fill="#4a4a52">Number Representation</text>
 <text x="36" y="387" font-size="12.5" fill="#4a4a52">&amp; Place Value</text>
@@ -481,8 +497,13 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <line x1="397.4" y1="361" x2="397.4" y2="372" stroke="#f6f6f8" stroke-width="1.5"/>
 <text x="463" y="355" font-size="11.5" fill="#9a9aa2">47</text>
 <text x="420" y="370" font-size="11.5" fill="#0a4f92">37</text>
+<g class="bdg" data-tip="这一行：它 47 条 · 我 37 条。
+换算率 1.22 ＝ 它的条数 ÷ 我方的条数（同义：我方 37 条按它的粒度折算应有 45.1 条）。它实际 47 条，相差 +2 条，偏离 +4%。
+它 47 条对我 37 条，换算率 1.27。
+徽章「相当」＝两侧折算后相当（偏离 −8%~+8%）：这一格可以当作一一对上。">
 <rect x="760" y="344" width="96" height="22" rx="11" fill="#fafbfc" stroke="#e4e5e9"/>
 <text x="808" y="359" text-anchor="middle" font-size="11.5" fill="#8a8a92">相当</text>
+</g>
 <text x="36" y="406" font-size="11.5" fill="#8f939c">我 37 条 = 数的认识 37（补 4）</text>
 <line x1="0" y1="332" x2="1120" y2="332" stroke="#e4e5e9"/>
 <text x="36" y="433" font-size="13.5" font-weight="600" fill="#1b1b1f">加减</text>
@@ -491,8 +512,14 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <rect x="258" y="441" width="59.1" height="11" rx="3" fill="#0b63b6"/>
 <text x="446" y="435" font-size="11.5" fill="#9a9aa2">43</text>
 <text x="323" y="450" font-size="11.5" fill="#0a4f92">14</text>
+<g class="bdg" data-tip="这一行：它 43 条 · 我 14 条。
+换算率 1.22 ＝ 它的条数 ÷ 我方的条数（同义：我方 14 条按它的粒度折算应有 17.1 条）。它实际 43 条，相差 +26 条，偏离 +152%。
+它 43 条对我 14 条，换算率 3.07。
+徽章「缺 +26」＝它把这一块拆得比我们细得多（偏离 ≥ +25%）——同一片内容它切成更多小条目，看的是切分粒度，不是它教得多。
+这不是「我们少了 26 条内容」：它 43 条里多数是它把一条拆成多条，真缺口要去课标页看 need。">
 <rect x="760" y="424" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="439" text-anchor="middle" font-size="11.5" fill="#8a5a12">缺 +26</text>
+</g>
 <text x="36" y="470" font-size="11.5" fill="#8f939c">我 14 条 = 加减法 14</text>
 <line x1="0" y1="412" x2="1120" y2="412" stroke="#e4e5e9"/>
 <text x="36" y="497" font-size="13.5" font-weight="600" fill="#1b1b1f">乘除</text>
@@ -501,8 +528,14 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <rect x="258" y="505" width="97.2" height="11" rx="3" fill="#0b63b6"/>
 <text x="471" y="499" font-size="11.5" fill="#9a9aa2">49</text>
 <text x="361" y="514" font-size="11.5" fill="#0a4f92">23</text>
+<g class="bdg" data-tip="这一行：它 49 条 · 我 23 条。
+换算率 1.22 ＝ 它的条数 ÷ 我方的条数（同义：我方 23 条按它的粒度折算应有 28.0 条）。它实际 49 条，相差 +21 条，偏离 +75%。
+它 49 条对我 23 条，换算率 2.13。
+徽章「缺 +21」＝它把这一块拆得比我们细得多（偏离 ≥ +25%）——同一片内容它切成更多小条目，看的是切分粒度，不是它教得多。
+这不是「我们少了 21 条内容」：它 49 条里多数是它把一条拆成多条，真缺口要去课标页看 need。">
 <rect x="760" y="488" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="503" text-anchor="middle" font-size="11.5" fill="#8a5a12">缺 +21</text>
+</g>
 <text x="36" y="534" font-size="11.5" fill="#8f939c">我 23 条 = 乘除法 23</text>
 <line x1="0" y1="476" x2="1120" y2="476" stroke="#e4e5e9"/>
 <text x="36" y="561" font-size="13.5" font-weight="600" fill="#1b1b1f">分数</text>
@@ -513,8 +546,14 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <line x1="401.6" y1="569" x2="401.6" y2="580" stroke="#f6f6f8" stroke-width="1.5"/>
 <text x="513" y="563" font-size="11.5" fill="#9a9aa2">59</text>
 <text x="425" y="578" font-size="11.5" fill="#0a4f92">38</text>
+<g class="bdg" data-tip="这一行：它 59 条 · 我 38 条。
+换算率 1.22 ＝ 它的条数 ÷ 我方的条数（同义：我方 38 条按它的粒度折算应有 46.3 条）。它实际 59 条，相差 +13 条，偏离 +27%。
+它 59 条对我 38 条，换算率 1.55。
+徽章「缺 +13」＝它把这一块拆得比我们细得多（偏离 ≥ +25%）——同一片内容它切成更多小条目，看的是切分粒度，不是它教得多。
+这不是「我们少了 13 条内容」：它 59 条里多数是它把一条拆成多条，真缺口要去课标页看 need。">
 <rect x="760" y="552" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="567" text-anchor="middle" font-size="11.5" fill="#8a5a12">缺 +13</text>
+</g>
 <text x="36" y="598" font-size="11.5" fill="#8f939c">我 38 条 = 分数 22（补 3） · 小数 16（补 1）</text>
 <line x1="0" y1="540" x2="1120" y2="540" stroke="#e4e5e9"/>
 <text x="36" y="625" font-size="13.5" font-weight="600" fill="#1b1b1f">比与比例</text>
@@ -525,8 +564,14 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <line x1="300.2" y1="633" x2="300.2" y2="644" stroke="#f6f6f8" stroke-width="1.5"/>
 <text x="340" y="627" font-size="11.5" fill="#9a9aa2">18</text>
 <text x="315" y="642" font-size="11.5" fill="#0a4f92">12</text>
+<g class="bdg" data-tip="这一行：它 18 条 · 我 12 条。
+换算率 1.22 ＝ 它的条数 ÷ 我方的条数（同义：我方 12 条按它的粒度折算应有 14.6 条）。它实际 18 条，相差 +3 条，偏离 +23%。
+它 18 条对我 12 条，换算率 1.50。
+徽章「缺 +3」＝它略细（偏离 +8%~+25%）：粒度差一点，不补内容，可借它的切法检查我方条目过粗的地方。
+这不是「我们少了 3 条内容」：它 18 条里多数是它把一条拆成多条，真缺口要去课标页看 need。">
 <rect x="760" y="616" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="631" text-anchor="middle" font-size="11.5" fill="#8a5a12">缺 +3</text>
+</g>
 <text x="36" y="662" font-size="11.5" fill="#8f939c">我 12 条 = 比和比例 7（补 2） · 百分数 5</text>
 <line x1="0" y1="604" x2="1120" y2="604" stroke="#e4e5e9"/>
 <text x="18" y="689" font-size="13.5" font-weight="600" fill="#1b1b1f">数论（补位）</text>
@@ -535,8 +580,11 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <rect x="258" y="697" width="12.7" height="11" rx="3" fill="#0b63b6"/>
 <text x="264" y="691" font-size="11.5" fill="#9a9aa2">0</text>
 <text x="277" y="706" font-size="11.5" fill="#0a4f92">3</text>
+<g class="bdg" data-tip="这一行：它 0 条 · 我 3 条。
+徽章「补位 3 条」＝它这一层没有单列的域（上游 taxonomy 里没这一格），而我们教材确实有这 3 条内容，所以只标补位，不给「缺 / 更细」判定。">
 <rect x="760" y="680" width="96" height="22" rx="11" fill="#eaf4fb" stroke="#bfe0f4"/>
 <text x="808" y="695" text-anchor="middle" font-size="11.5" fill="#0a4f92">补位 3 条</text>
+</g>
 <text x="18" y="726" font-size="11.5" fill="#8f939c">我 3 条 = 因数与倍数 3</text>
 <line x1="0" y1="668" x2="1120" y2="668" stroke="#e4e5e9"/>
 <text x="18" y="753" font-size="13.5" font-weight="600" fill="#1b1b1f">初等代数</text>
@@ -547,16 +595,25 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <line x1="591.7" y1="761" x2="591.7" y2="772" stroke="#f6f6f8" stroke-width="1.5"/>
 <text x="395" y="755" font-size="11.5" fill="#9a9aa2">31</text>
 <text x="602" y="770" font-size="11.5" fill="#0a4f92">80</text>
+<g class="bdg" data-tip="这一行：它 31 条 · 我 80 条。
+换算率 1.22 ＝ 它的条数 ÷ 我方的条数（同义：我方 80 条按它的粒度折算应有 97.4 条）。它实际 31 条，相差 -66 条，偏离 -68%。
+它 31 条对我 80 条，换算率 0.39。
+徽章「更细 66」＝我方细得多（偏离 ≤ −25%）：我们把它的一格拆成了好几格（教材目录本来就更碎）。">
 <rect x="760" y="744" width="96" height="22" rx="11" fill="#eaf4fb" stroke="#bfe0f4"/>
 <text x="808" y="759" text-anchor="middle" font-size="11.5" fill="#0a4f92">更细 66</text>
+</g>
 <text x="18" y="790" font-size="11.5" fill="#8f939c">它 Algebra 31 条；我 80 条 = 式与方程 80（补 1）</text>
 <line x1="0" y1="732" x2="1120" y2="732" stroke="#e4e5e9"/>
 <text x="18" y="817" font-size="13.5" font-weight="600" fill="#1b1b1f">线性代数</text>
 <text x="18" y="835" font-size="12.5" fill="#4a4a52">Linear Algebra</text>
 <rect x="258" y="810" width="2.0" height="11" rx="3" fill="#bfe0f4"/>
 <text x="264" y="819" font-size="11.5" fill="#9a9aa2">0</text>
+<g class="bdg" data-tip="这一行：它 0 条 · 我 0 条。
+两侧都是 0 条：它这一层没有这个格、我们教材也没有，这一行只是占位。
+徽章「只有它有」＝我方 0 条：它这一格我们教材完全没有对应内容——是真缺口还是超纲，要看课标有没有要求。">
 <rect x="760" y="808" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="823" text-anchor="middle" font-size="11.5" fill="#8a5a12">只有它有</text>
+</g>
 <line x1="0" y1="796" x2="1120" y2="796" stroke="#e4e5e9"/>
 <rect x="0" y="864" width="1120" height="24" rx="4" fill="#f1f2f5"/>
 <text x="26" y="884" font-size="12.5" font-weight="600" fill="#4a4a52">几何学与拓扑学 · Geometry &amp; Topology · 2 个子分支</text>
@@ -572,8 +629,13 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <line x1="705.8" y1="953" x2="705.8" y2="964" stroke="#f6f6f8" stroke-width="1.5"/>
 <text x="577" y="947" font-size="11.5" fill="#9a9aa2">74</text>
 <text x="716" y="962" font-size="11.5" fill="#0a4f92">107</text>
+<g class="bdg" data-tip="这一行：它 74 条 · 我 107 条。
+换算率 1.22 ＝ 它的条数 ÷ 我方的条数（同义：我方 107 条按它的粒度折算应有 130.3 条）。它实际 74 条，相差 -56 条，偏离 -43%。
+它 74 条对我 107 条，换算率 0.69。
+徽章「更细 56」＝我方细得多（偏离 ≤ −25%）：我们把它的一格拆成了好几格（教材目录本来就更碎）。">
 <rect x="760" y="936" width="96" height="22" rx="11" fill="#eaf4fb" stroke="#bfe0f4"/>
 <text x="808" y="951" text-anchor="middle" font-size="11.5" fill="#0a4f92">更细 56</text>
+</g>
 <text x="36" y="982" font-size="11.5" fill="#8f939c">我 107 条 = 平面图形 41 · 图形的运动 21 · 圆 14 · 线与角 11 · 立体图形 10（补 1） · 观察物体 10</text>
 <text x="36" y="1009" font-size="13.5" font-weight="600" fill="#1b1b1f">测量</text>
 <text x="36" y="1027" font-size="12.5" fill="#4a4a52">Measurement</text>
@@ -583,8 +645,13 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <line x1="350.9" y1="1017" x2="350.9" y2="1028" stroke="#f6f6f8" stroke-width="1.5"/>
 <text x="547" y="1011" font-size="11.5" fill="#9a9aa2">67</text>
 <text x="484" y="1026" font-size="11.5" fill="#0a4f92">52</text>
+<g class="bdg" data-tip="这一行：它 67 条 · 我 52 条。
+换算率 1.22 ＝ 它的条数 ÷ 我方的条数（同义：我方 52 条按它的粒度折算应有 63.3 条）。它实际 67 条，相差 +4 条，偏离 +6%。
+它 67 条对我 52 条，换算率 1.29。
+徽章「相当」＝两侧折算后相当（偏离 −8%~+8%）：这一格可以当作一一对上。">
 <rect x="760" y="1000" width="96" height="22" rx="11" fill="#fafbfc" stroke="#e4e5e9"/>
 <text x="808" y="1015" text-anchor="middle" font-size="11.5" fill="#8a8a92">相当</text>
+</g>
 <text x="36" y="1046" font-size="11.5" fill="#8f939c">我 52 条 = 常见的量 29（补 24） · 体积与容积 13（补 5） · 面积 6 · 周长 4（补 1）</text>
 <line x1="0" y1="988" x2="1120" y2="988" stroke="#e4e5e9"/>
 <text x="18" y="1073" font-size="13.5" font-weight="600" fill="#1b1b1f">解析几何</text>
@@ -593,8 +660,12 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <rect x="258" y="1081" width="25.3" height="11" rx="3" fill="#0b63b6"/>
 <text x="264" y="1075" font-size="11.5" fill="#9a9aa2">0</text>
 <text x="289" y="1090" font-size="11.5" fill="#0a4f92">6</text>
+<g class="bdg" data-tip="这一行：它 0 条 · 我 6 条。
+它 0 条，没有换算可比。
+徽章「只有我有」＝它 0 条：它没有单列这一格，我们教材有——多为本土编排（如位置与方向）。">
 <rect x="760" y="1064" width="96" height="22" rx="11" fill="#eaf4fb" stroke="#bfe0f4"/>
 <text x="808" y="1079" text-anchor="middle" font-size="11.5" fill="#0a4f92">只有我有</text>
+</g>
 <text x="18" y="1110" font-size="11.5" fill="#8f939c">我 6 条 = 位置与方向 6</text>
 <line x1="0" y1="1052" x2="1120" y2="1052" stroke="#e4e5e9"/>
 <rect x="0" y="1126" width="1120" height="24" rx="4" fill="#f1f2f5"/>
@@ -604,14 +675,22 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <text x="18" y="1191" font-size="12.5" fill="#4a4a52">Calculus</text>
 <rect x="258" y="1166" width="2.0" height="11" rx="3" fill="#bfe0f4"/>
 <text x="264" y="1175" font-size="11.5" fill="#9a9aa2">0</text>
+<g class="bdg" data-tip="这一行：它 0 条 · 我 0 条。
+两侧都是 0 条：它这一层没有这个格、我们教材也没有，这一行只是占位。
+徽章「只有它有」＝我方 0 条：它这一格我们教材完全没有对应内容——是真缺口还是超纲，要看课标有没有要求。">
 <rect x="760" y="1164" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="1179" text-anchor="middle" font-size="11.5" fill="#8a5a12">只有它有</text>
+</g>
 <text x="18" y="1231" font-size="13.5" font-weight="600" fill="#1b1b1f">微分方程</text>
 <text x="18" y="1249" font-size="12.5" fill="#4a4a52">Differential Equations</text>
 <rect x="258" y="1224" width="2.0" height="11" rx="3" fill="#bfe0f4"/>
 <text x="264" y="1233" font-size="11.5" fill="#9a9aa2">0</text>
+<g class="bdg" data-tip="这一行：它 0 条 · 我 0 条。
+两侧都是 0 条：它这一层没有这个格、我们教材也没有，这一行只是占位。
+徽章「只有它有」＝我方 0 条：它这一格我们教材完全没有对应内容——是真缺口还是超纲，要看课标有没有要求。">
 <rect x="760" y="1222" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="1237" text-anchor="middle" font-size="11.5" fill="#8a5a12">只有它有</text>
+</g>
 <line x1="0" y1="1210" x2="1120" y2="1210" stroke="#e4e5e9"/>
 <rect x="0" y="1278" width="1120" height="24" rx="4" fill="#f1f2f5"/>
 <text x="26" y="1298" font-size="12.5" font-weight="600" fill="#4a4a52">离散数学 · Discrete Mathematics · 1 个子分支</text>
@@ -620,8 +699,12 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <text x="18" y="1343" font-size="12.5" fill="#4a4a52">Combinatorics</text>
 <rect x="258" y="1318" width="2.0" height="11" rx="3" fill="#bfe0f4"/>
 <text x="264" y="1327" font-size="11.5" fill="#9a9aa2">0</text>
+<g class="bdg" data-tip="这一行：它 0 条 · 我 0 条。
+两侧都是 0 条：它这一层没有这个格、我们教材也没有，这一行只是占位。
+徽章「只有它有」＝我方 0 条：它这一格我们教材完全没有对应内容——是真缺口还是超纲，要看课标有没有要求。">
 <rect x="760" y="1316" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="1331" text-anchor="middle" font-size="11.5" fill="#8a5a12">只有它有</text>
+</g>
 <rect x="0" y="1372" width="1120" height="34" rx="4" fill="#e7e9ef"/>
 <text x="12" y="1394" font-size="13.5" font-weight="700" fill="#1b1b1f">三、应用数学与交叉学科 · Applied &amp; Interdisciplinary</text>
 <text x="1108" y="1394" text-anchor="end" font-size="12" fill="#6a6a72">它 58 条 · 我 27 条</text>
@@ -631,8 +714,14 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <rect x="258" y="1437" width="8.4" height="11" rx="3" fill="#0b63b6"/>
 <text x="323" y="1431" font-size="11.5" fill="#9a9aa2">14</text>
 <text x="272" y="1446" font-size="11.5" fill="#0a4f92">2</text>
+<g class="bdg" data-tip="这一行：它 14 条 · 我 2 条。
+换算率 1.22 ＝ 它的条数 ÷ 我方的条数（同义：我方 2 条按它的粒度折算应有 2.4 条）。它实际 14 条，相差 +12 条，偏离 +475%。
+它 14 条对我 2 条，换算率 7.00。
+徽章「缺 +12」＝它把这一块拆得比我们细得多（偏离 ≥ +25%）——同一片内容它切成更多小条目，看的是切分粒度，不是它教得多。
+这不是「我们少了 12 条内容」：它 14 条里多数是它把一条拆成多条，真缺口要去课标页看 need。">
 <rect x="760" y="1420" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="1435" text-anchor="middle" font-size="11.5" fill="#8a5a12">缺 +12</text>
+</g>
 <text x="18" y="1466" font-size="11.5" fill="#8f939c">它 Probability 14 条；我 2 条 = 可能性 2</text>
 <text x="18" y="1493" font-size="13.5" font-weight="600" fill="#1b1b1f">数理统计</text>
 <text x="18" y="1511" font-size="12.5" fill="#4a4a52">Mathematical Statistics</text>
@@ -642,8 +731,14 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <line x1="350.9" y1="1501" x2="350.9" y2="1512" stroke="#f6f6f8" stroke-width="1.5"/>
 <text x="450" y="1495" font-size="11.5" fill="#9a9aa2">44</text>
 <text x="370" y="1510" font-size="11.5" fill="#0a4f92">25</text>
+<g class="bdg" data-tip="这一行：它 44 条 · 我 25 条。
+换算率 1.22 ＝ 它的条数 ÷ 我方的条数（同义：我方 25 条按它的粒度折算应有 30.5 条）。它实际 44 条，相差 +14 条，偏离 +44%。
+它 44 条对我 25 条，换算率 1.76。
+徽章「缺 +14」＝它把这一块拆得比我们细得多（偏离 ≥ +25%）——同一片内容它切成更多小条目，看的是切分粒度，不是它教得多。
+这不是「我们少了 14 条内容」：它 44 条里多数是它把一条拆成多条，真缺口要去课标页看 need。">
 <rect x="760" y="1484" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="1499" text-anchor="middle" font-size="11.5" fill="#8a5a12">缺 +14</text>
+</g>
 <text x="18" y="1530" font-size="11.5" fill="#8f939c">它 Data &amp; Statistics 44 条；我 25 条 = 统计 25（补 3）</text>
 <line x1="0" y1="1472" x2="1120" y2="1472" stroke="#e4e5e9"/>
 <text x="26" y="1562" font-size="11.5" fill="#8a8a92">本学段不涉及：运筹学与最优化 · 计算数学与数值分析 · 博弈论 · 信息论与密码学 · 金融数学与精算学</text>
@@ -681,7 +776,7 @@ footer a{border-bottom:1px solid var(--blue-tag)}
   <h3>科学：它 20 个域 560 条，我们 5 个域 199 条目标</h3>
   <p class="lede">科学这一块两边都不是同一个东西：Marble 的 Science 是 <b>20 个域 560 条</b>，横跨生命、物质、地球、太空、恐龙、极地、雨林；我们的科学是<b>人教物理 3 册 + 化学 2 册</b>，33 个单元 <b>199 条单元目标</b>，只落在 5 个域里。所以真正值得看的是：<b>哪几个域我们切得更细，剩下哪些域我们一条都没有</b>。</p>
   <p class="scope">口径三条：<b>①</b> 我方 = 物理 22 单元 119 条目标 + 化学 11 单元 80 条目标，一条 = 教材一节课的目标句；<b>②</b> 每个单元只挂一个 Marble domain，挂法按 Marble 的切法（电学并进 Energy、磁与力并进 Forces &amp; Motion），映射表 <code>data/derived/marble_sci_map.json</code>；<b>③</b> Marble 侧取 Science 全部 560 条，不切年龄——因为两块年龄带本来就不重叠。</p>
-  <ul class="stats"><li>Marble Science <b>560 条 / 20 域</b></li><li>人教物理 + 化学 <b>199 条 / 33 单元</b></li><li>覆盖到的域 <b>5 个</b></li><li>粒度换算率 <b>2.81</b></li></ul>
+  <ul class="stats"><li>Marble Science <b>560 条 / 20 域</b></li><li>人教物理 + 化学 <b>199 条 / 33 单元</b></li><li>覆盖到的域 <b>5 个</b></li><li data-tip="粒度换算率 2.81 ＝ 它的 560 条 ÷ 我方的 199 条。它不是分数、也不是覆盖率：>1 说明同一片内容它切得比我方细（它的「一条」比我方小），&lt;1 说明我方更细。它只说明两侧条目的单位差多少，用来把两边折算到同一把尺子上，然后才谈「缺 / 更细」。">粒度换算率 <b>2.81</b></li></ul>
   
   <div class="chart"><svg viewBox="0 0 1120 1228" role="img" aria-label="sci 的对照图">
 <defs><pattern id="hsup" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#f6f6f8" stroke-width="2.4" opacity=".75"/></pattern></defs>
@@ -689,16 +784,25 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <text x="0" y="54" font-size="12.5" fill="#4a4a52">生物与生命过程</text>
 <rect x="258" y="30" width="325.2" height="11" rx="3" fill="#bfe0f4"/>
 <text x="589" y="39" font-size="11.5" fill="#9a9aa2">59</text>
+<g class="bdg" data-tip="这一行：它 59 条 · 我 0 条。
+我方 0 条，没有换算可比。
+徽章「只有它有」＝我方 0 条：它这一格我们教材完全没有对应内容——是真缺口还是超纲，要看课标有没有要求。">
 <rect x="760" y="28" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="43" text-anchor="middle" font-size="11.5" fill="#8a5a12">只有它有</text>
+</g>
 <text x="0" y="94" font-size="13.5" font-weight="600" fill="#1b1b1f">Matter &amp; Materials</text>
 <text x="0" y="112" font-size="12.5" fill="#4a4a52">物质与材料</text>
 <rect x="258" y="88" width="220.5" height="11" rx="3" fill="#bfe0f4"/>
 <rect x="258" y="103" width="452.0" height="11" rx="3" fill="#0b63b6"/>
 <text x="484" y="97" font-size="11.5" fill="#9a9aa2">40</text>
 <text x="716" y="112" font-size="11.5" fill="#0a4f92">82</text>
+<g class="bdg" data-tip="这一行：它 40 条 · 我 82 条。
+换算率 2.81 ＝ 它的条数 ÷ 我方的条数（同义：我方 82 条按它的粒度折算应有 230.8 条）。它实际 40 条，相差 -191 条，偏离 -83%。
+它 40 条对我 82 条，换算率 0.49。
+徽章「更细 191」＝我方细得多（偏离 ≤ −25%）：我们把它的一格拆成了好几格（教材目录本来就更碎）。">
 <rect x="760" y="86" width="96" height="22" rx="11" fill="#eaf4fb" stroke="#bfe0f4"/>
 <text x="808" y="101" text-anchor="middle" font-size="11.5" fill="#0a4f92">更细 191</text>
+</g>
 <line x1="0" y1="74" x2="1120" y2="74" stroke="#e4e5e9"/>
 <text x="0" y="152" font-size="13.5" font-weight="600" fill="#1b1b1f">Scientific Inquiry</text>
 <text x="0" y="170" font-size="12.5" fill="#4a4a52">科学探究</text>
@@ -706,15 +810,25 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <rect x="258" y="161" width="27.6" height="11" rx="3" fill="#0b63b6"/>
 <text x="473" y="155" font-size="11.5" fill="#9a9aa2">38</text>
 <text x="292" y="170" font-size="11.5" fill="#0a4f92">5</text>
+<g class="bdg" data-tip="这一行：它 38 条 · 我 5 条。
+换算率 2.81 ＝ 它的条数 ÷ 我方的条数（同义：我方 5 条按它的粒度折算应有 14.1 条）。它实际 38 条，相差 +24 条，偏离 +170%。
+它 38 条对我 5 条，换算率 7.60。
+徽章「缺 +24」＝它把这一块拆得比我们细得多（偏离 ≥ +25%）——同一片内容它切成更多小条目，看的是切分粒度，不是它教得多。
+这不是「我们少了 24 条内容」：它 38 条里多数是它把一条拆成多条，真缺口要去课标页看 need。">
 <rect x="760" y="144" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="159" text-anchor="middle" font-size="11.5" fill="#8a5a12">缺 +24</text>
+</g>
 <line x1="0" y1="132" x2="1120" y2="132" stroke="#e4e5e9"/>
 <text x="0" y="210" font-size="13.5" font-weight="600" fill="#1b1b1f">Ecosystems &amp; Habitats</text>
 <text x="0" y="228" font-size="12.5" fill="#4a4a52">生态系统与栖息地</text>
 <rect x="258" y="204" width="192.9" height="11" rx="3" fill="#bfe0f4"/>
 <text x="457" y="213" font-size="11.5" fill="#9a9aa2">35</text>
+<g class="bdg" data-tip="这一行：它 35 条 · 我 0 条。
+我方 0 条，没有换算可比。
+徽章「只有它有」＝我方 0 条：它这一格我们教材完全没有对应内容——是真缺口还是超纲，要看课标有没有要求。">
 <rect x="760" y="202" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="217" text-anchor="middle" font-size="11.5" fill="#8a5a12">只有它有</text>
+</g>
 <line x1="0" y1="190" x2="1120" y2="190" stroke="#e4e5e9"/>
 <text x="0" y="268" font-size="13.5" font-weight="600" fill="#1b1b1f">Forces &amp; Motion</text>
 <text x="0" y="286" font-size="12.5" fill="#4a4a52">力与运动</text>
@@ -722,8 +836,13 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <rect x="258" y="277" width="192.9" height="11" rx="3" fill="#0b63b6"/>
 <text x="440" y="271" font-size="11.5" fill="#9a9aa2">32</text>
 <text x="457" y="286" font-size="11.5" fill="#0a4f92">35</text>
+<g class="bdg" data-tip="这一行：它 32 条 · 我 35 条。
+换算率 2.81 ＝ 它的条数 ÷ 我方的条数（同义：我方 35 条按它的粒度折算应有 98.5 条）。它实际 32 条，相差 -66 条，偏离 -68%。
+它 32 条对我 35 条，换算率 0.91。
+徽章「更细 66」＝我方细得多（偏离 ≤ −25%）：我们把它的一格拆成了好几格（教材目录本来就更碎）。">
 <rect x="760" y="260" width="96" height="22" rx="11" fill="#eaf4fb" stroke="#bfe0f4"/>
 <text x="808" y="275" text-anchor="middle" font-size="11.5" fill="#0a4f92">更细 66</text>
+</g>
 <line x1="0" y1="248" x2="1120" y2="248" stroke="#e4e5e9"/>
 <text x="0" y="326" font-size="13.5" font-weight="600" fill="#1b1b1f">Energy</text>
 <text x="0" y="344" font-size="12.5" fill="#4a4a52">能量</text>
@@ -731,50 +850,79 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <rect x="258" y="335" width="292.1" height="11" rx="3" fill="#0b63b6"/>
 <text x="435" y="329" font-size="11.5" fill="#9a9aa2">31</text>
 <text x="556" y="344" font-size="11.5" fill="#0a4f92">53</text>
+<g class="bdg" data-tip="这一行：它 31 条 · 我 53 条。
+换算率 2.81 ＝ 它的条数 ÷ 我方的条数（同义：我方 53 条按它的粒度折算应有 149.1 条）。它实际 31 条，相差 -118 条，偏离 -79%。
+它 31 条对我 53 条，换算率 0.58。
+徽章「更细 118」＝我方细得多（偏离 ≤ −25%）：我们把它的一格拆成了好几格（教材目录本来就更碎）。">
 <rect x="760" y="318" width="96" height="22" rx="11" fill="#eaf4fb" stroke="#bfe0f4"/>
 <text x="808" y="333" text-anchor="middle" font-size="11.5" fill="#0a4f92">更细 118</text>
+</g>
 <line x1="0" y1="306" x2="1120" y2="306" stroke="#e4e5e9"/>
 <text x="0" y="384" font-size="13.5" font-weight="600" fill="#1b1b1f">Volcanoes &amp; Earthquakes</text>
 <text x="0" y="402" font-size="12.5" fill="#4a4a52">火山与地震</text>
 <rect x="258" y="378" width="159.9" height="11" rx="3" fill="#bfe0f4"/>
 <text x="424" y="387" font-size="11.5" fill="#9a9aa2">29</text>
+<g class="bdg" data-tip="这一行：它 29 条 · 我 0 条。
+我方 0 条，没有换算可比。
+徽章「只有它有」＝我方 0 条：它这一格我们教材完全没有对应内容——是真缺口还是超纲，要看课标有没有要求。">
 <rect x="760" y="376" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="391" text-anchor="middle" font-size="11.5" fill="#8a5a12">只有它有</text>
+</g>
 <line x1="0" y1="364" x2="1120" y2="364" stroke="#e4e5e9"/>
 <text x="0" y="442" font-size="13.5" font-weight="600" fill="#1b1b1f">Weather &amp; Climate</text>
 <text x="0" y="460" font-size="12.5" fill="#4a4a52">天气与气候</text>
 <rect x="258" y="436" width="159.9" height="11" rx="3" fill="#bfe0f4"/>
 <text x="424" y="445" font-size="11.5" fill="#9a9aa2">29</text>
+<g class="bdg" data-tip="这一行：它 29 条 · 我 0 条。
+我方 0 条，没有换算可比。
+徽章「只有它有」＝我方 0 条：它这一格我们教材完全没有对应内容——是真缺口还是超纲，要看课标有没有要求。">
 <rect x="760" y="434" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="449" text-anchor="middle" font-size="11.5" fill="#8a5a12">只有它有</text>
+</g>
 <line x1="0" y1="422" x2="1120" y2="422" stroke="#e4e5e9"/>
 <text x="0" y="500" font-size="13.5" font-weight="600" fill="#1b1b1f">Dinosaurs &amp; Paleontology</text>
 <text x="0" y="518" font-size="12.5" fill="#4a4a52">恐龙与古生物</text>
 <rect x="258" y="494" width="154.3" height="11" rx="3" fill="#bfe0f4"/>
 <text x="418" y="503" font-size="11.5" fill="#9a9aa2">28</text>
+<g class="bdg" data-tip="这一行：它 28 条 · 我 0 条。
+我方 0 条，没有换算可比。
+徽章「只有它有」＝我方 0 条：它这一格我们教材完全没有对应内容——是真缺口还是超纲，要看课标有没有要求。">
 <rect x="760" y="492" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="507" text-anchor="middle" font-size="11.5" fill="#8a5a12">只有它有</text>
+</g>
 <line x1="0" y1="480" x2="1120" y2="480" stroke="#e4e5e9"/>
 <text x="0" y="558" font-size="13.5" font-weight="600" fill="#1b1b1f">Animals of the World</text>
 <text x="0" y="576" font-size="12.5" fill="#4a4a52">世界动物</text>
 <rect x="258" y="552" width="148.8" height="11" rx="3" fill="#bfe0f4"/>
 <text x="413" y="561" font-size="11.5" fill="#9a9aa2">27</text>
+<g class="bdg" data-tip="这一行：它 27 条 · 我 0 条。
+我方 0 条，没有换算可比。
+徽章「只有它有」＝我方 0 条：它这一格我们教材完全没有对应内容——是真缺口还是超纲，要看课标有没有要求。">
 <rect x="760" y="550" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="565" text-anchor="middle" font-size="11.5" fill="#8a5a12">只有它有</text>
+</g>
 <line x1="0" y1="538" x2="1120" y2="538" stroke="#e4e5e9"/>
 <text x="0" y="616" font-size="13.5" font-weight="600" fill="#1b1b1f">Ocean Life</text>
 <text x="0" y="634" font-size="12.5" fill="#4a4a52">海洋生命</text>
 <rect x="258" y="610" width="148.8" height="11" rx="3" fill="#bfe0f4"/>
 <text x="413" y="619" font-size="11.5" fill="#9a9aa2">27</text>
+<g class="bdg" data-tip="这一行：它 27 条 · 我 0 条。
+我方 0 条，没有换算可比。
+徽章「只有它有」＝我方 0 条：它这一格我们教材完全没有对应内容——是真缺口还是超纲，要看课标有没有要求。">
 <rect x="760" y="608" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="623" text-anchor="middle" font-size="11.5" fill="#8a5a12">只有它有</text>
+</g>
 <line x1="0" y1="596" x2="1120" y2="596" stroke="#e4e5e9"/>
 <text x="0" y="674" font-size="13.5" font-weight="600" fill="#1b1b1f">Space Exploration</text>
 <text x="0" y="692" font-size="12.5" fill="#4a4a52">太空探索</text>
 <rect x="258" y="668" width="143.3" height="11" rx="3" fill="#bfe0f4"/>
 <text x="407" y="677" font-size="11.5" fill="#9a9aa2">26</text>
+<g class="bdg" data-tip="这一行：它 26 条 · 我 0 条。
+我方 0 条，没有换算可比。
+徽章「只有它有」＝我方 0 条：它这一格我们教材完全没有对应内容——是真缺口还是超纲，要看课标有没有要求。">
 <rect x="760" y="666" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="681" text-anchor="middle" font-size="11.5" fill="#8a5a12">只有它有</text>
+</g>
 <line x1="0" y1="654" x2="1120" y2="654" stroke="#e4e5e9"/>
 <text x="0" y="732" font-size="13.5" font-weight="600" fill="#1b1b1f">Waves, Light &amp; Sound</text>
 <text x="0" y="750" font-size="12.5" fill="#4a4a52">波·光·声</text>
@@ -782,58 +930,91 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <rect x="258" y="741" width="132.3" height="11" rx="3" fill="#0b63b6"/>
 <text x="402" y="735" font-size="11.5" fill="#9a9aa2">25</text>
 <text x="396" y="750" font-size="11.5" fill="#0a4f92">24</text>
+<g class="bdg" data-tip="这一行：它 25 条 · 我 24 条。
+换算率 2.81 ＝ 它的条数 ÷ 我方的条数（同义：我方 24 条按它的粒度折算应有 67.5 条）。它实际 25 条，相差 -43 条，偏离 -63%。
+它 25 条对我 24 条，换算率 1.04。
+徽章「更细 43」＝我方细得多（偏离 ≤ −25%）：我们把它的一格拆成了好几格（教材目录本来就更碎）。">
 <rect x="760" y="724" width="96" height="22" rx="11" fill="#eaf4fb" stroke="#bfe0f4"/>
 <text x="808" y="739" text-anchor="middle" font-size="11.5" fill="#0a4f92">更细 43</text>
+</g>
 <line x1="0" y1="712" x2="1120" y2="712" stroke="#e4e5e9"/>
 <text x="0" y="790" font-size="13.5" font-weight="600" fill="#1b1b1f">Polar Regions</text>
 <text x="0" y="808" font-size="12.5" fill="#4a4a52">极地</text>
 <rect x="258" y="784" width="132.3" height="11" rx="3" fill="#bfe0f4"/>
 <text x="396" y="793" font-size="11.5" fill="#9a9aa2">24</text>
+<g class="bdg" data-tip="这一行：它 24 条 · 我 0 条。
+我方 0 条，没有换算可比。
+徽章「只有它有」＝我方 0 条：它这一格我们教材完全没有对应内容——是真缺口还是超纲，要看课标有没有要求。">
 <rect x="760" y="782" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="797" text-anchor="middle" font-size="11.5" fill="#8a5a12">只有它有</text>
+</g>
 <line x1="0" y1="770" x2="1120" y2="770" stroke="#e4e5e9"/>
 <text x="0" y="848" font-size="13.5" font-weight="600" fill="#1b1b1f">Rainforests</text>
 <text x="0" y="866" font-size="12.5" fill="#4a4a52">雨林</text>
 <rect x="258" y="842" width="132.3" height="11" rx="3" fill="#bfe0f4"/>
 <text x="396" y="851" font-size="11.5" fill="#9a9aa2">24</text>
+<g class="bdg" data-tip="这一行：它 24 条 · 我 0 条。
+我方 0 条，没有换算可比。
+徽章「只有它有」＝我方 0 条：它这一格我们教材完全没有对应内容——是真缺口还是超纲，要看课标有没有要求。">
 <rect x="760" y="840" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="855" text-anchor="middle" font-size="11.5" fill="#8a5a12">只有它有</text>
+</g>
 <line x1="0" y1="828" x2="1120" y2="828" stroke="#e4e5e9"/>
 <text x="0" y="906" font-size="13.5" font-weight="600" fill="#1b1b1f">The Human Body</text>
 <text x="0" y="924" font-size="12.5" fill="#4a4a52">人体</text>
 <rect x="258" y="900" width="132.3" height="11" rx="3" fill="#bfe0f4"/>
 <text x="396" y="909" font-size="11.5" fill="#9a9aa2">24</text>
+<g class="bdg" data-tip="这一行：它 24 条 · 我 0 条。
+我方 0 条，没有换算可比。
+徽章「只有它有」＝我方 0 条：它这一格我们教材完全没有对应内容——是真缺口还是超纲，要看课标有没有要求。">
 <rect x="760" y="898" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="913" text-anchor="middle" font-size="11.5" fill="#8a5a12">只有它有</text>
+</g>
 <line x1="0" y1="886" x2="1120" y2="886" stroke="#e4e5e9"/>
 <text x="0" y="964" font-size="13.5" font-weight="600" fill="#1b1b1f">Insects &amp; Minibeasts</text>
 <text x="0" y="982" font-size="12.5" fill="#4a4a52">昆虫与小型动物</text>
 <rect x="258" y="958" width="121.3" height="11" rx="3" fill="#bfe0f4"/>
 <text x="385" y="967" font-size="11.5" fill="#9a9aa2">22</text>
+<g class="bdg" data-tip="这一行：它 22 条 · 我 0 条。
+我方 0 条，没有换算可比。
+徽章「只有它有」＝我方 0 条：它这一格我们教材完全没有对应内容——是真缺口还是超纲，要看课标有没有要求。">
 <rect x="760" y="956" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="971" text-anchor="middle" font-size="11.5" fill="#8a5a12">只有它有</text>
+</g>
 <line x1="0" y1="944" x2="1120" y2="944" stroke="#e4e5e9"/>
 <text x="0" y="1022" font-size="13.5" font-weight="600" fill="#1b1b1f">Earth's Systems</text>
 <text x="0" y="1040" font-size="12.5" fill="#4a4a52">地球系统</text>
 <rect x="258" y="1016" width="82.7" height="11" rx="3" fill="#bfe0f4"/>
 <text x="347" y="1025" font-size="11.5" fill="#9a9aa2">15</text>
+<g class="bdg" data-tip="这一行：它 15 条 · 我 0 条。
+我方 0 条，没有换算可比。
+徽章「只有它有」＝我方 0 条：它这一格我们教材完全没有对应内容——是真缺口还是超纲，要看课标有没有要求。">
 <rect x="760" y="1014" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="1029" text-anchor="middle" font-size="11.5" fill="#8a5a12">只有它有</text>
+</g>
 <line x1="0" y1="1002" x2="1120" y2="1002" stroke="#e4e5e9"/>
 <text x="0" y="1077" font-size="12.5" font-weight="600" fill="#1b1b1f">Space Systems</text>
 <text x="0" y="1092" font-size="12.5" font-weight="600" fill="#1b1b1f">&amp; Earth's History</text>
 <text x="0" y="1109" font-size="12.5" fill="#4a4a52">天体系统与地球历史</text>
 <rect x="258" y="1074" width="82.7" height="11" rx="3" fill="#bfe0f4"/>
 <text x="347" y="1083" font-size="11.5" fill="#9a9aa2">15</text>
+<g class="bdg" data-tip="这一行：它 15 条 · 我 0 条。
+我方 0 条，没有换算可比。
+徽章「只有它有」＝我方 0 条：它这一格我们教材完全没有对应内容——是真缺口还是超纲，要看课标有没有要求。">
 <rect x="760" y="1072" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="1087" text-anchor="middle" font-size="11.5" fill="#8a5a12">只有它有</text>
+</g>
 <line x1="0" y1="1060" x2="1120" y2="1060" stroke="#e4e5e9"/>
 <text x="0" y="1138" font-size="13.5" font-weight="600" fill="#1b1b1f">Design &amp; Technology</text>
 <text x="0" y="1156" font-size="12.5" fill="#4a4a52">设计与技术</text>
 <rect x="258" y="1132" width="55.1" height="11" rx="3" fill="#bfe0f4"/>
 <text x="319" y="1141" font-size="11.5" fill="#9a9aa2">10</text>
+<g class="bdg" data-tip="这一行：它 10 条 · 我 0 条。
+我方 0 条，没有换算可比。
+徽章「只有它有」＝我方 0 条：它这一格我们教材完全没有对应内容——是真缺口还是超纲，要看课标有没有要求。">
 <rect x="760" y="1130" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="1145" text-anchor="middle" font-size="11.5" fill="#8a5a12">只有它有</text>
+</g>
 <line x1="0" y1="1118" x2="1120" y2="1118" stroke="#e4e5e9"/>
 <line x1="258" y1="1176" x2="710" y2="1176" stroke="#e4e5e9"/>
 <line x1="258.0" y1="1176" x2="258.0" y2="1181" stroke="#e4e5e9"/>
@@ -861,7 +1042,7 @@ footer a{border-bottom:1px solid var(--blue-tag)}
   <h3>换成时代尺子：中古 26 : 34 几乎齐平，上古它厚 3.7 倍</h3>
   <p class="lede">这块换了尺子：Marble 的<b>古埃及 30 条</b>和<b>古希腊罗马 31 条</b>并成一格<b>上古</b>，其余 5 格沿用它的原域。这样我们 34 个单元 134 课<b>一个不落</b>——秦汉、魏晋南北朝、隋唐、辽宋夏金元、明清不再是「落不进任何一格」，而是按自己的时序摊开：夏商周秦汉进上古（与古埃及、罗马同期），魏晋到清进中古（与欧洲中世纪同期）。但并完必须说清一件事：<b>只有上古、中古两格是同内容、同期</b>，比粗细才有意义；另外四格名字撞上了、装的东西不一样，只列条数，不给倍数。</p>
   <p class="scope">口径三条：<b>①</b> Marble 侧取 History 全部 122 条，按 <code>HIST_MERGE</code> 把古埃及（30）与古希腊罗马（31）并成「上古」（61），其余 5 格原样不动；<b>②</b> 我方颗粒是<b>课</b>（134 课），34 个单元按 <code>HIST_UNITS</code> 全量挂 6 格，没有 None、没有兜底桶；<b>③</b> 只有上古、中古两格算倍率（同内容同期），倍率按换算率 0.91 把我方课折成条再算；其余四格只列条数、不给倍数。</p>
-  <ul class="stats"><li>Marble History <b>122 条 / 6 段</b></li><li>人教历史 <b>6 册 34 单元 134 课</b></li><li>落空的课 <b>0 课</b></li><li>能比的段 <b>2 / 6</b></li><li>粒度换算率 <b>0.91</b></li></ul>
+  <ul class="stats"><li>Marble History <b>122 条 / 6 段</b></li><li>人教历史 <b>6 册 34 单元 134 课</b></li><li>落空的课 <b>0 课</b></li><li>能比的段 <b>2 / 6</b></li><li data-tip="粒度换算率 0.91 ＝ 它的 122 条 ÷ 我方的 134 条。它不是分数、也不是覆盖率：>1 说明同一片内容它切得比我方细（它的「一条」比我方小），&lt;1 说明我方更细。它只说明两侧条目的单位差多少，用来把两边折算到同一把尺子上，然后才谈「缺 / 更细」。">粒度换算率 <b>0.91</b></li></ul>
   
   <div class="chart"><svg viewBox="0 0 1120 416" role="img" aria-label="hist 的对照图">
 <defs><pattern id="hsup" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#f6f6f8" stroke-width="2.4" opacity=".75"/></pattern></defs>
@@ -871,16 +1052,26 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <rect x="258" y="45" width="17.2" height="11" rx="3" fill="#0b63b6"/>
 <text x="275" y="39" font-size="11.5" fill="#9a9aa2">2</text>
 <text x="281" y="54" font-size="11.5" fill="#0a4f92">3</text>
+<g class="bdg" data-tip="这一行：它 2 条 · 我 3 条。
+它 2 条对我 3 条，换算率 0.67。
+徽章「同名异实」＝两侧名字像、内容不是一回事：名字对上不等于条目对上，按「同名异实」记，不硬凑。">
 <rect x="760" y="28" width="96" height="22" rx="11" fill="#fafbfc" stroke="#e4e5e9"/>
 <text x="808" y="43" text-anchor="middle" font-size="11.5" fill="#8a8a92">同名异实</text>
+</g>
 <text x="0" y="94" font-size="13.5" font-weight="600" fill="#1b1b1f">Antiquity</text>
 <text x="0" y="112" font-size="12.5" fill="#4a4a52">上古（古埃及+希腊罗马）</text>
 <rect x="258" y="88" width="349.0" height="11" rx="3" fill="#bfe0f4"/>
 <rect x="258" y="103" width="103.0" height="11" rx="3" fill="#0b63b6"/>
 <text x="613" y="97" font-size="11.5" fill="#9a9aa2">61</text>
 <text x="367" y="112" font-size="11.5" fill="#0a4f92">18</text>
+<g class="bdg" data-tip="这一行：它 61 条 · 我 18 条。
+换算率 0.91 ＝ 它的条数 ÷ 我方的条数（同义：我方 18 条按它的粒度折算应有 16.4 条）。它实际 61 条，相差 +45 条，偏离 +272%。
+它 61 条对我 18 条，换算率 3.39。
+徽章「缺 +45」＝它把这一块拆得比我们细得多（偏离 ≥ +25%）——同一片内容它切成更多小条目，看的是切分粒度，不是它教得多。
+这不是「我们少了 45 条内容」：它 61 条里多数是它把一条拆成多条，真缺口要去课标页看 need。">
 <rect x="760" y="86" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="101" text-anchor="middle" font-size="11.5" fill="#8a5a12">缺 +45</text>
+</g>
 <line x1="0" y1="74" x2="1120" y2="74" stroke="#e4e5e9"/>
 <text x="0" y="152" font-size="13.5" font-weight="600" fill="#1b1b1f">Medieval Times</text>
 <text x="0" y="170" font-size="12.5" fill="#4a4a52">中古</text>
@@ -888,8 +1079,13 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <rect x="258" y="161" width="194.5" height="11" rx="3" fill="#0b63b6"/>
 <text x="413" y="155" font-size="11.5" fill="#9a9aa2">26</text>
 <text x="459" y="170" font-size="11.5" fill="#0a4f92">34</text>
+<g class="bdg" data-tip="这一行：它 26 条 · 我 34 条。
+换算率 0.91 ＝ 它的条数 ÷ 我方的条数（同义：我方 34 条按它的粒度折算应有 31.0 条）。它实际 26 条，相差 -5 条，偏离 -16%。
+它 26 条对我 34 条，换算率 0.76。
+徽章「更细 5」＝我方略细（偏离 −8%~−25%）：同一片内容我们切得更细，条目更多。">
 <rect x="760" y="144" width="96" height="22" rx="11" fill="#eaf4fb" stroke="#bfe0f4"/>
 <text x="808" y="159" text-anchor="middle" font-size="11.5" fill="#0a4f92">更细 5</text>
+</g>
 <line x1="0" y1="132" x2="1120" y2="132" stroke="#e4e5e9"/>
 <text x="0" y="210" font-size="13.5" font-weight="600" fill="#1b1b1f">Modern History</text>
 <text x="0" y="228" font-size="12.5" fill="#4a4a52">近现代</text>
@@ -897,22 +1093,34 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <rect x="258" y="219" width="452.0" height="11" rx="3" fill="#0b63b6"/>
 <text x="350" y="213" font-size="11.5" fill="#9a9aa2">15</text>
 <text x="716" y="228" font-size="11.5" fill="#0a4f92">79</text>
+<g class="bdg" data-tip="这一行：它 15 条 · 我 79 条。
+它 15 条对我 79 条，换算率 0.19。
+徽章「同名异实」＝两侧名字像、内容不是一回事：名字对上不等于条目对上，按「同名异实」记，不硬凑。">
 <rect x="760" y="202" width="96" height="22" rx="11" fill="#fafbfc" stroke="#e4e5e9"/>
 <text x="808" y="217" text-anchor="middle" font-size="11.5" fill="#8a8a92">同名异实</text>
+</g>
 <line x1="0" y1="190" x2="1120" y2="190" stroke="#e4e5e9"/>
 <text x="0" y="268" font-size="13.5" font-weight="600" fill="#1b1b1f">Historical Thinking</text>
 <text x="0" y="286" font-size="12.5" fill="#4a4a52">历史思维</text>
 <rect x="258" y="262" width="62.9" height="11" rx="3" fill="#bfe0f4"/>
 <text x="327" y="271" font-size="11.5" fill="#9a9aa2">11</text>
+<g class="bdg" data-tip="这一行：它 11 条 · 我 0 条。
+我方 0 条，没有换算可比。
+徽章「只有它有」＝我方 0 条：它这一格我们教材完全没有对应内容——是真缺口还是超纲，要看课标有没有要求。">
 <rect x="760" y="260" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="275" text-anchor="middle" font-size="11.5" fill="#8a5a12">只有它有</text>
+</g>
 <line x1="0" y1="248" x2="1120" y2="248" stroke="#e4e5e9"/>
 <text x="0" y="326" font-size="13.5" font-weight="600" fill="#1b1b1f">Family &amp; Community History</text>
 <text x="0" y="344" font-size="12.5" fill="#4a4a52">家庭与社区史</text>
 <rect x="258" y="320" width="40.1" height="11" rx="3" fill="#bfe0f4"/>
 <text x="304" y="329" font-size="11.5" fill="#9a9aa2">7</text>
+<g class="bdg" data-tip="这一行：它 7 条 · 我 0 条。
+我方 0 条，没有换算可比。
+徽章「只有它有」＝我方 0 条：它这一格我们教材完全没有对应内容——是真缺口还是超纲，要看课标有没有要求。">
 <rect x="760" y="318" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="333" text-anchor="middle" font-size="11.5" fill="#8a5a12">只有它有</text>
+</g>
 <line x1="0" y1="306" x2="1120" y2="306" stroke="#e4e5e9"/>
 <line x1="258" y1="364" x2="710" y2="364" stroke="#e4e5e9"/>
 <line x1="258.0" y1="364" x2="258.0" y2="369" stroke="#e4e5e9"/>
@@ -939,7 +1147,7 @@ footer a{border-bottom:1px solid var(--blue-tag)}
   <h3>它的 English 切成 327 条，我们的语文切成 686 条</h3>
   <p class="lede">语文这块对的是 Marble 的 <b>English</b>——两边都是母语课程，切的是同一种东西：认字 / 词语 / 阅读 / 写作 / 口语 / 语法标点 / 书写 / 思维。它 <b>327 条 / 9 个域</b>，我们人教 18 册 144 个单元 <b>686 条</b>（小学 436 条单元目标 + 七至九年级 250 条单元条目），换算率 <b>0.48</b>——它一条 ≈ 我们 2.1 条。</p>
   <p class="scope">口径四条：<b>①</b> Marble 侧取 English 全部 327 条 / 9 个域（3–14 岁）；<b>②</b> 我方 = 小学 108 个单元的 <b>436 条单元目标</b>（<code>goals</code>）+ 七至九年级 36 个单元的 <b>250 条单元条目</b>（课文 / 写作 / 阅读综合实践 / 名著导读 …）；<b>③</b> 每条只挂一个域，挂法按教材栏目词（「口语交际」「习作」「标点」「识字」…），不按语义猜，规则写在 <code>marble_scopes.py</code> 的 <code>cls_goal / cls_item</code>；<b>④</b> 这是<b>课程分项</b>的对照，不是内容对照——中文的「识字」对英文的「Phonics & Word Reading」，是位置对位置，不是同一个字对同一个词。</p>
-  <ul class="stats"><li>Marble English <b>327 条 / 9 域</b></li><li>人教语文 <b>18 册 144 单元 686 条</b></li><li>小学 / 七至九年级 <b>436 / 250 条</b></li><li>粒度换算率 <b>0.48</b></li></ul>
+  <ul class="stats"><li>Marble English <b>327 条 / 9 域</b></li><li>人教语文 <b>18 册 144 单元 686 条</b></li><li>小学 / 七至九年级 <b>436 / 250 条</b></li><li data-tip="粒度换算率 0.48 ＝ 它的 327 条 ÷ 我方的 686 条。它不是分数、也不是覆盖率：>1 说明同一片内容它切得比我方细（它的「一条」比我方小），&lt;1 说明我方更细。它只说明两侧条目的单位差多少，用来把两边折算到同一把尺子上，然后才谈「缺 / 更细」。">粒度换算率 <b>0.48</b></li></ul>
   
   <div class="chart"><svg viewBox="0 0 1120 590" role="img" aria-label="chn 的对照图">
 <defs><pattern id="hsup" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#f6f6f8" stroke-width="2.4" opacity=".75"/></pattern></defs>
@@ -949,16 +1157,27 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <rect x="258" y="45" width="452.0" height="11" rx="3" fill="#0b63b6"/>
 <text x="379" y="39" font-size="11.5" fill="#9a9aa2">87</text>
 <text x="716" y="54" font-size="11.5" fill="#0a4f92">341</text>
+<g class="bdg" data-tip="这一行：它 87 条 · 我 341 条。
+换算率 0.48 ＝ 它的条数 ÷ 我方的条数（同义：我方 341 条按它的粒度折算应有 162.5 条）。它实际 87 条，相差 -76 条，偏离 -46%。
+它 87 条对我 341 条，换算率 0.26。
+徽章「更细 76」＝我方细得多（偏离 ≤ −25%）：我们把它的一格拆成了好几格（教材目录本来就更碎）。">
 <rect x="760" y="28" width="96" height="22" rx="11" fill="#eaf4fb" stroke="#bfe0f4"/>
 <text x="808" y="43" text-anchor="middle" font-size="11.5" fill="#0a4f92">更细 76</text>
+</g>
 <text x="0" y="94" font-size="13.5" font-weight="600" fill="#1b1b1f">Grammar &amp; Punctuation</text>
 <text x="0" y="112" font-size="12.5" fill="#4a4a52">语法与标点</text>
 <rect x="258" y="88" width="110.0" height="11" rx="3" fill="#bfe0f4"/>
 <rect x="258" y="103" width="2.7" height="11" rx="3" fill="#0b63b6"/>
 <text x="374" y="97" font-size="11.5" fill="#9a9aa2">83</text>
 <text x="267" y="112" font-size="11.5" fill="#0a4f92">2</text>
+<g class="bdg" data-tip="这一行：它 83 条 · 我 2 条。
+换算率 0.48 ＝ 它的条数 ÷ 我方的条数（同义：我方 2 条按它的粒度折算应有 1.0 条）。它实际 83 条，相差 +82 条，偏离 +8606%。
+它 83 条对我 2 条，换算率 41.50。
+徽章「缺 +82」＝它把这一块拆得比我们细得多（偏离 ≥ +25%）——同一片内容它切成更多小条目，看的是切分粒度，不是它教得多。
+这不是「我们少了 82 条内容」：它 83 条里多数是它把一条拆成多条，真缺口要去课标页看 need。">
 <rect x="760" y="86" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="101" text-anchor="middle" font-size="11.5" fill="#8a5a12">缺 +82</text>
+</g>
 <line x1="0" y1="74" x2="1120" y2="74" stroke="#e4e5e9"/>
 <text x="0" y="152" font-size="13.5" font-weight="600" fill="#1b1b1f">Writing Composition</text>
 <text x="0" y="170" font-size="12.5" fill="#4a4a52">写作</text>
@@ -966,8 +1185,13 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <rect x="258" y="161" width="124.6" height="11" rx="3" fill="#0b63b6"/>
 <text x="318" y="155" font-size="11.5" fill="#9a9aa2">41</text>
 <text x="389" y="170" font-size="11.5" fill="#0a4f92">94</text>
+<g class="bdg" data-tip="这一行：它 41 条 · 我 94 条。
+换算率 0.48 ＝ 它的条数 ÷ 我方的条数（同义：我方 94 条按它的粒度折算应有 44.8 条）。它实际 41 条，相差 -4 条，偏离 -8%。
+它 41 条对我 94 条，换算率 0.44。
+徽章「更细 4」＝我方略细（偏离 −8%~−25%）：同一片内容我们切得更细，条目更多。">
 <rect x="760" y="144" width="96" height="22" rx="11" fill="#eaf4fb" stroke="#bfe0f4"/>
 <text x="808" y="159" text-anchor="middle" font-size="11.5" fill="#0a4f92">更细 4</text>
+</g>
 <line x1="0" y1="132" x2="1120" y2="132" stroke="#e4e5e9"/>
 <text x="0" y="210" font-size="13.5" font-weight="600" fill="#1b1b1f">Phonics &amp; Word Reading</text>
 <text x="0" y="228" font-size="12.5" fill="#4a4a52">字词认读</text>
@@ -975,8 +1199,13 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <rect x="258" y="219" width="111.3" height="11" rx="3" fill="#0b63b6"/>
 <text x="302" y="213" font-size="11.5" fill="#9a9aa2">29</text>
 <text x="375" y="228" font-size="11.5" fill="#0a4f92">84</text>
+<g class="bdg" data-tip="这一行：它 29 条 · 我 84 条。
+换算率 0.48 ＝ 它的条数 ÷ 我方的条数（同义：我方 84 条按它的粒度折算应有 40.0 条）。它实际 29 条，相差 -11 条，偏离 -28%。
+它 29 条对我 84 条，换算率 0.35。
+徽章「更细 11」＝我方细得多（偏离 ≤ −25%）：我们把它的一格拆成了好几格（教材目录本来就更碎）。">
 <rect x="760" y="202" width="96" height="22" rx="11" fill="#eaf4fb" stroke="#bfe0f4"/>
 <text x="808" y="217" text-anchor="middle" font-size="11.5" fill="#0a4f92">更细 11</text>
+</g>
 <line x1="0" y1="190" x2="1120" y2="190" stroke="#e4e5e9"/>
 <text x="0" y="268" font-size="13.5" font-weight="600" fill="#1b1b1f">Speaking &amp; Listening</text>
 <text x="0" y="286" font-size="12.5" fill="#4a4a52">口语交际</text>
@@ -984,8 +1213,14 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <rect x="258" y="277" width="63.6" height="11" rx="3" fill="#0b63b6"/>
 <text x="301" y="271" font-size="11.5" fill="#9a9aa2">28</text>
 <text x="328" y="286" font-size="11.5" fill="#0a4f92">48</text>
+<g class="bdg" data-tip="这一行：它 28 条 · 我 48 条。
+换算率 0.48 ＝ 它的条数 ÷ 我方的条数（同义：我方 48 条按它的粒度折算应有 22.9 条）。它实际 28 条，相差 +5 条，偏离 +22%。
+它 28 条对我 48 条，换算率 0.58。
+徽章「缺 +5」＝它略细（偏离 +8%~+25%）：粒度差一点，不补内容，可借它的切法检查我方条目过粗的地方。
+这不是「我们少了 5 条内容」：它 28 条里多数是它把一条拆成多条，真缺口要去课标页看 need。">
 <rect x="760" y="260" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="275" text-anchor="middle" font-size="11.5" fill="#8a5a12">缺 +5</text>
+</g>
 <line x1="0" y1="248" x2="1120" y2="248" stroke="#e4e5e9"/>
 <text x="0" y="326" font-size="13.5" font-weight="600" fill="#1b1b1f">Vocabulary</text>
 <text x="0" y="344" font-size="12.5" fill="#4a4a52">词语积累</text>
@@ -993,15 +1228,24 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <rect x="258" y="335" width="102.1" height="11" rx="3" fill="#0b63b6"/>
 <text x="294" y="329" font-size="11.5" fill="#9a9aa2">23</text>
 <text x="366" y="344" font-size="11.5" fill="#0a4f92">77</text>
+<g class="bdg" data-tip="这一行：它 23 条 · 我 77 条。
+换算率 0.48 ＝ 它的条数 ÷ 我方的条数（同义：我方 77 条按它的粒度折算应有 36.7 条）。它实际 23 条，相差 -14 条，偏离 -37%。
+它 23 条对我 77 条，换算率 0.30。
+徽章「更细 14」＝我方细得多（偏离 ≤ −25%）：我们把它的一格拆成了好几格（教材目录本来就更碎）。">
 <rect x="760" y="318" width="96" height="22" rx="11" fill="#eaf4fb" stroke="#bfe0f4"/>
 <text x="808" y="333" text-anchor="middle" font-size="11.5" fill="#0a4f92">更细 14</text>
+</g>
 <line x1="0" y1="306" x2="1120" y2="306" stroke="#e4e5e9"/>
 <text x="0" y="384" font-size="13.5" font-weight="600" fill="#1b1b1f">Spelling &amp; Word Study</text>
 <text x="0" y="402" font-size="12.5" fill="#4a4a52">字形与词语</text>
 <rect x="258" y="378" width="29.2" height="11" rx="3" fill="#bfe0f4"/>
 <text x="293" y="387" font-size="11.5" fill="#9a9aa2">22</text>
+<g class="bdg" data-tip="这一行：它 22 条 · 我 0 条。
+我方 0 条，没有换算可比。
+徽章「只有它有」＝我方 0 条：它这一格我们教材完全没有对应内容——是真缺口还是超纲，要看课标有没有要求。">
 <rect x="760" y="376" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="391" text-anchor="middle" font-size="11.5" fill="#8a5a12">只有它有</text>
+</g>
 <line x1="0" y1="364" x2="1120" y2="364" stroke="#e4e5e9"/>
 <text x="0" y="442" font-size="13.5" font-weight="600" fill="#1b1b1f">English Thinking</text>
 <text x="0" y="460" font-size="12.5" fill="#4a4a52">语文思维</text>
@@ -1009,8 +1253,13 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <rect x="258" y="451" width="46.4" height="11" rx="3" fill="#0b63b6"/>
 <text x="273" y="445" font-size="11.5" fill="#9a9aa2">7</text>
 <text x="310" y="460" font-size="11.5" fill="#0a4f92">35</text>
+<g class="bdg" data-tip="这一行：它 7 条 · 我 35 条。
+换算率 0.48 ＝ 它的条数 ÷ 我方的条数（同义：我方 35 条按它的粒度折算应有 16.7 条）。它实际 7 条，相差 -10 条，偏离 -58%。
+它 7 条对我 35 条，换算率 0.20。
+徽章「更细 10」＝我方细得多（偏离 ≤ −25%）：我们把它的一格拆成了好几格（教材目录本来就更碎）。">
 <rect x="760" y="434" width="96" height="22" rx="11" fill="#eaf4fb" stroke="#bfe0f4"/>
 <text x="808" y="449" text-anchor="middle" font-size="11.5" fill="#0a4f92">更细 10</text>
+</g>
 <line x1="0" y1="422" x2="1120" y2="422" stroke="#e4e5e9"/>
 <text x="0" y="497" font-size="12.5" font-weight="600" fill="#1b1b1f">Handwriting</text>
 <text x="0" y="512" font-size="12.5" font-weight="600" fill="#1b1b1f">&amp; Transcription</text>
@@ -1019,8 +1268,14 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <rect x="258" y="509" width="6.6" height="11" rx="3" fill="#0b63b6"/>
 <text x="273" y="503" font-size="11.5" fill="#9a9aa2">7</text>
 <text x="271" y="518" font-size="11.5" fill="#0a4f92">5</text>
+<g class="bdg" data-tip="这一行：它 7 条 · 我 5 条。
+换算率 0.48 ＝ 它的条数 ÷ 我方的条数（同义：我方 5 条按它的粒度折算应有 2.4 条）。它实际 7 条，相差 +5 条，偏离 +194%。
+它 7 条对我 5 条，换算率 1.40。
+徽章「缺 +5」＝它把这一块拆得比我们细得多（偏离 ≥ +25%）——同一片内容它切成更多小条目，看的是切分粒度，不是它教得多。
+这不是「我们少了 5 条内容」：它 7 条里多数是它把一条拆成多条，真缺口要去课标页看 need。">
 <rect x="760" y="492" width="96" height="22" rx="11" fill="#fdf8ee" stroke="#e3c489"/>
 <text x="808" y="507" text-anchor="middle" font-size="11.5" fill="#8a5a12">缺 +5</text>
+</g>
 <line x1="0" y1="480" x2="1120" y2="480" stroke="#e4e5e9"/>
 <line x1="258" y1="538" x2="710" y2="538" stroke="#e4e5e9"/>
 <line x1="258.0" y1="538" x2="258.0" y2="543" stroke="#e4e5e9"/>
@@ -1057,16 +1312,22 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <rect x="258" y="45" width="4.6" height="11" rx="3" fill="#0b63b6"/>
 <text x="551" y="39" font-size="11.5" fill="#9a9aa2">125</text>
 <text x="269" y="54" font-size="11.5" fill="#0a4f92">2</text>
+<g class="bdg" data-tip="这一行：它 125 条 · 我 2 条。
+徽章「125 : 2」＝两侧只是条数比，不判缺：它一条＝一个能力点，我一条＝一个单元目标，两个单位不同，相减没有意义。真判定在逐条迁移的三类（可迁移 / 需改造 / 不适用）。">
 <rect x="760" y="28" width="96" height="22" rx="11" fill="#fafbfc" stroke="#e4e5e9"/>
 <text x="808" y="43" text-anchor="middle" font-size="11.5" fill="#8a8a92">125 : 2</text>
+</g>
 <text x="0" y="94" font-size="13.5" font-weight="600" fill="#1b1b1f">Grammar &amp; Punctuation</text>
 <text x="0" y="112" font-size="12.5" fill="#4a4a52">语法与标点</text>
 <rect x="258" y="88" width="204.2" height="11" rx="3" fill="#bfe0f4"/>
 <rect x="258" y="103" width="75.7" height="11" rx="3" fill="#0b63b6"/>
 <text x="468" y="97" font-size="11.5" fill="#9a9aa2">89</text>
 <text x="340" y="112" font-size="11.5" fill="#0a4f92">33</text>
+<g class="bdg" data-tip="这一行：它 89 条 · 我 33 条。
+徽章「89 : 33」＝两侧只是条数比，不判缺：它一条＝一个能力点，我一条＝一个单元目标，两个单位不同，相减没有意义。真判定在逐条迁移的三类（可迁移 / 需改造 / 不适用）。">
 <rect x="760" y="86" width="96" height="22" rx="11" fill="#fafbfc" stroke="#e4e5e9"/>
 <text x="808" y="101" text-anchor="middle" font-size="11.5" fill="#8a8a92">89 : 33</text>
+</g>
 <line x1="0" y1="74" x2="1120" y2="74" stroke="#e4e5e9"/>
 <text x="0" y="152" font-size="13.5" font-weight="600" fill="#1b1b1f">Writing Composition</text>
 <text x="0" y="170" font-size="12.5" fill="#4a4a52">写作</text>
@@ -1074,8 +1335,11 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <rect x="258" y="161" width="11.5" height="11" rx="3" fill="#0b63b6"/>
 <text x="392" y="155" font-size="11.5" fill="#9a9aa2">56</text>
 <text x="275" y="170" font-size="11.5" fill="#0a4f92">5</text>
+<g class="bdg" data-tip="这一行：它 56 条 · 我 5 条。
+徽章「56 : 5」＝两侧只是条数比，不判缺：它一条＝一个能力点，我一条＝一个单元目标，两个单位不同，相减没有意义。真判定在逐条迁移的三类（可迁移 / 需改造 / 不适用）。">
 <rect x="760" y="144" width="96" height="22" rx="11" fill="#fafbfc" stroke="#e4e5e9"/>
 <text x="808" y="159" text-anchor="middle" font-size="11.5" fill="#8a8a92">56 : 5</text>
+</g>
 <line x1="0" y1="132" x2="1120" y2="132" stroke="#e4e5e9"/>
 <text x="0" y="210" font-size="13.5" font-weight="600" fill="#1b1b1f">Speaking &amp; Listening</text>
 <text x="0" y="228" font-size="12.5" fill="#4a4a52">口语交际</text>
@@ -1083,8 +1347,11 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <rect x="258" y="219" width="452.0" height="11" rx="3" fill="#0b63b6"/>
 <text x="342" y="213" font-size="11.5" fill="#9a9aa2">34</text>
 <text x="716" y="228" font-size="11.5" fill="#0a4f92">197</text>
+<g class="bdg" data-tip="这一行：它 34 条 · 我 197 条。
+徽章「34 : 197」＝两侧只是条数比，不判缺：它一条＝一个能力点，我一条＝一个单元目标，两个单位不同，相减没有意义。真判定在逐条迁移的三类（可迁移 / 需改造 / 不适用）。">
 <rect x="760" y="202" width="96" height="22" rx="11" fill="#fafbfc" stroke="#e4e5e9"/>
 <text x="808" y="217" text-anchor="middle" font-size="11.5" fill="#8a8a92">34 : 197</text>
+</g>
 <line x1="0" y1="190" x2="1120" y2="190" stroke="#e4e5e9"/>
 <text x="0" y="268" font-size="13.5" font-weight="600" fill="#1b1b1f">Phonics &amp; Word Reading</text>
 <text x="0" y="286" font-size="12.5" fill="#4a4a52">字母与拼读</text>
@@ -1092,8 +1359,11 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <rect x="258" y="277" width="13.8" height="11" rx="3" fill="#0b63b6"/>
 <text x="331" y="271" font-size="11.5" fill="#9a9aa2">29</text>
 <text x="278" y="286" font-size="11.5" fill="#0a4f92">6</text>
+<g class="bdg" data-tip="这一行：它 29 条 · 我 6 条。
+徽章「29 : 6」＝两侧只是条数比，不判缺：它一条＝一个能力点，我一条＝一个单元目标，两个单位不同，相减没有意义。真判定在逐条迁移的三类（可迁移 / 需改造 / 不适用）。">
 <rect x="760" y="260" width="96" height="22" rx="11" fill="#fafbfc" stroke="#e4e5e9"/>
 <text x="808" y="275" text-anchor="middle" font-size="11.5" fill="#8a8a92">29 : 6</text>
+</g>
 <line x1="0" y1="248" x2="1120" y2="248" stroke="#e4e5e9"/>
 <text x="0" y="326" font-size="13.5" font-weight="600" fill="#1b1b1f">Vocabulary</text>
 <text x="0" y="344" font-size="12.5" fill="#4a4a52">词汇</text>
@@ -1101,8 +1371,11 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <rect x="258" y="335" width="55.1" height="11" rx="3" fill="#0b63b6"/>
 <text x="331" y="329" font-size="11.5" fill="#9a9aa2">29</text>
 <text x="319" y="344" font-size="11.5" fill="#0a4f92">24</text>
+<g class="bdg" data-tip="这一行：它 29 条 · 我 24 条。
+徽章「29 : 24」＝两侧只是条数比，不判缺：它一条＝一个能力点，我一条＝一个单元目标，两个单位不同，相减没有意义。真判定在逐条迁移的三类（可迁移 / 需改造 / 不适用）。">
 <rect x="760" y="318" width="96" height="22" rx="11" fill="#fafbfc" stroke="#e4e5e9"/>
 <text x="808" y="333" text-anchor="middle" font-size="11.5" fill="#8a8a92">29 : 24</text>
+</g>
 <line x1="0" y1="306" x2="1120" y2="306" stroke="#e4e5e9"/>
 <text x="0" y="384" font-size="13.5" font-weight="600" fill="#1b1b1f">English Thinking</text>
 <text x="0" y="402" font-size="12.5" fill="#4a4a52">英语思维</text>
@@ -1110,23 +1383,32 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <rect x="258" y="393" width="96.4" height="11" rx="3" fill="#0b63b6"/>
 <text x="319" y="387" font-size="11.5" fill="#9a9aa2">24</text>
 <text x="360" y="402" font-size="11.5" fill="#0a4f92">42</text>
+<g class="bdg" data-tip="这一行：它 24 条 · 我 42 条。
+徽章「24 : 42」＝两侧只是条数比，不判缺：它一条＝一个能力点，我一条＝一个单元目标，两个单位不同，相减没有意义。真判定在逐条迁移的三类（可迁移 / 需改造 / 不适用）。">
 <rect x="760" y="376" width="96" height="22" rx="11" fill="#fafbfc" stroke="#e4e5e9"/>
 <text x="808" y="391" text-anchor="middle" font-size="11.5" fill="#8a8a92">24 : 42</text>
+</g>
 <line x1="0" y1="364" x2="1120" y2="364" stroke="#e4e5e9"/>
 <text x="0" y="442" font-size="13.5" font-weight="600" fill="#1b1b1f">Spelling &amp; Word Study</text>
 <text x="0" y="460" font-size="12.5" fill="#4a4a52">拼写</text>
 <rect x="258" y="436" width="50.5" height="11" rx="3" fill="#bfe0f4"/>
 <text x="314" y="445" font-size="11.5" fill="#9a9aa2">22</text>
+<g class="bdg" data-tip="这一行：它 22 条 · 我 0 条。
+徽章「仅它有」＝两侧只是条数比，不判缺：它一条＝一个能力点，我一条＝一个单元目标，两个单位不同，相减没有意义。真判定在逐条迁移的三类（可迁移 / 需改造 / 不适用）。">
 <rect x="760" y="434" width="96" height="22" rx="11" fill="#fafbfc" stroke="#e4e5e9"/>
 <text x="808" y="449" text-anchor="middle" font-size="11.5" fill="#8a8a92">仅它有</text>
+</g>
 <line x1="0" y1="422" x2="1120" y2="422" stroke="#e4e5e9"/>
 <text x="0" y="497" font-size="12.5" font-weight="600" fill="#1b1b1f">Handwriting</text>
 <text x="0" y="512" font-size="12.5" font-weight="600" fill="#1b1b1f">&amp; Transcription</text>
 <text x="0" y="529" font-size="12.5" fill="#4a4a52">书写</text>
 <rect x="258" y="494" width="16.1" height="11" rx="3" fill="#bfe0f4"/>
 <text x="280" y="503" font-size="11.5" fill="#9a9aa2">7</text>
+<g class="bdg" data-tip="这一行：它 7 条 · 我 0 条。
+徽章「仅它有」＝两侧只是条数比，不判缺：它一条＝一个能力点，我一条＝一个单元目标，两个单位不同，相减没有意义。真判定在逐条迁移的三类（可迁移 / 需改造 / 不适用）。">
 <rect x="760" y="492" width="96" height="22" rx="11" fill="#fafbfc" stroke="#e4e5e9"/>
 <text x="808" y="507" text-anchor="middle" font-size="11.5" fill="#8a8a92">仅它有</text>
+</g>
 <line x1="0" y1="480" x2="1120" y2="480" stroke="#e4e5e9"/>
 <line x1="258" y1="538" x2="710" y2="538" stroke="#e4e5e9"/>
 <line x1="258.0" y1="538" x2="258.0" y2="543" stroke="#e4e5e9"/>
@@ -1181,6 +1463,43 @@ footer a{border-bottom:1px solid var(--blue-tag)}
   });
   var want=(location.search.match(/[?&]s=([a-z-]+)/)||[])[1];
   if(want&&document.getElementById('pn-'+want)) show(want);
+})();
+
+/* 悬停解读（D-768）：把数字背后的算式与含义挂在 [data-tip] / svg g.bdg 上，
+   与 marble-cover.html 同一套：气泡跟鼠标走，右侧不够翻左侧、下方不够翻上方，滚动即收。 */
+(function(){
+  var tip=document.createElement('div');
+  tip.className='tip';
+  tip.style.display='none';
+  document.body.appendChild(tip);
+  function host(el){
+    while(el&&el!==document.body){
+      if(el.getAttribute&&el.getAttribute('data-tip')) return el;
+      el=el.parentNode;
+    }
+    return null;
+  }
+  function show(el,x,y){
+    tip.textContent=el.getAttribute('data-tip');
+    tip.style.display='block';
+    var r=tip.getBoundingClientRect(),w=window.innerWidth,h=window.innerHeight;
+    var left=x+16,top=y+18;
+    if(left+r.width>w-8) left=Math.max(8,x-16-r.width);
+    if(top+r.height>h-8) top=Math.max(8,y-18-r.height);
+    tip.style.left=left+'px';tip.style.top=top+'px';
+  }
+  function hide(){tip.style.display='none';}
+  document.addEventListener('mousemove',function(e){
+    var el=host(e.target);
+    if(el) show(el,e.clientX,e.clientY); else hide();
+  });
+  document.addEventListener('mouseleave',hide);
+  window.addEventListener('scroll',hide,true);
+  document.addEventListener('focusin',function(e){
+    var el=host(e.target);
+    if(el){var b=el.getBoundingClientRect();show(el,b.left,b.bottom+6);}
+  });
+  document.addEventListener('focusout',hide);
 })();
 </script>
 </body>

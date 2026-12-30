@@ -45,6 +45,65 @@ LINE = "#e4e5e9"       # 首页分隔线
 def esc(s):
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
+def tip(txt):
+    """悬停解读的公共出口（D-768）：样式与脚本在 TPL 里，这里只挂属性。"""
+    return ' data-tip="%s"' % (txt or "").replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;")
+
+
+# 判定词表：徽章只印「缺 +12」这种缩写，气泡补算式与这句人话
+VMEAN = {
+    "它细得多": "它把这一块拆得比我们细得多（偏离 ≥ +25%）——同一片内容它切成更多小条目，看的是切分粒度，不是它教得多。",
+    "它略细": "它略细（偏离 +8%~+25%）：粒度差一点，不补内容，可借它的切法检查我方条目过粗的地方。",
+    "相当": "两侧折算后相当（偏离 −8%~+8%）：这一格可以当作一一对上。",
+    "我略细": "我方略细（偏离 −8%~−25%）：同一片内容我们切得更细，条目更多。",
+    "我细得多": "我方细得多（偏离 ≤ −25%）：我们把它的一格拆成了好几格（教材目录本来就更碎）。",
+    "只有它有": "我方 0 条：它这一格我们教材完全没有对应内容——是真缺口还是超纲，要看课标有没有要求。",
+    "只有我有": "它 0 条：它没有单列这一格，我们教材有——多为本土编排（如位置与方向）。",
+    "同名异实": "两侧名字像、内容不是一回事：名字对上不等于条目对上，按「同名异实」记，不硬凑。",
+}
+
+
+def _badge_tip(r, txt, v):
+    """徽章气泡：先算式、再这枚徽章在说什么、最后差在哪。数字一律现算，不写死。"""
+    mar, our = r["mar"], r["our"]
+    head = "这一行：它 %d 条 · 我 %d 条。" % (mar, our)
+    if r.get("fill"):
+        return (head + "\n徽章「%s」＝它这一层没有单列的域（上游 taxonomy 里没这一格），"
+                "而我们教材确实有这 %d 条内容，所以只标补位，不给「缺 / 更细」判定。" % (txt, our))
+    if "gran" in r:
+        return (head + "\n徽章「%s」＝两侧只是条数比，不判缺：它一条＝一个能力点，我一条＝一个单元目标，"
+                "两个单位不同，相减没有意义。真判定在逐条迁移的三类（可迁移 / 需改造 / 不适用）。" % txt)
+    want, dev = r.get("want"), r.get("dev")
+    body = head
+    if want and our and dev is not None:
+        body += ("\n换算率 %.2f ＝ 它的条数 ÷ 我方的条数（同义：我方 %d 条按它的粒度折算应有 %.1f 条）。"
+                 "它实际 %d 条，相差 %+d 条，偏离 %+.0f%%。"
+                 % (want / float(our), our, want, mar, int(round(mar - want)), dev * 100))
+    if mar == 0 and our == 0:
+        body += "\n两侧都是 0 条：它这一层没有这个格、我们教材也没有，这一行只是占位。"
+    elif our == 0:
+        body += "\n我方 0 条，没有换算可比。"
+    elif mar == 0:
+        body += "\n它 0 条，没有换算可比。"
+    else:
+        body += "\n它 %d 条对我 %d 条，换算率 %.2f。" % (mar, our, (mar / float(our)) if our else 0)
+    body += "\n徽章「%s」＝" % txt
+    body += VMEAN.get(v, "两侧按同一把尺子折算后的判定。")
+    if v in ("它细得多", "它略细") and want:
+        body += ("\n这不是「我们少了 %d 条内容」：它 %d 条里多数是它把一条拆成多条，"
+                 "真缺口要去课标页看 need。" % (int(round(mar - want)), mar))
+    return body
+
+
+def _rate_tip(s):
+    """「粒度换算率」那枚胶囊的气泡：整块最容易被当成成绩单的数字。"""
+    return ("粒度换算率 %.2f ＝ 它的 %d 条 ÷ 我方的 %d 条。"
+            "它不是分数、也不是覆盖率：>1 说明同一片内容它切得比我方细（它的「一条」比我方小），"
+            "<1 说明我方更细。它只说明两侧条目的单位差多少，用来把两边折算到同一把尺子上，然后才谈「缺 / 更细」。"
+            % (s["rate"], s["n_mar"], s["n_our"]))
+
+
+
 
 def wrap_name(name, limit=26):
     """长 domain 名按 ' & ' 折成两行——SVG 没有自动换行。"""
@@ -222,10 +281,12 @@ def chart(rows):
         else:
             bg, bd, fg = "#fdf8ee", "#e3c489", "#8a5a12"
             txt = "只有它有"
+        A('<g class="bdg"%s>' % tip(_badge_tip(r, txt, v)))
         A('<rect x="%d" y="%d" width="%d" height="22" rx="11" fill="%s" stroke="%s"/>'
           % (BADGE_X, y + 6, BADGE_W, bg, bd))
         A('<text x="%d" y="%d" text-anchor="middle" font-size="11.5" fill="%s">%s</text>'
           % (BADGE_X + BADGE_W / 2, y + 21, fg, txt))
+        A('</g>')
         if r.get("themes") or r.get("dom"):
             # 子集灰字：我这一行 = 下面这些教材主题相加，所以只列数、不画条；
             # 单域的子分支行（初等代数 / 概率论 …）先把它的域名摆出来，读者才知道它对的是哪一格
@@ -340,12 +401,21 @@ def panel_math(s):
     # 不能沿用 K-9 那张表里的「数的表示与位值」，否则读者会以为是位值那一块。
     HS_CN = {"Number": "数系与运算"}
     hs_tbl = "".join(
-        '<tr><td class="d">%s <i>%s</i></td><td>%d</td><td>%d</td></tr>'
-        % (HS_CN.get(d) or M.DOMAIN_CN.get(d, d), d, nn, o)
+        '<tr><td class="d">%s <i>%s</i></td><td%s>%d</td><td%s>%d</td></tr>'
+        % (HS_CN.get(d) or M.DOMAIN_CN.get(d, d), d,
+           tip("「它」＝ Marble 在 %s 域、②G9＋③ 带里的条目数 %d 条"
+               "（起点 14 岁起，含 ② 里的 G9 那一年；上游 topics.json 按起点归段）。" % (d, nn)), nn,
+           tip("「我」＝ 我方人教 A 版 5 册（必修 ＋ 选择性必修）在 %s 域的内容条数 %d 条，"
+               "来自 concepts 层，不是教材页数。" % (d, o)), o)
         for d, nn, o in hs_rows)
-    hs_band = ('<table class="hstb"><thead><tr><th>②G9＋③ 带 · 域</th><th>它</th><th>我</th></tr></thead>'
+    hs_band = ('<table class="hstb"><thead><tr>'
+               '<th%s>②G9＋③ 带 · 域</th><th%s>它</th><th%s>我</th></tr></thead>'
                '<tbody>%s<tr class="sum"><td>合计</td><td>%d</td><td>%d</td></tr></tbody></table>'
-               % (hs_tbl, len(hs), n_hs_our))
+               % (tip("②G9＋③ 带 ＝ ② G7–G9 里起点 14 岁（G9）那一年 ＋ ③ G10–G12 / AP 整段，合起来 14–18 岁。"
+                      "这一带单列成这张窄表，不并进上面的图与换算率——同一把尺子不能同时量两个年龄带。"),
+                  tip("「它」＝ Marble 在这一带、这个域里的条目数。逐条按起点年龄归段：G9 那 22 条算 ②，15–18 岁那 147 条算 ③。"),
+                  tip("「我」＝ 我方在这一带、这个域的内容条数（人教 A 版 5 册：必修两册 ＋ 选择性必修三册）。"),
+                  hs_tbl, len(hs), n_hs_our))
     lede = (
         "这一块不再切学段（小学 / 七–九年级）。同一套 taxonomy、同一个科目，切两段只是换年龄带，"
         "同一个领域在小学段说「它细」、在七–九年级段说「我细」——那是尺子被截成两段，不是两个结论。"
@@ -460,7 +530,7 @@ def panel_math(s):
                ("本项目人教", "18 册 %d 条 + 人教A版 %d 条" % (s["n_our"], n_hs_our)),
                ("学段", "它 3–15 ＋ 14–18 岁 / 我 6–15 ＋ 15–18 岁"),
                ("树的层级", "3 块 / %d 子分支 / %d 行" % (len(list(MT.iter_subs())), n_leaf)),
-               ("粒度换算率", "%.2f" % s["rate"])],
+               ("粒度换算率", "%.2f" % s["rate"], _rate_tip(s))],
         extra=hs_band,
         pill=("↗ 数学结构总图", "math-taxonomy.html", "只看分类、不含任何条数的纯结构页"),
         legend=[("light", "Marble Mathematics"), ("dark", "本项目（人教 18 册）"),
@@ -515,7 +585,7 @@ def panel_sci(s):
         stats=[("Marble Science", "%d 条 / %d 域" % (s["n_mar"], s["n_dom_mar"])),
                ("人教物理 + 化学", "%d 条 / %d 单元" % (s["n_our"], s["n_units"])),
                ("覆盖到的域", "%d 个" % s["n_dom_our"]),
-               ("粒度换算率", "%.2f" % s["rate"])],
+               ("粒度换算率", "%.2f" % s["rate"], _rate_tip(s))],
         legend=[("light", "Marble Science"), ("dark", "人教物理 + 化学（单元目标）")],
         notes=notes)
 
@@ -574,7 +644,7 @@ def panel_hist(s):
                ("人教历史", "%d 册 %d 单元 %d 课" % (s["n_books"], s["n_units"], s["n_our"])),
                ("落空的课", "0 课"),
                ("能比的段", "%d / 6" % s["n_cmp"]),
-               ("粒度换算率", "%.2f" % s["rate"])],
+               ("粒度换算率", "%.2f" % s["rate"], _rate_tip(s))],
         legend=[("light", "Marble History"), ("dark", "人教历史（按课计）")],
         notes=notes)
 
@@ -635,7 +705,7 @@ def panel_chn(s):
         stats=[("Marble English", "%d 条 / %d 域" % (s["n_mar"], s["n_dom_mar"])),
                ("人教语文", "%d 册 %d 单元 %d 条" % (s["n_books"], s["n_units"], s["n_our"])),
                ("小学 / 七至九年级", "%d / %d 条" % (s["n_pri_goals"], s["n_jun_items"])),
-               ("粒度换算率", "%.2f" % s["rate"])],
+               ("粒度换算率", "%.2f" % s["rate"], _rate_tip(s))],
         legend=[("light", "Marble English"), ("dark", "人教语文（单元目标 / 条目）")],
         notes=notes)
 
@@ -740,7 +810,9 @@ for i, s in enumerate(S.SCOPES):
         else ('<span><i style="background:%s"></i>%s</span>'
               % (M_LIGHT if k == "light" else M_DARK, t))
         for k, t in p["legend"]))
-    stat_html = "".join('<li>%s <b>%s</b></li>' % (k, v) for k, v in p["stats"])
+    stat_html = "".join('<li%s>%s <b>%s</b></li>'
+                        % (tip(it[2]) if len(it) > 2 else "", it[0], it[1])
+                        for it in p["stats"])
     if p.get("pill"):
         _t, _href, _tip = p["pill"]
         stat_html += ('<li class="pill"><a href="%s" title="%s">%s</a></li>'
@@ -807,6 +879,12 @@ HTML = """<!DOCTYPE html>
 .stats li.pill{padding:0;border-color:var(--blue-tag);background:var(--blue-soft)}
 .stats li.pill a{display:block;padding:3px 11px;color:var(--blue);font-weight:600}
 .stats li.pill a:hover{background:#dcecf8;border-radius:999px}
+.stats li[data-tip],[data-tip]{cursor:help}
+[data-tip]:hover{text-decoration:underline dotted rgba(11,99,182,.45);text-underline-offset:3px}
+.bdg{cursor:help}
+.tip{position:fixed;z-index:99;max-width:310px;padding:9px 11px;border-radius:6px;
+  background:#1b1b1f;color:#f6f6f8;font:400 12px/1.75 "Microsoft YaHei",sans-serif;
+  white-space:pre-line;box-shadow:0 6px 22px rgba(0,0,0,.22);pointer-events:none}
 .chart{margin:4px 0 4px;overflow-x:auto;overflow-y:hidden}
 .chart svg{display:block;width:100%%;min-width:1000px;height:auto}
 .legend{display:flex;flex-wrap:wrap;gap:18px;margin:12px 0 26px;
@@ -871,7 +949,7 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <div class="col">
   <section class="card" id="compare">
     <h2>五块对照</h2>
-    <p class="sub">一个页签一块：同一个 domain 上下两条，<b>浅蓝 = Marble 条数</b>、<b>深蓝 = 我方条数</b>，条尾数字即条数，右侧徽章是判定</p>
+    <p class="sub">一个页签一块：同一个 domain 上下两条，<b>浅蓝 = Marble 条数</b>、<b>深蓝 = 我方条数</b>，条尾数字即条数，右侧徽章是判定；<b>徽章、条数胶囊、②G9＋③ 带那张小表都能悬停</b>——算式与含义摊在气泡里</p>
     <div class="tabs" role="tablist" aria-label="按对照块切换">%(tabs)s</div>
 %(panels)s
   </section>
@@ -907,6 +985,43 @@ footer a{border-bottom:1px solid var(--blue-tag)}
   });
   var want=(location.search.match(/[?&]s=([a-z-]+)/)||[])[1];
   if(want&&document.getElementById('pn-'+want)) show(want);
+})();
+
+/* 悬停解读（D-768）：把数字背后的算式与含义挂在 [data-tip] / svg g.bdg 上，
+   与 marble-cover.html 同一套：气泡跟鼠标走，右侧不够翻左侧、下方不够翻上方，滚动即收。 */
+(function(){
+  var tip=document.createElement('div');
+  tip.className='tip';
+  tip.style.display='none';
+  document.body.appendChild(tip);
+  function host(el){
+    while(el&&el!==document.body){
+      if(el.getAttribute&&el.getAttribute('data-tip')) return el;
+      el=el.parentNode;
+    }
+    return null;
+  }
+  function show(el,x,y){
+    tip.textContent=el.getAttribute('data-tip');
+    tip.style.display='block';
+    var r=tip.getBoundingClientRect(),w=window.innerWidth,h=window.innerHeight;
+    var left=x+16,top=y+18;
+    if(left+r.width>w-8) left=Math.max(8,x-16-r.width);
+    if(top+r.height>h-8) top=Math.max(8,y-18-r.height);
+    tip.style.left=left+'px';tip.style.top=top+'px';
+  }
+  function hide(){tip.style.display='none';}
+  document.addEventListener('mousemove',function(e){
+    var el=host(e.target);
+    if(el) show(el,e.clientX,e.clientY); else hide();
+  });
+  document.addEventListener('mouseleave',hide);
+  window.addEventListener('scroll',hide,true);
+  document.addEventListener('focusin',function(e){
+    var el=host(e.target);
+    if(el){var b=el.getBoundingClientRect();show(el,b.left,b.bottom+6);}
+  });
+  document.addEventListener('focusout',hide);
 })();
 </script>
 </body>
