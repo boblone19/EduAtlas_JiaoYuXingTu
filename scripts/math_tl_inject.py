@@ -16,6 +16,7 @@ import argparse
 import json
 import re
 import sys
+from html import escape as html_esc
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,6 +26,7 @@ import section_page as sp  # noqa: E402
 
 FIG_RE = re.compile(r"<figure\b[^>]*>.*?</figure>", re.S | re.I)
 ALT_RE = re.compile(r'<img\b[^>]*?\balt="([^"]*)"', re.I)
+SRC_RE = re.compile(r'<img\b[^>]*?\bsrc="([^"]*)"', re.I)
 HEAD_RE = re.compile(r"</head>", re.I)
 BODY_RE = re.compile(r"</body>", re.I)
 CSS_ID = 'id="math-tl-css"'
@@ -75,9 +77,37 @@ COPY_JS = r"""
 """
 
 
-def inject_file(path: Path, pages: dict, apply: bool) -> tuple[int, int, int, bool]:
+def render_tl(pg: dict) -> str:
+    """与 section_page.text_layer 同构，但直接吃一个 page rec。
+
+    用于按 <img src> 文件名命中的 figs（g4a 的 alt 页码与实际页错位、g3 区域图无页码 alt），
+    这样不必信任 alt 里的「第 N 页」。
+    """
+    out = []
+    for ln in pg.get("lines", []):
+        for r in ln.get("runs", []):
+            if r.get("k") == "folio" or not r["t"].strip():
+                continue
+            txt, bad = r["t"], ""
+            if r.get("k") == "pinyin" and r.get("p"):
+                txt = r["p"]
+                if r.get("ps") == "bad":
+                    bad = ' data-bad="1"'
+            fs = round(r.get("sw", r["s"] * 0.735) * 100, 2)
+            out.append(
+                f'<i data-k="{r["k"]}"{bad} data-w="{r["w"] * 100:.2f}" '
+                f'style="left:{r["x"] * 100:.2f}%;top:{r["y"] * 100:.2f}%;'
+                f'width:{r["w"] * 100:.2f}%;height:{r["h"] * 100:.2f}%;'
+                f'font-size:{fs}cqw"><b>{html_esc(txt)}</b></i>'
+            )
+    if not out:
+        return ""
+    return '<span class="tl" aria-hidden="true">' + "".join(out) + "</span>"
+
+
+def inject_file(path: Path, pages: dict, figs: dict, apply: bool) -> tuple[int, int, int, bool]:
     html = path.read_text(encoding="utf-8")
-    sp._TL["pages"] = pages  # text_layer() 读这个全局
+    sp._TL["pages"] = pages  # 回退路径 text_layer() 读这个全局
     n_fig = n_hit = n_skip = 0
 
     def repl(m: re.Match) -> str:
@@ -88,11 +118,15 @@ def inject_file(path: Path, pages: dict, apply: bool) -> tuple[int, int, int, bo
         if "has-tl" in open_tag:
             n_skip += 1
             return fig
-        am = ALT_RE.search(fig)
-        if not am:
-            n_skip += 1
-            return fig
-        tl = sp.text_layer(am.group(1))
+        # 优先按图片文件名命中 figs（坐标来自实际裁图页，不受 alt 页码错误影响）；
+        # 命中不到再回退 alt「第 N 页」→ pages（前 4 册与页码正确的册走这条）。
+        sm = SRC_RE.search(fig)
+        stem = Path(sm.group(1)).stem if sm else ""
+        tl = render_tl(figs[stem]) if stem and stem in figs else ""
+        if not tl:
+            am = ALT_RE.search(fig)
+            if am:
+                tl = sp.text_layer(am.group(1))
         if not tl:
             n_skip += 1
             return fig
@@ -134,7 +168,9 @@ def main() -> None:
     book = json.loads((ROOT / "data/sections" / f"{args.book}.json").read_text(encoding="utf-8"))
     out_dir = ROOT / book.get("out_dir", f"output/web/prim/math/{args.book}")
     tl_p = ROOT / "data/derived/math" / args.book / "pages_text.json"
-    pages = json.loads(tl_p.read_text(encoding="utf-8")).get("pages", {})
+    tl_data = json.loads(tl_p.read_text(encoding="utf-8"))
+    pages = tl_data.get("pages", {})
+    figs = tl_data.get("figs", {})
 
     if args.only:
         files = [out_dir / f"{args.book}-{args.only.replace('.', '-')}.html"]
@@ -145,7 +181,7 @@ def main() -> None:
         if not f.exists():
             print("缺失文件：", f)
             continue
-        nf, nh, ns, changed = inject_file(f, pages, args.apply)
+        nf, nh, ns, changed = inject_file(f, pages, figs, args.apply)
         mode = "APPLY" if args.apply and changed else ("would-change" if changed else "unchanged")
         print(f"  {f.name}: figure={nf} 注入={nh} 跳过={ns} [{mode}]")
 

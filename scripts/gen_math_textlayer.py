@@ -159,17 +159,34 @@ def main() -> None:
     pdf = pdf_for(args.book)
     doc = pymupdf.open(pdf)
     pages: dict[str, dict] = {}
+    figs: dict[str, dict] = {}
+    # 同一印刷页被多张区域图共享时（g3 区域裁图），pages 按页码会互相覆盖；
+    # 这类册只走 figs（按图片文件名）。先统计每页 crop 数。
+    page_count: dict = {}
+    for c in crops:
+        if c.get("page") is not None:
+            page_count[c["page"]] = page_count.get(c["page"], 0) + 1
     tot_chars = tot_drop = tot_dup = 0
     for crop in crops:
-        page = doc[crop["pdf"] - 1]
+        pdf_no = crop.get("pdf")
+        if not pdf_no and crop.get("page") is not None:
+            pdf_no = crop["page"] + 5  # 全套 PDF 印刷页→PDF 页偏移 +5（g3b 旧 crops 无 pdf）
+        page = doc[pdf_no - 1]
         rec, n, drop, dup = build_page(page, crop)
-        pages[str(crop["page"])] = rec
+        if crop.get("page") is not None and page_count[crop["page"]] == 1:
+            pages[str(crop["page"])] = rec
+        out_name = crop.get("out")
+        if out_name:
+            figs[Path(out_name).stem] = rec
         tot_chars += n
         tot_drop += drop
         tot_dup += dup
-        print(f"  p{crop['page']:>3} pdf{crop['pdf']:>3} "
-              f"lines={len(rec['lines']):3d} chars={n:4d} dropSpan={drop} dup={dup}")
-    print(f"合计 {len(crops)} 页，字符 {tot_chars}，丢弃 span {tot_drop}，去重 {tot_dup}")
+        pg = crop.get("page", "-")
+        print(f"  p{str(pg):>3} pdf{pdf_no:>3} "
+              f"lines={len(rec['lines']):3d} chars={n:4d} dropSpan={drop} dup={dup}"
+              + (f" fig={Path(out_name).stem}" if out_name else ""))
+    print(f"合计 {len(crops)} 图，字符 {tot_chars}，丢弃 span {tot_drop}，去重 {tot_dup}；"
+          f"pages={len(pages)} figs={len(figs)}")
 
     if args.report:
         return
@@ -179,17 +196,21 @@ def main() -> None:
     data = {
         "book": args.book,
         "pages": {},
+        "figs": {},
         "pdf": str(pdf.relative_to(ROOT)).replace("\\", "/"),
         "off": 5,
         "box": [0, 28, 522, 696],
         "source": f"data/sections/{args.book}.crops.json",
     }
     if out_p.exists():
-        data["pages"] = json.loads(out_p.read_text(encoding="utf-8")).get("pages", {})
+        old = json.loads(out_p.read_text(encoding="utf-8"))
+        data["pages"] = old.get("pages", {})
+        data["figs"] = old.get("figs", {})
     data["pages"].update(pages)
+    data["figs"].update(figs)
     with open(out_p, "w", encoding="utf-8", newline="\n") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
-    print("写出", out_p.relative_to(ROOT), "pages=", len(data["pages"]))
+    print("写出", out_p.relative_to(ROOT), "pages=", len(data["pages"]), "figs=", len(data["figs"]))
 
 
 if __name__ == "__main__":
