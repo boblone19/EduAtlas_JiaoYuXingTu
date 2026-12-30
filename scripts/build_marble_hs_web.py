@@ -136,6 +136,15 @@ EXTRA_CSS = """
 
 /* —— D-780：簇摘要 / 教法 / 课标对位账本 —— */
 .clu { margin: 16px 0 6px; }
+/* 一层数据的组标题：上游基础层 / 本项目扩展层，各自带着下面的折叠条或 tab */
+.grp-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px;
+  margin: 20px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.grp-h b { font-size: 14.5px; color: #2f6b74; letter-spacing: .2px; }
+.grp-h span { font-size: 12px; color: var(--muted); }
+/* 14–18 岁没有独立条目的域：不硬凑段摘要，写清内容去了哪个域 */
+.clucard.gone { background: #faf9f6; border-style: dashed; }
+.clucard.gone h4 span { color: #a08a6a; }
+.clucard.gone p { font-size: 12.4px; line-height: 1.78; color: #55504a; margin: 5px 0 0; }
 /* 同一批条目的两种视法：radio 切换，零 JS（id 固定 mathview-0/1，只在数学段出现一次） */
 .vtabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 4px; }
 .vtabs > input { display: none; }
@@ -228,14 +237,30 @@ CUR_N = {
 }
 
 
-def clu_block(clusters):
+# 12 个域里，14–18 岁这一段没有独立条目的那几个，内容去哪了（按 Marble 自己的收口位置写，不硬凑段摘要）
+DOM_GONE = {
+    "Measurement": "上游在这个域 13 岁收口；高中的度量内容并进 Algebra（速率、单位与量纲）和 Geometry（面积与体积分）",
+    "Fractions": "上游在这个域 13 岁收口；高中的分数内容并进 Number Representation（有理数、有理指数）和 Algebra（有理式）",
+    "Multiplication & Division": "上游在这个域 13 岁收口；高中的乘除内容并进 Algebra（多项式、矩阵运算）",
+    "Addition & Subtraction": "上游在这个域 13 岁收口；高中的加减内容并进 Algebra（多项式与有理式加减）",
+    "Counting & Cardinality": "上游在这个域 12 岁收口；高中的计数内容并进 Probability（计数原理、排列组合）",
+    "Ratio & Proportion": "上游在这个域 14 岁收口；高中的比例内容并进 Algebra（变化率、相关变化率、百分率与比例推理）",
+}
+
+
+def clu_block(clusters, all_domains):
     by_dom = {}
     for c in clusters:
         by_dom.setdefault(c["domain"], []).append(c)
     order = sorted(by_dom, key=lambda d: -sum(x["topicCount"] for x in by_dom[d]))
+    order += [d for d in all_domains if d not in by_dom]
     cards = []
     for dom in order:
-        rows = sorted(by_dom[dom], key=lambda x: x["ageRangeStart"])
+        rows = sorted(by_dom.get(dom, []), key=lambda x: x["ageRangeStart"])
+        if not rows:
+            cards.append('<div class="clucard gone"><h4>%s<span>14–18 岁无独立条目</span></h4>'
+                         '<p>%s</p></div>' % (E(DOMCN.get(dom, dom)), E(DOM_GONE.get(dom, ""))))
+            continue
         n = sum(x["topicCount"] for x in rows)
         dts = []
         for c in rows:
@@ -243,14 +268,15 @@ def clu_block(clusters):
                        % (c["gradeBand"], c["ageRangeStart"], c["ageRangeStart"] + 1,
                           c["topicCount"], c["summary"]))
         cards.append('<div class="clucard"><h4>%s<span>%d 条 / %d 个 Grade 段</span></h4><dl>%s</dl></div>'
-                     % (DOMCN.get(dom, dom), n, len(rows), "".join(dts)))
+                     % (E(DOMCN.get(dom, dom)), n, len(rows), "".join(dts)))
+    nseg = len(clusters)
     return """<div class="clu">
-  <h3>G9–G12 ＋ 大学预科（14–18 岁）按域看：每个 Grade 段的孩子在学什么、难在哪</h3>
-  <p>这一栏不含逐条卡，是同一批 169 条的另一种读法：按「域 × 起点 Grade」切成 21 段，
-     每段一两句讲清这一段在学什么、坎在哪。上游只编到 15 岁，这 21 段是本项目按同一条口径自写的，不是译文。
-     14–18 岁这一段只落在其中 6 个域上（其余域上游没有这一段、也没有补），所以下面只有 6 张域卡。</p>
+  <h3>每个 Grade 段的孩子在学什么、难在哪</h3>
+  <p>这一栏不含逐条卡，是同一批 169 条的另一种读法：按「域 × 起点 Grade」切成 %d 段，
+     每段一两句讲清这一段在学什么、坎在哪。上游只编到 15 岁，这 %d 段是本项目按同一条口径自写的，不是译文。
+     %d 个域都列在这里：有独立条目的给段摘要，没有的那几个写明内容并去了哪个域——不硬凑空段。</p>
   <div class="clugrid">%s</div>
-</div>""" % "\n".join(cards)
+</div>""" % (nseg, nseg, len(order), "\n".join(cards))
 
 
 def vtabs(uid, views):
@@ -349,6 +375,11 @@ def ext_card(t, pre, trd=None, zh=None):
              E(t["description"]), preline, cts, trd or "")
 
 
+def grp_head(title, note=""):
+    """一层数据的组标题：把「上游基础层」和「本项目扩展层」显式分开，让下面的 tab／折叠条有归属。"""
+    return '<div class="grp-h"><b>%s</b>%s</div>' % (E(title), ('<span>%s</span>' % E(note)) if note else "")
+
+
 def band_block(title, note, cards, open_it=False):
     return """<details class="band"%s>
   <summary>%s<em>%s</em></summary>
@@ -396,15 +427,15 @@ def main():
         n_base_all += len(bts)
         n_ext_all += ext_tot
 
-        # 科头
+        # 科头（条数交给下面两个组标题，这里只说域、年龄与接续位置，不重复）
         ages = sorted({t["ageRangeStart"] for t in bts})
         doms = sorted({t["domain"] for t in bts})
-        meta_bits = ["上游基础层 <b>%d</b> 条（PreK–G8 四段按起点归 · %d 个域 · %d–%d 岁）"
-                     % (len(bts), len(doms), min(ages), max(t["ageRangeEnd"] for t in bts))] if bts else []
+        meta_bits = ["%d 个域 · 起点 %d–%d 岁 · 条目终点到 %d 岁"
+                     % (len(doms), min(ages), max(ages), max(t["ageRangeEnd"] for t in bts))] if bts else []
         if cfgs:
-            meta_bits.append("本项目扩展层 <b>%d</b> 条（14–18 岁）" % ext_tot)
+            meta_bits.append("上游断在这里，本项目把 14–18 岁接下去")
         else:
-            meta_bits.append("扩展层：上游到此为止，没有 14–18 岁主题")
+            meta_bits.append("上游到此为止，没有 14–18 岁主题")
         meta = " · ".join(meta_bits)
         if anchor_note:
             meta += "<br>锚点来源：" + anchor_note
@@ -414,7 +445,10 @@ def main():
 
         blocks = []
 
-        # ① 基础层：按起点年龄归段，段名写 Grade（年龄只在副标题里出现）
+        # 组一：上游基础层（PreK–G8 四段）
+        if bts:
+            blocks.append(grp_head("上游基础层 · PreK–G8 · %d 条" % len(bts),
+                                   "按条目起点归段，同一条会横跨两三段；年龄只写在每段副标题里"))
         for lo, hi, grade in BANDS:
             grp = [t for t in bts if lo <= t["ageRangeStart"] <= hi]
             if not grp:
@@ -428,7 +462,7 @@ def main():
             blocks.append(band_block("%s · %d 条" % (grade, len(grp)),
                                      "起点 %d–%d 岁 · 段内条目最晚读到 %d 岁" % (lo, hi, end), cards))
 
-        # ② 扩展层：一门科可能有多个 cfg（Science 的物理/化学/生物）
+        # 组二：扩展层（G9–G12 ＋ 大学预科）；一门科可能有多个 cfg（Science 的物理/化学/生物）
         ext_blocks = []
         ext_n = 0
         for c in cfgs:
@@ -452,16 +486,22 @@ def main():
             ext_n += len(topics)
             label_cn = c["title"].replace(" Grade 9-12", "")
             label_cn = SUBJCN.get(label_cn, label_cn)
-            head = ("G9–G12 ＋ 大学预科 · %d 条" % len(topics)) if subj == "Mathematics" \
-                else "G9–G12 ＋ 大学预科 · %s · %d 条" % (label_cn, len(topics))
-            ext_blocks.append(band_block(head, "14–18 岁 · 本项目扩展层（上游没有这一段，按同一套字段补的）", cards))
+            head = "逐条卡 · %d 条" % len(topics) if subj == "Mathematics" \
+                else "逐条卡 · %s · %d 条" % (label_cn, len(topics))
+            ext_blocks.append(band_block(head, "14–18 岁 · 上游没有这一段，按同一套字段补的", cards))
 
-        # ③ 数学：同一批 169 条给两种视法——逐条摊卡 / 按域看每段要过哪道坎，tab 切换
+        if cfgs:
+            blocks.append(grp_head("本项目扩展层 · G9–G12 ＋ 大学预科 · 14–18 岁 · %d 条" % ext_n,
+                                   "Marble 上游到这里就断了；这一段按同一条数据口径接上，锚点换成公开预科大纲的单元编号"))
+
+        # 组二里数学能切两种视法：逐条摊卡 / 按域看每段要过哪道坎
         if subj == "Mathematics" and ext_blocks:
-            ndom = len({c["domain"] for c in CLU["clusters"]})
+            alldoms = sorted({t["domain"] for t in bts},
+                             key=lambda d: -sum(1 for t in bts if t["domain"] == d))
             blocks.append(vtabs("mathview", [
                 ("按条目看 · %d 条" % ext_n, "".join(ext_blocks)),
-                ("按域看 · %d 个域 / %d 段摘要" % (ndom, len(CLU["clusters"])), clu_block(CLU["clusters"])),
+                ("按域看 · %d 个域 / %d 段摘要" % (len(alldoms), len(CLU["clusters"])),
+                 clu_block(CLU["clusters"], alldoms)),
             ]))
         else:
             blocks.extend(ext_blocks)
