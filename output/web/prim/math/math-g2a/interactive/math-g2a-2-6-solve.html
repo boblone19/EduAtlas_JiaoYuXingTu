@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>解决问题（乘法与加法辨析）· 互动课件（二年级上册 2.6）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>2.6 解决问题 · 乘法与加法辨析互动课件</h1>
+ <div class="sub">人教版二年级上册 · 第二单元 1～6 的表内乘法（教材第 25–26 页）｜ 同样有 4 和 5：求“几个几”用乘法，求“两部分合起来”用加法；先画图、选对条件再列式</div></div>
+ <div class="crumb">配套节页：《2.6 解决问题》（二年级上册） ｜ 桌子图与文具店情境，纸面练习保留</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 二年级上册 · 2.6 解决问题（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw,dash){const o={x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5};if(dash)o["stroke-dasharray"]=dash;return el("rect",o,p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const dis=!!o.dis;const g=el("g",{"data-act":act,style:"cursor:"+(dis?"default":"pointer")},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);if(dis)g.setAttribute("data-dis","1");rc(g,x,y,w,h,9,dis?"#f1f5f9":(on?"#0d9488":"#fff"),dis?"#e2e8f0":(on?"#0d9488":"#5eead4"),1.6);tx(g,x+w/2,y+h/2+(o.fs||14)/2-1,label,{"font-size":o.fs||14,"font-weight":700,fill:dis?"#94a3b8":(on?"#fff":"#0f766e"),"text-anchor":"middle"});return g;}
+const STEPS=[
+ {tab:"1 题(1) 几个几",title:"4 排桌子，每排 5 张：5×4=20",pill:"乘法",desc:"有 4 排，每排都是 5 张，求一共多少张，就是求 4 个 5 是多少。",tips:"每份同样多、有几份，求总数用乘法：5×4=20（张）。",ruleTitle:"求“几个几”用乘法",rule:"4 排 × 每排 5 张：5+5+5+5=20，5×4=20（张）。",scope:"对应教材第 25 页例 5 第（1）题。",cap:["4排","每排5张","4个5→5×4"]},
+ {tab:"2 题(2) 合并",title:"一排 4 张、另一排 5 张：4+5=9",pill:"加法",desc:"只有两排，一排 4 张、另一排 5 张，两排不一样多，求总数是把 4 和 5 合起来。",tips:"两部分不一样多，求合起来是多少用加法：4+5=9（张）。",ruleTitle:"求“两部分合并”用加法",rule:"一排 4 张、一排 5 张：4+5=9（张），不能用 5×4。",scope:"对应教材第 25 页例 5 第（2）题。",cap:["两排","4张和5张","合并→4+5"]},
+ {tab:"3 比一比/选条件",title:"先画图分清，再选有用条件",pill:"辨析",desc:"两题都有 4 和 5，算法不同；买笔袋时还要从多个价格里选出有用的条件。",tips:"画图能看出是“几个几”还是“两部分合并”；选条件时只留与问题有关的。",ruleTitle:"画图 + 选条件",rule:"4 个 5 用乘法、4 和 5 合并用加法；3 个笔袋每个 6 元：6×3=18（元）。",scope:"对应教材第 25–26 页例 5、例 6。",cap:["画图分辨","选对条件","列式检验"]},
+ {tab:"4 随堂核对",title:"随堂核对（4 题）",pill:"练习",desc:"完成 4 道小题，答完显示得分与讲解。",tips:"先想是“几个几”还是“两部分合并”，再列式。",ruleTitle:"核对要点",rule:"同样的数字 4 和 5，结构不同，算法就不同。",scope:"对应本节日与练习，纸面练习保留。",cap:["会画图","会辨别","会列式"]}
+];
+const QUIZ=[
+ {q:"有 4 排桌子，每排 5 张，一共有多少张？",opts:["20","9","4+5"],ans:0,why:"每排同样多，是 4 个 5，5×4=20（张）。"},
+ {q:"有两排桌子，一排 4 张，另一排 5 张，一共有多少张？",opts:["20","9","5×4"],ans:1,why:"两排不一样多，把 4 和 5 合起来，4+5=9（张）。"},
+ {q:"“4 排桌子，每排 5 张”求总数，应该用（ ）。",opts:["加法 4+5","乘法 5×4","减法"],ans:1,why:"这是求 4 个 5 是多少，用乘法。"},
+ {q:"买 3 个笔袋，每个 6 元，一共多少元？",opts:["18","9","15"],ans:0,why:"3 个 6 元，6×3=18（元）；要选笔袋 6 元这个条件。"}
+];
+const state={step:0,k0:0,k1:0,m2:0,k2:0,score:0,picks:{}};
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title,{"font-size":21,"font-weight":700});}
+function stem(g,t,step){rc(g,60,222,544,34,10,"#fff","#99f6e4",1.5);tx(g,78,245,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});if(step){btn(g,430,225,88,28,step.k>=step.max?"已完成":"下一步",step.next,null,false,{fs:13,dis:step.k>=step.max});btn(g,524,225,36,28,"重置",step.reset,null,false,{fs:13});}}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*17:567,l,{"font-size":14,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function msg(g,t,ok){rc(g,60,484,544,38,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);tx(g,332,509,t,{"font-size":14.5,"font-weight":900,"text-anchor":"middle",fill:ok?"#166534":"#0f766e"});}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function capList(g,kx,ky,caps,on){rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);caps.forEach((c,i)=>{const y=ky+92+i*72;const active=i===on;el("circle",{cx:kx+38,cy:y-5,r:11,fill:active?"#0d9488":"#ccfbf1"},g);tx(g,kx+38,y,String(i+1),{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:active?"#fff":"#0f766e"});wt(g,c,kx+58,y-12,196,18,12.5,active?"#0f766e":"#64748b");});}
+function table(g,x,y,w,h,hl){rc(g,x,y,w,h,6,hl?"#99f6e4":"#dbeafe",hl?"#0d9488":"#3b82f6",hl?2.4:1.3);}
+/* Tab1 4×5 */
+function d0(g){
+ const k=state.k0,NW=52,NG=14,GX=170,NH=22,RG=12,Y0=312;
+ stem(g,"4 排桌子，每排 5 张，一共多少张？",{next:"next0",reset:"reset0",k,max:3});
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ for(let r=0;r<4;r++){
+  const y=Y0+r*(NH+RG);
+  tx(g,156,y+16,"第"+(r+1)+"排",{"font-size":12,"font-weight":700,"text-anchor":"end",fill:"#64748b"});
+  for(let c=0;c<5;c++)table(g,GX+c*(NW+NG),y,NW,NH,k>=1&&r===0);
+ }
+ if(k>=1){tx(g,500,328,"每排",{"font-size":13,"font-weight":800,fill:"#0f766e"});tx(g,500,348,"5 张",{"font-size":15,"font-weight":900,fill:"#0f766e"});tx(g,500,372,"有 4 排",{"font-size":12.5,"font-weight":700,fill:"#64748b"});}
+ msg(g,k===0?"先看图：有 4 排，每排 5 张。":(k===1?"每排同样多，都是 5 张，也就是 4 个 5。":(k===2?"连加：5+5+5+5=20。":"求 4 个 5，用乘法：5×4=20（张）。")),k>=3);
+ const {kx,ky}=ctrl(g,"几个几");capList(g,kx,ky,STEPS[0].cap,Math.min(k,2));
+ bar(g,"每份同样多、有 4 份，求总数用乘法。",true);
+}
+/* Tab2 一排4一排5 */
+function d1(g){
+ const k=state.k1,NW=52,NG=14,GX=190,NH=22,Y1=332,Y2=392;
+ stem(g,"两排桌子，一排 4 张、另一排 5 张，一共多少张？",{next:"next1",reset:"reset1",k,max:3});
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ if(k>=2)rc(g,128,316,396,118,12,"none","#0d9488",1.8,"7 5");
+ tx(g,178,Y1+16,"第一排",{"font-size":12,"font-weight":700,"text-anchor":"end",fill:"#64748b"});
+ for(let c=0;c<4;c++)table(g,GX+c*(NW+NG),Y1,NW,NH,k>=1);
+ tx(g,178,Y2+16,"第二排",{"font-size":12,"font-weight":700,"text-anchor":"end",fill:"#64748b"});
+ for(let c=0;c<5;c++)table(g,GX+c*(NW+NG),Y2,NW,NH,k>=1);
+ if(k>=1){tx(g,462,Y1+16,"4 张",{"font-size":14,"font-weight":900,fill:"#0f766e"});tx(g,528,Y2+16,"5 张",{"font-size":14,"font-weight":900,fill:"#b45309"});}
+ if(k>=2)tx(g,348,452,"两部分不一样多，合起来",{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ msg(g,k===0?"两排桌子，数量不一样。":(k===1?"第一排 4 张，第二排 5 张。":(k===2?"把 4 张和 5 张合起来。":"4+5=9（张），一共 9 张。")),k>=3);
+ const {kx,ky}=ctrl(g,"两部分合并");capList(g,kx,ky,STEPS[1].cap,Math.min(k,2));
+ bar(g,"两部分不一样多，求合起来用加法，不能用乘法。",true);
+}
+/* Tab3 辨析 + 选条件 */
+function d2(g){
+ const m=state.m2,k=state.k2;
+ stem(g,"比一比，再选有用的条件",{next:"next2",reset:"reset2",k,max:3});
+ btn(g,60,262,150,28,"比一比","m2",0,m===0,{fs:13});
+ btn(g,218,262,150,28,"买笔袋选条件","m2",1,m===1,{fs:13});
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ if(m===0){
+  rc(g,82,312,216,112,12,"#f0fdfa","#5eead4",1.6);
+  tx(g,190,338,"4 排，每排 5 张",{"font-size":13.5,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+  tx(g,190,366,"4 个 5",{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:"#374151"});
+  tx(g,190,400,"5×4=20（张）",{"font-size":20,"font-weight":900,"text-anchor":"middle",fill:"#15803d"});
+  rc(g,358,312,216,112,12,"#fffbeb","#fcd34d",1.6);
+  tx(g,466,338,"一排 4 张、一排 5 张",{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:"#92400e"});
+  tx(g,466,366,"4 和 5 合并",{"font-size":15,"font-weight":800,"text-anchor":"middle",fill:"#374151"});
+  tx(g,466,400,"4+5=9（张）",{"font-size":20,"font-weight":900,"text-anchor":"middle",fill:"#b45309"});
+  if(k>=2)tx(g,332,452,"先画图，分清“几个几”还是“合并”",{"font-size":13.5,"font-weight":900,"text-anchor":"middle",fill:"#15803d"});
+  msg(g,k===0?"第一题：每份同样多，求几个几。":(k===1?"第二题：两部分不同，求合并。":"都有 4 和 5，算法却不同。"),k>=2);
+ }else{
+  const items=[{n:"笔袋",p:"6 元",key:true},{n:"橡皮",p:"2 元",key:false},{n:"日记本",p:"5 元",key:false},{n:"自动铅笔",p:"3 元",key:false}];
+  const cw=122,cg=10,x0=68,y0=310;
+  items.forEach((it,i)=>{
+   const x=x0+i*(cw+cg);const hot=k>=1&&it.key;const dim=k>=1&&!it.key;
+   rc(g,x,y0,cw,58,10,dim?"#f8fafc":(hot?"#f0fdfa":"#fff"),dim?"#e5e7eb":(hot?"#0d9488":"#cbd5e1"),hot?2.4:1.5);
+   tx(g,x+cw/2,y0+23,it.n,{"font-size":12.5,"font-weight":800,"text-anchor":"middle",fill:dim?"#cbd5e1":"#374151"});
+   tx(g,x+cw/2,y0+47,it.p,{"font-size":19,"font-weight":900,"text-anchor":"middle",fill:dim?"#cbd5e1":(hot?"#15803d":"#0f766e")});
+  });
+  if(k>=2){
+   for(let i=0;i<3;i++){const x=144+i*128;rc(g,x,386,120,32,8,"#ffedd5","#fb923c",1.5);tx(g,x+60,408,"6 元",{"font-size":15,"font-weight":900,"text-anchor":"middle",fill:"#9a3412"});}
+   tx(g,332,438,"3 个 6 元",{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:"#92400e"});
+  }
+  msg(g,k===0?"问题：买 3 个笔袋，一共多少元？":(k===1?"只选笔袋 6 元/个，其他价格用不上。":(k===2?"3 个 6 元：6+6+6=18。":"6×3=18（元），一共 18 元。")),k>=3);
+ }
+ const {kx,ky}=ctrl(g,"辨析");capList(g,kx,ky,STEPS[2].cap,Math.min(k,2));
+ bar(g,"画图分辨结构，选对与问题有关的条件。",true);
+}
+function draw(g,i){card(g);if(i===0)d0(g);else if(i===1)d1(g);else if(i===2)d2(g);else d3(g);}
+function d3(g){
+ stem(g,"随堂核对在下方，答完看得分");
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ tx(g,332,372,"请向下滚动，完成 4 道小题",{"font-size":18,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ tx(g,332,404,"先分清“几个几”还是“合并”。",{"font-size":14,"text-anchor":"middle",fill:"#64748b"});
+ msg(g,"画图是个好办法。",true);
+ const {kx,ky}=ctrl(g,"核对");capList(g,kx,ky,STEPS[3].cap,0);
+ bar(g,"做完后可切回前三个标签再摆一摆。",true);
+}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.dataset.dis==="1")return;const a=b.dataset.act;
+ if(a==="next0"){if(state.k0<3){state.k0++;render();}}
+ else if(a==="reset0"){state.k0=0;render();}
+ else if(a==="next1"){if(state.k1<3){state.k1++;render();}}
+ else if(a==="reset1"){state.k1=0;render();}
+ else if(a==="next2"){if(state.k2<3){state.k2++;render();}}
+ else if(a==="reset2"){state.k2=0;render();}
+ else if(a==="m2"){state.m2=Number(b.dataset.val);state.k2=0;render();}
+});
+render();
+</script>
+</body>
+</html>
