@@ -330,7 +330,7 @@ A("三段按 6＋3＋3 切，条目**按起点归段**：① PreK–G6（3–11 
   "③ G10–G12 / AP（15–18 岁）。页面② 融合显示（基础池 34 ＋ 自建 22 ＝ 56）、③ 只写 G10–G12 / AP，"
   "不点「自建」；账仍是 480 ＋ 56 ＋ 147 ＝ 683，底账 480 ＋ 34 ＋ 22 ＋ 147 ＝ 683。")
 A("")
-A("**百分比的分母**（甲案起页面拆成三张表，每个百分比后面都印 `(分子/分母)`）："
+A("**百分比的分母**（页面是一张 8 列表：格子里印 `(分子/分母)`，鼠标悬停还会给出这一格的算式与含义）："
   "「覆盖 / 概念化」的分母是该子分支的上游全池（全表 **514** 条，含起点落在 ② 的 34 条）；"
   "「该带覆盖」的分母是该子分支在 14–18 岁段**有四态判定**的条数（全表 **169** 条）——"
   "所以表里「②＋③」与「四态之和」不相等是正常的，② 里有一批上游池条目本来就没有四态。")
@@ -644,33 +644,73 @@ def _pc(a, b):
     return '%.0f%%<i>（%d/%d）</i>' % (a * 100.0 / b, a, b)
 
 
-# ---- 表 1 · 条数分布：只回答「各年龄段各有多少条」，不带百分比 ----
-def _html_t0(sn):
-    rows, hrows = SUB_ROWS.get(sn, []), HS_BY_SUB.get(sn, [])
-    a = len(_band_items(rows, 0))
-    b = len(_band_items(rows, 1)) + len(_band_hs(hrows, 1))
-    c = len(_band_hs(hrows, 2))
-    return ('<tr>%s<td class="ct">%d</td><td class="ct">%d</td><td class="ct">%d</td>'
-            '<td class="ct sum">%d</td></tr>' % (_name_cell(sn), a, b, c, a + b + c))
+def _tip_cover(c, n):
+    """悬停解读：把这一格的算式和差额写成人话。"""
+    if not n:
+        return "这一子分支在上游没有条目"
+    cov = c["has"] + c["form"]
+    extra = "（另 %d 条学前有：教材不编，但《指南》里有）" % c["guide"] if c["guide"] else ""
+    return ("覆盖 %.0f%%＝（有 %d ＋ 形有 %d）÷ 全池 %d 条\n"
+            "说的是「教材讲到没有」；讲的 %d 条里有 %d 条只是讲过、没编成概念\n"
+            "没讲到的 %d 条：教材与《指南》都不列%s"
+            % (cov * 100.0 / n, c["has"], c["form"], n, cov, c["form"], c["none"], extra))
 
 
-# ---- 表 2 · 基础池（上游 514 条）：四态与两个率，分母＝该子分支上游全池 ----
-def _html_t1(sn):
-    a = agg(SUB_ROWS.get(sn, []))
-    if not a:
-        return ('<tr>%s<td class="ct">—</td><td class="ct">—</td><td class="ct">—</td>'
-                '<td class="ct">—</td><td class="ct">—</td><td class="ct">—</td>'
-                '<td class="ct">—</td></tr>' % _name_cell(sn))
-    c, n = a["cnt"], a["n"]
-    return ('<tr>%s<td class="ct">%d</td><td class="ct">%d</td><td class="ct">%d</td>'
-            '<td class="ct">%d</td><td class="ct">%d</td><td class="ct">%s</td>'
-            '<td class="ct">%s</td></tr>'
-            % (_name_cell(sn), n, c["has"], c["form"], c["guide"], c["none"],
-               _pc(c["has"] + c["form"], n), _pc(c["has"], n)))
+def _tip_concept(c, n):
+    if not n:
+        return "这一子分支在上游没有条目"
+    gap = n - c["has"]
+    return ("概念化 %.0f%%＝有 %d ÷ 全池 %d 条\n"
+            "说的是「我方概念层编到没有」\n"
+            "差的 %d 条＝形有 %d 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 %d 条"
+            % (c["has"] * 100.0 / n, c["has"], n, gap, c["form"], c["none"]))
+
+
+def _tip_four(hc, tot, nmid):
+    if not tot:
+        return "这一子分支在 14–18 岁段没有条目"
+    if nmid == tot:
+        extra = "②＋③ 正好也是 %d 条，和这 %d 条一一对上" % (nmid, tot)
+    else:
+        extra = ("②＋③ 是 %d 条，比 %d 多出来的 %d 条是上游池条目"
+                 "（起点在小学、一路教到七至九年级），本来就没有四态" % (nmid, tot, nmid - tot))
+    return ("四态合计 %d 条（有 ＋ 形有 ＋ 已编 ＋ 无）\n"
+            "有 %d＝我方概念层有这条｜形有 %d＝教材有内容、概念层空｜"
+            "已编 %d＝我方七–九年级那几册已编过｜无 %d＝两边都不列\n%s"
+            % (tot, hc["has"], hc["form"], hc["junior"], hc["none"], extra))
+
+
+def _tip_band(tot, hc, verdict, nmid):
+    if not tot:
+        return "这一子分支在 14–18 岁段没有条目"
+    cov = hc["has"] + hc["form"]
+    if nmid == tot:
+        extra = "分母就是这一子分支在 14–18 岁的全部 %d 条" % tot
+    else:
+        extra = ("分母不是 ②＋③ 的 %d 条——② 里有上游池条目，本来没有四态"
+                 "（这批 %d 条没有判定结果）" % (nmid, nmid - tot))
+    return ("该带覆盖 %.0f%%＝（有 %d ＋ 形有 %d）÷ 有判定的 %d 条\n%s\n读数：%s"
+            % (cov * 100.0 / tot, hc["has"], hc["form"], tot, extra, verdict))
+
+
+def _cell_pc(a, b, label, tip):
+    if not b:
+        return '<td class="ct">—</td>'
+    return ('<td class="ct"><span class="pc" tabindex="0" data-tip="%s">%.0f%%<i>（%d/%d）</i></span></td>'
+            % (esc(tip), a * 100.0 / b, a, b))
+
+
+def _cell_four(hc, tot, nmid):
+    tip = _tip_four(hc, tot, nmid)
+    if not tot:
+        return '<td class="ct">—</td>'
+    return ('<td class="ct"><span class="pc" tabindex="0" data-tip="%s">'
+            '<i class="d h"></i>%d <i class="d f"></i>%d <i class="d j"></i>%d <i class="d n"></i>%d'
+            '</span></td>' % (esc(tip), hc["has"], hc["form"], hc["junior"], hc["none"]))
 
 
 def _verdict(tot, c):
-    """表 3 那句结论：只按四态读数说一句话，不编故事。"""
+    """只按四态读数说一句话，不编故事。"""
     if not tot:
         return "—"
     cov = c["has"] + c["form"]
@@ -685,21 +725,31 @@ def _verdict(tot, c):
     return "半接：无 %d · 形有 %d" % (c["none"], c["form"])
 
 
-# ---- 表 3 · 14–18 岁段（②G9＋③，169 条）：四态与该带覆盖，分母＝有四态判定的条数 ----
-def _html_t2(sn):
-    hrows = HS_BY_SUB.get(sn, [])
+# ---- 一张表 8 列（用户口径：不分表，靠悬停解读）：① 条数 · 覆盖 · 概念化 ·
+#      ② 条数 · ③ 条数 · 四态 · 该带覆盖，每格带 data-tip 说明算法与含义 ----
+def _html_sub(sn):
+    rows, hrows = SUB_ROWS.get(sn, []), HS_BY_SUB.get(sn, [])
+    a = agg(rows)
+    n = a["n"] if a else 0
+    c = a["cnt"] if a else {"has": 0, "form": 0, "guide": 0, "none": 0}
+    n1 = len(_band_items(rows, 0))
+    n2 = len(_band_items(rows, 1)) + len(_band_hs(hrows, 1))
+    n3 = len(_band_hs(hrows, 2))
     tot = len(hrows)
-    c = {k: sum(1 for r in hrows if r["state"] == k) for k in ("has", "form", "junior", "none")}
-    return ('<tr>%s<td class="ct">%d</td><td class="ct">%d</td><td class="ct">%d</td>'
-            '<td class="ct">%d</td><td class="ct">%d</td><td class="ct">%s</td>'
-            '<td class="vd">%s</td></tr>'
-            % (_name_cell(sn), tot, c["has"], c["form"], c["junior"], c["none"],
-               _pc(c["has"] + c["form"], tot), esc(_verdict(tot, c))))
+    hc = {k: sum(1 for r in hrows if r["state"] == k) for k in ("has", "form", "junior", "none")}
+    verdict = _verdict(tot, hc)
+    return ("<tr>%s<td class=\"ct\">%d</td>%s%s<td class=\"ct\">%d</td>"
+            "<td class=\"ct\">%d</td>%s%s</tr>"
+            % (_name_cell(sn), n1,
+               _cell_pc(c["has"] + c["form"], n, "覆盖", _tip_cover(c, n)),
+               _cell_pc(c["has"], n, "概念化", _tip_concept(c, n)),
+               n2, n3,
+               _cell_four(hc, tot, n2 + n3),
+               _cell_pc(hc["has"] + hc["form"], tot, "该带覆盖",
+                        _tip_band(tot, hc, verdict, n2 + n3))))
 
 
-T0 = "".join(_html_t0(sn) for sn in SUB_ALL)
-T1 = "".join(_html_t1(sn) for sn in SUB_ALL)
-T2 = "".join(_html_t2(sn) for sn in SUB_ALL)
+T0 = "".join(_html_sub(sn) for sn in SUB_ALL)
 
 _n3 = sum(r["n"] for r in res)               # 基础池全部（3–15 岁）514
 _n480 = sum(len(_band_items(res, 0)) for _ in [0])   # ① PreK–G6 起点 ≤11
@@ -716,20 +766,16 @@ _p1 = {k: sum(a["cnt"][k] for a in _a1) for k in ("has", "form", "guide", "none"
 _pn1 = sum(a["n"] for a in _a1)
 
 T0 += ('<tr class="tot"><td>合计 <i class="en">%d ＋ %d ＋ %d ＝ %d</i></td>'
-       '<td class="ct">%d</td><td class="ct">%d</td><td class="ct">%d</td>'
-       '<td class="ct sum">%d</td></tr>'
-       % (_n480, _n2t, _h3, _n480 + _n2t + _h3, _n480, _n2t, _h3, _n480 + _n2t + _h3))
-T1 += ('<tr class="tot"><td>合计 <i class="en">上游 %d 条</i></td><td class="ct">%d</td>'
-       '<td class="ct">%d</td><td class="ct">%d</td><td class="ct">%d</td><td class="ct">%d</td>'
-       '<td class="ct">%s</td><td class="ct">%s</td></tr>'
-       % (_pn1, _pn1, _p1["has"], _p1["form"], _p1["guide"], _p1["none"],
-          _pc(_p1["has"] + _p1["form"], _pn1), _pc(_p1["has"], _pn1)))
-T2 += ('<tr class="tot"><td>合计 <i class="en">②G9＋③ 段 %d 条</i></td><td class="ct">%d</td>'
-       '<td class="ct">%d</td><td class="ct">%d</td><td class="ct">%d</td><td class="ct">%d</td>'
-       '<td class="ct">%s</td><td class="vd">缺口集中在微积分 %d 条</td></tr>'
-       % (_nh, _nh, _hc["has"], _hc["form"], _hc["junior"], _hc["none"],
-          _pc(_hc["has"] + _hc["form"], _nh),
-          sum(1 for r in HS_ROW if r["sub"] == "微积分" and r["state"] == "none")))
+       '<td class="ct">%d</td>%s%s<td class="ct">%d</td><td class="ct">%d</td>%s%s</tr>'
+       % (_n480, _n2t, _h3, _n480 + _n2t + _h3, _n480,
+          _cell_pc(_p1["has"] + _p1["form"], _pn1, "覆盖", _tip_cover(_p1, _pn1)),
+          _cell_pc(_p1["has"], _pn1, "概念化", _tip_concept(_p1, _pn1)),
+          _n2t, _h3,
+          _cell_four(_hc, _nh, _n2t + _h3),
+          _cell_pc(_hc["has"] + _hc["form"], _nh, "该带覆盖",
+                   _tip_band(_nh, _hc, "缺口集中在微积分 %d 条"
+                             % sum(1 for r in HS_ROW if r["sub"] == "微积分" and r["state"] == "none"),
+                             _n2t + _h3))))
 
 
 r0 = res[0]
@@ -751,42 +797,37 @@ EXTRA_CSS = hsv.css().strip().removeprefix("<style>").removesuffix("</style>") +
   h3.dd .n{color:#9a9aa2;font-weight:400;font-size:12px;margin-left:8px}
   h3.dd i.en{display:inline;margin-left:8px;font-size:11.5px;color:#c9ccd4}
   .branch h2{margin-top:18px}
-  /* 甲案：一拆三表，一表一件事；每个百分比后面跟 (分子/分母) */
-  table.ov2a,table.ov2b,table.ov2c{table-layout:fixed}
-  table.ov2a th,table.ov2b th,table.ov2c th{white-space:normal;line-height:1.35;font-size:11px}
-  table.ov2a td:not(:first-child),table.ov2b td:not(:first-child),
-  table.ov2c td:not(:first-child){white-space:nowrap}
-  table.ov2a th:nth-child(1),table.ov2a td:nth-child(1){width:44%}
-  table.ov2a th:nth-child(n+2),table.ov2a td:nth-child(n+2){width:14%}
-  table.ov2b th:nth-child(1),table.ov2b td:nth-child(1){width:26%}
-  table.ov2b th:nth-child(2),table.ov2b td:nth-child(2){width:12%}
-  table.ov2b th:nth-child(3),table.ov2b td:nth-child(3),
-  table.ov2b th:nth-child(4),table.ov2b td:nth-child(4),
-  table.ov2b th:nth-child(5),table.ov2b td:nth-child(5),
-  table.ov2b th:nth-child(6),table.ov2b td:nth-child(6){width:9%}
-  table.ov2b th:nth-child(7),table.ov2b td:nth-child(7),
-  table.ov2b th:nth-child(8),table.ov2b td:nth-child(8){width:13%}
-  table.ov2c th:nth-child(1),table.ov2c td:nth-child(1){width:24%}
-  table.ov2c th:nth-child(2),table.ov2c td:nth-child(2){width:9%}
-  table.ov2c th:nth-child(3),table.ov2c td:nth-child(3),
-  table.ov2c th:nth-child(4),table.ov2c td:nth-child(4),
-  table.ov2c th:nth-child(6),table.ov2c td:nth-child(6){width:8%}
-  table.ov2c th:nth-child(5),table.ov2c td:nth-child(5){width:9%}
-  table.ov2c th:nth-child(7),table.ov2c td:nth-child(7){width:13%}
-  table.ov2c th:nth-child(8),table.ov2c td:nth-child(8){width:21%}
-  table.ov2a td.sum{color:#8a8a92}
-  table.ov2c td.vd{white-space:normal;font-size:11.6px;line-height:1.5;color:#5c5c64}
+  /* 用户口径：一张表（8 列）＋ 悬停解读；每格印 (分子/分母)，悬停给出算式与含义 */
+  table.ov2{table-layout:fixed}
+  table.ov2 th{white-space:normal;line-height:1.35;font-size:11px}
+  table.ov2 td:not(:first-child){white-space:nowrap}
+  table.ov2 th:nth-child(1),table.ov2 td:nth-child(1){width:17%}
+  table.ov2 th:nth-child(2),table.ov2 td:nth-child(2){width:10%}
+  table.ov2 th:nth-child(3),table.ov2 td:nth-child(3){width:13.5%}
+  table.ov2 th:nth-child(4),table.ov2 td:nth-child(4){width:13.5%}
+  table.ov2 th:nth-child(5),table.ov2 td:nth-child(5){width:10%}
+  table.ov2 th:nth-child(6),table.ov2 td:nth-child(6){width:11%}
+  table.ov2 th:nth-child(7),table.ov2 td:nth-child(7){width:14%}
+  table.ov2 th:nth-child(8),table.ov2 td:nth-child(8){width:11%}
+  table.ov2 th[data-tip]{cursor:help}
+  table.ov2 th[data-tip]:after{content:"?";display:inline-block;width:11px;height:11px;
+    margin-left:4px;border-radius:50%;border:1px solid #c9ccd4;color:#9a9aa2;font-size:8.5px;
+    line-height:10px;text-align:center;vertical-align:1px;font-weight:400}
   .ct i{font-style:normal;font-size:10.4px;color:#9a9aa2;margin-left:1px;letter-spacing:0}
-  h3.tbl{margin:30px 0 6px;font-size:13.5px;font-weight:600;letter-spacing:0}
-  h3.tbl i{display:block;font-weight:400;font-size:11.4px;line-height:1.65;
-    color:var(--muted);margin-top:4px;letter-spacing:.01em}
-  p.lg{display:flex;flex-wrap:wrap;gap:4px 18px;margin:14px 0 0;font-size:11.8px;color:#5c5c64}
+  span.pc{border-bottom:1px dotted rgba(110,110,120,.55);cursor:help;outline:none}
+  span.pc:focus{border-bottom-style:solid;border-bottom-color:#5b8fc9}
+  i.d{display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 4px 0 0}
+  i.h{background:#2f7d5c}
+  i.f{background:#b98a2e}
+  i.j{background:#4a6fa5}
+  i.n{background:#c25050}
+  p.lg{display:flex;flex-wrap:wrap;gap:4px 18px;margin:14px 0 10px;font-size:11.8px;color:#5c5c64}
   p.lg span{white-space:nowrap}
-  p.lg i.d{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
-  p.lg i.h{background:#2f7d5c}
-  p.lg i.f{background:#b98a2e}
-  p.lg i.j{background:#4a6fa5}
-  p.lg i.n{background:#c25050}
+  p.lg i.d{width:8px;height:8px;margin-right:5px}
+  p.lg .use{color:#8a5a12}
+  div.tip{position:fixed;z-index:99;display:none;max-width:310px;padding:8px 11px;border-radius:8px;
+    background:#23232b;color:#f2f2f5;font-size:11.6px;line-height:1.72;white-space:pre-line;
+    box-shadow:0 12px 30px rgba(0,0,0,.24);pointer-events:none}
   tr.tot td{font-weight:600;background:var(--paper-2)}
   table.ov3{table-layout:fixed}
   table.ov3 th:nth-child(1),table.ov3 td:nth-child(1){width:29%}
@@ -915,7 +956,7 @@ __TOKENS__
   合计 <b>__NB1__ ＋ __NB2T__ ＋ __NH3B__ ＝ 683 条</b>。
   三段合计 <b>480 ＋ 56 ＋ 147 ＝ 683 条</b>。
   「覆盖 / 概念化」的分母是该子分支的<b>上游全池</b>（全表 514 条，含起点落在 ② 的 34 条），
-  不是左列那个 ① 条数——两列各写各的（表 1 数条数、表 2 算覆盖率），分子分母都印在格子里。</p>
+  不是左列那个 ① 条数——所以格子里同时印分子和分母，悬停还会给出算式。</p>
   <p class="sub">Marble 侧<b>不设初中 / 高中</b>：上游只有年龄，本文按 <b>grade ＝ 年龄 − 5</b> 换算（G1 ＝ 6 岁、G9 ＝ 14 岁、18 岁 ＝ 大学预科），所以按 6＋3＋3 切成 <b>① PreK–G6</b>、<b>② G7–G9</b>、<b>③ G10–G12 ＋ 大学预科</b>，三段在年级轴上正好拼成 3–18 岁、不重复；「G7–G9 已编」指我方七–九年级那几册已编过，不是 Marble 有「初中」这个概念。页面文件名仍叫 <code>marble-hs.html</code>、锚仍是 <code>#hs</code>，属历史命名，不随口径改。北美把 G12 之后那一层单叫「大学预科」（college prep，AP Precalculus / AP 微积分 AB·BC / IB 数学 AA HL 就挂在那儿），所以整页范围按北美写法写成 <b>PreK–G12 ＋ 大学预科</b>。</p>
   <p class="rule">判定四种，中间两态最重要：<b>有</b>＝我方有对应概念（可一条对多条）；
   <b>形有</b>＝教材里有这个内容，但概念层是空的（活动页、开篇、练习里）——
@@ -928,38 +969,24 @@ __TOKENS__
   <h2>12 个子分支走到哪<span class="n">① __NB1__ 条 · ② __NB2T__ 条 · ③ __NH3B__ 条</span></h2>
   <p class="sub">6＋3＋3 怎么落到年级轴上：<b>① PreK–G6</b>＝G1–G6 这 6 年（PreK / K 并进来，3–11 岁）·
   <b>② G7–G9</b>＝中间 3 年（12–14 岁）· <b>③ G10–G12 / AP</b>＝收尾 3 年（15–18 岁，即 G10–G12 ＋ 大学预科那一层）；
-  每列只数起点落在这一段的条目，三段相加正好 683。下面<b>三张表各答一个问题</b>，不再把两件事塞进一行：
-  表 1 只数条数，表 2 只看上游基础池覆盖到哪，表 3 只看 14–18 岁段的四态与缺口。</p>
+  每列只数起点落在这一段的条目，三段相加正好 683。</p>
   <p class="lg"><span><i class="d h"></i>有＝我方概念层有这条</span>
-  <span><i class="d f"></i>形有＝教材有内容、概念层空（我们的洞，不是教材的）</span>
+  <span><i class="d f"></i>形有＝教材有内容、概念层空（我们的洞）</span>
   <span><i class="d j"></i>已编＝我方七–九年级那几册已编过</span>
   <span><i class="d n"></i>无＝教材与《指南》都不列</span>
-  <span>百分比后面括号就是<b>分子/分母</b></span></p>
+  <span class="use">把鼠标移到<b>百分比</b>或<b>四态</b>那格上（键盘 Tab 也行），会浮出这一格怎么算、差在哪</span></p>
 
-  <h3 class="tbl">表 1 · 每个子分支在三个年龄段各有多少条
-    <i>只数条目起点落在哪一段，跨段的长条目只算一次；合计 480 ＋ 56 ＋ 147 ＝ 683</i></h3>
-  <table class="ov2a"><thead><tr><th>子分支（<code>math-taxonomy</code> 的树）</th>
-    <th class="ct">① PreK–G6<br><i>3–11 岁</i></th>
-    <th class="ct">② G7–G9<br><i>12–14 岁</i></th>
-    <th class="ct">③ G10–G12 / AP<br><i>15–18 岁</i></th>
-    <th class="ct">三段合计</th></tr></thead>
+  <table class="ov2"><thead><tr>
+    <th>子分支（<code>math-taxonomy</code> 的树）</th>
+    <th class="ct" data-tip="「① PreK–G6 条」＝起点年龄 ≤11 岁的条目数（只数起点，跨段的长条目只算一次）">① PreK–G6 条<br><i>3–11 岁</i></th>
+    <th class="ct" data-tip="「覆盖」＝（有 ＋ 形有）÷ 这一子分支的上游全池&#10;说的是「教材讲到没有」&#10;分母是全池（本列合计 514 条），不是左边的 ① 条数&#10;覆盖 − 概念化 ＝ 教材讲了、我方没编成概念那部分">覆盖</th>
+    <th class="ct" data-tip="「概念化」＝有 ÷ 这一子分支的上游全池&#10;说的是「我方概念层编到没有」&#10;差的那些＝形有（教材有内容、概念层空）＋ 无（两边都不列）">概念化</th>
+    <th class="ct" data-tip="「② G7–G9 条」＝起点 12–14 岁的条目&#10;＝上游基础池里起点在这一段的 34 条 ＋ 自建扩展层 22 条">② G7–G9 条<br><i>12–14 岁</i></th>
+    <th class="ct" data-tip="「③ G10–G12 / AP」＝起点 15–18 岁的自建条目（G10–G12 ＋ 大学预科）">③ G10–G12 / AP<br><i>15–18 岁</i></th>
+    <th class="ct" data-tip="四态只对 14–18 岁段那 169 条判&#10;有＝我方概念层有｜形有＝教材有内容、概念层空｜已编＝我方七–九年级册已编过｜无＝两边都不列">有 · 形有 · 已编 · 无</th>
+    <th class="ct" data-tip="「该带覆盖」＝（有 ＋ 形有）÷ 有四态判定的条数&#10;分母不是 ②＋③ 之和：② 里有上游池条目，本来就没有四态">该带覆盖</th>
+  </tr></thead>
   <tbody>__T0__</tbody></table>
-
-  <h3 class="tbl">表 2 · 上游基础池（514 条，3–14 岁）我方覆盖到哪
-    <i>分母＝该子分支的上游全池条数（全表 514 条；③ 那 147 条是我们自建的扩展层，我方还没有概念层，不进这张表）；
-    「覆盖」＝(有＋形有)÷全池，「概念化」＝有÷全池——两者差出来的那截就是「教材讲了、没编成概念」</i></h3>
-  <table class="ov2b"><thead><tr><th>子分支</th><th class="ct">全池条数</th>
-    <th class="ct">有</th><th class="ct">形有</th><th class="ct">学前有</th><th class="ct">无</th>
-    <th class="ct">覆盖率</th><th class="ct">概念化率</th></tr></thead>
-  <tbody>__T1__</tbody></table>
-
-  <h3 class="tbl">表 3 · 14–18 岁段（②G9＋③，169 条）的四态与缺口
-    <i>分母＝该子分支在 14–18 岁段有判定结果的条数，所以「②＋③」与「四态之和」不相等是正常的
-    （② 里有一批上游池条目本来就没有四态）；右上那句结论按四态读数生成，不替读者下判断</i></h3>
-  <table class="ov2c"><thead><tr><th>子分支</th><th class="ct">条数</th>
-    <th class="ct">有</th><th class="ct">形有</th><th class="ct">已编</th><th class="ct">无</th>
-    <th class="ct">该带覆盖</th><th>读数</th></tr></thead>
-  <tbody>__T2__</tbody></table>
   <p class="sub">一级单元是<b>我方 12 个子分支</b>（<code>docs/math-taxonomy.md</code> 那棵树），
   不是 Marble 的 12 个域：Marble 的「代数」仍只对应初等代数，但「算术」那 6 个域（数数与基数、
   数的表示与位值、加减、乘除、分数、比与比例）在这一节里合成一格，几何那 2 个（几何、测量）合成一格。
@@ -1005,6 +1032,46 @@ document.querySelectorAll('.tab').forEach(function (b) {
   document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x.dataset.t === h); });
   document.querySelectorAll('.dom').forEach(function (s) { s.hidden = (s.id !== h); });
 })();
+/* 悬停解读：把 data-tip 的文字浮在该格上方；键盘 Tab 到 .pc 上也能出 */
+(function () {
+  var tip = null;
+  function hide() { if (tip) tip.style.display = 'none'; }
+  function show(el, cx, cy) {
+    if (!tip) {
+      tip = document.createElement('div');
+      tip.className = 'tip';
+      document.body.appendChild(tip);
+    }
+    tip.textContent = el.getAttribute('data-tip');
+    tip.style.display = 'block';
+    var t = tip.getBoundingClientRect(), left, top;
+    if (cx != null) {                       /* 跟着鼠标走，不挡表格和表头 */
+      left = cx + 16;
+      top = cy + 18;
+      if (left + t.width > window.innerWidth - 8) left = cx - t.width - 16;
+      if (top + t.height > window.innerHeight - 8) top = cy - t.height - 18;
+    } else {                                /* 键盘 Tab：贴在格子上方，放不下就放下方 */
+      var r = el.getBoundingClientRect();
+      left = r.left + r.width / 2 - t.width / 2;
+      top = r.top - t.height - 8;
+      if (top < 8) top = r.bottom + 8;
+    }
+    left = Math.max(8, Math.min(left, window.innerWidth - t.width - 8));
+    top = Math.max(8, Math.min(top, window.innerHeight - t.height - 8));
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+  }
+  document.addEventListener('mouseover', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-tip]') : null;
+    if (el) show(el, e.clientX, e.clientY); else hide();
+  });
+  document.addEventListener('focusin', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-tip]') : null;
+    if (el) show(el, null, null);
+  });
+  document.addEventListener('focusout', hide);
+  window.addEventListener('scroll', hide, { passive: true });
+})();
 </script>
 </body>
 </html>
@@ -1023,7 +1090,7 @@ repl = {"__TOKENS__": tokens_css, "__CROSS__": CROSS,
         "__NH3__": str(_n3), "__NHH__": str(_nh), "__N480__": str(_n480), "__NTAIL__": str(_ntail),
         "__NB1__": str(_n480), "__NB2__": str(_ntail), "__NH2__": str(_h2), "__NH3B__": str(_h3),
     "__NB2T__": str(_n2t),
-        "__H1__": h1, "__TABS__": tabs, "__T0__": T0, "__T1__": T1, "__T2__": T2,
+        "__H1__": h1, "__TABS__": tabs, "__T0__": T0,
         "__SECS__": secs, "__JD__": str(len(res)), "__TD__": str(len(todo)),
         "__OURS__": str(N_MINE), "__OURSP__": str(N_MINE_P), "__OURSJ__": str(N_MINE_J),
         "__CON__": str(N_CON), "__CONP__": str(N_CON_P), "__CONJ__": str(N_CON_J),
