@@ -19756,3 +19756,22 @@ D-783~D-804 已把页面扩成 12 学科、3–18 岁全量并在页内切换，
 - 生成器 `scripts/gen_chn_legacy_pages.py`：`text_page()` 增加 `tag`、`after`（无 parent 时按锚点插入）、页码区间压缩 `_pages_label()`；`build()` 对无 parent 的节插普通目录项、不进 legacy 折叠。
 - 插图：7 张重绘水彩转 WebP 随册落 `output/web/prim/chn/chn-g1a/img/chn-g1a-{1-2-1,6-3-1,9-5,9-6,9-7}-leg-*.webp`。
 - 一上旧版页面共 27 页（拼音 14 + 文字对照 10 + 旧版选读 3）；链接检查 0 缺；5 页截图版式正常；仅小学语文范围。
+
+## D-809 小学数 12 册教材图叠加透明可选文本层：坐标映射 + 后处理注入，不做阅读顺序重建（2026-12-31）
+
+小学数节页主体是烧在教材位图里的文字（竖式、气泡、情境图、表格），图片上的字无法选中/复制；语文页早已用「教材原图 + 透明可选文本层 `span.tl`」解决，数学 PDF 本身带文字层但未利用。先在 `math-g1a-2-1` 做样板并经用户验收（「就应该这样全面应用和推广」），随后推广到 `output/web/prim/math/` 全部 12 册（g1a–g6b）。**范围只限小学数**；`jr/math`、`hs/math` 旧嵌套未授权，未动；`interactive/` 课件目录与单元页无 figure，未改。
+
+- 数据生成 `scripts/gen_math_textlayer.py`：PyMuPDF `rawdict` 取字符级 bbox，按 `data/sections/<book>.crops.json` 的最终裁切矩形归一化到图片坐标，产出 `data/derived/math/<book>/pages_text.json`（`pages` + `figs` 两份）。`figs` 按图片文件名 stem 索引：g1–g2/g4–g6 走整页裁图，g3a 区域清单用 `name`、g3b 用 `page`（PDF 页 = 印刷页 +5）；同一印刷页多张区域图只写 `figs`，避免 `pages` 互相覆盖。几何过滤统一到**字符中心 x+y**（跨区 span 不再按 span 中心整段误删），水印/版权 span 黑名单整段丢弃，完全重叠的隐藏重复层按 bbox+字去重。
+- 注入器 `scripts/math_tl_inject.py`：**幂等后处理**注入已落盘 HTML，刻意不走 `section_page.py` 重建——小学节页渲染后还经互动抽屉等后处理，重建会冲掉它们。`render_tl()` 与语文同款输出 `span.tl > i[data-k]`（每字一个绝对定位 run，`font-size: sw*100 cqw` 随图缩放），复用 `section_page.TL_CSS`；图片命中优先按 `<img src>` stem 查 `figs`，查不到才回退 `alt`「第 N 页」查 `pages`。
+- 复制清洗 `COPY_JS`：逐字 `<i>` 原生 `selection.toString()` 会在字间插换行成竖排，故在捕获阶段监听 `copy`，仅当选区起止都在 `.tl` 内且未混入选区外真实文本时接管，按文档序收集命中的 `<i>` 拼成连续字符串；混合选择交回浏览器原生复制。
+- g3 区域裁图几何修复：g3 大量小图按内联百分比/固有像素显示且在 `figure` 内 `inline` 居中，共用 `TL_CSS` 的 `figure.has-tl img{display:block}` 会把图推到左边，`.tl{inset:0}` 又按全宽 `figure` 定位造成横向拉伸。数学侧追加 `MATH_TL_CSS`（恢复 `img{display:inline}`，版面零位移）与 `GEOM_JS`（`getBoundingClientRect` 差值 + border 修正，运行时把 `.tl` 的 left/top/width/height 对齐到 img 实际渲染盒；rAF 节流，`ResizeObserver` 观察 fig+img、img load、window resize、`document.fonts.ready` 重算，lazy 图尺寸不足时跳过等 load）。整页占满图结果与 `inset:0` 相同，故 g1/g2/g4–g6 无需改动。
+- 规模（以落盘 HTML 的 `<article>` 内真实 DOM 计数，非源码子串）：481 个顶层节页、1132 个 figure、**1065 个 `span.tl`、249,765 个 `<i data-k>`**、339 个文件含层；其余 67 张为纯物体图或纯白空白页（0 字符）跳过。分册：g1a 66 层/7388 字、g1b 63/11156、g2a 68/12315、g2b 62/14010、g3a 111/3409、g3b 42/1376、g4a 67/16744、g4b 112/29517、g5a 119/33339、g5b 122/41512、g6a 120/39403、g6b 113/39596。
+- 提交（均本地、未 push）：`98f9d9fd9` 样板 + g1a、`4e76a4dfa` g1a–g2b、`be70b7999` g4a–g6b、`033032adb` g3a/g3b。
+- **已知边界（当前不做，不是 bug）**：① 只做坐标映射与「所见位置即可选中」，**不做阅读顺序重建**——双栏对照、多气泡、复杂竖式/分数在 PDF 文字层是碎片，整段复制时左右栏/上下块顺序可能交错（位置准确、复制已无逐字换行）；若要完美顺序需另做分栏/块排序专项。② 数字/符号特殊字体 bbox 偏高，调试态 `body.tl-show` 热区呈竖条，默认透明不可见、不影响视觉与命中。③ 数学未做语文那套拼音 `PY_MAP`，个别拼音可能显示异常。
+- **待用户拍板（未擅改）**：g4a 全部 67 张图的可见 `alt`/节 meta「教材第 N 页」整体比图像实际印刷页大 1（纯 numpy 投影 NCC 配准 0.997–1.000 证实，g4a 与 g4b 共用同一裁切框，印刷页→PDF 偏移 +5）；本次只让文本层按真实页匹配，**未改任何可见 alt/cap/meta**，是否修正这些文案待确认。
+- 提交纪律：按路径白名单精确 `git add`（4 个 commit 只含数学文本层脚本、数据与 prim/math HTML），工作区原有的他人并发改动（约 27 项 marble/语文/旧壳退役等）原样保留、未混入；默认不 push。
+
+**教训**：
+1. 「某页有没有文本层/是否生效」必须数落盘 HTML `article` 内的真实 DOM 节点，不能整文件搜子串，也不能因生成器/数据存在就认定产物启用（同既有经验 verify-rendered-dom）。
+2. 区域裁图不能套用整页大图「`inset:0` + img block」的几何假设：透明层必须跟随 img 的实际渲染盒（inline 居中、百分比宽、figrow 并排、浮动、lazy），运行时 `getBoundingClientRect` + `ResizeObserver` 比静态百分比更稳。
+3. `alt` 页码不可信时以图片文件名 stem / 图像配准为准；但「数据按真实页匹配」与「修正可见文案」是两件事，后者改版面，必须单独拍板。
