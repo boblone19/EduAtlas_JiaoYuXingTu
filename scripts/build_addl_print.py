@@ -135,11 +135,16 @@ def build(book: str) -> None:
     topics = []
     for t in sorted(addl["topics"], key=lambda x: x["no"]):
         sec = sec_of(t, rows) if rows else None
+        org = t.get("origin") or {}
         topics.append({
             "id": t["id"],
             "no": t["no"],
             "title": t["title"],
             "star": t.get("star", 3),
+            "band": t.get("band") or "",
+            # 来源标注：旧教材补强（band=补）的讲用 origin.doc + printed_page 标「版式仿 某册 pN」
+            "src_doc": org.get("doc") or "",
+            "src_page": org.get("printed_page"),
             "unit_cn": unit_cn(t.get("unit")),
             "anchor_note": anchor_note(t),
             # 目录「按课看」用：这一讲挂在哪一节（语文才有；教材无对应页时为 null）
@@ -190,7 +195,7 @@ def build(book: str) -> None:
     else:
         out = ROOT / "output" / "web" / subject / book / "addl-print.html"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(html, encoding="utf-8")
+    out.write_text(html, encoding="utf-8", newline="\n")
     qn = sum(len(t["drills"]) + len(t["quiz"]) for t in topics)
     print(f"{book}: 练习纸 {len(topics)} 讲 · {qn} 题 → {out.relative_to(ROOT)}  {out.stat().st_size // 1024} KB")
 

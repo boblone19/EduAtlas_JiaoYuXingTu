@@ -7,6 +7,12 @@
 <style>
 {{CSS}}
 </style>
+<style>
+/* 旧教材补强（band=补）的讲：讲头与目录挂一枚小签，和随堂笔记来源分开 */
+.bdg{display:inline-block;margin-left:8px;padding:0 7px;border-radius:9px;font:600 11.5px/1.6 "Microsoft YaHei",sans-serif;
+  color:#2f6f4f;background:#e7f3ec;border:1px solid #b9dcc8;vertical-align:middle;white-space:nowrap;letter-spacing:.02em}
+.toc .bdg{margin-left:6px}
+</style>
 </head>
 <body class="mode-q no-ans">
 
@@ -68,6 +74,13 @@
   }
 
   var host = document.getElementById('sheets');
+  /* 旧教材补强（band === '补'）：讲头/目录挂小签，meta 写「版式仿 某册 pN」，不冒充讲义页码 */
+  var hasLegacy = D.topics.some(function(t){ return t.band === '补'; });
+  function bdg(t){ return t.band === '补' ? '<span class="bdg">旧教材补强</span>' : ''; }
+  function srcMeta(t){
+    if (t.band === '补') return '版式仿 ' + (t.src_doc || '旧教材') + (t.src_page == null ? '' : ' p' + t.src_page);
+    return t.printed ? ('讲义 p' + t.printed) : '';
+  }
 
   /* 封面 */
   var cover = el('div', 'sheet cover');
@@ -119,7 +132,7 @@
   D.topics.forEach(function(t){
     var row = el('div');
     row.appendChild(el('div', 'n', '第' + cn(t.no) + '讲'));
-    row.appendChild(el('div', null, esc(t.title)));
+    row.appendChild(el('div', null, esc(t.title) + bdg(t)));
     if (t.unit_cn) row.appendChild(el('div', 'u', '第' + t.unit_cn + '单元'));
     else row.appendChild(el('div', 'u a', '教材无此单元'));
     if (t.anchor_note) row.appendChild(el('div', 'u a', esc(t.anchor_note)));
@@ -140,7 +153,7 @@
         if (i) st.appendChild(el('span', 'dot', '·'));
         var a = el('a');
         a.href = '#' + t.id;
-        a.innerHTML = '<span class="sn2">第' + cn(t.no) + '讲</span> ' + esc(t.title);
+        a.innerHTML = '<span class="sn2">第' + cn(t.no) + '讲</span> ' + esc(t.title) + bdg(t);
         st.appendChild(a);
       });
       row.appendChild(st);
@@ -149,7 +162,9 @@
     cover.appendChild(tocSec);
   }
   cover.appendChild(el('div', 'note',
-    '<b>这些不是教材内容。</b>方法整理自' + esc(D.source.name) + '；<b>题、答案、方法页的表述都是本项目自己编的</b>，讲义原卷没有搬进来。'
+    '<b>这些不是教材内容。</b>方法整理自' + esc(D.source.name) + '；'
+    + (hasLegacy ? '<b>「旧教材补强」各讲</b>只仿 1987 年六年制第 1 册、1992 年九年义务教育第 01 册的题型与编排，题、答案按现行教材重编，不搬原书扫描页；' : '')
+    + '<b>题、答案、方法页的表述都是本项目自己编的</b>，讲义原卷没有搬进来。'
     + '<br><b>默认不印答案</b>：先把题给孩子写，写完勾上「连答案一起印」再印一遍对答案。'
     + '<br>要连方法一起印，上面切到「随堂笔记」或「两样都印」；答错的题回册页那一讲的「练一练」再判一次，会进错题本。'));
   cover.appendChild(el('div', 'foot',
@@ -167,6 +182,7 @@
     var nh = el('div', 'lec-head');
     nh.appendChild(el('span', 'no', '第' + cn(t.no) + '讲'));
     nh.appendChild(el('h2', null, esc(t.title)));
+    if (bdg(t)) nh.appendChild(el('span', null, bdg(t)));
     nh.appendChild(el('span', 'star', stars(t.star)));
     note.appendChild(nh);
 
@@ -174,7 +190,7 @@
     nmeta.push(t.unit_cn
       ? ('对应教材：第' + t.unit_cn + '单元' + (t.anchor_note ? ' · ' + t.anchor_note : ''))
       : '对应教材：—（教材没有对应单元）');
-    if (t.printed) nmeta.push('讲义 p' + t.printed);
+    if (srcMeta(t)) nmeta.push(srcMeta(t));
     nmeta.push('难度 ' + t.star + ' / 5');
     note.appendChild(el('p', 'meta', esc(nmeta.join(' · '))));
 
@@ -234,6 +250,7 @@
     var head = el('div', 'lec-head');
     head.appendChild(el('span', 'no', '第' + cn(t.no) + '讲'));
     head.appendChild(el('h2', null, esc(t.title)));
+    if (bdg(t)) head.appendChild(el('span', null, bdg(t)));
     head.appendChild(el('span', 'star', stars(t.star)));
     qs.appendChild(head);
 

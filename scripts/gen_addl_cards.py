@@ -61,7 +61,8 @@ def card(book: str, topics: list) -> dict:
         g = (t.get("goals") or [""])[0]
         items.append({
             "id": t["id"],
-            "label": "第%s讲" % num_cn(int(t["no"])),
+            # 旧教材补强（band=补）的讲在组卡里标「补」，与随堂笔记来源分开
+            "label": ("补 · 第%s讲" % num_cn(int(t["no"]))) if t.get("band") == "补" else ("第%s讲" % num_cn(int(t["no"]))),
             "title": t["title"],
             "src": "addl-print.html#" + t["id"],
             "desc": g,
@@ -69,7 +70,8 @@ def card(book: str, topics: list) -> dict:
     return {
         "kind": "addl_group",
         "src": "addl-print.html",
-        "title": "内容拓展 · 本课练习纸",
+        # D-640 的文案口径：多讲节写讲数，单讲节退为「本课练习纸」，避免「这一课有 1 讲」
+        "title": ("内容拓展 · 这一课有 %d 讲练习纸" % len(items)) if len(items) > 1 else "内容拓展 · 本课练习纸",
         "cta": "整册练习纸",
         "topics": items,
         "topic_ids": [i["id"] for i in items],
