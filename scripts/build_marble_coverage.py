@@ -248,7 +248,7 @@ def agg(rows):
 
 
 def _merge4(rows, hrows):
-    """整行四态（D-771）：把 PreK–G9 基础池与 14–18 岁扩展层的判定合到同一行。
+    """整行四态（D-772）：把 PreK–G9 基础池与 14–18 岁扩展层的判定合到同一行。
     池只有 has/form/guide/none；扩展层多一个 junior（我方七–九年级册已编过、高中册不单列）。
     guide（学前有）不单列一格，留在「无」里，tip 里单说。"""
     pc = {k: sum(r["cnt"][k] for r in rows) for k in ("has", "form", "guide", "none")}
@@ -342,10 +342,12 @@ A("三段按 6＋3＋3 切，条目**按起点归段**：① PreK–G6（3–11 
   "③ G10–G12 / AP（15–18 岁）。页面② 融合显示（基础池 34 ＋ 自建 22 ＝ 56）、③ 只写 G10–G12 / AP，"
   "不点「自建」；账仍是 480 ＋ 56 ＋ 147 ＝ 683，底账 480 ＋ 34 ＋ 22 ＋ 147 ＝ 683。")
 A("")
-A("**百分比的分母**（页面是一张 8 列表：格子里印 `(分子/分母)`，鼠标悬停还会给出这一格的算式与含义）："
-  "页面 12 个子分支行的「覆盖 / 概念化 / 四态」按**整行**算——分母 ＝ ① ＋ ② ＋ ③ ＝ 这一子分支 "
-  "PreK–AP 的全部条目（全表 **683** 条），和左边的条数同一个口径，不是只算池内 514 条；"
-  "最后一列「14–18 岁段覆盖」是**切片**，分母只算 14–18 岁那一段（全表 **169** 条）。"
+A("**百分比的分母**（页面是一张 7 列表：格子里印 `(分子/分母)`，鼠标悬停还会给出这一格的算式与含义）："
+  "列序照算式走——① PreK–G6 · ② G7–G9 · ③ G10–G12 / AP 三段条数，接着是这一行判出来的四态"
+  "（条数正好是 ①＋②＋③），最后是拿四态算出来的「覆盖 / 概念化」。"
+  "两者的分母都是**整行**＝这一子分支 PreK–AP 的全部条目（全表 **683** 条），和条数同一个口径，"
+  "不是只算池内 514 条。原先单列的「14–18 岁段覆盖」已撤（它是 ②③ 的重算，多数行与整行覆盖同值），"
+  "那一段的读数改挂在「覆盖」「四态」的悬停气泡末行（分母 169 条，另一把尺子，别和整行覆盖比大小）。"
   "本文件上面那张逐域表仍是**池内口径**（分母 ＝ 该 Marble 域的 PreK–G9 条目，全表 514 条）——"
   "域表和子分支行的分母不同，两个数不要横着比。")
 A("")
@@ -666,8 +668,17 @@ def _pc(a, b):
     return '%.0f%%<i>（%d/%d）</i>' % (a * 100.0 / b, a, b)
 
 
-def _tip_cover(c, n, n1, n2, n3):
-    """悬停解读：把这一格的算式和差额写成人话。分母是整行（D-771）。"""
+def _slice_line(band, hc):
+    """14–18 岁那一段的切片读数——D-772 补记一 撤掉那一列后，这句话挂在「覆盖」与「四态」的气泡里。"""
+    if not band:
+        return "只看 14–18 岁这一段：这一段没有条目"
+    return ("只看 14–18 岁这一段：%.0f%%（%d/%d）＝（有 %d ＋ 形有 %d）÷ %d 条"
+            % (100.0 * (hc["has"] + hc["form"]) / band,
+               hc["has"] + hc["form"], band, hc["has"], hc["form"], band))
+
+
+def _tip_cover(c, n, n1, n2, n3, sl=None):
+    """悬停解读：把这一格的算式和差额写成人话。分母是整行（D-772）。"""
     if not n:
         return "这一子分支在整个 PreK–AP 段都没有条目"
     cov = c["has"] + c["form"]
@@ -676,9 +687,9 @@ def _tip_cover(c, n, n1, n2, n3):
     return ("覆盖 %.0f%%＝（有 %d ＋ 形有 %d）÷ 整行 %d 条\n"
             "分母 ＝ ① %d ＋ ② %d ＋ ③ %d，是这一子分支 PreK 到 AP 的全部条目\n"
             "说的是「教材讲到没有」；讲到的 %d 条里有 %d 条只是讲过、没编成概念\n"
-            "没讲到的 %d 条：教材与《指南》都不列%s"
+            "没讲到的 %d 条：教材与《指南》都不列%s\n%s"
             % (cov * 100.0 / n, c["has"], c["form"], n, n1, n2, n3,
-               cov, c["form"], c["none"], extra))
+               cov, c["form"], c["none"], extra, _slice_line(*sl) if sl else ""))
 
 
 def _tip_concept(c, n, n1, n2, n3):
@@ -692,27 +703,17 @@ def _tip_concept(c, n, n1, n2, n3):
             % (c["has"] * 100.0 / n, c["has"], n, n1, n2, n3, gap, c["form"], c["none"], jn))
 
 
-def _tip_four(c, n, n1, n2, n3):
+def _tip_four(c, n, n1, n2, n3, sl=None):
     if not n:
         return "这一子分支在整个 PreK–AP 段都没有条目"
-    return ("四态合计 %d 条 ＝ ① %d ＋ ② %d ＋ ③ %d（和左边的「覆盖」同一个分母）\n"
+    return ("四态合计 %d 条 ＝ ① %d ＋ ② %d ＋ ③ %d（右边的覆盖 / 概念化就从这四态算）\n"
             "有 %d＝我方概念层有这条｜形有 %d＝教材有内容、概念层空｜"
             "已编 %d＝我方七–九年级册编过、高中册不单列｜无 %d＝两边都不列\n"
-            "做加法：%d ＋ %d ＋ %d ＋ %d ＝ %d"
+            "做加法：%d ＋ %d ＋ %d ＋ %d ＝ %d\n%s"
             % (n, n1, n2, n3, c["has"], c["form"], c["junior"], c["none"],
                c["has"], c["form"], c["junior"], c["none"],
-               c["has"] + c["form"] + c["junior"] + c["none"]))
-
-
-def _tip_band(tot, hc, verdict):
-    if not tot:
-        return "这一子分支在 14–18 岁段没有条目"
-    cov = hc["has"] + hc["form"]
-    return ("14–18 岁段覆盖 %.0f%%＝（有 %d ＋ 形有 %d）÷ 这一段 %d 条\n"
-            "这只是整行的一个切片：分母只算 14–18 岁那 %d 条，"
-            "不含 ① PreK–G6、也不含 ② 里的上游池条目\n"
-            "看整段接上没有请用左边的「覆盖」；这一列只看高中这一层\n读数：%s"
-            % (cov * 100.0 / tot, hc["has"], hc["form"], tot, tot, verdict))
+               c["has"] + c["form"] + c["junior"] + c["none"],
+               _slice_line(*sl) if sl else ""))
 
 
 def _cell_pc(a, b, label, tip):
@@ -722,13 +723,13 @@ def _cell_pc(a, b, label, tip):
             % (esc(tip), a * 100.0 / b, a, b))
 
 
-def _cell_four(c, tot, n1, n2, n3):
+def _cell_four(c, tot, n1, n2, n3, sl=None):
     if not tot:
         return '<td class="ct">—</td>'
     return ('<td class="ct"><span class="pc" tabindex="0" data-tip="%s">'
             '<i class="d h"></i>%d <i class="d f"></i>%d <i class="d j"></i>%d <i class="d n"></i>%d'
             '</span></td>'
-            % (esc(_tip_four(c, tot, n1, n2, n3)),
+            % (esc(_tip_four(c, tot, n1, n2, n3, sl)),
                c["has"], c["form"], c["junior"], c["none"]))
 
 
@@ -748,10 +749,12 @@ def _verdict(tot, c):
     return "半接：无 %d · 形有 %d" % (c["none"], c["form"])
 
 
-# ---- 一张表 8 列（用户口径：不分表，靠悬停解读）：① 条数 · 覆盖 · 概念化 ·
-#      ② 条数 · ③ 条数 · 四态 · 14–18 岁段覆盖，每格带 data-tip 说明算法与含义 ----
-# D-771：覆盖 / 概念化 / 四态 的分母改成**整行**（① ＋ ② ＋ ③ ＝ PreK–AP 全部条目），
-# 与左边的条数同口径；最后一列才退回成 14–18 岁那一段的切片。
+# ---- 一张表 7 列（用户口径：不分表，靠悬停解读）：① 条数 · ② 条数 · ③ 条数 ·
+#      四态 · 覆盖 · 概念化，每格带 data-tip 说明算法与含义 ----
+# D-772：覆盖 / 概念化 / 四态 的分母改成**整行**（① ＋ ② ＋ ③ ＝ PreK–AP 全部条目）。
+# D-772 补记一：列序改成 ① ② ③ → 四态 → 覆盖 / 概念化（先摆原料，再摆由它算出来的两个数）；
+#        撤掉「14–18 岁段覆盖」那一列——它是 ②③ 的重算，和整行覆盖只在 ② 含池条目时才有差别，
+#        数字改挂到「覆盖」「四态」的气泡里（`_slice_line`），想看单段读数鼠标移上去就有。
 def _html_sub(sn):
     rows, hrows = SUB_ROWS.get(sn, []), HS_BY_SUB.get(sn, [])
     n1 = len(_band_items(rows, 0))
@@ -761,16 +764,12 @@ def _html_sub(sn):
     c = _merge4(rows, hrows)
     band = len(hrows)
     hc = {k: sum(1 for r in hrows if r["state"] == k) for k in ("has", "form", "junior", "none")}
-    verdict = _verdict(band, hc)
-    return ("<tr>%s<td class=\"ct\">%d</td>%s%s<td class=\"ct\">%d</td>"
-            "<td class=\"ct\">%d</td>%s%s</tr>"
-            % (_name_cell(sn), n1,
-               _cell_pc(c["has"] + c["form"], tot, "覆盖", _tip_cover(c, tot, n1, n2, n3)),
-               _cell_pc(c["has"], tot, "概念化", _tip_concept(c, tot, n1, n2, n3)),
-               n2, n3,
-               _cell_four(c, tot, n1, n2, n3),
-               _cell_pc(hc["has"] + hc["form"], band, "14–18 岁段覆盖",
-                        _tip_band(band, hc, verdict))))
+    sl = (band, hc)
+    return ("<tr>%s<td class=\"ct\">%d</td><td class=\"ct\">%d</td><td class=\"ct\">%d</td>%s%s%s</tr>"
+            % (_name_cell(sn), n1, n2, n3,
+               _cell_four(c, tot, n1, n2, n3, sl),
+               _cell_pc(c["has"] + c["form"], tot, "覆盖", _tip_cover(c, tot, n1, n2, n3, sl)),
+               _cell_pc(c["has"], tot, "概念化", _tip_concept(c, tot, n1, n2, n3))))
 
 
 T0 = "".join(_html_sub(sn) for sn in SUB_ALL)
@@ -788,7 +787,7 @@ _a1 = [agg(SUB_ROWS.get(sn, [])) for sn in SUB_ALL]
 _a1 = [a for a in _a1 if a]
 _p1 = {k: sum(a["cnt"][k] for a in _a1) for k in ("has", "form", "guide", "none")}
 _pn1 = sum(a["n"] for a in _a1)
-# 整行口径（D-771）：合计行的分母是 ①＋②＋③ 的 683 条，不是池内 514 条
+# 整行口径（D-772）：合计行的分母是 ①＋②＋③ 的 683 条，不是池内 514 条
 _g4 = _merge4([r for sn in SUB_ALL for r in SUB_ROWS.get(sn, [])], HS_ROW)
 _nall = _n480 + _n2t + _h3
 if _nall != _pn1 + _nh:
@@ -798,17 +797,13 @@ if (_g4["has"] + _g4["form"] + _g4["junior"] + _g4["none"]) != _nall:
                      % (_g4["has"] + _g4["form"] + _g4["junior"] + _g4["none"], _nall))
 
 T0 += ('<tr class="tot"><td>合计 <i class="en">%d ＋ %d ＋ %d ＝ %d</i></td>'
-       '<td class="ct">%d</td>%s%s<td class="ct">%d</td><td class="ct">%d</td>%s%s</tr>'
-       % (_n480, _n2t, _h3, _nall, _n480,
+       '<td class="ct">%d</td><td class="ct">%d</td><td class="ct">%d</td>%s%s%s</tr>'
+       % (_n480, _n2t, _h3, _nall, _n480, _n2t, _h3,
+          _cell_four(_g4, _nall, _n480, _n2t, _h3, (_nh, _hc)),
           _cell_pc(_g4["has"] + _g4["form"], _nall, "覆盖",
-                   _tip_cover(_g4, _nall, _n480, _n2t, _h3)),
+                   _tip_cover(_g4, _nall, _n480, _n2t, _h3, (_nh, _hc))),
           _cell_pc(_g4["has"], _nall, "概念化",
-                   _tip_concept(_g4, _nall, _n480, _n2t, _h3)),
-          _n2t, _h3,
-          _cell_four(_g4, _nall, _n480, _n2t, _h3),
-          _cell_pc(_hc["has"] + _hc["form"], _nh, "14–18 岁段覆盖",
-                   _tip_band(_nh, _hc, "缺口集中在微积分 %d 条"
-                             % sum(1 for r in HS_ROW if r["sub"] == "微积分" and r["state"] == "none")))))
+                   _tip_concept(_g4, _nall, _n480, _n2t, _h3))))
 
 
 r0 = res[0]
@@ -834,15 +829,14 @@ EXTRA_CSS = hsv.css().strip().removeprefix("<style>").removesuffix("</style>") +
   table.ov2{table-layout:fixed}
   table.ov2 th{white-space:normal;line-height:1.35;font-size:11px}
   table.ov2 td:not(:first-child){white-space:nowrap}
-  table.ov2 th:nth-child(1),table.ov2 td:nth-child(1){width:17.5%}
-  table.ov2 th:nth-child(2),table.ov2 td:nth-child(2){width:9.5%}
-  table.ov2 th:nth-child(3),table.ov2 td:nth-child(3){width:12%}
-  table.ov2 th:nth-child(4),table.ov2 td:nth-child(4){width:12%}
-  table.ov2 th:nth-child(5),table.ov2 td:nth-child(5){width:9.5%}
-  table.ov2 th:nth-child(6),table.ov2 td:nth-child(6){width:10.5%}
-  /* 四态改成整行口径后一位数变三位（合计 449·118·13·103），这一列放宽到 15.5% */
-  table.ov2 th:nth-child(7),table.ov2 td:nth-child(7){width:15.5%}
-  table.ov2 th:nth-child(8),table.ov2 td:nth-child(8){width:13.5%}
+  table.ov2 th:nth-child(1),table.ov2 td:nth-child(1){width:20%}
+  table.ov2 th:nth-child(2),table.ov2 td:nth-child(2){width:9%}
+  table.ov2 th:nth-child(3),table.ov2 td:nth-child(3){width:9%}
+  table.ov2 th:nth-child(4),table.ov2 td:nth-child(4){width:9.5%}
+  /* 四态是整行口径，一位数会变三位（合计 449·118·13·103） */
+  table.ov2 th:nth-child(5),table.ov2 td:nth-child(5){width:18%}
+  table.ov2 th:nth-child(6),table.ov2 td:nth-child(6){width:17.5%}
+  table.ov2 th:nth-child(7),table.ov2 td:nth-child(7){width:17%}
   table.ov2 th[data-tip]{cursor:help}
   table.ov2 th[data-tip]:after{content:"?";display:inline-block;width:11px;height:11px;
     margin-left:4px;border-radius:50%;border:1px solid #c9ccd4;color:#9a9aa2;font-size:8.5px;
@@ -991,7 +985,8 @@ __TOKENS__
   「覆盖 / 概念化 / 四态」的分母就是<b>这一行的整行</b>——① ＋ ② ＋ ③ 全部条目（全表 683 条），
   和左边的条数同一个口径：一行说的是「这个子分支从 PreK 到 AP 讲到几成」，
   不是只算 PreK–G9 那 514 条、也不是只算 14–18 岁那 169 条。
-  最后一列「<b>14–18 岁段覆盖</b>」才是切片，分母只算那一段（169 条）——两列分母不同，别横着比大小。</p>
+  列的走法就是算式：先三段条数（① ② ③），再四态（由这一行的条目判出来，条数正好是 ①＋②＋③），
+  最后两个百分数（覆盖、概念化）——都由前面的格子算出来，所以放在最右。</p>
   <p class="sub">Marble 侧<b>不设初中 / 高中</b>：上游只有年龄，本文按 <b>grade ＝ 年龄 − 5</b> 换算（G1 ＝ 6 岁、G9 ＝ 14 岁、18 岁 ＝ 大学预科），所以按 6＋3＋3 切成 <b>① PreK–G6</b>、<b>② G7–G9</b>、<b>③ G10–G12 ＋ 大学预科</b>，三段在年级轴上正好拼成 3–18 岁、不重复；「G7–G9 已编」指我方七–九年级那几册已编过，不是 Marble 有「初中」这个概念。页面文件名仍叫 <code>marble-hs.html</code>、锚仍是 <code>#hs</code>，属历史命名，不随口径改。北美把 G12 之后那一层单叫「大学预科」（college prep，AP Precalculus / AP 微积分 AB·BC / IB 数学 AA HL 就挂在那儿），所以整页范围按北美写法写成 <b>PreK–G12 ＋ 大学预科</b>。</p>
   <p class="rule">判定四种，中间两态最重要：<b>有</b>＝我方有对应概念（可一条对多条）；
   <b>形有</b>＝教材里有这个内容，但概念层是空的（活动页、开篇、练习里）——
@@ -1013,13 +1008,12 @@ __TOKENS__
 
   <table class="ov2"><thead><tr>
     <th>子分支（<code>math-taxonomy</code> 的树）</th>
-    <th class="ct" data-tip="「① PreK–G6 条」＝起点年龄 ≤11 岁的条目数（只数起点，跨段的长条目只算一次）">① PreK–G6<br><i>3–11 岁</i></th>
-    <th class="ct" data-tip="「覆盖」＝（有 ＋ 形有）÷ 这一行的整行条数&#10;分母 ＝ ① ＋ ② ＋ ③，是这个子分支 PreK 到 AP 的全部条目（本列合计 683 条）&#10;不是左边的 ① 条数，也不是池内 514 条&#10;覆盖 − 概念化 ＝ 教材讲了、我方没编成概念那部分">覆盖</th>
-    <th class="ct" data-tip="「概念化」＝有 ÷ 这一行的整行条数（① ＋ ② ＋ ③，合计 683 条）&#10;说的是「我方概念层编到没有」&#10;差的那些＝形有（教材有内容、概念层空）＋ 无（两边都不列）＋ 已编（初中册编过、高中册不单列）">概念化</th>
-    <th class="ct" data-tip="「② G7–G9 条」＝起点 12–14 岁的条目&#10;＝上游基础池里起点在这一段的 34 条 ＋ 扩展层起点 14 岁的 22 条">② G7–G9<br><i>12–14 岁</i></th>
+    <th class="ct" data-tip="「① PreK–G6」＝起点年龄 ≤11 岁的条目数（只数起点，跨段的长条目只算一次）">① PreK–G6<br><i>3–11 岁</i></th>
+    <th class="ct" data-tip="「② G7–G9」＝起点 12–14 岁的条目&#10;＝上游基础池里起点在这一段的 34 条 ＋ 扩展层起点 14 岁的 22 条">② G7–G9<br><i>12–14 岁</i></th>
     <th class="ct" data-tip="「③ G10–G12 / AP」＝起点 15–18 岁的条目（G10–G12 ＋ 大学预科）">③ G10–G12 / AP<br><i>15–18 岁</i></th>
-    <th class="ct" data-tip="四态覆盖整行 683 条，和左边的「覆盖」同一个分母&#10;有＝我方概念层有｜形有＝教材有内容、概念层空｜已编＝我方七–九年级册编过、高中册不单列｜无＝两边都不列（含 4 条学前有）">有 · 形有 · 已编 · 无</th>
-    <th class="ct" data-tip="「14–18 岁段覆盖」＝（有 ＋ 形有）÷ 这一段条数（本列合计 169 条）&#10;这是整行的一个切片：只看 G9–G12 ＋ 大学预科这一层接上没有&#10;分母和左边的整行覆盖不同，别横着比大小">14–18 岁段覆盖<br><i>②G9＋③ 切片</i></th>
+    <th class="ct" data-tip="四态是这一行的全部条目判出来的，条数就是 ① ＋ ② ＋ ③ 之和（合计 683 条）&#10;有＝我方概念层有｜形有＝教材有内容、概念层空｜已编＝我方七–九年级册编过、高中册不单列｜无＝两边都不列（含 4 条学前有）&#10;右边两个百分比就是拿这四个数算的">有 · 形有 · 已编 · 无</th>
+    <th class="ct" data-tip="「覆盖」＝（有 ＋ 形有）÷ 这一行的整行条数&#10;分母 ＝ ① ＋ ② ＋ ③，是这个子分支 PreK 到 AP 的全部条目（本列合计 683 条）&#10;覆盖 − 概念化 ＝ 教材讲了、我方没编成概念那部分&#10;悬停格子里还会给出「只看 14–18 岁这一段」的读数">覆盖</th>
+    <th class="ct" data-tip="「概念化」＝有 ÷ 这一行的整行条数（① ＋ ② ＋ ③，合计 683 条）&#10;说的是「我方概念层编到没有」&#10;差的那些＝形有（教材有内容、概念层空）＋ 无（两边都不列）＋ 已编（初中册编过、高中册不单列）">概念化</th>
   </tr></thead>
   <tbody>__T0__</tbody></table>
   <p class="sub">一级单元是<b>我方 12 个子分支</b>（<code>docs/math-taxonomy.md</code> 那棵树），
@@ -1035,8 +1029,9 @@ __TOKENS__
   <p class="sub">三段怎么算（6＋3＋3：6 年 / 3 年 / 3 年，各段年龄与年数见表上方那行小字）：「① PreK–G6」＝年龄起点 ≤11 的条目；
   「② G7–G9」＝起点落在 12–14 岁的全部条目（基础池里起点在小学、一路教到七至九年级的长条目，加上起点 14 岁（G9）的条目，合起来算）；
   「③ G10–G12 / AP」＝起点 15–18 岁的条目，就是 G10–G12 ＋ 大学预科那一层（AP Precalculus / AP 微积分 AB·BC / IB 数学 AA HL 挂在这儿）。
-  四态是整行口径（① ＋ ② ＋ ③ ＝ 683 条），和左边「覆盖」同一个分母；只有最后一列「14–18 岁段覆盖」
-  退回成 14–18 岁那一段的切片（分母 169 条）。跨段的长条目按起点只计一次，所以三段相加正好 683。
+  四态是整行口径（① ＋ ② ＋ ③ ＝ 683 条），右边「覆盖 / 概念化」就是拿这四态算的；
+  想看「只看 14–18 岁这一段接上没有」，把鼠标移到「覆盖」或四态那格上，气泡末行单独给一段的读数
+  （是另一把尺子，分母 169 条，别和整行覆盖比大小）。跨段的长条目按起点只计一次，所以三段相加正好 683。
   本层判定表已含七至九年级六册，所以几何、代数、数据与统计、概率、比与比例这几个深到 14–15 岁的域，
   全量口径是拿一至九年级整条线在比，不再有「七至九年级本就不在范围」的免责。</p>
 
