@@ -19,6 +19,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
 from marble_hs_subjects import SUBJECTS  # noqa: E402
+import marble_name_zh as MZ  # noqa: E402  D-772 补记五：英文条目名下补中文
 
 HS = ROOT / "data" / "marble_hs"
 DERIVED = ROOT / "data" / "derived"
@@ -72,8 +73,10 @@ EXTRA_CSS = """
 .subj-h h2 { font-size: 21px; margin: 0; }
 .subj-h .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
 .subj-meta { font-size: 13px; color: var(--muted); margin: 6px 0 2px; line-height: 1.7; }
-.tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin: 12px 0 4px; }
+.tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin: 12px 0 4px; align-items: start; }
 .tcard { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 12px 14px; }
+/* 教法展开后这张卡横跨整行：386px 窄栏里中文每行只剩 26 字，读起来碎 */
+.tcard:has(details.tr[open]) { grid-column: 1 / -1; }
 .tcard:target { outline: 2px solid #c9a05a; outline-offset: 2px; background: #f4f5f7; }
 .tcard h3 { font-size: 14.5px; margin: 0 0 5px; line-height: 1.45; }
 .tcard .tag { font-size: 11.5px; color: var(--muted); letter-spacing: .3px; }
@@ -85,6 +88,47 @@ EXTRA_CSS = """
   background: #f4f5f7; color: #5f5f67; }
 .lede { font-size: 13.5px; color: var(--muted); line-height: 1.85; margin: 10px 0 0; }
 .lede a { color: #8a5a2b; }
+
+/* —— D-780：簇摘要 / 教法 / 课标对位账本 —— */
+.clu { margin: 16px 0 6px; }
+.clu > h3 { font-size: 15px; margin: 0 0 4px; }
+.clu > p { font-size: 13px; color: var(--muted); line-height: 1.8; margin: 0 0 10px; }
+.clugrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
+.clucard { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 11px 14px 12px; }
+.clucard h4 { font-size: 14px; margin: 0 0 3px; }
+.clucard h4 span { font-size: 11.5px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+.clucard dl { margin: 6px 0 0; }
+.clucard dt { font-size: 12px; color: #8a5a2b; letter-spacing: .2px; margin-top: 7px; }
+.clucard dt:first-of-type { margin-top: 0; }
+.clucard dd { font-size: 12.6px; line-height: 1.78; color: #47423b; margin: 2px 0 0; }
+details.tr { margin-top: 8px; border-top: 1px dashed var(--line); padding-top: 7px; }
+details.tr > summary { cursor: pointer; font-size: 12.2px; color: #8a5a2b; list-style: none; }
+details.tr > summary::-webkit-details-marker { display: none; }
+details.tr > summary::before { content: "▸ "; }
+details.tr[open] > summary::before { content: "▾ "; }
+details.tr .trb { margin-top: 7px; font-size: 12.4px; line-height: 1.76; color: #4b463f; }
+details.tr .trb p { margin: 0 0 6px; }
+details.tr .trb b { color: #5f5f67; font-weight: 600; }
+details.tr .trb ul { margin: 2px 0 6px; padding-left: 18px; }
+details.tr .trb li { margin: 1px 0; }
+details.tr .src { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.7; }
+.algn { width: 100%; border-collapse: collapse; font-size: 12.4px; margin: 10px 0 4px; }
+.algn th, .algn td { border-bottom: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+.algn th { font-size: 11.8px; color: var(--muted); font-weight: 600; background: #fafafa; }
+.algn td.t { font-size: 12.4px; line-height: 1.6; }
+.algn td.t i { display: block; font-style: normal; font-size: 11.6px; color: var(--muted); }
+.algn .cg { display: inline-flex; gap: 4px; align-items: baseline; margin: 0 10px 3px 0; }
+.algn .cg em { font-style: normal; font-size: 11px; color: #8a5a2b; }
+.algn .cg code { font: 11px/1.5 ui-monospace, Consolas, monospace; background: #f4f5f7; color: #5f5f67;
+  padding: 1px 5px; border-radius: 5px; }
+.tcard h3 i.zh { display: block; font-style: normal; font-weight: 400; font-size: 12.6px;
+  color: var(--muted); margin-top: 3px; }
+details.ledger { margin: 16px 0 4px; border: 1px solid var(--line); border-radius: 12px;
+  background: #fff; padding: 11px 14px; }
+details.ledger > summary { cursor: pointer; font-size: 13.5px; color: #8a5a2b; list-style: none; }
+details.ledger > summary::-webkit-details-marker { display: none; }
+details.ledger > summary::before { content: "▸ "; }
+details.ledger[open] > summary::before { content: "▾ "; }
 """
 
 
@@ -92,11 +136,100 @@ def read(p):
     return json.loads(p.read_text(encoding="utf-8"))
 
 
+# —— D-780：数学段的 14–18 岁资料层（clusters / teaching-research / alignments）
+CUR_N = {
+    "ccss-math": "CCSS 数学", "ap-calculus-ab": "AP 微积分 AB", "ap-calculus-bc": "AP 微积分 BC",
+    "ap-precalculus": "AP Precalculus", "ap-statistics": "AP 统计", "ib-math-aa-hl": "IB 数学 AA HL",
+    "uk-a-level-maths": "英国 A-Level 数学", "on-math-g12": "安大略 G12 数学",
+}
+
+
+def clu_block(clusters):
+    """21 条簇摘要按域成卡，卡内按起点年龄排。"""
+    by_dom = {}
+    for c in clusters:
+        by_dom.setdefault(c["domain"], []).append(c)
+    order = sorted(by_dom, key=lambda d: -sum(x["topicCount"] for x in by_dom[d]))
+    cards = []
+    for dom in order:
+        rows = sorted(by_dom[dom], key=lambda x: x["ageRangeStart"])
+        n = sum(x["topicCount"] for x in rows)
+        dts = []
+        for c in rows:
+            dts.append("<dt>%d–%d 岁 · %s · %d 条</dt><dd>%s</dd>"
+                       % (c["ageRangeStart"], c["ageRangeStart"] + 1, c["gradeBand"],
+                          c["topicCount"], c["summary"]))
+        cards.append('<div class="clucard"><h4>%s<span>%d 条 / %d 个年龄段</span></h4><dl>%s</dl></div>'
+                     % (DOMCN.get(dom, dom), n, len(rows), "".join(dts)))
+    return """<div class="clu">
+  <h3>按域看这六年：每个年龄段孩子要过哪道坎</h3>
+  <p>下面 21 段是 Marble 的簇（cluster）写法——一个「域 × 起点年龄」一段，讲清这一段在学什么、
+     难在哪。上游只编到 15 岁，14–18 岁这 21 段是本项目按同一条口径自写的，不是译文。</p>
+  <div class="clugrid">%s</div>
+</div>""" % "\n".join(cards)
+
+
+def tr_details(rec):
+    """一条主题的教法折叠块。insight 用该主题自带 evidence 原文，其余为中文教学动作。"""
+    p, l, a = rec["pedagogy"], rec["learn"], rec["assess"]
+    acts = l.get("activities") or []
+    body = ['<p class="trs">%s</p>' % p["summary"],
+            "<p><b>做法</b></p><ul>%s</ul>" % "".join("<li>%s</li>" % x for x in p["practices"]),
+            "<p><b>表征</b>：%s</p>" % "；".join(p["representations"]),
+            "<p><b>常见误区</b>：%s</p>" % "；".join(p["misconceptions"])]
+    if acts:
+        a0 = acts[0]
+        body.append("<p><b>一个任务</b>：%s<br><b>看什么</b>（Marble 原文）：%s</p>"
+                    % (a0["action"], a0["insight"]))
+        body.append("<p><b>学生这样说就对口</b>：%s</p>" % a0["feedback"])
+    if a:
+        body.append("<p><b>诊断</b>：%s<br><b>分档</b>：%s</p>"
+                    % (a["task"], " ／ ".join(a["levels"])))
+    src = "、".join(s["name"] for s in rec["sources"])
+    body.append('<p class="src">可核锚点：%s（均未做外部核验）</p>' % src)
+    return '<details class="tr"><summary>怎么教 · 怎么判断会了</summary><div class="trb">%s</div></details>' \
+           % "".join(body)
+
+
+def align_table(jur_rows, topics):
+    """主题 × 课标单元对位表：一行一条主题，格内按课标分组列单元码。"""
+    by_t = {}
+    for r in jur_rows:
+        slug = r["standards"][0].split(":", 1)[0]
+        by_t.setdefault(r["topicId"], {}).setdefault(slug, [])
+        for s in r["standards"]:
+            by_t[r["topicId"]][slug].append(s.split(":", 1)[1])
+    rows = []
+    for t in sorted(topics, key=lambda x: (x["ageRangeStart"], x["domain"], x["name"])):
+        got = by_t.get(t["id"], {})
+        cells = []
+        # 课标分组固定顺序（CCSS → AP 微积分 → 预科 → 统计 → IB → 英国 → 安大略），不按条数抖
+        order = {s: i for i, s in enumerate(CUR_N)}
+        for slug in sorted(got, key=lambda s: order.get(s, 99)):
+            codes = "".join("<code>%s</code>" % c for c in sorted(got[slug]))
+            cells.append('<span class="cg"><em>%s</em>%s</span>' % (CUR_N.get(slug, slug), codes))
+        zh = MZ.zh(t["name"])
+        rows.append('<tr><td class="t">%s%s</td><td>%d–%d</td><td>%s</td></tr>'
+                    % (t["name"], ("<i>%s</i>" % zh) if zh else "",
+                       t["ageRangeStart"], t["ageRangeEnd"], "".join(cells)))
+    return """<table class="algn">
+  <thead><tr><th style="width:34%%">主题</th><th style="width:8%%">年龄</th><th>认领的课标单元（%d 条主题 / %d 个课标）</th></tr></thead>
+  <tbody>%s</tbody>
+</table>""" % (len(topics), len(CUR_N), "\n".join(rows))
+
+
 def main():
     base = {t["id"]: t["name"] for t in read(ROOT / "data" / "cache" / "marble" / "topics.json")["topics"]}
     merge = read(DERIVED / "marble_hs_merge.json")
     ext_by_subject = merge.get("extBySubject") or {}
     total_assert = 0
+
+    # 14–18 岁资料层（目前只有数学这一段备齐，见 D-779）
+    CLU = read(HS / "clusters_hs.json")
+    TR = read(HS / "teaching_research_hs.json")
+    AL = read(HS / "curriculum_alignments_hs.json")
+    tr_by_topic = {r["topicId"]: r for r in TR["records"]}
+    jur_rows = [r for r in AL["alignments"] if r["scope"] == "jurisdiction"]
 
     nav, secs = [], []
     printed = {}
@@ -108,8 +241,9 @@ def main():
         by_id = {t["id"]: t for t in topics}
         pre, soft = {}, {}
         for e in deps:
-            tgt = e["topicId"]
-            nm = by_id[tgt]["name"] if tgt in by_id else base.get(tgt.replace("mtx_", "mt_"), "上游条目")
+            tgt, pid = e["topicId"], e["prerequisiteId"]
+            # 前置名取 prerequisiteId 的名字（旧版误用 topicId，导致「先修」写成主题自己）
+            nm = by_id[pid]["name"] if pid in by_id else base.get(pid.replace("mtx_", "mt_"), "上游条目")
             (pre if e["strength"] == "hard" else soft).setdefault(tgt, []).append(nm)
         # 锚点用科目短名（math/en/hist/…），不拿 mtx_ 前缀当 id
         sec_slug = cfg["prefix"].replace("mtx_", "").strip("_") or "math"
@@ -131,10 +265,12 @@ def main():
                    " ".join("%d 岁 %d 条" % (g, grades[g]) for g in sorted(grades)),
                    "、".join("%s %d/%d" % (s, len(c), len(c)) for s, c in sorted(codes.items()))))
         cards = []
+        is_math = cfg["topics"] == "topics_hs.json"
         for t in sorted(topics, key=lambda x: (x["ageRangeStart"], x["domain"], x["name"])):
             dom = DOMCN.get(t["domain"], t["domain"])
-            plist = pre.get(t["id"], [])
-            slist = soft.get(t["id"], [])
+            # 同名去重：上游有同名不同 id 的条目，直接拼会出「先修：X、X」
+            plist = list(dict.fromkeys(pre.get(t["id"], [])))
+            slist = list(dict.fromkeys(soft.get(t["id"], [])))
             preline = ""
             if plist or slist:
                 bits = []
@@ -145,21 +281,32 @@ def main():
                 preline = '<div class="pre"><b>%s</b></div>' % "；".join(bits)
             cts = "".join("<span>%s</span>" % s.split(":", 1)[1].split("/")[-1].replace("-", " ")
                           for s in (t.get("standards") or []))
+            zh = MZ.zh(t["name"]) if is_math else None
+            named = t["name"] + (('<i class="zh">%s</i>' % zh) if zh else "")
+            trd = tr_details(tr_by_topic[t["id"]]) if (is_math and t["id"] in tr_by_topic) else ""
             cards.append("""<div class="tcard" id="%s">
   <h3>%s</h3>
   <div class="tag">%s · %d–%d 岁</div>
   <p>%s</p>%s
-  <div class="codes">%s</div>
-</div>""" % (t["id"], t["name"], dom, t["ageRangeStart"], t["ageRangeEnd"],
-             t["description"], preline, cts))
+  <div class="codes">%s</div>%s
+</div>""" % (t["id"], named, dom, t["ageRangeStart"], t["ageRangeEnd"],
+             t["description"], preline, cts, trd))
+        extra_top = clu_block(CLU["clusters"]) if is_math else ""
+        extra_bottom = ""
+        if is_math:
+            extra_bottom = ('<details class="ledger"><summary>课标对位账本 · %d 条主题认领的 %d 个课标的单元码'
+                            '</summary>%s</details>'
+                            % (len(topics), len(CUR_N), align_table(jur_rows, topics)))
         secs.append("""<section class="subj" id="%s">
   <div class="subj-h"><span class="dot" style="background:%s"></span><h2>%s</h2>
     <span class="tag">%s · ②G9＋③</span></div>
   <div class="subj-meta">%s<br>锚点来源：%s</div>
+%s
   <div class="tgrid">%s</div>
+%s
 </section>""" % (sec_slug, COLOR.get(label, "#999"), label,
                  cfg["title"].replace(" Grade 9-12", ""), meta, anchor_note,
-                 "\n".join(cards)))
+                 extra_top, "\n".join(cards), extra_bottom))
         printed.setdefault(cfg["subject"], 0)
         printed[cfg["subject"]] += len(topics)
         total_assert += len(topics)
@@ -198,7 +345,9 @@ def main():
     </div>
   </div>
   <p class="lede">这一页是给读者看的文本版；同一批点也在 <a href="map3d-pair.html">双星系</a> 右盘的 14–18 岁环上。
-     每张卡下面的小标签是它认领的课标单元（数学/英语/史地是原课标码，理化生与计算是 AP 的单元条目）。</p>
+     每张卡下面的小标签是它认领的课标单元（数学/英语/史地是原课标码，理化生与计算是 AP 的单元条目）。
+     数学那一段多了三样：按域的 <b>年龄段簇摘要</b>、每张卡里可以展开的 <b>教法与诊断</b>、
+     以及章节末尾的 <b>课标对位账本</b>——这三份是 2026-12-30 按上游同构补出来的数据层，只在数学备齐。</p>
   <nav class="hsbar">%s</nav>
 %s
   <p class="lede" style="margin-top:26px">数据层 ODbL-1.0、文字层 CC-BY-SA-4.0。AP 单元编号属公开大纲事实，
