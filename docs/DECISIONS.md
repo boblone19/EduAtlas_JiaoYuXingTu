@@ -18328,3 +18328,15 @@ K-9 那三行用 514 条里的 Coordinates (age 8+)／Coordinates in All Four Qu
 
 **影响面**：`scripts/math_taxonomy.py`、`output/web/math-taxonomy.html`、`docs/math-taxonomy.md`、`docs/DECISIONS.md`。未 push。选修对位到此收口：69 行里 25 行有第三行小字，其余 44 行是义教内容或课标确无。
 
+## D-756 g6b「数学广角—鸽巢问题」补登记主题：活动页从「静默消失」变成列在页面底部（2026-12-30）
+
+**背景**：六年级下第 5 单元「数学广角—鸽巢问题」（p67–70，4 页，2 条单元目标）一直没在 `scripts/unit_theme.py` 的 `UNIT_THEME` 里登记，`build_map.py` 每次构建都打一行「这些单元没在 unit_theme 里登记主题，不进网格：math-g6b-u8」。后果不是崩，而是静默缩水：这条单元的两条目标（抽屉原理说明「总有至少」、用最不利情况解决摸球问题）既不进主图，也不进页面底部那张「活动页与复习页」清单，读者在 424 条目标里根本看不到它们。
+
+**做法**：`scripts/unit_theme.py` 按「数学广角一律归综合实践」的既有口径补一行 `"math-g6b-u8": "综合实践"`，与四下的鸡兔同笼（`math-g4b-u10`）、五下的找次品（`math-g5b-u10`）对齐，并留注释说明为什么不新开列——它们是活动课，不是新知识列。重跑 `scripts/build_map.py`，警告变 0。
+
+**读数**：数学网格 424 → **426 条**单元目标，其中主图仍 **390 条**、底部「活动页与复习页」从 34 → **36 条**，`math-g6b-u8` 的两条目标正式出现在那张清单里（此前连清单都不进）；知识域仍 11 列、18 册、画布 1592×1226。`data/derived/chains.json` 重跑无 diff（综合实践类单元本来不上链），`output/web/map3d-pair.html` 重跑也无 diff。
+
+**坑**：① `build_map3d.py` 跑起来会 `KeyError: (7, 'a')`——它只支持小学 12 册（脚本 60 行自己写了这条限制），与本次改动无关，别误当成回归；`output/web/map3d.html` 早已退役到 `_legacy/`；② 另一条线此刻正在改 `data/sections/math-g1a.json` 与 g1a 3-1 的互动课件（工作区里 `interactive-src/math-g1a-3-1-sixnine/` 等未提交），所以这一轮只重建 `mathematics.html` 一个页面，没有全量重建，避免把他人的在途改动烤进我的提交；③ 全局扫一遍 `units.json` 还会只剩 `math-g4b-u11`「总复习」没登记，但它在 `concepts.json` 里 0 条目标，从不进 `build_map.py` 的 missing 集合，属「无目标可挂」，不必补。
+
+**影响面**：`scripts/unit_theme.py`、`output/web/mathematics.html`、`docs/DECISIONS.md`。未 push。
+
