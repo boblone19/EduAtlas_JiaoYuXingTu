@@ -19,6 +19,7 @@
 
 产物：data/derived/marble_coverage_hs.json（唯一权威表）
 """
+import collections
 import io
 import json
 import os
@@ -170,6 +171,39 @@ MANUAL = {
 }
 
 
+# ---------------------------------------------------------------- 六个零条目域
+# Marble 上游这 6 个域本身就是**早期闭域**（D-735 实测：计数止 9 岁、数学思维止 12 岁、
+# 测量/分数/乘除/加减止 13 岁、比与比例止 14 岁），高中段一条都没有。这不是数据缺口——
+# 它们的高中形态被 12 域里的其他域以别的名义收下了，逐域点名到具体条目，不新造重复概念。
+# (域, 中文, 上游止于几岁, 收下它的条目 id, 对应 CCSS 高中码族, 一句话)
+CROSS_DOMAINS = [
+    ("Measurement", "测量", 13,
+     ["mtx_g_volume_reason", "mtx_g_cross_section", "mtx_g_geo_model"],
+     "HSG-GMD.A.1–3 / HSG-GMD.B.4 / HSG-MG.A.1–3",
+     "面积与体积的公式推理、截面与旋转体、几何建模与密度"),
+    ("Ratio & Proportion", "比与比例", 14,
+     ["mtx_g_trig_ratios", "mtx_g_similarity", "mtx_g_similar_apply", "mtx_trig_model", "mtx_trig_identity"],
+     "HSG-SRT.A–C（13 码）/ HSF-TF.A–B",
+     "相似判定与三角比（比值的另一种写法）、周期现象的建模"),
+    ("Fractions", "分数", 13,
+     ["mtx_a_rational_expr", "mtx_a_radical_eq"],
+     "HSA-APR.1 / HSA-APR.6 / HSA-APR.7",
+     "分式（有理式）的化简与四则运算、多项式长除法、分式方程的增根判别"),
+    ("Multiplication & Division", "乘除", 13,
+     ["mtx_g_matrices", "mtx_a_systems_matrix", "mtx_n_complex_arith", "mtx_g_vectors"],
+     "HSN-VM.6–12 / HSN-CN.1–3",
+     "矩阵与向量的乘法、复数的乘除、矩阵解线性方程组"),
+    ("Addition & Subtraction", "加减", 13,
+     ["mtx_a_poly_arith", "mtx_a_rational_expr", "mtx_a_poly_identity"],
+     "HSA-APR.1 / HSA-APR.4",
+     "多项式与分式的加减、同类项合并、恒等式的展开与因式分解"),
+    ("Counting & Cardinality", "计数", 9,
+     ["mtx_p_perm_comb", "mtx_p_rules", "mtx_p_events", "mtx_p_random_var"],
+     "HSS-CP.1–9 / HSS-MD.1–5",
+     "加法与乘法原理、排列与组合、样本空间与随机变量"),
+]
+
+
 def _load(p):
     return json.load(io.open(p, encoding="utf-8"))
 
@@ -247,6 +281,17 @@ def build():
                      "mine_sections": mine.get(dname, {}).get("sections", 0),
                      "mine_goals": mine.get(dname, {}).get("goals", 0)})
     tot = {s: sum(1 for r in rows if r["state"] == s) for s in STATE_ORDER}
+    # 六个零条目域的跨域去向：点名到具体条目，域分布现算，不手填数字
+    _by_id = {t["id"]: t for t in topics}
+    cross = []
+    for dname, dcn, end, ids, codes, why in CROSS_DOMAINS:
+        items = [(_by_id[i]["name"], DOMAIN_CN.get(_by_id[i]["domain"], _by_id[i]["domain"]))
+                 for i in ids if i in _by_id]
+        hosts = collections.Counter(h for _n, h in items)
+        cross.append({"domain": dname, "cn": dcn, "upstream_end": end,
+                      "n": len(items), "items": [n for n, _h in items],
+                      "hosts": [{"cn": h, "n": k} for h, k in hosts.most_common()],
+                      "codes": codes, "why": why})
     return {
         "version": 1,
         "note": "Marble 9–12 年级（14–18 岁，含预科）%d 条 ↔ 我方高中数学五册；" % len(rows) +
@@ -258,6 +303,11 @@ def build():
         "mine": {"sections": sum(v["sections"] for v in mine.values()),
                  "goals": sum(v["goals"] for v in mine.values())},
         "domains": doms,
+        "crossdomains": {
+            "note": "Marble 上游这 6 个域本身就是早期闭域（计数止 9 岁、测量/分数/乘除/加减止 13 岁、"
+                    "比与比例止 14 岁），高中段 0 条；它们的高中形态被 12 域里别的域以别的名义收下，"
+                    "逐域点名到具体条目（D-762），不新造重复概念。",
+            "rows": cross},
         "rows": rows,
     }
 
@@ -298,6 +348,8 @@ CSS = """
 .hsb .secs i{color:#8f939c;font-style:normal;font-size:11.4px;padding-left:6px;white-space:nowrap}
 .hsb .basis{color:#9a9aa2;font-size:11.2px;white-space:nowrap}
 .hsb .sum td.tot{font-weight:600}
+/* 跨域表的点名条目：条目名是英文长串，必须允许折行，不能 nowrap 顶出表格 */
+.hsb .basis.items{white-space:normal;font-size:11px;line-height:1.6}
 </style>
 """
 
@@ -363,6 +415,25 @@ def rows_table(rows):
     return "".join(h)
 
 
+def cross_table(d):
+    """六个零条目域：高中段 0 条，但内容收在别的域——逐域点名，不新造重复条目（D-762）。"""
+    cd = d.get("crossdomains") or {}
+    rows = cd.get("rows") or []
+    if not rows:
+        return ""
+    h = ['<h3>六个零条目域：高中段 0 条，内容收在别的域<span>跨域点名，不新造概念</span></h3>']
+    h.append('<p class="lead">%s</p>' % _esc(cd["note"]))
+    h.append('<table><thead><tr><th>域</th><th class="ct">上游止于</th><th class="ct">高中形态</th><th class="ct">收在</th><th>是什么<span class="basis">（课标码 / 点名条目）</span></th></tr></thead><tbody>')
+    for r in rows:
+        hosts = " · ".join("%s %d" % (x["cn"], x["n"]) for x in r["hosts"])
+        h.append('<tr><td><b>%s</b><br><span class="basis">%s</span></td><td class="ct num">%d 岁</td><td class="ct num">%d 条</td><td class="ct">%s</td><td>%s<br><span class="basis">%s</span><br><span class="basis items">%s</span></td></tr>'
+                 % (_esc(r["cn"]), _esc(r["domain"]), r["upstream_end"], r["n"],
+                    _esc(hosts), _esc(r["why"]), _esc(r["codes"]),
+                    _esc("、".join(r["items"]))))
+    h.append('</tbody></table>')
+    return "".join(h)
+
+
 def section(d, mode="tab", lead=None):
     """mode=tab：给 marble-cover.html 用的隐藏区块（配 tab 按钮）；mode=direct：给课标对位页用的常显区块。"""
     hidden = ' hidden' if mode == "tab" else ''
@@ -383,6 +454,7 @@ def section(d, mode="tab", lead=None):
              'Marble 的 9 年级在我们是初三，那部分内容七–九年级已经编过，高中不复编——'
              '这不算缺口，但也不算高中教材的活，所以单列一态，不混进「有」里去凑覆盖率。</p>')
     h.append(summary_table(d))
+    h.append(cross_table(d))
     h.append('<p class="lead">逐条：<b>有</b>＝我方高中教材有对应节；<b>形有</b>＝教材里有、概念层空；'
              '「来源」列写这条的判定怎么来的——<b>判域点名</b>是 <code>marble_map_hs.json</code> 里'
              '某节的 why 点了它的名，<b>人工对位</b>是判域没点到、按教材实况补判的。'
@@ -882,6 +954,18 @@ def md_section(d):
     L.append("| **合计** | %d | %d | %d | %d | %d | %d | %d |"
              % (d["band"]["total"], d["mine"]["sections"], d["mine"]["goals"],
                 t["has"], t["form"], t["junior"], t["none"]))
+    cd = d.get("crossdomains") or {}
+    if cd.get("rows"):
+        L.append("\n### 六个零条目域：高中段 0 条，内容收在别的域（D-762）\n")
+        L.append(cd["note"] + "\n")
+        L.append("| 域 | 上游止于 | 高中形态 | 收在 | 课标码族 | 点名条目 |")
+        L.append("| --- | ---: | ---: | --- | --- | --- |")
+        for r in cd["rows"]:
+            L.append("| %s（%s） | %d 岁 | %d 条 | %s | %s | %s |"
+                     % (r["cn"], r["domain"], r["upstream_end"], r["n"],
+                        " · ".join("%s %d" % (x["cn"], x["n"]) for x in r["hosts"]),
+                        r["codes"], "、".join(r["items"])))
+        L.append("")
     nk = nokb_codes()
     L.append("\n「课标全无」灰标 %d 条：必修、选必之外逐条对过选修 A–E 的 151 条，仍无单元认领"
              "（账本 `data/derived/cn_hs_elective_map.json` verdict=no）。这几条的「无」是"

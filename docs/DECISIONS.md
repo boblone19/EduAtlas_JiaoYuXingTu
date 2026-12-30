@@ -18412,3 +18412,17 @@ K-9 那三行用 514 条里的 Coordinates (age 8+)／Coordinates in All Four Qu
 **仍未做**：16 行无年龄（数论、微积分、微分方程、组合四格的小学初中或教材外行）；微分方程三行仍是「教材外」表述；POSITIONS 20 条仍无「点亮门槛」字段。这三项属于「四处不完善」里剩下的。
 
 **影响面**：`scripts/math_taxonomy.py`、`output/web/math-taxonomy.html`、`docs/math-taxonomy.md`、`docs/DECISIONS.md`。未 push。
+
+## D-762 高中带六个零条目域改成跨域标注：只点名、不新造条目（2026-12-30）
+
+**背景**：Marble 12 个数学域里有 6 个在高中段 0 条——测量、分数、乘除、加减、计数、比与比例。表面像数据缺口，其实是域边界：这 6 域在上游本身就是早期闭域（计数止 9 岁、测量/分数/乘除/加减止 13 岁、比与比例止 14 岁，D-735 实测），高中段一条都没有。把 CCSS 高中数学 185 码逐条查谁认领，`used 185 / unused 0`——一条都没漏，这 6 域的高中形态被代数/几何/概率以别的名义收下了（测量 ← G-GMD/G-MG → 几何 3 条；比与比例 ← G-SRT/F-TF → 几何 5 条；分数 ← A-APR → 代数 2 条；乘除 ← N-VM/N-CN → 代数 2 · 数的表示与位值 1 · 几何 1；加减 ← A-APR → 代数 3；计数 ← S-CP/S-MD → 概率论 4）。
+
+**为什么不补条目**：硬补会让同一个概念在库里出现两次，`counts` 虚涨、先修边多出同义线，之后所有覆盖率读数都要开始自我解释。用户拍板走 A：只在覆盖页标注，不进数据层。
+
+**做法**：`scripts/marble_hs_view.py` 新增 `CROSS_DOMAINS`（域 / 中文 / 上游止于几岁 / 点名条目 id / CCSS 码族 / 一句话）与 `cross_table()`；`build()` 现算 `crossdomains` 段（条数与主域分布全部按 id 查 `topics_hs.json` 得到，不手填），写进 `data/derived/marble_coverage_hs.json`；覆盖页在高中带汇总表后接一张「六个零条目域：高中段 0 条，内容收在别的域」；`docs/marble-coverage.md` 同节生成；`docs/marble-hs.md` 加 §4.3。`crossdomains` 是纯展示层，`totals` / `band` / 四态计数一个字节不动。
+
+**读数**：点名 21 条（测量 3、比与比例 5、分数 2、乘除 4、加减 3、计数 4）；高中带仍 169 条 / 329 边 / 85·19·13·52 / hs 83 · pre 86；`marble-cover.html` 278,118 字节。
+
+**坑**：① 首版把「收在」「课标码族」拆成两列，窄屏下「收在」被压成一字一行、整表撑高——合成 5 列，且点名条目单独给 `.basis.items{white-space:normal}`（沿用 `.basis` 的 nowrap，英文条目名会顶出表格）。② 决策号连撞两次：D-760 被「B 批代数/几何各补 5 行」占掉、改 D-761 又被「C 批推理/算术/线代/解析」占掉，最终用 **D-762**；每次落笔前都 grep 过，但同一天多条线并行仍会撞，提交前要再 grep 一次。
+
+**影响面**：`scripts/marble_hs_view.py`、`data/derived/marble_coverage_hs.json`、`output/web/marble-cover.html`、`docs/marble-coverage.md`、`docs/marble-hs.md`、`docs/DECISIONS.md`。未 push。

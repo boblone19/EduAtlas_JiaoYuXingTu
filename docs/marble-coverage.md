@@ -564,6 +564,20 @@ Marble 的高中段（14–18 岁，9–12 年级含预科）单列一带，不�
 | 数学思维（Mathematical Thinking） | 2 | 6 | 24 | 2 | 0 | 0 | 0 |
 | **合计** | 169 | 113 | 214 | 85 | 19 | 13 | 52 |
 
+### 六个零条目域：高中段 0 条，内容收在别的域（D-762）
+
+Marble 上游这 6 个域本身就是早期闭域（计数止 9 岁、测量/分数/乘除/加减止 13 岁、比与比例止 14 岁），高中段 0 条；它们的高中形态被 12 域里别的域以别的名义收下，逐域点名到具体条目（D-762），不新造重复概念。
+
+| 域 | 上游止于 | 高中形态 | 收在 | 课标码族 | 点名条目 |
+| --- | ---: | ---: | --- | --- | --- |
+| 测量（Measurement） | 13 岁 | 3 条 | 几何 3 | HSG-GMD.A.1–3 / HSG-GMD.B.4 / HSG-MG.A.1–3 | Reasoning about Area and Volume Formulas、Cross-Sections and Solids of Revolution、Modelling with Geometry and Density |
+| 比与比例（Ratio & Proportion） | 14 岁 | 5 条 | 几何 5 | HSG-SRT.A–C（13 码）/ HSF-TF.A–B | Defining Trigonometric Ratios、Similarity Transformations and the AA Criterion、Using Similarity Criteria、Modelling Periodic Phenomena、Trigonometric Identities |
+| 分数（Fractions） | 13 岁 | 2 条 | 代数 2 | HSA-APR.1 / HSA-APR.6 / HSA-APR.7 | Rational Expressions and Their Operations、Radical and Simple Rational Equations |
+| 乘除（Multiplication & Division） | 13 岁 | 4 条 | 代数 2 · 数的表示与位值 1 · 几何 1 | HSN-VM.6–12 / HSN-CN.1–3 | Matrices and Their Operations、Matrices and Linear Systems、Arithmetic with Complex Numbers、Vectors: Representation and Operations |
+| 加减（Addition & Subtraction） | 13 岁 | 3 条 | 代数 3 | HSA-APR.1 / HSA-APR.4 | Arithmetic of Polynomials、Rational Expressions and Their Operations、Polynomial Identities |
+| 计数（Counting & Cardinality） | 9 岁 | 4 条 | 概率论 4 | HSS-CP.1–9 / HSS-MD.1–5 | Permutations and Combinations、The Addition and Multiplication Rules、Events as Subsets of a Sample Space、Random Variables and Expected Value |
+
+
 「课标全无」灰标 6 条：必修、选必之外逐条对过选修 A–E 的 151 条，仍无单元认领（账本 `data/derived/cn_hs_elective_map.json` verdict=no）。这几条的「无」是**课标都没这块要求**，不是教材漏编。
 
 
