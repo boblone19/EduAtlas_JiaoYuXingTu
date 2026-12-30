@@ -18494,3 +18494,17 @@ K-9 那三行用 514 条里的 Coordinates (age 8+)／Coordinates in All Four Qu
 **读数**：页面 116,904 字节、A4 仍 **19 页**（顶栏高了约 90px，靠正文分页吸收）；纯数学四行合计 4＋2＋2＋1＝9＝右侧「9 子分支」；窄屏 600px 一行仍放得下（`几何学与拓扑学` + 2 方牌不折行）；`Marble／它侧／补位／条数／对照` 五词仍为 0；闸门全过。
 
 **影响面**：`scripts/build_math_taxonomy_page.py`（`toc()`、`.tgrp`/`.tlines`/`.tbn`/`.tbnq`/`.tsb` 样式）、`output/web/math-taxonomy.html`、`docs/math-taxonomy.md` 第八节、`docs/DECISIONS.md`。未 push。
+
+## D-767 建议掌握列改三层：年龄是事实，中国年级与北美 Grade 由 age 现算（2026-12-30）
+
+**背景**：D-764 之后 93 行都有年龄（「10–11 岁」），但读者要自己在年龄上做心算才知道是几年级；家长按「孩子在几年级」找行（这本是页面 note 里写的用法）反而多一道换算。用户要同一列再显示中国年级与北美 Grade。
+
+**做法**：不新增数据字段，两个年级都从 `age` 派生。① `math_taxonomy.py` 加 `AGE_CN`（6–18 每岁一个中文年级名：一~六年级、七~九年级、高一/高二/高三）与 `GRADE_OFFSET = 5`，加 `age_grade(age)` 返回 `(年级名, "G5", 下界)`。② `build_math_taxonomy_page.py` 的 `age_cell()` 输出两行：`<span class="agv">10–11 岁</span><span class="gg">五年级 · G5</span>`；`age_src="est"` 的行年级前加「≈」（如「≈ 高二 · G11」），与年龄后的「（估）」同步。③ 表头仍是「建议掌握」，页面 notes 加一段说明换算（表里的「家长按孩子在几年级找行」那句现在真的成立）。④ 自检加闸门 ⑫。
+
+**口径依据（为什么一个数字就够）**：中国一年级与北美 G1 都是 6 岁入学，两套编号同构——五年级＝G5、七年级＝G7、高一＝G10、高二＝G11、高三＝G12。所以年级序号＝年龄**下界**−5，而 age 本身就是「系统学完那一册」的年级换算来的（D-758 规矩 7：小学 n 年级 → 5+n 到 6+n 岁），下界正好是那一册的年级，逆运算完全对齐。**这是这轮唯一需要守住的不变式**：若哪天把 `GRADE_OFFSET` 改成 6（按「5 岁入学」算），所有行的年级都会偏一格——闸门 ⑫ 就是钉死这一点。
+
+**为什么不写进数据**：三层信息存三份，改一次册序要手工同步三处，必然出现「年龄说五年级、年级写六年级」的自相矛盾行；派生只有一处规则，改学制（如五三制）只动 `AGE_CN` 与 `GRADE_OFFSET`，93 行概念一行都不用碰。
+
+**读数**：93 行全部出年级（`class="gg"` 93、`class="agv"` 93）；年级覆盖二~九年级与高一/高二/高三（最小 age 是 7–8，所以没有「一年级」行，闸门 ⑫ 仍要求 6 岁有映射）；页面 123,362 字节（+6.4 KB），A4 **20 页**（原 19 页，每行多一行小字把末页挤出来，属预期，未靠缩字号换页数）；`Marble／它侧／补位／条数／对照` 五词仍为 0；闸门 ①–⑫ 全过。
+
+**影响面**：`scripts/math_taxonomy.py`（`AGE_CN`、`GRADE_OFFSET`、`age_grade()`、闸门 ⑫）、`scripts/build_math_taxonomy_page.py`（`age_cell()`、`.c4 .agv`/`.gg` 样式、notes 一段）、`output/web/math-taxonomy.html`、`docs/math-taxonomy.md`（字段表、规矩 8、闸门 ⑫、第八节）、`docs/DECISIONS.md`。未 push。

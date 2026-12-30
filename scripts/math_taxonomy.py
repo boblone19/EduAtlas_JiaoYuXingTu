@@ -1076,6 +1076,23 @@ GATES = {
                         "单利、折扣与成数只是入口。",
 }
 
+
+# 年龄 → 年级（D-767）：中国与北美同一套序号，都是一年级＝6 岁，所以年级序号＝年龄下界−5。
+# 这张表只是「显示层」的唯一事实：数据里只存 age / age_src，不存年级，避免三套值各写一份打架。
+AGE_CN = {
+    6: "一年级", 7: "二年级", 8: "三年级", 9: "四年级", 10: "五年级", 11: "六年级",
+    12: "七年级", 13: "八年级", 14: "九年级", 15: "高一", 16: "高二", 17: "高三", 18: "高三",
+}
+GRADE_OFFSET = 5
+
+
+def age_grade(age):
+    """「10–11」→ («五年级», «G5», 10)。按**下界**定年级：age 本身就是从「系统学完那一册」的
+    年级换算来的（D-758 规矩 7：小学 n 年级 → 5+n 到 6+n 岁），下界正好是那一册的年级。"""
+    lo = int(str(age).split("–")[0])
+    return AGE_CN[lo], "G%d" % (lo - GRADE_OFFSET), lo
+
+
 def iter_subs():
     """遍历所有子分支（有内容的那些）。"""
     for b in BLOCKS:
@@ -1313,6 +1330,14 @@ def check(verbose=False):
             errs.append("结构位「%s」的点亮门槛太短，要写清「到什么程度算点亮」" % k)
         if "Marble" in g or "条数" in g or "它侧" in g:
             errs.append("结构位「%s」的点亮门槛里不该出现对照口径：%s" % (k, g))
+
+    # ⑫ D-767 起：年龄→年级的映射表不许漏档。AGE_CN 要覆盖 6–18 每一岁；
+    # 中国一年级＝北美 G1（都是 6 岁）这条同构关系是换算的根，改了所有行的年级都会偏一格。
+    miss_age = [a for a in range(6, 19) if a not in AGE_CN]
+    if miss_age:
+        errs.append("AGE_CN 缺这些年龄的年级名：%s" % "、".join(map(str, miss_age)))
+    if GRADE_OFFSET != 5:
+        errs.append("GRADE_OFFSET 必须等于 5（中国一年级＝6 岁＝北美 G1）")
 
     if verbose:
         n_sub = len(list(iter_subs()))

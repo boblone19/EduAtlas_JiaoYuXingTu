@@ -89,14 +89,17 @@ def concept_meta(m):
 
 
 def age_cell(m):
-    """第 4 列：建议掌握年龄（岁）。age 缺就不出字（分批补，不伪造）。est 的手填值带「（估）」。"""
+    """第 4 列：建议掌握是三层——年龄（事实）+ 中国年级 + 北美 Grade（同一编号的两种叫法）。
+    age 缺就不出字（不伪造）；教材外的手填值年龄带「（估）」，年级前带「≈」。"""
     if not isinstance(m, dict):
         return ""
     age = (m.get("age") or "").strip()
     if not age:
         return ""
-    tail = "（估）" if (m.get("age_src") or "").strip() == "est" else ""
-    return "%s 岁%s" % (esc(age), tail)
+    est = (m.get("age_src") or "").strip() == "est"
+    cn, g, _lo = MT.age_grade(age)
+    return ('<span class="agv">%s 岁%s</span><span class="gg">%s%s · %s</span>'
+            % (esc(age), "（估）" if est else "", "≈ " if est else "", esc(cn), g))
 
 
 def concept_table(rows, theorems=None):
@@ -357,6 +360,8 @@ CSS = """
   .cx td.c2{width:20%;color:#5f5f67}
   .cx td.c3{width:50%;color:#4a4a52}
   .cx td.c4{width:12%;color:#5f5f67;white-space:nowrap}
+  .cx td.c4 .agv{display:block}
+  .cx td.c4 .gg{display:block;font-size:10.5px;color:#9a9aa2;letter-spacing:.01em}
   .cx tr.cxr.hasmeta td{border-bottom:none}
   .cx tr.cxm td{padding:0 8px 7px;border-bottom:1px solid var(--line-soft);background:#fcfcfd}
   .cx tr.cxm:last-child td{border-bottom:none}
@@ -485,6 +490,10 @@ HTML = """<!DOCTYPE html>
 先特例后一般、先核心后应用。所以算术表从整数、表内乘除、运算律一路排到分数、小数、百分数、比，
 最后一行「含未知数的比例式」停在代数的门口；几何表收在勾股、圆、相似上。家长按「孩子在几年级」
 就能找到那一行。</p>
+<p><b>「建议掌握」写的是「什么时候系统学完」，年龄与年级是同一件事的两种叫法。</b>年龄按册序换算
+（小学 n 年级 → 5+n 到 6+n 岁），年级序号就是年龄下界减 5；中国一年级与北美 G1 都是 6 岁入学，
+所以五年级＝G5、高一＝G10、高二＝G11，两套编号只差叫法。教材外的行年龄标「（估）」、年级前带「≈」，
+不伪装成有课程表依据。</p>
 <p><b>实心圆与虚线框的区别只有一件事：本学段有没有内容。</b>结构位那 16 格不是待办缺口，是学段还没到：
 每条都给了一句定义和「我方最近的入口」，将来开高中册、大学先修册，它们从虚线框升成实心子分支，
 这一页的结构不用改。</p>
