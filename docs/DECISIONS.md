@@ -19732,3 +19732,18 @@ Reciprocal／Inverse Variation 的名字。
 - 链接：`upd_legacy_links.py` 同步 `data/sections/chn-g1a.json` 与 `section_links.json`；`check_legacy_links.py` 校验 22 页无缺链。
 - 页面：22 个旧版页挂到对应主课时左栏折叠组，重建全册节页/单元页；抽样 8 页截图版式正常。
 - 口径：只做小学语文，不蔓延初中/高中；旧版页仍作「旧版对照（90年代第01册 印刷页）参考页」。
+
+## D-807 海外课程入口改名：从「Grade 9–12」改成「3–18 岁 · 12 学科」，引用处一并同步（2026-12-31）
+
+D-783~D-804 已把页面扩成 12 学科、3–18 岁全量并在页内切换，但入口文案还停在旧口径「海外课程 Grade 9–12」，点进去的预期与实际范围对不上。
+
+- `scripts/home_guide.py:1226`（首页对照层那一行，由 `build_shelf.py` 组装进 `output/web/index.html`）：`海外课程 Grade 9–12` → `海外课程 3–18 岁 · 12 学科`。
+- `scripts/build_all.py:117`：步骤名 `页面·海外课程 Grade 9-12` → `页面·海外课程 3–18 岁全量`；注释改成「全量文字版：12 学科、一条一卡（D-361 起的出口，D-783 扩成全量）」。
+- `web/templates/map3d_pair.html:2485`（星图右上角那个文字版入口）：`读文字版 · 464 条一科一节 →` → `读文字版 · 12 科 2339 条 →`——464 是只有高中扩展层时的旧数，现在是 2339。模板是 `output/web/map3d-pair.html` 的唯一来源，改模板后重跑 `scripts/build_pair.py`。
+- 保留不动：`map3d_pair.html:1900` 的「在文字版里读这一条 →」（单条深链，措辞仍准确）；`marble-cover.html:489` 里「页面文件名仍叫 marble-hs.html」这句（语义仍对）。
+
+- 暂缓一处：`marble-cover.html` 里「锚仍是 #hs」已随 D-804 失实（学科锚现在打的是 #math、#sci…），但覆盖页当下构建跑不过——另一条线把 `math_taxonomy` 从「12 个子分支」重构成 block→branch→sub 三层，`build_marble_coverage.py` 仍按旧结构取 kind=="sub"，`SLUG` 缺「方法与策略」键，`KeyError` 停机。该句等那条线修好再改，本轮先不动，避免留下改了源头却没产物的半成品。
+
+**读数**：三处文案（首页入口、构建步骤名、星图文字版入口）；`output/web/index.html` 523 行与 `output/web/map3d-pair.html` 2485 行已按新文案重建。
+
+**教训**：页面口径改了，入口文案不会自己跟着改——首页那句写在 `home_guide.py`、由 `build_shelf.py` 组装，星图那句写在 `web/templates/`，两处都不在页面自己的生成器里；只改 `build_marble_hs_web.py` 永远改不到它们。

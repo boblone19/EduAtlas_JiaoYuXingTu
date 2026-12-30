@@ -2482,7 +2482,7 @@ function buildLegend(){
       (m.cn.borrowed ? item("borrow", `<span class="ring" style="border-color:#f0c46e;border-style:dashed;margin-right:6px"></span>借 · 湘教版 ${m.cn.borrowed} 条`, "悬停预览、点击锁定借自湘教版的补充星点") : "")+
       // D-321：高中扩展层是自建的（D-320），与上游同许可、但不是 Marble 编的，单独一色标出来
       (m.mb.hs ? item("hs", `<span class="ring" style="border-color:#f0c16e;margin-right:6px"></span>高中扩展层 ${m.mb.hs} 条<span class="legend-note">（自建 · 非上游）</span>`, "悬停预览、点击锁定自建高中扩展层星点") : "")+
-      (m.mb.hs ? `<a class="hs-read" href="marble-hs.html">读文字版 · 464 条一科一节 →</a>` : "")+
+      (m.mb.hs ? `<a class="hs-read" href="marble-hs.html">读文字版 · 12 科 2339 条 →</a>` : "")+
     `</div><div class="row">`+ gv(G[0], "人教版") + gv(G[1], "Marble") + `</div>`;
   markLegendItems();
 }

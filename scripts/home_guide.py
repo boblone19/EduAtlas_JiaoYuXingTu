@@ -1223,7 +1223,7 @@ def render(grade_html: str, book_href) -> str:
           中外同期不在同一册，八上是中国，九上才回头讲世界。</div></li>
     </ul>
     <p>对照层（不是书架，也不是教材）：<a class="lk" href="marble.html">Marble 覆盖条</a>、
-       <a class="lk" href="marble-hs.html">海外课程 Grade 9–12</a>——
+       <a class="lk" href="marble-hs.html">海外课程 3–18 岁 · 12 学科</a>——
        星图上那朵海外盘的数据侧明细，两者互为校验。</p>
   </section>
 
