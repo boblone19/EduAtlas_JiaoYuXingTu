@@ -290,14 +290,15 @@ button { font-family: inherit; cursor: pointer; }
   table.ov2{table-layout:fixed}
   table.ov2 th{white-space:normal;line-height:1.35;font-size:11px}
   table.ov2 td:not(:first-child){white-space:nowrap}
-  table.ov2 th:nth-child(1),table.ov2 td:nth-child(1){width:17%}
-  table.ov2 th:nth-child(2),table.ov2 td:nth-child(2){width:10%}
-  table.ov2 th:nth-child(3),table.ov2 td:nth-child(3){width:13.5%}
-  table.ov2 th:nth-child(4),table.ov2 td:nth-child(4){width:13.5%}
-  table.ov2 th:nth-child(5),table.ov2 td:nth-child(5){width:10%}
-  table.ov2 th:nth-child(6),table.ov2 td:nth-child(6){width:11%}
-  table.ov2 th:nth-child(7),table.ov2 td:nth-child(7){width:14%}
-  table.ov2 th:nth-child(8),table.ov2 td:nth-child(8){width:11%}
+  table.ov2 th:nth-child(1),table.ov2 td:nth-child(1){width:17.5%}
+  table.ov2 th:nth-child(2),table.ov2 td:nth-child(2){width:9.5%}
+  table.ov2 th:nth-child(3),table.ov2 td:nth-child(3){width:12%}
+  table.ov2 th:nth-child(4),table.ov2 td:nth-child(4){width:12%}
+  table.ov2 th:nth-child(5),table.ov2 td:nth-child(5){width:9.5%}
+  table.ov2 th:nth-child(6),table.ov2 td:nth-child(6){width:10.5%}
+  /* 四态改成整行口径后一位数变三位（合计 449·118·13·103），这一列放宽到 15.5% */
+  table.ov2 th:nth-child(7),table.ov2 td:nth-child(7){width:15.5%}
+  table.ov2 th:nth-child(8),table.ov2 td:nth-child(8){width:13.5%}
   table.ov2 th[data-tip]{cursor:help}
   table.ov2 th[data-tip]:after{content:"?";display:inline-block;width:11px;height:11px;
     margin-left:4px;border-radius:50%;border:1px solid #c9ccd4;color:#9a9aa2;font-size:8.5px;
@@ -423,7 +424,7 @@ button { font-family: inherit; cursor: pointer; }
 <body class="subj-math">
 <div class="wrap">
   <p class="kicker">对照 · 人教版数学（一–九年级 ＋ 人教A版五册）× Marble taxonomy · PreK–G12 ＋ 大学预科（3–18 岁）</p>
-  <h1>以 Marble 的概念为基准，不按年龄：12 个 Marble 域全部判完，概念化从 24%（数学思维）到 90%（分数 · 小数 · 百分数）——没有待判的领域了</h1>
+  <h1>以 Marble 的概念为基准，不按年龄：12 个 Marble 域全部判完，域内概念化从 24%（数学思维）到 90%（分数 · 小数 · 百分数）——没有待判的领域了</h1>
   <p class="lede">年龄只说明「什么时候教」，概念才说明「教没教」。基准是 Marble 每个领域里的
   <b>全部条目</b>，一条不切；然后逐条问我方：有没有？</p>
   <p class="lede"><b>整页范围是 PreK–G12 ＋ 大学预科（3–18 岁）</b>，按 6＋3＋3 学制切成<b>三段、按起点归段、互不重复</b>：
@@ -433,9 +434,10 @@ button { font-family: inherit; cursor: pointer; }
   条目一律<b>按它第一次出现的年龄归段</b>（跨段的长条目只计一次），所以三段刚好铺满 3–18 岁：
   ① 480 条、② 56 条、③ 147 条，
   合计 <b>480 ＋ 56 ＋ 147 ＝ 683 条</b>。
-  三段合计 <b>480 ＋ 56 ＋ 147 ＝ 683 条</b>。
-  「覆盖 / 概念化」的分母是该子分支的<b>上游全池</b>（全表 514 条，含起点落在 ② 的 34 条），
-  不是左列那个 ① 条数——所以格子里同时印分子和分母，悬停还会给出算式。</p>
+  「覆盖 / 概念化 / 四态」的分母就是<b>这一行的整行</b>——① ＋ ② ＋ ③ 全部条目（全表 683 条），
+  和左边的条数同一个口径：一行说的是「这个子分支从 PreK 到 AP 讲到几成」，
+  不是只算 PreK–G9 那 514 条、也不是只算 14–18 岁那 169 条。
+  最后一列「<b>14–18 岁段覆盖</b>」才是切片，分母只算那一段（169 条）——两列分母不同，别横着比大小。</p>
   <p class="sub">Marble 侧<b>不设初中 / 高中</b>：上游只有年龄，本文按 <b>grade ＝ 年龄 − 5</b> 换算（G1 ＝ 6 岁、G9 ＝ 14 岁、18 岁 ＝ 大学预科），所以按 6＋3＋3 切成 <b>① PreK–G6</b>、<b>② G7–G9</b>、<b>③ G10–G12 ＋ 大学预科</b>，三段在年级轴上正好拼成 3–18 岁、不重复；「G7–G9 已编」指我方七–九年级那几册已编过，不是 Marble 有「初中」这个概念。页面文件名仍叫 <code>marble-hs.html</code>、锚仍是 <code>#hs</code>，属历史命名，不随口径改。北美把 G12 之后那一层单叫「大学预科」（college prep，AP Precalculus / AP 微积分 AB·BC / IB 数学 AA HL 就挂在那儿），所以整页范围按北美写法写成 <b>PreK–G12 ＋ 大学预科</b>。</p>
   <p class="rule">判定四种，中间两态最重要：<b>有</b>＝我方有对应概念（可一条对多条）；
   <b>形有</b>＝教材里有这个内容，但概念层是空的（活动页、开篇、练习里）——
@@ -457,95 +459,139 @@ button { font-family: inherit; cursor: pointer; }
 
   <table class="ov2"><thead><tr>
     <th>子分支（<code>math-taxonomy</code> 的树）</th>
-    <th class="ct" data-tip="「① PreK–G6 条」＝起点年龄 ≤11 岁的条目数（只数起点，跨段的长条目只算一次）">① PreK–G6 条<br><i>3–11 岁</i></th>
-    <th class="ct" data-tip="「覆盖」＝（有 ＋ 形有）÷ 这一子分支的上游全池&#10;说的是「教材讲到没有」&#10;分母是全池（本列合计 514 条），不是左边的 ① 条数&#10;覆盖 − 概念化 ＝ 教材讲了、我方没编成概念那部分">覆盖</th>
-    <th class="ct" data-tip="「概念化」＝有 ÷ 这一子分支的上游全池&#10;说的是「我方概念层编到没有」&#10;差的那些＝形有（教材有内容、概念层空）＋ 无（两边都不列）">概念化</th>
-    <th class="ct" data-tip="「② G7–G9 条」＝起点 12–14 岁的条目&#10;＝上游基础池里起点在这一段的 34 条 ＋ 自建扩展层 22 条">② G7–G9 条<br><i>12–14 岁</i></th>
-    <th class="ct" data-tip="「③ G10–G12 / AP」＝起点 15–18 岁的自建条目（G10–G12 ＋ 大学预科）">③ G10–G12 / AP<br><i>15–18 岁</i></th>
-    <th class="ct" data-tip="四态只对 14–18 岁段那 169 条判&#10;有＝我方概念层有｜形有＝教材有内容、概念层空｜已编＝我方七–九年级册已编过｜无＝两边都不列">有 · 形有 · 已编 · 无</th>
-    <th class="ct" data-tip="「该带覆盖」＝（有 ＋ 形有）÷ 有四态判定的条数&#10;分母不是 ②＋③ 之和：② 里有上游池条目，本来就没有四态">该带覆盖</th>
+    <th class="ct" data-tip="「① PreK–G6 条」＝起点年龄 ≤11 岁的条目数（只数起点，跨段的长条目只算一次）">① PreK–G6<br><i>3–11 岁</i></th>
+    <th class="ct" data-tip="「覆盖」＝（有 ＋ 形有）÷ 这一行的整行条数&#10;分母 ＝ ① ＋ ② ＋ ③，是这个子分支 PreK 到 AP 的全部条目（本列合计 683 条）&#10;不是左边的 ① 条数，也不是池内 514 条&#10;覆盖 − 概念化 ＝ 教材讲了、我方没编成概念那部分">覆盖</th>
+    <th class="ct" data-tip="「概念化」＝有 ÷ 这一行的整行条数（① ＋ ② ＋ ③，合计 683 条）&#10;说的是「我方概念层编到没有」&#10;差的那些＝形有（教材有内容、概念层空）＋ 无（两边都不列）＋ 已编（初中册编过、高中册不单列）">概念化</th>
+    <th class="ct" data-tip="「② G7–G9 条」＝起点 12–14 岁的条目&#10;＝上游基础池里起点在这一段的 34 条 ＋ 扩展层起点 14 岁的 22 条">② G7–G9<br><i>12–14 岁</i></th>
+    <th class="ct" data-tip="「③ G10–G12 / AP」＝起点 15–18 岁的条目（G10–G12 ＋ 大学预科）">③ G10–G12 / AP<br><i>15–18 岁</i></th>
+    <th class="ct" data-tip="四态覆盖整行 683 条，和左边的「覆盖」同一个分母&#10;有＝我方概念层有｜形有＝教材有内容、概念层空｜已编＝我方七–九年级册编过、高中册不单列｜无＝两边都不列（含 4 条学前有）">有 · 形有 · 已编 · 无</th>
+    <th class="ct" data-tip="「14–18 岁段覆盖」＝（有 ＋ 形有）÷ 这一段条数（本列合计 169 条）&#10;这是整行的一个切片：只看 G9–G12 ＋ 大学预科这一层接上没有&#10;分母和左边的整行覆盖不同，别横着比大小">14–18 岁段覆盖<br><i>②G9＋③ 切片</i></th>
   </tr></thead>
-  <tbody><tr><td>数学思维与推理<i class="en">Mathematical Reasoning</i></td><td class="ct">50</td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 96%＝（有 12 ＋ 形有 36）÷ 全池 50 条
-说的是「教材讲到没有」；讲的 48 条里有 36 条只是讲过、没编成概念
-没讲到的 2 条：教材与《指南》都不列">96%<i>（48/50）</i></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="概念化 24%＝有 12 ÷ 全池 50 条
+  <tbody><tr><td>数学思维与推理<i class="en">Mathematical Reasoning</i></td><td class="ct">50</td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 96%＝（有 14 ＋ 形有 36）÷ 整行 52 条
+分母 ＝ ① 50 ＋ ② 1 ＋ ③ 1，是这一子分支 PreK 到 AP 的全部条目
+说的是「教材讲到没有」；讲到的 50 条里有 36 条只是讲过、没编成概念
+没讲到的 2 条：教材与《指南》都不列">96%<i>（50/52）</i></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="概念化 27%＝有 14 ÷ 整行 52 条（① 50 ＋ ② 1 ＋ ③ 1）
 说的是「我方概念层编到没有」
-差的 38 条＝形有 36 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 2 条">24%<i>（12/50）</i></span></td><td class="ct">1</td><td class="ct">1</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 2 条（有 ＋ 形有 ＋ 已编 ＋ 无）
-有 2＝我方概念层有这条｜形有 0＝教材有内容、概念层空｜已编 0＝我方七–九年级那几册已编过｜无 0＝两边都不列
-②＋③ 正好也是 2 条，和这 2 条一一对上"><i class="d h"></i>2 <i class="d f"></i>0 <i class="d j"></i>0 <i class="d n"></i>0</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="该带覆盖 100%＝（有 2 ＋ 形有 0）÷ 有判定的 2 条
-分母就是这一子分支在 14–18 岁的全部 2 条
-读数：样本小（2 条），只作定位">100%<i>（2/2）</i></span></td></tr><tr><td>算术<i class="en">Arithmetic</i></td><td class="ct">227</td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 94%＝（有 187 ＋ 形有 33）÷ 全池 234 条
-说的是「教材讲到没有」；讲的 220 条里有 33 条只是讲过、没编成概念
-没讲到的 14 条：教材与《指南》都不列">94%<i>（220/234）</i></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="概念化 80%＝有 187 ÷ 全池 234 条
+差的 38 条＝形有 36 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 2 条">27%<i>（14/52）</i></span></td><td class="ct">1</td><td class="ct">1</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 52 条 ＝ ① 50 ＋ ② 1 ＋ ③ 1（和左边的「覆盖」同一个分母）
+有 14＝我方概念层有这条｜形有 36＝教材有内容、概念层空｜已编 0＝我方七–九年级册编过、高中册不单列｜无 2＝两边都不列
+做加法：14 ＋ 36 ＋ 0 ＋ 2 ＝ 52"><i class="d h"></i>14 <i class="d f"></i>36 <i class="d j"></i>0 <i class="d n"></i>2</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="14–18 岁段覆盖 100%＝（有 2 ＋ 形有 0）÷ 这一段 2 条
+这只是整行的一个切片：分母只算 14–18 岁那 2 条，不含 ① PreK–G6、也不含 ② 里的上游池条目
+看整段接上没有请用左边的「覆盖」；这一列只看高中这一层
+读数：样本小（2 条），只作定位">100%<i>（2/2）</i></span></td></tr><tr><td>算术<i class="en">Arithmetic</i></td><td class="ct">227</td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 94%＝（有 189 ＋ 形有 34）÷ 整行 238 条
+分母 ＝ ① 227 ＋ ② 7 ＋ ③ 4，是这一子分支 PreK 到 AP 的全部条目
+说的是「教材讲到没有」；讲到的 223 条里有 34 条只是讲过、没编成概念
+没讲到的 14 条：教材与《指南》都不列">94%<i>（223/238）</i></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="概念化 79%＝有 189 ÷ 整行 238 条（① 227 ＋ ② 7 ＋ ③ 4）
 说的是「我方概念层编到没有」
-差的 47 条＝形有 33 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 14 条">80%<i>（187/234）</i></span></td><td class="ct">7</td><td class="ct">4</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 4 条（有 ＋ 形有 ＋ 已编 ＋ 无）
-有 2＝我方概念层有这条｜形有 1＝教材有内容、概念层空｜已编 1＝我方七–九年级那几册已编过｜无 0＝两边都不列
-②＋③ 是 11 条，比 4 多出来的 7 条是上游池条目（起点在小学、一路教到七至九年级），本来就没有四态"><i class="d h"></i>2 <i class="d f"></i>1 <i class="d j"></i>1 <i class="d n"></i>0</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="该带覆盖 75%＝（有 2 ＋ 形有 1）÷ 有判定的 4 条
-分母不是 ②＋③ 的 11 条——② 里有上游池条目，本来没有四态（这批 7 条没有判定结果）
-读数：样本小（4 条），只作定位">75%<i>（3/4）</i></span></td></tr><tr><td>数论<i class="en">Number Theory</i></td><td class="ct">0</td><td class="ct">—</td><td class="ct">—</td><td class="ct">0</td><td class="ct">0</td><td class="ct">—</td><td class="ct">—</td></tr><tr><td>初等代数<i class="en">Elementary Algebra</i></td><td class="ct">23</td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 81%＝（有 22 ＋ 形有 3）÷ 全池 31 条
-说的是「教材讲到没有」；讲的 25 条里有 3 条只是讲过、没编成概念
-没讲到的 5 条：教材与《指南》都不列（另 1 条学前有：教材不编，但《指南》里有）">81%<i>（25/31）</i></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="概念化 71%＝有 22 ÷ 全池 31 条
+差的 49 条＝形有 34 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 14 条＋ 已编 1 条（我方七–九年级册编过、高中册不单列）">79%<i>（189/238）</i></span></td><td class="ct">7</td><td class="ct">4</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 238 条 ＝ ① 227 ＋ ② 7 ＋ ③ 4（和左边的「覆盖」同一个分母）
+有 189＝我方概念层有这条｜形有 34＝教材有内容、概念层空｜已编 1＝我方七–九年级册编过、高中册不单列｜无 14＝两边都不列
+做加法：189 ＋ 34 ＋ 1 ＋ 14 ＝ 238"><i class="d h"></i>189 <i class="d f"></i>34 <i class="d j"></i>1 <i class="d n"></i>14</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="14–18 岁段覆盖 75%＝（有 2 ＋ 形有 1）÷ 这一段 4 条
+这只是整行的一个切片：分母只算 14–18 岁那 4 条，不含 ① PreK–G6、也不含 ② 里的上游池条目
+看整段接上没有请用左边的「覆盖」；这一列只看高中这一层
+读数：样本小（4 条），只作定位">75%<i>（3/4）</i></span></td></tr><tr><td>数论<i class="en">Number Theory</i></td><td class="ct">0</td><td class="ct">—</td><td class="ct">—</td><td class="ct">0</td><td class="ct">0</td><td class="ct">—</td><td class="ct">—</td></tr><tr><td>初等代数<i class="en">Elementary Algebra</i></td><td class="ct">23</td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 79%＝（有 46 ＋ 形有 9）÷ 整行 70 条
+分母 ＝ ① 23 ＋ ② 21 ＋ ③ 26，是这一子分支 PreK 到 AP 的全部条目
+说的是「教材讲到没有」；讲到的 55 条里有 9 条只是讲过、没编成概念
+没讲到的 8 条：教材与《指南》都不列（「无」里另 1 条学前有：教材不编、但《指南》有目标，按没讲到计入分母）">79%<i>（55/70）</i></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="概念化 66%＝有 46 ÷ 整行 70 条（① 23 ＋ ② 21 ＋ ③ 26）
 说的是「我方概念层编到没有」
-差的 9 条＝形有 3 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 5 条">71%<i>（22/31）</i></span></td><td class="ct">21</td><td class="ct">26</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 39 条（有 ＋ 形有 ＋ 已编 ＋ 无）
-有 24＝我方概念层有这条｜形有 6＝教材有内容、概念层空｜已编 7＝我方七–九年级那几册已编过｜无 2＝两边都不列
-②＋③ 是 47 条，比 39 多出来的 8 条是上游池条目（起点在小学、一路教到七至九年级），本来就没有四态"><i class="d h"></i>24 <i class="d f"></i>6 <i class="d j"></i>7 <i class="d n"></i>2</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="该带覆盖 77%＝（有 24 ＋ 形有 6）÷ 有判定的 39 条
-分母不是 ②＋③ 的 47 条——② 里有上游池条目，本来没有四态（这批 8 条没有判定结果）
-读数：半接：无 2 · 形有 6">77%<i>（30/39）</i></span></td></tr><tr><td>线性代数<i class="en">Linear Algebra</i></td><td class="ct">0</td><td class="ct">—</td><td class="ct">—</td><td class="ct">0</td><td class="ct">13</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 13 条（有 ＋ 形有 ＋ 已编 ＋ 无）
-有 7＝我方概念层有这条｜形有 0＝教材有内容、概念层空｜已编 0＝我方七–九年级那几册已编过｜无 6＝两边都不列
-②＋③ 正好也是 13 条，和这 13 条一一对上"><i class="d h"></i>7 <i class="d f"></i>0 <i class="d j"></i>0 <i class="d n"></i>6</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="该带覆盖 54%＝（有 7 ＋ 形有 0）÷ 有判定的 13 条
-分母就是这一子分支在 14–18 岁的全部 13 条
-读数：半接：无 6 · 形有 0">54%<i>（7/13）</i></span></td></tr><tr><td>几何<i class="en">Euclidean Geometry</i></td><td class="ct">131</td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 88%＝（有 108 ＋ 形有 16）÷ 全池 141 条
-说的是「教材讲到没有」；讲的 124 条里有 16 条只是讲过、没编成概念
-没讲到的 14 条：教材与《指南》都不列（另 3 条学前有：教材不编，但《指南》里有）">88%<i>（124/141）</i></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="概念化 77%＝有 108 ÷ 全池 141 条
+差的 24 条＝形有 9 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 8 条＋ 已编 7 条（我方七–九年级册编过、高中册不单列）">66%<i>（46/70）</i></span></td><td class="ct">21</td><td class="ct">26</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 70 条 ＝ ① 23 ＋ ② 21 ＋ ③ 26（和左边的「覆盖」同一个分母）
+有 46＝我方概念层有这条｜形有 9＝教材有内容、概念层空｜已编 7＝我方七–九年级册编过、高中册不单列｜无 8＝两边都不列
+做加法：46 ＋ 9 ＋ 7 ＋ 8 ＝ 70"><i class="d h"></i>46 <i class="d f"></i>9 <i class="d j"></i>7 <i class="d n"></i>8</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="14–18 岁段覆盖 77%＝（有 24 ＋ 形有 6）÷ 这一段 39 条
+这只是整行的一个切片：分母只算 14–18 岁那 39 条，不含 ① PreK–G6、也不含 ② 里的上游池条目
+看整段接上没有请用左边的「覆盖」；这一列只看高中这一层
+读数：半接：无 2 · 形有 6">77%<i>（30/39）</i></span></td></tr><tr><td>线性代数<i class="en">Linear Algebra</i></td><td class="ct">0</td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 54%＝（有 7 ＋ 形有 0）÷ 整行 13 条
+分母 ＝ ① 0 ＋ ② 0 ＋ ③ 13，是这一子分支 PreK 到 AP 的全部条目
+说的是「教材讲到没有」；讲到的 7 条里有 0 条只是讲过、没编成概念
+没讲到的 6 条：教材与《指南》都不列">54%<i>（7/13）</i></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="概念化 54%＝有 7 ÷ 整行 13 条（① 0 ＋ ② 0 ＋ ③ 13）
 说的是「我方概念层编到没有」
-差的 33 条＝形有 16 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 14 条">77%<i>（108/141）</i></span></td><td class="ct">14</td><td class="ct">26</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 30 条（有 ＋ 形有 ＋ 已编 ＋ 无）
-有 19＝我方概念层有这条｜形有 5＝教材有内容、概念层空｜已编 5＝我方七–九年级那几册已编过｜无 1＝两边都不列
-②＋③ 是 40 条，比 30 多出来的 10 条是上游池条目（起点在小学、一路教到七至九年级），本来就没有四态"><i class="d h"></i>19 <i class="d f"></i>5 <i class="d j"></i>5 <i class="d n"></i>1</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="该带覆盖 80%＝（有 19 ＋ 形有 5）÷ 有判定的 30 条
-分母不是 ②＋③ 的 40 条——② 里有上游池条目，本来没有四态（这批 10 条没有判定结果）
-读数：半接：无 1 · 形有 5">80%<i>（24/30）</i></span></td></tr><tr><td>解析几何<i class="en">Analytic Geometry</i></td><td class="ct">0</td><td class="ct">—</td><td class="ct">—</td><td class="ct">0</td><td class="ct">12</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 12 条（有 ＋ 形有 ＋ 已编 ＋ 无）
-有 6＝我方概念层有这条｜形有 0＝教材有内容、概念层空｜已编 0＝我方七–九年级那几册已编过｜无 6＝两边都不列
-②＋③ 正好也是 12 条，和这 12 条一一对上"><i class="d h"></i>6 <i class="d f"></i>0 <i class="d j"></i>0 <i class="d n"></i>6</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="该带覆盖 50%＝（有 6 ＋ 形有 0）÷ 有判定的 12 条
-分母就是这一子分支在 14–18 岁的全部 12 条
-读数：缺口为主：无 6 条（50%）">50%<i>（6/12）</i></span></td></tr><tr><td>微积分<i class="en">Calculus</i></td><td class="ct">0</td><td class="ct">—</td><td class="ct">—</td><td class="ct">1</td><td class="ct">47</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 48 条（有 ＋ 形有 ＋ 已编 ＋ 无）
-有 10＝我方概念层有这条｜形有 7＝教材有内容、概念层空｜已编 0＝我方七–九年级那几册已编过｜无 31＝两边都不列
-②＋③ 正好也是 48 条，和这 48 条一一对上"><i class="d h"></i>10 <i class="d f"></i>7 <i class="d j"></i>0 <i class="d n"></i>31</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="该带覆盖 35%＝（有 10 ＋ 形有 7）÷ 有判定的 48 条
-分母就是这一子分支在 14–18 岁的全部 48 条
-读数：缺口为主：无 31 条（65%）">35%<i>（17/48）</i></span></td></tr><tr><td>微分方程<i class="en">Differential Equations</i></td><td class="ct">0</td><td class="ct">—</td><td class="ct">—</td><td class="ct">0</td><td class="ct">6</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 6 条（有 ＋ 形有 ＋ 已编 ＋ 无）
-有 0＝我方概念层有这条｜形有 0＝教材有内容、概念层空｜已编 0＝我方七–九年级那几册已编过｜无 6＝两边都不列
-②＋③ 正好也是 6 条，和这 6 条一一对上"><i class="d h"></i>0 <i class="d f"></i>0 <i class="d j"></i>0 <i class="d n"></i>6</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="该带覆盖 0%＝（有 0 ＋ 形有 0）÷ 有判定的 6 条
-分母就是这一子分支在 14–18 岁的全部 6 条
-读数：缺口为主：无 6 条（100%）">0%<i>（0/6）</i></span></td></tr><tr><td>组合数学<i class="en">Combinatorics</i></td><td class="ct">0</td><td class="ct">—</td><td class="ct">—</td><td class="ct">0</td><td class="ct">3</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 3 条（有 ＋ 形有 ＋ 已编 ＋ 无）
-有 3＝我方概念层有这条｜形有 0＝教材有内容、概念层空｜已编 0＝我方七–九年级那几册已编过｜无 0＝两边都不列
-②＋③ 正好也是 3 条，和这 3 条一一对上"><i class="d h"></i>3 <i class="d f"></i>0 <i class="d j"></i>0 <i class="d n"></i>0</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="该带覆盖 100%＝（有 3 ＋ 形有 0）÷ 有判定的 3 条
-分母就是这一子分支在 14–18 岁的全部 3 条
-读数：样本小（3 条），只作定位">100%<i>（3/3）</i></span></td></tr><tr><td>概率论<i class="en">Probability Theory</i></td><td class="ct">10</td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 71%＝（有 8 ＋ 形有 2）÷ 全池 14 条
-说的是「教材讲到没有」；讲的 10 条里有 2 条只是讲过、没编成概念
-没讲到的 4 条：教材与《指南》都不列">71%<i>（10/14）</i></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="概念化 57%＝有 8 ÷ 全池 14 条
+差的 6 条＝形有 0 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 6 条">54%<i>（7/13）</i></span></td><td class="ct">0</td><td class="ct">13</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 13 条 ＝ ① 0 ＋ ② 0 ＋ ③ 13（和左边的「覆盖」同一个分母）
+有 7＝我方概念层有这条｜形有 0＝教材有内容、概念层空｜已编 0＝我方七–九年级册编过、高中册不单列｜无 6＝两边都不列
+做加法：7 ＋ 0 ＋ 0 ＋ 6 ＝ 13"><i class="d h"></i>7 <i class="d f"></i>0 <i class="d j"></i>0 <i class="d n"></i>6</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="14–18 岁段覆盖 54%＝（有 7 ＋ 形有 0）÷ 这一段 13 条
+这只是整行的一个切片：分母只算 14–18 岁那 13 条，不含 ① PreK–G6、也不含 ② 里的上游池条目
+看整段接上没有请用左边的「覆盖」；这一列只看高中这一层
+读数：半接：无 6 · 形有 0">54%<i>（7/13）</i></span></td></tr><tr><td>几何<i class="en">Euclidean Geometry</i></td><td class="ct">131</td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 87%＝（有 127 ＋ 形有 21）÷ 整行 171 条
+分母 ＝ ① 131 ＋ ② 14 ＋ ③ 26，是这一子分支 PreK 到 AP 的全部条目
+说的是「教材讲到没有」；讲到的 148 条里有 21 条只是讲过、没编成概念
+没讲到的 18 条：教材与《指南》都不列（「无」里另 3 条学前有：教材不编、但《指南》有目标，按没讲到计入分母）">87%<i>（148/171）</i></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="概念化 74%＝有 127 ÷ 整行 171 条（① 131 ＋ ② 14 ＋ ③ 26）
 说的是「我方概念层编到没有」
-差的 6 条＝形有 2 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 4 条">57%<i>（8/14）</i></span></td><td class="ct">5</td><td class="ct">5</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 6 条（有 ＋ 形有 ＋ 已编 ＋ 无）
-有 6＝我方概念层有这条｜形有 0＝教材有内容、概念层空｜已编 0＝我方七–九年级那几册已编过｜无 0＝两边都不列
-②＋③ 是 10 条，比 6 多出来的 4 条是上游池条目（起点在小学、一路教到七至九年级），本来就没有四态"><i class="d h"></i>6 <i class="d f"></i>0 <i class="d j"></i>0 <i class="d n"></i>0</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="该带覆盖 100%＝（有 6 ＋ 形有 0）÷ 有判定的 6 条
-分母不是 ②＋③ 的 10 条——② 里有上游池条目，本来没有四态（这批 4 条没有判定结果）
-读数：基本接上">100%<i>（6/6）</i></span></td></tr><tr><td>数理统计<i class="en">Mathematical Statistics</i></td><td class="ct">39</td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 82%＝（有 27 ＋ 形有 9）÷ 全池 44 条
-说的是「教材讲到没有」；讲的 36 条里有 9 条只是讲过、没编成概念
-没讲到的 8 条：教材与《指南》都不列">82%<i>（36/44）</i></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="概念化 61%＝有 27 ÷ 全池 44 条
+差的 44 条＝形有 21 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 18 条＋ 已编 5 条（我方七–九年级册编过、高中册不单列）">74%<i>（127/171）</i></span></td><td class="ct">14</td><td class="ct">26</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 171 条 ＝ ① 131 ＋ ② 14 ＋ ③ 26（和左边的「覆盖」同一个分母）
+有 127＝我方概念层有这条｜形有 21＝教材有内容、概念层空｜已编 5＝我方七–九年级册编过、高中册不单列｜无 18＝两边都不列
+做加法：127 ＋ 21 ＋ 5 ＋ 18 ＝ 171"><i class="d h"></i>127 <i class="d f"></i>21 <i class="d j"></i>5 <i class="d n"></i>18</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="14–18 岁段覆盖 80%＝（有 19 ＋ 形有 5）÷ 这一段 30 条
+这只是整行的一个切片：分母只算 14–18 岁那 30 条，不含 ① PreK–G6、也不含 ② 里的上游池条目
+看整段接上没有请用左边的「覆盖」；这一列只看高中这一层
+读数：半接：无 1 · 形有 5">80%<i>（24/30）</i></span></td></tr><tr><td>解析几何<i class="en">Analytic Geometry</i></td><td class="ct">0</td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 50%＝（有 6 ＋ 形有 0）÷ 整行 12 条
+分母 ＝ ① 0 ＋ ② 0 ＋ ③ 12，是这一子分支 PreK 到 AP 的全部条目
+说的是「教材讲到没有」；讲到的 6 条里有 0 条只是讲过、没编成概念
+没讲到的 6 条：教材与《指南》都不列">50%<i>（6/12）</i></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="概念化 50%＝有 6 ÷ 整行 12 条（① 0 ＋ ② 0 ＋ ③ 12）
 说的是「我方概念层编到没有」
-差的 17 条＝形有 9 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 8 条">61%<i>（27/44）</i></span></td><td class="ct">7</td><td class="ct">4</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 6 条（有 ＋ 形有 ＋ 已编 ＋ 无）
-有 6＝我方概念层有这条｜形有 0＝教材有内容、概念层空｜已编 0＝我方七–九年级那几册已编过｜无 0＝两边都不列
-②＋③ 是 11 条，比 6 多出来的 5 条是上游池条目（起点在小学、一路教到七至九年级），本来就没有四态"><i class="d h"></i>6 <i class="d f"></i>0 <i class="d j"></i>0 <i class="d n"></i>0</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="该带覆盖 100%＝（有 6 ＋ 形有 0）÷ 有判定的 6 条
-分母不是 ②＋③ 的 11 条——② 里有上游池条目，本来没有四态（这批 5 条没有判定结果）
-读数：基本接上">100%<i>（6/6）</i></span></td></tr><tr class="tot"><td>合计 <i class="en">480 ＋ 56 ＋ 147 ＝ 683</i></td><td class="ct">480</td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 90%＝（有 364 ＋ 形有 99）÷ 全池 514 条
-说的是「教材讲到没有」；讲的 463 条里有 99 条只是讲过、没编成概念
-没讲到的 47 条：教材与《指南》都不列（另 4 条学前有：教材不编，但《指南》里有）">90%<i>（463/514）</i></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="概念化 71%＝有 364 ÷ 全池 514 条
+差的 6 条＝形有 0 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 6 条">50%<i>（6/12）</i></span></td><td class="ct">0</td><td class="ct">12</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 12 条 ＝ ① 0 ＋ ② 0 ＋ ③ 12（和左边的「覆盖」同一个分母）
+有 6＝我方概念层有这条｜形有 0＝教材有内容、概念层空｜已编 0＝我方七–九年级册编过、高中册不单列｜无 6＝两边都不列
+做加法：6 ＋ 0 ＋ 0 ＋ 6 ＝ 12"><i class="d h"></i>6 <i class="d f"></i>0 <i class="d j"></i>0 <i class="d n"></i>6</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="14–18 岁段覆盖 50%＝（有 6 ＋ 形有 0）÷ 这一段 12 条
+这只是整行的一个切片：分母只算 14–18 岁那 12 条，不含 ① PreK–G6、也不含 ② 里的上游池条目
+看整段接上没有请用左边的「覆盖」；这一列只看高中这一层
+读数：缺口为主：无 6 条（50%）">50%<i>（6/12）</i></span></td></tr><tr><td>微积分<i class="en">Calculus</i></td><td class="ct">0</td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 35%＝（有 10 ＋ 形有 7）÷ 整行 48 条
+分母 ＝ ① 0 ＋ ② 1 ＋ ③ 47，是这一子分支 PreK 到 AP 的全部条目
+说的是「教材讲到没有」；讲到的 17 条里有 7 条只是讲过、没编成概念
+没讲到的 31 条：教材与《指南》都不列">35%<i>（17/48）</i></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="概念化 21%＝有 10 ÷ 整行 48 条（① 0 ＋ ② 1 ＋ ③ 47）
 说的是「我方概念层编到没有」
-差的 150 条＝形有 99 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 47 条">71%<i>（364/514）</i></span></td><td class="ct">56</td><td class="ct">147</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 169 条（有 ＋ 形有 ＋ 已编 ＋ 无）
-有 85＝我方概念层有这条｜形有 19＝教材有内容、概念层空｜已编 13＝我方七–九年级那几册已编过｜无 52＝两边都不列
-②＋③ 是 203 条，比 169 多出来的 34 条是上游池条目（起点在小学、一路教到七至九年级），本来就没有四态"><i class="d h"></i>85 <i class="d f"></i>19 <i class="d j"></i>13 <i class="d n"></i>52</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="该带覆盖 62%＝（有 85 ＋ 形有 19）÷ 有判定的 169 条
-分母不是 ②＋③ 的 203 条——② 里有上游池条目，本来没有四态（这批 34 条没有判定结果）
+差的 38 条＝形有 7 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 31 条">21%<i>（10/48）</i></span></td><td class="ct">1</td><td class="ct">47</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 48 条 ＝ ① 0 ＋ ② 1 ＋ ③ 47（和左边的「覆盖」同一个分母）
+有 10＝我方概念层有这条｜形有 7＝教材有内容、概念层空｜已编 0＝我方七–九年级册编过、高中册不单列｜无 31＝两边都不列
+做加法：10 ＋ 7 ＋ 0 ＋ 31 ＝ 48"><i class="d h"></i>10 <i class="d f"></i>7 <i class="d j"></i>0 <i class="d n"></i>31</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="14–18 岁段覆盖 35%＝（有 10 ＋ 形有 7）÷ 这一段 48 条
+这只是整行的一个切片：分母只算 14–18 岁那 48 条，不含 ① PreK–G6、也不含 ② 里的上游池条目
+看整段接上没有请用左边的「覆盖」；这一列只看高中这一层
+读数：缺口为主：无 31 条（65%）">35%<i>（17/48）</i></span></td></tr><tr><td>微分方程<i class="en">Differential Equations</i></td><td class="ct">0</td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 0%＝（有 0 ＋ 形有 0）÷ 整行 6 条
+分母 ＝ ① 0 ＋ ② 0 ＋ ③ 6，是这一子分支 PreK 到 AP 的全部条目
+说的是「教材讲到没有」；讲到的 0 条里有 0 条只是讲过、没编成概念
+没讲到的 6 条：教材与《指南》都不列">0%<i>（0/6）</i></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="概念化 0%＝有 0 ÷ 整行 6 条（① 0 ＋ ② 0 ＋ ③ 6）
+说的是「我方概念层编到没有」
+差的 6 条＝形有 0 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 6 条">0%<i>（0/6）</i></span></td><td class="ct">0</td><td class="ct">6</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 6 条 ＝ ① 0 ＋ ② 0 ＋ ③ 6（和左边的「覆盖」同一个分母）
+有 0＝我方概念层有这条｜形有 0＝教材有内容、概念层空｜已编 0＝我方七–九年级册编过、高中册不单列｜无 6＝两边都不列
+做加法：0 ＋ 0 ＋ 0 ＋ 6 ＝ 6"><i class="d h"></i>0 <i class="d f"></i>0 <i class="d j"></i>0 <i class="d n"></i>6</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="14–18 岁段覆盖 0%＝（有 0 ＋ 形有 0）÷ 这一段 6 条
+这只是整行的一个切片：分母只算 14–18 岁那 6 条，不含 ① PreK–G6、也不含 ② 里的上游池条目
+看整段接上没有请用左边的「覆盖」；这一列只看高中这一层
+读数：缺口为主：无 6 条（100%）">0%<i>（0/6）</i></span></td></tr><tr><td>组合数学<i class="en">Combinatorics</i></td><td class="ct">0</td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 100%＝（有 3 ＋ 形有 0）÷ 整行 3 条
+分母 ＝ ① 0 ＋ ② 0 ＋ ③ 3，是这一子分支 PreK 到 AP 的全部条目
+说的是「教材讲到没有」；讲到的 3 条里有 0 条只是讲过、没编成概念
+没讲到的 0 条：教材与《指南》都不列">100%<i>（3/3）</i></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="概念化 100%＝有 3 ÷ 整行 3 条（① 0 ＋ ② 0 ＋ ③ 3）
+说的是「我方概念层编到没有」
+差的 0 条＝形有 0 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 0 条">100%<i>（3/3）</i></span></td><td class="ct">0</td><td class="ct">3</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 3 条 ＝ ① 0 ＋ ② 0 ＋ ③ 3（和左边的「覆盖」同一个分母）
+有 3＝我方概念层有这条｜形有 0＝教材有内容、概念层空｜已编 0＝我方七–九年级册编过、高中册不单列｜无 0＝两边都不列
+做加法：3 ＋ 0 ＋ 0 ＋ 0 ＝ 3"><i class="d h"></i>3 <i class="d f"></i>0 <i class="d j"></i>0 <i class="d n"></i>0</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="14–18 岁段覆盖 100%＝（有 3 ＋ 形有 0）÷ 这一段 3 条
+这只是整行的一个切片：分母只算 14–18 岁那 3 条，不含 ① PreK–G6、也不含 ② 里的上游池条目
+看整段接上没有请用左边的「覆盖」；这一列只看高中这一层
+读数：样本小（3 条），只作定位">100%<i>（3/3）</i></span></td></tr><tr><td>概率论<i class="en">Probability Theory</i></td><td class="ct">10</td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 80%＝（有 14 ＋ 形有 2）÷ 整行 20 条
+分母 ＝ ① 10 ＋ ② 5 ＋ ③ 5，是这一子分支 PreK 到 AP 的全部条目
+说的是「教材讲到没有」；讲到的 16 条里有 2 条只是讲过、没编成概念
+没讲到的 4 条：教材与《指南》都不列">80%<i>（16/20）</i></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="概念化 70%＝有 14 ÷ 整行 20 条（① 10 ＋ ② 5 ＋ ③ 5）
+说的是「我方概念层编到没有」
+差的 6 条＝形有 2 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 4 条">70%<i>（14/20）</i></span></td><td class="ct">5</td><td class="ct">5</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 20 条 ＝ ① 10 ＋ ② 5 ＋ ③ 5（和左边的「覆盖」同一个分母）
+有 14＝我方概念层有这条｜形有 2＝教材有内容、概念层空｜已编 0＝我方七–九年级册编过、高中册不单列｜无 4＝两边都不列
+做加法：14 ＋ 2 ＋ 0 ＋ 4 ＝ 20"><i class="d h"></i>14 <i class="d f"></i>2 <i class="d j"></i>0 <i class="d n"></i>4</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="14–18 岁段覆盖 100%＝（有 6 ＋ 形有 0）÷ 这一段 6 条
+这只是整行的一个切片：分母只算 14–18 岁那 6 条，不含 ① PreK–G6、也不含 ② 里的上游池条目
+看整段接上没有请用左边的「覆盖」；这一列只看高中这一层
+读数：基本接上">100%<i>（6/6）</i></span></td></tr><tr><td>数理统计<i class="en">Mathematical Statistics</i></td><td class="ct">39</td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 84%＝（有 33 ＋ 形有 9）÷ 整行 50 条
+分母 ＝ ① 39 ＋ ② 7 ＋ ③ 4，是这一子分支 PreK 到 AP 的全部条目
+说的是「教材讲到没有」；讲到的 42 条里有 9 条只是讲过、没编成概念
+没讲到的 8 条：教材与《指南》都不列">84%<i>（42/50）</i></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="概念化 66%＝有 33 ÷ 整行 50 条（① 39 ＋ ② 7 ＋ ③ 4）
+说的是「我方概念层编到没有」
+差的 17 条＝形有 9 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 8 条">66%<i>（33/50）</i></span></td><td class="ct">7</td><td class="ct">4</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 50 条 ＝ ① 39 ＋ ② 7 ＋ ③ 4（和左边的「覆盖」同一个分母）
+有 33＝我方概念层有这条｜形有 9＝教材有内容、概念层空｜已编 0＝我方七–九年级册编过、高中册不单列｜无 8＝两边都不列
+做加法：33 ＋ 9 ＋ 0 ＋ 8 ＝ 50"><i class="d h"></i>33 <i class="d f"></i>9 <i class="d j"></i>0 <i class="d n"></i>8</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="14–18 岁段覆盖 100%＝（有 6 ＋ 形有 0）÷ 这一段 6 条
+这只是整行的一个切片：分母只算 14–18 岁那 6 条，不含 ① PreK–G6、也不含 ② 里的上游池条目
+看整段接上没有请用左边的「覆盖」；这一列只看高中这一层
+读数：基本接上">100%<i>（6/6）</i></span></td></tr><tr class="tot"><td>合计 <i class="en">480 ＋ 56 ＋ 147 ＝ 683</i></td><td class="ct">480</td><td class="ct"><span class="pc" tabindex="0" data-tip="覆盖 83%＝（有 449 ＋ 形有 118）÷ 整行 683 条
+分母 ＝ ① 480 ＋ ② 56 ＋ ③ 147，是这一子分支 PreK 到 AP 的全部条目
+说的是「教材讲到没有」；讲到的 567 条里有 118 条只是讲过、没编成概念
+没讲到的 103 条：教材与《指南》都不列（「无」里另 4 条学前有：教材不编、但《指南》有目标，按没讲到计入分母）">83%<i>（567/683）</i></span></td><td class="ct"><span class="pc" tabindex="0" data-tip="概念化 66%＝有 449 ÷ 整行 683 条（① 480 ＋ ② 56 ＋ ③ 147）
+说的是「我方概念层编到没有」
+差的 234 条＝形有 118 条（教材有内容、概念层是空的，这是我们自己的洞）＋ 无 103 条＋ 已编 13 条（我方七–九年级册编过、高中册不单列）">66%<i>（449/683）</i></span></td><td class="ct">56</td><td class="ct">147</td><td class="ct"><span class="pc" tabindex="0" data-tip="四态合计 683 条 ＝ ① 480 ＋ ② 56 ＋ ③ 147（和左边的「覆盖」同一个分母）
+有 449＝我方概念层有这条｜形有 118＝教材有内容、概念层空｜已编 13＝我方七–九年级册编过、高中册不单列｜无 103＝两边都不列
+做加法：449 ＋ 118 ＋ 13 ＋ 103 ＝ 683"><i class="d h"></i>449 <i class="d f"></i>118 <i class="d j"></i>13 <i class="d n"></i>103</span></td><td class="ct"><span class="pc" tabindex="0" data-tip="14–18 岁段覆盖 62%＝（有 85 ＋ 形有 19）÷ 这一段 169 条
+这只是整行的一个切片：分母只算 14–18 岁那 169 条，不含 ① PreK–G6、也不含 ② 里的上游池条目
+看整段接上没有请用左边的「覆盖」；这一列只看高中这一层
 读数：缺口集中在微积分 31 条">62%<i>（104/169）</i></span></td></tr></tbody></table>
   <p class="sub">一级单元是<b>我方 12 个子分支</b>（<code>docs/math-taxonomy.md</code> 那棵树），
   不是 Marble 的 12 个域：Marble 的「代数」仍只对应初等代数，但「算术」那 6 个域（数数与基数、
   数的表示与位值、加减、乘除、分数、比与比例）在这一节里合成一格，几何那 2 个（几何、测量）合成一格。
-  节内先按域排（域内四态照旧），②G9＋③ 段 169 条按我方节 / 概念族落到各自子分支，排在域之后。
+  节内先按域排（域内四态照旧），扩展层 169 条按我方节 / 概念族落到各自子分支，排在域之后。
   数论那格 Marble 侧本来就没有域，只有我方教材主题（见对照页第 2.2 节）。</p>
   <p class="sub">比的是什么池子：我方基数 <b>688 条</b>＝教材概念 639（一至六年级 225 ·
   七至九年级 414）+ 活动页补录 49；判定表实际引用到 <b>283 条</b>
@@ -555,14 +601,15 @@ button { font-family: inherit; cursor: pointer; }
   <p class="sub">三段怎么算（6＋3＋3：6 年 / 3 年 / 3 年，各段年龄与年数见表上方那行小字）：「① PreK–G6」＝年龄起点 ≤11 的条目；
   「② G7–G9」＝起点落在 12–14 岁的全部条目（基础池里起点在小学、一路教到七至九年级的长条目，加上起点 14 岁（G9）的条目，合起来算）；
   「③ G10–G12 / AP」＝起点 15–18 岁的条目，就是 G10–G12 ＋ 大学预科那一层（AP Precalculus / AP 微积分 AB·BC / IB 数学 AA HL 挂在这儿）。
-  四态与「该带覆盖」只对 14–18 岁段那 169 条算，<b>分母是其中有判定结果的条数</b>（所以 ②＋③ 与四态之和不相等）。跨段的长条目按起点只计一次，所以三段相加正好 683。
+  四态是整行口径（① ＋ ② ＋ ③ ＝ 683 条），和左边「覆盖」同一个分母；只有最后一列「14–18 岁段覆盖」
+  退回成 14–18 岁那一段的切片（分母 169 条）。跨段的长条目按起点只计一次，所以三段相加正好 683。
   本层判定表已含七至九年级六册，所以几何、代数、数据与统计、概率、比与比例这几个深到 14–15 岁的域，
   全量口径是拿一至九年级整条线在比，不再有「七至九年级本就不在范围」的免责。</p>
 
   <nav class="tabs"><button class="tab on" data-t="s-thinking">数学思维与推理<i class="en">Mathematical Reasoning</i><i>① 50 · ② 1 · ③ 1</i></button><button class="tab" data-t="s-arithmetic">算术<i class="en">Arithmetic</i><i>① 227 · ② 7 · ③ 4</i></button><button class="tab" data-t="s-number-theory">数论<i class="en">Number Theory</i><i>① 0 · ② 0 · ③ 0</i></button><button class="tab" data-t="s-algebra">初等代数<i class="en">Elementary Algebra</i><i>① 23 · ② 21 · ③ 26</i></button><button class="tab" data-t="s-linear-algebra">线性代数<i class="en">Linear Algebra</i><i>① 0 · ② 0 · ③ 13</i></button><button class="tab" data-t="s-geometry">几何<i class="en">Euclidean Geometry</i><i>① 131 · ② 14 · ③ 26</i></button><button class="tab" data-t="s-analytic-geometry">解析几何<i class="en">Analytic Geometry</i><i>① 0 · ② 0 · ③ 12</i></button><button class="tab" data-t="s-calculus">微积分<i class="en">Calculus</i><i>① 0 · ② 1 · ③ 47</i></button><button class="tab" data-t="s-differential-equations">微分方程<i class="en">Differential Equations</i><i>① 0 · ② 0 · ③ 6</i></button><button class="tab" data-t="s-combinatorics">组合数学<i class="en">Combinatorics</i><i>① 0 · ② 0 · ③ 3</i></button><button class="tab" data-t="s-probability">概率论<i class="en">Probability Theory</i><i>① 10 · ② 5 · ③ 5</i></button><button class="tab" data-t="s-statistics">数理统计<i class="en">Mathematical Statistics</i><i>① 39 · ② 7 · ③ 4</i></button></nav>
 <section id="s-thinking" class="branch dom">
 <h2><small class="path">一、数学基础与逻辑 › 数学思维与推理</small>数学思维与推理<i class="en">Mathematical Reasoning</i><span class="n">① PreK–G6 50 条 · ② G7–G9 1 条 · ③ G10–G12 / AP 1 条</span></h2>
-<p class="sub">Marble 那侧把它拆成 1 个域：数学思维 50 条。下面按域排，域内四态照旧。</p>
+<p class="sub">Marble 那侧把它拆成 1 个域：数学思维 50 条。下面按域排，域内四态照旧；域小节里的百分比是<b>池内口径</b>（分母 ＝ 该域的 PreK–G9 条目），扩展层那批在节末单列——所以域标题上的百分比会比上面表格里这一行的整行覆盖低或高一点。</p>
 <div class="db">
 <h3 class="dd">Marble 域：数学思维<i class="en">Mathematical Thinking</i><span class="n">4–12 岁 · 50 条 · 教材覆盖 96% · 概念化 24%</span></h3>
 <div class="bar"><span class="seg has" style="width:24.00%"><b>12</b></span><span class="seg form" style="width:72.00%"><b>36</b></span><span class="seg none" style="width:4.00%"><b>2</b></span></div>
@@ -632,7 +679,7 @@ button { font-family: inherit; cursor: pointer; }
 </section>
 <section id="s-arithmetic" class="branch dom" hidden>
 <h2><small class="path">二、纯数学 › 算术</small>算术<i class="en">Arithmetic</i><span class="n">① PreK–G6 227 条 · ② G7–G9 7 条 · ③ G10–G12 / AP 4 条</span></h2>
-<p class="sub">Marble 那侧把它拆成 6 个域：数数与基数 18 条、数的表示与位值 47 条、加减 43 条、乘除 49 条、分数 · 小数 · 百分数 59 条、比与比例 18 条。下面按域排，域内四态照旧。</p>
+<p class="sub">Marble 那侧把它拆成 6 个域：数数与基数 18 条、数的表示与位值 47 条、加减 43 条、乘除 49 条、分数 · 小数 · 百分数 59 条、比与比例 18 条。下面按域排，域内四态照旧；域小节里的百分比是<b>池内口径</b>（分母 ＝ 该域的 PreK–G9 条目），扩展层那批在节末单列——所以域标题上的百分比会比上面表格里这一行的整行覆盖低或高一点。</p>
 <div class="db">
 <h3 class="dd">Marble 域：数数与基数<i class="en">Counting &amp; Cardinality</i><span class="n">4–9 岁 · 18 条 · 教材覆盖 83% · 概念化 50%</span></h3>
 <div class="bar"><span class="seg has" style="width:50.00%"><b>9</b></span><span class="seg form" style="width:33.33%"><b>6</b></span><span class="seg none" style="width:16.67%"><b>3</b></span></div>
@@ -965,7 +1012,7 @@ button { font-family: inherit; cursor: pointer; }
 </section>
 <section id="s-algebra" class="branch dom" hidden>
 <h2><small class="path">二、纯数学 › 初等代数</small>初等代数<i class="en">Elementary Algebra</i><span class="n">① PreK–G6 23 条 · ② G7–G9 21 条 · ③ G10–G12 / AP 26 条</span></h2>
-<p class="sub">Marble 那侧把它拆成 1 个域：代数 31 条。下面按域排，域内四态照旧。</p>
+<p class="sub">Marble 那侧把它拆成 1 个域：代数 31 条。下面按域排，域内四态照旧；域小节里的百分比是<b>池内口径</b>（分母 ＝ 该域的 PreK–G9 条目），扩展层那批在节末单列——所以域标题上的百分比会比上面表格里这一行的整行覆盖低或高一点。</p>
 <div class="db">
 <h3 class="dd">Marble 域：代数<i class="en">Algebra</i><span class="n">4–14 岁 · 31 条 · 教材覆盖 81% · 概念化 71%</span></h3>
 <div class="bar"><span class="seg has" style="width:70.97%"><b>22</b></span><span class="seg form" style="width:9.68%"><b>3</b></span><span class="seg guide" style="width:3.23%"><b>1</b></span><span class="seg none" style="width:16.13%"><b>5</b></span></div>
@@ -1023,7 +1070,7 @@ button { font-family: inherit; cursor: pointer; }
 </section>
 <section id="s-geometry" class="branch dom" hidden>
 <h2><small class="path">二、纯数学 › 几何</small>几何<i class="en">Euclidean Geometry</i><span class="n">① PreK–G6 131 条 · ② G7–G9 14 条 · ③ G10–G12 / AP 26 条</span></h2>
-<p class="sub">Marble 那侧把它拆成 2 个域：几何 74 条、测量 67 条。下面按域排，域内四态照旧。</p>
+<p class="sub">Marble 那侧把它拆成 2 个域：几何 74 条、测量 67 条。下面按域排，域内四态照旧；域小节里的百分比是<b>池内口径</b>（分母 ＝ 该域的 PreK–G9 条目），扩展层那批在节末单列——所以域标题上的百分比会比上面表格里这一行的整行覆盖低或高一点。</p>
 <div class="db">
 <h3 class="dd">Marble 域：几何<i class="en">Geometry</i><span class="n">3–15 岁 · 74 条 · 教材覆盖 92% · 概念化 84%</span></h3>
 <div class="bar"><span class="seg has" style="width:83.78%"><b>62</b></span><span class="seg form" style="width:8.11%"><b>6</b></span><span class="seg guide" style="width:2.70%"><b>2</b></span><span class="seg none" style="width:5.41%"><b>4</b></span></div>
@@ -1223,7 +1270,7 @@ button { font-family: inherit; cursor: pointer; }
 </section>
 <section id="s-probability" class="branch dom" hidden>
 <h2><small class="path">三、应用数学与交叉学科 › 概率论</small>概率论<i class="en">Probability Theory</i><span class="n">① PreK–G6 10 条 · ② G7–G9 5 条 · ③ G10–G12 / AP 5 条</span></h2>
-<p class="sub">Marble 那侧把它拆成 1 个域：概率 14 条。下面按域排，域内四态照旧。</p>
+<p class="sub">Marble 那侧把它拆成 1 个域：概率 14 条。下面按域排，域内四态照旧；域小节里的百分比是<b>池内口径</b>（分母 ＝ 该域的 PreK–G9 条目），扩展层那批在节末单列——所以域标题上的百分比会比上面表格里这一行的整行覆盖低或高一点。</p>
 <div class="db">
 <h3 class="dd">Marble 域：概率<i class="en">Probability</i><span class="n">6–14 岁 · 14 条 · 教材覆盖 71% · 概念化 57%</span></h3>
 <div class="bar"><span class="seg has" style="width:57.14%"><b>8</b></span><span class="seg form" style="width:14.29%"><b>2</b></span><span class="seg none" style="width:28.57%"><b>4</b></span></div>
@@ -1257,7 +1304,7 @@ button { font-family: inherit; cursor: pointer; }
 </section>
 <section id="s-statistics" class="branch dom" hidden>
 <h2><small class="path">三、应用数学与交叉学科 › 数理统计</small>数理统计<i class="en">Mathematical Statistics</i><span class="n">① PreK–G6 39 条 · ② G7–G9 7 条 · ③ G10–G12 / AP 4 条</span></h2>
-<p class="sub">Marble 那侧把它拆成 1 个域：数据与统计 44 条。下面按域排，域内四态照旧。</p>
+<p class="sub">Marble 那侧把它拆成 1 个域：数据与统计 44 条。下面按域排，域内四态照旧；域小节里的百分比是<b>池内口径</b>（分母 ＝ 该域的 PreK–G9 条目），扩展层那批在节末单列——所以域标题上的百分比会比上面表格里这一行的整行覆盖低或高一点。</p>
 <div class="db">
 <h3 class="dd">Marble 域：数据与统计<i class="en">Data &amp; Statistics</i><span class="n">5–14 岁 · 44 条 · 教材覆盖 82% · 概念化 61%</span></h3>
 <div class="bar"><span class="seg has" style="width:61.36%"><b>27</b></span><span class="seg form" style="width:20.45%"><b>9</b></span><span class="seg none" style="width:18.18%"><b>8</b></span></div>
