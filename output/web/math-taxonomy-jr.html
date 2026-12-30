@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数学分类体系 · 初中版（七～九年级，入学 12–14 岁）</title>
+<style>
+/* 全站视觉底子 —— 三科共用一份，只在这里定义。
+ *
+ * 分工：
+ *   中性层（纸色、墨色、灰、线、圆角、阴影、字体）全站一样；
+ *   科目差异只有一组品牌色（--brand / --brand-soft / --brand-line / --brand-deep），
+ *   由 body 上的 .subj-chn / .subj-math / .subj-en 切换。
+ *
+ * 构建脚本把这个文件内联进每个页面的 <style> 开头（保持单文件、双击即用），
+ * 页面自己的样式表写在它后面，需要时可以直接覆盖。
+ *
+ * D-719：中性层从暖纸换成首页那套冷纸。原口径「暖色 + 硬阴影更像摊开的书」作废——
+ * 站内主入口（首页）已经是节页体系的冷纸 #f6f6f8 + 白卡 + 细线 + 小圆角，
+ * 从首页点进来的每一页都得是同一张纸，不然翻一页就换了个站。
+ * 变量名一个不改，只换值：13 个页面的 CSS 不必逐条改。
+ */
+
+:root {
+  /* —— 纸与墨（取值同 web/templates/guide.css 的 body.guide）—— */
+  --paper: #f6f6f8;        /* 页面底：冷纸 */
+  --paper-2: #f0f1f4;      /* 次级底（表头、代码块、选中行） */
+  --card: #ffffff;         /* 卡片 */
+  --ink: #1b1b1f;          /* 正文 */
+  --muted: #8a8a92;        /* 次要文字 */
+  --line: #e4e5e9;         /* 分隔线、卡片边框 */
+  --line-soft: #eff0f3;    /* 更弱的分隔线（列表行之间） */
+
+  /* —— 形状 ——
+     首页卡片 3px、卡内小盒 8px。这里取 8/6：这些页的“一块”多是卡内分区，
+     比首页那张大卡低一级，用 8 与首页 .star/.tool/.inst 对齐。 */
+  --radius: 8px;           /* 大卡片 */
+  --radius-sm: 6px;        /* 小卡、按钮、输入框 */
+  --shadow: 0 1px 3px rgba(0, 0, 0, .05);   /* 细阴影，同首页 .toc a.on */
+
+  /* —— 版心 ——
+     D-287：以前每个模板各自写死 1080，1440 屏两侧白掉 190×2。
+     现在一处定义、各页引用，宽屏自动用满，窄屏仍按 100% 走。
+     D-719 跟随首页收到 1240，两页并排看时版心在同一条竖线上。 */
+  --page-max: 1240px;
+
+  /* —— 字体 ——
+     首页是雅黑优先（标题、UI 全走它），正文段落由 .serif/p 走宋体。
+     这里同样雅黑优先，拉丁字母在雅黑下与中文同一基线，不会跳字形。 */
+  --font: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", system-ui,
+          -apple-system, "Segoe UI", sans-serif;
+  --kai: "Songti SC", "Source Han Serif SC", SimSun, serif;
+
+  /* 老页面里写的是 --bg / --dim（数学、英语、today 那几页），
+     做成别名就不用逐条改三百处 CSS，也不会两套变量各走各的。 */
+  --bg: var(--paper);
+  --dim: var(--muted);
+
+  /* —— 语义色：对/错，三科一样（取首页错题本那组绿/绛）—— */
+  --ok: #16794f;
+  --ok-bg: #e8f6f0;
+  --ok-line: #a8d6c2;
+  --bad: #b0243a;
+  --bad-bg: #fdeef0;
+  --bad-line: #e6a7b2;
+
+  /* —— 强调调色板 ——
+     语文页一直在用这六个，以前只写在 style.css 里，别的科目拿不到；
+     提到这里之后各科都能用同一组色，不必再各自抄一遍。
+     --sun 跟首页的金 #c98a2b 对齐，其余保持原色相（都是饱和激励色，冷纸上不打架）。 */
+  --sun: #c98a2b;
+  --grass: #16794f;
+  --sky: #0b63b6;
+  --berry: #b0243a;
+  --grape: #9b7ede;
+  --olive: #8a9a5b;
+
+  /* 默认语文，避免漏加 class 时没有品牌色可用 */
+  --brand: #c2701c;
+  --brand-soft: #fcf2e4;
+  --brand-line: #edd2ae;
+  --brand-deep: #8a4d12;
+}
+
+/* 三科只换这一组。色相分开是为了翻到哪科一眼认得出，
+   取值与首页册表里的科目标签（.s-chn / .s-math / …）逐个相同，翻页时是同一科同一个颜色。 */
+.subj-chn  { --brand: #c2701c; --brand-soft: #fcf2e4; --brand-line: #edd2ae; --brand-deep: #8a4d12; }
+.subj-math { --brand: #1e63b0; --brand-soft: #eaf2fb; --brand-line: #c9dcf2; --brand-deep: #0a4f92; }
+.subj-en   { --brand: #0f766e; --brand-soft: #e7f3f1; --brand-line: #bfe0db; --brand-deep: #0a5a54; }
+.subj-phy  { --brand: #6d28d9; --brand-soft: #f1ecfb; --brand-line: #ddd0fb; --brand-deep: #4c1d95; }
+/* 化学用草绿，和英语的青绿（#0f766e）差一个色相段，翻页时不会混 */
+.subj-chem { --brand: #15803d; --brand-soft: #e8f5ec; --brand-line: #c7ecd5; --brand-deep: #0f5e2d; }
+/* 生物取土黄橄榄（叶绿素/土壤之间），和化学的草绿再拉开一档明度 */
+.subj-bio  { --brand: #6b7f19; --brand-soft: #f1f4e2; --brand-line: #dde6b8; --brand-deep: #4c5c0f; }
+/* 历史取赭黄，同首页 .s-hist */
+.subj-hist { --brand: #a16207; --brand-soft: #fbf2e0; --brand-line: #e8d3a4; --brand-deep: #7a4a05; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; }
+
+/* 页头：三科同一套写法。以前数学英语是一整块蓝渐变，那是仪表盘的做法；
+   现在只有纸色、大字、一行灰说明，和语文一致。 */
+.page-head { padding: 34px 0 8px; }
+.page-head h1 { margin: 0 0 6px; font-size: 30px; letter-spacing: .04em; font-weight: 600; }
+.page-head h1 em { font-style: normal; color: var(--brand); }
+.page-head p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.page-head .links { margin-top: 10px; font-size: 13px; color: var(--muted); }
+.page-head .links a { color: var(--brand); }
+
+/* ==========================================================================
+   册页 / 单元页页头：与节页顶栏（section_page.css 的 .topbar）同一副骨架
+   --------------------------------------------------------------------------
+   单行面包屑：品牌粗链接 / 版别·年级灰字 / 分隔 / 当前段；右侧弱化定位。
+   错题入口留在最右。原六格统计条已整体移除。
+   配色取自 math-g3a-1-1.html：品牌 15px/600 #1b1b1f，辅助段 13px #6a6a72，
+   分隔号 #c9c9d0，右侧弱化 12.5px #9a9aa2。
+   ========================================================================== */
+.book-head {
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.book-head .in {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 12px 28px;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+}
+.book-head .home { font-size: 15px; font-weight: 600; color: #1b1b1f; }
+.book-head .home a { color: inherit; text-decoration: none; }
+.book-head .home a:hover { color: var(--brand); }
+.book-head .book, .book-head .cur { font-size: 13px; color: #6a6a72; }
+.book-head .sep { font-size: 13px; color: #c9c9d0; }
+.book-head .cur a { color: inherit; text-decoration: none; border-bottom: 1px dotted transparent; }
+.book-head .cur a:hover { color: var(--brand); border-bottom-color: var(--brand-line); }
+.book-head .right { margin-left: auto; font-size: 12.5px; color: #9a9aa2; }
+.book-head .bh-side { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+@media (max-width: 820px) {
+  .book-head .in { gap: 10px; }
+  .book-head .right, .book-head .bh-side { margin-left: 0; }
+}
+
+/* ==========================================================================
+   左栏目录（D-258）：组头可点收拢，组内是条目
+   --------------------------------------------------------------------------
+   语文（单元→课）、数学（单元）、英语（Unit）、物理化学历史（章/单元/时段）共用。
+   规则：默认收拢、当前条目所在组自动展开、换条目时其余组自动收回、点组头开合。
+   ========================================================================== */
+.units {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 14px;
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+}
+@media (max-width: 820px) {
+  .units { position: static; max-height: 34vh; }
+}
+.units .uhead {
+  padding: 8px 14px 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+  background: var(--paper-2);
+  border-bottom: 1.5px solid var(--line);
+  border-top: 1.5px solid var(--line);
+  border-left: 0;
+  border-right: 0;
+  letter-spacing: 0.03em;
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.units .uhead:hover { background: #f0f1f4; color: var(--ink); }
+.units .uhead .utitle { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.units .uhead .ucount { flex: 0 0 auto; opacity: .8; }
+.units .uhead .cv { flex: 0 0 auto; width: 10px; font-style: normal; opacity: .75; }
+.units .uhead .cv::before { content: "▸"; display: inline-block; transition: transform .16s; }
+.units .ugrp.open .uhead .cv::before { transform: rotate(90deg); }
+/* D-284：组头能进单元页时，单元名与右侧「N 课时 + 三角」是两个动作——
+   标题给可点的提示，课时数那块是纯开合开关。 */
+.units .uhead.has-page .utitle { text-decoration: underline dotted; text-underline-offset: 2px; }
+.units .uhead.has-page .utitle:hover { color: var(--brand); }
+.units .uhead.has-page .ucount,
+.units .uhead.has-page .cv { cursor: pointer; }
+.units .uhead.on { background: var(--brand-soft); color: var(--ink); font-weight: 600; }
+.units .ubody { display: none; }
+.units .ugrp.open .ubody { display: block; }
+/* 无组头的目录（条目直接排下来）：一直展开，不画三角 */
+.units .ugrp.nohead .ubody { display: block; }
+.units .uhead:first-child { border-top: 0; }
+.units .ugrp.nohead:first-child .lbtn:first-child { border-top: 0; }
+
+.lbtn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  padding: 9px 14px 9px 16px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  line-height: 1.45;
+}
+.lbtn:hover { background: var(--line-soft); }
+/* 高亮跟着科目品牌色走：翻到哪科，左栏选中条就是哪科的颜色 */
+.lbtn.on { background: var(--brand-soft); box-shadow: inset 3px 0 0 var(--brand); font-weight: 600; }
+.lbtn .no {
+  display: inline;
+  width: auto; height: auto;
+  background: none; border-radius: 0;
+  color: var(--muted); font-size: 11.5px; margin-right: 6px; font-weight: 400;
+}
+.lbtn .meta { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; font-weight: 400; }
+
+.side-note {
+  padding: 10px 14px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  background: var(--paper-2);
+  border-top: 1px solid var(--line);
+}
+
+
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+    font-size:14.5px;line-height:1.68;-webkit-font-smoothing:antialiased}
+  a{color:var(--brand);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1240px;margin:0 auto;padding:30px 22px 64px}
+  .top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+    padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:26px}
+  .top .kicker{margin:0;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--brand)}
+  .top .back{font-size:12.5px;color:var(--muted);white-space:nowrap}
+  .tlinks{display:flex;align-items:baseline;gap:6px 14px;font-size:12.5px;color:var(--muted)}
+  .tlinks .cur{color:var(--brand);font-weight:600;text-decoration:none;pointer-events:none}
+  h1{margin:0 0 10px;font-size:26px;line-height:1.36;letter-spacing:.005em}
+  .lede{margin:0 0 16px;max-width:92ch;font-size:13.6px;color:#5f5f67}
+  .lede b{color:var(--ink);font-weight:600}
+
+  .toc{display:flex;flex-direction:column;gap:0;margin:0 0 18px;padding:12px 16px 13px;
+    border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
+  .tgrp{padding:9px 0 7px;border-top:1px dashed var(--line-soft)}
+  .tgrp:first-child{border-top:none;padding-top:2px}
+  .trow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+  .tno{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;
+    color:var(--ink);min-width:186px}
+  .tno span{display:inline-flex;align-items:center;justify-content:center;
+    width:20px;height:20px;border:1px solid var(--line);border-radius:999px;
+    font-size:11px;color:var(--muted);font-weight:400}
+  /* 组内一行一个分支：分支名当行首组头（实心小点 + 淡字），子分支才做成方牌。
+     圆药丸不再用来装分支——形状不同，不看标签也能分出层级；虚线仍只表示结构位 */
+  .tlines{list-style:none;display:flex;flex-direction:column;gap:4px;margin:5px 0 0;
+    padding:0 0 0 28px}
+  .tlines li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px}
+  .tbn{display:inline-flex;align-items:center;gap:6px;min-width:104px;
+    font-size:11.5px;color:#6a6a72}
+  .tbn em{display:inline-block;width:5px;height:5px;border-radius:50%;background:#b9b9c2;flex:none}
+  /* 块一、块三没有分支层，那一行的行首就写「子分支」，位置与分支行对齐 */
+  .tbnq{color:#a2a2aa;font-size:10.8px;letter-spacing:.06em}
+  .tbnq em{display:none}
+  .tsb{font-size:10.5px;color:#63636b;border:1px solid var(--line-soft);border-radius:4px;
+    padding:0 6px;background:#fbfbfc}
+  .tsb:hover{border-color:var(--brand);color:var(--brand);text-decoration:none}
+  .tm{margin-left:auto;font-size:11.2px;color:var(--muted);white-space:nowrap}
+
+  .legend{list-style:none;padding:0;margin:0 0 26px;display:flex;flex-wrap:wrap;gap:6px 22px;
+    font-size:12.2px;color:#6a6a72}
+  .legend li{display:flex;align-items:center;gap:7px}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+  .dot.fill{background:var(--brand)}
+  .dot.ept{background:transparent;border:1.5px solid #b9bcc6}
+
+  .blk{display:grid;grid-template-columns:248px 1fr;gap:26px;padding:26px 0 10px;
+    border-top:1px solid var(--line-soft);scroll-margin-top:14px}
+  .blk:first-of-type{border-top:none}
+  .bhead{position:sticky;top:10px;align-self:start}
+  .bhead .bno{display:inline-block;font-size:11.5px;letter-spacing:.1em;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;padding:1px 9px;margin-bottom:8px}
+  .bhead h2{margin:0 0 2px;font-size:19px;line-height:1.3}
+  .bhead i{display:block;font-style:normal;font-size:11.5px;color:var(--muted);
+    letter-spacing:.03em;margin-bottom:8px}
+  .bhead p{margin:0 0 7px;font-size:12.2px;color:#65656d;font-family:var(--kai);line-height:1.7}
+  .bhead p.bb{color:#4a4a52}
+  .bmeta{font-size:11.5px;color:var(--muted)}
+
+  .bwrap{position:relative;padding-left:24px;display:flex;flex-direction:column;gap:13px}
+  .bwrap:before{content:"";position:absolute;left:7px;top:10px;bottom:10px;
+    border-left:1px solid var(--line)}
+
+  .card{position:relative;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:14px 17px 15px;box-shadow:var(--shadow);
+    scroll-margin-top:14px}
+  .card:before{content:"";position:absolute;left:-17px;top:25px;width:17px;
+    border-top:1px solid var(--line)}
+  .card:after{content:"";position:absolute;left:-22px;top:21px;width:7px;height:7px;
+    border-radius:50%;background:var(--brand);box-shadow:0 0 0 2px var(--paper)}
+  .card h3{margin:0 0 4px;font-size:15px;line-height:1.4}
+  .card h3 i{font-style:normal;font-weight:400;font-size:11.2px;color:var(--muted);
+    margin-left:8px;letter-spacing:.02em}
+  .card .lvl{display:inline-block;font-size:10.4px;letter-spacing:.1em;color:var(--muted);
+    text-transform:uppercase;margin-bottom:5px}
+  .card p.cb{margin:0 0 6px;font-size:12.2px;color:#4a4a52;font-family:var(--kai);line-height:1.72}
+  .card p.cd{margin:0;font-size:12.1px;color:#6a6a72;font-family:var(--kai);line-height:1.74}
+
+  .subs{display:flex;flex-direction:column;gap:12px;margin-top:12px;
+    padding-top:11px;border-top:1px dashed var(--line-soft)}
+  .subc{box-shadow:none;padding:11px 13px 12px;background:#fdfdfe;border-color:var(--line-soft)}
+  .subc:before,.subc:after{display:none}
+  .subc h4{margin:0 0 4px;font-size:13.8px;font-weight:600;display:flex;
+    align-items:center;gap:7px;line-height:1.5}
+  .subc h4 i{font-style:normal;font-weight:400;font-size:10.6px;color:var(--muted)}
+  .subc p.sb{margin:0 0 5px;font-size:12.2px;color:#4a4a52;font-family:var(--kai);line-height:1.72}
+  .subc p.sd{margin:0;font-size:11.9px;color:#6a6a72;font-family:var(--kai);line-height:1.74}
+
+  .covers{margin:7px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px}
+  .covers .lbl{margin:0 4px 0 0;display:inline}
+  .covers ul{list-style:none;display:flex;flex-wrap:wrap;gap:4px 6px;margin:0;padding:0}
+  .covers li{font-size:11.2px;color:#6a6a72;background:#f3f3f6;border-radius:4px;padding:1px 7px}
+  .lbl{display:inline-block;font-size:10.6px;letter-spacing:.08em;color:var(--muted);
+    text-transform:uppercase}
+
+  .tbl{margin-top:9px;overflow-x:auto}
+  .cx{width:100%;border-collapse:collapse;font-size:12px;line-height:1.62}
+  .cx caption{caption-side:top;text-align:left;font-size:10.6px;letter-spacing:.06em;
+    color:var(--muted);padding:0 0 5px}
+  .cx caption span{display:block;letter-spacing:0;text-transform:none;
+    font-size:10.6px;color:#8b8b93;margin-top:2px}
+  .cx th{text-align:left;font-weight:600;font-size:11px;letter-spacing:.05em;color:#6a6a72;
+    padding:3px 8px;border-bottom:1px solid var(--line);background:#fafafb}
+  .cx td{vertical-align:top;padding:5px 8px;border-bottom:1px solid var(--line-soft)}
+  .cx tr:last-child td{border-bottom:none}
+  .cx td.c1{width:18%;font-weight:600;color:var(--ink)}
+  .cx td.c2{width:20%;color:#5f5f67}
+  .cx td.c3{width:50%;color:#4a4a52}
+  .cx td.c4{width:12%;color:#5f5f67;white-space:nowrap}
+  .cx td.c4 .agv{display:block}
+  .cx td.c4 .gg{display:block;font-size:10.5px;color:#9a9aa2;letter-spacing:.01em}
+  .cx tr.cxr.hasmeta td{border-bottom:none}
+  .cx tr.cxm td{padding:0 8px 7px;border-bottom:1px solid var(--line-soft);background:#fcfcfd}
+  .cx tr.cxm:last-child td{border-bottom:none}
+  .cx tr.cth td{padding:7px 8px 8px;border-top:1px dashed var(--line);background:#fafafb}
+  .cthx{display:block;font-size:10.7px;line-height:1.7;color:#8a8a92}
+  .cthx .cthrow{display:block;color:#61616a}
+  .cthx b{font-weight:600;color:#47474f}
+  .cthx i{font-style:normal;color:#8a8a92}
+  .cmeta{display:block;font-size:10.7px;line-height:1.7;color:#8a8a92}
+  .cmeta span{display:block}
+  .cmeta .csrc{color:#6f6f77}
+  .cmeta .cel{color:#4b6b52}
+  .cmeta i{font-style:normal;color:#8a8a92}
+  .st{margin:0;padding:0;list-style:none}
+  .st li{position:relative;padding-left:13px;text-indent:0}
+  .st li+li{margin-top:3px}
+  .st li::before{content:"›";position:absolute;left:1px;top:-1px;color:#8b8b95;
+    font-size:13px;line-height:inherit}
+  .st li::marker{content:""}
+
+  .voidbox{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line-soft)}
+  .voidbox .lbl{display:block;margin-bottom:3px}
+  .voidbox p.vb{margin:0 0 9px;font-size:11.5px;color:#7b7b84;line-height:1.7}
+  .posx{display:grid;grid-template-columns:repeat(auto-fit,minmax(292px,1fr));gap:9px 18px}
+  .px{padding:9px 11px;border:1px dashed #d9dbe2;border-radius:8px;background:#fbfbfc}
+  .px h5{margin:0 0 3px;font-size:12.6px;font-weight:600;line-height:1.5}
+  .px h5 i{font-style:normal;font-weight:400;font-size:10.2px;color:var(--muted);margin-left:7px}
+  .px p.pd{margin:0 0 5px;font-size:11.5px;color:#5f5f67;line-height:1.68}
+  .px p.pe{margin:0 0 4px;font-size:11.3px;color:#7b7b84;line-height:1.66}
+  .px p.pe b{color:var(--brand);font-weight:600;margin-right:5px}
+  .px p.pg{margin:0;font-size:11.2px;color:#6b6b74;line-height:1.66;
+    border-top:1px dashed #e2e3e9;padding-top:4px}
+  .px p.pg b{color:#8a6a3a;font-weight:600;margin-right:5px}
+
+  .notes{margin-top:34px;padding:16px 18px;border:1px solid var(--line);
+    border-radius:var(--radius);background:var(--card)}
+  .notes h2{margin:0 0 8px;font-size:16px}
+  .notes p{margin:0 0 7px;font-size:12.3px;color:#5f5f67;line-height:1.76}
+  .notes p:last-child{margin-bottom:0}
+  .notes b{color:var(--ink);font-weight:600}
+
+  footer{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+    font-size:11.6px;color:var(--muted);max-width:96ch}
+  footer code{font-size:11px}
+  @media print{
+    html,body{background:#fff}
+    .wrap{background:#fff}
+    .top .back,.toc{display:none}
+    .blk{display:block}
+    .bhead{position:static;margin-bottom:12px}
+    .bwrap{padding-left:0}
+    .bwrap:before{display:none}
+    .card:before,.card:after,.subc:before,.subc:after{display:none}
+    .card,.subc{box-shadow:none}
+    .cx{font-size:10.4px}
+    .cx thead{display:table-header-group}
+    .cx tr{break-inside:avoid}
+    .cx tr.cxm{break-before:avoid;background:#fff}
+.cx tr.cth{break-before:avoid;background:#fff}
+.cthx{font-size:9.6px;line-height:1.55;color:#6f6f77}
+    .cmeta{font-size:9.6px;line-height:1.55;color:#6f6f77}
+    .px{break-inside:avoid}
+    .notes,footer{break-inside:avoid}
+    .wrap{padding-bottom:0}
+  }
+  @media (max-width:820px){
+    .blk{grid-template-columns:1fr;gap:14px}
+    .bhead{position:static}
+    .bwrap{padding-left:16px}
+    .card{flex:1 1 100%;min-width:0}
+    .tno{min-width:0}
+    .tm{margin-left:0}
+    .posx{grid-template-columns:1fr}
+    .cx{min-width:640px}
+  }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="top">
+  <p class="kicker">数学 · 分类体系</p>
+  <div class="tlinks"><a class="back" href="math-taxonomy.html">全景</a><a class="back" href="math-taxonomy-pri.html">小学版</a><a class="back cur" href="math-taxonomy-jr.html">初中版</a><a class="back" href="marble.html">← 回数学总览</a></div>
+</div>
+
+<h1>初中生这一路：16 行，落在 4 个子分支里</h1>
+<p class="lede">这一份只留<b>建议掌握落在初中（七～九年级，12–15 岁）</b>的行——共 <b>16 行</b>、<b>4 个子分支</b>。判档只看「建议掌握」那一列的年龄下界（12–14 岁，也就是七、八、九年级的起点）；小学的行与高中的行都不在这份里，去<a href="math-taxonomy.html">全景版</a>看。结构位不在这份里，所以没有虚线框。整块「数学基础与逻辑」在本学段没有落点，所以这份只剩 2 块。</p><nav class="toc"><div class="tgrp"><div class="trow"><a class="tno" href="#b2"><span>二</span>纯数学</a><span class="tm">3 子分支 · 14 行</span></div><ul class="tlines"><li><span class="tbn"><em></em>代数学</span><a class="tsb" href="#s4">初等代数</a></li><li><span class="tbn"><em></em>几何学与拓扑学</span><a class="tsb" href="#s6">几何</a><a class="tsb" href="#s7">解析几何</a></li></ul></div><div class="tgrp"><div class="trow"><a class="tno" href="#b3"><span>三</span>应用数学与交叉学科</a><span class="tm">1 子分支 · 2 行</span></div><ul class="tlines"><li><span class="tbn tbnq"><em></em>子分支</span><a class="tsb" href="#s12">数理统计</a></li></ul></div></nav>
+
+<ul class="legend">
+  <li><span class="dot fill"></span>子分支：本学段有内容，实际挂概念表的是这一层</li>
+  <section class="blk" id="b2"><div class="bhead"><span class="bno">二</span><h2>纯数学</h2><i>Pure Mathematics</i><p class="bb">在数学内部研究结构与空间，先不问用途。</p><p class="bd">纯数学是「为了懂而懂」的那一半：数的运算能长出什么结构（代数学）、空间与形状在什么变换下不变（几何学与拓扑学）、变化和无限如何被说清楚（分析学）、一个一个数得清的对象怎么计数与连网（离散数学）。四条分支各有自己的语言，但共享同一套底层规则——那就是上面第一块。</p><span class="bmeta">3 子分支 · 2 分支 · 14 行</span></div><div class="bwrap"><div class="card br" id="br1"><span class="lvl">分支</span><h3>代数学<i>Algebra</i></h3><p class="cb">研究运算与结构：数怎么算、式怎么写、结构怎么抽象。</p><p class="cd">代数学盯的是「运算」：同样的加与乘，作用在整数上是算术，作用在字母上是初等代数，作用在向量与矩阵上是线性代数，把运算律本身抽出来当对象研究就是抽象代数。所以它是一条很长的梯子——教材从一年级数苹果开始，一直爬到大学的群与域。</p><div class="subs"><div class="card subc" id="s4"><span class="lvl">子分支</span><h4><span class="dot fill"></span>初等代数<i>Elementary Algebra</i></h4><p class="sb">用字母表示数，式与方程，函数与不等式的入口。</p><p class="sd">初等代数的全部本事是一句话：把关系写成式，再按规则变形，直到未知数单独留在等号一边。字母一出现，算术里「算出一个数」就变成「算出一类数」，于是方程、不等式、函数都从这里长出来。K-12 从五上「用字母表示数」跨到九上「二次函数」，一条线贯到底。</p><div class="covers"><span class="lbl">本学段落点</span><ul><li>七上 三 代数式 / 四 整式的加减 / 五 一元一次方程</li><li>七下 四 二元一次方程组</li><li>八上 四 整式的乘法 / 五 因式分解 / 六 分式</li><li>八下 五 一次函数</li><li>九上 一 一元二次方程 / 二 二次函数</li><li>九下 一 反比例函数</li></ul></div><div class="tbl"><table class="cx"><caption>概念 · 归属 · 做法 · 建议掌握</caption><thead><tr><th>概念</th><th>归属</th><th>做法</th><th>建议掌握</th></tr></thead><tbody><tr class="cxr hasmeta"><td class="c1">整式加减</td><td class="c2">代数核心（变形）</td><td class="c3"><ol class="st"><li>去括号（括号前是负号，逐项变号）</li><li>合并同类项（系数相加、字母与指数不变）</li></ol></td><td class="c4"><span class="agv">12–13 岁</span><span class="gg">七年级 · G7</span></td></tr><tr class="cxm"><td colspan="4"><span class="cmeta"><span class="csrc">出处 七上 4.1 整式（p88–94）／4.2 整式的加法与减法（p95–109）</span></span></td></tr><tr class="cxr hasmeta"><td class="c1">一元一次方程</td><td class="c2">代数核心（解方程）</td><td class="c3"><ol class="st"><li>去分母、去括号、移项变号、合并同类项、系数化为 1</li><li>五步走完再代回验算</li></ol></td><td class="c4"><span class="agv">12–13 岁</span><span class="gg">七年级 · G7</span></td></tr><tr class="cxm"><td colspan="4"><span class="cmeta"><span class="csrc">出处 七上 5.2 解一元一次方程（p120–132）</span></span></td></tr><tr class="cxr hasmeta"><td class="c1">二元一次方程组</td><td class="c2">代数核心（消元）</td><td class="c3"><ol class="st"><li>代入消元或加减消元，先消掉一个元</li><li>解出一个再回代求另一个</li></ol></td><td class="c4"><span class="agv">13–14 岁</span><span class="gg">八年级 · G8</span></td></tr><tr class="cxm"><td colspan="4"><span class="cmeta"><span class="csrc">出处 七下 10.1 二元一次方程组的概念（p87–90）／10.2 消元（p91–100）</span><span class="cel">选修 A 类 空间向量与代数·三元一次方程组（p63）：升到三元，高斯消元、解的结构、克拉默法则；B 类 p68 同题浅一档；C 类 数学模型 p74 的投入产出模型，就是拿线性方程组的系数与解排生产计划</span></span></td></tr><tr class="cxr hasmeta"><td class="c1">不等式</td><td class="c2">代数（序结构）</td><td class="c3"><ol class="st"><li>同解变形</li><li>两边同乘除负数必须变号</li><li>解集在数轴上空心（不含）实心（含）标端点</li></ol></td><td class="c4"><span class="agv">13–14 岁</span><span class="gg">八年级 · G8</span></td></tr><tr class="cxm"><td colspan="4"><span class="cmeta"><span class="csrc">出处 七下 11.1 不等式（p120–130）／11.2 一元一次不等式（p131–137）</span></span></td></tr><tr class="cxr hasmeta"><td class="c1">因式分解</td><td class="c2">代数（反向变形）</td><td class="c3"><ol class="st"><li>提公因式</li><li>套公式（平方差、完全平方）</li><li>十字相乘</li><li>分组分解，一层层剥</li></ol></td><td class="c4"><span class="agv">13–14 岁</span><span class="gg">八年级 · G8</span></td></tr><tr class="cxm"><td colspan="4"><span class="cmeta"><span class="csrc">出处 八上 17.1 用提公因式法分解因式（p123–127）／17.2 用公式法分解因式（p128–136）</span></span></td></tr><tr class="cxr hasmeta"><td class="c1">一次函数</td><td class="c2">代数↔几何接口</td><td class="c3"><ol class="st"><li>两点定线</li><li>k 管倾斜与增减、b 管截距</li><li>图象交点＝对应方程组的解</li></ol></td><td class="c4"><span class="agv">14–15 岁</span><span class="gg">九年级 · G9</span></td></tr><tr class="cxm"><td colspan="4"><span class="cmeta"><span class="csrc">出处 八下 23.1 一次函数的概念（p113–116）／23.2 图象和性质（p117–126）／23.3 一次函数与方程（组）、不等式（p127–130）</span><span class="cel">选修 B 类 模型·线性模型（p71）：课标明文「理解一次函数与均匀变化的关系」，并要求扩到二维、三维（对角矩阵、投入产出）；A 类五个专题没有初等函数，微积分 p60 直接上极限与导数</span></span></td></tr><tr class="cxr hasmeta"><td class="c1">一元二次方程</td><td class="c2">代数核心（高次）</td><td class="c3"><ol class="st"><li>因式分解、配方、公式法三条路</li><li>判别式 Δ＝b²−4ac 先定「有没有根、有几个」</li></ol></td><td class="c4"><span class="agv">14–15 岁</span><span class="gg">九年级 · G9</span></td></tr><tr class="cxm"><td colspan="4"><span class="cmeta"><span class="csrc">出处 九上 25.2 降次——解一元二次方程（p5–19）／25.3 实际问题与一元二次方程（p20–28）</span></span></td></tr><tr class="cth"><td colspan="4"><span class="cthx">这格能算出什么 <span class="cthrow"><b>求根公式与判别式</b> —— ax²+bx+c=0 的根是 (−b±√(b²−4ac))/2a；判别式 Δ 一口气判出两个不等实根、重根，还是无实根<i>（九上 25.2 降次——解一元二次方程（p5–19））</i></span></span></td></tr></tbody></table></div></div></div></div><div class="card br" id="br2"><span class="lvl">分支</span><h3>几何学与拓扑学<i>Geometry &amp; Topology</i></h3><p class="cb">研究空间与形状：图形是什么、怎么动、怎么量、连续变形下什么不变。</p><p class="cd">这一支问三种问题：形状是什么、能不能变过去（变换）、连续变形时什么一定不变（拓扑）。同一张纸可以是三角形、可以是面积公式、可以是坐标里的三条直线，也可以是「中间有一个洞」——几何学与拓扑学就是把这几种看法分开讲清楚。K-12 走的是最前面的两段：欧几里得的度量与证明、解析几何的坐标。</p><div class="subs"><div class="card subc" id="s6"><span class="lvl">子分支</span><h4><span class="dot fill"></span>几何<i>Euclidean Geometry</i></h4><p class="sb">点线面、平面与立体图形、图形的运动与位置，以及周长、面积、体积的度量。</p><p class="sd">就是欧几里得几何（课标里叫「图形与几何」），K-12 几何的主干，也是唯一一条从一年级讲到九年级都没断过的线：先认识图形（立体、平面）、再量长度与角、再算周长面积体积、最后用「全等」与「相似」把图形之间的关系写成证明。它的方法是「动手割补 + 一步一步讲道理」，度量与推理在这里第一次合流。</p><div class="covers"><span class="lbl">本学段落点</span><ul><li>七上 六 几何图形初步 / 七下 一 相交线与平行线</li><li>八上 二 全等三角形 / 三 轴对称 / 八下 三 四边形</li><li>九上 五 圆 / 六 直线与圆的位置关系 / 九下 二 相似 / 三 锐角三角函数</li></ul></div><div class="tbl"><table class="cx"><caption>概念 · 归属 · 做法 · 建议掌握</caption><thead><tr><th>概念</th><th>归属</th><th>做法</th><th>建议掌握</th></tr></thead><tbody><tr class="cxr hasmeta"><td class="c1">三角形全等判定</td><td class="c2">几何·证明（结构）</td><td class="c3"><ol class="st"><li>SSS / SAS / ASA / AAS</li><li>先找公共边、对顶角、平行线内错角，再摆对应关系</li></ol></td><td class="c4"><span class="agv">13–14 岁</span><span class="gg">八年级 · G8</span></td></tr><tr class="cxm"><td colspan="4"><span class="cmeta"><span class="csrc">出处 八上 14.2 三角形全等的判定（p32–47）</span></span></td></tr><tr class="cxr hasmeta"><td class="c1">勾股定理</td><td class="c2">几何·度量（直角）</td><td class="c3"><ol class="st"><li>a²＋b²＝c²</li><li>面积法拼图证明</li><li>反过来用「两短边平方和与长边平方比大小」判直角</li></ol></td><td class="c4"><span class="agv">14–15 岁</span><span class="gg">九年级 · G9</span></td></tr><tr class="cxm"><td colspan="4"><span class="cmeta"><span class="csrc">出处 八下 20.1 勾股定理及其应用（p22–33）／20.2 逆定理及其应用（p34–44）</span></span></td></tr><tr class="cxr hasmeta"><td class="c1">圆的性质</td><td class="c2">几何·证明（圆）</td><td class="c3"><ol class="st"><li>垂径定理（垂直于弦的直径平分弦与弧）</li><li>同弧圆周角是圆心角的一半</li><li>切线⊥半径</li></ol></td><td class="c4"><span class="agv">14–15 岁</span><span class="gg">九年级 · G9</span></td></tr><tr class="cxm"><td colspan="4"><span class="cmeta"><span class="csrc">出处 九上 29.2 圆的有关性质（p123–133）／30.1 直线与圆（p147–157）</span></span></td></tr><tr class="cxr hasmeta"><td class="c1">相似与比例线段</td><td class="c2">几何·变换（形状不变）</td><td class="c3"><ol class="st"><li>相似比 k → 周长比 k、面积比 k²</li><li>平行线分线段成比例，是相似判定的桥</li></ol></td><td class="c4"><span class="agv">14–15 岁</span><span class="gg">九年级 · G9</span></td></tr><tr class="cxm"><td colspan="4"><span class="cmeta"><span class="csrc">出处 九下 27.1 图形的相似（p24–29）／27.2 相似三角形（p30–47）</span></span></td></tr><tr class="cth"><td colspan="4"><span class="cthx">这格能算出什么 <span class="cthrow"><b>勾股定理</b> —— 直角三角形两直角边的平方和等于斜边平方——已知任意两边就能求出第三边<i>（八下 20.1 勾股定理及其应用（p22–33））</i></span><span class="cthrow"><b>勾股定理的逆定理</b> —— 三边满足 a²+b²=c² 就一定是直角三角形——判直角不必量角<i>（八下 20.2 勾股定理的逆定理及其应用（p34–44））</i></span><span class="cthrow"><b>圆周角定理</b> —— 同一条弧所对的圆周角等于圆心角的一半；「直径所对的角是直角」就是它的特例<i>（九上 29.2 圆的有关性质（p123–133））</i></span></span></td></tr></tbody></table></div></div><div class="card subc" id="s7"><span class="lvl">子分支</span><h4><span class="dot fill"></span>解析几何<i>Analytic Geometry</i></h4><p class="sb">用坐标把图形写成方程：数对、直角坐标系、直线的方程、圆与圆锥曲线。</p><p class="sd">解析几何做了一件革命性的事：给每个点配一对数。于是「图形」可以写成方程、「相交」可以写成解方程组、几何题可以当计算题做。K-12 走完两段：小学的数对与方向距离、初中的坐标系与函数图象是入口；高中的直线方程、圆的方程、椭圆双曲线抛物线是正式内容——笛卡尔的「用代数研究几何」到这里才真正落地。</p><div class="covers"><span class="lbl">本学段落点</span><ul><li>七下 三 平面直角坐标系</li><li>八下 五 一次函数（图象）</li><li>九上 三 反比例函数（双曲线）</li></ul></div><div class="tbl"><table class="cx"><caption>概念 · 归属 · 做法 · 建议掌握</caption><thead><tr><th>概念</th><th>归属</th><th>做法</th><th>建议掌握</th></tr></thead><tbody><tr class="cxr hasmeta"><td class="c1">平面直角坐标系</td><td class="c2">解析几何核心</td><td class="c3"><ol class="st"><li>定原点、画两轴、标四象限符号</li><li>点 (x,y) 的横纵坐标分别读它在两轴上的投影</li></ol></td><td class="c4"><span class="agv">12–13 岁</span><span class="gg">七年级 · G7</span></td></tr><tr class="cxm"><td colspan="4"><span class="cmeta"><span class="csrc">出处 七下 9.1 用坐标描述平面内点的位置（p63–71）</span></span></td></tr><tr class="cxr hasmeta"><td class="c1">一次函数图象</td><td class="c2">解析几何（代数↔几何）</td><td class="c3"><ol class="st"><li>两点定线</li><li>k 管倾斜、b 管截距</li><li>求两线交点＝解对应的二元一次方程组</li></ol></td><td class="c4"><span class="agv">14–15 岁</span><span class="gg">九年级 · G9</span></td></tr><tr class="cxm"><td colspan="4"><span class="cmeta"><span class="csrc">出处 八下 23.2 一次函数的图象和性质（p117–126）</span></span></td></tr><tr class="cxr hasmeta"><td class="c1">反比例函数图象</td><td class="c2">解析几何（曲线）</td><td class="c3"><ol class="st"><li>列表—描点—连线得双曲线</li><li>k&gt;0 在一三象限，k&lt;0 在二四象限，两支永不相交</li></ol></td><td class="c4"><span class="agv">14–15 岁</span><span class="gg">九年级 · G9</span></td></tr><tr class="cxm"><td colspan="4"><span class="cmeta"><span class="csrc">出处 九下 26.1 反比例函数（p2–12）</span></span></td></tr></tbody></table></div></div></div></div></div></section>
+<section class="blk" id="b3"><div class="bhead"><span class="bno">三</span><h2>应用数学与交叉学科</h2><i>Applied &amp; Interdisciplinary</i><p class="bb">把数学用在别处：不确定、数据、最优、计算、信息、风险。</p><p class="bd">这一块不问「数学内部还有什么」，问「别的领域需要数学做什么」：事情不确定就用概率论，数据太多就用统计，资源有限就求最优，算不动就做数值近似，要传要藏就用信息论与密码，要算钱与风险就用金融数学。它的判据不是漂亮，是「能不能落地」。</p><span class="bmeta">1 子分支 · 2 行</span></div><div class="bwrap"><div class="card subc" id="s12"><span class="lvl">子分支</span><h4><span class="dot fill"></span>数理统计<i>Mathematical Statistics</i></h4><p class="sb">收集、整理、描述数据，并从样本推断总体。</p><p class="sd">统计是「用一部分看整体」的学问：先把数据分类、画成图，再用平均数、中位数、方差这些数把一堆数压成一两句结论，最后拿样本去猜总体。它的风险在于——样本怎么取，结论就只能怎么信，所以「随机、有代表性」是它最硬的一条规矩。</p><div class="covers"><span class="lbl">本学段落点</span><ul><li>七下 六 数据的收集、整理与描述</li><li>八下 六 数据的分析</li></ul></div><div class="tbl"><table class="cx"><caption>概念 · 归属 · 做法 · 建议掌握</caption><thead><tr><th>概念</th><th>归属</th><th>做法</th><th>建议掌握</th></tr></thead><tbody><tr class="cxr hasmeta"><td class="c1">中位数与众数</td><td class="c2">统计·集中趋势（稳健）</td><td class="c3"><ol class="st"><li>排序后取正中（偶数取中间两数的平均）</li><li>出现次数最多的那个</li><li>极端值多时更可信</li></ol></td><td class="c4"><span class="agv">13–14 岁</span><span class="gg">八年级 · G8</span></td></tr><tr class="cxm"><td colspan="4"><span class="cmeta"><span class="csrc">出处 八下 24.1 数据的集中趋势（p148–167）／24.3 数据的四分位数（p176–181）</span><span class="cel">选修 C 类 社会调查与数据分析（p76）把均值、众数、中位数、百分位数并列为常用统计量；A、B 两类的统计专题只讲均值与方差，没有中位数、众数</span></span></td></tr><tr class="cxr hasmeta"><td class="c1">方差</td><td class="c2">统计·离散程度</td><td class="c3"><ol class="st"><li>各数与平均数之差的平方再平均</li><li>方差小＝稳定。比较两组数据要「先比平均、再比方差」</li></ol></td><td class="c4"><span class="agv">13–14 岁</span><span class="gg">八年级 · G8</span></td></tr><tr class="cxm"><td colspan="4"><span class="cmeta"><span class="csrc">出处 八下 24.2 数据的离散程度（p168–175）</span><span class="cel">选修 A 类 概率与统计·连续型随机变量（p64）、B 类 应用统计 p69（正态、均匀、卡方、t 的均值与方差）：样本方差在这里升成分布的方差</span></span></td></tr></tbody></table></div></div></div></section>
+  <li>灰色小牌：本学段的教学落点（册·单元），只写位置</li>
+</ul>
+
+
+
+<div class="notes">
+<h2>三个块怎么咬合，第三列怎么读</h2>
+<p><b>一 → 二 → 三 是一条从「规则」到「结构」再到「用途」的路。</b>第一块给语言（怎么推理、集合是什么、
+结构怎么互相翻译），第二块用这套语言在数学内部盖楼（代数、几何与拓扑、分析、离散），
+第三块把楼搬到别的领域去用（不确定、数据、最优、计算、信息、风险）。所以同一个概念会在块之间挪窝：
+「含未知数的比例式」在算术里是内项积等于外项积的算法，到了初等代数就只是「解方程」的一个特例——
+这就是概念表<b>归属列</b>要写「算术过渡到代数」的原因。</p>
+<p><b>归属列写的是位置，不是难度。</b>「算术核心」「代数入口」「几何·度量」「统计·推断」「结构位·本学段不设」
+都用同一套记号：<b>管辖的子分支 + 在这一支里的角色</b>。「偏应用」表示它在数学上属这一支、但出场是为了解决
+别的问题；「过渡」「入口」「接口」表示它站在两格之间，是缝不是块。</p>
+<p><b>做法列是可执行的动作，不是教学法建议。</b>一行只写「拿到这类题先做什么、再做什么」，
+比如分数写通分约分与四则、比例式写设未知数再用内项积解——照着做能算出结果，且每一步都能说清依据。</p>
+<p><b>表里的行序按册序排，不按「难度打分」。</b>先出现的册先读，同册内再按依赖排：先度量后证明、
+先特例后一般、先核心后应用。所以算术表从整数、表内乘除、运算律一路排到分数、小数、百分数、比，
+最后一行「含未知数的比例式」停在代数的门口；几何表收在勾股、圆、相似上。家长按「孩子在几年级」
+就能找到那一行。</p>
+<p><b>「建议掌握」写的是「什么时候系统学完」，年龄与年级是同一件事的两种叫法。</b>年龄按册序换算
+（小学 n 年级 → 5+n 到 6+n 岁），年级序号就是年龄下界减 5；中国一年级与北美 G1 都是 6 岁入学，
+所以五年级＝G5、高一＝G10、高二＝G11，两套编号只差叫法。教材外的行年龄标「（估）」、年级前带「≈」，
+不伪装成有课程表依据。</p>
+
+</div>
+
+<footer>
+  三块是数学的三大部门：<b>基础与逻辑</b>研究数学自身的规则、<b>纯数学</b>研究结构与空间、
+  <b>应用与交叉</b>把数学用在不确定、数据、最优、计算、信息与风险上。
+  分支从属关系按学科惯例排，子分支是能挂教学内容的那一层；虚线框是本学段还没开的分支，
+  位置留着，将来往里填。
+  这一页由 <code>scripts/build_math_taxonomy_page.py</code> 从 <code>scripts/math_taxonomy.py</code>
+  的 <code>BLOCKS</code> 与 <code>POSITIONS</code> 直接生成——只读这一棵树本身：
+  名字、描述、落点、概念表与结构位定义。改树先跑 <code>python scripts/math_taxonomy.py</code>，闸门过了再出页。
+</footer>
+</div>
+</body>
+</html>

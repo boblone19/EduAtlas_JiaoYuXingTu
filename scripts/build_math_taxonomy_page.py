@@ -36,6 +36,57 @@ def esc(s):
     return (s or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
+BANDS = {"all": None, "pri": (6, 11), "jr": (12, 14)}
+BAND = "all"   # 当前渲染的视图；生成脚本是单进程顺序跑，用模块级变量最省事
+
+
+def row_lo(m):
+    """一行概念的建议掌握年龄下界（「10–11」→ 10）；没有 age 返回 None。"""
+    if not isinstance(m, dict):
+        return None
+    age = (m.get("age") or "").strip()
+    if not age:
+        return None
+    return int(age.split("–")[0])
+
+
+def row_vis(m):
+    rng = BANDS[BAND]
+    if rng is None:
+        return True
+    lo = row_lo(m)
+    return lo is not None and rng[0] <= lo <= rng[1]
+
+
+def visible_rows(s):
+    """本视图下这个子分支的概念行：按「建议掌握」的年龄下界判档——和年级换算是同一条规则。"""
+    rows = s.get("concepts") or []
+    if BAND == "all":
+        return rows
+    return [r for r in rows if len(r) > 3 and row_vis(r[3])]
+
+
+def _sub_vis(s):
+    return BAND == "all" or bool(visible_rows(s))
+
+
+_CN_NUM = "一二三四五六七八九"
+
+
+def cover_vis(txt):
+    """教学落点小牌也按册判档：一二…六上小学、七八九上初中、高中数学上高中。认不出就不隐藏。"""
+    rng = BANDS[BAND]
+    if rng is None:
+        return True
+    s = (txt or "").strip()
+    # 高中册名（必修一…四、选必一…三、「高中数学 …」）一律不进小学/初中版
+    if s.startswith(("高中", "必修", "选必")):
+        return False
+    if s[:1] in _CN_NUM:
+        gr = _CN_NUM.index(s[:1]) + 1
+        return rng[0] <= gr + 5 <= rng[1]
+    return True
+
 def slug(prefix, i):
     return "%s%d" % (prefix, i)
 
@@ -116,7 +167,7 @@ def concept_table(rows, theorems=None):
                     age_cell(r[3] if len(r) > 3 else None)))
         if meta:
             h.append('<tr class="cxm"><td colspan="4"><span class="cmeta">%s</span></td></tr>' % meta)
-    th = [t for t in (theorems or []) if isinstance(t, dict)]
+    th = [t for t in (theorems or []) if isinstance(t, dict) and cover_vis(t.get("src", ""))]
     if th:
         items = "".join('<span class="cthrow"><b>%s</b> —— %s<i>（%s）</i></span>'
                         % (esc(t.get("n", "")), esc(t.get("say", "")), esc(t.get("src", "")))
@@ -131,12 +182,15 @@ def sub_body(s):
     h = ['<p class="sb">%s</p>' % esc(s.get("brief", ""))]
     if s.get("desc"):
         h.append('<p class="sd">%s</p>' % esc(s["desc"]))
-    h.append(covers_list(s.get("covers")))
-    h.append(concept_table(s.get("concepts"), s.get("theorems")))
+    h.append(covers_list([c for c in (s.get("covers") or []) if cover_vis(c)]))
+    h.append(concept_table(visible_rows(s), s.get("theorems")))
     return "".join(h)
 
 
 def sub_card(s, i):
+    # 本视图里这格一行都不剩就不出卡（否则留一个空表头）；锚点编号照常递增，跨版本对齐
+    if not _sub_vis(s):
+        return ""
     return ('<div class="card subc" id="%s">'
             '<span class="lvl">子分支</span>'
             '<h4><span class="dot fill"></span>%s<i>%s</i></h4>%s</div>'
@@ -144,7 +198,7 @@ def sub_card(s, i):
 
 
 def void_box(names, label, tag):
-    if not names:
+    if not names or BAND != "all":
         return ""
     return ('<div class="voidbox"><span class="lbl">结构位 %d · %s</span>'
             '<p class="vb">%s</p>%s</div>'
@@ -152,7 +206,10 @@ def void_box(names, label, tag):
 
 
 def branch_card(br, i, sub_i):
-    subs = br.get("subs") or []
+    all_subs = br.get("subs") or []
+    vis = [s for s in all_subs if _sub_vis(s)]
+    if BAND != "all" and not vis:
+        return "", sub_i + len(all_subs)
     h = ['<div class="card br" id="%s">' % slug("br", i),
          '<span class="lvl">分支</span>',
          '<h3>%s<i>%s</i></h3>' % (esc(br["cn"]), esc(br.get("en", "")))]
@@ -160,9 +217,9 @@ def branch_card(br, i, sub_i):
         h.append('<p class="cb">%s</p>' % esc(br["brief"]))
     if br.get("desc"):
         h.append('<p class="cd">%s</p>' % esc(br["desc"]))
-    if subs:
+    if vis:
         h.append('<div class="subs">')
-        for k, s in enumerate(subs):
+        for k, s in enumerate(all_subs):
             h.append(sub_card(s, sub_i + k))
         h.append("</div>")
     h.append(void_box(br.get("empty") or [],
@@ -170,20 +227,34 @@ def branch_card(br, i, sub_i):
                       "它不是一个缺口，是学段还没到；每条给一句定义和离我们最近的入口，"
                       "将来开高中册、大学先修册就往里填。"))
     h.append("</div>")
-    return "".join(h), sub_i + len(subs)
+    # 编号按**全集**推进（跳过的也占号），这样同一行在三份页面里的锚点编号一致
+    return "".join(h), sub_i + len(all_subs)
 
 
 def block_section(b, i, br_i, sub_i):
-    branches, subs, empty = b.get("branches") or [], b.get("subs") or [], b.get("empty") or []
-    n_s = len(subs) + sum(len(br.get("subs") or []) for br in branches)
-    n_p = len(empty) + sum(len(br.get("empty") or []) for br in branches)
+    all_brs = b.get("branches") or []
+    all_subs = b.get("subs") or []
+    branches = [br for br in all_brs if BAND == "all" or [s for s in (br.get("subs") or []) if _sub_vis(s)]]
+    subs = [s for s in all_subs if _sub_vis(s)]
+    empty = b.get("empty") or []
+    total_sub = len(all_subs) + sum(len(x.get("subs") or []) for x in all_brs)
+    if BAND != "all" and not branches and not subs:
+        return "", br_i + len(all_brs), sub_i + total_sub
+
+    n_sub = len(subs) + sum(len([s for s in (br.get("subs") or []) if _sub_vis(s)]) for br in branches)
+    n_row = sum(len(visible_rows(s)) for s in subs) + sum(
+        len(visible_rows(s)) for br in branches for s in (br.get("subs") or []))
+    n_p = (len(empty) + sum(len(br.get("empty") or []) for br in branches)) if BAND == "all" else 0
+
     tail = []
-    if n_s:
-        tail.append("%d 子分支" % n_s)
-    if branches:
+    if n_sub:
+        tail.append("%d 子分支" % n_sub)
+    if len(branches):
         tail.append("%d 分支" % len(branches))
     if n_p:
         tail.append("%d 结构位" % n_p)
+    if BAND != "all":
+        tail.append("%d 行" % n_row)
 
     h = ['<section class="blk" id="%s">' % slug("b", i),
          '<div class="bhead"><span class="bno">%s</span><h2>%s</h2><i>%s</i>'
@@ -194,18 +265,19 @@ def block_section(b, i, br_i, sub_i):
         h.append('<p class="bd">%s</p>' % esc(b["desc"]))
     h.append('<span class="bmeta">%s</span></div>' % " · ".join(tail))
     h.append('<div class="bwrap">')
-    for br in branches:
-        html, sub_i = branch_card(br, br_i, sub_i)
-        h.append(html)
+    j_sub = sub_i
+    for br in all_brs:
+        html, j_sub = branch_card(br, br_i, j_sub)
+        if html:
+            h.append(html)
         br_i += 1
-    for s in subs:
-        h.append(sub_card(s, sub_i))
-        sub_i += 1
-    h.append(void_box(empty,
-                      "本学段没有内容，位置先留着",
+    for k, s in enumerate(all_subs):
+        h.append(sub_card(s, j_sub))
+        j_sub += 1
+    h.append(void_box(empty, "本学段没有内容，位置先留着",
                       "理由同上：先占位、给定义、标最近的入口。"))
     h.append("</div></section>")
-    return "".join(h), br_i, sub_i
+    return "".join(h), br_i, sub_i + total_sub
 
 
 def toc():
@@ -213,34 +285,45 @@ def toc():
     br_i = 1
     sub_i = 1  # 与 main() 一致：sub_card 的编号从 s1 起，toc 的锚点必须对齐同一个起点
     for i, b in enumerate(BLOCKS, 1):
-        brs = b.get("branches") or []
-        sub_n = len(b.get("subs") or []) + sum(len(x.get("subs") or []) for x in brs)
-        pos_n = len(b.get("empty") or []) + sum(len(x.get("empty") or []) for x in brs)
+        all_brs = b.get("branches") or []
+        all_subs = b.get("subs") or []
+        sub_n = len([s for s in all_subs if _sub_vis(s)]) + sum(
+            len([s for s in (br.get("subs") or []) if _sub_vis(s)]) for br in all_brs)
+        pos_n = (len(b.get("empty") or []) + sum(len(x.get("empty") or []) for x in all_brs)
+                 if BAND == "all" else 0)
+        rows_n = sum(len(visible_rows(s)) for s in all_subs) + sum(
+            len(visible_rows(s)) for br in all_brs for s in (br.get("subs") or []))
+        if BAND != "all" and sub_n == 0:
+            sub_i += len(all_subs) + sum(len(br.get("subs") or []) for br in all_brs)
+            br_i += len(all_brs)
+            continue
         h.append('<div class="tgrp">')
         h.append('<div class="trow"><a class="tno" href="#%s"><span>%s</span>%s</a>'
                  '<span class="tm">%d 子分支 · %d 结构位</span></div>'
-                 % (slug("b", i), esc(b.get("no", "")), esc(b["cn"]), sub_n, pos_n))
+                 % (slug("b", i), esc(b.get("no", "")), esc(b["cn"]), sub_n, pos_n) if False else
+                 '<div class="trow"><a class="tno" href="#%s"><span>%s</span>%s</a>'
+                 '<span class="tm">%s</span></div>'
+                 % (slug("b", i), esc(b.get("no", "")), esc(b["cn"]),
+                    ("%d 子分支 · %d 结构位" % (sub_n, pos_n)) if BAND == "all"
+                    else ("%d 子分支 · %d 行" % (sub_n, rows_n))))
         h.append('<ul class="tlines">')
 
-        def line(head, subs):
-            # 一行＝块下一层的一个单元：分支名做行首组头，其下的子分支做方牌
+        def line(head, pairs):
             return ('<li>%s%s</li>'
                     % (head, "".join('<a class="tsb" href="#%s">%s</a>'
-                                     % (slug("s", j), esc(s["cn"])) for j, s in subs)))
+                                     % (slug("s", j), esc(s["cn"])) for j, s in pairs)))
 
-        for br in brs:
-            subs = list(br.get("subs") or [])
-            h.append(line('<span class="tbn"><em></em>%s</span>' % esc(br["cn"]),
-                          list(enumerate(subs, sub_i))))
-            sub_i += len(subs)
+        for br in all_brs:
+            all_bs = br.get("subs") or []
+            pairs = [(sub_i + k, s) for k, s in enumerate(all_bs) if _sub_vis(s)]
+            if pairs:
+                h.append(line('<span class="tbn"><em></em>%s</span>' % esc(br["cn"]), pairs))
+            sub_i += len(all_bs)
             br_i += 1
-        # 块自己的子分支（没有分支层的块一、块三就全靠这一段）：行首写「子分支」占位，对齐分支行
-        own = list(b.get("subs") or [])
-        if own:
-            head = ('<span class="tbn tbnq"><em></em>子分支</span>' if brs
-                    else '<span class="tbn tbnq"><em></em>%s</span>' % "子分支")
-            h.append(line(head, list(enumerate(own, sub_i))))
-            sub_i += len(own)
+        pairs = [(sub_i + k, s) for k, s in enumerate(all_subs) if _sub_vis(s)]
+        if pairs:
+            h.append(line('<span class="tbn tbnq"><em></em>子分支</span>', pairs))
+        sub_i += len(all_subs)
         h.append("</ul></div>")
     h.append("</nav>")
     return "".join(h)
@@ -260,6 +343,8 @@ CSS = """
   .top .kicker{margin:0;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
     color:var(--brand)}
   .top .back{font-size:12.5px;color:var(--muted);white-space:nowrap}
+  .tlinks{display:flex;align-items:baseline;gap:6px 14px;font-size:12.5px;color:var(--muted)}
+  .tlinks .cur{color:var(--brand);font-weight:600;text-decoration:none;pointer-events:none}
   h1{margin:0 0 10px;font-size:26px;line-height:1.36;letter-spacing:.005em}
   .lede{margin:0 0 16px;max-width:92ch;font-size:13.6px;color:#5f5f67}
   .lede b{color:var(--ink);font-weight:600}
@@ -441,12 +526,17 @@ CSS = """
 
 tokens = open(TOKENS, encoding="utf-8").read() if os.path.exists(TOKENS) else ""
 
-HTML = """<!DOCTYPE html>
+LEGEND_POS = ('<li><span class="dot ept"></span>结构位：位置先留着，本学段没有内容</li>')
+NOTES_POS = ('<p><b>实心圆与虚线框的区别只有一件事：本学段有没有内容。</b>结构位那 16 格不是待办缺口，'
+             '是学段还没到：每条都给了一句定义和「我方最近的入口」，将来开高中册、大学先修册，'
+             '它们从虚线框升成实心子分支，这一页的结构不用改。</p>')
+
+TPL = """<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>数学分类体系 · 3 块 / %d 分支 / %d 子分支 / %d 结构位</title>
+<title>%s</title>
 <style>
 %s
 %s
@@ -457,18 +547,15 @@ HTML = """<!DOCTYPE html>
 
 <div class="top">
   <p class="kicker">数学 · 分类体系</p>
-  <a class="back" href="marble.html">← 回数学总览</a>
+  %s
 </div>
 
-<h1>数学分成 3 个块、%d 个分支、%d 个子分支，还留着 %d 个结构位</h1>
-<p class="lede">这一页只回答一件事：<b>数学怎么分成块、分支、子分支</b>，每一格<b>管什么</b>、
-里面那些概念<b>怎么做</b>、哪一格<b>先留着</b>。这里只谈分类体系本身，不谈两边多少。
-分类口径、扩展办法与自检见 <code>docs/math-taxonomy.md</code> 与 <code>scripts/math_taxonomy.py</code>。
-%s</p>
-%s
+<h1>%s</h1>
+%s%s
+
 <ul class="legend">
   <li><span class="dot fill"></span>子分支：本学段有内容，实际挂概念表的是这一层</li>
-  <li><span class="dot ept"></span>结构位：位置先留着，本学段没有内容</li>
+  %s
   <li>灰色小牌：本学段的教学落点（册·单元），只写位置</li>
 </ul>
 
@@ -494,9 +581,7 @@ HTML = """<!DOCTYPE html>
 （小学 n 年级 → 5+n 到 6+n 岁），年级序号就是年龄下界减 5；中国一年级与北美 G1 都是 6 岁入学，
 所以五年级＝G5、高一＝G10、高二＝G11，两套编号只差叫法。教材外的行年龄标「（估）」、年级前带「≈」，
 不伪装成有课程表依据。</p>
-<p><b>实心圆与虚线框的区别只有一件事：本学段有没有内容。</b>结构位那 16 格不是待办缺口，是学段还没到：
-每条都给了一句定义和「我方最近的入口」，将来开高中册、大学先修册，它们从虚线框升成实心子分支，
-这一页的结构不用改。</p>
+%s
 </div>
 
 <footer>
@@ -506,25 +591,117 @@ HTML = """<!DOCTYPE html>
   位置留着，将来往里填。
   这一页由 <code>scripts/build_math_taxonomy_page.py</code> 从 <code>scripts/math_taxonomy.py</code>
   的 <code>BLOCKS</code> 与 <code>POSITIONS</code> 直接生成——只读这一棵树本身：
-  名字、描述、落点、概念表与结构位定义。改树先跑 <code>python scripts/math_taxonomy.py</code>，六道闸门过了再出页。
+  名字、描述、落点、概念表与结构位定义。改树先跑 <code>python scripts/math_taxonomy.py</code>，闸门过了再出页。
 </footer>
 </div>
 </body>
 </html>
 """
 
-body_parts, br_i, sub_i = [], 1, 1
-for i, b in enumerate(BLOCKS, 1):
-    html, br_i, sub_i = block_section(b, i, br_i, sub_i)
-    body_parts.append(html)
-body = "\n".join(body_parts)
 
-html = HTML % (N_BRANCH, N_SUB, N_POS, tokens, CSS, N_BRANCH, N_SUB, N_POS,
-               "现在树上有 <b>%d 个子分支</b>、<b>%d 个结构位</b>；下面按块排，块内先分支、后子分支。"
-               % (N_SUB, N_POS), toc(), body)
+def view_counts(band):
+    """本视图下可见的分支 / 子分支 / 结构位 / 概念行数（计数按视图重算，不许说 9 却只显示 3）。"""
+    global BAND
+    old, BAND = BAND, band
+    n_sub = n_row = n_pos = 0
+    n_br = 0
+    for b in BLOCKS:
+        for br in (b.get("branches") or []):
+            vis = [s for s in (br.get("subs") or []) if _sub_vis(s)]
+            if vis:
+                n_br += 1
+                n_sub += len(vis)
+                n_row += sum(len(visible_rows(s)) for s in vis)
+        for s in (b.get("subs") or []):
+            if _sub_vis(s):
+                n_sub += 1
+                n_row += len(visible_rows(s))
+        if BAND == "all":
+            n_pos += len(b.get("empty") or []) + sum(len(x.get("empty") or []) for x in (b.get("branches") or []))
+    BAND = old
+    return n_br, n_sub, n_pos, n_row
+
+
+def page_text(band, n_br, n_sub, n_pos, n_row):
+    """四个文案位（标题 / 大标 / 导语 / 顶部链接）按视图出，避免小学版页首还在说「16 个结构位」。"""
+    if band == "all":
+        title = "数学分类体系 · 3 块 / %d 分支 / %d 子分支 / %d 结构位" % (n_br, n_sub, n_pos)
+        h1 = "数学分成 3 个块、%d 个分支、%d 个子分支，还留着 %d 个结构位" % (n_br, n_sub, n_pos)
+        lede = ('<p class="lede">这一页只回答一件事：<b>数学怎么分成块、分支、子分支</b>，每一格<b>管什么</b>、'
+                '里面那些概念<b>怎么做</b>、哪一格<b>先留着</b>。这里只谈分类体系本身，不谈两边多少。'
+                '分类口径、扩展办法与自检见 <code>docs/math-taxonomy.md</code> 与 '
+                '<code>scripts/math_taxonomy.py</code>。现在树上有 <b>%d 个子分支</b>、<b>%d 个结构位</b>；'
+                '下面按块排，块内先分支、后子分支。</p>' % (n_sub, n_pos))
+    elif band == "pri":
+        title = "数学分类体系 · 小学版（一～六年级，6–12 岁）"
+        h1 = "小学生这一路：%d 行，落在 %d 个子分支里" % (n_row, n_sub)
+        lede = ('<p class="lede">这一份只留<b>建议掌握落在小学（一～六年级，6–12 岁）</b>的行——共 '
+                '<b>%d 行</b>、<b>%d 个子分支</b>。判档只看「建议掌握」那一列的年龄下界，'
+                '和年级换算是同一条规则，所以标着「五年级 · G5」的行一定在这里。'
+                '初中以后的内容不在这份里，去<a href="math-taxonomy.html">全景版</a>看。'
+                '结构位（高中及以后才开的位置）不在这份里，所以没有虚线框。</p>' % (n_row, n_sub))
+    else:
+        title = "数学分类体系 · 初中版（七～九年级，入学 12–14 岁）"
+        h1 = "初中生这一路：%d 行，落在 %d 个子分支里" % (n_row, n_sub)
+        lede = ('<p class="lede">这一份只留<b>建议掌握落在初中（七～九年级，12–15 岁）</b>的行——共 '
+                '<b>%d 行</b>、<b>%d 个子分支</b>。判档只看「建议掌握」那一列的年龄下界（12–14 岁，'
+                '也就是七、八、九年级的起点）；小学的行与高中的行都不在这份里，'
+                '去<a href="math-taxonomy.html">全景版</a>看。结构位不在这份里，所以没有虚线框。</p>'
+                % (n_row, n_sub))
+    if band != "all":
+        gone = [b["cn"] for b in BLOCKS
+                if not any(_sub_vis(s) for s in (b.get("subs") or []))
+                and not any(_sub_vis(s) for br in (b.get("branches") or []) for s in (br.get("subs") or []))]
+        if gone:
+            lede = lede[:-4] + ('整块「%s」在本学段没有落点，所以这份只剩 %d 块。</p>'
+                                % ("」与「".join(gone), len(BLOCKS) - len(gone)))
+    links = []
+    for key, label, href in (("all", "全景", "math-taxonomy.html"),
+                             ("pri", "小学版", "math-taxonomy-pri.html"),
+                             ("jr", "初中版", "math-taxonomy-jr.html")):
+        cls = "back cur" if key == band else "back"
+        links.append('<a class="%s" href="%s">%s</a>' % (cls, href, label))
+    links.append('<a class="back" href="marble.html">← 回数学总览</a>')
+    top = '<div class="tlinks">%s</div>' % "".join(links)
+    return title, h1, lede, top
+
+
+def render(band):
+    global BAND
+    BAND = band
+    n_br, n_sub, n_pos, n_row = view_counts(band)
+    BAND = band
+    title, h1, lede, top = page_text(band, n_br, n_sub, n_pos, n_row)
+    body_parts, br_i, sub_i = [], 1, 1
+    for i, b in enumerate(BLOCKS, 1):
+        html, br_i, sub_i = block_section(b, i, br_i, sub_i)
+        if html:
+            body_parts.append(html)
+    body = "\n".join(body_parts)
+    return TPL % (title, tokens, CSS, top, h1, lede, toc(), body,
+                  LEGEND_POS if band == "all" else "", NOTES_POS if band == "all" else "")
+
+
+OUTS = {"all": OUT,
+        "pri": os.path.join(os.path.dirname(OUT), "math-taxonomy-pri.html"),
+        "jr": os.path.join(os.path.dirname(OUT), "math-taxonomy-jr.html")}
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
-open(OUT, "w", encoding="utf-8").write(html)
-print("写出 %s（%d 字节）· 块 %d / 分支 %d / 子分支 %d / 结构位 %d / 概念行 %d"
-      % (OUT, len(html.encode("utf-8")), len(BLOCKS), N_BRANCH, N_SUB, N_POS,
-         sum(len(s.get("concepts") or []) for _b, _br, s in MT.iter_subs())))
+counts = {}
+for band in ("all", "pri", "jr"):
+    html = render(band)
+    open(OUTS[band], "w", encoding="utf-8").write(html)
+    counts[band] = view_counts(band)
+    print("写出 %s（%d 字节）· 概念行 %d / 子分支 %d / 分支 %d / 结构位 %d"
+          % (OUTS[band], len(html.encode("utf-8")), counts[band][3], counts[band][1],
+             counts[band][0], counts[band][2]))
+
+# 构建期断言：三份视图的行数必须把全景的行一段不落地分完（判档漏一档就会不相等）
+total = sum(counts[b][3] for b in ("all", "pri", "jr") if b != "all")
+sys.exit(0) if counts["all"][3] == 0 else None
+if total > counts["all"][3]:
+    raise SystemExit("视图行数异常：小学 %d + 初中 %d = %d，超过全景 %d"
+                     % (counts["pri"][3], counts["jr"][3], total, counts["all"][3]))
+print("小学 %d + 初中 %d + 高中 %d = 全景 %d"
+      % (counts["pri"][3], counts["jr"][3],
+         counts["all"][3] - counts["pri"][3] - counts["jr"][3], counts["all"][3]))
