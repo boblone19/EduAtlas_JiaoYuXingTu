@@ -7,6 +7,7 @@
 concepts.json / marble_map.json，只读名字、英文名、分类描述、教学落点、概念表与结构位定义。
 """
 import io
+import json
 import os
 import re
 import sys
@@ -131,11 +132,50 @@ def steps(text):
             % "".join("<li>%s</li>" % esc(p) for p in parts))
 
 
-def concept_meta(m):
-    """行下小字：教材出处 + 选修口径。两样都缺就整行不出。
+_TOPIC_STD = None
+_CODE_ABBR = (("ccss-math:", "US CCSS "),
+              ("uk-nc-2013:", "UK NC "),
+              ("acara-v9:", "AU ACARA "),
+              ("the-ontario-curriculum-mathematics-2020:", "CA ON "),
+              ("ncert-fs-2025:", "IN NCERT "),
+              ("ncert-elementary-learning-outcomes-2017:", "IN NCERT "),
+              ("cbse-ctai-2026:", "IN CBSE "))
 
-    D-755：不再渲染 Marble 域/主题/evidence —— 那是「两边对照」的数据，
-    本页只做分类体系本身。数据字段（m['mr']）原样留在树里，给对照页继续用。
+
+def std_short(name):
+    """海外那一行能不能「去查」：按主题名回查 Marble topics.json，取它对齐的课标代码。
+
+    只出代码（US CCSS 3.OA.C.7 这种，可拿去找标准原文），不出 evidence、不出条数——
+    本页仍是分类体系本身，不是两边对照。
+    """
+    global _TOPIC_STD
+    if _TOPIC_STD is None:
+        _TOPIC_STD = {}
+        p = os.path.join(ROOT, "data", "cache", "marble", "topics.json")
+        if os.path.exists(p):
+            for t in (json.load(open(p, encoding="utf-8")).get("topics") or []):
+                n = (t.get("name") or "").strip().lower()
+                if t.get("subject") == "Mathematics" and n and t.get("standards"):
+                    _TOPIC_STD.setdefault(n, t["standards"])
+    codes = _TOPIC_STD.get((name or "").strip().lower())
+    if not codes:
+        return ""
+    out = []
+    for pref, ab in _CODE_ABBR:
+        for c in codes:
+            if c.startswith(pref):
+                out.append(ab + c.split(":", 1)[1])
+                break
+        if len(out) >= 2:
+            break
+    return (" ／ ".join(out)) if out else ""
+
+
+def concept_meta(m):
+    """行下小字：教材出处 + 选修口径 + 海外主题（中国版查人教册页，海外版查 Marble 主题与课标代码）。
+
+    D-755 曾整段不渲染 Marble；D-772 只请回「域 · 主题名 + 对齐课标代码」三样，
+    用于「看见概念去查对应教材」，evidence 与覆盖率仍然一个都不出。
     """
     if not isinstance(m, dict):
         return ""
@@ -145,6 +185,12 @@ def concept_meta(m):
     el = (m.get("el") or "").strip()
     if el:
         bits.append('<span class="cel">选修 %s</span>' % esc(el))
+    mr = m.get("mr") or {}
+    if (mr.get("n") or "").strip():
+        codes = std_short(mr["n"])
+        bits.append('<span class="cmr">海外 Marble %s · %s%s</span>'
+                    % (esc(mr.get("d", "")), esc(mr["n"].strip()),
+                       (' <i>（%s）</i>' % esc(codes)) if codes else ""))
     if not bits:
         return ""
     return "".join(bits)
@@ -470,6 +516,7 @@ CSS = """
   .cmeta span{display:block}
   .cmeta .csrc{color:#6f6f77}
   .cmeta .cel{color:#4b6b52}
+  .cmeta .cmr{color:#7a6248}
   .cmeta i{font-style:normal;color:#8a8a92}
   .st{margin:0;padding:0;list-style:none}
   .st li{position:relative;padding-left:13px;text-indent:0}
