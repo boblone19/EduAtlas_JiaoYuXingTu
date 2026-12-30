@@ -85,24 +85,37 @@ def concept_meta(m):
     return "".join(bits)
 
 
+def age_cell(m):
+    """第 4 列：建议掌握年龄（岁）。age 缺就不出字（分批补，不伪造）。est 的手填值带「（估）」。"""
+    if not isinstance(m, dict):
+        return ""
+    age = (m.get("age") or "").strip()
+    if not age:
+        return ""
+    tail = "（估）" if (m.get("age_src") or "").strip() == "est" else ""
+    return "%s 岁%s" % (esc(age), tail)
+
+
 def concept_table(rows, theorems=None):
     if not rows:
         return ""
     h = ['<div class="tbl"><table class="cx">',
-         '<caption>概念 · 归属 · 做法</caption>',
-         '<thead><tr><th>概念</th><th>归属</th><th>做法</th></tr></thead><tbody>']
+         '<caption>概念 · 归属 · 做法 · 建议掌握</caption>',
+         '<thead><tr><th>概念</th><th>归属</th><th>做法</th><th>建议掌握</th></tr></thead><tbody>']
     for r in rows:
         meta = concept_meta(r[3]) if len(r) > 3 else ""
-        h.append('<tr class="cxr%s"><td class="c1">%s</td><td class="c2">%s</td><td class="c3">%s</td></tr>'
-                 % (" hasmeta" if meta else "", esc(r[0]), esc(r[1]), steps(r[2])))
+        h.append('<tr class="cxr%s"><td class="c1">%s</td><td class="c2">%s</td>'
+                 '<td class="c3">%s</td><td class="c4">%s</td></tr>'
+                 % (" hasmeta" if meta else "", esc(r[0]), esc(r[1]), steps(r[2]),
+                    age_cell(r[3] if len(r) > 3 else None)))
         if meta:
-            h.append('<tr class="cxm"><td colspan="3"><span class="cmeta">%s</span></td></tr>' % meta)
+            h.append('<tr class="cxm"><td colspan="4"><span class="cmeta">%s</span></td></tr>' % meta)
     th = [t for t in (theorems or []) if isinstance(t, dict)]
     if th:
         items = "".join('<span class="cthrow"><b>%s</b> —— %s<i>（%s）</i></span>'
                         % (esc(t.get("n", "")), esc(t.get("say", "")), esc(t.get("src", "")))
                         for t in th)
-        h.append('<tr class="cth"><td colspan="3"><span class="cthx">这格能算出什么 %s</span></td></tr>'
+        h.append('<tr class="cth"><td colspan="4"><span class="cthx">这格能算出什么 %s</span></td></tr>'
                  % items)
     h.append("</tbody></table></div>")
     return "".join(h)
@@ -307,9 +320,10 @@ CSS = """
     padding:3px 8px;border-bottom:1px solid var(--line);background:#fafafb}
   .cx td{vertical-align:top;padding:5px 8px;border-bottom:1px solid var(--line-soft)}
   .cx tr:last-child td{border-bottom:none}
-  .cx td.c1{width:21%;font-weight:600;color:var(--ink)}
-  .cx td.c2{width:24%;color:#5f5f67}
-  .cx td.c3{width:55%;color:#4a4a52}
+  .cx td.c1{width:18%;font-weight:600;color:var(--ink)}
+  .cx td.c2{width:20%;color:#5f5f67}
+  .cx td.c3{width:50%;color:#4a4a52}
+  .cx td.c4{width:12%;color:#5f5f67;white-space:nowrap}
   .cx tr.cxr.hasmeta td{border-bottom:none}
   .cx tr.cxm td{padding:0 8px 7px;border-bottom:1px solid var(--line-soft);background:#fcfcfd}
   .cx tr.cxm:last-child td{border-bottom:none}
@@ -380,7 +394,7 @@ CSS = """
     .tno{min-width:0}
     .tm{margin-left:0}
     .posx{grid-template-columns:1fr}
-    .cx{min-width:560px}
+    .cx{min-width:640px}
   }
 """
 
