@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1～5的加、减法 · 互动课件（一年级上册 2.2）</title>
+<style>
+:root{--teal:#0f766e;--green:#15803d;--ink:#1f2937;--line:#e5e7eb;--paper:#fbfcfe;}
+*{box-sizing:border-box;}body{margin:0;background:#f1f2f9;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px;}
+.head{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;border-radius:16px;padding:18px 24px;}
+.head h1{margin:0 0 6px;font-size:23px;}.head .sub{font-size:13.5px;opacity:.95;line-height:1.7;}
+.crumb{font-size:12.5px;color:#64748b;margin:10px 4px 0;}
+.tabs{display:flex;gap:10px;margin:16px 0 14px;flex-wrap:wrap;}
+.tab{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px 22px;}
+.panel.active{display:block;}.panel h2{margin:2px 0 4px;font-size:19px;}
+.panel .goal{color:#6b7280;font-size:13.5px;margin:0 0 14px;line-height:1.7;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;}
+.canvas-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:8px;}
+.canvas-card svg{width:100%;height:auto;display:block;}
+.side{display:flex;flex-direction:column;gap:12px;}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;}
+.box .bt{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);display:inline-block;}
+.box p{margin:6px 0;font-size:13.5px;line-height:1.75;color:#374151;}
+.rule{background:#f0fdfa;border-color:#99f6e4;}.rule .bt{color:#0f766e;}
+.scope{background:#fffbeb;border-color:#fde68a;}.scope .bt{color:#92400e;}.scope p{font-size:12.5px;color:#78350f;}
+.pill{display:inline-block;font-size:12px;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 10px;margin-left:6px;}
+.quiz{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px;}
+.quiz .q{font-size:14px;font-weight:700;margin-bottom:10px;line-height:1.7;}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;}
+.opt{text-align:left;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 13px;font-size:13.5px;cursor:pointer;font-family:inherit;line-height:1.5;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#166534;font-weight:700;}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#991b1b;}
+.opt:disabled{cursor:default;}.feedback{font-size:12.5px;line-height:1.6;margin-top:6px;}
+.score{font-size:13px;color:#6b7280;margin-top:10px;}
+.foot-note{font-size:12px;color:#94a3b8;margin-top:18px;text-align:center;}
+@media print{.tabs,.quiz{display:none!important;}.panel{display:block!important;border:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>2.2 1～5 的加、减法 · 互动课件</h1>
+ <div class="sub">人教版一年级上册 · 第二单元（教材第 24–29 页）｜ 把两部分合起来用加法，从总数里去掉一部分用减法；用“接着数、倒着数”算得数，再用同一幅气球图体会加减之间的联系</div></div>
+ <div class="crumb">配套节页：《2.2 1～5 的加、减法》（一年级上册） ｜ “做一做”与内容拓展练习纸保留纸面，本课件做加法/减法算理与一图两式探究</div>
+ <div class="tabs" id="tabs"></div><div id="panels"></div>
+ <div class="foot-note">EduAtlas 小学数学 · 一年级上册 · 2.2 1～5 的加、减法（自包含，无外部资源）</div>
+</div>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg",VB="32 160 936 440";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":18,fill:"#1f2937","font-family":"Microsoft YaHei,PingFang SC,sans-serif"},a||{}),p);t.textContent=s;return t;}
+function rc(p,x,y,w,h,r,f,s,sw){return el("rect",{x,y,width:w,height:h,rx:r||14,fill:f||"#fbfcfe",stroke:s||"#e5e7eb","stroke-width":sw||1.5},p);}
+function estW(s,z){let w=0;for(const c of s)w+=/[一-龥，。、；：（）→①②③×²°“”《》÷π′……%∶＞＜≈]/.test(c)?z:z*.56;return w;}
+function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/……()（）∶³²≈]+[0-9A-Za-z°′%/……()（）℃³²≈]+)*|[^\s0-9A-Za-z]|\s+/g)||[];const nh="，。、；：）】」’”";const o=[];let l="";for(const t of tk){if(/^\s+$/.test(t)){if(l&&!l.endsWith(" "))l+=" ";continue;}if(estW(l+t,z)>m&&l.trim()!==""){if(nh.includes(t)){l+=t;continue;}o.push(l.replace(/\s+$/,""));l=t;}else l+=t;}if(l.trim())o.push(l.replace(/\s+$/,""));return o;}
+function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
+function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const g=el("g",{"data-act":act,style:"cursor:pointer"},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);rc(g,x,y,w,h,9,on?"#0d9488":"#fff",on?"#0d9488":"#5eead4",1.6);tx(g,x+w/2,y+h/2+(o.fs||14)/2-1,label,{"font-size":o.fs||14,"font-weight":700,fill:on?"#fff":"#0f766e","text-anchor":"middle"});return g;}
+function coin(g,x,y,r,fill,stroke,num,numFill,dead){
+ el("circle",{cx:x,cy:y,r:r||14,fill:dead?"#e5e7eb":fill,stroke:dead?"#9ca3af":stroke,"stroke-width":1.5},g);
+ if(dead){tx(g,x,y+6,"✕",{"font-size":15,"font-weight":900,"text-anchor":"middle",fill:"#dc2626"});}
+ else if(num!==undefined&&num!==null){tx(g,x,y+5,String(num),{"font-size":13,"font-weight":900,"text-anchor":"middle",fill:numFill||"#7c2d12"});}
+ else{el("circle",{cx:x,cy:y,r:(r||14)*0.55,fill:"none",stroke:stroke,"stroke-width":1.2,opacity:.55},g);}
+}
+function balloon(g,x,y,fill,stroke,dead){
+ el("ellipse",{cx:x,cy:y,rx:14,ry:17,fill:dead?"#e5e7eb":fill,stroke:dead?"#9ca3af":stroke,"stroke-width":1.5},g);
+ el("path",{d:`M${x-3},${y+15} l3,5 l3,-5 z`,fill:dead?"#cbd5e1":fill,stroke:dead?"#9ca3af":stroke,"stroke-width":1},g);
+ el("path",{d:`M${x},${y+20} q4,8 0,14`,stroke:"#94a3b8","stroke-width":1.2,fill:"none"},g);
+ if(dead)tx(g,x,y+5,"✕",{"font-size":16,"font-weight":900,"text-anchor":"middle",fill:"#dc2626"});
+}
+const ORANGE=["#fb923c","#c2410c","#7c2d12"],BLUE=["#38bdf8","#0369a1","#0c4a6e"],GREEN=["#4ade80","#15803d","#14532d"];
+const STEPS=[
+ {tab:"1 加法：合起来",title:"把两部分合起来（加法）",pill:"＋ 加号",desc:"选左右两堆圆片的个数，点“接着数”，从左边的数往后数出右边的个数，看一看一共是多少。",tips:"合起来求总数，用加法；从左边的数接着数。",ruleTitle:"加法的含义",rule:"把两部分合起来，求一共是多少，用加法。3＋1＝4 读作：3 加 1 等于 4，“＋”叫加号。算 3＋2 可以从 3 后面接着数 4、5。",scope:"对应教材第 24–25 页（g1a-2-2-p24、p25）。",cap:["合起来用加法。","“＋”是加号。","可以接着数。"]},
+ {tab:"2 减法：去掉",title:"从总数里去掉一部分（减法）",pill:"－ 减号",desc:"选原来的总数和去掉的个数，点“倒着数”，看去掉后还剩多少；被去掉的圆片会划上 ×。",tips:"从总数里去掉一部分，求还剩多少，用减法。",ruleTitle:"减法的含义",rule:"从总数里去掉一部分，求还剩多少，用减法。4－1＝3 读作：4 减 1 等于 3，“－”叫减号。算 5－3 可以从 5 倒着数 4、3，还剩 2。",scope:"对应教材第 26–27 页（g1a-2-2-p26、p27）。",cap:["去掉用减法。","“－”是减号。","可以倒着数。"]},
+ {tab:"3 一图两式",title:"同一幅图，加法和减法",pill:"加减联系",desc:"选一组气球，分别用“合起来、去掉蓝气球、去掉橙气球”三种看法列算式，体会加法和减法的联系。",tips:"同一幅图，既可以合起来列加法，也可以去掉一部分列减法。",ruleTitle:"一图两式",rule:"3 个橙气球和 1 个蓝气球：合起来 3＋1＝4；去掉 1 个蓝气球剩 3 个，4－1＝3；去掉 3 个橙气球剩 1 个，4－3＝1。",scope:"对应教材第 24、26 页气球情境（g1a-2-2-p24、p26）。",cap:["合起来列加法。","去掉一部分列减法。","加减可以互相联系。"]},
+ {tab:"4 随堂核对",title:"随堂核对（4 题）",pill:"练习",desc:"做完前三步再完成 4 道小题，答完显示得分与讲解。",tips:"先想“合起来”还是“去掉”，再选算式。",ruleTitle:"判断方法",rule:"求一共、合起来，用加法；求还剩、去掉，用减法。",scope:"对应本节日算理，练习纸见内容拓展。",cap:["分清加与减。","看清总数和部分。","说清算式意思。"]}
+];
+const QUIZ=[
+ {q:"3 个气球，又拿来 1 个，一共有几个？正确算式是（ ）。",opts:["3＋1＝4","4－1＝3","3－1＝2"],ans:0,why:"把 3 和 1 合起来，用加法 3＋1＝4。"},
+ {q:"算 3＋2，从 3 后面接着数：3、（ ）、5。",opts:["2","4","1"],ans:1,why:"接着数 4、5，所以 3＋2＝5。"},
+ {q:"4 个气球飞走 1 个，还剩几个？正确算式是（ ）。",opts:["4＋1＝5","4－1＝3","3＋1＝4"],ans:1,why:"从 4 里去掉 1，用减法 4－1＝3。"},
+ {q:"树上有 5 只松鼠，跑走 3 只，还剩（ ）只。",opts:["2","3","1"],ans:0,why:"5－3＝2，倒着数 5、4、3，还剩 2 只。"}
+];
+const state={step:0,a:3,b:1,ac:0,n:4,d:1,sc:0,ex:0,view:0,score:0,picks:{}};
+const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="tab";b.textContent=s.tab;b.onclick=()=>{state.step=i;render();};tabs.appendChild(b);const p=document.createElement("section");p.className="panel";p.id="panel-"+i;panels.appendChild(p);});
+function render(){
+ [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===state.step));
+ [...panels.children].forEach((p,i)=>p.classList.toggle("active",i===state.step));
+ const panel=document.getElementById("panel-"+state.step);panel.innerHTML="";
+ const s=STEPS[state.step];
+ const h=document.createElement("h2");h.innerHTML=s.title+'<span class="pill">'+s.pill+"</span>";panel.appendChild(h);
+ const g=document.createElement("p");g.className="goal";g.textContent=s.desc;panel.appendChild(g);
+ const stage=document.createElement("div");stage.className="stage";
+ const cc=document.createElement("div");cc.className="canvas-card";
+ const svg=el("svg",{viewBox:VB,preserveAspectRatio:"xMidYMid meet"});cc.appendChild(svg);
+ const side=document.createElement("div");side.className="side";
+ stage.appendChild(cc);stage.appendChild(side);panel.appendChild(stage);
+ draw(svg,state.step);right(side,state.step);
+ if(state.step===3)quiz(panel);
+}
+function card(g){rc(g,40,172,920,416,16,"#fbfcfe","#e5e7eb",1.5);tx(g,64,202,STEPS[state.step].title,{"font-size":21,"font-weight":700});}
+function stem(g,t){rc(g,60,222,544,34,10,"#fff","#99f6e4",1.5);tx(g,78,245,t,{"font-size":15,"font-weight":800,fill:"#0f766e"});}
+function bar(g,t,ok){rc(g,60,538,544,46,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);const ls=wrap(t,512,14);ls.slice(0,2).forEach((l,i)=>tx(g,76,ls.length>1?557+i*17:567,l,{"font-size":14,"font-weight":700,fill:ok?"#166534":"#0f766e"}));}
+function msg(g,t,ok){rc(g,60,484,544,38,10,ok?"#f0fdf4":"#f0fdfa",ok?"#86efac":"#99f6e4",1.4);tx(g,332,509,t,{"font-size":14.5,"font-weight":900,"text-anchor":"middle",fill:ok?"#166534":"#0f766e"});}
+function ctrl(g,t){const kx=628,ky=222,kw=288;rc(g,kx,ky,kw,358,14,"#f0fdfa","#99f6e4",1.5);tx(g,kx+18,ky+32,t,{"font-size":17,"font-weight":800,fill:"#0f766e"});return {kx,ky};}
+function capList(g,kx,ky,caps,on){rc(g,kx+18,ky+58,252,250,10,"#fff","#99f6e4",1.3);caps.forEach((c,i)=>{const y=ky+92+i*72;const active=i===on;el("circle",{cx:kx+38,cy:y-5,r:11,fill:active?"#0d9488":"#ccfbf1"},g);tx(g,kx+38,y,String(i+1),{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:active?"#fff":"#0f766e"});wt(g,c,kx+58,y-12,196,18,12.5,active?"#0f766e":"#64748b");});}
+function stepper(g,x,y,label,val,act){
+ tx(g,x,y+19,label,{"font-size":13,"font-weight":800,fill:"#374151"});
+ btn(g,x+44,y,26,30,"−",act+"-",null,false,{fs:15});
+ tx(g,x+84,y+20,String(val),{"font-size":18,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+ btn(g,x+96,y,26,30,"＋",act+"+",null,false,{fs:15});
+}
+/* Tab1 加法 */
+function d1(g){
+ stem(g,"选两堆的个数，点“接着数”");
+ stepper(g,60,262,"左堆",state.a,"a");
+ stepper(g,200,262,"右堆",state.b,"b");
+ btn(g,350,262,118,30,"接着数","addStep",null,false,{fs:13.5});
+ btn(g,478,262,80,30,"重置","addReset",null,false,{fs:13.5});
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ /* 两堆 */
+ const drawPile=(cx,n,pal)=>{const gap=34,x0=cx-(n-1)*gap/2;for(let i=0;i<n;i++)coin(g,x0+i*gap,340,14,pal[0],pal[1],null);};
+ tx(g,190,320,"左堆 "+state.a+" 个",{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:"#c2410c"});
+ tx(g,474,320,"右堆 "+state.b+" 个",{"font-size":13,"font-weight":800,"text-anchor":"middle",fill:"#0369a1"});
+ drawPile(190,state.a,ORANGE);drawPile(474,state.b,BLUE);
+ tx(g,332,350,"＋",{"font-size":30,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+ /* 合并行 */
+ rc(g,96,392,472,58,12,"#f8fafc","#e2e8f0",1.3);
+ tx(g,118,427,"合起来",{"font-size":13,"font-weight":800,fill:"#475569"});
+ const n=state.a+state.b,gap=34,x0=196;
+ for(let i=0;i<n;i++){
+  if(i<state.a)coin(g,x0+i*gap,421,14,ORANGE[0],ORANGE[1],i+1,ORANGE[2]);
+  else{const k=i-state.a,lit=k<state.ac;coin(g,x0+i*gap,421,14,lit?BLUE[0]:"#ffffff",lit?BLUE[1]:"#9ca3af",i+1,lit?BLUE[2]:"#9ca3af");}
+ }
+ tx(g,478,429,state.a+" ＋ "+state.b+" ＝ "+n,{"font-size":25,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+ const done=state.ac>=state.b;
+ const seqAdd=[];for(let k=1;k<=state.b;k++)seqAdd.push(state.a+k);
+ let m;
+ if(done)m=`从 ${state.a} 接着数 ${state.b} 个：${seqAdd.join("、")}，一共 ${n} 个，${state.a}＋${state.b}＝${n}。`;
+ else m=`先看左堆 ${state.a} 个，点“接着数”，从 ${state.a} 后面数出 ${state.b} 个。`;
+ msg(g,m,done);
+ const {kx,ky}=ctrl(g,"加法");capList(g,kx,ky,STEPS[0].cap,done?2:0);
+ bar(g,"把两部分合起来求总数，用加法；“＋”叫加号。",true);
+}
+/* Tab2 减法 */
+function d2(g){
+ stem(g,"选原来的总数和去掉的个数，点“倒着数”");
+ stepper(g,60,262,"原来",state.n,"n");
+ stepper(g,200,262,"去掉",state.d,"d");
+ btn(g,350,262,118,30,"倒着数","subStep",null,false,{fs:13.5});
+ btn(g,478,262,80,30,"重置","subReset",null,false,{fs:13.5});
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ tx(g,80,322,"原来 "+state.n+" 个",{"font-size":13,"font-weight":800,fill:"#374151"});
+ const gap=38,x0=180;
+ for(let i=0;i<state.n;i++){const dead=i>=state.n-state.sc;coin(g,x0+i*gap,350,14,ORANGE[0],ORANGE[1],i+1,ORANGE[2],dead);}
+ tx(g,332,386,"↓ 去掉",{"font-size":15,"font-weight":900,"text-anchor":"middle",fill:"#b45309"});
+ rc(g,96,398,472,58,12,"#f8fafc","#e2e8f0",1.3);
+ const r=state.n-state.d;
+ tx(g,118,433,"还剩",{"font-size":13,"font-weight":800,fill:"#475569"});
+ const g2=34,x1=196;
+ for(let i=0;i<r;i++)coin(g,x1+i*g2,427,14,GREEN[0],GREEN[1],i+1,GREEN[2]);
+ tx(g,478,435,state.n+" － "+state.d+" ＝ "+r,{"font-size":25,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+ const done=state.sc>=state.d;
+ const seqSub=[];for(let k=1;k<=state.d;k++)seqSub.push(state.n-k);
+ let m;
+ if(done)m=`从 ${state.n} 倒着数 ${state.d} 个：${seqSub.join("、")}，还剩 ${r} 个，${state.n}－${state.d}＝${r}。`;
+ else m=`原来 ${state.n} 个，去掉 ${state.d} 个（最右边划 ×），点“倒着数”看一看。`;
+ msg(g,m,done);
+ const {kx,ky}=ctrl(g,"减法");capList(g,kx,ky,STEPS[1].cap,done?2:0);
+ bar(g,"从总数里去掉一部分求还剩，用减法；“－”叫减号。",true);
+}
+/* Tab3 一图两式 */
+const EX=[{a:3,b:1},{a:3,b:2}];
+function d3(g){
+ stem(g,"同一组气球，换一种看法列算式");
+ const views=[["合起来（加法）","view",0],["去掉蓝气球","view",1],["去掉橙气球","view",2]];
+ views.forEach((v,i)=>btn(g,60+i*178,262,168,30,v[0],v[1],v[2],state.view===v[2],{fs:13}));
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ btn(g,96,308,200,28,"3 橙 ＋ 1 蓝（共 4 个）","ex",0,state.ex===0,{fs:12.5});
+ btn(g,312,308,200,28,"3 橙 ＋ 2 蓝（共 5 个）","ex",1,state.ex===1,{fs:12.5});
+ const {a,b}=EX[state.ex],n=a+b,gap=46,x0=332-(n-1)*gap/2;
+ /* 分组标签 */
+ tx(g,x0+(a-1)*gap/2,352,"橙 "+a,{"font-size":12.5,"font-weight":800,"text-anchor":"middle",fill:"#c2410c"});
+ tx(g,x0+a*gap+(b-1)*gap/2,352,"蓝 "+b,{"font-size":12.5,"font-weight":800,"text-anchor":"middle",fill:"#0369a1"});
+ for(let i=0;i<n;i++){
+  const isOrange=i<a;
+  let dead=false;
+  if(state.view===1&&!isOrange)dead=true;
+  if(state.view===2&&isOrange)dead=true;
+  balloon(g,x0+i*gap,384,isOrange?ORANGE[0]:BLUE[0],isOrange?ORANGE[1]:BLUE[1],dead);
+ }
+ let expr,word;
+ if(state.view===0){expr=`${a} ＋ ${b} ＝ ${n}`;word="两部分合起来，用加法";}
+ else if(state.view===1){expr=`${n} － ${b} ＝ ${a}`;word=`去掉 ${b} 个蓝气球，剩 ${a} 个橙气球`;}
+ else{expr=`${n} － ${a} ＝ ${b}`;word=`去掉 ${a} 个橙气球，剩 ${b} 个蓝气球`;}
+ tx(g,332,452,expr,{"font-size":27,"font-weight":900,"text-anchor":"middle",fill:"#0f766e"});
+ msg(g,word+"："+expr,true);
+ const {kx,ky}=ctrl(g,"一图两式");capList(g,kx,ky,STEPS[2].cap,state.view);
+ bar(g,"同一幅图，合起来列加法，去掉一部分列减法。",true);
+}
+function draw(g,i){card(g);if(i===0)d1(g);else if(i===1)d2(g);else if(i===2)d3(g);else{d4(g);}}
+function d4(g){
+ stem(g,"随堂核对在下方，答完看得分");
+ rc(g,60,296,544,176,12,"#ffffff","#cbd5e1",1.6);
+ tx(g,332,372,"请向下滚动，完成 4 道小题",{"font-size":18,"font-weight":800,"text-anchor":"middle",fill:"#0f766e"});
+ tx(g,332,404,"先判断是“合起来”还是“去掉”，再选算式。",{"font-size":14,"text-anchor":"middle",fill:"#64748b"});
+ msg(g,"加法求一共，减法求还剩。",true);
+ const {kx,ky}=ctrl(g,"核对");capList(g,kx,ky,STEPS[3].cap,0);
+ bar(g,"做完后可切回前三个标签再动手验证。",true);
+}
+function right(side,i){const s=STEPS[i];
+ const a=document.createElement("div");a.className="box rule";a.innerHTML='<div class="bt"><span class="dot"></span>'+s.ruleTitle+"</div><p>"+s.rule+"</p>";side.appendChild(a);
+ const b=document.createElement("div");b.className="box scope";b.innerHTML='<div class="bt">范围与口径</div><p>'+s.scope+"</p>";side.appendChild(b);
+ const c=document.createElement("div");c.className="box";c.innerHTML='<div class="bt"><span class="dot" style="background:#15803d"></span>学习提示</div><p>'+s.tips+"</p>";side.appendChild(c);}
+function quiz(panel){const qb=document.createElement("div");qb.className="quiz";const qt=document.createElement("div");qt.className="q";qt.textContent="随堂核对（4 题，答完显示得分）";qb.appendChild(qt);
+ QUIZ.forEach((it,qi)=>{const qd=document.createElement("div");qd.style.marginBottom="14px";const qq=document.createElement("div");qq.className="q";qq.textContent=(qi+1)+". "+it.q;qd.appendChild(qq);
+  const op=document.createElement("div");op.className="opts";it.opts.forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>ans(qi,oi,op,qd);op.appendChild(b);});qd.appendChild(op);
+  const fb=document.createElement("div");fb.className="feedback";qd.appendChild(fb);qb.appendChild(qd);});
+ const sc=document.createElement("div");sc.className="score";sc.id="score";sc.textContent="当前得分："+state.score+" / 4";qb.appendChild(sc);panel.appendChild(qb);}
+function ans(qi,oi,op,qd){const it=QUIZ[qi],fb=qd.querySelector(".feedback");[...op.children].forEach((b,k)=>{b.classList.remove("correct","wrong");b.disabled=false;if(k===it.ans)b.classList.add("correct");if(k===oi&&oi!==it.ans)b.classList.add("wrong");if(k!==it.ans)b.disabled=true;});
+ if(oi===it.ans){if(state.picks[qi]===undefined)state.score++;state.picks[qi]=oi;fb.style.color="#15803d";fb.textContent="✓ 答对了。"+it.why;}else{state.picks[qi]=oi;fb.style.color="#dc2626";fb.textContent="再想一想。提示："+it.why;}
+ const sc=document.getElementById("score");if(sc)sc.textContent="当前得分："+state.score+" / 4";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+ if(a==="a+"){state.a=Math.min(4,5-state.b,state.a+1);state.ac=0;render();}
+ else if(a==="a-"){state.a=Math.max(1,state.a-1);state.ac=0;render();}
+ else if(a==="b+"){state.b=Math.min(4,5-state.a,state.b+1);state.ac=0;render();}
+ else if(a==="b-"){state.b=Math.max(1,state.b-1);state.ac=0;render();}
+ else if(a==="addStep"){if(state.ac<state.b){state.ac++;render();}}
+ else if(a==="addReset"){state.ac=0;render();}
+ else if(a==="n+"){state.n=Math.min(5,state.n+1);state.d=Math.min(state.d,state.n-1);state.sc=0;render();}
+ else if(a==="n-"){state.n=Math.max(2,state.n-1);state.d=Math.min(state.d,state.n-1);state.sc=0;render();}
+ else if(a==="d+"){state.d=Math.min(state.n-1,state.d+1);state.sc=0;render();}
+ else if(a==="d-"){state.d=Math.max(1,state.d-1);state.sc=0;render();}
+ else if(a==="subStep"){if(state.sc<state.d){state.sc++;render();}}
+ else if(a==="subReset"){state.sc=0;render();}
+ else if(a==="ex"){state.ex=Number(v);render();}
+ else if(a==="view"){state.view=Number(v);render();}});
+render();
+</script>
+</body>
+</html>
