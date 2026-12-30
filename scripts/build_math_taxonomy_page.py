@@ -134,6 +134,11 @@ def steps(text):
 
 _TOPIC_STD = None
 _TOPIC_STD_HS = None
+# 我方补的「推荐书」：概念名 → 书 · 章。属编辑推荐，不是它侧数据，故不进数据层；
+# 三套目录（AoPS 代数入门／中级代数／几何入门／预微积分／计数与概率、Stewart 微积分、
+# TPS 统计）已核过章名，见 DECISIONS D-785。
+_BOOK = {'复数': 'AoPS 预微积分 ch.6 复数', '一元二次方程': 'AoPS 代数入门 ch.13 二次方程（下）', '指数、对数与指对函数': 'AoPS 中级代数 ch.13 指数与对数', '等差数列与等比数列': 'AoPS 中级代数 数列与级数', '数量积与夹角': 'AoPS 预微积分 ch.9 平面向量（点积）', '空间向量的坐标与法向量': 'AoPS 预微积分 ch.12 三维中的直线与平面', '矩阵与线性方程组': 'AoPS 预微积分 ch.10 二维矩阵', '行列式与线性变换': 'AoPS 预微积分 ch.10 行列式', '圆的性质': 'AoPS 几何入门 ch.11 圆', '正弦定理与余弦定理': 'AoPS 几何入门 ch.18 正弦与余弦定理', '空间几何体与度量': 'AoPS 几何入门 ch.14–15 立体与曲面', '空间位置关系与平行垂直判定': 'AoPS 预微积分 ch.12 直线与平面', '用向量算空间角与距离': 'AoPS 预微积分 ch.12 叉积', '直线与圆的位置关系': 'AoPS 几何入门 ch.17 解析几何', '圆锥曲线的几何性质': 'AoPS 中级代数 ch.5 圆锥曲线', '导数的几何意义': 'Stewart 微积分 ch.2 导数与变化率', '定积分与累积': 'Stewart 微积分 ch.5 积分', '斜率场': 'Stewart 微积分 ch.9 方向场', '可分离变量方程': 'Stewart 微积分 ch.9 分离变量法', '初值问题': 'Stewart 微积分 ch.9 微分方程建模', '分类加法与分步乘法计数原理': 'AoPS 计数与概率 加法与乘法原理', '二项式定理': 'AoPS 计数与概率 ch.5 二项式定理', '事件的关系和运算': 'TPS 统计 ch.5 概率规则', '条件概率与全概率': 'TPS 统计 ch.5 条件概率', '随机变量与分布列': 'TPS 统计 ch.6 随机变量与分布', '二项分布、超几何分布与正态分布': 'TPS 统计 ch.6＋ch.2 正态', '频率分布与百分位数': 'TPS 统计 ch.1 分布与数字描述', '相关关系与一元线性回归': 'TPS 统计 ch.3 散点与最小二乘', '列联表与独立性检验': 'TPS 统计 ch.12 卡方与关系推断', '不等式': 'AoPS 代数入门 ch.9 不等式入门', '不等式性质与基本不等式': 'AoPS 代数入门 ch.15 更多不等式', '反比例函数图象': 'AoPS 中级代数 ch.5 双曲线'}
+
 _CODE_ABBR = (("ccss-math:", "US CCSS "),
               ("uk-nc-2013:", "UK NC "),
               ("acara-v9:", "AU ACARA "),
@@ -204,7 +209,7 @@ def src_short(src):
     return first + (" 等%d处" % len(segs) if len(segs) > 1 else "")
 
 
-def books_cell(m):
+def books_cell(m, cn=""):
     """第 5 列「教材」：中国版人教册·节·页 + 海外版 Marble 主题与对齐课标代码 + 选修口径。
 
     中国版只留「册 节（p页）」；海外版给域·主题名与代码，没挂主题的行写「海外 —」——列里不印
@@ -229,6 +234,9 @@ def books_cell(m):
                  % ((' title="对齐课标 %s"' % esc(codes)) if codes else "", esc(hsn)))
     else:
         h.append('<span class="bk bk-ov bk-na">海外 无对应</span>')
+    bk = _BOOK.get(cn)
+    if bk:
+        h.append('<span class="bk bk-tb">书 %s</span>' % esc(bk))
     el = (m.get("el") or "").strip()
     if el:
         h.append('<span class="bk bk-el">选修 %s</span>' % esc(el))
@@ -286,7 +294,7 @@ def concept_table(rows, theorems=None):
                  '<td class="c3">%s</td><td class="c4">%s</td><td class="c5">%s</td></tr>'
                  % (esc(r[0]), esc(r[1]), steps(r[2]),
                     age_cell(r[3] if len(r) > 3 else None),
-                    books_cell(r[3] if len(r) > 3 else None)))
+                    books_cell(r[3] if len(r) > 3 else None, r[0])))
     th = [t for t in (theorems or []) if isinstance(t, dict) and cover_vis(t.get("src", ""))]
     if th:
         items = "".join('<span class="cthrow"><b>%s</b> —— %s<i>（%s）</i></span>'
@@ -571,6 +579,7 @@ CSS = """
   .cx td.c5 .bk-ov{color:#7a6248}
   .cx td.c5 .bk-hsov{color:#476176}
   .cx td.c5 .bk-na{color:#a0a0a8}
+  .cx td.c5 .bk-tb{color:#8a8a92}
   .cx td.c5 .bk-el{color:#4b6b52}
   .cx td.c5 i{font-style:normal;color:#94949c}
   .cx td.c4 .agv{display:block}
@@ -704,6 +713,10 @@ TPL = """<!DOCTYPE html>
 <p><b>「教材」列的中国版是人教册·节·页，海外版分两层看：</b>义务教育段那一行是「域 · 主题名」，
 15 岁以后改标「高中扩展」，后面挂的是 US CCSS 高中代码或 AP／IB／A-level 锚点，鼠标停在字上
 看代码。两层都没有对应的行写「海外 无对应」——那几格是它真没切，不是我方漏了。</p>
+<p><b>「书」那一行是我方按通用教材补的推荐，不是它侧数据：</b>一行给一本书的一个章——
+代数入门／中级代数／几何入门／预微积分／计数与概率（AoPS 系列）、微积分（Stewart）、
+统计（TPS）。中国版人教页、海外版主题与课标、推荐书三样各是各的；凑不到章就不写，
+不拿书名充数。</p>
 <p><b>做法列是可执行的动作，不是教学法建议。</b>一行只写「拿到这类题先做什么、再做什么」，
 比如分数写通分约分与四则、比例式写设未知数再用内项积解——照着做能算出结果，且每一步都能说清依据。</p>
 <p><b>表里的行序按册序排，不按「难度打分」。</b>先出现的册先读，同册内再按依赖排：先度量后证明、
@@ -881,7 +894,7 @@ def build_page():
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 html = build_page()
-open(OUT, "w", encoding="utf-8").write(html)
+open(OUT, "w", encoding="utf-8", newline="\n").write(html)
 counts = {b: view_counts(b) for b in ("all", "pri", "jr", "hs")}
 print("写出 %s（%d 字节）· 一个文件四个视图" % (OUT, len(html.encode("utf-8"))))
 for b in ("all", "pri", "jr", "hs"):
@@ -905,3 +918,14 @@ miss = sorted(hrefs - set(ids))
 if miss:
     raise SystemExit("锚点落空：%s" % miss[:10])
 print("锚点自检：id 唯一 %d 个，页内 href %d 个全部落点" % (len(ids), len(hrefs)))
+
+# 推荐书表只挂在渲染层，key 是概念名：概念改名而表不改会静默少一行，这里直接炸
+names = set()
+for _b, _br, _s in MT.iter_subs():
+    for _r in _s.get("concepts") or []:
+        names.add(_r[0])
+miss_book = sorted(k for k in _BOOK if k not in names)
+if miss_book:
+    raise SystemExit("推荐书表里有数据层不存在的概念名：%s" % miss_book[:10])
+print("推荐书：%d 行挂了「书」，未挂的 %d 行不写书名"
+      % (len(_BOOK), counts["all"][3] - len(_BOOK)))
