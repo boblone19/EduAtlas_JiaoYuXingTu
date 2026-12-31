@@ -19794,7 +19794,7 @@ D-809 遗留的 g4a 页码待拍板项，经用户确认先修「标准教材页
 - 核实：`data/sections/math-g4a.json` 的 23 节 `meta`/`footer` 范围与 67 张图 `alt`/`cap` 页码，整体比真实印刷页大 1；`math-g4a.crops.json` 的 `page` 与 PDF 页脚一致（全套 `pdf = 印刷页 + 5`；抽查 pdf 第 7 页页脚“2”对应首图、pdf 第 75 页页脚“70”对应 `math-g4a-6-1-1`）。横向审计 g4b/g5a/g5b/g6a/g6b 共 594 张图 alt 差异全为 0、节范围 0 处不符，故 +1 偏移为 g4a 独有，不是全套口径问题。
 - 修复（commit `b878f2c33`，24 文件）：以 crops 真实页为目标值做幂等校正。JSON 仅行级改 `"meta"/"footer"/"alt"/"cap"` 四类键（23+23+67+67＝180 字段），保留原缩进与 LF；33 个顶层节页 HTML 中实际 23 个含页码，按 `<figure>` 内 img stem 校正 `alt` 与 `</figure>` 之后的 `figcap`（67+67），按文件名节号校正 `sec-meta`/`page-note` 范围（23+23），共 180 处。**不重跑 `section_page.py`**，避免冲掉透明文本层与互动抽屉后处理；不碰 `<span class="tl">` 与 `title="..."` 互动描述。
 - 校验：JSON 递归语义 diff 恰好 180 处且全部落在四类目标字段、新值与 crops 一致；HTML 67 组 fig+figcap 配对正确、`span.tl` 仍为 67；二次 apply 无新增 diff（幂等）；`math_tl_inject.py` dry-run 全 unchanged。
-- 未处理（需另行核实，未机械 −1）：10 个 interactive block 的 `desc` 散文化页码（如「按教材第 3、5、7 页探究」，落盘为卡片 `title`/文案，共 35 个 HTML 落点）与 `data/derived/math/math-g4a/knowledge_index.json` 的 2 处「第 29 页」——这些可能是课件按真实页独立编写，须对照课件内容与 PDF 逐页确认后再改。`data/section_pages.json` 无 g4a 页码且正被并发修改，未碰；`scripts/build_math_web.py` 的并发改动未纳入提交。
+- 未处理（需另行核实，未机械 −1）：10 个 interactive block 的 `desc` 散文化页码（如「按教材第 3、5、7 页探究」，落盘为卡片 `title`/文案，共 35 个 HTML 落点）与 `data/derived/math/math-g4a/knowledge_index.json` 的 2 处「第 29 页」——这些可能是课件按真实页独立编写，须对照课件内容与 PDF 逐页确认后再改。`data/section_pages.json` 无 g4a 页码且正被并发修改，未碰；`scripts/build_math_web.py` 的并发改动未纳入提交。**第二步已逐页核实并处理，见 D-813。**
 
 ## D-811 小学语文一上「旧版训练」层 12 页落地（2026-12-31）
 
@@ -19805,3 +19805,17 @@ D-809 遗留的 g4a 页码待拍板项，经用户确认先修「标准教材页
 - 生成器 `scripts/gen_chn_legacy_pages.py`：新增 `train-page` 题块样式与 `_train_block()`（题号题面 `ex`、图组 `figs`、词卡 `bank`、配对列 `pairs`、书写格 `chars`）；`text_page()` 复用 `tag=旧版训练`。
 - 插图：30 张重绘水彩组图转 WebP 随册落 `output/web/prim/chn/chn-g1a/img/chn-g1a-*-leg-*.webp`。
 - 一上旧版页面共 39 页（14 拼音对照 + 10 文字对照 + 3 旧版选读 + 12 旧版训练）；链接检查 0 缺；图片与模板残留校验通过；抽样 8 页截图版式正常；仅小学语文范围。
+
+## D-813 g4a 互动入口页码第二步：8 节 desc＋10 个紧凑条校正，5.1 与教材原句保留（2026-12-31）
+
+承接 D-812「互动描述页码另核」。以 `data/derived/math/math-g4a/pages_text.json`（key＝印刷页，`pdf = 印刷页 + 5`，页脚权威）逐页核对教材内容，**不机械 −1**。
+
+- 修正（commit `41592fa3a`，11 文件：JSON 1＋顶层节页 HTML 10）：
+  - `data/sections/math-g4a.json` 8 个 interactive block 的 `desc` 页码 token 精确 −1：1.1（3/5/7→2/4/6）、1.2（11/12/13/16→10/11/12/15）、3.2（29–33→28–32）、6.1（71–76→70–75）、6.2（79–82→78–81）、7.1（89、91／90／92→88、90／89／91）、7.2（97 与两处 98→96 与 97）、9.3（119–120／120→118–119／119）。token 级单次扫描映射，避免 97→96 与 98→97 连锁替换。
+  - 顶层 HTML 互动紧凑条 `.iv-inline`：8 节 `a[title]`（完整 desc）随 JSON 同步；10 个 `.ivi-sub` 的 `对应教材 pX–Y` 范围校正，含 desc 无页码的 1.3（p17–18·例7→p16–17·例7，例7/例8 实在 p16–17）与 4.2（p44–45·例1→p43–44·例1，例1/例2 实在 p43–44）。
+- 经核实**保留不改**：
+  - **5.1** desc 与 `ivi-sub p58–61 · 例1` 本就正确：例1 图书馆在 p58、例2 买书在 p59–60、练习在无文本层的 p61，未做 −1。
+  - `knowledge_index.json` 两处「第 29页」是**教材原文跨页引用**：印刷 p31（pdf36）例2 原文即「怎样用量角器量出第29页∠1的度数？」（让学生翻到 p29 量角），同对象结构化 `page:31` 与例1=29、例3=32 均为真实页，故该文件 0 改动；u1–u9/unit 页内嵌知识数据岛的 20 处同源文本一并保留。
+  - `interactive/math-g4a-*.html` 课件内部 85 处「第N页」引用（顶部 sub、JS `page:`/`scope`、leftCard、底部说明；另含 P85 这类简写）**本批未动**：整体多为 +1 但存在混合口径（如 3.2 活动1「五种角」标 29 恰与例1 真实页 p29 吻合，而活动4/5 又像 +1），属受保护课件成品，须逐课件对照 PDF 核实后单独一批。
+- 维护警示：`scripts/iv_drawer_batch.py` 的 `.ivi-sub` 范围是从**课件内部**页码（DECL/scope/range）解析生成，不读 sections meta；课件内部未修前**不要对 g4a 重跑该脚本**，否则会用旧 +1 范围覆盖本次定点修正的 sub/title。
+- 校验：JSON 递归语义 diff 恰好 8 个 `.desc` 字段且新值符合映射，5.1 及其余字段零变化；10 个 HTML 相对 HEAD 的差异可由「title 整体替换＋sub 精确替换」逐字节复现，`span.tl`/`<i data-k>` 计数不变；5.1 HTML 与 `interactive/` 目录零改动；修正器仅替换旧完整 token，天然幂等。
