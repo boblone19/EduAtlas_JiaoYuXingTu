@@ -63,7 +63,7 @@
   <header class="titlebar">
     <span class="mark">图</span>
     <h1>单式条形统计图</h1>
-    <span class="sub">四年级上册 · 第六单元 · 教材第 89–92 页（探究课；做一做与调查保持纸笔）</span>
+    <span class="sub">四年级上册 · 第六单元 · 教材第 88–91 页（探究课；做一做与调查保持纸笔）</span>
     <span class="spacer"></span>
     <button type="button" class="btn" id="back-btn" hidden>← 返回教材 7.1</button>
     <span class="tag">全 SVG 互动 · 可直接投影</span>
@@ -145,19 +145,19 @@
   var state = freshState();
   var LAST = 3;
   var STEPS = [
-    { title: '活动 1 · 天气数据：统计表、圆圈图与条形图', pill: '用直条的高低清楚表示每种天气的天数', page: '教材第 89 页 例 1',
+    { title: '活动 1 · 天气数据：统计表、圆圈图与条形图', pill: '用直条的高低清楚表示每种天气的天数', page: '教材第 88 页 例 1',
       desc: 'A 市 8 月天气情况统计：晴 9 天、阴 6 天、多云 9 天、阵雨 5 天、雷阵雨 2 天。小东用统计表表示，小红用一个一个的圆圈表示，还可以用条形统计图表示。条形图用直条的长短（高低）表示数量多少，直条越高数量越多，一眼就能比较；统计表则能读出准确数据。点上方切换“圆圈图 / 条形图”，点直条或圆圈查看天数。',
       tips: '切换两种表示，点类别查看天数，体会条形图的直观。', expr: '条形图：直条越高，数量越多', ruleTitle: '条形统计图的特点',
       rule: '条形统计图用直条的高低表示数量多少，能清楚地看出各种数量的多少、便于比较；统计表数据准确，条形图更直观。' },
-    { title: '活动 2 · 从条形图中获取信息', pill: '找最多、最少，算相差与总数', page: '教材第 89 页 例 1',
+    { title: '活动 2 · 从条形图中获取信息', pill: '找最多、最少，算相差与总数', page: '教材第 88 页 例 1',
       desc: '读条形图时，先看横轴有哪些类别，再看纵轴每格代表几天，然后比较直条高低、读取数值。晴和多云都是 9 天，并列最多；雷阵雨 2 天最少；最多与最少相差 9 − 2 = 7（天）；这个月总天数是 9 + 6 + 9 + 5 + 2 = 31（天）。点下面的问题，看对应直条高亮和算式。',
       tips: '依次点 4 个问题，观察高亮与算式。', expr: '先看轴与刻度，再比较与计算', ruleTitle: '怎样读条形图',
       rule: '一看横轴类别、纵轴单位与每格数量；二看直条高低比较多少；三读数值并进行相差、求和等计算。' },
-    { title: '活动 3 · 例 2：1 格代表几人（含半格）', pill: '数据较大时，用“1 格代表 2 人”更合适', page: '教材第 91 页 例 2',
+    { title: '活动 3 · 例 2：1 格代表几人（含半格）', pill: '数据较大时，用“1 格代表 2 人”更合适', page: '教材第 90 页 例 2',
       desc: '四年级同学最喜欢的图书：历史类 12 人、文学类 28 人、艺术类 16 人、科学类 32 人。如果 1 格代表 1 人，纵轴要画很多格、太麻烦；用 1 格代表 2 人更简洁。当艺术类是 17 人时，16 人正好 8 格，17 人就是 8 格半——用半格表示，半格代表 1 人。切换刻度与“16 / 17 人”观察。',
       tips: '切换 1 格 1 人 / 2 人，再切换艺术 16 / 17 人看半格。', expr: '1 格代表 2 人，半格代表 1 人', ruleTitle: '合理确定每格代表的数量',
       rule: '根据数据大小选择每格代表几，使纵轴格数适中、刻度整齐；遇到不是整格的数量，可用半格等表示。' },
-    { title: '活动 4 · 更大数据：全校图书统计的刻度选择', pill: '60、110、90、180 人，每格代表几合适？', page: '教材第 91 页 例 2（3）（4）',
+    { title: '活动 4 · 更大数据：全校图书统计的刻度选择', pill: '60、110、90、180 人，每格代表几合适？', page: '教材第 90 页 例 2（3）（4）',
       desc: '全校学生最喜欢的图书：历史类 60 人、文学类 110 人、艺术类 90 人、科学类 180 人。数据更大，需要重新选择每格代表的人数。选 1 格代表 10 人要画 18 格、偏密；选 1 格代表 20 人时，180 人正好 9 格，60、90 也是整格，110 人是 5 格半；若选 1 格代表 30 人，110、90 等不能用整格整齐表示。统计结果显示科学类最受欢迎，采购新书时可多进科学类、文学类。',
       tips: '切换每格 10 / 20 / 30 人，比较格数与整齐程度。', expr: '刻度要格数适中、尽量整齐', ruleTitle: '刻度选择与数据建议',
       rule: '每格代表的数量要兼顾最大数据（格数不要太多）和各类数据（尽量落在整格或半格）。读图后可结合实际提出合理建议。' }
@@ -240,7 +240,7 @@
 
   /* S0 天气：圆圈图 / 条形图 */
   function drawS0(g) {
-    panelTitle(g, '活动 1：A 市 8 月天气（教材 P89 例 1）');
+    panelTitle(g, '活动 1：A 市 8 月天气（教材 P88 例 1）');
     segBtn(g, 88, 214, 150, 32, '条形统计图', 'view0', 'bar', state.view0 === 'bar', { onFill: BLUE, size: 13 });
     segBtn(g, 248, 214, 150, 32, '小红的圆圈图', 'view0', 'circle', state.view0 === 'circle', { onFill: BLUE, size: 13 });
     var cur = WEATHER[state.sel0];
@@ -276,7 +276,7 @@
     { id: 'sum', label: '一共', hl: [0, 1, 2, 3, 4], expr: '9 + 6 + 9 + 5 + 2 = 31（天），8 月共 31 天。' }
   ];
   function drawS1(g) {
-    panelTitle(g, '活动 2：从条形图中获取信息（教材 P89）');
+    panelTitle(g, '活动 2：从条形图中获取信息（教材 P88）');
     Q1.forEach(function (q, i) { segBtn(g, 88 + i * 150, 214, 138, 32, q.label, 'q1', q.id, state.q1 === q.id, { onFill: PURPLE, size: 13.5 }); });
     var q = Q1.filter(function (x) { return x.id === state.q1; })[0];
     barChart(g, { plot: PLOT, labels: WEATHER.map(function (w) { return w.n; }), values: WEATHER.map(function (w) { return w.v; }), max: 10, step: 1, yTitle: '天数', color: '#c4b5fd', stroke: '#6d28d9', highlight: q.hl });
@@ -289,7 +289,7 @@
     { n: '历史类', v: 12 }, { n: '文学类', v: 28 }, { n: '艺术类', v: 16 }, { n: '科学类', v: 32 }
   ];
   function drawS2(g) {
-    panelTitle(g, '活动 3：四年级最喜欢的图书（教材 P91 例 2）');
+    panelTitle(g, '活动 3：四年级最喜欢的图书（教材 P90 例 2）');
     segBtn(g, 88, 214, 168, 32, '1 格代表 1 人', 'scale2', '1', state.scale2 === 1, { onFill: ORANGE, size: 13 });
     segBtn(g, 266, 214, 168, 32, '1 格代表 2 人', 'scale2', '2', state.scale2 === 2, { onFill: GREEN, size: 13 });
     segBtn(g, 560, 214, 150, 32, '艺术 16 人', 'art2', '16', state.art2 === 16, { onFill: BLUE, size: 13 });
@@ -316,7 +316,7 @@
     30: { max: 180, msg: '每格 30 人：180 正好 6 格，但 60、90 虽整格，110 无法用整格或半格整齐表示，刻度不够方便。' }
   };
   function drawS3(g) {
-    panelTitle(g, '活动 4：全校最喜欢的图书（教材 P91 例 2 第 3、4 问）');
+    panelTitle(g, '活动 4：全校最喜欢的图书（教材 P90 例 2 第 3、4 问）');
     [10, 20, 30].forEach(function (s, i) { segBtn(g, 88 + i * 170, 214, 156, 32, '每格代表 ' + s + ' 人', 'scale3', String(s), state.scale3 === s, { onFill: BLUE, size: 13 }); });
     var info = SCALE_INFO[state.scale3];
     barChart(g, { plot: PLOT, labels: SCHOOL.map(function (b) { return b.n; }), values: SCHOOL.map(function (b) { return b.v; }), max: info.max, step: state.scale3, yTitle: '人数', color: '#93c5fd', stroke: '#1d4ed8', denseLabels: state.scale3 === 10 });
@@ -327,7 +327,7 @@
 
   function drawLeft() {
     var data = STEPS[state.step];
-    var g = leftCard('7.1 单式条形统计图', '四年级上册 · 第六单元 · 教材第 89–92 页（探究课）');
+    var g = leftCard('7.1 单式条形统计图', '四年级上册 · 第六单元 · 教材第 88–91 页（探究课）');
     g.appendChild(mrect(64, 108, 872, 52, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
     g.appendChild(text(88, 140, data.pill, '', { size: 16, weight: 700, fill: INK }));
     g.appendChild(text(912, 140, data.page, '', { size: 13, fill: '#64748b', anchor: 'end' }));
@@ -358,7 +358,7 @@
     if (fb) { var ok = fb === 'ok'; var fg = para(1024, 598, ok ? q.ok : q.bad, 492, '', 13.2, 19); var ts = fg.querySelectorAll('text'); for (var i = 0; i < ts.length; i++) ts[i].setAttribute('fill', ok ? GREEN : RED); rr.appendChild(fg); }
     rr.appendChild(mrect(1004, 696, 532, 144, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
     rr.appendChild(text(1024, 722, '范围与边界', '', { size: 13, weight: 800, fill: '#475569' }));
-    rr.appendChild(para(1024, 748, '仅探究教材第 89、91 页例 1、例 2 的读图与刻度方法。第 90 页“统计本班同学出生月份”、第 92 页捐书“做一做”及估算保持课堂调查与纸笔完成，不做练习闯关；本课件不替代学生亲手制图。', 492, 'bd-text', 12.6, 18.2));
+    rr.appendChild(para(1024, 748, '仅探究教材第 88、90 页例 1、例 2 的读图与刻度方法。第 89 页“统计本班同学出生月份”、第 91 页捐书“做一做”及估算保持课堂调查与纸笔完成，不做练习闯关；本课件不替代学生亲手制图。', 492, 'bd-text', 12.6, 18.2));
   }
   function render() { while (view.firstChild) view.removeChild(view.firstChild); drawLeft(); drawRight(); syncControls(); }
 

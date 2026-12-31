@@ -71,7 +71,7 @@
   <header class="titlebar">
     <span class="mark">平</span>
     <h1>平行和垂直</h1>
-    <span class="sub">四年级上册 · 第五单元 平行四边形和梯形 · 教材第 71–76 页（探究课；画图操作与练习保持纸笔）</span>
+    <span class="sub">四年级上册 · 第五单元 平行四边形和梯形 · 教材第 70–75 页（探究课；画图操作与练习保持纸笔）</span>
     <span class="spacer"></span>
     <button type="button" class="btn" id="back-btn" hidden>← 返回教材 6.1</button>
     <span class="tag">全 SVG 互动 · 可直接投影</span>
@@ -248,7 +248,7 @@
     return mathLine(g, cx, y, str, fs, fill, 'middle');
   }
 
-  /* ================= 6.1 平行和垂直（P71–76） ================= */
+  /* ================= 6.1 平行和垂直（P70–75） ================= */
 
   function freshState() {
     return {
@@ -282,7 +282,7 @@
       expr: '不相交→平行；相交成直角→垂直',
       ruleTitle: '同一平面内两条直线的位置关系',
       rule: '同一平面内，两条直线要么相交，要么不相交。不相交的两条直线互相平行，记作 a∥b；相交成直角时互相垂直，记作 a⊥b，交点叫垂足。',
-      page: '教材第 71–72 页'
+      page: '教材第 70–71 页'
     },
     {
       title: '活动 2 · 旋转纸条，认识垂直',
@@ -292,7 +292,7 @@
       expr: '相交成 90° 才是互相垂直',
       ruleTitle: '平行与垂直的记号',
       rule: '直线 a 与 b 互相平行，记作 a∥b，读作 a 平行于 b；互相垂直记作 a⊥b，读作 a 垂直于 b。垂直一定相交，相交不一定垂直。',
-      page: '教材第 72–73 页'
+      page: '教材第 71–72 页'
     },
     {
       title: '活动 3 · 垂线段最短与距离',
@@ -302,7 +302,7 @@
       expr: '垂线段最短，其长度叫距离',
       ruleTitle: '点到直线的距离',
       rule: '从直线外一点到这条直线所画的垂直线段最短，它的长度叫作这点到直线的距离。垂线段是“点到直线”的距离，不是任意斜线段。',
-      page: '教材第 74 页'
+      page: '教材第 73 页'
     },
     {
       title: '活动 4–5 · 平行线间的距离与画长方形',
@@ -312,7 +312,7 @@
       expr: '平行线间垂线段处处相等',
       ruleTitle: '平行线间的距离',
       rule: '端点分别在两条平行线上、且与平行线垂直的所有线段长度都相等，即平行线间的距离处处相等。同垂直于一条直线的两条直线互相平行。',
-      page: '教材第 75–76 页'
+      page: '教材第 74–75 页'
     }
   ];
 
@@ -391,7 +391,7 @@
 
   /* ---------- s0 分类与延长 ---------- */
   function drawS0(g) {
-    panelTitle(g, '活动 1：方格纸上的两条直线（教材 P71–72）');
+    panelTitle(g, '活动 1：方格纸上的两条直线（教材 P70–71）');
     var CW = 158, GAP = 8, X0 = 88, CY = 210, CH = 112;
     var ans = { 1: 'no', 2: 'cross', 3: 'no', 4: 'cross', 5: 'no' };
     for (var id = 1; id <= 5; id++) {
@@ -494,7 +494,7 @@
 
   /* ---------- s1 旋转纸条 + 判垂直 ---------- */
   function drawS1(g) {
-    panelTitle(g, '活动 2：旋转纸条，观察夹角变化（教材 P72–73）');
+    panelTitle(g, '活动 2：旋转纸条，观察夹角变化（教材 P71–72）');
     // 左：旋转装置
     g.appendChild(mrect(88, 210, 470, 372, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
     g.appendChild(text(108, 238, '两根硬纸条相交，旋转其中一根', '', { size: 14, weight: 800, fill: '#334155' }));
@@ -583,7 +583,7 @@
 
   /* ---------- s2 垂线段最短 + 过马路 ---------- */
   function drawS2(g) {
-    panelTitle(g, '活动 3：从直线外一点 A 画几条线段（教材 P74）');
+    panelTitle(g, '活动 3：从直线外一点 A 画几条线段（教材 P73）');
     // 左主图
     g.appendChild(mrect(88, 210, 500, 372, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
     var LY = 470, AX = 330, AY = 272;
@@ -645,7 +645,7 @@
 
   /* ---------- s3 平行线间距 + 同垂直 + 长方形 ---------- */
   function drawS3(g) {
-    panelTitle(g, '活动 4–5：平行线间的距离与画长方形（教材 P75–76）');
+    panelTitle(g, '活动 4–5：平行线间的距离与画长方形（教材 P74–75）');
     // 左上：间距
     g.appendChild(mrect(88, 210, 500, 232, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
     var AYa = 258, BYb = 372, X1 = 150, X2 = 548;
@@ -683,7 +683,7 @@
 
     // 右上：同垂直
     g.appendChild(mrect(604, 210, 308, 232, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
-    g.appendChild(text(620, 238, '想一想（P76）', '', { size: 14, weight: 800, fill: '#334155' }));
+    g.appendChild(text(620, 238, '想一想（P75）', '', { size: 14, weight: 800, fill: '#334155' }));
     var CYc = 320;
     ln(g, 636, CYc, 880, CYc, { stroke: INK, 'stroke-width': 2.4 });
     lab(g, 886, CYc + 5, 'c', { size: 17 });
@@ -702,7 +702,7 @@
 
     // 下方：画长方形分步
     g.appendChild(mrect(88, 452, 824, 128, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
-    g.appendChild(text(104, 476, '活动 5：用两条线段作长和宽画长方形（P76）', '', { size: 13.5, weight: 800, fill: '#1f2d3d' }));
+    g.appendChild(text(104, 476, '活动 5：用两条线段作长和宽画长方形（P75）', '', { size: 13.5, weight: 800, fill: '#1f2d3d' }));
     stepBtn(g, 748, 460, 148, 28, state.rect === 3 ? '再播放一遍' : '播放画法', 'rectplay', '1',
       { fill: GREEN, size: 12.5 });
     var steps = [
@@ -740,7 +740,7 @@
   /* ================= 左卡分发 ================= */
   function drawLeft() {
     var data = STEPS[state.step];
-    var g = leftCard('6.1 平行和垂直', '四年级上册 · 第五单元 平行四边形和梯形 · 教材第 71–76 页（探究课）');
+    var g = leftCard('6.1 平行和垂直', '四年级上册 · 第五单元 平行四边形和梯形 · 教材第 70–75 页（探究课）');
     g.appendChild(mrect(64, 108, 872, 52, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
     g.appendChild(text(88, 140, data.pill, '', { size: 16.5, weight: 700, fill: INK }));
     g.appendChild(text(912, 140, data.page, '', { size: 13, fill: '#64748b', anchor: 'end' }));
@@ -783,7 +783,7 @@
     }
     rr.appendChild(mrect(1004, 696, 532, 144, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
     rr.appendChild(text(1024, 722, '范围与边界', '', { size: 13, weight: 800, fill: '#475569' }));
-    rr.appendChild(para(1024, 748, '仅探究教材第 71–76 页新授内容。生活中找平行与垂直、用三角尺画垂线和平行线、画长 4 cm 宽 3 cm 长方形与边长 5 cm 正方形等动手练习，在课堂纸笔完成，本课件不做练习闯关。', 492, 'bd-text', 12.8, 18.5));
+    rr.appendChild(para(1024, 748, '仅探究教材第 70–75 页新授内容。生活中找平行与垂直、用三角尺画垂线和平行线、画长 4 cm 宽 3 cm 长方形与边长 5 cm 正方形等动手练习，在课堂纸笔完成，本课件不做练习闯关。', 492, 'bd-text', 12.8, 18.5));
   }
 
   function render() {

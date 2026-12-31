@@ -63,7 +63,7 @@
   <header class="titlebar">
     <span class="mark">复</span>
     <h1>复式条形统计图</h1>
-    <span class="sub">四年级上册 · 第六单元 · 教材第 97–98 页（探究课；做一做保持纸笔）</span>
+    <span class="sub">四年级上册 · 第六单元 · 教材第 96–97 页（探究课；做一做保持纸笔）</span>
     <span class="spacer"></span>
     <button type="button" class="btn" id="back-btn" hidden>← 返回教材 7.2</button>
     <span class="tag">全 SVG 互动 · 可直接投影</span>
@@ -154,19 +154,19 @@
     { y: '2024', ex: 254443, im: 183791 }
   ];
   var STEPS = [
-    { title: '活动 1 · 两幅单式图合成一幅复式图', pill: '同一组年份，城镇与农村两根直条并排，配图例', page: '教材第 97 页 例 3',
+    { title: '活动 1 · 两幅单式图合成一幅复式图', pill: '同一组年份，城镇与农村两根直条并排，配图例', page: '教材第 96 页 例 3',
       desc: '某地区城镇人口：1980—2020 年为 21、27、35、46、59 万人；农村人口为 58、54、49、43、34 万人。先分别画成两幅单式条形统计图，比较时要来回看。为便于比较，把两幅图合成一幅复式条形统计图：每个年份画两根直条，粉色表示城镇、蓝色表示农村，并用图例说明。点上方按钮切换“两幅单式图 / 一幅复式图”。',
       tips: '切换单式与复式，观察图例和每组两根直条。', expr: '复式图：每组两根、图例区分、便于比较', ruleTitle: '复式条形统计图的组成',
       rule: '复式条形统计图用两种（或多种）不同颜色/底纹的直条表示两组数据，必须有图例说明；同一类别（年份）的两根直条并排，便于比较。' },
-    { title: '活动 2 · 补全复式条形统计图', pill: '教材只画了 1980、1990 两组，补画后三年', page: '教材第 97 页 例 3',
+    { title: '活动 2 · 补全复式条形统计图', pill: '教材只画了 1980、1990 两组，补画后三年', page: '教材第 96 页 例 3',
       desc: '教材给出的复式图只画了 1980、1990 年两组直条，需要根据数据补全 2000、2010、2020 年。点“补画下一年”，按纵轴刻度确定直条高度：2000 年城镇 35、农村 49；2010 年城镇 46、农村 43；2020 年城镇 59、农村 34。补全后才能完整比较城乡人口的变化。',
       tips: '逐次点“补画下一年”，直到 2020 年全部完成。', expr: '补画直条：先找刻度，再定高度', ruleTitle: '怎样补画复式条形图',
       rule: '先看清图例确定每组两根直条分别表示什么，再按数据在纵轴找到对应高度，画出直条并标上数据；同组两根直条宽窄一致、并排对齐。' },
-    { title: '活动 3 · 读图：城乡人口的变化与相差', pill: '找最多最少，算每年城乡人口相差多少', page: '教材第 97 页 例 3（1）—（3）',
+    { title: '活动 3 · 读图：城乡人口的变化与相差', pill: '找最多最少，算每年城乡人口相差多少', page: '教材第 96 页 例 3（1）—（3）',
       desc: '读完整的复式图：城镇人口逐年增多，2020 年最多（59 万）、1980 年最少（21 万）；农村人口逐年减少，1980 年最多（58 万）、2020 年最少（34 万）。逐年计算城乡相差：1980 年 58−21=37 万、1990 年 27 万、2000 年 14 万、2010 年 3 万、2020 年 25 万；相差最大是 1980 年，最小是 2010 年。点年份查看。',
       tips: '点年份或“相差最大/最小”，观察高亮与算式。', expr: '城镇升、农村降；差距先缩小后变化', ruleTitle: '复式图的比较方法',
       rule: '可横向比较同一年的两组直条（相差），也可纵向比较同一组数据随年份的变化（趋势）。求相差用大数减小数。' },
-    { title: '活动 4 · 生活中的复式图：堆叠式条形图', pill: '进出口总额图把进口、出口叠在同一根柱上', page: '教材第 98 页 生活中的数学',
+    { title: '活动 4 · 生活中的复式图：堆叠式条形图', pill: '进出口总额图把进口、出口叠在同一根柱上', page: '教材第 97 页 生活中的数学',
       desc: '生活中还有堆叠式复式条形统计图：我国 2020—2024 年货物进出口总额图中，每根柱下段蓝色表示出口额、上段粉色表示进口额，整根柱的高度表示进出口总额。它和分组复式图都用图例区分两组数据，区别是分组式两根柱并排，堆叠式两段上下叠放。点年份查看出口、进口与总额。',
       tips: '点年份，看堆叠两段与总额。', expr: '分组并排 vs 堆叠上下', ruleTitle: '分组式与堆叠式',
       rule: '分组复式：同一类别两根柱并排，便于逐项比较；堆叠复式：两组数据上下叠成一根柱，既看各部分又看总量。' }
@@ -263,7 +263,7 @@
 
   var PLOT = { l: 168, t: 278, r: 902, b: 478 };
   function drawS0(g) {
-    panelTitle(g, '活动 1：某地区城乡人口（教材 P97 例 3）');
+    panelTitle(g, '活动 1：某地区城乡人口（教材 P96 例 3）');
     segBtn(g, 88, 214, 168, 32, '两幅单式统计图', 'merge', '0', !state.merge, { onFill: BLUE, size: 13 });
     segBtn(g, 266, 214, 168, 32, '合成一幅复式图', 'merge', '1', state.merge, { onFill: GREEN, size: 13 });
     if (!state.merge) {
@@ -278,7 +278,7 @@
     }
   }
   function drawS1(g) {
-    panelTitle(g, '活动 2：补全复式条形统计图（教材 P97）');
+    panelTitle(g, '活动 2：补全复式条形统计图（教材 P96）');
     uiBtn(g, 88, 214, 170, 32, state.done >= 5 ? '已全部补全' : '补画下一年（' + YEARS[state.done] + '）', { 'data-ui': 'fillnext' }, { fill: state.done >= 5 ? '#94a3b8' : ORANGE, size: 13 });
     segBtn(g, 268, 214, 120, 32, '重置为半成品', 'fillreset', '1', false, { onFill: '#64748b', size: 12.5 });
     g.appendChild(text(410, 235, '已完成 ' + state.done + ' / 5 个年份组（教材原图给出 1980、1990）', '', { size: 13.5, weight: 700, fill: '#475569' }));
@@ -289,7 +289,7 @@
     g.appendChild(text(108, 556, msg, '', { size: 14.3, weight: 700, fill: '#9a3412' }));
   }
   function drawS2(g) {
-    panelTitle(g, '活动 3：读图比较城乡人口（教材 P97 问题 1—3）');
+    panelTitle(g, '活动 3：读图比较城乡人口（教材 P96 问题 1—3）');
     YEARS.forEach(function (yr, i) { segBtn(g, 88 + i * 138, 212, 128, 30, yr, 'y2', String(i), state.y2 === i, { onFill: PURPLE, size: 12.8 }); });
     segBtn(g, 88, 250, 170, 30, '相差最大 · 1980', 'jump', 'max', false, { onFill: RED, size: 12.3 });
     segBtn(g, 268, 250, 170, 30, '相差最小 · 2010', 'jump', 'min', false, { onFill: GREEN, size: 12.3 });
@@ -301,7 +301,7 @@
     g.appendChild(text(108, 566, '城镇人口逐年增多，农村人口逐年减少；相差最大 1980 年（37 万），最小 2010 年（3 万）。', '', { size: 12.8, fill: '#6d28d9' }));
   }
   function drawS3(g) {
-    panelTitle(g, '活动 4：生活中的堆叠式复式条形图（教材 P98）');
+    panelTitle(g, '活动 4：生活中的堆叠式复式条形图（教材 P97）');
     TRADE.forEach(function (d, i) { segBtn(g, 88 + i * 138, 214, 128, 30, d.y, 'y3', String(i), state.y3 === i, { onFill: BLUE, size: 12.8 }); });
     var P3 = { l: 178, t: 282, r: 902, b: 470 }, H = P3.b - P3.t, max = 450000;
     axes(g, P3, max, 50000, '金额/亿元');
@@ -325,7 +325,7 @@
 
   function drawLeft() {
     var data = STEPS[state.step];
-    var g = leftCard('7.2 复式条形统计图', '四年级上册 · 第六单元 · 教材第 97–98 页（探究课）');
+    var g = leftCard('7.2 复式条形统计图', '四年级上册 · 第六单元 · 教材第 96–97 页（探究课）');
     g.appendChild(mrect(64, 108, 872, 52, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
     g.appendChild(text(88, 140, data.pill, '', { size: 16, weight: 700, fill: INK }));
     g.appendChild(text(912, 140, data.page, '', { size: 13, fill: '#64748b', anchor: 'end' }));
@@ -356,7 +356,7 @@
     if (fb) { var ok = fb === 'ok'; var fg = para(1024, 598, ok ? q.ok : q.bad, 492, '', 13.2, 19); var ts = fg.querySelectorAll('text'); for (var i = 0; i < ts.length; i++) ts[i].setAttribute('fill', ok ? GREEN : RED); rr.appendChild(fg); }
     rr.appendChild(mrect(1004, 696, 532, 144, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
     rr.appendChild(text(1024, 722, '范围与边界', '', { size: 13, weight: 800, fill: '#475569' }));
-    rr.appendChild(para(1024, 748, '仅探究教材第 97 页例 3 的复式图合成、补全与读图，以及第 98 页“生活中的数学”堆叠图。第 98 页“做一做”（喜欢各项运动的男女生人数制图与提问）保持课堂纸笔完成，不做练习闯关。', 492, 'bd-text', 12.6, 18.2));
+    rr.appendChild(para(1024, 748, '仅探究教材第 96 页例 3 的复式图合成、补全与读图，以及第 97 页“生活中的数学”堆叠图。第 97 页“做一做”（喜欢各项运动的男女生人数制图与提问）保持课堂纸笔完成，不做练习闯关。', 492, 'bd-text', 12.6, 18.2));
   }
   function render() { while (view.firstChild) view.removeChild(view.firstChild); drawLeft(); drawRight(); syncControls(); }
 

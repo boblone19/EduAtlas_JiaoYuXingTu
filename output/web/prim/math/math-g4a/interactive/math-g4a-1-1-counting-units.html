@@ -78,7 +78,7 @@
   <header class="titlebar">
     <span class="mark">数</span>
     <h1>亿以内数的认识</h1>
-    <span class="sub">四年级上册 · 第一单元 万以上数的认识 · 教材第 3–8 页（探究课；做一做等练习保持纸笔）</span>
+    <span class="sub">四年级上册 · 第一单元 万以上数的认识 · 教材第 2–7 页（探究课；做一做等练习保持纸笔）</span>
     <span class="spacer"></span>
     <button type="button" class="btn" id="back-btn" hidden>← 返回教材 1.1</button>
     <span class="tag">全 SVG 互动 · 可直接投影</span>
@@ -232,7 +232,7 @@
       expr: '满十进一，进率都是 10',
       ruleTitle: '计数单位与十进制',
       rule: '一（个）、十、百、千、万、十万、百万、千万、亿都是计数单位。10 个一是十，10 个十是一百……10 个一千万是一亿；每相邻两个计数单位之间的进率都是 10。',
-      page: '教材第 3 页'
+      page: '教材第 2 页'
     },
     {
       title: '活动 2 · 数位顺序表与位值',
@@ -242,7 +242,7 @@
       expr: '数位不同，位值不同',
       ruleTitle: '数位、数级与位值',
       rule: '数位是计数单位所占的位置，如个位、万位、十万位。从右起每 4 个数位为一级：个级、万级、亿级。某一位上是几，就表示有几个这样的计数单位；是 0 表示这一位一个计数单位也没有。',
-      page: '教材第 3 页'
+      page: '教材第 2 页'
     },
     {
       title: '活动 3 · 读数：先分级，再读万级和个级',
@@ -252,7 +252,7 @@
       expr: '先分级，万级加“万”，0 按规则读',
       ruleTitle: '含有两级的数怎么读',
       rule: '1. 先读万级，再读个级。2. 万级的数按个级读法读，再加“万”字。3. 每级末尾的 0 都不读，其他数位上有一个 0 或连续几个 0，都只读一个零。',
-      page: '教材第 5 页'
+      page: '教材第 4 页'
     },
     {
       title: '活动 4 · 写数：先写万级，空位写 0',
@@ -262,7 +262,7 @@
       expr: '先万级后个级，空位用 0 占位',
       ruleTitle: '含有两级的数怎么写',
       rule: '1. 先写万级，再写个级。2. 哪个数位上一个单位也没有，就在那个数位上写 0。写数时同样可以先分级，用 0 补足个级的四位。',
-      page: '教材第 7 页'
+      page: '教材第 6 页'
     }
   ];
 
@@ -319,7 +319,7 @@
 
   /* ---------- S0 计数器 ---------- */
   function drawS0(g) {
-    panelTitle(g, '活动 1：在计数器上一万一万地数（教材 P3）');
+    panelTitle(g, '活动 1：在计数器上一万一万地数（教材 P2）');
     // 计数器卡
     g.appendChild(mrect(88, 214, 560, 312, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
     g.appendChild(text(108, 238, '计数器（每档最多 9 颗珠，满 10 向高一位进 1）', '', { size: 13.5, weight: 800, fill: '#334155' }));
@@ -369,7 +369,7 @@
     { n: '3026000', focus: 2 }
   ];
   function drawS1(g) {
-    panelTitle(g, '活动 2：数位顺序表与每个数字的含义（教材 P3）');
+    panelTitle(g, '活动 2：数位顺序表与每个数字的含义（教材 P2）');
     EXAMPLES.forEach(function (ex, i) {
       segBtn(g, 88 + i * 272, 214, 256, 32, ex.n, 'ex', String(i), state.ex === i, { onFill: BLUE, size: 14 });
     });
@@ -440,7 +440,7 @@
   ];
   function readById(id) { for (var i = 0; i < READS.length; i++) if (READS[i].id === id) return READS[i]; return READS[6]; }
   function drawS2(g) {
-    panelTitle(g, '活动 3：分级读数——万级加“万”，注意 0（教材 P5 例 1、例 2）');
+    panelTitle(g, '活动 3：分级读数——万级加“万”，注意 0（教材 P4 例 1、例 2）');
     // 选择按钮：例1 四个，例2 三个
     g.appendChild(text(88, 234, '例 1', '', { size: 13, weight: 800, fill: BLUE }));
     READS.slice(0, 4).forEach(function (r, i) {
@@ -503,7 +503,7 @@
     { cn: '二千零四十万零七百', ans: '20400700', wan: '2040', ge: '0700', hint: '万级 2040；个级“零七百”千位没有写 0，个级 0700。' }
   ];
   function drawS3(g) {
-    panelTitle(g, '活动 4：按中文写数，空位用 0 占位（教材 P7 例 3）');
+    panelTitle(g, '活动 4：按中文写数，空位用 0 占位（教材 P6 例 3）');
     WRITES.forEach(function (w, i) {
       segBtn(g, 88 + i * 204, 214, 196, 40, w.cn, 'wnum', String(i), state.wi === i, { onFill: BLUE, size: 12.3 });
     });
@@ -562,7 +562,7 @@
   /* ================= 左卡分发 ================= */
   function drawLeft() {
     var data = STEPS[state.step];
-    var g = leftCard('1.1 亿以内数的认识', '四年级上册 · 第一单元 万以上数的认识 · 教材第 3–8 页（探究课）');
+    var g = leftCard('1.1 亿以内数的认识', '四年级上册 · 第一单元 万以上数的认识 · 教材第 2–7 页（探究课）');
     g.appendChild(mrect(64, 108, 872, 52, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
     g.appendChild(text(88, 140, data.pill, '', { size: 16.5, weight: 700, fill: INK }));
     g.appendChild(text(912, 140, data.page, '', { size: 13, fill: '#64748b', anchor: 'end' }));
@@ -605,7 +605,7 @@
     }
     rr.appendChild(mrect(1004, 696, 532, 144, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
     rr.appendChild(text(1024, 722, '范围与边界', '', { size: 13, weight: 800, fill: '#475569' }));
-    rr.appendChild(para(1024, 748, '仅探究教材第 3、5、7 页新授内容（计数单位与数位、读数法则、写数法则）。第 4、6、8 页“做一做”、第 8 页“你知道吗·1 亿有多大”等在课堂与纸笔完成，本课件不做练习闯关；内容拓展“最大与最小”仍走册内 addl-print。', 492, 'bd-text', 12.6, 18.2));
+    rr.appendChild(para(1024, 748, '仅探究教材第 2、4、6 页新授内容（计数单位与数位、读数法则、写数法则）。第 3、5、7 页“做一做”、第 7 页“你知道吗·1 亿有多大”等在课堂与纸笔完成，本课件不做练习闯关；内容拓展“最大与最小”仍走册内 addl-print。', 492, 'bd-text', 12.6, 18.2));
   }
 
   function render() {

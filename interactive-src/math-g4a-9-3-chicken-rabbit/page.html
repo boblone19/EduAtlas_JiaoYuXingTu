@@ -63,7 +63,7 @@
   <header class="titlebar">
     <span class="mark">笼</span>
     <h1>鸡兔同笼</h1>
-    <span class="sub">四年级上册 · 第七单元 复习与关联 · 教材第 119–120 页（数学广角方法探究；挑战题保持纸笔）</span>
+    <span class="sub">四年级上册 · 第七单元 复习与关联 · 教材第 118–119 页（数学广角方法探究；挑战题保持纸笔）</span>
     <span class="spacer"></span>
     <button type="button" class="btn" id="back-btn" hidden>← 返回教材 9.3</button>
     <span class="tag">全 SVG 互动 · 可直接投影</span>
@@ -147,19 +147,19 @@
   var HEADS = 8, FEET = 28;
   var ANCIENT = { heads: 35, feet: 94 };
   var STEPS = [
-    { title: '活动 1 · 画图法：先画 8 只鸡，再添脚变兔', pill: '8 个头、28 只脚，脚不够就给鸡添 2 只脚', page: '教材第 119 页 尝试 · 探究',
+    { title: '活动 1 · 画图法：先画 8 只鸡，再添脚变兔', pill: '8 个头、28 只脚，脚不够就给鸡添 2 只脚', page: '教材第 118 页 尝试 · 探究',
       desc: '笼子里有 8 个头、28 只脚。先画出 8 只鸡，每只 2 只脚，一共 16 只脚，比 28 少 12 只。每把 1 只鸡添上 2 只脚，它就变成 1 只兔（头数不变、脚数增加 2）。逐次添脚，直到正好 28 只脚，数一数鸡和兔各有几只。',
       tips: '点“添脚变兔”，观察脚数每次 +2，直到 28。', expr: '画图法：头数不变，添脚变兔', ruleTitle: '画图法的道理',
       rule: '先假设全是鸡（或全是兔）画出来，再按脚数差调整：每把 1 只鸡换成兔，脚就增加 2 只。数据较小时，画图直观、不易错。' },
-    { title: '活动 2 · 列表法：有序枚举，发现规律', pill: '鸡从 8 只依次减到 0，兔从 0 只增到 8 只', page: '教材第 120 页 列表',
+    { title: '活动 2 · 列表法：有序枚举，发现规律', pill: '鸡从 8 只依次减到 0，兔从 0 只增到 8 只', page: '教材第 119 页 列表',
       desc: '按顺序列表：鸡 8、7、6……0，兔 0、1、2……8，脚数依次是 16、18、20……每减少 1 只鸡、增加 1 只兔，脚数就增加 2。逐列填写，找到脚数正好是 28 的那一列：鸡 2 只、兔 6 只。也可以直接点表中任意一列查看。',
       tips: '逐列填写或点列，找脚数 = 28 的组合。', expr: '列表法：有序枚举，每换一只脚 +2', ruleTitle: '列表法的规律',
       rule: '从 8 鸡 0 兔开始有序列举，不重复、不遗漏。每替换 1 只鸡为兔，脚数增加 4−2=2；用脚数与目标的差除以 2，就能知道要换几只。' },
-    { title: '活动 3 · 抬腿法：解《孙子算经》古题', pill: '35 头、94 足，古人让鸡兔一起抬腿', page: '教材第 120 页 反思',
+    { title: '活动 3 · 抬腿法：解《孙子算经》古题', pill: '35 头、94 足，古人让鸡兔一起抬腿', page: '教材第 119 页 反思',
       desc: '古题：今有雉兔同笼，上有三十五头，下有九十四足。古人的方法：让鸡抬起 1 只脚、兔抬起 2 只脚，地上还剩 94÷2=47 只脚；这时每只鸡 1 只脚、每只兔 2 只脚，只要有 1 只兔，脚的总数就比头的总数多 1。所以 47−35=12 就是兔的只数，鸡有 35−12=23 只。',
       tips: '分步点“抬腿”，看 47 与 47−35 的含义。', expr: '抬腿法：脚数减半，再减头数得兔', ruleTitle: '抬腿法的道理',
       rule: '全体抬一半脚后，鸡剩 1 脚、兔剩 2 脚；脚数比头数多出的部分，恰好每只兔多 1，因此“减半后的脚数 − 头数 = 兔的只数”。' },
-    { title: '活动 4 · 假设法与三种方法对比', pill: '假设全是鸡，用脚数差算出兔的只数', page: '教材第 120 页 反思 · 方法整理',
+    { title: '活动 4 · 假设法与三种方法对比', pill: '假设全是鸡，用脚数差算出兔的只数', page: '教材第 119 页 反思 · 方法整理',
       desc: '抬腿法也可以写成假设法：假设 35 只全是鸡，共有 35×2=70 只脚，比实际少 94−70=24 只；每把 1 只鸡换成兔多 2 只脚，所以兔有 24÷2=12 只，鸡有 23 只。切换到“8 头 28 脚”小题，用同样的方法再算一遍。画图、列表、假设（抬腿）三种方法可以互相验证。',
       tips: '切换两组数据，看假设法算式如何套用。', expr: '假设法：先假设，再按脚差调整', ruleTitle: '三种方法怎样选',
       rule: '画图法直观，适合数据小；列表法有序、能发现规律；假设法（含抬腿法）列式计算快，适合头脚数较大的古题。结果都可用“头数和、脚数和”验算。' }
@@ -220,7 +220,7 @@
   }
 
   function drawS0(g) {
-    panelTitle(g, '活动 1：画图法添脚（教材 P119，8 头 28 脚）');
+    panelTitle(g, '活动 1：画图法添脚（教材 P118，8 头 28 脚）');
     var done = state.k >= 6;
     uiBtn(g, 88, 212, 232, 34, done ? '已正好 28 只脚' : '给 1 只鸡添 2 只脚 → 变兔', { 'data-ui': 'addrabbit' }, { fill: done ? '#94a3b8' : ORANGE, size: 13.5 });
     segBtn(g, 330, 212, 132, 34, '重置为 8 只鸡', 'drawreset', '1', false, { onFill: '#64748b', size: 12.8 });
@@ -238,7 +238,7 @@
   }
 
   function drawS1(g) {
-    panelTitle(g, '活动 2：列表法枚举（教材 P120）');
+    panelTitle(g, '活动 2：列表法枚举（教材 P119）');
     uiBtn(g, 88, 212, 176, 34, state.col >= 8 ? '已列完 9 组' : '逐列填下一组', { 'data-ui': 'nextcol' }, { fill: state.col >= 8 ? '#94a3b8' : BLUE, size: 13.5 });
     segBtn(g, 274, 212, 150, 34, '回到 8 鸡 0 兔', 'colreset', '1', false, { onFill: '#64748b', size: 12.8 });
     g.appendChild(text(446, 234, '点表格中任意一列也可直接查看；脚数 = 鸡×2 + 兔×4', '', { size: 13.5, weight: 700, fill: '#475569' }));
@@ -299,7 +299,7 @@
     para(g, x + 20, y + 132, sub, w - 40, 'bd-text', 13.2, 20);
   }
   function drawS2(g) {
-    panelTitle(g, '活动 3：古人抬腿法解古题（教材 P120，35 头 94 足）');
+    panelTitle(g, '活动 3：古人抬腿法解古题（教材 P119，35 头 94 足）');
     var legDone = state.leg >= 2;
     uiBtn(g, 88, 212, 268, 34, state.leg === 0 ? '下一步：鸡抬 1 脚、兔抬 2 脚' : state.leg === 1 ? '下一步：脚数 − 头数' : '已得到：兔 12 只、鸡 23 只', { 'data-ui': 'legnext' }, { fill: legDone ? '#94a3b8' : GREEN, size: 13.2 });
     segBtn(g, 366, 212, 120, 34, '重置', 'legreset', '1', false, { onFill: '#64748b', size: 12.8 });
@@ -328,7 +328,7 @@
     ];
   }
   function drawS3(g) {
-    panelTitle(g, '活动 4：假设法列式与三种方法对比（教材 P120）');
+    panelTitle(g, '活动 4：假设法列式与三种方法对比（教材 P119）');
     CASES.forEach(function (c, i) { segBtn(g, 88 + i * 200, 212, 190, 34, c.name, 'cs', String(i), state.cs === i, { onFill: PURPLE, size: 13 }); });
     var lines = assumeLines(CASES[state.cs]);
     g.appendChild(mrect(88, 256, 824, 190, 14, 'bd-white', { fill: '#faf5ff', stroke: '#ddd6fe' }));
@@ -353,7 +353,7 @@
 
   function drawLeft() {
     var data = STEPS[state.step];
-    var g = leftCard('9.3 数学广角：鸡兔同笼', '四年级上册 · 第七单元 复习与关联 · 教材第 119–120 页（方法探究课）');
+    var g = leftCard('9.3 数学广角：鸡兔同笼', '四年级上册 · 第七单元 复习与关联 · 教材第 118–119 页（方法探究课）');
     g.appendChild(mrect(64, 108, 872, 52, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
     g.appendChild(text(88, 140, data.pill, '', { size: 16, weight: 700, fill: INK }));
     g.appendChild(text(912, 140, data.page, '', { size: 13, fill: '#64748b', anchor: 'end' }));
@@ -384,7 +384,7 @@
     if (fb) { var ok = fb === 'ok'; var fg = para(1024, 598, ok ? q.ok : q.bad, 492, '', 13.2, 19); var ts = fg.querySelectorAll('text'); for (var i = 0; i < ts.length; i++) ts[i].setAttribute('fill', ok ? GREEN : RED); rr.appendChild(fg); }
     rr.appendChild(mrect(1004, 696, 532, 144, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
     rr.appendChild(text(1024, 722, '范围与边界', '', { size: 13, weight: 800, fill: '#475569' }));
-    rr.appendChild(para(1024, 748, '仅探究教材第 119–120 页正文的画图法、列表法与抬腿（假设）法，以及《孙子算经》35 头 94 足古题。第 120 页“挑战自我·百僧百馍”为拓展题，保持课堂纸笔完成，不做练习闯关。', 492, 'bd-text', 12.6, 18.2));
+    rr.appendChild(para(1024, 748, '仅探究教材第 118–119 页正文的画图法、列表法与抬腿（假设）法，以及《孙子算经》35 头 94 足古题。第 119 页“挑战自我·百僧百馍”为拓展题，保持课堂纸笔完成，不做练习闯关。', 492, 'bd-text', 12.6, 18.2));
   }
   function render() { while (view.firstChild) view.removeChild(view.firstChild); drawLeft(); drawRight(); syncControls(); }
 

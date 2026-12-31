@@ -74,7 +74,7 @@
   <header class="titlebar">
     <span class="mark">梯</span>
     <h1>平行四边形和梯形</h1>
-    <span class="sub">四年级上册 · 第五单元 平行四边形和梯形 · 教材第 79–85 页（探究课；做一做等练习保持纸笔）</span>
+    <span class="sub">四年级上册 · 第五单元 平行四边形和梯形 · 教材第 78–84 页（探究课；做一做等练习保持纸笔）</span>
     <span class="spacer"></span>
     <button type="button" class="btn" id="back-btn" hidden>← 返回教材 6.2</button>
     <span class="tag">全 SVG 互动 · 可直接投影</span>
@@ -271,7 +271,7 @@
       expr: '对边相等，对角相等',
       ruleTitle: '平行四边形的特征',
       rule: '两组对边分别平行的四边形叫作平行四边形。平行四边形的对边相等，对角相等；相邻两个角的和是 180°，四个内角的和是 360°。',
-      page: '教材第 79–80 页'
+      page: '教材第 78–79 页'
     },
     {
       title: '活动 2 · 拉一拉：容易变形',
@@ -281,7 +281,7 @@
       expr: '平行四边形易变形，三角形稳定',
       ruleTitle: '不稳定性与稳定性',
       rule: '平行四边形容易变形，具有不稳定性，生活中的伸缩门、升降架常用到它；三角形三条边的长度确定后形状就固定，具有稳定性，如自行车架、屋顶桁架。',
-      page: '教材第 80 页'
+      page: '教材第 79 页'
     },
     {
       title: '活动 3 · 认识梯形与分类',
@@ -291,7 +291,7 @@
       expr: '只有一组对边平行 → 梯形',
       ruleTitle: '梯形各部分名称与分类',
       rule: '只有一组对边平行的四边形叫作梯形。平行的两条边分别叫上底和下底，不平行的两条边叫腰，两底之间的垂线段叫高。两腰相等的梯形叫等腰梯形；有一个角是直角的梯形叫直角梯形。',
-      page: '教材第 81 页'
+      page: '教材第 80 页'
     },
     {
       title: '活动 4 · 四边形家族关系网络',
@@ -301,7 +301,7 @@
       expr: '长方形、正方形是特殊的平行四边形',
       ruleTitle: '四边形之间的关系',
       rule: '平行四边形、梯形都属于四边形。长方形是四个角都是直角的平行四边形；正方形是四条边都相等的长方形，因此正方形是特殊的长方形，长方形和正方形又都是特殊的平行四边形。梯形与平行四边形按“平行对边的组数”区分。',
-      page: '教材第 82 页'
+      page: '教材第 81 页'
     }
   ];
 
@@ -379,7 +379,7 @@
 
   /* ---------- S0 量边量角 ---------- */
   function drawS0(g) {
-    panelTitle(g, '活动 1：量一量平行四边形的边和角（教材 P79–80）');
+    panelTitle(g, '活动 1：量一量平行四边形的边和角（教材 P78–79）');
     // 主图卡
     g.appendChild(mrect(88, 210, 548, 360, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
     var cx = 362, yb = 498, basePx = 300, legPx = 150;
@@ -439,7 +439,7 @@
 
   /* ---------- S1 易变形 vs 稳定 ---------- */
   function drawS1(g) {
-    panelTitle(g, '活动 2：拉一拉平行四边形框架（教材 P80）');
+    panelTitle(g, '活动 2：拉一拉平行四边形框架（教材 P79）');
     // 左：平行四边形框架
     g.appendChild(mrect(88, 210, 392, 252, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
     g.appendChild(text(108, 238, '平行四边形框架：拉住对角一拉', '', { size: 14, weight: 800, fill: '#334155' }));
@@ -488,7 +488,7 @@
   }
   function dist(P, Q) { return Math.hypot(P.x - Q.x, P.y - Q.y); }
   function drawS2(g) {
-    panelTitle(g, '活动 3：梯形各部分名称与分类（教材 P81）');
+    panelTitle(g, '活动 3：梯形各部分名称与分类（教材 P80）');
     g.appendChild(mrect(88, 210, 548, 360, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
     var cx = 362, yb = 486, bottom = 330, top = 180, h = 188;
     var G = trapGeom(cx, yb, bottom, top, h, state.trapOff);
@@ -548,7 +548,7 @@
     trap: { t: '梯形', x: 375, y: 270, w: 250, h: 52, fill: BLUE, fg: '#fff',
       d: '只有一组对边平行（上底与下底）。分为一般梯形、直角梯形和等腰梯形。' },
     gen: { t: '一般四边形', x: 662, y: 270, w: 250, h: 52, fill: '#64748b', fg: '#fff',
-      d: '两组对边都不平行的四边形，如教材 P82 最下方的两个不规则四边形。' },
+      d: '两组对边都不平行的四边形，如教材 P81 最下方的两个不规则四边形。' },
     rect: { t: '长方形', x: 100, y: 364, w: 226, h: 38, fill: '#0d9488', fg: '#fff',
       d: '四个角都是直角的平行四边形；对边相等。它是特殊的平行四边形。' },
     square: { t: '正方形', x: 100, y: 408, w: 226, h: 38, fill: '#14b8a6', fg: '#fff',
@@ -559,7 +559,7 @@
       d: '两腰相等的梯形；同一底上的两个角相等。' }
   };
   function drawS3(g) {
-    panelTitle(g, '活动 4：四边形家族关系图（教材 P82）');
+    panelTitle(g, '活动 4：四边形家族关系图（教材 P81）');
     // 连线（先画，压在节点下）：顶层到三大类
     [[213, 'para'], [500, 'trap'], [787, 'gen']].forEach(function (e) {
       var b = NODES[e[1]];
@@ -577,7 +577,7 @@
     // 列3：一般四边形判断要点卡
     g.appendChild(mrect(662, 392, 250, 86, 12, 'bd-white', { fill: '#f1f5f9', stroke: '#e2e8f0' }));
     g.appendChild(text(678, 418, '判断要点', '', { size: 12.5, weight: 800, fill: '#475569' }));
-    g.appendChild(para(678, 440, '两组对边都不平行，如教材 P82 最下方的两个四边形。', 218, '', 12.5, 19));
+    g.appendChild(para(678, 440, '两组对边都不平行，如教材 P81 最下方的两个四边形。', 218, '', 12.5, 19));
     // 可点击节点
     Object.keys(NODES).forEach(function (id) {
       var n = NODES[id];
@@ -604,7 +604,7 @@
   /* ================= 左卡分发 ================= */
   function drawLeft() {
     var data = STEPS[state.step];
-    var g = leftCard('6.2 平行四边形和梯形', '四年级上册 · 第五单元 平行四边形和梯形 · 教材第 79–85 页（探究课）');
+    var g = leftCard('6.2 平行四边形和梯形', '四年级上册 · 第五单元 平行四边形和梯形 · 教材第 78–84 页（探究课）');
     g.appendChild(mrect(64, 108, 872, 52, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
     g.appendChild(text(88, 140, data.pill, '', { size: 16.5, weight: 700, fill: INK }));
     g.appendChild(text(912, 140, data.page, '', { size: 13, fill: '#64748b', anchor: 'end' }));
@@ -647,7 +647,7 @@
     }
     rr.appendChild(mrect(1004, 696, 532, 144, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
     rr.appendChild(text(1024, 722, '范围与边界', '', { size: 13, weight: 800, fill: '#475569' }));
-    rr.appendChild(para(1024, 748, '仅探究教材第 79–82 页新授内容；P85“神奇的默比乌斯带”是纸条动手拓展，在课堂操作。做一做（点子图画图、三角尺拼图形、求边长角度、撕拼、判断梯形、数梯形、画线段、补线段）等练习保持纸笔，本课件不做练习闯关。', 492, 'bd-text', 12.6, 18.2));
+    rr.appendChild(para(1024, 748, '仅探究教材第 78–81 页新授内容；P84“神奇的默比乌斯带”是纸条动手拓展，在课堂操作。做一做（点子图画图、三角尺拼图形、求边长角度、撕拼、判断梯形、数梯形、画线段、补线段）等练习保持纸笔，本课件不做练习闯关。', 492, 'bd-text', 12.6, 18.2));
   }
 
   function render() {
