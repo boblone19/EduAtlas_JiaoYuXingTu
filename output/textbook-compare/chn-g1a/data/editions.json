@@ -1,0 +1,48 @@
+{
+  "project": "EduAtlas textbook-compare",
+  "book": "chn-g1a",
+  "generated_by": "scripts/textbook_compare/build_g1a_full.py",
+  "scope": "小学语文一年级上册 · 全册（现行 p1–110 / 90 第01册 p1–123 / 80 第1册 扫描叶 1–116）",
+  "stage": "full",
+  "editions": [
+    {
+      "id": "old80",
+      "name": "80年代·六年制",
+      "short": "80 年代",
+      "full_title": "小学课本 语文 第一册（人教版六年制，据1987年大纲修订）",
+      "pdf_rel": "raw_material/elementary-school/chinese/80年代小学语文课本/80年代小学语文课本人教版六年制 第1册.pdf",
+      "pdf_pages": 61,
+      "printed_pages": 118,
+      "scan": "spread",
+      "page_rule": "双页跨页扫描，脚本按装订缝拆左右：扫描叶 s001–s116 = PDF3 左 至 PDF60 右。页脚/目录页码另记 printed_page（可空）。",
+      "text_layer": false,
+      "note": "扫描本身有跳页与错页：p6–9（iuü、bpmf）缺失；p38→p62、p78→p84 之间各有 2 页印刷页缺口；PDF4 右页已进入 aoe（目录标 p5）。本库以扫描叶为主键、不伪造缺失页。"
+    },
+    {
+      "id": "old90",
+      "name": "90年代·九年义务教育",
+      "short": "90 年代",
+      "full_title": "九年义务教育六年制 小学教科书 语文 第一册（人民教育出版社小学语文室编著）",
+      "pdf_rel": "raw_material/elementary-school/chinese/90后代小学语文课本/第01册.pdf",
+      "pdf_pages": 126,
+      "printed_pages": 123,
+      "scan": "single",
+      "page_rule": "单页扫描；印刷页 = PDF 页 − 2（PDF3 = p1，PDF125 = p123，PDF126 封底）。",
+      "text_layer": false,
+      "note": "纯扫描无文本层；课次页码取 docs/prim-chn-g1a-legacy-map.md，逐页配图已全跑。"
+    },
+    {
+      "id": "cur",
+      "name": "现行·统编（2024修订）",
+      "short": "现行",
+      "full_title": "义务教育教科书 语文 一年级上册（教育部组织编写，人民教育出版社）",
+      "pdf_rel": "raw_material/elementary-school/chinese/人教版_义务教育教科书·语文_一年级上册.pdf",
+      "pdf_pages": 118,
+      "printed_pages": 110,
+      "scan": "digital",
+      "page_rule": "印刷页 = PDF 页 − 5（PDF6 = 印刷 p1，PDF7 = p2，PDF115 = p110）。",
+      "text_layer": true,
+      "note": "有文本层；目录/页码/字表与 data/derived/chn/chn-g1a/toc.json、vocab_tables.json 交叉核对。"
+    }
+  ]
+}
