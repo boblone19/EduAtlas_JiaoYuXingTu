@@ -114,13 +114,13 @@ def build(book: str) -> None:
             continue
         by_sec.setdefault(no, []).append(t)
 
-    mine = {t["id"] for t in addl["topics"]}
     n_old = 0
     for s in d["sections"]:
         blks = s.get("blocks") or []
         keep = []
         for b in blks:
-            if b.get("kind") == "addl_group" and set(b.get("topic_ids") or []) & mine:
+            # 整册重建：先清掉所有旧 addl_group，避免已从 addl_lessons.json 删除的讲残留成死卡
+            if b.get("kind") == "addl_group":
                 n_old += 1
                 continue
             keep.append(b)

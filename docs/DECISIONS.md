@@ -19865,3 +19865,9 @@ D-789 只清了 `marble-hs.html` 一页。同族另外五页仍把「上游 / �
 **读数**：六页行话合计 48 处（marble.html 19、marble-cover 11、map3d-pair 19、curriculum 2、hs 1、taxonomy 2，含同句重复）→ 残留 0（先修语义那句除外）；`git diff` 每页 ≤ 12 行；1280 宽六页横向溢出均为 0，marble-cover / map3d-pair / marble.html 已截图目检。
 
 **教训**：同一句文案可能同时躺在「脚本常量」「数据字段」「产物 HTML」三处，而产物又可能落后于脚本——先 grep 产物定位到底哪几页有词，再回到脚本定位源头，最后才决定「重建」还是「只换产物」，否则一次重建就能把别条线未提交的数据演进卷进自己的 diff。
+## D-816 小学语文一上清理 addl-print 中已被旧版子页替代的旧教材补强卡（2026-12-31）
+
+- 旧版拼音 14 个课时对照页（`2.1.1–4.5.1`）已在主课时左栏承接 aoe / iuü / bpmf … / angengingong 的旧教材内容，`addl-print.html` 原 `band=补` 的 14 讲（addl-g1a-12–25，四声卡/拼读卡）属于重复旧教材补强，全部从 `data/knowledge/chn-g1a/addl_lessons.json` 删除。
+- `addl-print.html` 现只保留随堂笔记/通关手册 11 讲（addl-g1a-01–11，129 题）；`source.band` 去掉「补」、`distribution.legacy_moved` 记明旧补强已迁到主课时子页。
+- `scripts/gen_addl_cards.py` 改为整册先清全部 `addl_group` 再按当前 topics 重挂，避免删掉的讲残留死卡；`legacy_pages.json` 中 14 个旧版拼音页的 `practice` 链接同步移除，重建后无失效 addl 引用。
+- 只动 chn-g1a 小学语文范围；addl-print 重建 11 讲 129 题 77 KB，旧版页仍 39 页，链接校验 0 缺。
