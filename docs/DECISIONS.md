@@ -19844,3 +19844,24 @@ D-809 遗留的 g4a 页码待拍板项，经用户确认先修「标准教材页
 - 源/成品同步与校验：11 个课件源与成品页码 token 序列改前改后均 `SEQ_MATCH`；同规则字节级替换（成品工作区 CRLF 由 git `core.autocrlf=true`＋`eol=lf` 规范化，提交 blob 仅数字差异，210/210）；20 文件内联 `<script>` 经 `node --check` 全过；`git diff` 逐行复核仅页码 token，例号/算式（12×13、37×48、35 头 94 足、360° 等）与字符串引号不变；课件 `sub` 新范围与 D-813 顶层 `.ivi-sub` 完全一致。
 - 维护警示更新：课件内部页码已全部修对，`scripts/iv_drawer_batch.py` 现可安全重跑（其 `.ivi-sub` 从课件内部 DECL/scope/range 解析），但重跑后仍须逐 diff 审查；本批未重跑，以免覆盖顶层其他人工修正。`knowledge_index.json` 两处「第 29 页」系教材原文跨页引用，仍按 D-813 保留，不在本批。
 - 全量目检（提交后补验）：MCP 导航工具拦截 `file://`，改在仓库根起临时 `python -m http.server 8765` 后用 Playwright 对 **8 个课件逐活动切换**（1-1/1-2/6-1/7-1/7-2/9-3 点「下一步」，1.3/4.2 点 4 个 tab），每步可见的 `教材第 N 页`/`教材 PN` 与本决策映射逐字一致，全程无 `pageerror`/业务 `console error`（仅 `favicon.ico` 404，无害），每步截图存本地临时目录；3.2、6.2 另用 Edge headless 首屏截图人工目检（3.2 重点确认增字枚举在固定卡片内折行无溢出）。10 个课件首屏联系表确认无溢出、错位或空白。截图为本地临时文件 `E:\Temp\iv-drawer\pw-*.png`，不入 git；临时静态服务已关闭。
+
+## D-815 marble 家族六页统一去行话：上游→Marble 原表、自建→我们补的、本项目→人教版（2026-12-31）
+
+D-789 只清了 `marble-hs.html` 一页。同族另外五页仍把「上游 / 自建 / 本项目 / 基础层 / 扩展层」摆在读者眼前——`marble.html` 的窗口标题就是「Marble × 本项目各科教材」。本轮按同一张词表统一。
+
+**词表（只动读者可见文案）**
+- `上游` → `Marble 原表`：`上游 topics.json` → `Marble 原表 topics.json`；`不在 Marble 上游里` → `Marble 原表里没有`；`上游只有年龄` → `原表只给年龄`。
+- `自建` → `我们补的`：星图图例 `高中扩展层 529 条（自建 · 非上游）` → `高中段 529 条（14–18 岁 · 我们补的）`；单条徽标 `高中扩展层（自建 · 非 Marble 上游）` → `高中段 14–18 岁 · 我们补的（Marble 原表没编到这一段）`。
+- `本项目` → `人教版`：`Marble × 本项目各科教材` → `Marble × 人教版各科教材`；`本项目人教 18 册` → `人教版 18 册`；`本项目（人教 18 册）` → `人教版（18 册）`。
+- `基础层` → `原表`（只出现在 marble-hs 的 CSS 注释里）。
+- `扩展层 169 条` → `我们补的 169 条`（覆盖页域小节重复 6 处一并换）。
+
+**落点**：`build_marble_html.py` 14 处→`marble.html`；`build_marble_coverage.py` 6 处→`marble-cover.html`；`build_marble_curriculum_map.py` 1 处→`marble-curriculum.html`；`build_marble_hs_web.py` 1 处（CSS 注释）→`marble-hs.html`；`math_taxonomy.py` 1 处（微分方程格「高中扩展层也只到图形化解法」）→`math-taxonomy.html` 两个视图；`web/templates/map3d_pair.html` 10 处→`map3d-pair.html`（图例、悬停、单条徽标、说明与注释）。
+
+**保留**：`map3d-pair` 里 `b===activeId：上游先会汇入当前星；否则当前星解锁下游` 的「上游」指先修方向、不是 Marble，留着；`我方 / 我 / 他` 是五块对照的双色人称，属对照语汇、不是开发行话，不换。
+
+**两页为什么手改产物**：`build_marble_coverage.py` 当前跑不过（他线把 `math_taxonomy` 从 12 子分支重构成 block→branch→sub，新增的「方法与策略」「模型与语言」没有 `SLUG` 键，`KeyError` 停机）；`marble.html` 与 `marble-curriculum.html` 若直接重建，会把那条线**尚未提交**的新子分支带进 SVG 对照图（viewBox 1620→1756，diff 从 12 行涨到 483 行）与课标表。故这三页只做产物级字符串替换，源头脚本同样已改好，等他线合并后重建即自动一致。
+
+**读数**：六页行话合计 48 处（marble.html 19、marble-cover 11、map3d-pair 19、curriculum 2、hs 1、taxonomy 2，含同句重复）→ 残留 0（先修语义那句除外）；`git diff` 每页 ≤ 12 行；1280 宽六页横向溢出均为 0，marble-cover / map3d-pair / marble.html 已截图目检。
+
+**教训**：同一句文案可能同时躺在「脚本常量」「数据字段」「产物 HTML」三处，而产物又可能落后于脚本——先 grep 产物定位到底哪几页有词，再回到脚本定位源头，最后才决定「重建」还是「只换产物」，否则一次重建就能把别条线未提交的数据演进卷进自己的 diff。

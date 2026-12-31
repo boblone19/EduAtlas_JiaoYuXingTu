@@ -208,7 +208,7 @@ details.ledger > summary::-webkit-details-marker { display: none; }
 details.ledger > summary::before { content: "▸ "; }
 details.ledger[open] > summary::before { content: "▾ "; }
 
-/* —— D-783：基础层分带折叠 + 紧凑卡 —— */
+/* —— D-783：原表分带折叠 + 紧凑卡 —— */
 details.band { margin: 12px 0 0; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
 details.band > summary { cursor: pointer; font-size: 13.5px; padding: 10px 14px; color: #2f6b74;
   list-style: none; font-weight: 600; }

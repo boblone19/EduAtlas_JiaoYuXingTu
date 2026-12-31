@@ -68,7 +68,7 @@ def _badge_tip(r, txt, v):
     mar, our = r["mar"], r["our"]
     head = "这一行：它 %d 条 · 我 %d 条。" % (mar, our)
     if r.get("fill"):
-        return (head + "\n徽章「%s」＝它这一层没有单列的域（上游 taxonomy 里没这一格），"
+        return (head + "\n徽章「%s」＝它这一层没有单列的域（Marble 原表里没这一格），"
                 "而我们教材确实有这 %d 条内容，所以只标补位，不给「缺 / 更细」判定。" % (txt, our))
     if "gran" in r:
         return (head + "\n徽章「%s」＝两侧只是条数比，不判缺：它一条＝一个能力点，我一条＝一个单元目标，"
@@ -404,7 +404,7 @@ def panel_math(s):
         '<tr><td class="d">%s <i>%s</i></td><td%s>%d</td><td%s>%d</td></tr>'
         % (HS_CN.get(d) or M.DOMAIN_CN.get(d, d), d,
            tip("「它」＝ Marble 在 %s 域、②G9＋③ 带里的条目数 %d 条"
-               "（起点 14 岁起，含 ② 里的 G9 那一年；上游 topics.json 按起点归段）。" % (d, nn)), nn,
+               "（起点 14 岁起，含 ② 里的 G9 那一年；Marble 原表 topics.json 按起点归段）。" % (d, nn)), nn,
            tip("「我」＝ 我方人教 A 版 5 册（必修 ＋ 选择性必修）在 %s 域的内容条数 %d 条，"
                "来自 concepts 层，不是教材页数。" % (d, o)), o)
         for d, nn, o in hs_rows)
@@ -419,7 +419,7 @@ def panel_math(s):
     lede = (
         "这一块不再切学段（小学 / 七–九年级）。同一套 taxonomy、同一个科目，切两段只是换年龄带，"
         "同一个领域在小学段说「它细」、在七–九年级段说「我细」——那是尺子被截成两段，不是两个结论。"
-        "Marble 数学上游 <b>%d 条</b>（3–15 岁；按 6＋3＋3 归段，480 条在 ① PreK–G6、34 条在 ② G7–G9），另有 <b>②G9＋③ 段 %d 条</b>（14–18 岁；按起点归段，起点 14 岁（G9）的 22 条在 ② G7–G9、15–18 岁的 147 条在 ③ G10–G12 / AP）"
+        "Marble 数学原表 <b>%d 条</b>（3–15 岁；按 6＋3＋3 归段，480 条在 ① PreK–G6、34 条在 ② G7–G9），另有 <b>②G9＋③ 段 %d 条</b>（14–18 岁；按起点归段，起点 14 岁（G9）的 22 条在 ② G7–G9、15–18 岁的 147 条在 ③ G10–G12 / AP）"
         "——下面凡写<b>「②G9＋③」</b>就是 ② 里的 G9 那一年 ＋ ③ 整段；这一块单列成下面<b>②G9＋③ 带</b>那张小表，不并进上面的图与换算率。我们人教 %d 册 %d 个单元切出 <b>%d 条</b>"
         "（小学 %d 条 / 七–九年级 %d 条，其中活动页补录 %d 条），换算率 <b>%.2f</b>；"
         "人教 A 版另有 %d 册 %d 章 %d 节切出 <b>%d 条</b>（15–18 岁）。"
@@ -485,8 +485,8 @@ def panel_math(s):
              % (geo["mar"], geo["our"], mea["mar"], mea["our"],
                 geo["mar"], n_geo_pri, n_geo_jun)),
         note("学段两带：它 3–15 岁 ＋ 14–18 岁，我 6–15 岁 ＋ 15–18 岁",
-             "Marble 这条线是<b>两段</b>接起来的：上游 <b>%d 条</b>落在 %d–%d 岁（整条落在 6 岁前的 %d 条，"
-             "但从 6 岁前起编的有 %d 条），自建 ②G9＋③ 扩展 <code>data/marble_hs/topics_hs.json</code> 再补 "
+             "Marble 这条线是<b>两段</b>接起来的：Marble 原表 <b>%d 条</b>落在 %d–%d 岁（整条落在 6 岁前的 %d 条，"
+             "但从 6 岁前起编的有 %d 条），我们补的 ②G9＋③ 段 <code>data/marble_hs/topics_hs.json</code> 再加 "
              "<b>Mathematics %d 条</b>（G9–G12、%d–%d 岁、复用 %d 个域，锚点是 ccss-math 9–12 码加 "
              "AP 微积分 / AP Precalculus / IB 数学 AA HL）。我们这边同样是两段：人教小学数学 12 册 + 七–九年级 6 册 = "
              "<b>%d 条</b>（6–15 岁），人教 A 版 <b>%d 册 %d 章 %d 节</b> 已建概念层、切出 "
@@ -509,14 +509,14 @@ def panel_math(s):
     ])
     return dict(
         kicker="对照 ① · 人教版数学（一至九年级 18 册 ＋ 人教A版五册）× Marble Mathematics"
-               "（上游 %d 条 + ②G9＋③ 段 %d 条）" % (s["n_mar"], n_hs),
-        h1="Marble 数学上游 %d 条 ＋ ②G9＋③ 段 %d 条，我们 18 册 %d 条 ＋ 人教A版 %d 条"
+               "（原表 %d 条 ＋ ②G9＋③ 段 %d 条）" % (s["n_mar"], n_hs),
+        h1="Marble 数学原表 %d 条 ＋ ②G9＋③ 段 %d 条，我们 18 册 %d 条 ＋ 人教A版 %d 条"
            % (s["n_mar"], n_hs, s["n_our"], n_hs_our),
         lede=lede,
         scope=("口径五条，改任何一条结论都会翻：<b>①</b> 每个教材主题只挂一个 Marble 域，"
                "挂法按 Marble 的切法（小数并进 Fractions、百分数并进 Ratio &amp; Proportion、"
                "运算律进 Mathematical Thinking），不按教材的切法；"
-               "<b>②</b> Marble 侧取上游 Mathematics 全部 %d 条，<b>不切年龄带</b>——"
+               "<b>②</b> Marble 侧取原表 Mathematics 全部 %d 条，<b>不切年龄带</b>——"
                "因为我方是 18 册全域，切年龄就没有可比的一边；②G9＋③ 扩展那 %d 条不并进这张图与换算率"
                "（图只画基础带那一层），②G9＋③ 带单列成上面那张小表，逐域对 %d 对我 %d（<b>①</b> ＋ <b>②G9＋③</b> 合起来就是 <b>PreK–G12 ＋ 大学预科</b>整段 3–18 岁）；"
                "<b>③</b> 我方 = 进图 %d 条 + 活动页补录 %d 条 = <b>%d 条</b>，activity / review 不入，"
@@ -526,14 +526,14 @@ def panel_math(s):
                "条数、换算率、判定阈值一个字没改（唯一一处归位改动：因数与倍数→数论、位置与方向→解析几何）。"
                % (s["n_mar"], n_hs, n_hs, n_hs_our, s["n_orig"], s["n_sup"], s["n_our"],
                   n_struct, len(rows))),
-        stats=[("Marble 数学", "上游 %d 条 + ②G9＋③ 段 %d 条" % (s["n_mar"], n_hs)),
-               ("本项目人教", "18 册 %d 条 + 人教A版 %d 条" % (s["n_our"], n_hs_our)),
+        stats=[("Marble 数学", "原表 %d 条 ＋ ②G9＋③ 段 %d 条" % (s["n_mar"], n_hs)),
+               ("人教版", "18 册 %d 条 + 人教A版 %d 条" % (s["n_our"], n_hs_our)),
                ("学段", "它 3–15 ＋ 14–18 岁 / 我 6–15 ＋ 15–18 岁"),
                ("树的层级", "3 块 / %d 子分支 / %d 行" % (len(list(MT.iter_subs())), n_leaf)),
                ("粒度换算率", "%.2f" % s["rate"], _rate_tip(s))],
         extra=hs_band,
         pill=("↗ 数学结构总图", "math-taxonomy.html", "只看分类、不含任何条数的纯结构页"),
-        legend=[("light", "Marble Mathematics"), ("dark", "本项目（人教 18 册）"),
+        legend=[("light", "Marble Mathematics"), ("dark", "人教版（18 册）"),
                 ("hatch", "斜纹 = 活动页补录"),
                 ("text", "灰字 = 我方子集（相加即该行「我」）；带 = 只做小计")],
         notes=notes)
@@ -848,7 +848,7 @@ HTML = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Marble × 本项目各科教材：按领域对照（数学 · 科学 · 历史 · 语文 · 英语）</title>
+<title>Marble × 人教版各科教材：按领域对照（数学 · 科学 · 历史 · 语文 · 英语）</title>
 <style>
 %(guide)s
 /* ==========================================================================
@@ -931,7 +931,7 @@ footer a{border-bottom:1px solid var(--blue-tag)}
   <b class="home"><a href="index.html">课本学习工具</a></b>
   <span class="book">对照层</span>
   <span class="sep">/</span><span class="cur">Marble 覆盖条</span>
-  <div class="right">Marble os-taxonomy v1 × 本项目各科教材　·　五块各用各的尺子<span class="wide-only">　·　双击打开，不联网</span></div>
+  <div class="right">Marble os-taxonomy v1 × 人教版各科教材　·　五块各用各的尺子<span class="wide-only">　·　双击打开，不联网</span></div>
 </div></header>
 
 <div class="hero"><div class="in">
@@ -959,7 +959,7 @@ footer a{border-bottom:1px solid var(--blue-tag)}
 <footer>
   数据：Marble <a href="https://github.com/withmarbleapp/os-taxonomy">os-taxonomy</a> v1 的
   <code>data/topics.json</code>（1810 条，ODbL-1.0 / CC-BY-SA-4.0）与 <code>dependencies.json</code>；
-  本项目 <code>data/derived/concepts.json</code>（数学 / 英语）、<code>data/derived/phy|chem/*/knowledge_index.json</code>
+  我们 <code>data/derived/concepts.json</code>（数学 / 英语）、<code>data/derived/phy|chem/*/knowledge_index.json</code>
   （物理 / 化学单元目标）、<code>data/derived/hist/*/outline.json</code>（历史六册）、
   <code>data/derived/chn/*</code>（语文 18 册）、<code>data/derived/concepts_supplement.json</code>（活动页补录）。
   映射表 <code>marble_map.json</code>（数学主题→域）、<code>marble_sci_map.json</code>（物理化学单元→域）、

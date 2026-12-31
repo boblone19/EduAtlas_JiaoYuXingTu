@@ -591,7 +591,7 @@ Marble 那边 state=has 才算教材真的编了。</p>
 <h2>Marble 条目（514，按判定排序）</h2>
 <p class="lede" style="margin-bottom:10px">need＝有课标支撑但教材层没落实（<b>必补候选</b>）；both＝有课标也有教材；
 marble_only＝课标没要求、教材也没有（Marble 多切出来的）；covered_no_kb＝课标没要求但教材有。</p>
-<table><thead><tr><th>领域</th><th>Marble 条目</th><th data-tip="Marble 条目自己的年龄区间（岁），来自上游 topics.json；「—」＝上游没写年龄。">年龄</th><th data-tip="state 是 Marble 侧的三个档：has＝教材确实编了、form＝只到形式/初步体验、none＝Marble 有而教材没有。">state</th><th data-tip="这条 Marble 条目被哪些课标条目当成依据（课标编号，最多 4 条，按术语命中算）；「—」＝没有课标条目指向它。">课标依据</th><th data-tip="判定按有无课标支撑 × 教材 state 分成 both / need / marble_only / covered_no_kb / mid_unbridged，悬停任意一格看这一档的口径。">判定</th></tr></thead>
+<table><thead><tr><th>领域</th><th>Marble 条目</th><th data-tip="Marble 条目自己的年龄区间（岁），来自 Marble 原表 topics.json；「—」＝原表没写年龄。">年龄</th><th data-tip="state 是 Marble 侧的三个档：has＝教材确实编了、form＝只到形式/初步体验、none＝Marble 有而教材没有。">state</th><th data-tip="这条 Marble 条目被哪些课标条目当成依据（课标编号，最多 4 条，按术语命中算）；「—」＝没有课标条目指向它。">课标依据</th><th data-tip="判定按有无课标支撑 × 教材 state 分成 both / need / marble_only / covered_no_kb / mid_unbridged，悬停任意一格看这一档的口径。">判定</th></tr></thead>
 <tbody>__MTRS__</tbody></table>
 
 __HS__

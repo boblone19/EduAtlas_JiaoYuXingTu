@@ -1111,10 +1111,10 @@ function drawStars(g){
       else { c.strokeStyle = "rgba(127,216,232,1)"; c.lineWidth = PX(1); c.setLineDash([2.2,2.2]); }
       c.stroke(); c.setLineDash([]);
     }
-    // 自建高中扩展层：独立细金外环，与借入虚环、教材独有金环区分；不画先修边或跨盘投影。
+    // 我们补的高中段：独立细金外环，与借入虚环、教材独有金环区分；不画先修边或跨盘投影。
     if(p.hs && sz > 1.2){
       const hsHot = hoverPi === i && g.i === hoverG;
-      // 高中扩展层有 464 颗，概览层先压到更低的耳语亮度；飞进盘后再回到正常可读口径。
+      // 我们补的高中段有 529 颗，概览层先压到更低的耳语亮度；飞进盘后再回到正常可读口径。
       const hsBase = focus>=0 ? (power? 0.34 : 0.50) : (power? 0.10 : 0.24);
       const hsRing = lk ? (legendMatch(g,p,lk) ? 1.12 : 0.16) : 1;
       c.globalAlpha = (hsHot ? 0.95 : hsBase) * hsRing * ((hoverG>=0 && hoverG!==g.i) ? 0.32 : 1) * g.a;
@@ -1410,7 +1410,7 @@ function drawRuler(g){
     const hov = hoverLab === li;
     // 年龄是两套时间轴唯一能对读的量：桌面保留对照；窄屏空间有限，年龄只留在悬停提示里
     const showAge = !stack && g.age && g.age[li] && (on || hov || (focus >= 0 && g.i === focus));
-    // D-321：高中扩展层占的那几环（14–18 岁）用暖色刻度标出来。它不是 Marble 上游的内容，
+    // D-321：我们补的高中段占的那几环（14–18 岁）用暖色刻度标出来。它不是 Marble 原表的内容，
     // 读者不能从"这一环有星"推断出"Marble 自己覆盖到 18 岁"。
     const hsr = !!(g.hsRings && g.hsRings.indexOf(li) >= 0);
     const txt = g.ruler[li] + (showAge ? " · " + g.age[li] + " 岁" : "") + (gh ? " 上界" : "");
@@ -1889,15 +1889,15 @@ function showStarCard(g, p){
   const extra = (p.p ? ` · 教材 p${p.p}` : "")
               + (p.a1 !== undefined ? ` · ${p.a1}${p.a2!==p.a1?"–"+p.a2:""} 岁` : "")
               + (p.br ? ` · <b style="color:#f0c46e">借自湘教版</b>` : "")
-              // D-321：这一条不是 Marble 编的，是本站按同 schema 写的扩展层（同一套 ODbL/CC-BY-SA）
-              + (p.hs ? ` · <b style="color:#f0c16e">高中扩展层</b>（自建 · 非 Marble 上游）` : "");
+              // D-321：这一条不是 Marble 编的，是本站按同一套字段补的（同一套 ODbL/CC-BY-SA）
+              + (p.hs ? ` · <b style="color:#f0c16e">高中段 14–18 岁 · 我们补的</b>（Marble 原表没编到这一段）` : "");
   const binaryBadge = (Array.isArray(p.bids) && p.bids.length > 1)
     ? `<span class="binary-badge" title="同一课程实体存在多个册/单元归属">✦✦ 双星</span>` : "";
   card.innerHTML = `<button class="x" type="button" aria-label="关闭知识点卡片" onclick="closeCard()">×</button>
     <h3>${esc(p.zh || p.n)}${binaryBadge}</h3>
     <div class="meta">${esc(g.title)} · ${esc(cell.bk)} · ${esc(kindName(g,p))}${extra}</div>
     ${p.zh ? `<div class="meta" style="color:#718995;margin-top:-2px">${esc(p.n)}</div>` : ""}
-    ${p.hs ? `<div class="covnote hs">这条不在 Marble 上游里，是我们按同一 schema 写的：<a href="marble-hs.html#${esc(p.id || "")}">在文字版里读这一条 →</a></div>` : ""}
+    ${p.hs ? `<div class="covnote hs">这条 Marble 原表里没有，是我们按同一套字段补的：<a href="marble-hs.html#${esc(p.id || "")}">在文字版里读这一条 →</a></div>` : ""}
     ${covNote(g, p)}
     ${attributionNote(g, p)}
     <div class="k">引 力 · 先 会（${pre.length}）</div>
@@ -2480,8 +2480,8 @@ function buildLegend(){
       `<span style="color:#8a9bb0">以上四项仅数学</span>`+
       // 借来的：湘教版补充册只补人教缺的节，性质是"中国侧有"，不是"人教版这一版有"
       (m.cn.borrowed ? item("borrow", `<span class="ring" style="border-color:#f0c46e;border-style:dashed;margin-right:6px"></span>借 · 湘教版 ${m.cn.borrowed} 条`, "悬停预览、点击锁定借自湘教版的补充星点") : "")+
-      // D-321：高中扩展层是自建的（D-320），与上游同许可、但不是 Marble 编的，单独一色标出来
-      (m.mb.hs ? item("hs", `<span class="ring" style="border-color:#f0c16e;margin-right:6px"></span>高中扩展层 ${m.mb.hs} 条<span class="legend-note">（自建 · 非上游）</span>`, "悬停预览、点击锁定自建高中扩展层星点") : "")+
+      // D-321：高中段是我们补的（D-320），与原表同许可、但不是 Marble 编的，单独一色标出来
+      (m.mb.hs ? item("hs", `<span class="ring" style="border-color:#f0c16e;margin-right:6px"></span>高中段 ${m.mb.hs} 条<span class="legend-note">（14–18 岁 · 我们补的）</span>`, "悬停预览、点击锁定我们补的高中段星点") : "")+
       (m.mb.hs ? `<a class="hs-read" href="marble-hs.html">读文字版 · 12 科 2339 条 →</a>` : "")+
     `</div><div class="row">`+ gv(G[0], "人教版") + gv(G[1], "Marble") + `</div>`;
   markLegendItems();
