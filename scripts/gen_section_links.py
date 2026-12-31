@@ -35,17 +35,32 @@ REL_PREFIX = f"../../{_SEG}/{SUBJ}/{BOOK}"
 # 一遇到同字头的第二单元（识字）就撞车（u2 与 u10 同时命中 → 整单元掉空）。
 CH_PREFIX = re.compile(r"^第[一二三四五六七八九十]+(?:单元|章)\s*")
 
+# 英语（人教·精通）的章名写作「Unit 1 Greetings」：前缀不吃掉，clean 后会剩整串，
+# 只能靠子串兜底；子串一撞（Food vs Drinks and fruits）就整单元掉空，所以显式剥前缀。
+EN_PREFIX = re.compile(r"^Unit\s*\d+\s*", re.I)
+
 
 def clean(ch):
     # 剥掉「第X单元」后语文还剩一个分隔中点（第二单元·识字 → ·识字），必须一并去掉，
     # 否则精确匹配不上 KI 里的「识字」，退化成带「·」的子串匹配，撞上别的同字单元。
-    return re.sub(r"^[·・、\s]+", "", CH_PREFIX.sub("", (ch or "").strip()))
+    s = CH_PREFIX.sub("", (ch or "").strip())
+    s = EN_PREFIX.sub("", s)
+    return re.sub(r"^[·・、\s]+", "", s)
 
 
 def parse_pages(text):
-    """从 footer「第八单元（教材第 73–78 页）」里取 (73, 78)。"""
+    """从 footer「第八单元（教材第 73–78 页）」里取 (73, 78)。
+
+    必须按**出现顺序**取第一个「第 X 页 / 第 X–Y 页」：英语 PEP 五下的单页节写成
+    「Let's talk（第 4 页）· Unit 1 My day（教材第 2–11 页）」，旧写法先 findall 任意范围
+    会抓到后面的单元范围 2–11，整单元 7 节就都是同一段页码（排序全乱、单元页每行都印 p2–11）。
+    """
     if not text:
         return None
+    m = re.findall(r"第\s*(\d+)\s*(?:[–\-—~]\s*(\d+))?\s*页", text)
+    if m:
+        a, b = m[0]
+        return [int(a), int(b or a)]
     m = re.findall(r"(\d+)\s*[–\-—~]\s*(\d+)", text)
     if m:
         return [int(m[0][0]), int(m[0][1])]
@@ -123,9 +138,15 @@ def sort_key(x):
         a, b = parts[0], ".".join(parts[1:])
     else:
         a, b = x["no"], ""
+    # 英语的复习单元节号是 R1.1 / R2.2，a 不是纯数字（"R1"）：取其中的数字做次级序，
+    # 非数字前缀排在同数字单元之后，避免 int("R1") 直接抛 ValueError。
+    an = int(re.sub(r"\D", "", a) or 0)
+    rank = 0 if a.isdigit() else 1
     m = re.fullmatch(r"([a-z])(\d*)", b)
-    tail = ({"b": 0, "r": 1}.get(m.group(1), 2), int(m.group(2) or 0)) if m else (2, int(b) if b.isdigit() else 0)
-    return (pg[0], pg[1], int(a), tail)
+    # 页序相同才轮到 tail 兜底：数字节号永远排在字母节号（X.r / X.b）前面，
+    # 早前把 "b" 记作 0 会让 2.b 挤到 2.1 前头；字母之间按字母序（r 在 b 后）。
+    tail = (1, m.group(1), int(m.group(2) or 0)) if m else (0, "", int(b) if b.isdigit() else 0)
+    return (pg[0], pg[1], an, rank, tail)
 
 for v in out_units.values():
     v["sections"].sort(key=sort_key)

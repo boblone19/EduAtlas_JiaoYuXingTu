@@ -32,6 +32,7 @@ PATCHES = {
     ("math", "junior"):  ("math.jhs",  "prim_section.css", "patch"),
     ("math", "senior"):  ("math.hs",   "hs_section.css",   "patch"),
     ("chn", "senior"):   ("chn.hs",    "chn_hs_section.css", "full"),  # 待拆成补丁层
+    ("en", "primary"):   ("en.prim",   "prim_section.css",  "patch"),  # 小学英语（人教·精通）
 }
 
 
@@ -39,17 +40,29 @@ def sections_of(book: str, subject: str) -> int | None:
     """课时数：取该册 units.json 里各单元的 stats.sections 之和。
 
     有的册没有拆课时（该字段为 0），这时返回 None —— 不许拿单元数糊弄成课时数。
+
+    英语（en-rm-*）这套册没有 units.json 的 stats.sections，节数是节页体系算出来的，
+    记在 section_links.json 的 units{}.sections 里，所以加一条 fallback：
+    先认 units.json，认不出来再看 section_links.json，两边都没有才返回 None。
     """
     f = DATA / "derived" / subject / book / "units.json"
-    if not f.exists():
-        return None
-    units = json.loads(f.read_text(encoding="utf-8")).get("units", [])
-    total = sum((u.get("stats") or {}).get("sections", 0) or 0 for u in units)
-    return total or None
+    if f.exists():
+        units = json.loads(f.read_text(encoding="utf-8")).get("units", [])
+        total = sum((u.get("stats") or {}).get("sections", 0) or 0 for u in units)
+        if total:
+            return total
+    sl = DATA / "derived" / subject / book / "section_links.json"
+    if sl.exists():
+        units = json.loads(sl.read_text(encoding="utf-8")).get("units") or {}
+        total = sum(len(u.get("sections") or []) for u in units.values())
+        if total:
+            return total
+    return None
 
 
 def pages_built(book: str) -> list[str]:
-    pat = re.compile(rf"^{re.escape(book)}-[0-9a-z-]+\.html$")
+    # 节号里有大写字母的册要算进来（英语复习节是 R-1 / R1-1），只认小写会漏页、把册判成「进行中」
+    pat = re.compile(rf"^{re.escape(book)}-[0-9A-Za-z-]+\.html$")
     out = []
     for p in WEB.rglob("*.html"):
         if pat.match(p.name):

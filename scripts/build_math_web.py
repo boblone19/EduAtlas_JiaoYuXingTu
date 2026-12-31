@@ -540,12 +540,11 @@ def unit_html(book: str, html: str, with_toc: bool = False) -> str:
     # （build_addl_print.py 按学段落盘），模板里的裸文件名直接可用，不再回退旧 output/web/math/。
     h = (html.replace("index.html?", name + "?")
               .replace('href="index.html"', f'href="{name}"')
-              # 原页在 output/web/math/<book>/ 下，页头「← 数学 12 册」指向 ../index.html（册架）；
-              # 新位置 web/<stage>/math/<book>/ 上三级才到 output/web/，册架是 ../../../math/index.html
-              .replace('href="../index.html"', 'href="../../../math/index.html"')
+              # 页头面包屑第一段（科目）已在模板里直接写成回首页数学页签，
+              # 不再有 ../index.html 指向旧册架（output/web/math/ 已退役，D-547）
               # 「全站首页」原是 ../../index.html（math/<book>/ → output/web/），新位置深一级，改 ../../../index.html
               .replace('href="../../index.html"', 'href="../../../index.html"'))
-    inject = ("<script>window.__UNIT_BASE=\"../../../math/\";window.__MERGED="
+    inject = ("<script>window.__UNIT_BASE=\"\";window.__MERGED="
               + json.dumps(merged_map(), ensure_ascii=False) + ";</script>")
     skin = ""
     if with_toc:
@@ -712,9 +711,9 @@ def build_book(book: str) -> dict | None:
             .replace("{{BOOK_TITLE}}", f"数学 <em>{BOOK_NAME[book]}</em>")
             # 浏览器标签栏只认纯文本，带 <em> 会把标签名露成一行源码
             .replace("{{BOOK_TITLE_TEXT}}", f"数学 {BOOK_NAME[book]}")
-            .replace("{{HOME_LABEL}}", _lbl["home"])
+            .replace("{{HOME_LABEL}}", "数学 · 全部册")
             .replace("{{BOOK_LABEL}}", _lbl["book"])
-            .replace("{{HOME_HREF}}", "../index.html")
+            .replace("{{HOME_HREF}}", "../../../index.html#books-math")
             .replace("{{CURRENT_LABEL}}", "@@CUR@@")
             .replace("{{RIGHT_LABEL}}", "单元导航：先看「要学什么」，再看教材拆成哪几个课时、哪几道例题。")
             .replace("{{JS_COMMON}}", common)
@@ -794,142 +793,6 @@ def book_href(book: str, base: str = "") -> str:
     return f"{base}{book}/index.html"
 
 
-def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
-    tokens = (TPL / "tokens.css").read_text(encoding="utf-8")
-    instruments = math_instruments()
-    tool_cards = "\n".join(
-        f'''    <a class="card tcard" href="{book_href(t['book'])}?u={t['unit']}&tab={t['key']}">
-      <div class="g">{t['name']}</div>
-      <div class="n">{BOOK_NAME[t['book']]} · {t['unit_name']}</div>
-      <div class="n">教材第 {t['page']} 页</div>
-      <div class="note">{t['note']}</div>
-    </a>''' for t in instruments)
-    cards = []
-    for book, stats in rows:
-        name = BOOK_NAME[book]
-        if stats:
-            tools = stats.get("tools") or []
-            tag = (f'<span class="tag tool">能动手 {len(tools)} 件</span>' if tools
-                   else '<span class="tag ok">可浏览</span>')
-            tool_line = (f'\n      <div class="n tool">{" · ".join(tools)}</div>' if tools else '')
-            # 内容拓展（D-279）：只有做了讲的册才有这一行，没做的册不写「0 讲」
-            addl_n = stats.get("addl") or 0
-            addl_line = (f'\n      <div class="n tool">另有内容拓展 {addl_n} 讲（选修 · 非课本内容）</div>'
-                         if addl_n else '')
-            # 初中六册没有口算题（教材正文不出算式），写「0 道口算」只是噪音
-            drill_note = f' · {stats["drills"]} 道口算' if stats.get("drills") else ''
-            # 借湘教的那几章：八下「数据的分析」已并进 g8b；八上只有 1.3 后两页旁栏，只入知识层不单列页；
-            # 九下的「侧面展开图」「概率」两块单独一页
-            hn = ""
-            if book == "math-g8a":
-                hn = '\n      <div class="n hn">另：湘教版 1.3 后的「十字相乘法与分组分解法」已并入知识层（两页旁栏，不单列页）</div>'
-            if book == "math-g9b":
-                hn = '\n      <div class="n hn">另：3.2「直棱柱、圆锥的侧面展开图」与「概率」借湘教版，单列一页（见本页末尾）</div>'
-            cards.append(f'''    <a class="card" data-seg="{seg_of(book)}" href="{book_href(book)}">
-      <div class="g">{name}</div>
-      <div class="n">{stats["units"]} 单元 · {stats["sections"]} 课时</div>
-      <div class="n">{stats["examples"]} 例题 · {stats["goals"]} 条目标{drill_note}</div>{tool_line}{addl_line}{hn}
-      {tag}
-    </a>''')
-        else:
-            cards.append(f'''    <div class="card off" data-seg="{seg_of(book)}">
-      <div class="g">{name}</div>
-      <div class="n">内容层已备</div>
-      <div class="n">知识点层待做</div>
-      <span class="tag">未做</span>
-    </div>''')
-    # 小学 12 册 / 初中 6 册分开排：混在一格里，家长分不清「六下」和「七上」是不是同一条线
-    prim = [c for (b, _), c in zip(rows, cards) if b.split("-g")[1][0] in "123456"]
-    jhs = [c for (b, _), c in zip(rows, cards) if b.split("-g")[1][0] in "789"]
-    tot_goals = sum((s or {}).get("goals", 0) for _, s in rows)
-    tot_units = sum((s or {}).get("units", 0) for _, s in rows)
-    html = f'''<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>数学 18 册 · 单元导航</title>
-<style>
-{tokens}
-  *{{box-sizing:border-box}}
-  body{{font-size:16px;line-height:1.7}}
-  header{{padding:34px 20px 4px}}
-  header h1{{margin:0 0 6px;font-size:30px;font-weight:700;letter-spacing:.5px}}
-  header h1 em{{font-style:normal;color:var(--brand)}}
-  header p{{margin:0;color:var(--muted);font-size:14px;line-height:1.7}}
-  header .links{{margin-top:10px;font-size:13px;color:var(--muted)}}
-  header .links a{{color:var(--brand)}}
-  main{{max-width:960px;margin:0 auto;padding:22px 16px 60px}}
-  .grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:20px}}
-  .card{{display:block;background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);
-        padding:18px 20px;text-decoration:none;color:inherit;position:relative;box-shadow:var(--shadow)}}
-  .card:hover{{border-color:var(--brand-line);box-shadow:0 4px 14px rgba(46,42,38,.12)}}
-  .card.off{{opacity:.62}}
-  .card .g{{font-size:18px;font-weight:600;margin-bottom:6px}}
-  .card .n{{color:var(--muted);font-size:13px;line-height:1.7}}
-  .tag{{position:absolute;top:14px;right:14px;font-size:11px;color:var(--muted);background:var(--paper-2);
-        border-radius:999px;padding:2px 9px}}
-  .tag.ok{{color:var(--ok);background:var(--ok-bg)}}
-  .tag.tool{{color:var(--brand-deep);background:var(--brand-soft)}}
-  .card .n.tool{{color:var(--brand);font-weight:600}}
-  .booknote{{margin:18px 0 0;font-size:13px;line-height:1.8;color:var(--muted)}}
-  .booknote a{{color:var(--brand)}}
-  .tools{{margin-top:40px}}
-  .tools h2{{font-size:20px;font-weight:600;margin:0 0 6px}}
-  .tools h2 b{{color:var(--brand)}}
-  .tools .lede{{margin:0 0 16px;color:var(--muted);font-size:13px}}
-  .tcard{{border-color:var(--brand-line)}}
-  .tcard:hover{{border-color:var(--brand);box-shadow:0 4px 14px rgba(30,99,176,.16)}}
-  .tcard .g{{color:var(--brand)}}
-  .tcard .note{{color:var(--muted);font-size:12px;line-height:1.55;margin-top:6px}}
-  .card .n.hn{{margin-top:6px;color:var(--brand-deep);font-size:12px}}
-  .card .n.hn a{{color:var(--brand)}}
-  .sep{{grid-column:1/-1;margin:16px 0 -4px;font-size:13px;letter-spacing:2px;color:var(--muted);
-       border-bottom:1px solid var(--line);padding-bottom:6px}}
-  .seglinks a.on{{color:#fff;background:var(--brand);border-radius:999px;padding:1px 9px;text-decoration:none}}
-  footer{{max-width:960px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:12px;line-height:1.9}}
-</style>
-</head>
-<body class="subj-math">
-<header>
-  <h1><span id="h1t">数学</span> <em id="h1n">18 册</em></h1>
-  <p>点一册进去：左栏选单元，右栏可以切「想一想」（单元脑图）、「细目」（课时、例题、练习板块）、「算一算」（口算）。
-     <span data-seg="prim">另有 {len(instruments)} 处还能动手——剪开、转盘、旋转、拼圆、卷纸，都挂在对应单元的页签上，见下面的「能动手的地方」。</span>
-     <span id="segline">小学 12 册 + 初中 6 册（人教七上–九下），中间隔开排，别把「六下」和「七上」读成一条线。</span></p>
-  <div class="links seglinks"><a href="../index.html">← 全部科目</a> ·
-     <a href="index.html?seg=prim" data-s="prim">小学 12 册</a> ·
-     <a href="index.html?seg=jhs" data-s="jhs">初中 6 册</a> ·
-     <a href="index.html?seg=all" data-s="all">全部 18 册</a>
-     · <a href="../chn/index.html">小学语文 12 册</a>
-     · <a href="../search.html">搜一搜</a>
-     <span data-seg="prim">· <a href="#tools">↓ 跳到能动手的地方</a></span></div>
-</header>
-<main>
-  <div class="grid">
-  <div class="sep" data-seg="prim">小学 · 一至六年级（12 册）</div>
-{chr(10).join(prim)}
-  <div class="sep" data-seg="jhs">初中 · 七至九年级（6 册）</div>
-{chr(10).join(jhs)}
-  </div>
-  <p class="booknote" data-seg="jhs">九下的 3.2「直棱柱、圆锥的侧面展开图」与「概率」在湘教版里独立成节/成章，单列一页：<a href="../jr/math/math-g9b-hn/math-g9b-hn-unit.html">打开「侧面展开图 / 概率」→</a>
-     （这一页不进 18 册的册号与统计，只补人教缺的那两块。）</p>
-  <div class="tools" id="tools" data-seg="prim">
-    <h2>能动手的地方 <b>{len(instruments)}</b> 处</h2>
-    <p class="lede">不是看动画，是能拖着玩的：点开就落在那一册、那个单元的页签上，旁边写着教材页码，可以翻书对着看。</p>
-    <div class="grid">
-{tool_cards}
-    </div>
-  </div>
-</main>
-<footer>18 册的单元、课时、例题、练习板块都来自教材抽取，页码是教材印刷页码，可逐条翻书核对。单元目标 18 册 {tot_goals} 条（小学 12 册 225 条 + 初中 6 册 {tot_goals - 225} 条），共 {tot_units} 个单元，都写了依据（哪个课时标题、哪道例题）。八下第 6 单元「数据的分析」按湘教版补；八上「十字相乘法与分组分解法」借湘教版 1.3 后两页旁栏，只入知识层；九下的「侧面展开图」「概率」借湘教版，独立成章、单列一页。口算题分两种：教材正文里印全的算式直接收（标页码，可翻书对上）；分数和百分数单元的算式是竖排分数线、抽不成文字，按本单元教过的题型用程序生成（标「生成」）。两种题的答案都由程序算，不是教材印刷的答案。</footer>
-{SEGJS}
-</body>
-</html>
-'''
-    OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "index.html").write_text(html, encoding="utf-8")
-
-
 def main() -> None:
     only = sys.argv[1:]
     if only and only[0] != "--all":
@@ -937,21 +800,18 @@ def main() -> None:
             s = build_book(b)
             print(f"{b}: {'ok ' + str(s) if s else '跳过（无知识点层）'}")
         return
-    rows = []
     for b in BOOKS:
         s = build_book(b)
-        rows.append((b, s))
         if s:
             print(f"{b}: 单元 {s['units']} · 课时 {s['sections']} · 例题 {s['examples']} · 目标 {s['goals']}")
-    # 借册单页（湘教概率）：不进 rows（不进 18 册的册号与统计），只出页面
+    # 借册单页（湘教概率）：不进 18 册的册号与统计，只出页面
     for b in HN_BOOKS:
         s = build_book(b)
         if s:
             print(f"{b}: 借册页 · 单元 {s['units']} · 目标 {s['goals']}")
-    build_shelf(rows)
-    print(f"写出 {OUT / 'index.html'}")
+    # 旧册架 output/web/math/index.html 已退役（D-547）：册表只在首页 03 的数学页签里维护一份
+    print("册页已出；册架不再生成（见首页 03 数学页签）")
 
 
 if __name__ == "__main__":
     main()
-
