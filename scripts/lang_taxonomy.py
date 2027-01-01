@@ -26,6 +26,13 @@ KINDS = {
     "only_cn": ("仅汉语有形态", "汉语有特有的形态；英语无，靠词汇 / 语序等替代（写在 English 实现里）"),
 }
 
+# 英语阶梯按中国学段分带（D-839）：小学含学前 K（K–G5）→ 初中（G6–G8）→ 高中（G9–G12）
+EN_BANDS = [
+    ("pri", "小学（含学前 K）", "K–G5", "5–11 岁"),
+    ("jr",  "初中", "G6–G8", "11–14 岁"),
+    ("hs",  "高中", "G9–G12", "14–18 岁"),
+]
+
 
 def C(cid, n, ne, kind, zh, en, how=""):
     """一条概念节点：cid 锚点 id；n / ne 节点名（中文 / English）；zh / en 两语各自实现；
@@ -41,7 +48,7 @@ PATH_EN_US = {
     "source": "美国 CCSS 语言标准（Language strands）语法线，按年级排列",
     "stages": [
         {
-            "id": "s1", "cn": "第一阶段：启蒙与基础句构", "en": "Foundations of a Sentence",
+            "id": "s1", "band": "pri", "cn": "第一阶段：启蒙与基础句构", "en": "Foundations of a Sentence",
             "range": "K–G2 / 5–8 岁",
             "blurb": "建立「什么是一个完整句子」的语感，认识最基本词性与标点。",
             "grades": [
@@ -82,7 +89,7 @@ PATH_EN_US = {
             ],
         },
         {
-            "id": "s2", "cn": "第二阶段：词性深化与复合句型", "en": "Parts of Speech & Compound Sentences",
+            "id": "s2", "band": "pri", "cn": "第二阶段：词性深化与复合句型", "en": "Parts of Speech & Compound Sentences",
             "range": "G3–G5 / 8–11 岁",
             "blurb": "正式引入语法术语，重点在时态精度、词性功能分析与连接复杂想法。",
             "grades": [
@@ -125,7 +132,7 @@ PATH_EN_US = {
             ],
         },
         {
-            "id": "s3", "cn": "第三阶段：句法分析、语态与修辞风格", "en": "Syntax, Voice & Style",
+            "id": "s3", "band": "jr", "cn": "第三阶段：句法分析、语态与修辞风格", "en": "Syntax, Voice & Style",
             "range": "G6–G8+ / 11–14 岁+",
             "blurb": "从「把句子写对」进入句法剖析与写作修辞，是标准化考试（SAT/ACT、DSE 写作）的核心考点。",
             "grades": [
@@ -162,7 +169,7 @@ PATH_EN_US = {
             ],
         },
         {
-            "id": "s4", "cn": "高中阶段：修辞与进阶句法", "en": "Rhetoric & Advanced Syntax",
+            "id": "s4", "band": "hs", "cn": "高中阶段：修辞与进阶句法", "en": "Rhetoric & Advanced Syntax",
             "range": "G9–G12 / 14–18 岁",
             "blurb": "转向平行结构、倒装、名词化，以及正式学术与口语语体的精准切换。",
             "grades": [
@@ -1223,10 +1230,13 @@ def check(verbose=True):
     idx = node_index()
     for path, label in ((PATH_EN_US, "英语阶梯"), (PATH_ZH_CN, "语文路径")):
         pids = set()
+        bands = set(b[0] for b in EN_BANDS)
         for st in path["stages"]:
             if st["id"] in pids:
                 errs.append("阶段 id 重复：%s" % st["id"])
             pids.add(st["id"])
+            if path is PATH_EN_US and st.get("band") not in bands:
+                errs.append("英语阶段 band 缺失或非法：%s（%r）" % (st["id"], st.get("band")))
             for g in st["grades"]:
                 if not g["g"] or not g["age"] or not g["items"]:
                     errs.append("年级为空：%s / %s" % (st["id"], g.get("g")))

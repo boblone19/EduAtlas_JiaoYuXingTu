@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""语言分类体系页构建器（L-001 骨架 + 语文课标路径 + 英语 K–12 阶梯，D-834 / D-835 / D-836 / D-838）
+"""语言分类体系页构建器（L-001 骨架 + 语文课标路径 + 英语 K–12 阶梯，D-834 / D-835 / D-836 / D-838 / D-839）
 
 读 scripts/lang_taxonomy.py（唯一事实源），写：
   output/web/lang-taxonomy.html         一个文件、零 JS、三视图（七域体系 / 语文课标路径 / 英语 K–12 阶梯）
@@ -119,16 +119,19 @@ def domain_html(i, d):
             % (esc(d["id"]), head, "".join(sub_html(s) for s in d["subs"])))
 
 
-def path_html(path):
-    """路径视图：阶段（左粘性头）→ 学段/年级卡 → 有序条目（每条挂节点名）。"""
+def path_html(path, use_band=False):
+    """路径视图：阶段（左粘性头）→ 学段/年级卡 → 有序条目（每条挂节点名）。
+    use_band=True 时给每个阶段带 data-band，供英语视图按小学（含学前）/ 初中 / 高中切换。"""
     idx = LT.node_index()
     out = []
     for st in path["stages"]:
-        out.append('<div class="stg"><div class="stgh"><span class="bno">%s</span><h2>%s</h2>'
+        battr = (' data-band="%s"' % esc(st.get("band", ""))) if use_band else ""
+        out.append('<div class="stg"%s><div class="stgh"><span class="bno">%s</span><h2>%s</h2>'
                    '<i>%s</i><p class="stgr">%s</p><p>%s</p></div><div class="stgb">'
-                   % (esc(st["range"]), esc(st["cn"]), esc(st["en"]),
+                   % (battr, esc(st["range"]), esc(st["cn"]), esc(st["en"]),
                       esc(st.get("tag") or st["range"]), esc(st["blurb"])))
         for g in st["grades"]:
+            glabel = "学前 K" if g["g"] == "K" else g["g"]
             rows = []
             for it in g["items"]:
                 refs = []
@@ -139,9 +142,20 @@ def path_html(path):
                             % (esc(it["n"]), esc(it["en"]), " ".join(refs)))
             out.append('<div class="gcard"><h3>%s <span class="gage">%s</span><span class="cnum">%d 条</span></h3>'
                        '<ol class="gitems">%s</ol></div>'
-                       % (esc(g["g"]), esc(g["age"]), len(g["items"]), "".join(rows)))
+                       % (esc(glabel), esc(g["age"]), len(g["items"]), "".join(rows)))
         out.append("</div></div>")
     return "".join(out)
+
+
+def band_stats():
+    """每个学段带的条数与挂到的节点数（按 PATH_EN_US 现算，不写死）。"""
+    out = []
+    for key, label, rng, age in LT.EN_BANDS:
+        items = [it for st, g, it in LT.iter_path_items() if st.get("band") == key]
+        nodes = set(r for it in items for r in it["refs"])
+        out.append({"key": key, "label": label, "range": rng, "age": age,
+                    "items": len(items), "nodes": len(nodes)})
+    return out
 
 
 CSS = """
@@ -195,6 +209,27 @@ CSS = """
     body:has(#v-tree:checked) .view[data-v="tree"],
     body:has(#v-zh:checked) .view[data-v="zh"],
     body:has(#v-path:checked) .view[data-v="path"]{display:block}
+  }
+
+  /* 英语阶梯按学段分带（D-839，同 math-taxonomy 的 小学 / 初中 / 高中） */
+  .bandlinks{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;
+    font-size:12.5px;color:var(--muted);margin:0 0 8px}
+  .bandlinks input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+  .bandlinks label{cursor:pointer;color:var(--muted);white-space:nowrap}
+  .bandlinks input:checked + label{color:var(--brand);font-weight:600}
+  .bandlinks input:focus-visible + label{outline:2px solid var(--brand);outline-offset:2px}
+  .bn{display:none}
+  .bn[data-band="all"]{display:block}
+  @supports selector(body:has(*)){
+    body:has(#b-pri:checked) .bn[data-band="all"],
+    body:has(#b-jr:checked) .bn[data-band="all"],
+    body:has(#b-hs:checked) .bn[data-band="all"]{display:none}
+    body:has(#b-pri:checked) .bn[data-band="pri"],
+    body:has(#b-jr:checked) .bn[data-band="jr"],
+    body:has(#b-hs:checked) .bn[data-band="hs"]{display:block}
+    body:has(#b-pri:checked) .view[data-v="path"] .stg:not([data-band="pri"]),
+    body:has(#b-jr:checked) .view[data-v="path"] .stg:not([data-band="jr"]),
+    body:has(#b-hs:checked) .view[data-v="path"] .stg:not([data-band="hs"]){display:none}
   }
 
   .legend{list-style:none;padding:0;margin:0 0 18px;display:flex;flex-wrap:wrap;
@@ -295,12 +330,15 @@ CSS = """
   }
   @media print{
     html,body{background:#fff}
-    .top .right,.toc,.tlinks{display:none}
+    .top .right,.toc,.tlinks,.bandlinks{display:none}
     .bhead,.stgh{position:static}
     .card,.gcard{box-shadow:none;break-inside:avoid}
     .tbl{overflow:visible}
     .cx{font-size:10.4px}
     .cx tr{break-inside:avoid}
+    .view[data-v="path"] .stg{display:grid!important}
+    .bn{display:none!important}
+    .bn[data-band="all"]{display:block!important}
   }
 """
 
@@ -334,7 +372,7 @@ def build_page():
             '<b>中文</b>行与 <b>English</b> 行，右上角标出两语的关系（相通 / 手段不同 / 仅英语有形态 / 仅汉语有形态）。'
             '本页三个视图：<b>七域体系</b>（%d 条双语节点，%d 个子域全部铺满）、'
             '<b>语文课标路径</b>（义教课标 2022 四学段 + 高中课标三类课程，%d 条）与 '
-            '<b>英语 K–12 阶梯</b>（美国 CCSS 语法线，%d 条）。'
+            '<b>英语 K–12 阶梯</b>（美国 CCSS 语法线，%d 条，可按小学（含学前 K）／初中／高中切换）。'
             '每条节点的<b>「建议掌握」「出处」</b>两列由两条路径自动汇总（不手写）：语文取最早出现的学段/任务群，'
             '英语取挂到的 CCSS 年级，未挂到的写「未列」；年级与年龄仍只属于「路径」，不进树的层级。</p>'
             % (c["nodes"], c["filled_subs"], c["zitems"], c["items"]))
@@ -352,11 +390,27 @@ def build_page():
                '的 18 个学习任务群（必修 7 / 选择性必修 9 / 选修 9），共 %d 条；每条后面挂它落在七域树上的节点名。'
                '七域体系里每条节点的「建议掌握」与「出处」就是从这条路径和英语阶梯汇总出来的。</p>\n%s\n</div>'
                % (c["zitems"], path_html(LT.PATH_ZH_CN)))
-    path_view = ('<div class="view" data-v="path">\n<p class="lede">这一份是<b>英语路径</b>，不是另一棵树：'
-                 '英语母语（美国）按 CCSS 语法线从幼儿园排到高中，共 %d 条，每条后面挂它落在七域树上的节点名。'
-                 '拿它可以反推汉语对应——汉语这边无形态的（复数、时态、格、级）标「仅英语有形态」并写明替代手段，'
-                 '两边都教的（病句、标点、修辞）标「相通」或「手段不同」。</p>\n%s\n</div>'
-                 % (c["items"], path_html(LT.PATH_EN_US)))
+    bs = band_stats()
+    bandlinks = ('<div class="bandlinks" role="group" aria-label="英语阶梯按学段看">'
+                 '<span>按学段看：</span>'
+                 '<input type="radio" name="b" id="b-all" checked><label for="b-all">全览（%d 条）</label>'
+                 % c["items"])
+    bandlinks += "".join('<input type="radio" name="b" id="b-%s"><label for="b-%s">%s（%d 条）</label>'
+                         % (b["key"], b["key"], esc(b["label"]), b["items"]) for b in bs)
+    bandlinks += '</div>'
+    all_note = ('<p class="lede bn" data-band="all">这一份是<b>英语路径</b>，不是另一棵树：'
+                '英语母语（美国）按 CCSS 语法线从学前 K 排到高中，共 %d 条，每条后面挂它落在七域树上的节点名。'
+                '上面可按中国学段切着看：<b>小学（含学前 K）</b>／<b>初中</b>／<b>高中</b>（与数学页同学段口径）。'
+                '拿它可以反推汉语对应——汉语这边无形态的（复数、时态、格、级）标「仅英语有形态」并写明替代手段，'
+                '两边都教的（病句、标点、修辞）标「相通」或「手段不同」。</p>' % c["items"])
+    band_notes = []
+    for b in bs:
+        band_notes.append('<p class="lede bn" data-band="%s">这一份只留<b>%s（%s，%s）</b>的英语阶梯——共 '
+                          '<b>%d 条</b>、挂 <b>%d 个节点</b>；按年级从低到高排开，每条后面挂它落在七域树上的节点名。'
+                          '</p>' % (b["key"], esc(b["label"]), esc(b["range"]), esc(b["age"]),
+                                    b["items"], b["nodes"]))
+    path_view = ('<div class="view" data-v="path">\n%s\n%s\n%s\n%s\n</div>'
+                 % (bandlinks, all_note, "".join(band_notes), path_html(LT.PATH_EN_US, use_band=True)))
     return ('<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
             '<title>语言分类体系 · L-001（七域共用 · 双语实现 · 语文课标 + 英语 K–12 双路径）</title>\n<style>\n%s\n%s\n</style>\n</head>\n<body>\n'
