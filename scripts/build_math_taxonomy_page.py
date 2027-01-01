@@ -908,9 +908,21 @@ def _tree_model():
     return blocks, branches, subs, leaves
 
 
-def tree_view_body():
-    """第五视图正文：内联 SVG 树。纵轴 = 建议掌握年龄（3→18），同一条水平带 = 同一档年龄。"""
+def tree_svg(lo_range=None):
+    """画一张成长图 SVG。lo_range=(lo, hi) 时只留年龄下界落在这段的叶（D-826 分龄切换）。"""
     blocks, branches, subs, leaves = _tree_model()
+    if lo_range:
+        lo0, lo1 = lo_range
+        leaves = [lf for lf in leaves if lo0 <= lf["lo"] <= lo1]
+        for sd in subs:
+            sd["leaves"] = [l for l in sd["leaves"] if lo0 <= l["lo"] <= lo1]
+        subs = [sd for sd in subs if sd["leaves"]]
+        for bd in branches:
+            bd["subs"] = [sd for sd in bd["subs"] if sd["leaves"]]
+        branches = [bd for bd in branches if bd["subs"]]
+        for blk in blocks:
+            blk["branches"] = [bd for bd in blk["branches"] if bd["subs"]]
+        blocks = [blk for blk in blocks if blk["branches"]]
     # 纵轴：按年龄下界分带，带内按 块 → 分支 → 子分支 → 原行序 排
     by_age = {}
     for lf in leaves:
@@ -996,15 +1008,37 @@ def tree_view_body():
           % (esc(lf["cn"]), esc(lf["sub"]["cn"]), esc(lf["age"]), _TREE_X["dot"], lf["cy"], c,
              _TREE_X["lf"], lf["cy"] + 4.2, esc(lf["cn"])))
     a("</svg>")
+    return "".join(s), len(leaves)
 
-    h1 = "成长图：%d 个概念按「建议掌握」的年龄从上往下排开" % len(leaves)
+
+# D-826：成长图分龄切换（纯 CSS radio）。键与 BANDS 同口径：all 全龄 / pri 3–11 / jr 12–14 / hs 15–18
+_TREE_SPLIT = (("all", "全龄 3–18 岁", None), ("pri", "小学 3–11 岁", (3, 11)),
+               ("jr", "初中 12–14 岁", (12, 14)), ("hs", "高中 15–18 岁", (15, 18)))
+
+
+def tree_view_body():
+    """第五视图正文：内联 SVG 树。纵轴 = 建议掌握年龄（3→18），同一条水平带 = 同一档年龄。
+    顶上一排「全龄 / 小学 / 初中 / 高中」子切换，四张树按同一生成器筛叶重画，默认全龄。"""
+    panes, meta = [], {}
+    for key, label, rg in _TREE_SPLIT:
+        svg, n = tree_svg(rg)
+        meta[key] = n
+        panes.append('<div class="tgp" data-t="%s">\n<div class="tgwrap">%s</div>\n</div>' % (key, svg))
+    h1 = "成长图：每个概念按「建议掌握」的年龄从上往下排开（全龄 %d 条，可按小学 / 初中 / 高中分龄看）" % meta["all"]
+    sw = ['<div class="tsw" role="tablist" aria-label="成长图年龄段">']
+    for key, label, _rg in _TREE_SPLIT:
+        sw.append('<input type="radio" name="t" id="t-%s"%s><label for="t-%s">%s <i>%d</i></label>'
+                  % (key, " checked" if key == "all" else "", key, label, meta[key]))
+    sw.append("</div>")
     lede = ('<p class="lede">同一张表换一种看法：<b>最左是年龄标尺（3→18 岁），同一个水平带就是同一档年龄</b>；'
             '往右一层层分叉——<b>块 → 分支 → 子分支 → 概念</b>，跟全景版的层级完全一样，只是把概念摆到了它建议掌握的年龄那一行。'
             '所以横向看一条带，是「这一档年龄该懂的全部」；纵向看一列，是一条子分支从几点点长起来的轨迹'
             '（比如算术：3 岁点数 → 6 岁凑十 → 8 岁小数 → 11 岁百分数）。'
             '颜色只区分三个块；幼儿园三行按《3–6 岁儿童学习与发展指南》定档，标「（估）」。'
-            '点鼠标停在概念上有悬停提示（概念 · 子分支 · 年龄）。</p>')
-    return ('%s\n%s\n<div class="tgwrap">%s</div>' % (h1, lede, "".join(s)))
+            '鼠标停在概念上有悬停提示（概念 · 子分支 · 年龄）。'
+            '<b>只想看某一段，点下面那排年龄：小学（3–11 岁）/ 初中（12–14 岁）/ 高中（15–18 岁），'
+            '只留这一段的概念和牵着它们的块与分支。</b></p>')
+    return "%s\n%s\n%s\n%s" % (h1, lede, "".join(sw), "\n".join(panes))
 
 
 VIEW_CSS = """
@@ -1022,6 +1056,23 @@ VIEW_CSS = """
   }
   .tgwrap{max-width:960px;margin:6px 0 22px;padding:6px 0;background:var(--card);
     border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .tsw{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 14px}
+  .tsw input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+  .tsw label{cursor:pointer;font-size:12.5px;color:var(--muted);background:var(--card);
+    border:1px solid var(--line);border-radius:999px;padding:2px 11px;white-space:nowrap}
+  .tsw label i{font-style:normal;font-size:11px;opacity:.75;margin-left:2px}
+  .tsw input:checked + label{color:var(--brand);border-color:var(--brand);font-weight:600}
+  .tsw input:focus-visible + label{outline:2px solid var(--brand);outline-offset:1px}
+  .tgp{display:block}
+  @supports selector(body:has(*)){
+    .tgp{display:none}
+    body:has(#t-all:checked) .tgp[data-t="all"],
+    body:has(#t-pri:checked) .tgp[data-t="pri"],
+    body:has(#t-jr:checked) .tgp[data-t="jr"],
+    body:has(#t-hs:checked) .tgp[data-t="hs"]{display:block}
+  }
+  .tgp .tgwrap{margin-top:0}
+  @media print{.tsw{display:none}}
   .tg{display:block;width:100%;height:auto;font-family:inherit}
   .tg .lf text{fill:#2a2a30}
   .tg .lf:hover text{fill:#000;font-weight:600}
@@ -1071,6 +1122,15 @@ if total != counts["all"][3]:
                      % (counts["pri"][3], counts["jr"][3], counts["hs"][3], total, counts["all"][3]))
 print("小学 %d + 初中 %d + 高中 %d = 全景 %d"
       % (counts["pri"][3], counts["jr"][3], counts["hs"][3], counts["all"][3]))
+
+# 成长图分龄（D-826）：四张树的叶数必须与四张表同口径（全龄 101、小学 38、初中 17、高中 46）
+tree_n = {k: len(re.findall(r'class="lf"', tree_svg(rg)[0])) for k, _l, rg in _TREE_SPLIT}
+print("成长图叶数：" + " / ".join("%s %d" % (k, tree_n[k]) for k in ("all", "pri", "jr", "hs")))
+for k in ("pri", "jr", "hs"):
+    if tree_n[k] != counts[k][3]:
+        raise SystemExit("成长图 %s 叶数 %d 与表格行数 %d 不一致" % (k, tree_n[k], counts[k][3]))
+if tree_n["pri"] + tree_n["jr"] + tree_n["hs"] != tree_n["all"]:
+    raise SystemExit("成长图三段之和不等于全龄：%s" % tree_n)
 
 # 四份视图挤在一个文件里，锚点必须全局唯一、且每个 href 都能落到一个 id 上
 ids = re.findall(r'id="([A-Za-z0-9\-]+)"', html)
