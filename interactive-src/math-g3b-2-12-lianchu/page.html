@@ -43,7 +43,7 @@
 <body>
 <div class="wrap">
  <div class="head"><h1>2.12 用连除解决问题</h1>
- <div class="sub">人教版三年级下册 · 第二单元 除数是一位数的除法（教材第 28–29 页例 8）｜ 60 人平均分成 2 队，每队再平均分成 3 组，求每组多少人。可以先求每队人数，也可以先求总组数，用两种连除思路解决，并用乘法验算。纸面练习保留。</div></div>
+ <div class="sub">人教版三年级下册 · 第二单元 除数是一位数的除法（教材第 28–29 页，例 8 在第 28 页）｜ 60 人平均分成 2 队，每队再平均分成 3 组，求每组多少人。可以先求每队人数，也可以先求总组数，用两种连除思路解决，并用乘法验算。纸面练习保留。</div></div>
  <div class="crumb">配套节页：《2.12 用连除解决问题》（三年级下册） ｜ 练习仍在纸面完成</div>
  <div class="tabs" id="tabs"></div><div id="panels"></div>
  <div class="foot-note">EduAtlas 小学数学 · 三年级下册 · 2.12 连除解决问题（自包含，无外部资源）</div>
@@ -59,7 +59,7 @@ function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/�
 function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
 function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const dis=!!o.dis;const g=el("g",{"data-act":act,style:"cursor:"+(dis?"default":"pointer")},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);if(dis)g.setAttribute("data-dis","1");rc(g,x,y,w,h,9,dis?"#f1f5f9":(on?"#0d9488":"#fff"),dis?"#e2e8f0":(on?"#0d9488":"#5eead4"),1.6);tx(g,x+w/2,y+h/2+(o.fs||14)/2-1,label,{"font-size":o.fs||14,"font-weight":700,fill:dis?"#94a3b8":(on?"#fff":"#0f766e"),"text-anchor":"middle"});return g;}
 const STEPS=[
- {tab:"1 阅读理解",title:"例8 集体舞分组",pill:"读图",desc:"60 人先平均分成 2 队，每队再平均分成 3 组。要求每组有多少人，弄清“人—队—组”的关系。",tips:"连除问题要弄清连续两次平均分，以及每次把谁平均分。",ruleTitle:"数量关系",rule:"60 人 → 平均分成 2 队 → 每队再平均分成 3 组；求每组人数。",scope:"教材第 28–29 页例 8。",cap:["读条件","分 2 队","每队 3 组","提问题"]},
+ {tab:"1 阅读理解",title:"例8 集体舞分组",pill:"读图",desc:"60 人先平均分成 2 队，每队再平均分成 3 组。要求每组有多少人，弄清“人—队—组”的关系。",tips:"连除问题要弄清连续两次平均分，以及每次把谁平均分。",ruleTitle:"数量关系",rule:"60 人 → 平均分成 2 队 → 每队再平均分成 3 组；求每组人数。",scope:"教材第 28 页例 8。",cap:["读条件","分 2 队","每队 3 组","提问题"]},
  {tab:"2 方法一：先求每队",title:"方法一：先求每队多少人",pill:"连除",desc:"先用 60÷2 求每队人数，再用每队人数÷3 求每组人数。",tips:"从“队”入手，连续两次平均分。",ruleTitle:"先求每队",rule:"60÷2＝30（人），30÷3＝10（人）；综合：60÷2÷3＝10（人）。",scope:"教材例 8 第一种解法。",cap:["求每队人数","求每组人数","综合算式"]},
  {tab:"3 方法二：先求总组数",title:"方法二：先求一共多少组",pill:"连除",desc:"先算 2 队一共分成多少组，再用 60÷总组数求每组人数。",tips:"也可以先求“总份数”，再把总人数平均分。",ruleTitle:"先求总组数",rule:"3×2＝6（组），60÷6＝10（人）；综合：60÷（3×2）＝10（人）。",scope:"教材例 8 第二种解法与验算。",cap:["求总组数","求每组人数","综合与验算"]},
  {tab:"4 随堂核对",title:"随堂核对（4 题）",pill:"练习",desc:"完成 4 道小题，答完显示得分与讲解。",tips:"先想每一步把谁平均分，再选算式。",ruleTitle:"核对要点",rule:"连除两种思路：先求每份（每队），或先求总份数（总组数）。",scope:"对应本节例题与做一做，纸面练习保留。",cap:["会选思路","会列算式"]}

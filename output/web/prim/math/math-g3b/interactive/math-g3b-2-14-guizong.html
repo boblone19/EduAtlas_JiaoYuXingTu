@@ -43,7 +43,7 @@
 <body>
 <div class="wrap">
  <div class="head"><h1>2.14 用乘除两步解决问题（先求总量）</h1>
- <div class="sub">人教版三年级下册 · 第二单元 除数是一位数的除法（教材第 32–33 页例 10）｜ 货车每小时 60 千米、3 小时到达 B 城，轿车 2 小时到达。两段路程相同，先乘求总路程，再除求轿车速度（归总问题，先乘后除）。纸面练习保留。</div></div>
+ <div class="sub">人教版三年级下册 · 第二单元 除数是一位数的除法（教材第 32–33 页，例 10 在第 32 页）｜ 货车每小时 60 千米、3 小时到达 B 城，轿车 2 小时到达。两段路程相同，先乘求总路程，再除求轿车速度（归总问题，先乘后除）。纸面练习保留。</div></div>
  <div class="crumb">配套节页：《2.14 用乘除两步计算解决问题（先求总量）》（三年级下册） ｜ 练习仍在纸面完成</div>
  <div class="tabs" id="tabs"></div><div id="panels"></div>
  <div class="foot-note">EduAtlas 小学数学 · 三年级下册 · 2.14 归总问题（自包含，无外部资源）</div>
@@ -59,7 +59,7 @@ function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/�
 function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
 function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const dis=!!o.dis;const g=el("g",{"data-act":act,style:"cursor:"+(dis?"default":"pointer")},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);if(dis)g.setAttribute("data-dis","1");rc(g,x,y,w,h,9,dis?"#f1f5f9":(on?"#0d9488":"#fff"),dis?"#e2e8f0":(on?"#0d9488":"#5eead4"),1.6);tx(g,x+w/2,y+h/2+(o.fs||14)/2-1,label,{"font-size":o.fs||14,"font-weight":700,fill:dis?"#94a3b8":(on?"#fff":"#0f766e"),"text-anchor":"middle"});return g;}
 const STEPS=[
- {tab:"1 读图：路程相同",title:"例10 两车从 A 城到 B 城",pill:"线段图",desc:"货车每小时 60 千米、3 小时到达；轿车 2 小时到达。两辆车走的是同一段路，路程相同。",tips:"画线段图时，两条线段一样长，表示路程相等。",ruleTitle:"关键关系",rule:"货车路程＝轿车路程；货车 60×3，轿车速度未知、时间 2 小时。",scope:"教材第 32–33 页例 10。",cap:["看货车","看轿车","比路程","提问题"]},
+ {tab:"1 读图：路程相同",title:"例10 两车从 A 城到 B 城",pill:"线段图",desc:"货车每小时 60 千米、3 小时到达；轿车 2 小时到达。两辆车走的是同一段路，路程相同。",tips:"画线段图时，两条线段一样长，表示路程相等。",ruleTitle:"关键关系",rule:"货车路程＝轿车路程；货车 60×3，轿车速度未知、时间 2 小时。",scope:"教材第 32 页例 10。",cap:["看货车","看轿车","比路程","提问题"]},
  {tab:"2 先求路程再求速度",title:"先乘后除：求轿车速度",pill:"归总",desc:"先用乘法求 A 城到 B 城的总路程，再把总路程平均分给轿车的 2 小时。",tips:"归总问题：先求总量，再按新的份数平均分。",ruleTitle:"先乘后除",rule:"60×3＝180（千米），180÷2＝90（千米/时）；综合：60×3÷2＝90。",scope:"教材例 10 分析解答。",cap:["求总路程","求轿车速度","综合算式"]},
  {tab:"3 验算与迁移",title:"验算与归总迁移",pill:"验算",desc:"用乘法验算路程相等；再看一道“先求总数、再重新分配”的迁移题。",tips:"验算时让两种走法算出的路程相等。",ruleTitle:"验算与迁移",rule:"90×2＝180＝60×3；投影仪 3×15＝45（台），45÷5＝9（个班）。",scope:"教材回顾反思与做一做。",cap:["乘法验算","路程相等","迁移应用"]},
  {tab:"4 随堂核对",title:"随堂核对（4 题）",pill:"练习",desc:"完成 4 道小题，答完显示得分与讲解。",tips:"先判断是先求总量（归总）还是先求一份（归一）。",ruleTitle:"核对要点",rule:"归总问题先乘求总量，再除求新的每份；归一问题先除求一份，再乘求几份。",scope:"对应本节例题与做一做，纸面练习保留。",cap:["会找总量","会列算式"]}
