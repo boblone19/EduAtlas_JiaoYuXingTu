@@ -98,9 +98,9 @@ STYLE = """
 .lp-links a:hover{text-decoration:underline}
 .lp-text{margin:10px 0 4px;padding:4px 0 8px;border-bottom:1px dashed #d9cdb6}
 .lp-trow{margin:9px 0;text-align:center}
-.lp-tpy{font:400 20px/1.5 "Times New Roman",Georgia,serif;color:#4d6780;letter-spacing:.07em;white-space:nowrap}
+.lp-tpy{font:400 20px/1.5 "Times New Roman",Georgia,serif;color:#4d6780;letter-spacing:.07em;overflow-wrap:anywhere}
 .lp-tzi{font:500 34px/1.55 "KaiTi","STKaiti","SimSun",serif;color:#22313f;letter-spacing:.09em;
-  white-space:nowrap;overflow-wrap:anywhere}
+  overflow-wrap:anywhere}
 .lp-words{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 34px;padding:12px 4px;
   font:500 30px/1.4 "KaiTi","STKaiti","SimSun",serif;color:#22313f;letter-spacing:.06em}
 .lp-chars{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 18px;padding:14px 4px 4px}
@@ -332,7 +332,7 @@ def pinyin_page(p: dict, book_id: str, parent_href: str, addl_href: str | None, 
     return "".join(out)
 
 
-def _text_block(b: dict, e) -> str:
+def _text_block(b: dict, e, book_id: str = "chn-g1a") -> str:
     k = b.get("kind")
     label = f'<div class="lp-blabel">{e(b["label"])}</div>' if b.get("label") else ""
     if k == "lines":
@@ -358,11 +358,11 @@ def _text_block(b: dict, e) -> str:
     if k == "words_note":
         return f'<div class="lp-blk">{label}<div class="lp-note">{e(b["text"])}</div></div>'
     if k in ("ex", "figs", "bank"):
-        return _train_block(b, e)
+        return _train_block(b, e, book_id)
     return _pinyin_block(b, e)
 
 
-def _train_block(b: dict, e) -> str:
+def _train_block(b: dict, e, book_id: str = "chn-g1a") -> str:
     """旧版训练页块：题号题面、图组、词卡、对比串、书写格。"""
     def figs_html(figs, cols=3):
         if not figs:
@@ -370,7 +370,7 @@ def _train_block(b: dict, e) -> str:
         cells = []
         for i, f in enumerate(figs):
             rel = f.get("img") or ""
-            w, h = _img_size(rel, "chn-g1a")
+            w, h = _img_size(rel, book_id)
             wh = f' width="{w}" height="{h}"' if w and h else ""
             lazy = ' loading="lazy"' if i else ""
             cap = f'<figcaption>{e(f["caption"])}</figcaption>' if f.get("caption") else ""
@@ -464,7 +464,7 @@ def text_page(p: dict, book_id: str, parent_href: str, addl_href: str | None, ad
                 f'<div class="lp-hero"><img src="{e(hero["img"])}" alt="{e(hero.get("alt") or "")}"{wh}></div>'
             )
         for b in part.get("blocks") or []:
-            out.append(_text_block(b, e))
+            out.append(_text_block(b, e, book_id))
     links = []
     if parent_href:
         links.append(f'<a href="{e(parent_href)}">对照现行教材 {e(p.get("parent") or "")} →</a>')
