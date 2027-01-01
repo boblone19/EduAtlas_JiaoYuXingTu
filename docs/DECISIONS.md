@@ -20033,3 +20033,21 @@ D-789 只清了 `marble-hs.html` 一页。同族另外五页仍把「上游 / �
 读数：页面 377,674 字节（+58 KB）；成长图叶数 all 101 / pri 38 / jr 17 / hs 46；id 唯一 78、页内 href 49 全落点；`check()` 0 错；推荐书 32 行不变。目检四份抽页（全龄 / 小学 / 初中 / 高中）均无叠字。
 
 **该推翻的情形**：用户要求「小学版 / 初中版 / 高中版」表格视图也改画树（现在是表）；要求叶节点点击跳回表格行（需 JS）。
+
+## D-827 g4b 1.3/1.4 页图归位：p10 整页图从 1.3 移到 1.4，1.4 收录 p10–12（2027-01-01）
+
+承接 D-824 登记待办，用户确认执行「最小手术式归位」：p10 整页图（例 5 租船，对应互动课件 `1-4-best-plan`）从 1.3「括号」移到 1.4「解决问题」；D-824 的节 meta 口径「本页实际收录图页范围」不变。
+
+数据层与图片：
+- `data/sections/math-g4b.json`：1.3 blocks 只留 p9 图 + 互动；meta/footer 改「教材第 9 页」。1.4 blocks 改为 p10 / p11 / p12 三图 + addl + 互动；meta/footer 改「教材第 10–12 页」。
+- `data/sections/math-g4b.crops.json`：page10 → section 1.4、out `math-g4b-1-4-1.png`；page11 → `math-g4b-1-4-2.png`；page12 → `math-g4b-1-4-3.png`。
+- 随册 WebP 文件名三轮换：`math-g4b-1-3-2`→`1-4-1`、原 `1-4-1`→`1-4-2`、原 `1-4-2`→`1-4-3`（内容仍是 p10 / p11 / p12）。
+- `data/derived/math/math-g4b/pages_text.json`：figs 键同步轮换（`1-3-2`→`1-4-1`、`1-4-1`→`1-4-2`、`1-4-2`→`1-4-3`），印刷页 10/11/12 文本层不变，后续重注按 src 文件名可命中。
+- `scripts/gen_g4b_pages.py` PLAN 同步：1.3=(14,14)、1.4=(15,17)；`gen_section_links.py math-g4b` 刷新 `section_links.json`：1.3 pages [9,9]、1.4 pages [10,12]。
+
+页面层（不重跑 section_page 全页重建，避免丢透明文本层与新增 CSS/JS）：对旧 1.3 / 1.4 做定向最小替换。
+- 1.3：删 p10 figure+figcap；互动条副标改「对应教材 p9 · 例4」；sec-meta/page-note/侧栏改 p9。
+- 1.4：首图位插入 p10（eager，带原透明文本层），原 p11/p12 顺移为 `1-4-2`（补 `loading="lazy"`）/`1-4-3`；底部 `widget-card` 大卡经 `iv_drawer_batch.py --anchors` 改为 p10 后就近条「对应教材 p10–12 · 例5」；sec-meta/page-note/侧栏改 p10–12。
+- 1-1 / 1-2 侧栏同步 1.3=p9、1.4=p10–12。
+
+校验：全 g4b HTML 旧串 `p9–10`/`p11–12`/`第 9–10 页`/`第 11–12 页` 与旧图名零残留；1.3 结构为 p9 单图 + 就近条，1.4 结构为 p10(eager)/p11(lazy)/p12(lazy) + p10 后就近条 + addl 卡、无底部互动大卡；CSS/JS 未新增改动；`check_section_links.py math-g4b` 11 单元/27 节/0 错 0 警告；`git diff --check` 无空白错误。
