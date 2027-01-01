@@ -59,8 +59,8 @@ function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/�
 function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
 function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const dis=!!o.dis;const g=el("g",{"data-act":act,style:"cursor:"+(dis?"default":"pointer")},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);if(dis)g.setAttribute("data-dis","1");rc(g,x,y,w,h,9,dis?"#f1f5f9":(on?"#0d9488":"#fff"),dis?"#e2e8f0":(on?"#0d9488":"#5eead4"),1.6);tx(g,x+w/2,y+h/2+(o.fs||14)/2-1,label,{"font-size":o.fs||14,"font-weight":700,fill:dis?"#94a3b8":(on?"#fff":"#0f766e"),"text-anchor":"middle"});return g;}
 const STEPS=[
- {tab:"1 想口诀试商",title:"43 ÷ 7 商几？",pill:"算理",desc:"找 7 和几相乘的积，最接近 43 又小于 43。",tips:"求商就是找被除数里最多有几个除数。",ruleTitle:"试商方法",rule:"用乘法口诀找“最接近被除数、又不超过它”的积，对应的数就是商。",scope:"教材第 15 页例。",cap:["看算式","比口诀","定商余"]},
- {tab:"2 余数要比除数小",title:"试商后检查余数",pill:"检查",desc:"余数必须比除数小；余数比除数大，说明商试小了，要调大。",tips:"43÷7=6……1，1＜7。",ruleTitle:"余数规则",rule:"余数＜除数；若余数≥除数，说明还能再分一份，商偏小。",scope:"教材“试一试”与观察框。",cap:["看错例","找原因","调商"]},
+ {tab:"1 想口诀试商",title:"43 ÷ 7 商几？",pill:"算理",desc:"找 7 和几相乘的积，最接近 43 又小于 43。",tips:"求商就是找被除数里最多有几个除数。",ruleTitle:"试商方法",rule:"用乘法口诀找“最接近被除数、又不超过它”的积，对应的数就是商。",scope:"对应教材第 15 页例 4。",cap:["看算式","比口诀","定商余"]},
+ {tab:"2 余数要比除数小",title:"试商后检查余数",pill:"检查",desc:"余数必须比除数小；余数比除数大，说明商试小了，要调大。",tips:"43÷7=6……1，1＜7。",ruleTitle:"余数规则",rule:"余数＜除数；若余数≥除数，说明还能再分一份，商偏小。",scope:"对应教材第 15 页例 4 与“注意”。",cap:["看错例","找原因","调商"]},
  {tab:"3 最大能填几",title:"括号里最大能填几",pill:"迁移",desc:"（　）×6＜57，也是试商：找最大的乘数，使积小于 57。",tips:"6×9=54＜57，6×10=60＞57。",ruleTitle:"最大填几",rule:"用口诀找满足不等式的最大数；再大 1 就超过右边的数。",scope:"教材练习与观察框。",cap:["试9","试10","定最大"]},
  {tab:"4 随堂核对",title:"随堂核对（4 题）",pill:"练习",desc:"完成 4 道小题，答完显示得分与讲解。",tips:"想口诀、比余数。",ruleTitle:"核对要点",rule:"会试商、会检查余数、会填最大数。",scope:"课件内核对，纸面练一练保留。",cap:["会试商","会检查"]}
 ];

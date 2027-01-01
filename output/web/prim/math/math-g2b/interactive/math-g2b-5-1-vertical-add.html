@@ -60,7 +60,7 @@ function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/�
 function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
 function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const dis=!!o.dis;const g=el("g",{"data-act":act,style:"cursor:"+(dis?"default":"pointer")},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);if(dis)g.setAttribute("data-dis","1");rc(g,x,y,w,h,9,dis?"#f1f5f9":(on?"#0d9488":"#fff"),dis?"#e2e8f0":(on?"#0d9488":"#5eead4"),1.6);tx(g,x+w/2,y+h/2+(o.fs||14)/2-1,label,{"font-size":o.fs||14,"font-weight":700,fill:dis?"#94a3b8":(on?"#fff":"#0f766e"),"text-anchor":"middle"});return g;}
 const STEPS=[
- {tab:"1 271+31",title:"271 + 31：十位满十进一",pill:"列竖式",desc:"相同数位对齐，从个位加起，看十位怎样进位。",tips:"十位 7+3=10，写 0 向百位进 1。",ruleTitle:"满十进一",rule:"个位 1+1=2；十位 7+3=10，写 0 进 1；百位 2+1=3，得 302。",scope:"对应教材第 64 页第（1）题。",cap:["对齐","个位","十位进 1","百位"]},
+ {tab:"1 271+31",title:"271 + 31：十位满十进一",pill:"列竖式",desc:"相同数位对齐，从个位加起，看十位怎样进位。",tips:"十位 7+3=10，写 0 向百位进 1。",ruleTitle:"满十进一",rule:"个位 1+1=2；十位 7+3=10，写 0 进 1；百位 2+1=3，得 302。",scope:"对应教材第 64 页例 1。",cap:["对齐","个位","十位进 1","百位"]},
  {tab:"2 271+903",title:"271 + 903：百位向千位进一",pill:"试一试",desc:"百位 2+9=11，又要向千位进 1。",tips:"哪一位满十，就向前一位进 1。",ruleTitle:"连续进位",rule:"个位 4、十位 7；百位 2+9=11，写 1 向千位进 1；千位得 1，结果 1174。",scope:"对应教材第 64 页试一试。",cap:["个位","十位","百位进千","千位"]},
  {tab:"3 为什么对齐",title:"为什么相同数位要对齐",pill:"想一想",desc:"点两种摆法，看相同计数单位怎样相加。",tips:"对齐是为了把相同计数单位的个数相加。",ruleTitle:"数位对齐",rule:"个对个、十对十、百对百；3 个十不能和 2 个百直接相加。",scope:"对应教材第 64 页想一想。",cap:["正确对齐","错位对比"]},
  {tab:"4 随堂核对",title:"随堂核对（4 题）",pill:"练习",desc:"完成 4 道小题，答完显示得分与讲解。",tips:"对齐、从个位加起、满十进一。",ruleTitle:"核对要点",rule:"竖式结果、进位与法则。",scope:"对应本节日，纸面练习保留。",cap:["会笔算","会进位"]}

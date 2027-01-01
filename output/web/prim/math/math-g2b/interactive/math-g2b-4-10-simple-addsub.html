@@ -60,9 +60,9 @@ function wrap(s,m,z){const tk=s.match(/[0-9A-Za-z⅓]+(?:[.．\-+×÷=^°′%/�
 function wt(p,s,x,y,m,lh,z,f){let yy=y;wrap(s,m,z).forEach(l=>{tx(p,x,yy,l,{"font-size":z,fill:f});yy+=lh;});return yy;}
 function btn(p,x,y,w,h,label,act,val,on,o){o=o||{};const dis=!!o.dis;const g=el("g",{"data-act":act,style:"cursor:"+(dis?"default":"pointer")},p);if(val!==undefined&&val!==null)g.setAttribute("data-val",val);if(dis)g.setAttribute("data-dis","1");rc(g,x,y,w,h,9,dis?"#f1f5f9":(on?"#0d9488":"#fff"),dis?"#e2e8f0":(on?"#0d9488":"#5eead4"),1.6);tx(g,x+w/2,y+h/2+(o.fs||14)/2-1,label,{"font-size":o.fs||14,"font-weight":700,fill:dis?"#94a3b8":(on?"#fff":"#0f766e"),"text-anchor":"middle"});return g;}
 const STEPS=[
- {tab:"1 整千加减",title:"整千数相加减",pill:"数一数",desc:"电视 1000 元、冰箱 2000 元，按「几个千」来想。",tips:"整千数相加减，看成几个千相加减。",ruleTitle:"按千计数",rule:"1 个千 + 2 个千 = 3 个千，1000+2000=3000；2 个千 − 1 个千 = 1 个千。",scope:"对应教材第 57 页第 11 题。",cap:["看几个千","合并 / 拿走","得结果"]},
- {tab:"2 整十加减",title:"整十数相加：80+50",pill:"捆一捆",desc:"8 个十加 5 个十是 13 个十，满 10 个十换成 1 个百。",tips:"13 个十就是 130；减法是它的逆运算。",ruleTitle:"按十计数",rule:"80+50：8 个十 + 5 个十 = 13 个十 = 130；130−50=80。",scope:"对应教材第 57 页第 12 题（1）。",cap:["8 个十 + 5 个十","合成 13 个十","10 个十换 1 个百","得 130"]},
- {tab:"3 整百加减",title:"整百数相加：900+600",pill:"板一板",desc:"9 个百加 6 个百是 15 个百，满 10 个百换成 1 个千。",tips:"15 个百就是 1500；1500−600=900。",ruleTitle:"按百计数",rule:"900+600：9 个百 + 6 个百 = 15 个百 = 1500；1500−600=900。",scope:"对应教材第 57 页第 12 题（2）。",cap:["9 个百 + 6 个百","合成 15 个百","10 个百换 1 个千","得 1500"]},
+ {tab:"1 整千加减",title:"整千数相加减",pill:"数一数",desc:"电视 1000 元、冰箱 2000 元，按「几个千」来想。",tips:"整千数相加减，看成几个千相加减。",ruleTitle:"按千计数",rule:"1 个千 + 2 个千 = 3 个千，1000+2000=3000；2 个千 − 1 个千 = 1 个千。",scope:"对应教材第 57 页例 11。",cap:["看几个千","合并 / 拿走","得结果"]},
+ {tab:"2 整十加减",title:"整十数相加：80+50",pill:"捆一捆",desc:"8 个十加 5 个十是 13 个十，满 10 个十换成 1 个百。",tips:"13 个十就是 130；减法是它的逆运算。",ruleTitle:"按十计数",rule:"80+50：8 个十 + 5 个十 = 13 个十 = 130；130−50=80。",scope:"对应教材第 57 页例 12（1）。",cap:["8 个十 + 5 个十","合成 13 个十","10 个十换 1 个百","得 130"]},
+ {tab:"3 整百加减",title:"整百数相加：900+600",pill:"板一板",desc:"9 个百加 6 个百是 15 个百，满 10 个百换成 1 个千。",tips:"15 个百就是 1500；1500−600=900。",ruleTitle:"按百计数",rule:"900+600：9 个百 + 6 个百 = 15 个百 = 1500；1500−600=900。",scope:"对应教材第 57 页例 12（2）。",cap:["9 个百 + 6 个百","合成 15 个百","10 个百换 1 个千","得 1500"]},
  {tab:"4 随堂核对",title:"随堂核对（4 题）",pill:"练习",desc:"完成 4 道小题，答完显示得分与讲解。",tips:"先把数看成几个千、百、十，再相加减。",ruleTitle:"核对要点",rule:"整千、整百、整十的口算。",scope:"对应教材第 57 页做一做，纸面练习保留。",cap:["会按单位算","会口算"]}
 ];
 const QUIZ=[
