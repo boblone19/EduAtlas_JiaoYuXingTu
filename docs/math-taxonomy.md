@@ -492,3 +492,7 @@ Marble 原表（`data/cache/marble/topics.json`）只有一层：12 个平级 do
 `lab()` 对 ≥10 年级会越界（现在数学侧不走 `lab()`，接英语/语文高中时才会踩到）。
 ② `build_concepts` 的 `book_grade_sem` 只认 `x-g\d(a|b)`，`math-a-g1a` 这种册号匹配不上，
 所以高中册的 grade 一律从 `knowledge_index.json` 里读，不从册号推。
+
+## 第五视图「成长图」（D-825，2027-01-01）
+
+同一页 `output/web/math-taxonomy.html` 的第五个 radio 视图 `data-v="tree"`：内联 SVG 树，纵轴 = 建议掌握年龄（3→18，15 个带，带内按 块→分支→子分支→行序），横轴 = 块→分支→子分支→概念 四列（`_TREE_X` 128/254/370，叶点 462、叶名 472；`_TREE_W=690`）。父节点取子节点均值后按列 `_relax()` 错开（`_TREE_H` 26/24/22 + 4~6），避免 15–16 岁密集带叠字。零 JS、可打印；叶节点 `<title>` 悬停显示「概念 · 子分支 · 年龄」。渲染函数 `_tree_model()` / `tree_view_body()` / `_relax()`。

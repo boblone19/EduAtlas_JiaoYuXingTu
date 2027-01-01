@@ -852,12 +852,159 @@ def render(band):
 def switcher():
     """页首视图开关：单选按钮 + label，零 JS；靠 :has() 切 .view 显隐。"""
     h = ['<div class="tlinks">']
-    for key, label in (("all", "全景"), ("pri", "小学版"), ("jr", "初中版"), ("hs", "高中版")):
+    for key, label in (("all", "全景"), ("tree", "成长图"), ("pri", "小学版"), ("jr", "初中版"), ("hs", "高中版")):
         h.append('<input type="radio" name="v" id="v-%s"%s><label class="back" for="v-%s">%s</label>'
                  % (key, " checked" if key == "all" else "", key, label))
     h.append('<a class="back" href="marble.html">← 回数学总览</a>')
     h.append("</div>")
     return "".join(h)
+
+
+# ── 第五视图「成长图」（D-806）：横轴是树的层级，纵轴是年龄 ──────────────────────
+# 只读 BLOCKS 已有的名字与每行 age，不新增数据字段。布局完全确定（无随机、无 JS），
+# 同一份数据每次出同一张图，便于截图比对与打印。
+_TREE_COL = ("#8a6a3b", "#2f5f8f", "#3c7a6b")   # 块一 / 块二 / 块三：连线与节点同色系
+_TREE_W = 690
+_TREE_LH = 24
+_TREE_GAP = 16
+_TREE_X = {"blk": 128, "br": 254, "sub": 370, "dot": 462, "lf": 472}
+_TREE_WD = {"blk": 112, "br": 104, "sub": 78}
+_TREE_H = {"blk": 26, "br": 24, "sub": 22}
+
+
+def _relax(items, gap):
+    """同列节点按高度排序后错开（均值会让 15–16 岁那几个挨成叠字）；只往下推，顺序不动。"""
+    items.sort(key=lambda d: d["cy"])
+    for k in range(1, len(items)):
+        if items[k]["cy"] < items[k - 1]["cy"] + gap:
+            items[k]["cy"] = items[k - 1]["cy"] + gap
+
+
+def _tree_model():
+    """把 101 行摊平成一棵树：块 → 分支 → 子分支 → 概念，每行只带 age。"""
+    blocks, branches, subs, leaves = [], [], [], []
+    for bi, b in enumerate(BLOCKS):
+        blk = {"cn": b["cn"], "bi": bi, "branches": []}
+        blocks.append(blk)
+        brs = b.get("branches") or []
+        seq = [(bri, br) for bri, br in enumerate(brs)] if brs else []
+        for bri, br in seq:
+            brd = {"cn": br["cn"], "bi": bi, "bri": bri, "subs": []}
+            branches.append(brd)
+            blk["branches"].append(brd)
+            for si, s in enumerate(br.get("subs") or []):
+                sd = {"cn": s["cn"], "bi": bi, "bri": bri, "si": si, "leaves": []}
+                subs.append(sd)
+                brd["subs"].append(sd)
+                for idx, r in enumerate(s.get("concepts") or []):
+                    m = r[3] if len(r) > 3 else {}
+                    lo = row_lo(m)
+                    if lo is None:
+                        continue
+                    lf = {"cn": r[0], "bi": bi, "bri": bri, "si": si, "lo": lo, "age": (m.get("age") or "").strip(),
+                          "est": (m.get("age_src") or "") == "est", "idx": idx, "sub": sd}
+                    leaves.append(lf)
+                    sd["leaves"].append(lf)
+    return blocks, branches, subs, leaves
+
+
+def tree_view_body():
+    """第五视图正文：内联 SVG 树。纵轴 = 建议掌握年龄（3→18），同一条水平带 = 同一档年龄。"""
+    blocks, branches, subs, leaves = _tree_model()
+    # 纵轴：按年龄下界分带，带内按 块 → 分支 → 子分支 → 原行序 排
+    by_age = {}
+    for lf in leaves:
+        by_age.setdefault(lf["lo"], []).append(lf)
+    bands, y = [], 46.0
+    for lo in sorted(by_age):
+        items = sorted(by_age[lo], key=lambda x: (x["bi"], x["bri"], x["si"], x["idx"]))
+        y0 = y
+        for lf in items:
+            lf["cy"] = y + _TREE_LH / 2.0
+            y += _TREE_LH
+        bands.append({"lo": lo, "y0": y0, "y1": y, "age": items[0]["age"], "est": items[0]["est"]})
+        y += _TREE_GAP
+    H = int(y + 14)
+    # 父节点摆在子节点的中位高度上，再按列错开（不重叠）
+    for sd in subs:
+        sd["cy"] = sum(l["cy"] for l in sd["leaves"]) / len(sd["leaves"])
+    _relax(subs, _TREE_H["sub"] + 4)
+    for bd in branches:
+        bd["cy"] = sum(s["cy"] for s in bd["subs"]) / len(bd["subs"])
+    _relax(branches, _TREE_H["br"] + 5)
+    for blk in blocks:
+        blk["cy"] = sum(b["cy"] for b in blk["branches"]) / len(blk["branches"])
+    _relax(blocks, _TREE_H["blk"] + 6)
+
+    s = []
+    a = s.append
+    a('<svg class="tg" viewBox="0 0 %d %d" role="img" aria-label="按年龄排开的数学概念树">' % (_TREE_W, H))
+    # 年龄带底纹 + 左标尺
+    for k, bd in enumerate(bands):
+        if k % 2 == 0:
+            a('<rect x="0" y="%.1f" width="%d" height="%.1f" fill="#f4f5f8"/>' % (bd["y0"] - 4, _TREE_W, bd["y1"] - bd["y0"] + 4))
+        cn, gen, _lo = MT.age_grade(bd["age"])
+        ym = (bd["y0"] + bd["y1"]) / 2.0
+        a('<text x="110" y="%.1f" text-anchor="end" font-size="11.5" font-weight="600" fill="#1b1b1f">%s 岁%s</text>'
+          % (ym - 5, esc(bd["age"]), "（估）" if bd["est"] else ""))
+        a('<text x="110" y="%.1f" text-anchor="end" font-size="9.6" fill="#8a8a92">%s%s · %s</text>'
+          % (ym + 8, "≈ " if bd["est"] else "", esc(cn), esc(gen)))
+    a('<line x1="118" y1="42" x2="118" y2="%d" stroke="#d9dbe2" stroke-width="1"/>' % (H - 10))
+    # 表头
+    for txt, x in (("年龄", 110), ("块", _TREE_X["blk"]), ("分支", _TREE_X["br"]),
+                   ("子分支", _TREE_X["sub"]), ("概念（%d 条）" % len(leaves), _TREE_X["lf"])):
+        a('<text x="%d" y="28" font-size="10.4" letter-spacing=".06em" fill="#8a8a92"%s>%s</text>'
+          % (x, ' text-anchor="end"' if x == 110 else "", txt))
+    a('<line x1="0" y1="38" x2="%d" y2="38" stroke="#e4e5e9" stroke-width="1"/>' % _TREE_W)
+    # 连线：块 → 分支 → 子分支 → 概念（贝塞尔，画在节点底下）
+    def edge(x1, y1, x2, y2, col, op):
+        mx = (x1 + x2) / 2.0
+        a('<path d="M%.1f %.1f C%.1f %.1f %.1f %.1f %.1f %.1f" fill="none" stroke="%s" stroke-width="1.1" stroke-opacity="%s"/>'
+          % (x1, y1, mx, y1, mx, y2, x2, y2, col, op))
+    for blk in blocks:
+        c = _TREE_COL[blk["bi"] % 3]
+        for bd in blk["branches"]:
+            edge(_TREE_X["blk"] + _TREE_WD["blk"], blk["cy"], _TREE_X["br"], bd["cy"], c, ".55")
+            for sd in bd["subs"]:
+                edge(_TREE_X["br"] + _TREE_WD["br"], bd["cy"], _TREE_X["sub"], sd["cy"], c, ".42")
+                for lf in sd["leaves"]:
+                    edge(_TREE_X["sub"] + _TREE_WD["sub"], sd["cy"], _TREE_X["dot"] - 5, lf["cy"], c, ".28")
+    # 节点：块 / 分支（淡底描边）/ 子分支（白底描边）
+    for blk in blocks:
+        c = _TREE_COL[blk["bi"] % 3]
+        a('<g class="tn"><rect x="%d" y="%.1f" width="%d" height="%d" rx="6" fill="%s"/>'
+          '<text x="%d" y="%.1f" text-anchor="middle" font-size="11.2" font-weight="600" fill="#fff">%s</text></g>'
+          % (_TREE_X["blk"], blk["cy"] - _TREE_H["blk"] / 2.0, _TREE_WD["blk"], _TREE_H["blk"], c,
+             _TREE_X["blk"] + _TREE_WD["blk"] / 2, blk["cy"] + 4.0, esc(blk["cn"])))
+    for bd in branches:
+        c = _TREE_COL[bd["bi"] % 3]
+        a('<g class="tn"><rect x="%d" y="%.1f" width="%d" height="%d" rx="5" fill="%s" fill-opacity=".16" stroke="%s" stroke-opacity=".55"/>'
+          '<text x="%d" y="%.1f" text-anchor="middle" font-size="11" fill="#1b1b1f">%s</text></g>'
+          % (_TREE_X["br"], bd["cy"] - _TREE_H["br"] / 2.0, _TREE_WD["br"], _TREE_H["br"], c, c,
+             _TREE_X["br"] + _TREE_WD["br"] / 2, bd["cy"] + 3.9, esc(bd["cn"])))
+    for sd in subs:
+        c = _TREE_COL[sd["bi"] % 3]
+        a('<g class="tn"><rect x="%d" y="%.1f" width="%d" height="%d" rx="5" fill="#fff" stroke="%s" stroke-opacity=".45"/>'
+          '<text x="%d" y="%.1f" text-anchor="middle" font-size="10.8" fill="#3a3a42">%s</text></g>'
+          % (_TREE_X["sub"], sd["cy"] - _TREE_H["sub"] / 2.0, _TREE_WD["sub"], _TREE_H["sub"], c,
+             _TREE_X["sub"] + _TREE_WD["sub"] / 2, sd["cy"] + 3.8, esc(sd["cn"])))
+    # 叶：圆点 + 概念名（悬停加下划线；打印保持黑字）
+    for lf in leaves:
+        c = _TREE_COL[lf["bi"] % 3]
+        a('<g class="lf"><title>%s · %s · %s 岁</title><circle cx="%d" cy="%.1f" r="2.8" fill="%s"/>'
+          '<text x="%d" y="%.1f" font-size="12" fill="#2a2a30">%s</text></g>'
+          % (esc(lf["cn"]), esc(lf["sub"]["cn"]), esc(lf["age"]), _TREE_X["dot"], lf["cy"], c,
+             _TREE_X["lf"], lf["cy"] + 4.2, esc(lf["cn"])))
+    a("</svg>")
+
+    h1 = "成长图：%d 个概念按「建议掌握」的年龄从上往下排开" % len(leaves)
+    lede = ('<p class="lede">同一张表换一种看法：<b>最左是年龄标尺（3→18 岁），同一个水平带就是同一档年龄</b>；'
+            '往右一层层分叉——<b>块 → 分支 → 子分支 → 概念</b>，跟全景版的层级完全一样，只是把概念摆到了它建议掌握的年龄那一行。'
+            '所以横向看一条带，是「这一档年龄该懂的全部」；纵向看一列，是一条子分支从几点点长起来的轨迹'
+            '（比如算术：3 岁点数 → 6 岁凑十 → 8 岁小数 → 11 岁百分数）。'
+            '颜色只区分三个块；幼儿园三行按《3–6 岁儿童学习与发展指南》定档，标「（估）」。'
+            '点鼠标停在概念上有悬停提示（概念 · 子分支 · 年龄）。</p>')
+    return ('%s\n%s\n<div class="tgwrap">%s</div>' % (h1, lede, "".join(s)))
 
 
 VIEW_CSS = """
@@ -868,10 +1015,17 @@ VIEW_CSS = """
   @supports selector(body:has(*)){
     .view{display:none}
     body:has(#v-all:checked) .view[data-v="all"],
+    body:has(#v-tree:checked) .view[data-v="tree"],
     body:has(#v-pri:checked) .view[data-v="pri"],
     body:has(#v-jr:checked) .view[data-v="jr"],
     body:has(#v-hs:checked) .view[data-v="hs"]{display:block}
-  }"""
+  }
+  .tgwrap{max-width:960px;margin:6px 0 22px;padding:6px 0;background:var(--card);
+    border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .tg{display:block;width:100%;height:auto;font-family:inherit}
+  .tg .lf text{fill:#2a2a30}
+  .tg .lf:hover text{fill:#000;font-weight:600}
+  .tg .tn text{pointer-events:none}"""
 
 
 def split_parts(html):
@@ -893,6 +1047,7 @@ def build_page():
         if band == "all":
             footer = foot
         views.append('<div class="view" data-v="%s">\n%s\n</div>' % (band, body))
+    views.append('<div class="view" data-v="tree">\n%s\n</div>' % tree_view_body())
     return ('<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
             "<title>%s</title>\n<style>\n%s%s\n</style>\n</head>\n<body>\n"
@@ -905,7 +1060,7 @@ os.makedirs(os.path.dirname(OUT), exist_ok=True)
 html = build_page()
 open(OUT, "w", encoding="utf-8", newline="\n").write(html)
 counts = {b: view_counts(b) for b in ("all", "pri", "jr", "hs")}
-print("写出 %s（%d 字节）· 一个文件四个视图" % (OUT, len(html.encode("utf-8"))))
+print("写出 %s（%d 字节）· 一个文件五个视图" % (OUT, len(html.encode("utf-8"))))
 for b in ("all", "pri", "jr", "hs"):
     print("  %-3s 概念行 %d / 子分支 %d / 分支 %d / 结构位 %d"
           % (b, counts[b][3], counts[b][1], counts[b][0], counts[b][2]))
