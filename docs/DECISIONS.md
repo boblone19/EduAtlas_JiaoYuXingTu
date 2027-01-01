@@ -20080,3 +20080,15 @@ D-789 只清了 `marble-hs.html` 一页。同族另外五页仍把「上游 / �
 - 撤下 7 页：`data/knowledge/chn-g1b/legacy_pages.json` 清空 pages（保留说明），重建 sections/toc/单元页后删除 7 个旧 HTML 与 20 张旧版重绘 WebP；`data/sections/chn-g1b.json` 无 90年代旧版残留。
 - 新口径：同文同课不再做旧版全文页；只收现行没有或明显简略的增量——C 类旧版独有选读（附录 9.4 起）、E 类旧版基础训练/说话写话（按知识点挂现行课时或语文园地）；B 类须逐句核对确有补充才落页，小差异只在主课内做“旧版异文”小折叠。
 - `docs/prim-chn-g1b-legacy-map.md` 已标记 7 页撤下与新口径；仅动 chn-g1b 范围。
+
+## D-831 数学内容拓展练习纸换冷纸皮肤：addl-print-math.css 追加式覆盖（2027-01-01）
+
+承接：用户看 `math-g1b/addl-print.html` 时指出「风格色彩和主页不匹配」。查：`web/templates/addl-print.css` 的 `:root` 还是 D-719 冷纸之前的暖皮——页面底米黄 `#f0ece4`、工具栏奶油 `#fbf7ef`、品牌棕橙 `#b4691f`、墨 `#1f1b16`、卡底 `#fcfaf6`、答题格线暖褐 `#cbb894`，整页楷体；首页与数学节页是冷纸 `#f6f6f8` + 白卡 + 墨 `#1b1b1f` + 线 `#e3e3e8` + 数学蓝 `#1e63b0`（deep `#0a4f92`、soft `#eaf2fb`、line `#c9dcf2`）+ 雅黑标题。旧的暖皮数学页一直没换过来。用户拍板按推荐方案做，正文字体选 A（标题 / 控件雅黑，题目正文留楷体）。
+
+- 新增 `web/templates/addl-print-math.css`：只覆盖颜色与标题字体，结构与答题区完全沿用 `addl-print.css`；`scripts/build_addl_print.py` 在 `subject == "math"` 时把这份文件追加在共享 CSS 之后（与 `addl-print-chn.css` 同一个钩子：语文不读这份、数学不读语文那份），`--paper` 仍是白纸（打印不变），屏幕底 `#f6f6f8`。
+- 换掉的：`--ink` `#1b1b1f`、`--ink-2` `#3f4048`、`--muted` `#6a6a72`、`--line` `#e3e3e8`、`--line-2` `#eef0f2`、`--brand` `#1e63b0`、`--bar` `#f4f6f9`；方法条 / 引文块 / 例句换淡蓝卡（`#f5f9fc` / `#f7f9fb`，左边线数学蓝）；答题虚线框与「我的笔记」横线换浅蓝（`#c9dcf2` / `#e9f1f9`）；封面说明框 `#f7f9fb`；工具栏按钮 / hover `#1e63b0` / `#185594`；答案正解换 tokens `--ok #16794f`；封面目录暖灰列换中性灰 `#6a6a72` / `#9a9aa2`；纸张阴影收到 `rgba(0,0,0,.06)`。
+- 不换的：金色星级 `#c98a2b`（首页写明「金色只留给内容拓展」，「容易错的地方」暖卡同组换成 gold-soft `#fdf8ee` / gold-line `#e3c489`）；正文仍楷体（题干、方法、选项、答案行都不动字体，折行零变化）。
+- 标题 / 控件改雅黑的选择器：`.cover .kicker, .cover h1, .lec-head h2, .part, .ans h3, .bar, .bar .toc a`。
+- 范围与产物：只重建数学 12 册 `output/web/prim/math/math-g*/addl-print.html`（顺带把其余 11 册没跟上的 D-828 模板 + payload 一起刷新）；语文、网页端数学页、单元页、节页一律不动。
+- 验收：12 册 × 三模式（q / n / b）Chrome headless 打印页数改前改后逐一比对，`before.json` vs `after.json` 零差异（全为 21 / 21 / 61）；屏幕截图（g1b `?m=q` 顶栏 + 封面）与打印页（讲 1 题页、讲 1 笔记页、讲 4 带图题页）目检正常；linkcheck 204820 条失效 3 条为既有（index.html→en/prep.html、prim/chn/skills.html→marble.html ×2，与本任务无关）；check_home_stats 首页与数据一致。
+- 该推翻的情形：若以后共享基线 `addl-print.css` 直接换成冷纸变量（两科都吃），这份数学皮肤要删掉或只留差异；若改主意要正文也换雅黑 / 宋体，改本文件 `body` 字体后得逐册重验页数（折行会变）。

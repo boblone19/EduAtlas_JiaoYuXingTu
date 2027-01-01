@@ -259,6 +259,75 @@ body.mode-q .lec.first .q-sheet{break-before:auto;page-break-before:auto;}
   a{color:inherit;text-decoration:none;}
 }
 
+/* 数学皮肤 · 内容拓展练习纸（2027-01-01，D-831）
+ *
+ * 只覆盖「颜色 / 字体」，结构与答题区完全沿用 addl-print.css；
+ * 语文页不读本文件（build_addl_print.py 按学科追加）。
+ *
+ * 取色跟 tokens.css / 首页那套冷纸走（D-719）：
+ *   纸底 #f6f6f8、墨 #1b1b1f、次墨 #3f4048、灰 #6a6a72、线 #e3e3e8 / #eef0f2、
+ *   数学品牌色 #1e63b0（浅底 #eaf2fb、浅线 #c9dcf2、深 #0a4f92）、提示蓝卡 #f5f9fc。
+ * 金色星级不改：#c98a2b 是首页「只留给内容拓展」的那一份金，这一页正是内容拓展。
+ * 原来的米黄底 #f0ece4 + 棕橙品牌色 #b4691f 是冷纸之前的旧皮，故退掉；
+ * 题目正文仍是楷体（练习纸的字面感，折行不动 → 12 册页数不动），标题与控件改雅黑。
+ */
+
+:root{
+  --ink:#1b1b1f;
+  --ink-2:#3f4048;
+  --muted:#6a6a72;
+  --line:#e3e3e8;
+  --line-2:#eef0f2;
+  --brand:#1e63b0;
+  --paper:#fff;
+  --bar:#f4f6f9;
+}
+body{
+  background:#f6f6f8;
+}
+
+/* 标题与控件跟首页 / 数学节页一致：雅黑；正文（题干、方法）保持楷体 */
+.cover .kicker,.cover h1,.lec-head h2,.part,.ans h3,.bar,.bar .toc a{
+  font-family:"Microsoft YaHei","PingFang SC","Segoe UI",system-ui,sans-serif;
+}
+
+/* 纸张阴影收到首页卡片的细阴影 */
+.sheet{box-shadow:0 1px 3px rgba(0,0,0,.06);}
+
+/* 封面目录：暖灰列退成中性灰；金色星对齐首页的 --gold */
+.cover .toc .u{color:#6a6a72;}
+.cover .toc .u.a{color:#9a9aa2;}
+.lec-head .star,.cover .toc .s{color:#c98a2b;}
+
+/* 方法条 / 引文块 / 例句：换成数学蓝的提示卡 */
+.method{background:#f5f9fc;border-left-color:#1e63b0;}
+.passage{background:#f7f9fb;border-color:#eef0f2;}
+.note-point{border-left-color:#1e63b0;}
+.note-point .ex{background:#f7f9fb;border-color:#eef0f2;}
+
+/* 「容易错的地方」留暖卡（与首页 gold-soft / gold-line 同一组） */
+.note-trap{background:#fdf8ee;border-left-color:#e3c489;color:#5a4a24;}
+
+/* 写字的格线：暖褐虚线 → 数学蓝的浅线 */
+.my-notes,.line-ans{border-color:#c9dcf2;}
+.my-notes{
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 7.9mm,#e9f1f9 7.9mm,#e9f1f9 8mm);
+}
+.line-ans{
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 5.9mm,#e9f1f9 5.9mm,#e9f1f9 6mm);
+}
+
+/* 答案里的正解：tokens 的 --ok */
+.ans li b{color:#16794f;}
+
+/* 封面说明框 / 工具栏 */
+.cover .note{background:#f7f9fb;border-color:#e3e3e8;}
+.bar{border-bottom-color:#e3e3e8;}
+.bar button{background:#1e63b0;border-color:#1e63b0;}
+.bar button:hover{background:#185594;border-color:#185594;}
+.bar .toc a{background:#fff;}
+.bar .toc a:hover{border-color:#1e63b0;color:#1e63b0;}
+
 </style>
 <style>
 /* 旧教材补强（band=补）的讲：讲头与目录挂一枚小签，和随堂笔记来源分开 */

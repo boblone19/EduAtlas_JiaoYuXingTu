@@ -187,6 +187,9 @@ def build(book: str) -> None:
     # 语文皮肤（配色回到节页那套 + 目录「按课看」）：共享 CSS 之后追加，数学不读这份
     if subject == "chn":
         css += "\n" + read(TPL / "addl-print-chn.css")
+    # 数学皮肤（D-831：冷纸 + 数学蓝 + 雅黑标题，与首页/节页同一张纸）：语文不读这份
+    elif subject == "math":
+        css += "\n" + read(TPL / "addl-print-math.css")
     html = (read(TPL / "addl_print.html")
             .replace("{{TITLE}}", f"{short} · 内容拓展 练习纸")
             .replace("{{BOOK_SHORT}}", short)
