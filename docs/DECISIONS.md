@@ -19953,3 +19953,20 @@ D-789 只清了 `marble-hs.html` 一页。同族另外五页仍把「上游 / �
 **校验**：10 文件字节级替换各 1 处；旧串零残留、新串源/成品各 1 处；10 文件内联 JS `node --check` 全过；`audit11_iv_pages.py math-g2b` 复核 28/28、sub=27、全 0；`git diff --check` 无异常。
 
 **待用户拍板**：g4b ① 节 meta 口径 A/B/C（同上）；下一册 g3a → g3b。
+
+## D-822 g3a 互动课件页码全册核查：15 个逐页核对，5 个课件页码归属修正（2027-01-01）
+
+承接 D-821（g2b）。`audit11_iv_pages.py math-g3a`：15 个课件全部映射、10 个有 sub 声明，outMeta/outTol/over 均 0。g3a 的 `pages_text.json` 仅含 figs 无逐页正文，改用 PyMuPDF 直接抽教材 PDF 正文逐页核对（印刷页 p 对应 fitz 索引 p+4，页脚已核；crops 的 pdf 字段=印刷页+5，图名 p48-steps 等按 pdf 页命名、不是页码声明）。5 个旧白板模板课件（src `math-g3a-line/angle/fraction/calc/apply` ↔ out 7-1-line、7-2-angle、8-1-fraction、8-2-calc、8-3-apply）无 sub、无 scope、无页码，只登记不补。
+
+**修正 5 个课件（源稿 `interactive-src/math-g3a-*/page.html` 与成品 `output/web/prim/math/math-g3a/interactive/*.html` 同步，10 文件 18+/18-，只改 scope 文案）**
+- `1-1-views`：scope2「对应教材第 2 页例 1（p1-q1b）。」→「对应教材第 1 页例 1（p1-q1b）。」（p1 底部圈号 1 长方体观察；p2 为例2 说一说猜一猜）。
+- `2-2-two-step`：例4 仅 p12、例5 仅 p13、例6 仅 p14（p15 为做一做），三处 scope 由跨页范围收为单页「第 12 页例 4」「第 13 页例 5」「第 14 页例 6」。
+- `3-1-units`：scope3「21–22 页「想一想」与例 1」→「第 22 页「想一想」与例 1」（p21 仅分米直尺与做一做）。
+- `5-2-vertical`：例1 p43、例2 p44、例3 p45（p46 起练习九），三处 scope 改「第 43 页例 1」「第 44 页例 2」「第 45 页例 3」（原写 43–44/45/46 整体晚一页）；scope4 第 49–50 页例4–6 正确。
+- `6-1-code`：scope3「对应教材“想一想”与“成长小档案”」→「对应教材第 58 页“想一想”」（成长小档案在 p60，不属本节）。
+
+**核对无误**：2-1（p6 例1、p7 例2、p8 例3）、3-2（p25 跑道+例2、p26 例3 估法与回顾反思）、4-1（p32 盘秤/天平/电子秤、p33 大象/汽车衡/称重图）、5-1（p40 例1 20×3、例2 12×3 与做一做）、9-3（p101 出行加法/服装/尝试/搭配树、p102 连线图+反思、p103 挑战自我）。
+
+**校验**：10 文件字节级替换各旧串 1 处；旧串零残留、新串源/成品一致；20 文件内联 JS `node --check` 全过；`audit11_iv_pages.py math-g3a` 复核 15/15、sub=10 全 0；`git diff --check` 无异常。
+
+**待用户拍板**：g4b ① 节 meta 口径 A/B/C（同上）；下一册 g3b（最后一册）。
