@@ -20060,3 +20060,16 @@ D-789 只清了 `marble-hs.html` 一页。同族另外五页仍把「上游 / �
 - 20 张重绘插图转 WebP 随册存 `output/web/prim/chn/chn-g1b/img/`；其中 `2.2.1` p111 因图生工具安全拦截未生成人物劳动图，该页仅 p112 水井图，正文文字完整。
 - `scripts/gen_chn_legacy_pages.py`：`_text_block/_train_block` 的 `_img_size` 改用当前册 `book_id`（原先写死 chn-g1a）；`.lp-tpy/.lp-tzi` 允许长段换行，避免整段横排溢出。
 - 仅动 chn-g1b 范围；链接与图片尺寸校验通过，截图版式正常；后续按盘点文档继续 B/C/E 类。
+
+## D-829 math-g1b 内容拓展图形题补手绘内联 SVG：数据加 figs / fig，打印与网页端共用一套图（2027-01-01）
+
+承接：用户看 `math-g1b/addl-print.html` 时指出两件事——「图形计数（一）」这类图形题**完全没有图**，题面也和讲义原题不一样。后者是口径（D-282：题干、答案、练习题本项目另编，原卷与解析不搬）；前者是真硬伤：讲 4 有一道自编题写着「图中一共有几个长方形？」却一张图都没有（全数学 12 册 240 讲的 drills/quiz 里直接写「图中 / 如图」的只有这一处）。用户拍板按推荐方案 A 补静态图：**只给自编题配图、手绘内联 SVG，原讲义插图不搬**。
+
+- 数据：`data/knowledge/math-g1b/addl_lessons.json` 的讲 2–6（认识平面图形 / 图形剪拼 / 图形计数（一）/ 正方体的展开图 / 火柴棒与图形）各加讲级图字典 `figs`（key → 一整段内联 `<svg xmlns viewBox width height role="img" aria-label>`，墨色 `#1f1b16`、火柴棒 `#9a6428`），`points[].fig` / `drills[].fig` / `quiz[].fig` 写 key 引用；缺省＝无图。共 **19 幅、35 处引用**：讲2 2 幅/4 处（tri2、brick）、讲3 3/7（tangram、cut、para4）、讲4 5/8（s2、s3、s4、star3、hex）、讲5 4/7（n141、nok、nbad、nmiss）、讲6 5/9（m2、m4、m5、m6、mt）。
+- 题面随图改写 4 道 + 1 处例子（原题面与图对不上）：讲2 drills[2]「下面这面墙缺了几块砖？」（brick，答 3 块：上行缺 1、下行缺 2）；讲4 points[1].examples 补「☆ 在正中间那格：1×1 的 1 个、2×2 的 4 个、3×3 的 1 个，合计 6 个」；讲4 drills[1]「数一数，图中一共有几个三角形？」（hex，答 8 个=6 小+2 大）；讲4 drills[2]「☆ 在正中间那一格，图中含有 ☆ 的正方形一共有几个？」（star3，答 6 个）；讲5 drills[0]「下图的展开图里，1 号面和 3 号面是什么关系？」（n141，答 相对面）。其余挂图题原题面文字照用。
+- 构建与模板：`scripts/build_addl_print.py` 的 `norm_point` / drills / quiz 透传 `fig`，topic 增 `figs`；`web/templates/addl_print.html` 加 `figBox(t,key)`，带图的讲义题 / 练习纸题排 `.item.fig-item`（左 `.lcol` 题面＋答题框、右 `.fig`），选一选 `.qrow` 后接 `.opts`，封面说明改「题、答案、方法页的表述和配图都是本项目自己编、自己画的」；`web/templates/addl-print.css` 加 `.fig`、`.item.fig-item .qrow{display:flex;gap:5mm;align-items:flex-start}`、`.lcol/.q{flex:1 1 auto;min-width:0}`、`.note-sheet .fig svg{max-height:20mm}`；`web/templates/math.html` 加 `addlFig(t,key,cls)`，在 points（examples 之后）、drills 的 `.q` 内、练一练 `.aq-q` 之后注入 `.addl-fig` / `.aq-fig`。四处取同一份 `figs`，加图只改数据不改模板。
+- 排版权衡（关键读数）：图独占一行的初版把页数撑到默认 26 页（原 21）、`?m=b` 68 页（原 61），违反「数学一讲一页题」；改 side-by-side `.fig-item`＋笔记页图限高 24→20mm 后仍剩讲3 题页溢出（Q1 带七巧板图）→ 删掉讲3 quiz[0]「七巧板一共有（　）块」的 `fig`（题文字可做）。之后三模式页数 **?m=q 21 / ?m=n 21 / ?m=b 61**、默认 21 页，与改前完全一致；讲 2–6 题页与笔记页逐页截图目检无溢出。
+- 网页端验收：`?u=addl-index` 第 4 讲折叠块里方法 · 例的图正常；「练一练」用 headless 打印并自动点选推进到带图题（临时注入页 `__tmp_addl_test.html`，验完已删，不进仓库），该页见「第 1 / 3 题 · 一条边分成 2 段，长方形共有（　）个」＋ strip2 图＋四个选项，正常。
+- 校验：`build_addl_print.py math-g1b` 与 `build_math_web.py math-g1b`（units 8 / addl 20）重跑通过；`linkcheck.py` 205616 条失效 3 条为既有（index.html→en/prep.html、prim/chn/skills.html→marble.html ×2，与本任务无关）；`check_home_stats.py` 首页与数据一致。
+- 范围：只做 g1b 讲 2–6；g1b 讲 14 / 18 / 19 文字与符号能讲清未动；其它册同类图形讲（g2a 图形计数（二）、g4b 三角形、g5b 长方体与正方体、g6a 圆、g6b 圆柱与圆锥）本轮未动，同机制（数据 `figs`＋`fig`）可直接复用，待用户确认后再铺。已知小坑：brick 图用 `<clipPath id="bwclip">`，同一页出现两张 brick 时得改 id。
+- 该推翻的情形：若版权口径改为可搬原讲义插图，则「只画自编题」这条要重定；若某讲补图后一页确实排不下，宁可放宽成两页，也别再删图凑页数。

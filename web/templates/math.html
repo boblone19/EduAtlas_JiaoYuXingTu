@@ -204,6 +204,11 @@
   .addl-trap{font-size:13.5px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:9px 11px}
   .addl-drill{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:9px;background:#fffdf7}
   .addl-drill .q{font-size:14px;line-height:1.85}
+  /* 图形题的静态图（D-828）：内联 SVG，挂在讲级 t.figs 里，点 / 题用 fig 引用 */
+  .addl-fig{margin:8px 0 2px;max-width:300px}
+  .addl-fig svg{display:block;max-width:100%;height:auto}
+  .aq-fig{margin:0 0 12px;max-width:300px}
+  .aq-fig svg{display:block;max-width:100%;height:auto}
   .addl-ans{margin-top:8px;font-size:13.5px;background:#f8fafc;border-radius:8px;padding:8px 11px}
   .addl-ans b{color:#065f46}
   .addl-ans span{display:block;color:var(--dim);margin-top:3px}
@@ -1306,6 +1311,15 @@ function starChip(n, cls){
   return s;
 }
 
+/* 图形题的静态图（D-828）：图存在讲级 t.figs[图 id]（内联 SVG 串），点 / 题只写 fig 引一下。
+   找不到图时返回 null，页面照旧（不留空块）。 */
+function addlFig(t, key, cls){
+  if(!key || !t.figs || !t.figs[key]) return null;
+  var d = el('div', cls || 'addl-fig');
+  d.innerHTML = t.figs[key];
+  return d;
+}
+
 /* 一讲：头（讲号 · 讲名 · 出处 · 挂在哪 · 星）→ 为什么要练 → 往前 / 往后
    → 要做到 → 方法 → 容易错 → 讲义上的题（答案点开看）→ 练一练（就地判分） */
 function addlSection(t){
@@ -1355,6 +1369,8 @@ function addlSection(t){
         box.appendChild(ol2);
       }
       (pt.examples || []).forEach(function(x){ box.appendChild(el('div', 'addl-eg', '例：' + x)); });
+      var pfg = addlFig(t, pt.fig);
+      if(pfg) box.appendChild(pfg);
       sec.appendChild(box);
     });
   }
@@ -1368,7 +1384,10 @@ function addlSection(t){
     sec.appendChild(el('h4', null, '讲义上的题 · ' + t.drills.length + ' 题 · 题干与答案本项目另编'));
     t.drills.forEach(function(d, i){
       var box = el('div', 'addl-drill');
-      box.appendChild(el('div', 'q', (i + 1) + '. ' + d.q));
+      var dq = el('div', 'q', (i + 1) + '. ' + d.q);
+      var dfg = addlFig(t, d.fig);
+      if(dfg) dq.appendChild(dfg);
+      box.appendChild(dq);
       var ans = el('div', 'addl-ans');
       ans.hidden = true;
       ans.appendChild(el('b', null, '答：' + d.a));
@@ -1444,6 +1463,8 @@ function renderAddlQuiz(t, host){
     var q = pool[i];
     host.appendChild(el('div', 'aq-bar', '第 ' + (i + 1) + ' / ' + pool.length + ' 题 · 答对 ' + right));
     host.appendChild(el('div', 'aq-q', q.q));
+    var qfg = addlFig(t, q.fig, 'aq-fig');
+    if(qfg) host.appendChild(qfg);
     var box = el('div', 'aq-opts');
     var locked = false;
     shuffle(q.opts.map(function(o, k){ return { t:o, ok:k === q.a }; })).forEach(function(o){

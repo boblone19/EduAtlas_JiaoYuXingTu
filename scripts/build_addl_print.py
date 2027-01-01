@@ -111,14 +111,19 @@ def anchor_note(t: dict) -> str:
 
 
 def norm_point(p) -> dict:
-    """方法页用：{name, text, steps[], examples[]}。语文低年级是 text 一段，中高年级是 steps 三条。"""
+    """方法页用：{name, text, steps[], examples[], fig}。语文低年级是 text 一段，中高年级是 steps 三条。
+
+    fig 是讲级 `figs` 里的图 id（D-828）：图必须看才做得成的题配一张静态内联 SVG，
+    只引用、不复制——同一张图在方法页 / 题页只存一份。
+    """
     if isinstance(p, str):
-        return {"name": "", "text": p, "steps": [], "examples": []}
+        return {"name": "", "text": p, "steps": [], "examples": [], "fig": ""}
     return {
         "name": point_name(p),
         "text": str(p.get("text") or ""),
         "steps": [str(s) for s in (p.get("steps") or [])],
         "examples": [str(s) for s in (p.get("examples") or [])],
+        "fig": str(p.get("fig") or ""),
     }
 
 
@@ -159,11 +164,15 @@ def build(book: str) -> None:
             "pre": str(t.get("pre") or ""),
             "later": str(t.get("later") or ""),
             "printed": (t.get("origin") or {}).get("printed_page"),
-            "drills": [{"q": d["q"], "a": d["a"], "why": d.get("why", ""), "lines": d.get("lines", [])}
+            "drills": [{"q": d["q"], "a": d["a"], "why": d.get("why", ""), "lines": d.get("lines", []),
+                        "fig": str(d.get("fig") or "")}
                        for d in t.get("drills", [])],
             "quiz": [{"q": q["q"], "opts": q.get("opts", []), "a": q.get("a", 0),
-                      "why": q.get("why", ""), "lines": q.get("lines", [])}
+                      "why": q.get("why", ""), "lines": q.get("lines", []),
+                      "fig": str(q.get("fig") or "")}
                      for q in t.get("quiz", [])],
+            # 图形题的静态图（D-828）：讲级一张表 {图 id: 内联 SVG}，点/题用 fig 引用
+            "figs": t.get("figs") or {},
         })
 
     payload = {

@@ -102,6 +102,16 @@ body{
   margin:1.5mm 0 2mm 2.2em;padding:2mm 3mm;background:#fbf9f4;
   border:1px solid var(--line-2);font-size:14.5px;line-height:2;
 }
+/* 图形题的静态图（D-828）：内联 SVG，跟着题干 / 例子的文字走；不铺满、不拆页 */
+.fig{margin:1.6mm 0 .4mm;break-inside:avoid;page-break-inside:avoid;}
+.fig svg{display:block;max-width:100%;height:auto;}
+/* 题页上的图摆题面右边（D-828）：题面 + 答题框留在左边，图不另起一行，一讲仍是一页 */
+.item.fig-item .qrow{display:flex;gap:5mm;align-items:flex-start;}
+.item.fig-item .qrow > .lcol,
+.item.fig-item .qrow > .q{flex:1 1 auto;min-width:0;}
+.item.fig-item .qrow > .fig{flex:0 0 auto;margin:0;}
+/* 随堂笔记页：一讲内容本来就满，图缩到 20mm 以内，一讲仍要一页 */
+.note-sheet .fig svg{width:auto;height:auto;max-height:20mm;max-width:100%;}
 /* 田字格：一格 13mm，十字虚线用两层线性渐变画 */
 .tz-box{margin:1.5mm 0 0 2.2em;}
 .tz{display:flex;gap:0;margin:0 0 -1px;}

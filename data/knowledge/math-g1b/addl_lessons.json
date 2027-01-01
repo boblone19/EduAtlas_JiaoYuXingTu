@@ -207,7 +207,8 @@
           ],
           "examples": [
             "两个三角形拼成的图形：小 2 个 + 大 1 个 = 3 个"
-          ]
+          ],
+          "fig": "tri2"
         }
       ],
       "trap": "数图形只数小的：两个小三角形拼成的大三角形、两块拼成的长方形，都是要数的，漏掉一个就少一个答案。",
@@ -220,12 +221,14 @@
         {
           "q": "两个完全一样的三角形拼在一起，一共能数出几个三角形？",
           "a": "3 个",
-          "why": "两个小的，加上拼成的大的。"
+          "why": "两个小的，加上拼成的大的。",
+          "fig": "tri2"
         },
         {
-          "q": "一个长方形缺了一块，数出来缺了 3 块，一共需要补几块？",
+          "q": "下面这面墙缺了几块砖？",
           "a": "3 块",
-          "why": "「缺了几块」问的就是要补的数量。"
+          "why": "上面那行缺 1 块，下面那行缺 2 块，1+2=3。",
+          "fig": "brick"
         }
       ],
       "quiz": [
@@ -249,7 +252,8 @@
             "4"
           ],
           "a": 2,
-          "why": "两个小的加大那一个。"
+          "why": "两个小的加大那一个。",
+          "fig": "tri2"
         },
         {
           "q": "下面没有角的是（　）",
@@ -262,7 +266,11 @@
           "a": 2,
           "why": "圆的边是弯的，没有角。"
         }
-      ]
+      ],
+      "figs": {
+        "tri2": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 92\" width=\"120\" height=\"92\" role=\"img\" aria-label=\"大三角形分成两个小三角形\"><polygon points=\"60,8 10,84 110,84\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><line x1=\"60\" y1=\"8\" x2=\"60\" y2=\"84\" stroke=\"#1f1b16\" stroke-width=\"2.4\"/></svg>",
+        "brick": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 220 88\" width=\"220\" height=\"88\" role=\"img\" aria-label=\"缺了几块砖的墙\"><clipPath id=\"bwclip\"><rect x=\"1.2\" y=\"1.2\" width=\"217.6\" height=\"85.6\"/></clipPath><g clip-path=\"url(#bwclip)\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.2\"><line x1=\"0\" y1=\"22\" x2=\"220\" y2=\"22\"/><line x1=\"0\" y1=\"44\" x2=\"220\" y2=\"44\"/><line x1=\"0\" y1=\"66\" x2=\"220\" y2=\"66\"/><line x1=\"44\" y1=\"0\" x2=\"44\" y2=\"22\"/><line x1=\"44\" y1=\"44\" x2=\"44\" y2=\"66\"/><line x1=\"88\" y1=\"0\" x2=\"88\" y2=\"22\"/><line x1=\"88\" y1=\"44\" x2=\"88\" y2=\"66\"/><line x1=\"132\" y1=\"0\" x2=\"132\" y2=\"22\"/><line x1=\"132\" y1=\"44\" x2=\"132\" y2=\"66\"/><line x1=\"176\" y1=\"0\" x2=\"176\" y2=\"22\"/><line x1=\"176\" y1=\"44\" x2=\"176\" y2=\"66\"/><line x1=\"22\" y1=\"22\" x2=\"22\" y2=\"44\"/><line x1=\"22\" y1=\"66\" x2=\"22\" y2=\"88\"/><line x1=\"66\" y1=\"22\" x2=\"66\" y2=\"44\"/><line x1=\"66\" y1=\"66\" x2=\"66\" y2=\"88\"/><line x1=\"110\" y1=\"22\" x2=\"110\" y2=\"44\"/><line x1=\"110\" y1=\"66\" x2=\"110\" y2=\"88\"/><line x1=\"154\" y1=\"22\" x2=\"154\" y2=\"44\"/><line x1=\"154\" y1=\"66\" x2=\"154\" y2=\"88\"/></g><rect x=\"1.2\" y=\"1.2\" width=\"217.6\" height=\"85.6\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.4\"/><polygon points=\"66,22 110,22 110,44 176,44 176,66 88,66 88,44 66,44\" fill=\"#ffffff\" stroke=\"#1f1b16\" stroke-width=\"2.2\" stroke-linejoin=\"miter\"/></svg>"
+      }
     },
     {
       "id": "addl-math-g1b-03",
@@ -301,7 +309,8 @@
           "examples": [
             "两个小三角形拼正方形",
             "两个小三角形拼大三角形"
-          ]
+          ],
+          "fig": "tangram"
         },
         {
           "name": "剪拼三步",
@@ -312,7 +321,8 @@
           ],
           "examples": [
             "平行四边形要剪成四块一样的，再拼成三角形：先对半剪，再各自对半剪"
-          ]
+          ],
+          "fig": "para4"
         },
         {
           "name": "对称着剪",
@@ -323,7 +333,8 @@
           ],
           "examples": [
             "正方形沿中间折痕剪开 → 两个一样的长方形"
-          ]
+          ],
+          "fig": "cut"
         }
       ],
       "trap": "拼成以后没检查「边是不是完全重合」：两块之间留缝、或者多出一个小角，都不算拼成，考试按没拼对算。",
@@ -331,17 +342,20 @@
         {
           "q": "七巧板里两个一样大的小三角形，能拼成哪三种图形？",
           "a": "正方形、三角形、平行四边形",
-          "why": "斜边对斜边拼正方形，短边对短边拼三角形。"
+          "why": "斜边对斜边拼正方形，短边对短边拼三角形。",
+          "fig": "tangram"
         },
         {
           "q": "正方形纸沿中间的折痕剪开，得到两个什么图形？",
           "a": "两个一样的长方形",
-          "why": "沿折痕剪，两半重合。"
+          "why": "沿折痕剪，两半重合。",
+          "fig": "cut"
         },
         {
           "q": "一个平行四边形要剪成形状、大小相同的四块，最少剪几刀？",
           "a": "2 刀",
-          "why": "先一刀对半，两半各再一刀。"
+          "why": "先一刀对半，两半各再一刀。",
+          "fig": "para4"
         }
       ],
       "quiz": [
@@ -376,9 +390,15 @@
             "平行四边形"
           ],
           "a": 1,
-          "why": "沿中间剪，得到两个长方形。"
+          "why": "沿中间剪，得到两个长方形。",
+          "fig": "cut"
         }
-      ]
+      ],
+      "figs": {
+        "tangram": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 144 144\" width=\"144\" height=\"144\" role=\"img\" aria-label=\"七巧板七块\"><polygon points=\"0.0 0.0 0.0 144.0 72.0 72.0\" fill=\"#f7d18f\" stroke=\"#7a4d17\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><polygon points=\"0.0 144.0 144.0 144.0 72.0 72.0\" fill=\"#f2b569\" stroke=\"#7a4d17\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><polygon points=\"72.0 0.0 144.0 0.0 144.0 72.0\" fill=\"#f9dfae\" stroke=\"#7a4d17\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><polygon points=\"36.0 36.0 108.0 36.0 72.0 72.0\" fill=\"#fbecc9\" stroke=\"#7a4d17\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><polygon points=\"144.0 72.0 144.0 144.0 108.0 108.0\" fill=\"#fbecc9\" stroke=\"#7a4d17\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><polygon points=\"72.0 72.0 108.0 36.0 144.0 72.0 108.0 108.0\" fill=\"#f4c47c\" stroke=\"#7a4d17\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><polygon points=\"0.0 0.0 72.0 0.0 108.0 36.0 36.0 36.0\" fill=\"#f0aa55\" stroke=\"#7a4d17\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/></svg>",
+        "cut": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 182 76\" width=\"182\" height=\"76\" role=\"img\" aria-label=\"正方形沿折痕剪开得到两个长方形\"><rect x=\"1.2\" y=\"1.2\" width=\"73.6\" height=\"73.6\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.4\"/><line x1=\"38.0\" y1=\"4\" x2=\"38.0\" y2=\"72\" stroke=\"#1f1b16\" stroke-width=\"1.8\" stroke-dasharray=\"5 4\"/><path d=\"M82 38.0 H94 M88 32.0 L94 38.0 L88 44.0\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"101.2\" y=\"1.2\" width=\"35.6\" height=\"73.6\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.4\"/><rect x=\"142.2\" y=\"1.2\" width=\"35.6\" height=\"73.6\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.4\"/></svg>",
+        "para4": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 164 52\" width=\"164\" height=\"52\" role=\"img\" aria-label=\"平行四边形分成四块\"><polygon points=\"2,50 130,50 162,2 34,2\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><line x1=\"18\" y1=\"26\" x2=\"146\" y2=\"26\" stroke=\"#1f1b16\" stroke-width=\"2.2\"/><line x1=\"66\" y1=\"50\" x2=\"98\" y2=\"2\" stroke=\"#1f1b16\" stroke-width=\"2.2\"/></svg>"
+      }
     },
     {
       "id": "addl-math-g1b-04",
@@ -414,7 +434,8 @@
           ],
           "examples": [
             "两个小正方形拼成一个长方形：小的 2 个 + 大的 1 个"
-          ]
+          ],
+          "fig": "s2"
         },
         {
           "name": "含有 ☆ 的有几个",
@@ -424,8 +445,9 @@
             "不包住的、哪怕形状一样也不数"
           ],
           "examples": [
-            "☆ 在中间，周围 4 个小正方形各含一次，2 个由两小块拼成的大方块也各含一次"
-          ]
+            "☆ 在正中间那格：1×1 的 1 个、2×2 的 4 个、3×3 的 1 个，1+4+1=6 个"
+          ],
+          "fig": "star3"
         },
         {
           "name": "长条里的长方形",
@@ -437,7 +459,8 @@
           "examples": [
             "2 段 → 3 个",
             "4 段 → 10 个"
-          ]
+          ],
+          "fig": "s3"
         }
       ],
       "trap": "漏掉拼起来的那几个：两个小三角形拼成的大三角形、两块拼成的长方形，都是要数的；只数小的，答案永远偏小。",
@@ -445,17 +468,20 @@
         {
           "q": "一条边被分成 3 段，图中一共有几个长方形？",
           "a": "6 个",
-          "why": "1+2+3=6。"
+          "why": "1+2+3=6。",
+          "fig": "s3"
         },
         {
-          "q": "两个小三角形拼成一个大三角形，一共能数出几个三角形？",
-          "a": "3 个",
-          "why": "两个小的加大那一个。"
+          "q": "数一数，图中一共有几个三角形？",
+          "a": "8 个",
+          "why": "6 个小三角形，加上 2 个大三角形：6+2=8。",
+          "fig": "hex"
         },
         {
-          "q": "☆ 周围有 2 个小正方形和 1 个由两小块拼成的大正方形都包住了它，共几个？",
-          "a": "3 个",
-          "why": "小的、大的都算。"
+          "q": "☆ 在正中间那一格，图中含有 ☆ 的正方形一共有几个？",
+          "a": "6 个",
+          "why": "1×1 的 1 个、2×2 的 4 个、3×3 的 1 个：1+4+1=6。",
+          "fig": "star3"
         }
       ],
       "quiz": [
@@ -468,7 +494,8 @@
             "4"
           ],
           "a": 2,
-          "why": "1+2=3。"
+          "why": "1+2=3。",
+          "fig": "s2"
         },
         {
           "q": "数图形时拼成的大图形（　）",
@@ -490,9 +517,17 @@
             "12"
           ],
           "a": 2,
-          "why": "1+2+3+4=10。"
+          "why": "1+2+3+4=10。",
+          "fig": "s4"
         }
-      ]
+      ],
+      "figs": {
+        "s2": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 80 40\" width=\"80\" height=\"40\" role=\"img\" aria-label=\"一条边分成 2 段的长条\"><rect x=\"1.2\" y=\"1.2\" width=\"77.6\" height=\"37.6\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.4\"/><line x1=\"40\" y1=\"1.2\" x2=\"40\" y2=\"38.8\" stroke=\"#1f1b16\" stroke-width=\"2.4\"/></svg>",
+        "s3": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 40\" width=\"120\" height=\"40\" role=\"img\" aria-label=\"一条边分成 3 段的长条\"><rect x=\"1.2\" y=\"1.2\" width=\"117.6\" height=\"37.6\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.4\"/><line x1=\"40\" y1=\"1.2\" x2=\"40\" y2=\"38.8\" stroke=\"#1f1b16\" stroke-width=\"2.4\"/><line x1=\"80\" y1=\"1.2\" x2=\"80\" y2=\"38.8\" stroke=\"#1f1b16\" stroke-width=\"2.4\"/></svg>",
+        "s4": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 40\" width=\"160\" height=\"40\" role=\"img\" aria-label=\"一条边分成 4 段的长条\"><rect x=\"1.2\" y=\"1.2\" width=\"157.6\" height=\"37.6\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.4\"/><line x1=\"40\" y1=\"1.2\" x2=\"40\" y2=\"38.8\" stroke=\"#1f1b16\" stroke-width=\"2.4\"/><line x1=\"80\" y1=\"1.2\" x2=\"80\" y2=\"38.8\" stroke=\"#1f1b16\" stroke-width=\"2.4\"/><line x1=\"120\" y1=\"1.2\" x2=\"120\" y2=\"38.8\" stroke=\"#1f1b16\" stroke-width=\"2.4\"/></svg>",
+        "star3": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 114 114\" width=\"114\" height=\"114\" role=\"img\" aria-label=\"3×3 方格，中间一格有 ☆\"><rect x=\"1.2\" y=\"1.2\" width=\"111.6\" height=\"111.6\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.4\"/><line x1=\"38\" y1=\"1.2\" x2=\"38\" y2=\"112.8\" stroke=\"#1f1b16\" stroke-width=\"2.4\"/><line x1=\"76\" y1=\"1.2\" x2=\"76\" y2=\"112.8\" stroke=\"#1f1b16\" stroke-width=\"2.4\"/><line x1=\"1.2\" y1=\"38\" x2=\"112.8\" y2=\"38\" stroke=\"#1f1b16\" stroke-width=\"2.4\"/><line x1=\"1.2\" y1=\"76\" x2=\"112.8\" y2=\"76\" stroke=\"#1f1b16\" stroke-width=\"2.4\"/><polygon points=\"57.0,43.3 60.4,52.4 70.0,52.8 62.5,58.8 65.0,68.1 57.0,62.7 49.0,68.1 51.5,58.8 44.0,52.8 53.6,52.4\" fill=\"#f5c76a\" stroke=\"#b4691f\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/></svg>",
+        "hex": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 96 110\" width=\"96\" height=\"110\" role=\"img\" aria-label=\"六角星\"><polygon points=\"48.0,5.0 91.3,80.0 4.7,80.0\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><polygon points=\"91.3,30.0 48.0,105.0 4.7,30.0\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/></svg>"
+      }
     },
     {
       "id": "addl-math-g1b-05",
@@ -529,7 +564,8 @@
           ],
           "examples": [
             "一行 4 个面：第 1 和第 3 相对，第 2 和第 4 相对"
-          ]
+          ],
+          "fig": "n141"
         },
         {
           "name": "判断能不能折成",
@@ -541,7 +577,8 @@
           "examples": [
             "7 个面 → 不可能",
             "5 个面 → 不可能"
-          ]
+          ],
+          "fig": "nbad"
         },
         {
           "name": "添一个正方形",
@@ -552,25 +589,29 @@
           ],
           "examples": [
             "中间一行 4 个、上面只有 1 个 → 再添 1 个到下面"
-          ]
+          ],
+          "fig": "nmiss"
         }
       ],
       "trap": "把挨着的两个面当成相对：展开图上贴着边的两个面，折起来一定是相邻的，不可能相对——这一条能当场排除错误答案。",
       "drills": [
         {
-          "q": "展开图上一行 4 个面，第 1 个和第 3 个是什么关系？",
+          "q": "下图的展开图里，1 号面和 3 号面是什么关系？",
           "a": "相对面",
-          "why": "同一行隔一个就相对。"
+          "why": "同一行里隔一个的两个面相对。",
+          "fig": "n141"
         },
         {
-          "q": "一张展开图有 7 个正方形，能折成正方体吗？",
-          "a": "不能",
-          "why": "正方体只有 6 个面。"
+          "q": "下面这张展开图能折成正方体吗？",
+          "a": "能",
+          "why": "正好 6 个面，一行 4 个、上下各 1 个，能折成。",
+          "fig": "nok"
         },
         {
-          "q": "4 个正方形围成「田」字（中间还空一个），能折成正方体吗？",
+          "q": "下面这张展开图能折成正方体吗？",
           "a": "不能",
-          "why": "折起来会重叠，也缺上下两面。"
+          "why": "左边 4 格围成了「田」字，折起来会重叠。",
+          "fig": "nbad"
         }
       ],
       "quiz": [
@@ -594,7 +635,8 @@
             "没关系"
           ],
           "a": 1,
-          "why": "隔一个必相对。"
+          "why": "隔一个必相对。",
+          "fig": "n141"
         },
         {
           "q": "展开图只有 5 个面（　）",
@@ -607,7 +649,13 @@
           "a": 1,
           "why": "少一个面就不闭合。"
         }
-      ]
+      ],
+      "figs": {
+        "n141": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 144 108\" width=\"144\" height=\"108\" role=\"img\" aria-label=\"1-4-1 型展开图，6 个面写着 1 到 6\"><rect x=\"1\" y=\"37\" width=\"34\" height=\"34\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.2\"/><rect x=\"37\" y=\"37\" width=\"34\" height=\"34\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.2\"/><rect x=\"73\" y=\"37\" width=\"34\" height=\"34\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.2\"/><rect x=\"109\" y=\"37\" width=\"34\" height=\"34\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.2\"/><rect x=\"37\" y=\"1\" width=\"34\" height=\"34\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.2\"/><rect x=\"73\" y=\"73\" width=\"34\" height=\"34\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.2\"/><text x=\"18\" y=\"60\" text-anchor=\"middle\" font-size=\"17\" font-family=\"Georgia,'Times New Roman',serif\" fill=\"#1f1b16\">1</text><text x=\"54\" y=\"60\" text-anchor=\"middle\" font-size=\"17\" font-family=\"Georgia,'Times New Roman',serif\" fill=\"#1f1b16\">2</text><text x=\"90\" y=\"60\" text-anchor=\"middle\" font-size=\"17\" font-family=\"Georgia,'Times New Roman',serif\" fill=\"#1f1b16\">3</text><text x=\"126\" y=\"60\" text-anchor=\"middle\" font-size=\"17\" font-family=\"Georgia,'Times New Roman',serif\" fill=\"#1f1b16\">4</text><text x=\"54\" y=\"24\" text-anchor=\"middle\" font-size=\"17\" font-family=\"Georgia,'Times New Roman',serif\" fill=\"#1f1b16\">5</text><text x=\"90\" y=\"96\" text-anchor=\"middle\" font-size=\"17\" font-family=\"Georgia,'Times New Roman',serif\" fill=\"#1f1b16\">6</text></svg>",
+        "nok": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 144 108\" width=\"144\" height=\"108\" role=\"img\" aria-label=\"一张正方体展开图\"><rect x=\"1\" y=\"37\" width=\"34\" height=\"34\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.2\"/><rect x=\"37\" y=\"37\" width=\"34\" height=\"34\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.2\"/><rect x=\"73\" y=\"37\" width=\"34\" height=\"34\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.2\"/><rect x=\"109\" y=\"37\" width=\"34\" height=\"34\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.2\"/><rect x=\"1\" y=\"1\" width=\"34\" height=\"34\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.2\"/><rect x=\"73\" y=\"73\" width=\"34\" height=\"34\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.2\"/></svg>",
+        "nbad": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 144 72\" width=\"144\" height=\"72\" role=\"img\" aria-label=\"含「田」字的展开图\"><rect x=\"1\" y=\"1\" width=\"34\" height=\"34\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.2\"/><rect x=\"37\" y=\"1\" width=\"34\" height=\"34\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.2\"/><rect x=\"73\" y=\"1\" width=\"34\" height=\"34\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.2\"/><rect x=\"109\" y=\"1\" width=\"34\" height=\"34\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.2\"/><rect x=\"1\" y=\"37\" width=\"34\" height=\"34\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.2\"/><rect x=\"37\" y=\"37\" width=\"34\" height=\"34\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.2\"/></svg>",
+        "nmiss": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 144 108\" width=\"144\" height=\"108\" role=\"img\" aria-label=\"一行 4 格、上面 1 格的展开图，下面还有一个虚线格\"><rect x=\"1\" y=\"37\" width=\"34\" height=\"34\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.2\"/><rect x=\"37\" y=\"37\" width=\"34\" height=\"34\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.2\"/><rect x=\"73\" y=\"37\" width=\"34\" height=\"34\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.2\"/><rect x=\"109\" y=\"37\" width=\"34\" height=\"34\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.2\"/><rect x=\"37\" y=\"1\" width=\"34\" height=\"34\" fill=\"none\" stroke=\"#1f1b16\" stroke-width=\"2.2\"/><rect x=\"73\" y=\"73\" width=\"34\" height=\"34\" fill=\"none\" stroke=\"#8a8378\" stroke-width=\"2\" stroke-dasharray=\"5 4\"/></svg>"
+      }
     },
     {
       "id": "addl-math-g1b-06",
@@ -644,7 +692,8 @@
           "examples": [
             "2 个贴一起 → 7 根",
             "3 个贴一起 → 10 根"
-          ]
+          ],
+          "fig": "m2"
         },
         {
           "name": "一排 n 个正方形",
@@ -656,7 +705,8 @@
           "examples": [
             "4 个 → 13 根",
             "5 个 → 16 根"
-          ]
+          ],
+          "fig": "m5"
         },
         {
           "name": "拿走 / 移动",
@@ -667,7 +717,8 @@
           ],
           "examples": [
             "「田」字 12 根：外框 8 根 + 中间十字 4 根"
-          ]
+          ],
+          "fig": "mt"
         }
       ],
       "trap": "按 4×n 算：贴在一起的那条边是共用的，摆 5 个是 16 根不是 20 根。",
@@ -675,17 +726,20 @@
         {
           "q": "用火柴棒摆 5 个正方形（排成一排），最少要几根？",
           "a": "16 根",
-          "why": "4+3×4=16。"
+          "why": "4+3×4=16。",
+          "fig": "m5"
         },
         {
           "q": "3 个一排要 10 根，6 个一排要几根？",
           "a": "19 根",
-          "why": "4+3×5=19。"
+          "why": "4+3×5=19。",
+          "fig": "m6"
         },
         {
           "q": "「田」字（4 个小正方形）一共用了几根火柴棒？",
           "a": "12 根",
-          "why": "外框 8 根 + 中间 4 根。"
+          "why": "外框 8 根 + 中间 4 根。",
+          "fig": "mt"
         }
       ],
       "quiz": [
@@ -698,7 +752,8 @@
             "9"
           ],
           "a": 1,
-          "why": "8-1=7。"
+          "why": "8-1=7。",
+          "fig": "m2"
         },
         {
           "q": "摆 4 个一排的正方形要（　）根",
@@ -709,7 +764,8 @@
             "17"
           ],
           "a": 1,
-          "why": "4+3×3=13。"
+          "why": "4+3×3=13。",
+          "fig": "m4"
         },
         {
           "q": "两个贴在一起的正方形共用（　）条边",
@@ -720,9 +776,17 @@
             "4"
           ],
           "a": 1,
-          "why": "只共中间那一条。"
+          "why": "只共中间那一条。",
+          "fig": "m2"
         }
-      ]
+      ],
+      "figs": {
+        "m2": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 98 54\" width=\"98\" height=\"54\" role=\"img\" aria-label=\"火柴棒摆 2 个贴在一起的正方形\"><g stroke=\"#9a6428\" stroke-width=\"5\" stroke-linecap=\"round\" fill=\"none\"><line x1=\"10\" y1=\"5\" x2=\"44\" y2=\"5\"/><line x1=\"54\" y1=\"5\" x2=\"88\" y2=\"5\"/><line x1=\"10\" y1=\"49\" x2=\"44\" y2=\"49\"/><line x1=\"54\" y1=\"49\" x2=\"88\" y2=\"49\"/><line x1=\"5\" y1=\"10\" x2=\"5\" y2=\"44\"/><line x1=\"49\" y1=\"10\" x2=\"49\" y2=\"44\"/><line x1=\"93\" y1=\"10\" x2=\"93\" y2=\"44\"/></g></svg>",
+        "m4": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 186 54\" width=\"186\" height=\"54\" role=\"img\" aria-label=\"火柴棒摆 4 个一排的正方形\"><g stroke=\"#9a6428\" stroke-width=\"5\" stroke-linecap=\"round\" fill=\"none\"><line x1=\"10\" y1=\"5\" x2=\"44\" y2=\"5\"/><line x1=\"54\" y1=\"5\" x2=\"88\" y2=\"5\"/><line x1=\"98\" y1=\"5\" x2=\"132\" y2=\"5\"/><line x1=\"142\" y1=\"5\" x2=\"176\" y2=\"5\"/><line x1=\"10\" y1=\"49\" x2=\"44\" y2=\"49\"/><line x1=\"54\" y1=\"49\" x2=\"88\" y2=\"49\"/><line x1=\"98\" y1=\"49\" x2=\"132\" y2=\"49\"/><line x1=\"142\" y1=\"49\" x2=\"176\" y2=\"49\"/><line x1=\"5\" y1=\"10\" x2=\"5\" y2=\"44\"/><line x1=\"49\" y1=\"10\" x2=\"49\" y2=\"44\"/><line x1=\"93\" y1=\"10\" x2=\"93\" y2=\"44\"/><line x1=\"137\" y1=\"10\" x2=\"137\" y2=\"44\"/><line x1=\"181\" y1=\"10\" x2=\"181\" y2=\"44\"/></g></svg>",
+        "m5": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 230 54\" width=\"230\" height=\"54\" role=\"img\" aria-label=\"火柴棒摆 5 个一排的正方形\"><g stroke=\"#9a6428\" stroke-width=\"5\" stroke-linecap=\"round\" fill=\"none\"><line x1=\"10\" y1=\"5\" x2=\"44\" y2=\"5\"/><line x1=\"54\" y1=\"5\" x2=\"88\" y2=\"5\"/><line x1=\"98\" y1=\"5\" x2=\"132\" y2=\"5\"/><line x1=\"142\" y1=\"5\" x2=\"176\" y2=\"5\"/><line x1=\"186\" y1=\"5\" x2=\"220\" y2=\"5\"/><line x1=\"10\" y1=\"49\" x2=\"44\" y2=\"49\"/><line x1=\"54\" y1=\"49\" x2=\"88\" y2=\"49\"/><line x1=\"98\" y1=\"49\" x2=\"132\" y2=\"49\"/><line x1=\"142\" y1=\"49\" x2=\"176\" y2=\"49\"/><line x1=\"186\" y1=\"49\" x2=\"220\" y2=\"49\"/><line x1=\"5\" y1=\"10\" x2=\"5\" y2=\"44\"/><line x1=\"49\" y1=\"10\" x2=\"49\" y2=\"44\"/><line x1=\"93\" y1=\"10\" x2=\"93\" y2=\"44\"/><line x1=\"137\" y1=\"10\" x2=\"137\" y2=\"44\"/><line x1=\"181\" y1=\"10\" x2=\"181\" y2=\"44\"/><line x1=\"225\" y1=\"10\" x2=\"225\" y2=\"44\"/></g></svg>",
+        "m6": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 274 54\" width=\"274\" height=\"54\" role=\"img\" aria-label=\"火柴棒摆 6 个一排的正方形\"><g stroke=\"#9a6428\" stroke-width=\"5\" stroke-linecap=\"round\" fill=\"none\"><line x1=\"10\" y1=\"5\" x2=\"44\" y2=\"5\"/><line x1=\"54\" y1=\"5\" x2=\"88\" y2=\"5\"/><line x1=\"98\" y1=\"5\" x2=\"132\" y2=\"5\"/><line x1=\"142\" y1=\"5\" x2=\"176\" y2=\"5\"/><line x1=\"186\" y1=\"5\" x2=\"220\" y2=\"5\"/><line x1=\"230\" y1=\"5\" x2=\"264\" y2=\"5\"/><line x1=\"10\" y1=\"49\" x2=\"44\" y2=\"49\"/><line x1=\"54\" y1=\"49\" x2=\"88\" y2=\"49\"/><line x1=\"98\" y1=\"49\" x2=\"132\" y2=\"49\"/><line x1=\"142\" y1=\"49\" x2=\"176\" y2=\"49\"/><line x1=\"186\" y1=\"49\" x2=\"220\" y2=\"49\"/><line x1=\"230\" y1=\"49\" x2=\"264\" y2=\"49\"/><line x1=\"5\" y1=\"10\" x2=\"5\" y2=\"44\"/><line x1=\"49\" y1=\"10\" x2=\"49\" y2=\"44\"/><line x1=\"93\" y1=\"10\" x2=\"93\" y2=\"44\"/><line x1=\"137\" y1=\"10\" x2=\"137\" y2=\"44\"/><line x1=\"181\" y1=\"10\" x2=\"181\" y2=\"44\"/><line x1=\"225\" y1=\"10\" x2=\"225\" y2=\"44\"/><line x1=\"269\" y1=\"10\" x2=\"269\" y2=\"44\"/></g></svg>",
+        "mt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 98 98\" width=\"98\" height=\"98\" role=\"img\" aria-label=\"火柴棒摆「田」字\"><g stroke=\"#9a6428\" stroke-width=\"5\" stroke-linecap=\"round\" fill=\"none\"><line x1=\"10\" y1=\"5\" x2=\"44\" y2=\"5\"/><line x1=\"54\" y1=\"5\" x2=\"88\" y2=\"5\"/><line x1=\"10\" y1=\"49\" x2=\"44\" y2=\"49\"/><line x1=\"54\" y1=\"49\" x2=\"88\" y2=\"49\"/><line x1=\"10\" y1=\"93\" x2=\"44\" y2=\"93\"/><line x1=\"54\" y1=\"93\" x2=\"88\" y2=\"93\"/><line x1=\"5\" y1=\"10\" x2=\"5\" y2=\"44\"/><line x1=\"5\" y1=\"54\" x2=\"5\" y2=\"88\"/><line x1=\"49\" y1=\"10\" x2=\"49\" y2=\"44\"/><line x1=\"49\" y1=\"54\" x2=\"49\" y2=\"88\"/><line x1=\"93\" y1=\"10\" x2=\"93\" y2=\"44\"/><line x1=\"93\" y1=\"54\" x2=\"93\" y2=\"88\"/></g></svg>"
+      }
     },
     {
       "id": "addl-math-g1b-07",

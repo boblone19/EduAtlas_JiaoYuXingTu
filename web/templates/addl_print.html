@@ -55,6 +55,14 @@
     if (html != null) e.innerHTML = html;
     return e;
   }
+  /* 图形题的静态图（D-828）：图存在讲级 t.figs[图 id]（内联 SVG 串），点和题只用 fig 引一下，
+     同一张图不重复存。没有图、或图 id 对不上时返回 null，页面照旧（不留空块）。 */
+  function figBox(t, key){
+    if (!key || !t.figs || !t.figs[key]) return null;
+    var d = el('div', 'fig');
+    d.innerHTML = t.figs[key];
+    return d;
+  }
   function tz(n){
     /* 一格 13mm，一行 12 格。答案长过 12 格就自动多给一行（最多两行），
        低年级最长的那道「一片片叶子从树上落下来」正好两行写完。 */
@@ -170,7 +178,7 @@
   cover.appendChild(el('div', 'note',
     '<b>这些不是教材内容。</b>方法整理自' + esc(D.source.name) + '；'
     + (hasLegacy ? '<b>「旧教材补强」各讲</b>只仿 1987 年六年制第 1 册、1992 年九年义务教育第 01 册的题型与编排，题、答案按现行教材重编，不搬原书扫描页；' : '')
-    + '<b>题、答案、方法页的表述都是本项目自己编的</b>，讲义原卷没有搬进来。'
+    + '<b>题、答案、方法页的表述和配图都是本项目自己编、自己画的</b>，讲义原卷没有搬进来。'
     + '<br><b>默认不印答案</b>：先把题给孩子写，写完勾上「连答案一起印」再印一遍对答案。'
     + '<br>要连方法一起印，上面切到「随堂笔记」或「两样都印」；答错的题回册页那一讲的「练一练」再判一次，会进错题本。'));
   cover.appendChild(el('div', 'foot',
@@ -226,6 +234,8 @@
             box.appendChild(el('div', 'ex', '例：' + esc(ex)));
           });
         }
+        var pfg = figBox(t, p.fig);
+        if (pfg) box.appendChild(pfg);
         ms.appendChild(box);
       });
       note.appendChild(ms);
@@ -284,8 +294,21 @@
         body.appendChild(ps);
       }
       q.appendChild(body);
-      it.appendChild(q);
-      it.appendChild(ansArea(d.a));
+      var dfg = figBox(t, d.fig);
+      if (dfg) {
+        /* 有图的题（D-828）：题面 + 答题框留左边，图摆右边，图不另起一行占高（一讲仍占一页） */
+        it.className = 'item fig-item';
+        var row = el('div', 'qrow');
+        var col = el('div', 'lcol');
+        col.appendChild(q);
+        col.appendChild(ansArea(d.a));
+        row.appendChild(col);
+        row.appendChild(dfg);
+        it.appendChild(row);
+      } else {
+        it.appendChild(q);
+        it.appendChild(ansArea(d.a));
+      }
       qs.appendChild(it);
     });
 
@@ -303,7 +326,17 @@
           body.appendChild(ps);
         }
         q.appendChild(body);
-        it.appendChild(q);
+        var qfg = figBox(t, qq.fig);
+        if (qfg) {
+          /* 有图的选一选（D-828）：题面在左、图在右，选项照旧整行排在下面 */
+          it.className = 'item fig-item';
+          var qrow = el('div', 'qrow');
+          qrow.appendChild(q);
+          qrow.appendChild(qfg);
+          it.appendChild(qrow);
+        } else {
+          it.appendChild(q);
+        }
         if (qq.opts && qq.opts.length) {
           var opts = el('div', 'opts');
           qq.opts.forEach(function(o, k){
