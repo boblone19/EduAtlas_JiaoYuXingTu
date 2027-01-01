@@ -96,7 +96,7 @@ CSS = """
     font-size:14.5px;line-height:1.68;-webkit-font-smoothing:antialiased}
   a{color:var(--brand);text-decoration:none}
   a:hover{text-decoration:underline}
-  .wrap{max-width:1180px;margin:0 auto;padding:30px 20px 64px}
+  .wrap{max-width:1440px;margin:0 auto;padding:30px 20px 64px}
   .top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;
     padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:26px}
   .top .kicker{margin:0;font-size:11.5px;letter-spacing:.16em;color:var(--brand)}
@@ -107,9 +107,31 @@ CSS = """
   .tlinks input:checked + label{color:var(--brand);font-weight:600}
   .tlinks input:focus-visible + label{outline:2px solid var(--brand);outline-offset:2px}
   .top .back{font-size:12.5px;color:var(--muted);white-space:nowrap}
-  h1{margin:0 0 10px;font-size:25px;line-height:1.38;letter-spacing:.005em}
-  .lede{margin:0 0 14px;max-width:92ch;font-size:13.6px;color:#5f5f67}
+  h1{margin:0 0 10px;font-size:26px;line-height:1.36;letter-spacing:.005em}
+  .lede{margin:0 0 16px;max-width:92ch;font-size:13.6px;color:#5f5f67}
   .lede b{color:var(--ink);font-weight:600}
+
+  /* 白卡目录：与 math-taxonomy 同一套（.toc/.tgrp/.trow/.tno/.tlines/.tsb） */
+  .toc{display:flex;flex-direction:column;gap:0;margin:0 0 18px;padding:12px 16px 13px;
+    border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
+  .tgrp{padding:9px 0 7px;border-top:1px dashed var(--line-soft)}
+  .tgrp:first-child{border-top:none;padding-top:2px}
+  .trow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+  .tno{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;
+    color:var(--ink);min-width:186px}
+  .tno span{display:inline-flex;align-items:center;justify-content:center;
+    width:20px;height:20px;border:1px solid var(--line);border-radius:999px;
+    font-size:11px;color:var(--muted);font-weight:400}
+  .tno a{color:var(--ink);text-decoration:none}
+  .tno a:hover{color:var(--brand)}
+  .tlines{list-style:none;display:flex;flex-direction:column;gap:4px;margin:5px 0 0 28px;padding:0}
+  .tlines li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px}
+  .tbnq{font-size:10.8px;color:#a2a2aa;letter-spacing:.06em;min-width:44px}
+  .tsb{font-size:10.5px;color:#63636b;border:1px solid var(--line-soft);border-radius:4px;
+    padding:0 6px;background:#fbfbfc}
+  .tsb:hover{border-color:var(--brand);color:var(--brand);text-decoration:none}
+  .tsb.e{border-style:dashed;color:#9a9aa2;background:transparent}
+  .tmeta{margin-left:auto;font-size:11.2px;color:var(--muted);white-space:nowrap}
 
   .view{display:block}
   @supports selector(body:has(*)){
@@ -118,9 +140,12 @@ CSS = """
     body:has(#v-path:checked) .view[data-v="path"]{display:block}
   }
 
-  .legend{list-style:none;padding:0;margin:0 0 16px;display:flex;flex-wrap:wrap;
-    align-items:center;gap:6px 20px;font-size:12.2px;color:#6a6a72}
-  .legend li{display:flex;align-items:center;gap:6px}
+  .legend{list-style:none;padding:0;margin:0 0 18px;display:flex;flex-wrap:wrap;
+    align-items:center;gap:6px 22px;font-size:12.2px;color:#6a6a72}
+  .legend li{display:flex;align-items:center;gap:7px}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+  .dot.fill{background:var(--brand)}
+  .dot.ept{background:transparent;border:1.5px solid #b9bcc6}
   .kb{display:inline-block;font-size:10.8px;line-height:1.55;padding:0 7px;
     border-radius:999px;border:1px solid transparent;white-space:nowrap}
   .kb-same{color:#1f5d52;background:#e8f2f0;border-color:#c3ddd7}
@@ -128,13 +153,7 @@ CSS = """
   .kb-only_en{color:#1e4f8a;background:#eaf2fb;border-color:#c9dcf2}
   .kb-only_cn{color:#6b2f8a;background:#f4ecfb;border-color:#dfc9f2}
 
-  .domnav{list-style:none;display:flex;flex-wrap:wrap;gap:7px 8px;padding:0;margin:0 0 22px;font-size:12.5px}
-  .domnav a{display:inline-block;border:1px solid var(--line);border-radius:999px;
-    padding:1px 11px;background:var(--card);color:#4a4a52}
-  .domnav a:hover{border-color:var(--brand);color:var(--brand);text-decoration:none}
-  .domnav a b{font-weight:400;color:var(--muted);font-size:11px;margin-left:4px}
-
-  .blk{display:grid;grid-template-columns:200px 1fr;gap:20px;padding:24px 0 10px;
+  .blk{display:grid;grid-template-columns:212px 1fr;gap:20px;padding:26px 0 10px;
     border-top:1px solid var(--line-soft);scroll-margin-top:14px}
   .blk:first-of-type{border-top:none}
   .bhead{position:sticky;top:10px;align-self:start}
@@ -148,7 +167,7 @@ CSS = """
   .bwrap{display:flex;flex-direction:column;gap:13px}
 
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-    padding:13px 16px 14px;box-shadow:var(--shadow);scroll-margin-top:14px}
+    padding:14px 17px 15px;box-shadow:var(--shadow);scroll-margin-top:14px}
   .card.empty{background:transparent;box-shadow:none;border-style:dashed;padding:10px 16px 11px}
   .card h3{margin:0;font-size:15.5px;line-height:1.4;display:flex;flex-wrap:wrap;
     align-items:baseline;gap:4px 9px}
@@ -172,7 +191,7 @@ CSS = """
   .node p.en em{color:#1e4f8a;background:#eaf2fb;border-color:#c9dcf2}
 
   /* 第二视图：英语 K–12 阶梯 */
-  .stg{display:grid;grid-template-columns:220px 1fr;gap:20px;padding:22px 0 10px;
+  .stg{display:grid;grid-template-columns:212px 1fr;gap:20px;padding:26px 0 10px;
     border-top:1px solid var(--line-soft)}
   .stg:first-of-type{border-top:none}
   .stgh{position:sticky;top:10px;align-self:start}
@@ -203,7 +222,7 @@ CSS = """
   }
   @media print{
     html,body{background:#fff}
-    .top .right,.domnav,.tlinks{display:none}
+    .top .right,.toc,.tlinks{display:none}
     .bhead,.stgh{position:static}
     .card,.gcard{box-shadow:none;break-inside:avoid}
   }
@@ -214,13 +233,25 @@ def build_page():
     LT.check(verbose=False)
     c = LT.counts()
     tokens = open(TOKENS, encoding="utf-8").read() if os.path.exists(TOKENS) else ""
-    nav = "".join('<li><a href="#d-%s">%s<b>%d</b></a></li>'
-                  % (esc(d["id"]), esc(d["cn"]), sum(len(s["concepts"]) for s in d["subs"]))
-                  for d in LT.DOMAINS)
+    nav_rows = []
+    for i, d in enumerate(LT.DOMAINS):
+        chips = "".join('<a class="tsb%s" href="#s-%s">%s</a>'
+                        % ("" if s["concepts"] else " e", esc(s["id"]), esc(s["cn"]))
+                        for s in d["subs"])
+        nodes = sum(len(s["concepts"]) for s in d["subs"])
+        nav_rows.append('<div class="tgrp"><div class="trow">'
+                        '<div class="tno"><span>%02d</span><a href="#d-%s">%s</a></div>'
+                        '<span class="tmeta">%d 条节点</span>'
+                        '</div><ul class="tlines"><li><span class="tbnq">子域</span>%s</li></ul>'
+                        '</div>' % (i + 1, esc(d["id"]), esc(d["cn"]), nodes, chips))
+    nav = '<nav class="toc" aria-label="七域目录">%s</nav>' % "".join(nav_rows)
     leg = (("same", "两语都有，做法相近"), ("diff", "两语都有，做法不同"),
            ("only_en", "英语有形态、汉语无（中文行写了替代手段）"),
            ("only_cn", "汉语有形态、英语无（English 行写了替代手段）"))
-    legend = ('<ul class="legend"><li>两语实现关系：</li>'
+    legend = ('<ul class="legend">'
+              '<li><span class="dot fill"></span>子域：已铺双语实现</li>'
+              '<li><span class="dot ept"></span>子域：骨架占位（只落名字）</li>'
+              '<li>两语实现关系：</li>'
               + "".join('<li>%s%s</li>' % (kind_badge(k), esc(txt)) for k, txt in leg)
               + '</ul>')
     lede = ('<p class="lede">语文与 English 共用这棵<b>主干</b>：<b>七域</b>从「声音」排到「交际」，'
@@ -236,7 +267,7 @@ def build_page():
             '数据层 <code>scripts/lang_taxonomy.py</code>，构建 <code>scripts/build_lang_taxonomy_page.py</code>'
             '（同时生成 <code>docs/lang-taxonomy-map.md</code> 反推对照表）。</footer>'
             % (c["domains"], c["subs"], c["filled_subs"], c["nodes"], c["items"]))
-    tree_view = ('<div class="view" data-v="tree">\n%s\n<ul class="domnav">%s</ul>\n\n%s\n</div>'
+    tree_view = ('<div class="view" data-v="tree">\n%s\n%s\n\n%s\n</div>'
                  % (legend, nav, blocks))
     path_view = ('<div class="view" data-v="path">\n<p class="lede">这一份是<b>路径</b>，不是另一棵树：'
                  '英语母语（美国）按 CCSS 语法线从幼儿园排到高中，共 %d 条，每条后面挂它落在七域树上的节点名。'
